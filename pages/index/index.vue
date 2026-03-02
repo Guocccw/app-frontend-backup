@@ -44,10 +44,7 @@ const applicationLocale = ref('');
 const isAndroid = ref(false);
 
 const locales = computed(() => [
-  {
-    text: $t('locale.auto'),
-    code: 'auto',
-  },
+
   {
     text: $t('locale.en'),
     code: 'en',
