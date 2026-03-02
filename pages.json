@@ -5,24 +5,6 @@
 			"style": {
 				"navigationBarTitleText": "%index.title%"
 			}
-		}, {
-			"path": "pages/component/component",
-			"style": {
-				"navigationBarTitleText": "%index.component%",
-				"enablePullDownRefresh": false
-			}
-		}, {
-			"path": "pages/api/api",
-			"style": {
-				"navigationBarTitleText": "%index.api%",
-				"enablePullDownRefresh": false
-			}
-		}, {
-			"path": "pages/schema/schema",
-			"style": {
-				"navigationBarTitleText": "%index.schema%",
-				"enablePullDownRefresh": false
-			}
 		}
 	],
 	"tabBar": {
@@ -33,16 +15,6 @@
 		"list": [{
 				"pagePath": "pages/index/index",
 				"text": "%index.home%"
-			},
-			{
-				"pagePath": "pages/component/component",
-				"text": "%index.component%"
-			}, {
-				"pagePath": "pages/api/api",
-				"text": "%index.api%"
-			}, {
-				"pagePath": "pages/schema/schema",
-				"text": "%index.schema%"
 			}
 		]
 	},

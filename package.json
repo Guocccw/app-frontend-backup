@@ -35,15 +35,9 @@
   "repository": "",
   "uni_modules": {
     "platforms": {
-      "cloud": {
-        "tcb": "√",
-        "aliyun": "√",
-        "alipay": "x"
-      },
       "client": {
         "uni-app": {
           "vue": {
-            "vue2": "√",
             "vue3": "√"
           },
           "web": {
