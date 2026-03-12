@@ -1,0 +1,104 @@
+{
+  "modulePathMap": {
+    "entry": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/entry"
+  },
+  "compileMode": "esmodule",
+  "projectRootPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony",
+  "nodeModulesPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/entry/build/default/intermediates/loader_out/default/node_modules",
+  "byteCodeHarInfo": {
+    "@dcloudio/uni-app-runtime": {
+      "abcPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/ets/modules.abc",
+      "compatibleSdkVersion": 12,
+      "compatibleSdkVersionStage": "beta1",
+      "sourceMapsPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/ets/sourceMaps.map"
+    },
+    "@uni_modules/hmr-for-uni-app": {
+      "abcPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@uni_modules+hmr-for-uni-app@m+ejojysd9strq3kwczt6afovqivda51kewbgx0bdpk=/oh_modules/@uni_modules/hmr-for-uni-app/ets/modules.abc",
+      "compatibleSdkVersion": 12,
+      "compatibleSdkVersionStage": "beta6",
+      "sourceMapsPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@uni_modules+hmr-for-uni-app@m+ejojysd9strq3kwczt6afovqivda51kewbgx0bdpk=/oh_modules/@uni_modules/hmr-for-uni-app/ets/sourceMaps.map"
+    }
+  },
+  "declarationEntry": [
+    "@normalized:N&&&@dcloudio/uni-app-runtime/Index&4.87.2025112401"
+  ],
+  "moduleName": "entry",
+  "hspNameOhmMap": {},
+  "harNameOhmMap": {},
+  "packageManagerType": "ohpm",
+  "compileEntry": [
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/polyfill.js",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/runtime.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/shared.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/uni-api-shared.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/uni.api.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/uts-helper.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/uts-polyfill.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/AdBuilder.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/EntryAbility.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/EntryAbilityDev.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/Index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/MapBuilder.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/Page.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/PickerBuilder.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/WebBuilder.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/WebViewBuilder.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/sdk.js",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/Array.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/JSON.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/Map.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/String.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/WeakMap.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/console.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/index.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/Ad.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/Capsule.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/ImagePreviewer.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/Map.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/NavBar.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/Picker.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/SafeAreaOffset.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/ShowLoading.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/TabBar.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/components/WebView.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/types/index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/types/sdk.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/utils/eventHub.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/utils/index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/utils/utils.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/utils/index.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/UTS/utils/utils.ts",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/uni-prompt/utssdk/app-harmony/loading-native.ets"
+  ],
+  "otherCompileFiles": [
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-app-harmony/index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/src/main/ets/uni-mp-sdk/Index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@ohos+videocompressor@soegz02lhnnihit14ad03wcy4dhlg8y+cdslhkqxb5s=/oh_modules/@ohos/videocompressor/index.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@ohos+videocompressor@soegz02lhnnihit14ad03wcy4dhlg8y+cdslhkqxb5s=/oh_modules/@ohos/videocompressor/src/main/ets/components/mainpage/CompressorResponse.ets",
+    "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@ohos+videocompressor@soegz02lhnnihit14ad03wcy4dhlg8y+cdslhkqxb5s=/oh_modules/@ohos/videocompressor/src/main/ets/components/mainpage/VideoCompressor.ets"
+  ],
+  "dynamicImportLibInfo": {
+    "@dcloudio/uni-app-runtime": {
+      "hostModulesInfo": [
+        {
+          "hostDependencyName": "@dcloudio/uni-app-runtime",
+          "hostModuleName": "entry"
+        }
+      ],
+      "moduleName": "@dcloudio/uni-app-runtime",
+      "entryFilePath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime/Index.d.ets",
+      "isLocalDependency": false,
+      "pkgPath": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/oh_modules/.ohpm/@dcloudio+uni-app-runtime@e61xy4t7udv6xbickvvkkdflr0p30afaiftcwqggq70=/oh_modules/@dcloudio/uni-app-runtime"
+    }
+  },
+  "routerMap": [],
+  "hspResourcesMap": {},
+  "updateVersionInfo": {
+    "@dcloudio/uni-app-runtime": {},
+    "@uni_modules/hmr-for-uni-app": {}
+  },
+  "customizedHar": false,
+  "anBuildOutPut": "/Users/yangliang/Downloads/zhongcaizhike/app-frontend/dist/dev/app-harmony/entry/build/default/intermediates/loader_out/default/an/arm64-v8a",
+  "anBuildMode": "type"
+}

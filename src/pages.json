@@ -1,0 +1,62 @@
+{
+    "easycom": {
+        "autoscan": true,
+        "custom": {
+            "^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+	        "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+        }
+    },
+    "pages": [
+        {
+            "path": "pages/index/index",
+            "style": {
+                "navigationBarTitleText": "登录页",
+                "navigationStyle": "custom",
+                "disableScroll": true
+            }
+        },
+        {
+            "path": "pages/home/home",
+            "style": {
+                "navigationBarTitleText": "",
+                "navigationBarBackgroundColor": "#f5f6fa",
+                "titleNView": false
+            }
+        }
+    ],
+    "globalStyle": {
+        "pageOrientation": "portrait",
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "uni-app",
+        "navigationBarBackgroundColor": "#FFFFFF",
+        "backgroundColor": "#FFFFFF"
+    },
+    "style": {
+        "app-plus": {
+            "animationDuration": 200,
+            "animationType": "fade-in",
+            "background": "transparent",
+            "backgroundColorTop": "transparent",
+            "popGesture": "none",
+            "scrollIndicator": false,
+            "titleNView": false
+        },
+        "disableScroll": true
+    },
+    "tabBar": {
+        "borderStyle": "white",
+        "backgroundColor": "#fff",
+        "color": "#666666",
+        "selectedColor": "#666666",
+        "height": "56rpx",
+        "list": [
+            {
+                "pagePath": "pages/home/home",
+                "iconPath": "static/image/tabbar/workbench.png",
+                "selectedIconPath": "static/image/tabbar/workbench_active.png",
+                "text": "首页"
+            }
+        ]
+    }
+}
