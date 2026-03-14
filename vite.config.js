@@ -58,7 +58,7 @@ export default ({ mode }) => {
                     changeOrigin: true,
                     rewrite: path => {
                         const reg = new RegExp(`^${proENV.VITE_PROXY_H5_API}`)
-                        return path.replace(reg, '/api')
+                        return path.replace(reg, '/')
                     }
                 },
                 [proENV.VITE_PROXY_SPARK_API]: {

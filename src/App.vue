@@ -3,27 +3,30 @@
 </style>
 <script>
 import silenceUpdate from '@/uni_modules/rt-uni-update/js_sdk/silence-update.js' //引入静默更新
+import { needAuth, hasToken } from '@/router/permission'
+
 export default {
     onLaunch: function () {
         // 如需升级请参考demo
     },
     onShow: function () {
-        // uni.showModal({
-        //     title: '提示',
-        //     content: 'aaa',
-        //     showCancel: true,
-        //     success: ({ confirm, cancel }) => {
-        //         console.log(cancel)
-        //     }
-        // })
-        const token = uni.getStorageSync('token')
-        // TODO 发起一个请求，判断token是否已过期
-        // uni.reLaunch({ url: '/pages/home/home' })
+        // 路由鉴权：若当前页需要登录且无 token，则重定向到登录页
+        const pages = getCurrentPages()
+        if (pages.length) {
+            const cur = pages[pages.length - 1]
+            const path = cur.route ? `/${cur.route}` : ''
+            if (path && needAuth(path) && !hasToken()) {
+                uni.reLaunch({ url: '/pages/index/index' })
+                // return
+            }
+        }
 
         //#ifdef APP-PLUS
+        console.log('APP-plus')
         // 获取本地应用资源版本号
         plus.runtime.getProperty(plus.runtime.appid, inf => {
             //获取服务器的版本号
+            console.log('inf.versionCode', inf.versionCode)
             uni.$API.common
                 .newest({
                     editionType: '__UNI__D1B4CC7',
@@ -67,6 +70,7 @@ export default {
                     }
                 })
                 .catch(err => {
+                    console.log('errr', err)
                     console.log(err)
                 })
         })

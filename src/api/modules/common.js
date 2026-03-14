@@ -23,7 +23,7 @@ export const fileUpload = async params => await UPLOAD(`${BIZ_PATH.ossObj}/defau
 export const qryOssObject = async params => await POST(`${BIZ_PATH.ossObj}/get`, params)
 
 //安装包
-export const newest = async params => await POST('/tsib-biz-service/boss/appedition/newest', params)
+export const newest = async params => await POST('/leapower-user/w/appEdition/newest', params)
 
 /** 埋点 */
 export const trackerEvent = async params => await POST('/aida-oacl/resource/pushPageAccessLog', params, { hideLoading: true })

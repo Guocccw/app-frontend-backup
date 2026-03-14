@@ -11,7 +11,7 @@ import api, { API } from '@/api'
 import notice from '@/common/notice'
 import Vconsole from 'vconsole'
 import $t from '@/locale/index'
-
+import { routeIntercept, createGuardedNavigator } from '@/router/permission'
 
 export function createApp() {
     const app = createSSRApp(App)
@@ -28,6 +28,14 @@ export function createApp() {
 			}
 		}
     })
+
+    // 路由鉴权：uView 的 uni.$u.route() 会走此拦截
+    uni.$u.routeIntercept = routeIntercept
+    // 包装 uni 跳转方法，直接调用 uni.navigateTo/reLaunch/redirectTo 时也会鉴权
+    const guarded = createGuardedNavigator()
+    uni.navigateTo = guarded.navigateTo
+    uni.redirectTo = guarded.redirectTo
+    uni.reLaunch = guarded.reLaunch
 
     uni.$API = API
     Object.assign(uni, { ...notice })

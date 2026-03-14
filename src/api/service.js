@@ -50,10 +50,11 @@ export function fetch(options) {
             responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
             header: {
                 // 'X-Group': 'jasper',
-                Authentication: token,
+                // Authentication: token,
+                'Terminal-Type': 'APP',
                 'Content-Type': ContentType,
-                'X-Tenant-Id': uni.getStorageSync('tanentId'),
-                'X-Solution-Id': uni.getStorageSync('solutionId')
+                // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
+                // 'X-Solution-Id': uni.getStorageSync('solutionId')
             },
             timeout: options.settings?.timeout || TIEM_OUT,
             complete: res => {
@@ -64,19 +65,19 @@ export function fetch(options) {
                 uni.stopPullDownRefresh();
             },
             success: res => {
+                console.log('res', res)
                 const resData = res.data
                 // TODO: 非合理， 需后端统一处理
-                if (resData === 'success') resolve(res)
-                const { code, message, data } = resData
-                if (code === 200) {
-                    resolve(data)
-                    return
+                if (resData.status === 'success') {
+                    resolve(res.data)
+                }  else {
+                    reject(res.data)
                 }
                 // 响应数据为二进制流处理(Excel导出)
                 // if (resData instanceof Blob || resData instanceof ArrayBuffer) {
                 //     resolve(res)
                 // }
-                if ([401, 201, 202].indexOf(code) >= 0) {
+                if ([401, 201, 202].indexOf(res.statusCode) >= 0) {
                     // uni.$toast(getCodeMessage(code))
                     uni.reLaunch({
                         url: '/pages/login/login'
@@ -86,8 +87,8 @@ export function fetch(options) {
                     uni.removeStorageSync('solutionId')
                 } else {
                     reject({
-                        code,
-                        message
+                        code: res.statusCode,
+                        message: res.errMsg,
                     })
                 }
                 // resolve(res.data)

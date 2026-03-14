@@ -62,26 +62,7 @@ const handleClose = () => {
 }
 
 onMounted(() => {
-    // 获取用户信息，并存store
-    uni.$API.login
-        .getUserInfo()
-        .then(user => {
-            userStore.getCurrentOrg(user)
-            const noticeKey = 'notice_' + user.mobile
-            const storedDate = uni.getStorageSync(noticeKey)
-            const today = new Date().toISOString().split('T')[0]
-
-            if (new Date() <= new Date('2026-02-28T23:59:59')) {
-                // if (!storedDate || storedDate !== today) {
-                notice.value.open()
-                // }
-            }
-        })
-        .catch(() => {
-            uni.reLaunch({
-                url: '/pages/index/index'
-            })
-        })
+    
 })
 </script>
 <style lang="scss" scoped>

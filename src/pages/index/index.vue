@@ -8,7 +8,7 @@
                     class="flex1"
                     type="text"
                     placeholder="请输入登录账号"
-                    v-model="loginForm.userName"
+                    v-model="loginForm.loginName"
                 />
             </view>
 
@@ -18,7 +18,7 @@
                     class="flex1"
                     :type="isShowPassword ? 'text' : 'password'"
                     placeholder="请输入登录密码"
-                    v-model="loginForm.password"
+                    v-model="loginForm.passWord"
                 />
                 <view @tap="switchEye" :class="`eye ${isShowPassword ? 'open' : ''}`"></view>
             </view>
@@ -33,14 +33,12 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { userInfoStore } from '@/stores/user'
+import { $t } from '@/locale'
 const userStore = userInfoStore()
 let isShowPassword = ref(false)
 const loginForm = ref({
-    userName: '',
-    password: ''
-
-    // userName: '18000010014',
-    // password: 'aida666888'
+    loginName: '',
+    passWord: ''
 })
 const switchEye = () => {
     isShowPassword.value = !isShowPassword.value
@@ -57,24 +55,79 @@ const showToast = () => {
 const rembered = ref(true)
 const ACCOUNT_KEY = 'account_key'
 const PASSWORD_KEY = 'pwd_key'
+
+const dologin = (account, force) => {
+    uni.$API.login.login({
+        force: force,
+        accountName: account.accountName,
+        password: loginForm.value.passWord,
+    }).then(res => {
+        console.log(res.data)
+        userStore.setUserInfo(res.data)
+        uni.setStorageSync('token', res.data.token)
+        uni.hideLoading()
+        getMenuPermissions()
+        // uni.reLaunch({
+        //     url: '/pages/home/home'
+        // }).catch(() => {
+        //     uni.reLaunch({
+        //         url: '/pages/index/index'
+        //     })
+        // })
+    }).catch((err) => {
+        if (err.errors[0].errcode == "sys_errormsg_common_20013") {
+            uni.hideLoading()
+            uni.showModal({
+                title: $t("api.message"),
+                content: $t("other.login_accountLoggedIn"),
+                confirmText: $t("common.confirm"),
+                cancelText: $t("common.cancel"),
+                success: ({ confirm }) => {
+                    if (confirm) {
+                        dologin(account, true);
+                    }
+                }
+            });
+
+        } else {
+            uni.hideLoading()
+            uni.$toast(err.errors[0].errmsg)
+            uni.reLaunch({
+                url: '/pages/index/index'
+            })
+        }
+    })
+}
+
+const getMenuPermissions = () => {
+    uni.$API.login.getMenuPermissions().then(res => {
+        // 这是APP的菜单权限，根据权限在路由跳转的时候实现鉴权
+        const menuPermissions = res.data || []
+        // 可以将权限存入state或本地存储，后续路由跳转时校验访问权限
+        userStore.setMenuPermissions && userStore.setMenuPermissions(menuPermissions)
+        uni.setStorageSync('menuPermissions', menuPermissions)
+        
+    })
+} 
+
 async function login() {
     // 数据检测
-    if (loginForm.value.userName == '') {
+    if (loginForm.value.loginName == '') {
         uni.$toast('请输入登录账号')
         return
     }
-    if (loginForm.value.password == '') {
+    if (loginForm.value.passWord == '') {
         uni.$toast('请输入登录密码')
         return
     }
     if (rembered.value) {
         try {
-            uni.setStorageSync(ACCOUNT_KEY, loginForm.value.userName)
+            uni.setStorageSync(ACCOUNT_KEY, loginForm.value.loginName)
         } catch (e) {
             console.log(e)
         }
-        uni.setStorageSync(ACCOUNT_KEY, loginForm.value.userName)
-        uni.setStorageSync(PASSWORD_KEY, loginForm.value.password)
+        uni.setStorageSync(ACCOUNT_KEY, loginForm.value.loginName)
+        uni.setStorageSync(PASSWORD_KEY, loginForm.value.passWord)
     } else {
         uni.removeStorageSync(ACCOUNT_KEY)
         uni.removeStorageSync(PASSWORD_KEY)
@@ -84,21 +137,21 @@ async function login() {
         title: '加载中'
     })
     uni.$API.login
-        .getLogin(loginForm.value)
-        .then(data => {
-            uni.setStorageSync('token', data.token)
-            uni.setStorageSync('tanentId', data.currentTenant?.id)
-            uni.$API.login
-                .getSolutionId({
-                    code: 'tsib-web'
-                })
-                .then(sol => {
-                    uni.hideLoading()
-                    uni.setStorageSync('solutionId', sol.id)
-                    uni.reLaunch({
-                        url: '/pages/home/home'
-                    })
-                })
+        .preLogin(loginForm.value)
+        .then(res => {
+            console.log('data',res)
+            const data = res.data
+            if (data.children && data.children.length == 1) {
+                dologin({
+                    uuid: data.children[0].uuid,
+                    accountName: data.children[0].accountName,
+                });
+            } else {
+                // 多租户登录
+                // _this.accounts = data.children;
+                // _this.showOrgs = true;
+                // _this.doing = false;
+            }
         })
         .catch(err => {
             uni.$toast(err.message)
@@ -107,27 +160,25 @@ async function login() {
 }
 onMounted(() => {
     const token = uni.getStorageSync('token')
+    // 自动填入账号密码
     const account = uni.getStorageSync(ACCOUNT_KEY)
     const pwd = uni.getStorageSync(PASSWORD_KEY)
-    loginForm.value = { userName: account, password: pwd }
+    loginForm.value = { loginName: account, passWord: pwd }
 
-    if (token != '') {
-        // 判断token是否还在有效期内
+    // 使用菜单权限接口判断token有效性
+    if (token) {
         uni.$API.login
-            .getUserInfo()
-            .then(user => {
-                // 免登录直接跳转至home页面
-                userStore.getCurrentOrg(user)
+            .getMenuPermissions()
+            .then(res => {
+                // token有效，直接跳转主页
                 uni.reLaunch({
                     url: '/pages/home/home'
                 })
             })
             .catch(() => {
-                // token 失效
+                // token失效，清楚相关信息
                 userStore.setUserInfo({})
                 uni.removeStorageSync('token')
-                uni.removeStorageSync('tanentId')
-                uni.removeStorageSync('solutionId')
             })
     }
 })
