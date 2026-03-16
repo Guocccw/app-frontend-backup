@@ -33,8 +33,9 @@ export default {
                     versionType: uni.getSystemInfoSync().platform, //android或者ios
                     editionNumber: inf.versionCode // 打包时manifest设置的版本号
                 })
-                .then(res => {
-                    console.log('版本相关：', res)
+                .then(response => {
+                    console.log('版本相关：', response)
+                    const res = response.data
                     //判断后台返回版本号是否大于当前应用版本号 && 是否发行 （上架应用市场时一定不能弹出更新提示）
                     if (Number(res.editionNumber) > Number(inf.versionCode) && res.editionIssue) {
                         //如果是wgt升级，并且是静默更新 （注意！！！ 如果是手动检查新版本，就不用判断静默更新，请直接跳转更新页，不然点击检查新版本后会没反应）
@@ -44,6 +45,7 @@ export default {
                         } else {
                             //跳转更新页面 （注意！！！如果pages.json第一页的代码里有一打开就跳转其他页面的操作，下面这行代码最好写在setTimeout里面设置延时3到5秒再执行）
                             setTimeout(() => {
+                              console.log('update.')
                                 uni.navigateTo({
                                     url:
                                         '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update?obj=' +
@@ -58,7 +60,7 @@ export default {
                                             edition_silence: res.editionSilence
                                         })
                                 })
-                            }, 2000)
+                            }, 5000)
                         }
                     } else {
                         // 如果是手动检查新版本 需开启以下注释
@@ -89,3 +91,4 @@ export default {
     color: #000;
 }
 </style>
+

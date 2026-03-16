@@ -56,6 +56,8 @@ const rembered = ref(true)
 const ACCOUNT_KEY = 'account_key'
 const PASSWORD_KEY = 'pwd_key'
 
+// 
+
 const dologin = (account, force) => {
     uni.$API.login.login({
         force: force,

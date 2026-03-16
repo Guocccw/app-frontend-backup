@@ -65,7 +65,9 @@ export function fetch(options) {
                 uni.stopPullDownRefresh();
             },
             success: res => {
-                console.log('res', res)
+                console.log('options.url', options.url)
+                console.log('options', JSON.stringify(options))
+                console.log('res', JSON.stringify(res))
                 const resData = res.data
                 // TODO: 非合理， 需后端统一处理
                 if (resData.status === 'success') {
@@ -95,6 +97,7 @@ export function fetch(options) {
             },
             fail: err => {
                 uni.$toast('接口请求异常', 3000)
+                console.log('接口请求异常', err)
                 reject(err)
             }
         })
@@ -110,7 +113,7 @@ export function uploadFile(options) {
     }
     const TIEM_OUT = 5000
     let BASE_URL = import.meta.env.VITE_PROXY_URL
-    /*  #ifdef H5 */
+    /*  #ifdef H5*/
     BASE_URL = import.meta.env.VITE_PROXY_H5_API
     /*  #endif  */
     /*  #ifdef MP-WEIXIN || APP-PLUS */
