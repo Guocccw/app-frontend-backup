@@ -25,6 +25,54 @@
             }
         },
         {
+            "path": "pages/ai/ai",
+            "style": {
+                "navigationBarTitleText": "",
+                "navigationBarBackgroundColor": "#f5f6fa",
+                "titleNView": false
+            }
+        },
+        {
+            "path": "pages/scan/scan",
+            "style": {
+                "navigationBarTitleText": "",
+                "navigationBarBackgroundColor": "#f5f6fa",
+                "titleNView": false
+            }
+        },
+        {
+            "path": "pages/cockpit/cockpit",
+            "style": {
+                "navigationBarTitleText": "",
+                "navigationBarBackgroundColor": "#f5f6fa",
+                "titleNView": false
+            }
+        },
+        {
+            "path": "pages/my/my",
+            "style": {
+                "navigationBarTitleText": "",
+                "navigationBarBackgroundColor": "#f5f6fa",
+                "titleNView": false,
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/todo/todo",
+            "style": {
+                "navigationBarTitleText": "%home.todoCenter%",
+                "navigationBarBackgroundColor": "#fff"
+                
+            }
+        },
+        {
+            "path": "pages/message/message",
+            "style": {
+                "navigationBarTitleText": "%home.todoCenter%",
+                "navigationBarBackgroundColor": "#fff"
+            }
+        },
+        {
             "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
             "style": {
                 "disableScroll": true,
@@ -60,17 +108,31 @@
         "disableScroll": true
     },
     "tabBar": {
+        "custom": true,
         "borderStyle": "white",
         "backgroundColor": "#fff",
         "color": "#666666",
         "selectedColor": "#666666",
-        "height": "56rpx",
         "list": [
             {
                 "pagePath": "pages/home/home",
-                "iconPath": "static/image/tabbar/workbench.png",
-                "selectedIconPath": "static/image/tabbar/workbench_active.png",
                 "text": "首页"
+            },
+            {
+                "pagePath": "pages/ai/ai",
+                "text": "AI"
+            },
+            {
+                "pagePath": "pages/scan/scan",
+                "text": "扫描"
+            },
+            {
+                "pagePath": "pages/cockpit/cockpit",
+                "text": "驾驶舱"
+            },
+            {
+                "pagePath": "pages/my/my",
+                "text": "我的"
             }
         ]
     }
