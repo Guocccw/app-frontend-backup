@@ -3,8 +3,7 @@ import { createSSRApp } from 'vue';
 import api, { API } from './api';
 import { createPinia } from 'pinia';
 import $t from './locale/index';
-import uviewPlus from './uni_modules/uview-plus';
-import './uni_modules/uview-plus/theme.scss';
+import uviewPlus from '@/uni_modules/uview-plus';
 // End of Selection
 import './style/index.scss';
 

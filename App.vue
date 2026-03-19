@@ -1,3 +1,6 @@
+<style lang="scss">
+	@import "./uni_modules/uview-plus/index.scss";
+</style>
 <script>
 import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js' //引入静默更新
 import { needAuth, hasToken } from './router/permission'

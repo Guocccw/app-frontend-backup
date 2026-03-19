@@ -23,7 +23,7 @@
                 <view @tap="switchEye" :class="`eye ${isShowPassword ? 'open' : ''}`"></view>
             </view>
             <!-- uView Plus 按钮组件 -->
-            <u-button type="primary" @click="showToast">uView Plus 测试按钮</u-button>
+            <u-button type="primary" @click="showTestSuc">uView Plus 测试按钮</u-button>
             <!-- uView Plus 提示框组件 -->
             <u-toast ref="uToastRef" />
             <button type="primary" class="button-wrap" @tap="login">登录</button>
@@ -45,16 +45,21 @@ const switchEye = () => {
 }
 const uToastRef = ref(null)
 
-const showToast = () => {
+const showToast = (msg, type) => {
   uToastRef.value.show({
-    title: 'uView Plus 安装成功！',
-    type: 'success',
+    message: msg,
+    type: type || 'default',
     duration: 2000
   })
 }
 const rembered = ref(true)
 const ACCOUNT_KEY = 'account_key'
 const PASSWORD_KEY = 'pwd_key'
+
+
+const showTestSuc = () => {
+  showToast('uView Plus 安装成功！', 'success')
+}
 
 //
 
@@ -93,7 +98,7 @@ const dologin = (account, force) => {
 
         } else {
             uni.hideLoading()
-            uni.$toast(err.errors[0].errmsg)
+            showToast(err.errors[0].errmsg, 'false')
             uni.reLaunch({
                 url: '/pages/index/index'
             })
@@ -115,11 +120,11 @@ const getMenuPermissions = () => {
 async function login() {
     // 数据检测
     if (loginForm.value.loginName == '') {
-        uni.$toast('请输入登录账号')
+        showToast('请输入登录账号')
         return
     }
     if (loginForm.value.passWord == '') {
-        uni.$toast('请输入登录密码')
+        showToast('请输入登录密码')
         return
     }
     if (rembered.value) {
@@ -156,7 +161,7 @@ async function login() {
             }
         })
         .catch(err => {
-            uni.$toast(err.message)
+            showToast(err.message, 'false')
             uni.hideLoading()
         })
 }

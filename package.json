@@ -1,9 +1,9 @@
 {
   "id": "uni-hello-i18n",
-  "name": "Hello i18n",
-  "displayName": "hello-i18n 示例工程",
+  "name": "imom-app",
+  "displayName": "imom-app",
   "version": "1.0.3",
-  "description": "uni-app 国际化演示",
+  "description": "imom-app",
   "keywords": [
     "i18n",
     "hello-i18n",
