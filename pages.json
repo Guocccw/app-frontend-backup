@@ -8,15 +8,28 @@
     }
   },
   "pages": [
-    //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
-
-    {
-      "path": "pages/index/index",
-      "style": {
-        "navigationBarTitleText": "%index.title%"
-      }
-    }
-  ],
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "%index.title%"
+			}
+		},
+		{
+            "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
+            "style": {
+                "disableScroll": true,
+                "app-plus": {
+                    "backgroundColorTop": "transparent",
+                    "background": "transparent",
+                    "titleNView": false,
+                    "scrollIndicator": false,
+                    "popGesture": "none",
+                    "animationType": "fade-in",
+                    "animationDuration": 200
+                }
+            }
+        }
+	],
   "tabBar": {
     "color": "#7A7E83",
     "selectedColor": "#007AFF",
