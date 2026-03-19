@@ -1,161 +1,248 @@
 <template>
-  <view class="container">
-    <view class="title">{{ $t('index.demo') }}</view>
-    <view class="description">{{ $t('index.demo-description') }}</view>
-    <view class="detail-link"
-      >{{ $t('index.detail') }}:
-      <text class="link"
-        >https://uniapp.dcloud.net.cn/collocation/i18n</text
-      ></view
-    >
-    <view class="locale-setting">{{ $t('index.language-info') }}</view>
-    <view class="list-item">
-      <text class="k">{{ $t('index.system-language') }}:</text>
-      <text class="v">{{ systemLocale }}</text>
+    <view class="login">
+        <view class="logo"></view>
+        <view class="form-wrap">
+            <view class="input-wrap">
+                <text class="title">{{ $t('login.login') }}</text>
+                <input
+                    class="flex1"
+                    type="text"
+                    placeholder="请输入登录账号"
+                    v-model="loginForm.loginName"
+                />
+            </view>
+
+            <view class="input-wrap">
+                <text class="title">{{ $t('login.password') }}</text>
+                <input
+                    class="flex1"
+                    :type="isShowPassword ? 'text' : 'password'"
+                    placeholder="请输入登录密码"
+                    v-model="loginForm.passWord"
+                />
+                <view @tap="switchEye" :class="`eye ${isShowPassword ? 'open' : ''}`"></view>
+            </view>
+            <!-- uView Plus 按钮组件 -->
+            <u-button type="primary" @click="showToast">uView Plus 测试按钮</u-button>
+            <!-- uView Plus 提示框组件 -->
+            <u-toast ref="uToastRef" />
+            <button type="primary" class="button-wrap" @tap="login">登录</button>
+        </view>
     </view>
-    <view class="list-item">
-      <text class="k">{{ $t('index.application-language') }}:</text>
-      <text class="v">{{ applicationLocale }}</text>
-    </view>
-    <view class="locale-setting">{{ $t('index.language') }}</view>
-    <view class="locale-list">
-      <view
-        class="locale-item"
-        v-for="(item, index) in locales"
-        :key="index"
-        @click="onLocaleChange(item)"
-      >
-        <text class="text">{{ item.text }}</text>
-        <text class="icon-check" v-if="item.code == applicationLocale"></text>
-      </view>
-    </view>
-  </view>
 </template>
-
 <script setup>
-import { $t } from '@/locale/index';
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue'
+import { userInfoStore } from '@/stores/user'
+import { $t } from '@/locale'
+const userStore = userInfoStore()
+let isShowPassword = ref(false)
+const loginForm = ref({
+    loginName: '',
+    passWord: ''
+})
+const switchEye = () => {
+    isShowPassword.value = !isShowPassword.value
+}
+const uToastRef = ref(null)
 
-import { useI18n } from 'vue-i18n';
+const showToast = () => {
+  uToastRef.value.show({
+    title: 'uView Plus 安装成功！',
+    type: 'success',
+    duration: 2000
+  })
+}
+const rembered = ref(true)
+const ACCOUNT_KEY = 'account_key'
+const PASSWORD_KEY = 'pwd_key'
 
-const { locale } = useI18n();
-const systemLocale = ref('');
-const applicationLocale = ref('');
-const isAndroid = ref(false);
+//
 
-const locales = computed(() => [
+const dologin = (account, force) => {
+    uni.$API.login.login({
+        force: force,
+        accountName: account.accountName,
+        password: loginForm.value.passWord,
+    }).then(res => {
+        console.log(res.data)
+        userStore.setUserInfo(res.data)
+        uni.setStorageSync('token', res.data.token)
+        uni.hideLoading()
+        getMenuPermissions()
+        // uni.reLaunch({
+        //     url: '/pages/home/home'
+        // }).catch(() => {
+        //     uni.reLaunch({
+        //         url: '/pages/index/index'
+        //     })
+        // })
+    }).catch((err) => {
+        if (err.errors[0].errcode == "sys_errormsg_common_20013") {
+            uni.hideLoading()
+            uni.showModal({
+                title: $t("api.message"),
+                content: $t("other.login_accountLoggedIn"),
+                confirmText: $t("common.confirm"),
+                cancelText: $t("common.cancel"),
+                success: ({ confirm }) => {
+                    if (confirm) {
+                        dologin(account, true);
+                    }
+                }
+            });
 
-  {
-    text: $t('locale.en'),
-    code: 'en',
-  },
-  {
-    text: $t('locale.zh-hans'),
-    code: 'zh-Hans',
-  },
-  {
-    text: $t('locale.zh-hant'),
-    code: 'zh-Hant',
-  },
-  {
-    text: $t('locale.ja'),
-    code: 'ja',
-  },
-]);
+        } else {
+            uni.hideLoading()
+            uni.$toast(err.errors[0].errmsg)
+            uni.reLaunch({
+                url: '/pages/index/index'
+            })
+        }
+    })
+}
 
-const onLocaleChange = e => {
-  uni.setLocale(e.code);
-  locale.value = e.code;
+const getMenuPermissions = () => {
+    uni.$API.login.getMenuPermissions().then(res => {
+        // 这是APP的菜单权限，根据权限在路由跳转的时候实现鉴权
+        const menuPermissions = res.data || []
+        // 可以将权限存入state或本地存储，后续路由跳转时校验访问权限
+        userStore.setMenuPermissions && userStore.setMenuPermissions(menuPermissions)
+        uni.setStorageSync('menuPermissions', menuPermissions)
 
-  // if (isAndroid.value) {
-  //   uni.showModal({
-  //     content: t('index.language-change-confirm'),
-  //     success: (res) => {
-  //       if (res.confirm) {
-  //         uni.setLocale(e.code);
-  //       }
-  //     }
-  //   })
-  // } else {
-  //   uni.setLocale(e.code);
-  //   locale.value = e.code;
-  // }
-};
+    })
+}
 
+async function login() {
+    // 数据检测
+    if (loginForm.value.loginName == '') {
+        uni.$toast('请输入登录账号')
+        return
+    }
+    if (loginForm.value.passWord == '') {
+        uni.$toast('请输入登录密码')
+        return
+    }
+    if (rembered.value) {
+        try {
+            uni.setStorageSync(ACCOUNT_KEY, loginForm.value.loginName)
+        } catch (e) {
+            console.log(e)
+        }
+        uni.setStorageSync(ACCOUNT_KEY, loginForm.value.loginName)
+        uni.setStorageSync(PASSWORD_KEY, loginForm.value.passWord)
+    } else {
+        uni.removeStorageSync(ACCOUNT_KEY)
+        uni.removeStorageSync(PASSWORD_KEY)
+    }
+    uni.showLoading({
+        mask: true,
+        title: '加载中'
+    })
+    uni.$API.login
+        .preLogin(loginForm.value)
+        .then(res => {
+            console.log('data',res)
+            const data = res.data
+            if (data.children && data.children.length == 1) {
+                dologin({
+                    uuid: data.children[0].uuid,
+                    accountName: data.children[0].accountName,
+                });
+            } else {
+                // 多租户登录
+                // _this.accounts = data.children;
+                // _this.showOrgs = true;
+                // _this.doing = false;
+            }
+        })
+        .catch(err => {
+            uni.$toast(err.message)
+            uni.hideLoading()
+        })
+}
 onMounted(() => {
-  let systemInfo = uni.getSystemInfoSync();
-  systemLocale.value = systemInfo.language;
-  applicationLocale.value = uni.getLocale();
-  isAndroid.value = systemInfo.platform.toLowerCase() === 'android';
-  uni.onLocaleChange(e => {
-    applicationLocale.value = e.locale;
-  });
-});
+    const token = uni.getStorageSync('token')
+    // 自动填入账号密码
+    const account = uni.getStorageSync(ACCOUNT_KEY)
+    const pwd = uni.getStorageSync(PASSWORD_KEY)
+    loginForm.value = { loginName: account, passWord: pwd }
+
+    // 使用菜单权限接口判断token有效性
+    if (token) {
+        uni.$API.login
+            .getMenuPermissions()
+            .then(res => {
+                // token有效，直接跳转主页
+                uni.reLaunch({
+                    url: '/pages/home/home'
+                })
+            })
+            .catch(() => {
+                // token失效，清楚相关信息
+                userStore.setUserInfo({})
+                uni.removeStorageSync('token')
+            })
+    }
+})
 </script>
-
-<style>
-.title {
-  font-size: 16px;
-  font-weight: bold;
-  margin-bottom: 15px;
+<style lang="scss" scoped>
+.login {
+    height: 100vh;
+    padding: 0 60rpx;
+    background-size: 100%;
+    background-repeat: no-repeat;
 }
-
-.description {
-  font-size: 14px;
-  opacity: 0.6;
-  margin-bottom: 15px;
+.logo {
+    background-size: 70%;
+    padding-top: 400rpx;
+    background-position: center bottom;
 }
-
-.detail-link {
-  font-size: 14px;
-  word-break: break-all;
+.form-wrap {
+    padding-top: 80rpx;
 }
-
-.link {
-  color: #007aff;
-  margin-left: 10px;
+.input-wrap {
+    margin-top: 40px;
+    border-bottom: 1px solid #e7e7e7;
+    display: flex;
+    align-items: center;
+    padding-bottom: 40rpx;
+    .title {
+        font-size: 32rpx;
+        font-weight: 600;
+        color: #333333;
+        font-family: 'PingFang SC', 'Courier New', Courier, monospace;
+        margin-right: 100rpx;
+    }
 }
+.button-wrap {
+    margin-top: 120rpx;
+    border-radius: 40rpx;
+    background-color: #eb5344;
 
-.locale-setting {
-  font-size: 16px;
-  font-weight: bold;
-  margin-top: 25px;
-  margin-bottom: 5px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid #f0f0f0;
+    &:active,
+    &:hover {
+        background-color: #eb3030;
+    }
 }
+.sign-in-button {
+    margin-top: 24rpx;
+    border-radius: 40rpx;
+    border: 2rpx solid #eb5344;
+    background: #fff;
+    color: #eb5344;
 
-.list-item {
-  font-size: 14px;
-  padding: 10px 0;
+    &:active,
+    &:hover {
+        background-color: #ffeeee;
+    }
 }
-
-.list-item .v {
-  margin-left: 5px;
+.eye {
+    width: 80rpx;
+    height: 40rpx;
+    background-size: auto 40rpx;
+    background-position: center center;
+    background-repeat: no-repeat;
 }
-
-.locale-item {
-  display: flex;
-  flex-direction: row;
-  padding: 10px 0;
-}
-
-.locale-item .text {
-  flex: 1;
-}
-
-.icon-check {
-  margin-right: 5px;
-  border: 2px solid #007aff;
-  border-left: 0;
-  border-top: 0;
-  height: 12px;
-  width: 6px;
-  transform-origin: center;
-  /* #ifndef APP-NVUE */
-  transition: all 0.3s;
-  /* #endif */
-  transform: rotate(45deg);
+.eye.open {
 }
 </style>
-
