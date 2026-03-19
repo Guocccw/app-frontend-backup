@@ -8,6 +8,20 @@
   "alias": {
     "@": "/"
   },
+  "h5": {
+    "devServer": {
+      "proxy": {
+        "/api": {
+          "target": "http://192.168.13.110:32228",
+          "changeOrigin": true,
+          "secure": false,
+          "pathRewrite": {
+            "^/api": ""
+          }
+        }
+      }
+    }
+  },
   /* 5+App特有相关 */
   "app-plus": {
     "usingComponents": true,
