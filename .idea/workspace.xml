@@ -4,80 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="f780f9c6-974e-45eb-b34b-cf5222a7e8f1" name="更改" comment="">
-      <change afterPath="$PROJECT_DIR$/.hbuilderx/launch.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/app-frontend.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/codeStyles/Project.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/codeStyles/codeStyleConfig.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/dictionaries/win10.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/kotlinc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/material_theme_project_new.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/prettier.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/api/index.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/api/modules/common.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/api/modules/login.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/api/service.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/stores/user.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/common.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/flex.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/index.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/mixins.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/reset.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/uni.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/style/variables.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/changelog.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/js_sdk/silence-update.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/package.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/readme.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/static/app_update_close.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/rt-uni-update/static/bg.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/changelog.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/index.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/package.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/readme.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/index.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_border.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_color.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_radius.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_space.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_styles.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_text.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/setting/_variables.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/styles/tools/functions.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/theme.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-scss/variables.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-ui/changelog.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-ui/components/uni-ui/uni-ui.vue" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-ui/package.json" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/uni_modules/uni-ui/readme.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/.nvue/app.css.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/.nvue/app.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappautomator.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappchooselocation.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniapperror.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappopenlocation.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniapppicker.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappquill.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappquillimageresize.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappscan.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/__uniappsuccess.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/app-plus/uni-app-view.umd.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/unpackage/dist/dev/cache/.app-plus/tsc/app-android/.tsbuildInfo" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/App.vue" beforeDir="false" afterPath="$PROJECT_DIR$/App.vue" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.js" beforeDir="false" afterPath="$PROJECT_DIR$/main.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pages.json" beforeDir="false" afterPath="$PROJECT_DIR$/pages.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/uni.scss" beforeDir="false" afterPath="$PROJECT_DIR$/uni.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unpackage/dist/cache/.vite/deps/_metadata.json" beforeDir="false" afterPath="$PROJECT_DIR$/unpackage/dist/cache/.vite/deps/_metadata.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/unpackage/dist/cache/.vite/deps/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/unpackage/dist/cache/.vite/deps/package.json" afterDir="false" />
-    </list>
+    <list default="true" id="f780f9c6-974e-45eb-b34b-cf5222a7e8f1" name="更改" comment="API封装， uview-plusUI插件集成修改" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -87,6 +14,11 @@
     <option name="myRunOnSave" value="true" />
   </component>
   <component name="Git.Settings">
+    <option name="PREVIOUS_COMMIT_AUTHORS">
+      <list>
+        <option value="wangqingkun &lt;wangqingkun@nkiec.com&gt;" />
+      </list>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="MavenImportPreferences">
@@ -158,11 +90,33 @@
       <workItem from="1762825780946" duration="436000" />
       <workItem from="1773440542462" duration="113000" />
       <workItem from="1773441094670" duration="435000" />
-      <workItem from="1773902119971" duration="7177000" />
+      <workItem from="1773902119971" duration="7614000" />
     </task>
+    <task id="LOCAL-00001" summary="API封装， uview-plusUI插件集成修改">
+      <option name="closed" value="true" />
+      <created>1773909733966</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1773909733966</updated>
+    </task>
+    <task id="LOCAL-00002" summary="API封装， uview-plusUI插件集成修改">
+      <option name="closed" value="true" />
+      <created>1773909886921</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1773909886921</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="feat: 移除依赖" />
+    <MESSAGE value="API封装， uview-plusUI插件集成修改" />
+    <option name="LAST_COMMIT_MESSAGE" value="API封装， uview-plusUI插件集成修改" />
   </component>
 </project>
