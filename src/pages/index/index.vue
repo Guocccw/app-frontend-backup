@@ -70,14 +70,13 @@ const dologin = (account, force) => {
         userStore.setUserInfo(res.data)
         uni.setStorageSync('token', res.data.token)
         uni.hideLoading()
-        getMenuPermissions()
-        // uni.reLaunch({
-        //     url: '/pages/home/home'
-        // }).catch(() => {
-        //     uni.reLaunch({
-        //         url: '/pages/index/index'
-        //     })
-        // })
+        uni.reLaunch({
+            url: '/pages/home/home'
+        }).catch(() => {
+            uni.reLaunch({
+                url: '/pages/index/index'
+            })
+        })
     }).catch((err) => {
         if (err.errors[0].errcode == "sys_errormsg_common_20013") {
             uni.hideLoading()
