@@ -7,11 +7,9 @@
  * @FilePath: /tsib-mobile-front/src/api/index.js
  */
 import * as login from './modules/login'
-import * as common from './modules/common'
 
 export const API = {
     login,
-    common,
 }
 
 const install = function (app) {

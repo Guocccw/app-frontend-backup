@@ -23,14 +23,14 @@ export const fileUpload = async params => await UPLOAD(`${BIZ_PATH.ossObj}/defau
 export const qryOssObject = async params => await POST(`${BIZ_PATH.ossObj}/get`, params)
 
 //安装包
-export const newest = async params => await POST('/leapower-user/w/appEdition/newest', params)
+export const newest = async params => await POST('/tsib-biz-service/boss/appedition/newest', params)
 
 /** 埋点 */
 export const trackerEvent = async params => await POST('/aida-oacl/resource/pushPageAccessLog', params, { hideLoading: true })
 
-/**
- * 待办任务数量
- *
+/** 
+ * 待办任务数量 
+ * 
  * EmpId ：10021100198905240412104526511583
  * Time：2024-12-01
  * TimeType： month
@@ -47,7 +47,7 @@ export const getTodoTasks = async params => await POST('/tsib-biz-service/app-ta
  */
 export const getDisposedTasks = async params => await POST('/tsib-biz-service/app-task/disposedTasks', params)
 
-/**
+/** 
  * 待办任务  已发起
  */
 export const getNewInitiatedTasks = async params => await POST('/tsib-biz-service/app-task/newInitiatedTasks', params)
@@ -90,19 +90,19 @@ export const addFeedback = async params => {
 };
 
 
-/**
+/** 
  * OA消息-列表
  */
 export const qryOAMessagePage = async params => await POST('/tsib-biz-service/oa-message/page', params)
-/**
+/** 
  * OA消息-已读
  */
 export const readOAMessage = async params => await POST('/tsib-biz-service/oa-message/read', params)
-/**
+/** 
  * 同步OA消息
  */
 export const syncOAMessage = async params => await POST('/tsib-biz-service/oa-message/sync', params)
-/**
+/** 
  * OA消息-数量查询
  */
 export const qryOAMessageCount = async params => await POST('/tsib-biz-service/oa-message/num', params)

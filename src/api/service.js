@@ -50,11 +50,10 @@ export function fetch(options) {
             responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
             header: {
                 // 'X-Group': 'jasper',
-                // Authentication: token,
-                'Terminal-Type': 'APP',
+                Authentication: token,
                 'Content-Type': ContentType,
-                // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
-                // 'X-Solution-Id': uni.getStorageSync('solutionId')
+                'X-Tenant-Id': uni.getStorageSync('tanentId'),
+                'X-Solution-Id': uni.getStorageSync('solutionId')
             },
             timeout: options.settings?.timeout || TIEM_OUT,
             complete: res => {
@@ -65,21 +64,19 @@ export function fetch(options) {
                 uni.stopPullDownRefresh();
             },
             success: res => {
-                console.log('options.url', options.url)
-                console.log('options', JSON.stringify(options))
-                console.log('res', JSON.stringify(res))
                 const resData = res.data
                 // TODO: 非合理， 需后端统一处理
-                if (resData.status === 'success') {
-                    resolve(res.data)
-                }  else {
-                    reject(res.data)
+                if (resData === 'success') resolve(res)
+                const { code, message, data } = resData
+                if (code === 200) {
+                    resolve(data)
+                    return
                 }
                 // 响应数据为二进制流处理(Excel导出)
                 // if (resData instanceof Blob || resData instanceof ArrayBuffer) {
                 //     resolve(res)
                 // }
-                if ([401, 201, 202].indexOf(res.statusCode) >= 0) {
+                if ([401, 201, 202].indexOf(code) >= 0) {
                     // uni.$toast(getCodeMessage(code))
                     uni.reLaunch({
                         url: '/pages/login/login'
@@ -89,15 +86,14 @@ export function fetch(options) {
                     uni.removeStorageSync('solutionId')
                 } else {
                     reject({
-                        code: res.statusCode,
-                        message: res.errMsg,
+                        code,
+                        message
                     })
                 }
                 // resolve(res.data)
             },
             fail: err => {
                 uni.$toast('接口请求异常', 3000)
-                console.log('接口请求异常', err)
                 reject(err)
             }
         })
@@ -113,7 +109,7 @@ export function uploadFile(options) {
     }
     const TIEM_OUT = 5000
     let BASE_URL = import.meta.env.VITE_PROXY_URL
-    /*  #ifdef H5*/
+    /*  #ifdef H5 */
     BASE_URL = import.meta.env.VITE_PROXY_H5_API
     /*  #endif  */
     /*  #ifdef MP-WEIXIN || APP-PLUS */

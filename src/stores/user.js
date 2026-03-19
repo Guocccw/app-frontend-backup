@@ -11,7 +11,6 @@ export const userInfoStore = defineStore('userInfo', {
             menuList: [],
             tenantId: null,
             solutionId: null,
-            menuPermissions: [],
         }
     },
     getters: {},
@@ -20,9 +19,12 @@ export const userInfoStore = defineStore('userInfo', {
         setToken(token) {
             this.token = token
         },
-        // 设置菜单权限
-        setMenuPermissions(menuPermissions) {
-            this.menuPermissions = menuPermissions
+        // 获取用户角色权限
+        getRolePermissions() {
+            uni.$API.signIn.getRolePermissionsByToken()
+                .then(res => {
+                    this.menuList = res
+                })
         },
         // 获取当前用户所属组织
         getCurrentOrg(user) {
