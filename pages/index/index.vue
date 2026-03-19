@@ -23,10 +23,9 @@
                 <view @tap="switchEye" :class="`eye ${isShowPassword ? 'open' : ''}`"></view>
             </view>
             <!-- uView Plus 按钮组件 -->
-            <u-button type="primary" @click="showTestSuc">uView Plus 测试按钮</u-button>
+            <u-button type="primary" @tap="login">登录</u-button>
             <!-- uView Plus 提示框组件 -->
             <u-toast ref="uToastRef" />
-            <button type="primary" class="button-wrap" @tap="login">登录</button>
         </view>
     </view>
 </template>
