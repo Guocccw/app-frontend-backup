@@ -1,17 +1,20 @@
 /**
  * 这里是uni-app内置的常用样式变量
  *
+ * 如果你是App开发者（插件使用者），你可以通过修改这些变量来定制自己的插件主题，实现自定义主题功能
+ *
+ * 如果你的项目同样使用了scss预处理，你也可以直接在你的 scss 代码中使用如下变量，同时无需 import 这个文件
  */
+
 /* 颜色变量 */
 
 @import "@style/mixins.scss";
 @import "@style/variables.scss";
 @import "@/uni_modules/uview-plus/theme.scss";
-// uview-plus 不需要单独引入主题文件，已通过 easycom 自动按需引入组件
 
 /* 行为相关颜色 */
 $uni-color-primary: #007aff;
-$uni-color-success: #4cd964;
+$uni-color-success: #28362a;
 $uni-color-warning: #f0ad4e;
 $uni-color-error: #dd524d;
 
