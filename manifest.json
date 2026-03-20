@@ -1,6 +1,6 @@
 {
   "name": "i18ntest",
-  "appid": "__UNI__2E2859D",
+  "appid": "__UNI__D1B4CC7",
   "description": "",
   "versionName": "1.0.1",
   "versionCode": "100",
@@ -11,12 +11,12 @@
   "h5": {
     "devServer": {
       "proxy": {
-        "/api": {
-          "target": "http://192.168.13.110:32228",
+        "/lapi": {
+          "target": "http://192.168.13.110:32228/",
           "changeOrigin": true,
           "secure": false,
           "pathRewrite": {
-            "^/api": ""
+            "^/lapi": ""
           }
         }
       }
