@@ -25,6 +25,7 @@ export default {
     console.log('APP-plus')
     // 获取本地应用资源版本号
     plus.runtime.getProperty(plus.runtime.appid, inf => {
+      console.log('inf', inf.versionCode)
         uni.$API.common
             .newest({
                 editionType: '__UNI__D1B4CC7',
