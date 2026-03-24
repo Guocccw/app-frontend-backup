@@ -14,7 +14,7 @@
         <view class="tac fs-24 indicator-value"> 82.14% </view>
       </view>
     </view>
-    <up-grid class="bg-w" :border="false" gap="30" @click="handleAppClick">
+    <up-grid class="bg-w" :border="false" gap="30 30">
       <up-grid-item
         v-for="menuItem in lowEmissionRouteMap"
         :key="menuItem.name"
@@ -25,9 +25,14 @@
           :src="getMenuIcon(menuItem)"
           width="36px"
           height="36px"
-          @click="handleAppClick"
+          @click="handleAppClick(menuItem)"
         ></up-image>
-        <up-icon v-else :size="36" name="photo"></up-icon>
+        <up-icon
+          v-else
+          :size="36"
+          name="photo"
+          @click="handleAppClick(menuItem)"
+        ></up-icon>
 
         <text class="grid-text">{{ menuItem.name }}</text>
       </up-grid-item>
@@ -54,7 +59,7 @@ const lowEmissionRouteMap = [
   },
   {
     name: '无组织排放',
-    url: '/pages/low-emission/low-emission',
+    url: '/pages/low-emission/unorganized/index',
   },
   {
     name: '清洁运输',
@@ -120,4 +125,3 @@ function handleAppClick(app) {
   }
 }
 </style>
-
