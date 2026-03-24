@@ -10,3 +10,12 @@ export const getUnorganizedEquipmentList = async params =>
 // Unorganized emission group trend
 export const getUnorganizedEquipmentTrendData = async params =>
     await POST(`${UNORGANIZED_EQUIPMENT_PATH}/getEqtGroupTrendData`, params)
+
+// 分组统计门禁台账记录
+export const getGroupForAccessControl = async params =>
+    await POST(`${LOW_EMISSION_SERVICE}/w/cleanTransportation/selectGroupForAccessControl`, params)
+  // 进出厂数据
+  export const getAccessControllist = async params =>
+    await POST(`${LOW_EMISSION_SERVICE}/w/cleanTransportation/searchPostAccessControl`, params)
+  
+  
