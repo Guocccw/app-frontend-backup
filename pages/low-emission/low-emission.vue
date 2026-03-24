@@ -1,7 +1,7 @@
 <!-- 超低排放-菜单页 -->
 <template>
   <view class="low-emission-home">
-    <view class="charts-wrap flex col">
+    <view class="top-wrap flex col">
       <view class="flex between vcenter">
         <view class="title-bar">未同步率情况</view>
         <view class="fs-12 real-refresh-btn">实时更新</view>
@@ -14,7 +14,7 @@
         <view class="tac fs-24 indicator-value"> 82.14% </view>
       </view>
     </view>
-    <up-grid class="bg-w" :border="false" gap="30 30">
+    <up-grid class="bg-w" :border="false" gap="30">
       <up-grid-item
         v-for="menuItem in lowEmissionRouteMap"
         :key="menuItem.name"
@@ -62,8 +62,12 @@ const lowEmissionRouteMap = [
     url: '/pages/low-emission/unorganized/index',
   },
   {
+    name: '进出厂车辆统计',
+    url: '/pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats',
+  },
+  {
     name: '清洁运输',
-    url: '/pages/low-emission/low-emission',
+    url: '/pages/low-emission/clean-transportation/clean-transportation',
   },
   {
     name: '视频管理',
@@ -93,7 +97,7 @@ function handleAppClick(app) {
 .low-emission-home {
   background: blue;
   overflow: hidden;
-  .charts-wrap {
+  .top-wrap {
     min-height: 280rpx;
     padding: 30rpx;
     margin: 40rpx;

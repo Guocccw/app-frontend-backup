@@ -13,7 +13,7 @@ import * as lowEmission from './modules/lowEmission'
 export const API = {
     login,
     common,
-    lowEmission,
+    lowEmission
 }
 
 const install = function (app) {

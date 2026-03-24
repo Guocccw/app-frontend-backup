@@ -33,6 +33,12 @@
       }
     },
     {
+      "path": "pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats",
+      "style": {
+        "navigationBarTitleText": "%index.title%"
+      }
+    },
+    {
       "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
       "style": {
         "disableScroll": true,
