@@ -1,13 +1,20 @@
 <!-- 超低排放-菜单页 -->
 <template>
   <view class="low-emission-home">
-    <view class="charts-wrap">
-      <view class="fw-bold fs-16">未同步率情况</view>
-      <view v-if="alarmTotal" class="fw-bold fs-14 tar"
-        >本月待处理报警（{{ alarmTotal }}）</view
-      >
+    <view class="charts-wrap flex col">
+      <view class="flex between vcenter">
+        <view class="title-bar">未同步率情况</view>
+        <view class="fs-12 real-refresh-btn">实时更新</view>
+      </view>
+      <view class="fs-12 pt-5 pb-5"> 当前统计周期：2026-03-01 00:00:00 </view>
+      <view class="flex-1 indicator-wrap">
+        <view class="fs-12 flex center p-10">
+          无组织<view class="color gray">同步率</view>
+        </view>
+        <view class="tac fs-24 indicator-value"> 82.14% </view>
+      </view>
     </view>
-    <up-grid class="bg-w" :border="false" gap="30 30" @click="handleAppClick">
+    <up-grid class="bg-w" :border="false" gap="30" @click="handleAppClick">
       <up-grid-item
         v-for="menuItem in lowEmissionRouteMap"
         :key="menuItem.name"
@@ -88,6 +95,20 @@ function handleAppClick(app) {
     background-color: white;
     box-shadow: rgba(191, 229, 224, 0.35) 16rpx 16rpx 32rpx 0px;
     border-radius: 8rpx;
+    .real-refresh-btn {
+      padding: 10rpx;
+      background-color: blue;
+      border-radius: 8rpx;
+      color: white;
+    }
+    .indicator-wrap {
+      background: rgba(0, 0, 0, 0.04);
+      border-radius: 8rpx;
+      .indicator-value {
+        font-weight: bold;
+        color: red;
+      }
+    }
   }
   .grid-text {
     font-size: 20rpx;
