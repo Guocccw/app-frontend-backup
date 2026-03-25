@@ -1,75 +1,83 @@
 {
-  "easycom": {
-    "autoscan": true,
-    "custom": {
-      "^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-      "^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-      "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
-    }
-  },
-  "pages": [
-    {
-      "path": "pages/index/index",
-      "style": {
-        "navigationBarTitleText": "%index.title%"
-      }
-    },
-    {
-      "path": "pages/home/home",
-      "style": {
-        "navigationBarTitleText": "%index.title%"
-      }
-    },
-    {
-      "path": "pages/low-emission/low-emission",
-      "style": {
-        "navigationBarTitleText": "%index.title%"
-      }
-    },
-    {
-      "path": "pages/low-emission/unorganized/index",
-      "style": {
-        "navigationBarTitleText": "%index.title%"
-      }
-    },
-    {
-      "path": "pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats",
-      "style": {
-        "navigationBarTitleText": "%index.title%"
-      }
-    },
-    {
-      "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
-      "style": {
-        "disableScroll": true,
-        "app-plus": {
-          "backgroundColorTop": "transparent",
-          "background": "transparent",
-          "titleNView": false,
-          "scrollIndicator": false,
-          "popGesture": "none",
-          "animationType": "fade-in",
-          "animationDuration": 200
+    "easycom": {
+        "autoscan": true,
+        "custom": {
+            "^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+            "^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+            "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
         }
-      }
+    },
+    "pages": [
+        {
+            "path": "pages/index/index",
+            "style": {
+                "navigationBarTitleText": "%index.title%"
+            }
+        },
+        {
+            "path": "pages/home/home",
+            "style": {
+                "navigationBarTitleText": "%index.title%"
+            }
+        },
+        {
+            "path": "pages/low-emission/low-emission",
+            "style": {
+                "navigationBarTitleText": "%index.title%"
+            }
+        },
+        {
+            "path": "pages/low-emission/unorganized/index",
+            "style": {
+                "navigationBarTitleText": "%index.title%"
+            }
+        },
+        {
+            "path": "pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats",
+            "style": {
+                "navigationBarTitleText": "进出厂车辆统计"
+            }
+        },
+        {
+            "path": "pages/low-emission/operation-statistics/operation-statistics",
+            "style": {
+                "navigationBarTitleText": "治理车辆作业统计",
+                "disableScroll": true
+            }
+        },
+        {
+            "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
+            "style": {
+                "disableScroll": true,
+                "app-plus": {
+                    "backgroundColorTop": "transparent",
+                    "background": "transparent",
+                    "titleNView": false,
+                    "scrollIndicator": false,
+                    "popGesture": "none",
+                    "animationType": "fade-in",
+                    "animationDuration": 200
+                }
+            }
+        }
+    ],
+    "tabBar": {
+        "color": "#7A7E83",
+        "selectedColor": "#007AFF",
+        "borderStyle": "black",
+        "backgroundColor": "#F8F8F8",
+        "list": [
+            {
+                "pagePath": "pages/index/index",
+                "text": "%index.home%"
+            }
+        ]
+    },
+    "globalStyle": {
+        "navigationBarTextStyle": "black",
+        "navigationBarTitleText": "uni-app",
+        "navigationBarBackgroundColor": "#F8F8F8",
+        "backgroundColor": "#F8F8F8"
     }
-  ],
-  "tabBar": {
-    "color": "#7A7E83",
-    "selectedColor": "#007AFF",
-    "borderStyle": "black",
-    "backgroundColor": "#F8F8F8",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "%index.home%"
-      }
-    ]
-  },
-  "globalStyle": {
-    "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "uni-app",
-    "navigationBarBackgroundColor": "#F8F8F8",
-    "backgroundColor": "#F8F8F8"
-  }
 }
+

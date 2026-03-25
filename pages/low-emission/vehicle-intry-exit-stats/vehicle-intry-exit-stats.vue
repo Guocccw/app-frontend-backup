@@ -184,6 +184,7 @@ function renderChart() {
   if (!chartRef.value) return;
   if (!statsData.value) {
     chartInstance?.setOption({});
+    pieChartInstance?.setOption({});
     return;
   }
   chartRef.value.init(null, chart => {
@@ -362,6 +363,7 @@ onReady(() => {
 
 onUnload(() => {
   chartInstance?.dispose();
+  pieChartInstance?.dispose();
 });
 </script>
 
