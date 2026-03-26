@@ -55,7 +55,7 @@ const lowEmissionRouteMap = [
   },
   {
     name: '有组织排放',
-    url: '/pages/low-emission/low-emission',
+    url: '/pages/low-emission/organized/index',
   },
   {
     name: '无组织排放',

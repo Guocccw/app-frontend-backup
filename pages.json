@@ -27,6 +27,12 @@
       }
     },
     {
+      "path": "pages/low-emission/organized/index",
+      "style": {
+        "navigationBarTitleText": "%index.title%"
+      }
+    },
+    {
       "path": "pages/low-emission/unorganized/index",
       "style": {
         "navigationBarTitleText": "%index.title%"
