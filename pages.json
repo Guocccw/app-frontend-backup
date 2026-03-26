@@ -39,6 +39,12 @@
       }
     },
     {
+      "path": "pages/low-emission/cameraManage/index",
+      "style": {
+        "navigationBarTitleText": "%index.title%"
+      }
+    },
+    {
       "path": "pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats",
       "style": {
         "navigationBarTitleText": "%index.title%"

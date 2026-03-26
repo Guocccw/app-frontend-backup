@@ -1,9 +1,11 @@
-import { POST } from '../service.js'
+import { GET, POST } from '../service.js'
 
 const LOW_EMISSION_SERVICE = '/imom-low-emission'
 const UNORGANIZED_EQUIPMENT_PATH = `${LOW_EMISSION_SERVICE}/w/unorg/equipment`
 const ORGANIZED_EQUIPMENT_CONFIG_PATH = `${LOW_EMISSION_SERVICE}/w/org/equipmentConfig`
 const UNORGANIZED_EQUIPMENT_HISTORY_PATH = `${LOW_EMISSION_SERVICE}/w/unorg/equipmentHistory`
+const CAMERA_PATH = '/leapower-user/w/leCamera'
+const CAMERA_STATUS_PATH = `${LOW_EMISSION_SERVICE}/w/leCamera`
 
 // Unorganized emission equipment list
 export const getUnorganizedEquipmentList = async params =>
@@ -25,7 +27,26 @@ export const getOrganizedTrendData = async params =>
 export const getGroupForAccessControl = async params =>
     await POST(`${LOW_EMISSION_SERVICE}/w/cleanTransportation/selectGroupForAccessControl`, params)
   // 进出厂数据
-  export const getAccessControllist = async params =>
+export const getAccessControllist = async params =>
     await POST(`${LOW_EMISSION_SERVICE}/w/cleanTransportation/searchPostAccessControl`, params)
+
+// Camera tree list by group
+export const getCameraTree = async params =>
+    await POST(`${CAMERA_PATH}/searchByCameraGroup`, params)
+
+// Camera online status XML
+export const getCameraStatus = async (params, settings = {}) =>
+    await POST(`${CAMERA_STATUS_PATH}/getChannelsStatus`, params, {
+        rawText: true,
+        ...settings,
+    })
+
+// Camera detail
+export const getCameraDetail = async params =>
+    await GET(
+        `${CAMERA_PATH}/${typeof params === 'object' ? params?.id : params}/get`,
+        {},
+        params?.settings
+    )
   
   

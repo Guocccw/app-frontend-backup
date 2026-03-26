@@ -71,7 +71,7 @@ const lowEmissionRouteMap = [
   },
   {
     name: '视频管理',
-    url: '/pages/low-emission/low-emission',
+    url: '/pages/low-emission/cameraManage/index',
   },
 ];
 // 应用图标
