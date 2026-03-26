@@ -8,7 +8,7 @@
     "i18n",
     "hello-i18n",
     "多语言"
-],
+  ],
   "dcloudext": {
     "sale": {
       "regular": {
@@ -88,5 +88,8 @@
     "HBuilderX": "^3.1.0",
     "uni-app": "^4.03",
     "uni-app-x": ""
+  },
+  "dependencies": {
+    "lodash": "^4.17.23"
   }
 }
