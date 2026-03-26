@@ -1,131 +1,180 @@
 <!-- 超低排放-菜单页 -->
 <template>
-  <view class="low-emission-home">
-    <view class="top-wrap flex col">
-      <view class="flex between vcenter">
-        <view class="title-bar">未同步率情况</view>
-        <view class="fs-12 real-refresh-btn">实时更新</view>
-      </view>
-      <view class="fs-12 pt-5 pb-5"> 当前统计周期：2026-03-01 00:00:00 </view>
-      <view class="flex-1 indicator-wrap">
-        <view class="fs-12 flex center p-10">
-          无组织<view class="color gray">同步率</view>
-        </view>
-        <view class="tac fs-24 indicator-value"> 82.14% </view>
-      </view>
-    </view>
-    <up-grid class="bg-w" :border="false" gap="30">
-      <up-grid-item
-        v-for="menuItem in lowEmissionRouteMap"
-        :key="menuItem.name"
-        class="pt-20"
-      >
-        <up-image
-          v-if="menuItem.menuIcon"
-          :src="getMenuIcon(menuItem)"
-          width="36px"
-          height="36px"
-          @click="handleAppClick(menuItem)"
-        ></up-image>
-        <up-icon
-          v-else
-          :size="36"
-          name="photo"
-          @click="handleAppClick(menuItem)"
-        ></up-icon>
+    <view class="low-emission-page">
+        <view class="low-emission-home">
+            <view class="top-wrap flex col">
+                <view class="flex between vcenter">
+                    <view class="title-bar">未同步率情况</view>
+                    <view class="fs-12 real-refresh-btn">实时更新</view>
+                </view>
 
-        <text class="grid-text">{{ menuItem.name }}</text>
-      </up-grid-item>
-    </up-grid>
-  </view>
-  <up-loading-page :loading="isLoading"></up-loading-page>
+                <view class="fs-12 pl-10 pt-8 pb-8 color info">
+                    当前统计周期：2026-03-01 00:00:00
+                </view>
+                <view class="flex-1 indicator-wrap flex col vcenter center">
+                    <view class="tac fs-24 pb-10 indicator-value">
+                        82.14%
+                    </view>
+                    <text class="fs-13"
+                        >无组织
+                        <text class="color info fs-12">同步率</text>
+                    </text>
+                </view>
+            </view>
+            <scroll-view class="main-scroll" scroll-y enable-back-to-top>
+                <up-grid :border="false" gap="30">
+                    <up-grid-item
+                        v-for="menuItem in lowEmissionRouteMap"
+                        :key="menuItem.name"
+                        class="pt-20 menu-item"
+                        bgColor="rgba(236, 245, 255, 0.7)"
+                    >
+                        <up-image
+                            v-if="menuItem.menuIcon"
+                            :src="getMenuIcon(menuItem)"
+                            width="36px"
+                            height="36px"
+                            @click="handleAppClick(menuItem)"
+                        ></up-image>
+                        <up-icon
+                            v-else
+                            :size="36"
+                            name="photo"
+                            @click="handleAppClick(menuItem)"
+                        ></up-icon>
+
+                        <text class="grid-text">{{ menuItem.name }}</text>
+                    </up-grid-item>
+                </up-grid>
+            </scroll-view>
+        </view>
+        <up-loading-page :loading="isLoading"></up-loading-page>
+    </view>
 </template>
 <script setup>
-import { ref, computed, nextTick } from 'vue';
-import { onLoad, onReady } from '@dcloudio/uni-app';
-import $storage from '@/common/uni_storage';
+import { ref } from 'vue';
 
 const isLoading = ref(false);
-const alarmTotal = ref(null); // 待处理报警数量
 const lowEmissionRouteMap = [
-  {
-    name: '环保大屏',
-    url: '/pages/low-emission/low-emission',
-    menuIcon: 'icon-eqt-opAlarm',
-  },
-  {
-    name: '有组织排放',
-    url: '/pages/low-emission/low-emission',
-  },
-  {
-    name: '无组织排放',
-    url: '/pages/low-emission/unorganized/index',
-  },
-  {
-    name: '进出厂车辆统计',
-    url: '/pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats',
-  },
-  {
-    name: '清洁运输',
-    url: '/pages/low-emission/clean-transportation/clean-transportation',
-  },
-  {
-    name: '视频管理',
-    url: '/pages/low-emission/low-emission',
-  },
+    {
+        name: '环保大屏',
+        url: '/pages/low-emission/low-emission',
+        menuIcon: 'icon-eqt-opAlarm',
+    },
+    {
+        name: '有组织排放',
+        url: '/pages/low-emission/low-emission',
+    },
+    {
+        name: '无组织排放',
+        url: '/pages/low-emission/unorganized/index',
+    },
+    {
+        name: '进出厂车辆统计',
+        url: '/pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats',
+    },
+    {
+        name: '治理车辆作业统计',
+        url: '/pages/low-emission/operation-statistics/operation-statistics',
+    },
+    {
+        name: '视频管理',
+        url: '/pages/low-emission/low-emission',
+    },
 ];
 // 应用图标
 function getMenuIcon(item) {
-  return `/static/image/low-emission/${item.menuIcon}.png`;
+    return `/static/image/low-emission/${item.menuIcon}.png`;
 }
 function handleAppClick(app) {
-  if (app.url) {
-    // $storage.pageParams = {
-    //   title: app.menuName,
-    //   type: app.menuNo,
-    //   children: app.children, //将下挂菜单带入
-    // };
-    uni.navigateTo({
-      url: app.url,
-    });
-  } else {
-    uni.$toast('正在开发中，敬请期待');
-  }
+    if (app.url) {
+        // $storage.pageParams = {
+        //   title: app.menuName,
+        //   type: app.menuNo,
+        //   children: app.children, //将下挂菜单带入
+        // };
+        uni.navigateTo({
+            url: app.url,
+        });
+    } else {
+        uni.$toast('正在开发中，敬请期待');
+    }
 }
 </script>
-<style lang="scss" scoped>
-.low-emission-home {
-  background: blue;
-  overflow: hidden;
-  .top-wrap {
-    min-height: 280rpx;
-    padding: 30rpx;
-    margin: 40rpx;
-    background-color: white;
-    box-shadow: rgba(191, 229, 224, 0.35) 16rpx 16rpx 32rpx 0px;
-    border-radius: 8rpx;
-    .real-refresh-btn {
-      padding: 10rpx;
-      background-color: blue;
-      border-radius: 8rpx;
-      color: white;
-    }
-    .indicator-wrap {
-      background: rgba(0, 0, 0, 0.04);
-      border-radius: 8rpx;
-      .indicator-value {
-        font-weight: bold;
-        color: red;
-      }
-    }
-  }
-  .grid-text {
-    font-size: 20rpx;
-    color: #909399;
-    padding: 10rpx 0 20rpx 0rpx;
-    /* #ifndef APP-PLUS */
-    box-sizing: border-box;
-    /* #endif */
-  }
+<style lang="scss">
+page {
+    height: 100%;
+    overflow: hidden;
 }
 </style>
+
+<style lang="scss" scoped>
+.low-emission-page {
+    height: 100%;
+    background: linear-gradient(to top, #ffffff, #4081ff);
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.low-emission-home {
+    height: 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 20rpx 20rpx 20rpx;
+
+    .top-wrap {
+        flex-shrink: 0;
+        min-height: 300rpx;
+        padding: 20rpx 30rpx 30rpx;
+        margin: 0 0 16rpx;
+        background-color: #ffffff;
+        box-shadow: rgba(191, 229, 224, 0.35) 16rpx 16rpx 32rpx 0px;
+        border-radius: 16rpx;
+        .real-refresh-btn {
+            padding: 10rpx;
+            background-color: rgba(236, 245, 255, 1);
+            border-radius: 8rpx;
+            color: #006fff;
+        }
+        .indicator-wrap {
+            background: rgb(236, 245, 255, 0.7);
+            border-radius: 8rpx;
+            .indicator-value {
+                font-weight: bold;
+                color: #006fff;
+            }
+        }
+    }
+
+    .main-scroll {
+        flex: 1;
+        height: 0;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        background: #ffffff;
+        border-radius: 16rpx;
+        overflow: hidden;
+        padding: 24rpx 20rpx 32rpx;
+    }
+
+    .grid-text {
+        font-size: 20rpx;
+        color: #909399;
+        padding: 10rpx 0 20rpx 0rpx;
+        /* #ifndef APP-PLUS */
+        box-sizing: border-box;
+        /* #endif */
+    }
+}
+</style>
+
