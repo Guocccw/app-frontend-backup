@@ -9,6 +9,7 @@
                         {{ userInfo?.orgUnit?.name }}
 
                     </view>
+                    <u-button type="primary" @click="uni.navigateTo({ url: '/pages/low-emission/low-emission' })">超低排放</u-button>
                     <u-button type="primary" @click="logout">登出</u-button>
                 </view>
             </view>

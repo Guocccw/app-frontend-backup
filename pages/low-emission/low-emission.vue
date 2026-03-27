@@ -9,11 +9,11 @@
                 </view>
 
                 <view class="fs-12 pl-10 pt-8 pb-8 color info">
-                    当前统计周期：2026-03-01 00:00:00
+                    当前统计周期：{{ formatDate(new Date(), 'yyyy/MM/dd') }}
                 </view>
                 <view class="flex-1 indicator-wrap flex col vcenter center">
                     <view class="tac fs-24 pb-10 indicator-value">
-                        82.14%
+                        {{ unorgSynchRate }}
                     </view>
                     <text class="fs-13"
                         >无组织
@@ -27,7 +27,6 @@
                         v-for="menuItem in lowEmissionRouteMap"
                         :key="menuItem.name"
                         class="pt-20 menu-item"
-                        bgColor="rgba(236, 245, 255, 0.7)"
                     >
                         <up-image
                             v-if="menuItem.menuIcon"
@@ -53,33 +52,42 @@
 </template>
 <script setup>
 import { ref } from 'vue';
+import { onReady } from '@dcloudio/uni-app';
+import { getAlarmRecordDashboard } from '@/api/modules/lowEmission';
+import { formatDate } from '@/common/utils.js';
 
 const isLoading = ref(false);
+const unorgSynchRate = ref('--');
 const lowEmissionRouteMap = [
     {
         name: '环保大屏',
         url: '/pages/low-emission/low-emission',
-        menuIcon: 'icon-eqt-opAlarm',
+        menuIcon: 'epemission',
     },
     {
         name: '有组织排放',
         url: '/pages/low-emission/low-emission',
+        menuIcon: 'informationdossier',
     },
     {
         name: '无组织排放',
         url: '/pages/low-emission/unorganized/index',
+        menuIcon: 'interestedParty',
     },
     {
         name: '进出厂车辆统计',
         url: '/pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats',
+        menuIcon: 'qaenter',
     },
     {
         name: '治理车辆作业统计',
         url: '/pages/low-emission/operation-statistics/operation-statistics',
+        menuIcon: 'qaenter2',
     },
     {
         name: '视频管理',
         url: '/pages/low-emission/low-emission',
+        menuIcon: 'cameraManage',
     },
 ];
 // 应用图标
@@ -100,6 +108,24 @@ function handleAppClick(app) {
         uni.$toast('正在开发中，敬请期待');
     }
 }
+// 查询无组织同步率
+function fetchAlarmRecordDashboard() {
+    getAlarmRecordDashboard({
+        startTime: new Date(new Date().toLocaleDateString()).getTime(),
+        endTime: new Date().getTime(),
+    })
+        .then(({ data }) => {
+            if (data?.unorgSynchRate != null) {
+                unorgSynchRate.value = `${Math.round(data.unorgSynchRate * 100)}%`;
+            }
+        })
+        .catch(err => {
+            uni.$toast(err.message);
+        });
+}
+onReady(() => {
+    fetchAlarmRecordDashboard();
+});
 </script>
 <style lang="scss">
 page {
@@ -137,7 +163,7 @@ page {
         margin: 0 0 16rpx;
         background-color: #ffffff;
         box-shadow: rgba(191, 229, 224, 0.35) 16rpx 16rpx 32rpx 0px;
-        border-radius: 16rpx;
+        border-radius: 22rpx;
         .real-refresh-btn {
             padding: 10rpx;
             background-color: rgba(236, 245, 255, 1);
@@ -146,7 +172,7 @@ page {
         }
         .indicator-wrap {
             background: rgb(236, 245, 255, 0.7);
-            border-radius: 8rpx;
+            border-radius: 22rpx;
             .indicator-value {
                 font-weight: bold;
                 color: #006fff;
@@ -162,7 +188,7 @@ page {
         max-width: 100%;
         box-sizing: border-box;
         background: #ffffff;
-        border-radius: 16rpx;
+        border-radius: 22rpx;
         overflow: hidden;
         padding: 24rpx 20rpx 32rpx;
     }

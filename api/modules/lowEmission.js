@@ -1,4 +1,4 @@
-import { POST } from '../service.js'
+import { POST, GET } from '../service.js'
 
 const LOW_EMISSION_SERVICE = '/imom-low-emission'
 const UNORGANIZED_EQUIPMENT_PATH = `${LOW_EMISSION_SERVICE}/w/unorg/equipment`
@@ -30,3 +30,7 @@ export const getCleanWorkCount = async params =>
 // 清洁车辆作业次数日均统计
 export const getWorkDayAvgCount = async params =>
     await POST(`${LOW_EMISSION_SERVICE}/w/cleanVehicle/selectCleanWorkDayAvgCount`, params)
+
+// 报警记录统计
+export const getAlarmRecordDashboard = async params =>
+    await POST(`${LOW_EMISSION_SERVICE}/w/group/alarmRecord/dashboardAlarm`, params)
