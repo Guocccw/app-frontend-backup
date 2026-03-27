@@ -66,7 +66,7 @@ const lowEmissionRouteMap = [
     },
     {
         name: '有组织排放',
-        url: '/pages/low-emission/low-emission',
+        url: '/pages/low-emission/organized/index',
         menuIcon: 'informationdossier',
     },
     {
@@ -86,7 +86,7 @@ const lowEmissionRouteMap = [
     },
     {
         name: '视频管理',
-        url: '/pages/low-emission/low-emission',
+        url: '/pages/low-emission/cameraManage/index',
         menuIcon: 'cameraManage',
     },
 ];
