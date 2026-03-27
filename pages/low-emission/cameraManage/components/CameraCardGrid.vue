@@ -1,42 +1,39 @@
 <template>
   <view class="camera-grid-wrap">
     <view class="toolbar">
-      <u-button size="mini" type="primary" @click="emit('open-filter')">
+      <u-button size="mini" type="primary" @click="handleOpenFilter">
         筛选
       </u-button>
     </view>
 
-    <view v-if="tabs.length > 0" class="tabs-wrap">
+    <view v-if="hasTabs" class="tabs-wrap">
       <u-tabs
         :list="tabList"
         :current="activeIndex"
         :scrollable="true"
         line-color="#0f56db"
         line-height="4rpx"
-        :active-style="{ color: '#0f56db', fontSize: '30rpx' }"
-        :inactive-style="{ color: '#37578d', fontSize: '30rpx' }"
-        item-style="height:72rpx;padding:0 24rpx;"
+        :active-style="TAB_ACTIVE_STYLE"
+        :inactive-style="TAB_INACTIVE_STYLE"
+        :item-style="TAB_ITEM_STYLE"
         @change="handleTabChange"
       />
     </view>
 
     <view class="grid-content">
       <view v-if="loading" class="state-tip">{{ loadingText }}</view>
-      <view v-else-if="cameras.length === 0" class="state-tip">{{
+      <view v-else-if="cameraCards.length === 0" class="state-tip">{{
         emptyText
       }}</view>
       <view v-else class="camera-list">
-        <view v-for="item in cameras" :key="item.id" class="camera-card">
+        <view v-for="item in cameraCards" :key="item.raw?.id" class="camera-card">
           <view class="card-head">
-            <text class="camera-name">{{ item.camera.name || '--' }}</text>
+            <text class="camera-name">{{ item.cameraName }}</text>
             <text
               class="camera-status"
-              :class="{
-                'camera-status-online': item.status === '1',
-                'camera-status-offline': item.status !== '1',
-              }"
+              :class="item.statusClass"
             >
-              {{ item.status === '1' ? '在线' : '离线' }}
+              {{ item.statusText }}
             </text>
           </view>
 
@@ -44,11 +41,11 @@
             <view class="card-info">
               <view class="info-row">
                 <text class="info-label">编号：</text>
-                <text class="info-value">{{ item.camera.code || '--' }}</text>
+                <text class="info-value">{{ item.cameraCode }}</text>
               </view>
               <view class="info-row">
                 <text class="info-label">通道：</text>
-                <text class="info-value">{{ item.channelNumber || '--' }}</text>
+                <text class="info-value">{{ item.channelNumber }}</text>
               </view>
             </view>
             <image
@@ -63,7 +60,7 @@
               size="small"
               plain
               type="primary"
-              @click="emit('play-history', item)"
+              @click="handlePlayHistory(item.raw)"
             >
               查看历史
             </u-button>
@@ -71,7 +68,7 @@
               size="small"
               plain
               type="primary"
-              @click="emit('play-live', item)"
+              @click="handlePlayLive(item.raw)"
             >
               实时监控
             </u-button>
@@ -84,6 +81,42 @@
 
 <script setup>
 import { computed } from 'vue';
+
+const TAB_ACTIVE_STYLE = Object.freeze({ color: '#0f56db', fontSize: '30rpx' });
+const TAB_INACTIVE_STYLE = Object.freeze({
+  color: '#37578d',
+  fontSize: '30rpx',
+});
+const TAB_ITEM_STYLE = 'height:72rpx;padding:0 24rpx;';
+const FALLBACK_TEXT = '--';
+const ONLINE_STATUS = '1';
+const ONLINE_TEXT = '在线';
+const OFFLINE_TEXT = '离线';
+
+/**
+ * @typedef {Object} TabVideoInfo
+ * @property {string | number=} code
+ * @property {string | number=} id
+ * @property {string=} name
+ */
+
+/**
+ * @typedef {Object} CameraTab
+ * @property {TabVideoInfo=} video
+ */
+
+/**
+ * @typedef {Object} CameraItem
+ * @property {string | number=} id
+ * @property {{ name?: string, code?: string }=} camera
+ * @property {string | number=} channelNumber
+ * @property {string | number=} status
+ */
+
+/**
+ * @typedef {Object} TabChangePayload
+ * @property {number=} index
+ */
 
 const props = defineProps({
   tabs: {
@@ -119,31 +152,75 @@ const emit = defineEmits([
   'play-live',
 ]);
 
-const tabList = computed(() =>
-  props.tabs.map(tab => ({
-    name: tab.video?.name || tab.video?.code || '--',
-  }))
-);
+const normalizeDisplayText = value => {
+  if (value === undefined || value === null || value === '') return FALLBACK_TEXT;
+  return String(value);
+};
 
-const activeIndex = computed(() => {
-  const index = props.tabs.findIndex(
-    tab =>
-      String(tab.video?.code || tab.video?.id) === String(props.activeTabCode)
-  );
-  return index >= 0 ? index : 0;
-});
+const resolveTabCode = tab => String(tab?.video?.code || tab?.video?.id || '');
+const resolveTabName = tab =>
+  normalizeDisplayText(tab?.video?.name || tab?.video?.code);
 
-const resolveTabIndex = (payload, index) => {
+// 兼容 u-tabs change 事件在不同端的入参形态，统一解析为索引。
+const resolveTabChangeIndex = (payload, index) => {
   if (typeof index === 'number') return index;
   if (typeof payload === 'number') return payload;
   if (payload && typeof payload.index === 'number') return payload.index;
   return 0;
 };
 
+const hasTabs = computed(() => props.tabs.length > 0);
+
+// 分组名称与激活项只由 props 派生，不维护本地副本状态。
+const tabList = computed(() =>
+  props.tabs.map(/** @param {CameraTab} tab */ tab => ({
+    name: resolveTabName(tab),
+  }))
+);
+
+const activeIndex = computed(() => {
+  const index = props.tabs.findIndex(
+    /** @param {CameraTab} tab */ tab =>
+      resolveTabCode(tab) === String(props.activeTabCode)
+  );
+  return index >= 0 ? index : 0;
+});
+
+// 卡片展示字段在脚本层统一兜底，减少模板重复判断。
+const cameraCards = computed(() =>
+  props.cameras.map(/** @param {CameraItem} cameraItem */ cameraItem => {
+    const isOnline = String(cameraItem?.status) === ONLINE_STATUS;
+    return {
+      raw: cameraItem,
+      cameraName: normalizeDisplayText(cameraItem?.camera?.name),
+      cameraCode: normalizeDisplayText(cameraItem?.camera?.code),
+      channelNumber: normalizeDisplayText(cameraItem?.channelNumber),
+      statusClass: isOnline ? 'camera-status-online' : 'camera-status-offline',
+      statusText: isOnline ? ONLINE_TEXT : OFFLINE_TEXT,
+    };
+  })
+);
+
+// 本组件只负责事件上抛，不处理业务逻辑。
+const handleOpenFilter = () => {
+  emit('open-filter');
+};
+
+const handlePlayHistory = cameraItem => {
+  emit('play-history', cameraItem);
+};
+
+const handlePlayLive = cameraItem => {
+  emit('play-live', cameraItem);
+};
+
 const handleTabChange = (payload, index) => {
-  const nextIndex = resolveTabIndex(payload, index);
+  const nextIndex = resolveTabChangeIndex(
+    /** @type {number | TabChangePayload | undefined} */ (payload),
+    index
+  );
   const tab = props.tabs[nextIndex];
-  const code = String(tab?.video?.code || tab?.video?.id || '');
+  const code = resolveTabCode(tab);
   emit('change-tab', code);
 };
 </script>

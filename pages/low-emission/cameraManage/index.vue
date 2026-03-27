@@ -39,11 +39,54 @@ import CameraCardGrid from './components/CameraCardGrid.vue';
 import CameraFilterPopup from './components/CameraFilterPopup.vue';
 import CameraVideoPopup from './components/CameraVideoPopup.vue';
 
-const LOADING_TEXT = '加载中...';
-const EMPTY_TEXT = '暂无数据';
-const FETCH_ERROR_TEXT = '摄像头数据加载失败';
-const UNSUPPORTED_TEXT = '当前端暂不支持海康插件播放，请使用 H5 端查看';
+/**
+ * @typedef {Object} CameraFilters
+ * @property {string} code
+ * @property {string} name
+ * @property {string} status
+ */
 
+/**
+ * @typedef {Object} CameraItem
+ * @property {string} id
+ * @property {Record<string, any>} camera
+ * @property {string} channelNumber
+ * @property {'0' | '1'} status
+ */
+
+/**
+ * @typedef {Object} CameraVideo
+ * @property {string=} id
+ * @property {string=} code
+ * @property {string=} name
+ * @property {string=} username
+ * @property {string=} userName
+ * @property {string=} user
+ * @property {string=} password
+ * @property {string=} passwd
+ * @property {string=} statusUrl
+ * @property {string=} url
+ * @property {string=} statusApiUrl
+ * @property {string=} ip
+ * @property {string=} host
+ * @property {string=} deviceIp
+ * @property {string | number=} port
+ * @property {string | number=} devicePort
+ */
+
+/**
+ * @typedef {Object} CameraTab
+ * @property {CameraVideo} video
+ * @property {CameraItem[]} cameraList
+ */
+
+const LOADING_TEXT = '\u52a0\u8f7d\u4e2d...';
+const EMPTY_TEXT = '\u6682\u65e0\u6570\u636e';
+const FETCH_ERROR_TEXT = '\u6444\u50cf\u5934\u6570\u636e\u52a0\u8f7d\u5931\u8d25';
+const UNSUPPORTED_TEXT =
+  '\u5f53\u524d\u7aef\u6682\u4e0d\u652f\u6301\u6d77\u5eb7\u63d2\u4ef6\u64ad\u653e\uff0c\u8bf7\u4f7f\u7528 H5 \u7aef\u67e5\u770b';
+
+/** @type {CameraFilters} */
 const DEFAULT_FILTERS = {
   code: '',
   name: '',
@@ -51,20 +94,25 @@ const DEFAULT_FILTERS = {
 };
 
 const statusOptions = [
-  { id: '2', name: '全部' },
-  { id: '1', name: '在线' },
-  { id: '0', name: '离线' },
+  { id: '2', name: '\u5168\u90e8' },
+  { id: '1', name: '\u5728\u7ebf' },
+  { id: '0', name: '\u79bb\u7ebf' },
 ];
 
+/** @type {CameraFilters} */
 const search = reactive({ ...DEFAULT_FILTERS });
+/** @type {import('vue').Ref<CameraTab[]>} */
 const tabs = ref([]);
 const activeTabCode = ref('');
 const isLoading = ref(false);
 
 const showFilterPopup = ref(false);
 const showVideoPopup = ref(false);
+/** @type {import('vue').Ref<'live' | 'history'>} */
 const videoMode = ref('live');
+/** @type {import('vue').Ref<Record<string, any>>} */
 const selectedCamera = ref({});
+/** @type {import('vue').Ref<CameraVideo | Record<string, any>>} */
 const selectedVideo = ref({});
 const videoPopupRef = ref(null);
 
@@ -107,6 +155,7 @@ const getTagValue = (source, tagName) => {
   return match?.[1] || '';
 };
 
+// 海康状态 XML 解析：优先 DOMParser，失败后回退正则，保证多环境下都可用。
 const parseCameraStatusXML = xmlText => {
   const statusMap = new Map();
   if (!xmlText || typeof xmlText !== 'string') return statusMap;
@@ -148,6 +197,7 @@ const parseCameraStatusXML = xmlText => {
   return statusMap;
 };
 
+// 查询参数规则：固定 isDelete 条件 + 可选 code/name 条件。
 const buildQueryParam = filters => {
   const condition = {
     connect: 'AND',
@@ -200,6 +250,7 @@ const buildQueryParam = filters => {
   };
 };
 
+// 摄像头树归一化：字段优先取后端值，缺失时按约定兜底，保证页面渲染稳定。
 const normalizeTabs = source => {
   const list = Array.isArray(source) ? source : [];
 
@@ -249,34 +300,6 @@ const normalizeTabs = source => {
     .filter(item => item.video.code);
 };
 
-const activeTab = computed(() => {
-  const found = tabs.value.find(
-    item => String(item.video?.code) === String(activeTabCode.value)
-  );
-  return found || tabs.value[0] || null;
-});
-
-const activeCameras = computed(() => {
-  const source = Array.isArray(activeTab.value?.cameraList)
-    ? activeTab.value.cameraList
-    : [];
-
-  const status = normalizeString(search.status || '2');
-  const code = normalizeString(search.code).toLowerCase();
-  const name = normalizeString(search.name).toLowerCase();
-
-  return source.filter(item => {
-    if (status !== '2' && normalizeStatus(item.status) !== status) return false;
-
-    const cameraCode = normalizeString(item.camera?.code).toLowerCase();
-    const cameraName = normalizeString(item.camera?.name).toLowerCase();
-
-    if (code && !cameraCode.includes(code)) return false;
-    if (name && !cameraName.includes(name)) return false;
-    return true;
-  });
-});
-
 const buildStatusParam = video => {
   const username = normalizeString(
     pickFirst(video?.username, video?.userName, video?.user)
@@ -312,6 +335,51 @@ const buildStatusParam = video => {
   };
 };
 
+const activeTab = computed(() => {
+  const found = tabs.value.find(
+    item => String(item.video?.code) === String(activeTabCode.value)
+  );
+  return found || tabs.value[0] || null;
+});
+
+const activeCameras = computed(() => {
+  const source = Array.isArray(activeTab.value?.cameraList)
+    ? activeTab.value.cameraList
+    : [];
+
+  const status = normalizeString(search.status || '2');
+  const code = normalizeString(search.code).toLowerCase();
+  const name = normalizeString(search.name).toLowerCase();
+
+  return source.filter(item => {
+    if (status !== '2' && normalizeStatus(item.status) !== status) return false;
+
+    const cameraCode = normalizeString(item.camera?.code).toLowerCase();
+    const cameraName = normalizeString(item.camera?.name).toLowerCase();
+
+    if (code && !cameraCode.includes(code)) return false;
+    if (name && !cameraName.includes(name)) return false;
+    return true;
+  });
+});
+
+const syncActiveTabCode = () => {
+  if (tabs.value.length === 0) {
+    activeTabCode.value = '';
+    return false;
+  }
+
+  const activeExists = tabs.value.some(
+    item => String(item.video?.code) === String(activeTabCode.value)
+  );
+  if (!activeExists) {
+    activeTabCode.value = String(tabs.value[0].video?.code || '');
+  }
+
+  return Boolean(activeTabCode.value);
+};
+
+// 状态回填策略：先按通道号匹配，找不到再按序号兜底。
 const applyCameraStatusToActiveTab = statusMap => {
   if (!activeTab.value) return;
   const currentCode = String(activeTab.value.video?.code);
@@ -364,16 +432,8 @@ const fetchCameraTreeData = async () => {
     const res = await uni.$API.lowEmission.getCameraTree(buildQueryParam(search));
     tabs.value = normalizeTabs(extractArrayData(res));
 
-    if (tabs.value.length === 0) {
-      activeTabCode.value = '';
+    if (!syncActiveTabCode()) {
       return;
-    }
-
-    const activeExists = tabs.value.some(
-      item => String(item.video?.code) === String(activeTabCode.value)
-    );
-    if (!activeExists) {
-      activeTabCode.value = String(tabs.value[0].video?.code || '');
     }
 
     await refreshActiveTabStatus();
@@ -387,18 +447,19 @@ const fetchCameraTreeData = async () => {
   }
 };
 
-const handleFilterApply = nextFilters => {
+const applySearchAndReload = nextFilters => {
   search.code = normalizeString(nextFilters?.code);
   search.name = normalizeString(nextFilters?.name);
   search.status = normalizeString(nextFilters?.status || '2');
   fetchCameraTreeData();
 };
 
+const handleFilterApply = nextFilters => {
+  applySearchAndReload(nextFilters);
+};
+
 const handleFilterReset = nextFilters => {
-  search.code = normalizeString(nextFilters?.code);
-  search.name = normalizeString(nextFilters?.name);
-  search.status = normalizeString(nextFilters?.status || '2');
-  fetchCameraTreeData();
+  applySearchAndReload(nextFilters);
 };
 
 const handleTabChange = async code => {
@@ -407,20 +468,28 @@ const handleTabChange = async code => {
   await refreshActiveTabStatus();
 };
 
-const handleOpenVideo = (cameraItem, mode) => {
+// 视频播放前置校验：平台能力 + 当前激活分组视频信息。
+const ensureCanOpenVideo = () => {
   let isH5 = false;
   // #ifdef H5
   isH5 = true;
   // #endif
+
   if (!isH5) {
     showToast(UNSUPPORTED_TEXT);
-    return;
+    return false;
   }
 
   if (!activeTab.value?.video) {
     showToast(FETCH_ERROR_TEXT);
-    return;
+    return false;
   }
+
+  return true;
+};
+
+const handleOpenVideo = (cameraItem, mode) => {
+  if (!ensureCanOpenVideo()) return;
 
   videoMode.value = mode;
   selectedCamera.value = {
@@ -454,3 +523,4 @@ onUnload(() => {
   flex-direction: column;
 }
 </style>
+

@@ -33,11 +33,11 @@
         <text class="form-label">状态</text>
         <view class="status-options">
           <view
-            v-for="option in statusOptions"
+            v-for="option in statusOptionItems"
             :key="option.id"
             class="status-item"
-            :class="{ 'status-item-active': localFilters.status === option.id }"
-            @click="localFilters.status = option.id"
+            :class="{ 'status-item-active': option.isActive }"
+            @click="handleStatusSelect(option.id)"
           >
             {{ option.name }}
           </view>
@@ -55,6 +55,20 @@
 <script setup>
 import { computed, reactive, watch } from 'vue';
 
+/**
+ * @typedef {Object} FilterState
+ * @property {string} code
+ * @property {string} name
+ * @property {string | number} status
+ */
+
+/**
+ * @typedef {Object} StatusOption
+ * @property {string | number} id
+ * @property {string} name
+ */
+
+/** @type {FilterState} */
 const DEFAULT_FILTERS = {
   code: '',
   name: '',
@@ -78,41 +92,74 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'close', 'apply', 'reset']);
 
-const localFilters = reactive({ ...DEFAULT_FILTERS });
+/** @returns {FilterState} */
+const cloneFilters = source => ({
+  code: source.code,
+  name: source.name,
+  status: source.status,
+});
 
-const applyFilters = source => {
-  localFilters.code = String(source?.code || '').trim();
-  localFilters.name = String(source?.name || '').trim();
-  localFilters.status = String(source?.status || '2');
+// 统一输入归一化，确保筛选参数格式稳定。
+const normalizeFilters = source => ({
+  code: String(source?.code || '').trim(),
+  name: String(source?.name || '').trim(),
+  status: String(source?.status || '2'),
+});
+
+const localFilters = reactive(cloneFilters(DEFAULT_FILTERS));
+
+const syncLocalFilters = source => {
+  const normalized = normalizeFilters(source);
+  localFilters.code = normalized.code;
+  localFilters.name = normalized.name;
+  localFilters.status = normalized.status;
 };
-
-watch(
-  () => props.show,
-  visible => {
-    if (visible) {
-      applyFilters(props.filters);
-    }
-  }
-);
 
 const popupVisible = computed({
   get: () => props.show,
   set: value => emit('update:show', value),
 });
 
+const statusOptionItems = computed(() =>
+  props.statusOptions.map(/** @param {StatusOption} option */ option => ({
+    id: option?.id,
+    name: option?.name,
+    isActive: localFilters.status === option?.id,
+  }))
+);
+
+// 打开弹窗时再同步父级筛选，避免编辑过程实时污染父组件状态。
+watch(
+  () => props.show,
+  visible => {
+    if (visible) {
+      syncLocalFilters(props.filters);
+    }
+  }
+);
+
 const handleClose = () => {
   emit('close');
 };
 
-const handleApply = () => {
-  emit('apply', { ...localFilters });
+const closePopup = () => {
   emit('update:show', false);
 };
 
+const handleStatusSelect = statusId => {
+  localFilters.status = statusId;
+};
+
+// apply/reset 仅负责上抛结果并关闭弹窗，不处理父组件查询逻辑。
+const handleApply = () => {
+  emit('apply', cloneFilters(localFilters));
+  closePopup();
+};
+
 const handleReset = () => {
-  applyFilters(DEFAULT_FILTERS);
-  emit('reset', { ...DEFAULT_FILTERS });
-  emit('update:show', false);
+  syncLocalFilters(DEFAULT_FILTERS);
+  emit('reset', cloneFilters(DEFAULT_FILTERS));
+  closePopup();
 };
 </script>
 
@@ -171,4 +218,3 @@ const handleReset = () => {
   gap: 16rpx;
 }
 </style>
-
