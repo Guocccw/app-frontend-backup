@@ -11,7 +11,6 @@
   "h5": {},
   /* 5+App特有相关 */
   "app-plus": {
-    "screenOrientation":["landscape-primary"],
     "usingComponents": true,
     "nvueStyleCompiler": "uni-app",
     "compilerVersion": 3,
