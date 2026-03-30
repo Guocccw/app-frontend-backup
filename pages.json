@@ -27,6 +27,19 @@
             }
         },
         {
+            "path": "pages/low-emission/overview/overview",
+            "style": {
+              "navigationBarTitleText": "%index.title%",
+              "pageOrientation": "landscape",
+              "mp-weixin": {
+                "pageOrientation": "landscape"
+              },
+              "mp-alipay": {
+                "pageOrientation": "landscape"
+              }
+            }
+          },
+        {
             "path": "pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats",
             "style": {
                 "navigationBarTitleText": "进出厂车辆统计"
