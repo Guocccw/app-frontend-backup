@@ -19,8 +19,8 @@ const i18n = createI18n({
 });
 
 // 导出 $t 方法
-export const $t = (key) => {
-  return i18n.global.t(key);
+export const $t = (key, values) => {
+  return i18n.global.t(key, values);
 };
 
 export default i18n;

@@ -3,8 +3,8 @@
         "autoscan": true,
         "custom": {
             "^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-			"^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-	        "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+            "^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+            "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
         }
     },
     "pages": [
@@ -62,7 +62,6 @@
             "style": {
                 "navigationBarTitleText": "%home.todoCenter%",
                 "navigationBarBackgroundColor": "#fff"
-                
             }
         },
         {
@@ -85,6 +84,13 @@
                     "animationType": "fade-in",
                     "animationDuration": 200
                 }
+            }
+        },
+        {
+            "path": "pages/server-config/server-config",
+            "style": {
+                "navigationBarTitleText": "服务器设置",
+                "disableScroll": true
             }
         }
     ],

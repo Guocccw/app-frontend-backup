@@ -10,6 +10,7 @@ const LOGIN_PATH = '/pages/index/index'
 const whiteList = [
   '/pages/index/index',
   'pages/index/index',
+  '/pages/server-config/server-config',
   // 应用更新页面（不需要登录即可进入）
   '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update'
 ]
