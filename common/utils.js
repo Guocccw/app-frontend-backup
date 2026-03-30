@@ -139,9 +139,11 @@ export const getNextDay = (date, zero = true) => {
   }
   return nextDate;
 };
+export const getStartTime = time => {
+  return time ? new Date(time).setHours(0, 0, 0, 0) : new Date().setHours(0, 0, 0, 0);
+};
 export const getEndTime = time => {
-  const nowTimeDate = time ? new Date(time) : new Date();
-  return nowTimeDate.setHours(23, 59, 59, 999);
+  return time ? new Date(time).setHours(23, 59, 59, 999) : new Date().setHours(23, 59, 59, 999);
 };
 // 获取嵌套的值
 export const getNestVal = (key, obj) => {
@@ -176,7 +178,7 @@ export function scanCode(callBack) {
     fail(res) {
       uni.$toast('扫码异常');
     },
-    complete(res) {},
+    complete(res) { },
   });
   // #endif
 }

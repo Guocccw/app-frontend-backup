@@ -61,7 +61,7 @@ const unorgSynchRate = ref('--');
 const lowEmissionRouteMap = [
     {
         name: '环保大屏',
-        url: '/pages/low-emission/low-emission',
+        url: '/pages/low-emission/overview/overview',
         menuIcon: 'epemission',
     },
     {
