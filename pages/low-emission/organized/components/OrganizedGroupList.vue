@@ -24,7 +24,7 @@
             <view class="point-metric">
               <text
                 class="point-value"
-                :class="{ 'point-value-on': point.active }"
+                :class="{ 'point-value-on': !isNaN(point.powerTagValue) }"
               >
                 {{ point.powerTagValue }}
               </text>
@@ -212,4 +212,3 @@ const handleTogglePoint = point => {
   color: #1ec842;
 }
 </style>
-

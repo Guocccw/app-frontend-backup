@@ -94,7 +94,7 @@
                     <!-- 指标值 -->
                     <text
                       class="metric-value"
-                      :class="{ 'metric-value-active': node.active }"
+                      :class="{ 'metric-value-active': !isNaN(node.value) }"
                     >
                       {{ node.value }}
                     </text>
@@ -346,6 +346,7 @@ const getTrendChartOption = () => ({
   legend: {
     data: trendChartPayload.value.legendData,
     top: 0,
+    type: 'scroll',
   },
   grid: {
     left: '3%',

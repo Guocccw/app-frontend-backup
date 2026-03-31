@@ -488,6 +488,7 @@ const getTrendChartOption = () => ({
   legend: {
     data: trendChartPayload.value.legendData,
     top: 0,
+    type: 'scroll',
   },
   grid: {
     left: '3%',
@@ -728,3 +729,4 @@ onUnload(() => {
   border-radius: 4rpx;
 }
 </style>
+
