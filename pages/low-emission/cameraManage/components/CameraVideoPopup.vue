@@ -84,7 +84,6 @@ const HISTORY_MODE = 'history';
 const TEXT = Object.freeze({
   historyTitle: '查看历史',
   liveTitle: '实时监控',
-  unsupported: '当前端暂不支持海康插件播放，请使用 H5 端查看',
   incompleteDeviceInfo: '摄像头登录信息不完整，无法播放',
   controllerMissing: 'WebVideoCtrl 不存在',
   controllerLoadFailed: 'WebVideoCtrl 加载失败',
@@ -369,16 +368,11 @@ const loadScript = src =>
   });
 
 /**
- * 获取海康播放器控制器实例。调用方默认已经在 H5 且脚本已准备完毕。
+ * 获取海康播放器控制器实例。调用方默认脚本已准备完毕。
  *
  * @returns {any}
  */
 const getWebVideoCtrl = () => {
-  // #ifndef H5
-  throw new Error(TEXT.unsupported);
-  // #endif
-
-  // #ifdef H5
   const controller = window.WebVideoCtrl;
 
   if (!controller) {
@@ -386,21 +380,14 @@ const getWebVideoCtrl = () => {
   }
 
   return controller;
-  // #endif
 };
 
 /**
  * 确保 WebVideoCtrl 全局对象可用。
- * 1. 非 H5 端直接中断
- * 2. H5 首次进入时动态加载脚本
- * 3. 多次打开弹窗时复用同一个加载 Promise
+ * 1. 首次进入时动态加载脚本
+ * 2. 多次打开弹窗时复用同一个加载 Promise
  */
 const ensureWebVideoCtrl = async () => {
-  // #ifndef H5
-  throw new Error(TEXT.unsupported);
-  // #endif
-
-  // #ifdef H5
   if (window.WebVideoCtrl) return;
 
   if (!scriptLoadingPromise) {
@@ -414,7 +401,6 @@ const ensureWebVideoCtrl = async () => {
   if (!window.WebVideoCtrl) {
     throw new Error(TEXT.controllerLoadFailed);
   }
-  // #endif
 };
 
 /**
@@ -424,12 +410,6 @@ const ensureWebVideoCtrl = async () => {
  */
 const initPlugin = () =>
   new Promise((resolve, reject) => {
-    // #ifndef H5
-    reject(new Error(TEXT.unsupported));
-    return;
-    // #endif
-
-    // #ifdef H5
     let controller;
 
     try {
@@ -460,7 +440,6 @@ const initPlugin = () =>
       },
       cbPluginErrorHandler: () => {},
     });
-    // #endif
   });
 
 /**
@@ -470,12 +449,6 @@ const initPlugin = () =>
  */
 const loginDevice = () =>
   new Promise((resolve, reject) => {
-    // #ifndef H5
-    reject(new Error(TEXT.unsupported));
-    return;
-    // #endif
-
-    // #ifdef H5
     let controller;
 
     try {
@@ -501,27 +474,19 @@ const loginDevice = () =>
     if (ret === -1) {
       resolve();
     }
-    // #endif
   });
 
 /**
  * 停止当前播放窗口中的内容。该操作是幂等的，关闭、切模式、重新回放都可安全调用。
  */
 const stopPlay = () => {
-  // #ifdef H5
   window.WebVideoCtrl?.I_StopAll?.();
-  // #endif
 };
 
 /**
  * 关闭弹窗或页面卸载时统一清理播放器资源，避免设备会话残留。
  */
 const stopAndLogout = () => {
-  // #ifndef H5
-  return;
-  // #endif
-
-  // #ifdef H5
   const controller = window.WebVideoCtrl;
 
   if (!controller) return;
@@ -532,7 +497,6 @@ const stopAndLogout = () => {
   if (identify && controller.I_Logout) {
     controller.I_Logout(identify);
   }
-  // #endif
 };
 
 /**
@@ -542,12 +506,6 @@ const stopAndLogout = () => {
  */
 const startLive = () =>
   new Promise((resolve, reject) => {
-    // #ifndef H5
-    reject(new Error(TEXT.unsupported));
-    return;
-    // #endif
-
-    // #ifdef H5
     let controller;
 
     try {
@@ -574,7 +532,6 @@ const startLive = () =>
         reject(new Error(TEXT.liveStartFailed));
       },
     });
-    // #endif
   });
 
 /**
@@ -583,11 +540,6 @@ const startLive = () =>
  * @returns {Promise<void>}
  */
 const startHistory = async () => {
-  // #ifndef H5
-  throw new Error(TEXT.unsupported);
-  // #endif
-
-  // #ifdef H5
   const controller = getWebVideoCtrl();
   const { identify } = ensureDeviceInfo();
   const channel = getPlaybackChannel();
@@ -613,7 +565,6 @@ const startHistory = async () => {
       error: () => reject(new Error(TEXT.historyStartFailed)),
     });
   });
-  // #endif
 };
 
 /**
