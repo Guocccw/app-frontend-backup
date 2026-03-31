@@ -36,7 +36,6 @@
 import { ref, onMounted } from 'vue';
 import { userInfoStore } from '@/stores/user';
 import { $t } from '@/locale';
-import { DictUtils } from '@/common/utils.js';
 const userStore = userInfoStore();
 let isShowPassword = ref(false);
 const loginForm = ref({
@@ -172,7 +171,6 @@ async function login() {
 }
 onMounted(() => {
   // 初始化字典数据
-  DictUtils.getDicts();
   const token = uni.getStorageSync('token');
   // 自动填入账号密码
   const account = uni.getStorageSync(ACCOUNT_KEY);

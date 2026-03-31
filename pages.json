@@ -21,56 +21,6 @@
             }
         },
         {
-            "path": "pages/low-emission/low-emission",
-            "style": {
-                "navigationBarTitleText": "%index.title%"
-            }
-        },
-        {
-            "path": "pages/low-emission/overview/overview",
-            "style": {
-              "navigationBarTitleText": "%index.title%",
-              "pageOrientation": "landscape",
-              "mp-weixin": {
-                "pageOrientation": "landscape"
-              },
-              "mp-alipay": {
-                "pageOrientation": "landscape"
-              }
-            }
-          },
-        {
-            "path": "pages/low-emission/vehicle-intry-exit-stats/vehicle-intry-exit-stats",
-            "style": {
-                "navigationBarTitleText": "进出厂车辆统计"
-            }
-        },
-        {
-            "path": "pages/low-emission/operation-statistics/operation-statistics",
-            "style": {
-                "navigationBarTitleText": "治理车辆作业统计",
-                "disableScroll": true
-            }
-        },
-        {
-          "path": "pages/low-emission/organized/index",
-          "style": {
-            "navigationBarTitleText": "%index.title%"
-          }
-        },
-        {
-          "path": "pages/low-emission/unorganized/index",
-          "style": {
-            "navigationBarTitleText": "%index.title%"
-          }
-        },
-        {
-          "path": "pages/low-emission/cameraManage/index",
-          "style": {
-            "navigationBarTitleText": "%index.title%"
-          }
-        },
-        {
             "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
             "style": {
                 "disableScroll": true,
