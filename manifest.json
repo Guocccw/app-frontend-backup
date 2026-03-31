@@ -20,12 +20,22 @@
             "autoclose" : true,
             "delay" : 0
         },
+        "webview": {
+            "javascriptEnabled": true,
+            "domStorageEnabled": true
+        },
+        "android": {
+            "webview": {
+                "mixedContentMode": "always"
+            }
+        },
         /* 模块配置 */
         "modules" : {},
         /* 应用发布信息 */
         "distribute" : {
             /* android打包配置 */
             "android" : {
+                "usesCleartextTraffic": true,
                 "permissions" : [
                     "<uses-permission android:name=\"android.permission.INTERNET\"/>",
                     "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
@@ -44,18 +54,6 @@
                     "<uses-feature android:name=\"android.hardware.camera\"/>",
                     "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
                 ]
-            },
-            "android": {
-                "ssl": {
-                    "untrustedca": "accept"
-                },
-                "usesCleartextTraffic": true,
-                "networkSecurityConfig": {
-                    "domains": ["*.sinoma.com.cn"]
-                },
-                "webview": {
-                    "mixedContentMode": "compatibility"
-                }
             },
             /* ios打包配置 */
             "ios" : {
