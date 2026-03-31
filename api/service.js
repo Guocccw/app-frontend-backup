@@ -34,7 +34,7 @@ export function fetch(options) {
     /* #ifdef H5 */
     BASE_URL = import.meta.env.VITE_PROXY_H5_API
     /*  #endif  */
-    /*  #ifdef MP-WEIXIN || APP-PLUS */
+    /*  #ifdef MP-WEIXIN */
     BASE_URL = import.meta.env.VITE_PROXY_WX_API
     /*  #endif  */
 
@@ -116,7 +116,7 @@ export function uploadFile(options) {
     /*  #ifdef H5*/
     BASE_URL = import.meta.env.VITE_PROXY_H5_API
     /*  #endif  */
-    /*  #ifdef MP-WEIXIN || APP-PLUS */
+    /*  #ifdef MP-WEIXIN */
     BASE_URL = import.meta.env.VITE_PROXY_WX_API
     /*  #endif  */
     return new Promise((resolve, reject) => {

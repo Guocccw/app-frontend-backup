@@ -25,7 +25,7 @@ export default ({ mode }) => {
             // 设置 https 代理
             proxy: {
                 '/lapi': {
-                    target: 'http://192.168.13.110:32226',
+                    target: 'http://192.168.13.109:32226',
                     changeOrigin: true,
                     rewrite: path => path.replace(new RegExp('^/lapi'), '/')
                 }
