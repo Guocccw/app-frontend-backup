@@ -27,6 +27,7 @@
             /* android打包配置 */
             "android" : {
                 "permissions" : [
+                    "<uses-permission android:name=\"android.permission.INTERNET\"/>",
                     "<uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>",
                     "<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
                     "<uses-permission android:name=\"android.permission.VIBRATE\"/>",
@@ -44,9 +45,24 @@
                     "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
                 ]
             },
+            "android": {
+                "ssl": {
+                    "untrustedca": "accept"
+                },
+                "usesCleartextTraffic": true,
+                "networkSecurityConfig": {
+                    "domains": ["*.sinoma.com.cn"]
+                },
+                "webview": {
+                    "mixedContentMode": "compatibility"
+                }
+            },
             /* ios打包配置 */
             "ios" : {
-                "dSYMs" : false
+                "dSYMs" : false,
+                "appTransportSecurity": {
+                    "allowsArbitraryLoads": true
+                }
             },
             /* SDK配置 */
             "sdkConfigs" : {}
