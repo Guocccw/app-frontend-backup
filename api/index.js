@@ -8,10 +8,12 @@
  */
 import * as login from './modules/login'
 import * as common from './modules/common'
+import * as lowEmission from './modules/lowEmission'
 
 export const API = {
     login,
     common,
+    lowEmission
 }
 
 const install = function (app) {

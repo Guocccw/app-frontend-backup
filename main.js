@@ -1,6 +1,7 @@
 import App from './App';
 import { createSSRApp } from 'vue';
 import api, { API } from './api';
+import notice from '@/common/notice'
 import { createPinia } from 'pinia';
 import $t from './locale/index';
 import uviewPlus from '@/uni_modules/uview-plus';
@@ -25,6 +26,7 @@ export function createApp() {
 
 
   uni.$API = API;
+  Object.assign(uni, { ...notice })
   return {
     app,
   };

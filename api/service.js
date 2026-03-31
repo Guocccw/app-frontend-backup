@@ -34,7 +34,7 @@ export function fetch(options) {
     /* #ifdef H5 */
     BASE_URL = import.meta.env.VITE_PROXY_H5_API
     /*  #endif  */
-    /*  #ifdef MP-WEIXIN || APP-PLUS */
+    /*  #ifdef MP-WEIXIN */
     BASE_URL = import.meta.env.VITE_PROXY_WX_API
     /*  #endif  */
 
@@ -82,7 +82,7 @@ export function fetch(options) {
                 if ([401, 201, 202].indexOf(res.statusCode) >= 0) {
                     // uni.$toast(getCodeMessage(code))
                     uni.reLaunch({
-                        url: '/pages/login/login'
+                        url: '/pages/index/index'
                     })
                     uni.removeStorageSync('token')
                     uni.removeStorageSync('tanentId')
@@ -116,7 +116,7 @@ export function uploadFile(options) {
     /*  #ifdef H5*/
     BASE_URL = import.meta.env.VITE_PROXY_H5_API
     /*  #endif  */
-    /*  #ifdef MP-WEIXIN || APP-PLUS */
+    /*  #ifdef MP-WEIXIN */
     BASE_URL = import.meta.env.VITE_PROXY_WX_API
     /*  #endif  */
     return new Promise((resolve, reject) => {
@@ -154,7 +154,7 @@ export function uploadFile(options) {
                     if ([401, 201, 202].indexOf(code) >= 0) {
                         uni.$toast(getCodeMessage(code))
                         uni.reLaunch({
-                            url: '/pages/login/login'
+                            url: '/pages/index/index'
                         })
                         uni.removeStorageSync('token')
                         uni.removeStorageSync('tanentId')
@@ -177,7 +177,7 @@ export function uploadFile(options) {
 
 function toLogin() {
     uni.reLaunch({
-        url: '/pages/login/login'
+        url: '/pages/index/index'
     })
     uni.removeStorageSync('token')
     uni.removeStorageSync('tanentId')
