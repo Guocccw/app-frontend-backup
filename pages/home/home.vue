@@ -4,9 +4,9 @@
         <view class="user-info">
             <view class="info-left">
                 <view class="user-text">
-                    <view class="hello">你好,{{ userStore.userInfo?.name }}</view>
+                    <view class="hello">你好,{{ userInfo?.personName }}</view>
                     <view class="name" @click="changeOrg">
-                        {{ userInfo?.orgUnit?.name }}
+                        {{ userInfo?.currentOrgName }}
 
                     </view>
                     <u-button type="primary" @click="uni.navigateTo({ url: '/pages/low-emission/low-emission' })">超低排放</u-button>

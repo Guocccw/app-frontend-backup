@@ -166,7 +166,7 @@ async function login() {
       }
     })
     .catch(err => {
-      showToast(err.message, 'false');
+      showToast(err.errors[0].errmsg, 'false');
       uni.hideLoading();
     });
 }

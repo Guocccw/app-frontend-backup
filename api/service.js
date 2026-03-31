@@ -82,7 +82,7 @@ export function fetch(options) {
                 if ([401, 201, 202].indexOf(res.statusCode) >= 0) {
                     // uni.$toast(getCodeMessage(code))
                     uni.reLaunch({
-                        url: '/pages/login/login'
+                        url: '/pages/index/index'
                     })
                     uni.removeStorageSync('token')
                     uni.removeStorageSync('tanentId')
@@ -154,7 +154,7 @@ export function uploadFile(options) {
                     if ([401, 201, 202].indexOf(code) >= 0) {
                         uni.$toast(getCodeMessage(code))
                         uni.reLaunch({
-                            url: '/pages/login/login'
+                            url: '/pages/index/index'
                         })
                         uni.removeStorageSync('token')
                         uni.removeStorageSync('tanentId')
@@ -177,7 +177,7 @@ export function uploadFile(options) {
 
 function toLogin() {
     uni.reLaunch({
-        url: '/pages/login/login'
+        url: '/pages/index/index'
     })
     uni.removeStorageSync('token')
     uni.removeStorageSync('tanentId')
