@@ -728,7 +728,7 @@ onUnload(() => {
 
 .tabs-wrap {
   position: sticky;
-  top: 44px;
+  top: 61rpx;
   z-index: 100;
 }
 
