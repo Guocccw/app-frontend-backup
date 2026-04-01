@@ -1,41 +1,50 @@
 <template>
   <!-- 非组织设备页面主容器 -->
   <view class="unorganized-page">
-    <!-- 车间选择标签栏 -->
-    <view class="workshop-tabs">
-      <u-tabs
-        :list="workshopTabList"
-        :current="activeWorkshop"
-        :scrollable="false"
-        line-color="#0f56db"
-        line-width="44rpx"
-        line-height="4rpx"
-        :active-style="{ color: '#0f56db', fontWeight: 600, fontSize: '30rpx' }"
-        :inactive-style="{ color: '#37578d', fontSize: '30rpx' }"
-        item-style="height:72rpx;padding:0;"
-        @change="handleWorkshopChange"
-      />
-    </view>
+    <view class="tabs-wrap">
+      <!-- 车间选择标签栏 -->
+      <view class="workshop-tabs">
+        <u-tabs
+          :list="workshopTabList"
+          :current="activeWorkshop"
+          :scrollable="false"
+          line-color="#0f56db"
+          line-width="44rpx"
+          line-height="4rpx"
+          :active-style="{
+            color: '#0f56db',
+            fontWeight: 600,
+            fontSize: '30rpx',
+          }"
+          :inactive-style="{ color: '#37578d', fontSize: '30rpx' }"
+          item-style="height:72rpx;padding:0;"
+          @change="handleWorkshopChange"
+        />
+      </view>
 
-    <!-- 设备类别选择标签栏 -->
-    <view class="category-tabs">
-      <u-tabs
-        :list="categoryTabList"
-        :current="activeCategory"
-        :scrollable="true"
-        line-color="#0f56db"
-        line-width="44rpx"
-        line-height="4rpx"
-        :active-style="{ color: '#0f56db', fontWeight: 600, fontSize: '28rpx' }"
-        :inactive-style="{
-          color: '#0d3c69',
-          fontWeight: 500,
-          fontSize: '28rpx',
-        }"
-        item-style="height:64rpx;padding:0 24rpx;"
-        @change="handleCategoryChange"
-      />
-    </view>
+      <!-- 设备类别选择标签栏 -->
+      <view class="category-tabs">
+        <u-tabs
+          :list="categoryTabList"
+          :current="activeCategory"
+          :scrollable="true"
+          line-color="#0f56db"
+          line-width="44rpx"
+          line-height="4rpx"
+          :active-style="{
+            color: '#0f56db',
+            fontWeight: 600,
+            fontSize: '28rpx',
+          }"
+          :inactive-style="{
+            color: '#0d3c69',
+            fontWeight: 500,
+            fontSize: '28rpx',
+          }"
+          item-style="height:64rpx;padding:0 24rpx;"
+          @change="handleCategoryChange"
+        /> </view
+    ></view>
 
     <!-- 设备组数据展示区域 -->
     <view class="sections-wrap">
@@ -358,6 +367,9 @@ const getTrendChartOption = () => ({
   xAxis: {
     type: 'time',
     boundaryGap: false,
+    axisLabel: {
+      hideOverlap: true,
+    },
   },
   yAxis: {
     type: 'value',
@@ -407,10 +419,15 @@ const renderTrendChart = async () => {
 
   const option = getTrendChartOption();
 
-  trendChartRef.value.init(null, chart => {
-    trendChartInstance = chart;
-    applyTrendChartOption(option);
-  });
+  trendChartRef.value.init(
+    null,
+    chart => {
+      trendChartInstance = chart;
+      applyTrendChartOption(option);
+    },
+    null,
+    { locale: 'zh-CN' }
+  );
 };
 
 // 解析标签索引
@@ -705,6 +722,12 @@ onUnload(() => {
   align-items: center;
 }
 
+.tabs-wrap {
+  position: sticky;
+  top: 44px;
+  z-index: 100;
+}
+
 /* 车间标签栏内部样式调整 */
 .workshop-tabs :deep(.u-tabs) {
   width: 100%;
@@ -947,4 +970,3 @@ onUnload(() => {
   margin: 10rpx auto;
 }
 </style>
-

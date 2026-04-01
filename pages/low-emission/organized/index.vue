@@ -1,32 +1,40 @@
 <template>
   <view class="organized-page">
-    <view v-if="groupTabList.length > 0" class="group-tabs">
-      <u-tabs
-        :list="groupTabList"
-        :current="activeGroupTab"
-        :scrollable="false"
-        line-color="#0f56db"
-        line-width="44rpx"
-        line-height="4rpx"
-        :active-style="{ color: '#0f56db', fontWeight: 600, fontSize: '30rpx' }"
-        :inactive-style="{ color: '#37578d', fontSize: '30rpx' }"
-        item-style="height:72rpx;padding:0;"
-        @change="handleGroupTabChange"
-      />
-    </view>
-
-    <view class="toolbar">
-      <view class="toolbar-left">
-        <text class="toolbar-title">设备点位</text>
-        <text class="toolbar-count">已选 {{ selectedPointIds.length }} 项</text>
+    <view class="tabs-wrap">
+      <view v-if="groupTabList.length > 0" class="group-tabs">
+        <u-tabs
+          :list="groupTabList"
+          :current="activeGroupTab"
+          :scrollable="false"
+          line-color="#0f56db"
+          line-width="44rpx"
+          line-height="4rpx"
+          :active-style="{
+            color: '#0f56db',
+            fontWeight: 600,
+            fontSize: '30rpx',
+          }"
+          :inactive-style="{ color: '#37578d', fontSize: '30rpx' }"
+          item-style="height:72rpx;padding:0;"
+          @change="handleGroupTabChange"
+        />
       </view>
-      <view class="toolbar-actions">
-        <u-button size="small" type="primary" @click="handleViewTrend">
-          {{ TREND_TEXT }}
-        </u-button>
-        <u-button size="small" plain @click="clearSelected">{{
-          CLEAR_TEXT
-        }}</u-button>
+
+      <view class="toolbar">
+        <view class="toolbar-left">
+          <text class="toolbar-title">设备点位</text>
+          <text class="toolbar-count"
+            >已选 {{ selectedPointIds.length }} 项</text
+          >
+        </view>
+        <view class="toolbar-actions">
+          <u-button size="small" type="primary" @click="handleViewTrend">
+            {{ TREND_TEXT }}
+          </u-button>
+          <u-button size="small" plain @click="clearSelected">{{
+            CLEAR_TEXT
+          }}</u-button>
+        </view>
       </view>
     </view>
 
@@ -500,6 +508,9 @@ const getTrendChartOption = () => ({
   xAxis: {
     type: 'time',
     boundaryGap: false,
+    axisLabel: {
+      hideOverlap: true,
+    },
   },
   yAxis: {
     type: 'value',
@@ -540,10 +551,15 @@ const renderTrendChart = () => {
     if (!chartRef) return;
 
     const option = getTrendChartOption();
-    chartRef.init(null, chart => {
-      trendChartInstance = chart;
-      applyTrendChartOption(option);
-    });
+    chartRef.init(
+      null,
+      chart => {
+        trendChartInstance = chart;
+        applyTrendChartOption(option);
+      },
+      null,
+      { locale: 'zh-CN' }
+    );
   });
 };
 
@@ -710,6 +726,12 @@ onUnload(() => {
   height: 58rpx;
 }
 
+.tabs-wrap {
+  position: sticky;
+  top: 44px;
+  z-index: 100;
+}
+
 .group-tabs {
   background: #ffffff;
   border-bottom: 1rpx solid #e8eef5;
@@ -729,4 +751,3 @@ onUnload(() => {
   border-radius: 4rpx;
 }
 </style>
-
