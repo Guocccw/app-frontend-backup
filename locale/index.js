@@ -14,7 +14,7 @@ const messages = {
 // 创建 i18n 实例
 const i18n = createI18n({
   legacy: false,
-  locale: uni.getLocale() || "zh-Hans",
+  locale: en, //uni.getLocale() || "zh-Hans",
   messages,
 });
 
