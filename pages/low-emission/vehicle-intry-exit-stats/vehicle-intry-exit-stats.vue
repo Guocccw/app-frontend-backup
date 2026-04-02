@@ -99,8 +99,8 @@ import {
 } from '@/common/utils';
 
 const STATS_CONFIG = [
-  { label: '日累计运输车次', key: 'totalVehicleTimes' },
-  { label: '日累计车辆数量', key: 'totalVehicleNum' },
+  { label: '累计运输车次', key: 'totalVehicleTimes' },
+  { label: '累计车辆数量', key: 'totalVehicleNum' },
 ];
 const TABLE_COLUMNS = [
   { label: '进出厂时间', prop: '_passTime', widthRpx: 300, align: 'left' },

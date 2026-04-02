@@ -16,7 +16,7 @@ import { ref } from 'vue';
 import { onUnload, onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user';
 
-const WEBVIEW_BASE = import.meta.env.VITE_PROX_LOW_EMISSION_URL;
+const WEBVIEW_BASE = import.meta.env.VITE_PROXY_LOW_EMISSION_URL;
 
 const userStore = userInfoStore();
 
