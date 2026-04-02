@@ -29,14 +29,7 @@
         {
             "path": "pages/low-emission/overview/overview",
             "style": {
-              "navigationBarTitleText": "%index.title%",
-              "pageOrientation": "landscape",
-              "mp-weixin": {
-                "pageOrientation": "landscape"
-              },
-              "mp-alipay": {
-                "pageOrientation": "landscape"
-              }
+              "navigationBarTitleText": "%index.title%"
             }
           },
         {

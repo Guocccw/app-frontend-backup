@@ -1,13 +1,6 @@
 <template>
   <view class="overview-page" :style="safeAreaStyleVars">
-    <!-- #ifdef H5 -->
-    <view class="rotate-box" ref="boxRef">
-      <web-view class="overview-web" :src="url" />
-    </view>
-    <!-- #endif -->
-    <!-- #ifndef H5 -->
     <web-view class="overview-web" :src="url" />
-    <!-- #endif -->
   </view>
 </template>
 
@@ -71,83 +64,26 @@ function refreshWebviewUrl() {
 }
 
 // #ifdef APP-PLUS
-function tryAppLockLandscape() {
+function tryAppLockPortrait() {
   try {
-    plus.screen.lockOrientation('landscape-primary');
+    setTimeout(() => {
+      plus.screen.lockOrientation('portrait-primary');
+    }, 220);
   } catch (e) {
     console.warn('lockOrientation', e);
   }
 }
-function tryAppUnlockOrientation() {
+function tryAppLockLandscape() {
   try {
-    plus.screen.unlockOrientation();
+    plus.screen.lockOrientation('landscape-primary');
   } catch (e) {
     console.warn('unlockOrientation', e);
   }
 }
 // #endif
 
-// #ifdef H5
-import { onUnmounted } from 'vue';
-
-const boxRef = ref(null);
-
-function tryH5LockLandscape() {
-  if (typeof window === 'undefined' || !window.screen) return;
-  const scr = window.screen;
-  if (scr.orientation && typeof scr.orientation.lock === 'function') {
-    scr.orientation.lock('landscape').catch(() => {});
-    return;
-  }
-  if (typeof scr.lockOrientation === 'function')
-    scr.lockOrientation('landscape');
-  else if (typeof scr.mozLockOrientation === 'function')
-    scr.mozLockOrientation('landscape');
-  else if (typeof scr.msLockOrientation === 'function')
-    scr.msLockOrientation('landscape');
-}
-
-function tryH5UnlockOrientation() {
-  if (typeof window === 'undefined' || !window.screen) return;
-  const scr = window.screen;
-  if (scr.orientation && typeof scr.orientation.unlock === 'function') {
-    scr.orientation.unlock();
-  }
-}
-
-function fixH5Rotate() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const el = boxRef.value;
-  if (!el) return;
-  if (w < h) {
-    el.style.width = `${h}px`;
-    el.style.height = `${w}px`;
-    el.style.transform = 'rotate(90deg)';
-    el.style.transformOrigin = 'center center';
-    el.style.position = 'absolute';
-    el.style.left = '0';
-    el.style.top = `${(h - w) / 2}px`;
-  } else {
-    el.style.width = '100%';
-    el.style.height = '100%';
-    el.style.transform = 'none';
-    el.style.top = '0';
-  }
-}
-
-onUnmounted(() => {
-  window.removeEventListener('resize', fixH5Rotate);
-  tryH5UnlockOrientation();
-});
-// #endif
-
 onMounted(() => {
   applySafeAreaFromSystem();
-  // #ifdef H5
-  setTimeout(fixH5Rotate, 100);
-  window.addEventListener('resize', fixH5Rotate);
-  // #endif
 });
 
 /** 首次进入与从其他页返回都会触发：刷新带 token 的地址；各端横屏在页面可见时锁定 */
@@ -157,14 +93,11 @@ onShow(() => {
   // #ifdef APP-PLUS
   tryAppLockLandscape();
   // #endif
-  // #ifdef H5
-  tryH5LockLandscape();
-  // #endif
 });
 
 onUnload(() => {
   // #ifdef APP-PLUS
-  tryAppUnlockOrientation();
+  tryAppLockPortrait();
   // #endif
 });
 </script>
@@ -179,7 +112,10 @@ onUnload(() => {
   right: max(env(safe-area-inset-right), var(--overview-safe-right, 0px));
   top: max(constant(safe-area-inset-top), var(--overview-safe-top, 0px));
   top: max(env(safe-area-inset-top), var(--overview-safe-top, 0px));
-  bottom: max(constant(safe-area-inset-bottom), var(--overview-safe-bottom, 0px));
+  bottom: max(
+    constant(safe-area-inset-bottom),
+    var(--overview-safe-bottom, 0px)
+  );
   bottom: max(env(safe-area-inset-bottom), var(--overview-safe-bottom, 0px));
   overflow: hidden;
   box-sizing: border-box;
@@ -191,12 +127,4 @@ onUnload(() => {
   height: 100%;
   display: block;
 }
-
-/* #ifdef H5 */
-.rotate-box {
-  width: 100%;
-  height: 100%;
-}
-/* #endif */
 </style>
-
