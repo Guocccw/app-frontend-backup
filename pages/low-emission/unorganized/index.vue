@@ -349,7 +349,12 @@ const getTrendChartOption = () => ({
         const value = Array.isArray(item.value) ? item.value[1] : item.value;
         return `${item.marker}${item.seriesName}: ${value ?? '--'}`;
       });
+      // #ifdef H5
       return `${title}<br/>${lines.join('<br/>')}`;
+      // #endif
+      // #ifndef H5
+      return `${title}\n${lines.join('\n')}`;
+      // #endif
     },
   },
   legend: {
