@@ -9,6 +9,7 @@ const LOGIN_PATH = '/pages/index/index'
 /** 白名单：无需登录即可访问的页面 path（与 pages.json 中 path 一致，可带前缀 /） */
 const whiteList = [
   '/pages/index/index',
+  '/pages/server-config/server-config',
   // 应用更新页面（不需要登录即可进入）
   '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update'
 ]

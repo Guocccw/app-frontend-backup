@@ -19,6 +19,14 @@
             "style": {
                 "navigationBarTitleText": "%index.title%"
             }
+            
+        },
+        {
+          "path": "pages/server-config/server-config",
+          "style": {
+              "navigationBarTitleText": "服务器设置",
+              "disableScroll": true
+            }
         },
         {
             "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
