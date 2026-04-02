@@ -24,7 +24,7 @@ function getToken() {
 function buildWebviewUrl() {
   const t = getToken();
   if (!t) return WEBVIEW_BASE;
-  return `${WEBVIEW_BASE}?access_token=${encodeURIComponent(String(t))}`;
+  return `${WEBVIEW_BASE}?access_token=${encodeURIComponent(String(t))}&orgId=${userStore.userInfo?.currentOrgId}`;
 }
 
 const url = ref(buildWebviewUrl());
