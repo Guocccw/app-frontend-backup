@@ -1,0 +1,7 @@
+{
+  "gitlens.hovers.enabled": true,
+  "gitlens.hovers.annotations.enabled": true,
+  "gitlens.hovers.currentLine.enabled": true,
+  "gitlens.hovers.currentLine.over": "line"
+}
+
