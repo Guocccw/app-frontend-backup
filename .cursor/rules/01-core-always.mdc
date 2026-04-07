@@ -1,0 +1,16 @@
+---
+description: IMOM 全局基础规范（代码风格、改动边界、跨端意识）
+alwaysApply: true
+---
+
+# Core Always
+
+- 使用 2 空格缩进，默认单引号，语句末尾保留分号。
+- 仅使用 JavaScript 方案；不要引入 TypeScript（`.ts`、`lang="ts"`、类型接口声明）。
+- 命名规范：变量/函数 `camelCase`，组件 `PascalCase`，常量 `UPPER_CASE`。
+- Vue 3 优先 `script setup` + Composition API（`ref/reactive/computed`）。
+- 样式优先 `scoped`；全局通用样式变量统一定义在根目录 `uni.scss`，页面内优先复用，不在页面私建重复变量池。
+- 只改需求相关代码，不做无关重构或大规模格式化。
+- 新增逻辑需覆盖边界与异常分支，避免 loading 悬挂或静默失败。
+- 涉及平台能力默认考虑 `APP-PLUS/H5/MP` 差异，必要时使用条件编译。
+- 页面生命周期优先使用 uni-app 页面写法（如 `onLoad` 选项或现有项目模式），不要引入 `@dcloudio/uni-app` 导入式 hooks。

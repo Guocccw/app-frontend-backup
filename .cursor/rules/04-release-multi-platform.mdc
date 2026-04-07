@@ -1,0 +1,18 @@
+---
+description: 发版与多端配置规范（manifest/pages/env/update）
+globs: "{manifest.json,pages.json,vite.config.js,.env.*,App.vue,uni_modules/**}"
+alwaysApply: false
+---
+
+# Release Multi Platform
+
+- `manifest.json` 改动保持 `appid/versionCode/权限` 可追溯，新增权限需有业务理由。
+- `pages.json` 导航与页面路径变更时，检查启动页、登录页、升级页可达性。
+- 更新插件路径保持有效（`rt-uni-update` 页面地址不可误改）。
+- 代理与环境差异只在 `.env.*`、`vite.config.js` 维护，禁止硬编码域名。
+- 涉及原生能力优先条件编译隔离平台分支，避免运行时混杂判断。
+
+# Harmony Readiness
+
+- 安卓/iOS专有能力需要给出鸿蒙降级或兼容策略。
+- 核心流程不依赖单平台私有 API 的唯一实现。

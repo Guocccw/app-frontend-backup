@@ -272,7 +272,7 @@ onMounted(() => {
 
 .input-wrap {
     margin-top: 40px;
-    border-bottom: 1px solid #e7e7e7;
+    border-bottom: 1px solid $borderLightColor;
     display: flex;
     align-items: center;
     padding-bottom: 40rpx;
@@ -280,7 +280,7 @@ onMounted(() => {
     .title {
         font-size: 32rpx;
         font-weight: 600;
-        color: #333333;
+        color: $textColor;
         font-family: 'PingFang SC', 'Courier New', Courier, monospace;
         margin-right: 100rpx;
     }
@@ -301,7 +301,7 @@ onMounted(() => {
   margin-top: 24rpx;
   border-radius: 40rpx;
   border: 2rpx solid #eb5344;
-  background: #fff;
+  background: $appLightBgColor;
   color: #eb5344;
 
   &:active,
@@ -323,13 +323,13 @@ onMounted(() => {
 .tenant-dialog {
     width: 80%;
     padding: 40rpx;
-    background-color: #fff;
+    background-color: $appLightBgColor;
     border-radius: 10rpx;
 
     .dialog-title {
         font-size: 24rpx;
         font-weight: 600;
-        color: #333333;
+        color: $textColor;
         text-align: center;
         margin-bottom: 40rpx;
     }

@@ -1,0 +1,24 @@
+---
+description: 数据流、接口封装、错误码与路由鉴权规范
+globs: "{api/**,stores/**,router/**,pages/**,App.vue,main.js}"
+alwaysApply: false
+---
+
+# Data And API
+
+- 页面层优先使用 `api/modules` 与 `API` 聚合导出，不散落底层请求细节。
+- 请求失败需抛出可消费错误对象，页面侧需有可感知失败反馈（toast/回退）。
+- 上传/导出等特殊请求保持独立处理分支，不与普通 JSON 请求混用。
+- 后端返回结构不稳定时在调用层做兼容，不扩散到多个页面。
+- 列表类页面优先使用“查询条件 + 分页参数 + 统一请求函数”模式，便于复用。
+
+# Auth And Routing
+
+- 登录态判断与白名单逻辑复用 `router/permission.js` 现有封装。
+- 登录失效统一清理凭证并跳转登录页，不在各页面重复实现。
+- 路由改动需同步验证 `whiteList/needAuth/checkAuth` 行为一致。
+
+# Reliability
+
+- 避免同一请求流程出现冲突控制流（如先 resolve 后 reject）。
+- 请求完成回调中的清理动作（如 `stopPullDownRefresh`）必须稳定执行。

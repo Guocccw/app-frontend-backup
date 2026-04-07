@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 26.0005 36.9165" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1321315789">
+<g id="Ellipse 4817" filter="url(#filter0_f_0_80)">
+<ellipse cx="13" cy="30.9165" rx="9.00001" ry="2" fill="var(--fill-0, #1562FF)" fill-opacity="0.3"/>
+</g>
+<path id="Union" d="M8 17.917L10 27.917H6.22949C5.51456 27.9169 4.899 27.412 4.75879 26.7109L3.2002 18.917H1.5C0.671573 18.917 1.99048e-07 18.2454 0 17.417V8.41699C3.62117e-08 7.58857 0.671573 6.91699 1.5 6.91699H8V17.917Z" fill="var(--fill-0, #B4D5FF)"/>
+<path id="Rectangle 34625282" d="M8.00046 7.00008L23.9568 0.794835C24.9401 0.41244 26.0005 1.1378 26.0005 2.19284V23.3073C26.0005 24.3624 24.9401 25.0877 23.9568 24.7054L8.00046 18.5001V7.00008Z" fill="var(--fill-0, #1562FF)" fill-opacity="0.8"/>
+</g>
+<defs>
+<filter id="filter0_f_0_80" x="0" y="24.9165" width="26" height="12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_80"/>
+</filter>
+</defs>
+</svg>

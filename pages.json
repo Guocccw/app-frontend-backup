@@ -17,9 +17,34 @@
         {
             "path": "pages/home/home",
             "style": {
-                "navigationBarTitleText": "%index.title%"
+                "navigationStyle": "custom",
+                "disableScroll": true
             }
-            
+
+        },
+        {
+            "path": "pages/todo/todo",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/ai/ai",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/cockpit/cockpit",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
+            "path": "pages/mine/mine",
+            "style": {
+                "navigationStyle": "custom"
+            }
         },
         {
           "path": "pages/server-config/server-config",
@@ -45,16 +70,47 @@
         }
     ],
     "tabBar": {
-        "color": "#7A7E83",
-        "selectedColor": "#007AFF",
-        "borderStyle": "black",
+        "color": "#7D8BBB",
+        "selectedColor": "#006FFF",
+        "borderStyle": "white",
         "backgroundColor": "#F8F8F8",
+        "fontSize": "12px",
+        "height": "56px",
         "list": [
             {
-                "pagePath": "pages/index/index",
-                "text": "%index.home%"
+                "pagePath": "pages/home/home",
+                "iconPath": "static/image/tabbar/home.png",
+                "selectedIconPath": "static/image/tabbar/home-active.png",
+                "text": "首页"
+            },
+            {
+                "pagePath": "pages/todo/todo",
+                "iconPath": "static/image/tabbar/todo.png",
+                "selectedIconPath": "static/image/tabbar/todo-active.png",
+                "text": "待办"
+            },
+
+            {
+                "pagePath": "pages/cockpit/cockpit",
+                "iconPath": "static/image/tabbar/cockpit.png",
+                "selectedIconPath": "static/image/tabbar/cockpit-active.png",
+                "text": "驾驶舱"
+            },
+            {
+                "pagePath": "pages/mine/mine",
+                "iconPath": "static/image/tabbar/mine.png",
+                "selectedIconPath": "static/image/tabbar/mine-active.png",
+                "text": "我的"
             }
-        ]
+        ],
+        "midButton": {
+            "width": "80px",
+            "height": "80px",
+            "text": "AI",
+            "pagePath": "pages/ai/ai",
+            "iconPath": "static/image/tabbar/ai-center.gif",
+            "iconWidth": "24px"
+          }
     },
     "globalStyle": {
         "navigationBarTextStyle": "black",

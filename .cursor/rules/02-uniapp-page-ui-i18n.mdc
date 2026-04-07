@@ -1,0 +1,31 @@
+---
+description: 页面、组件、z-paging 与国际化规范（UniApp/uview-plus）
+globs: "{pages/**,components/**,locale/**,pages.json,App.vue,main.js,uni_modules/**}"
+alwaysApply: false
+---
+
+# Page UI I18n
+
+- 页面目录遵循 `pages/页面名/页面名.vue`，并同步注册到 `pages.json`。
+- 组件优先 easycom 结构：`components/CompName/CompName.vue`，避免重复手动注册。
+- `uview-plus` 组件优先沿用现有 `up-*`/`u-*` 约定。
+- 用户可见文案禁止硬编码，统一使用 `$t('key')` 或 `%key%`。
+- 新增翻译键时同步补全 `zh-Hans/zh-Hant/en/ja` 语言包。
+- 页面模式优先复用：列表页、详情页、表单页、搜索筛选页，不重复发明新结构。
+- 页面必须有加载态与空态（`u-loading`/`u-empty` 或等效实现）。
+- 搜索输入需要防抖，避免高频无效请求。
+- 表单提交前必须先校验，再发请求。
+
+# Z-Paging
+
+- 列表分页优先使用 `z-paging`，`@query` 成功调用 `paging.complete(list)`。
+- 失败调用 `paging.complete(false)`，空数据调用 `paging.complete([])`。
+- 刷新统一走 `paging.reload()`，搜索/筛选/切 tab 时先更新条件再 reload。
+- 大列表优先启用虚拟列表能力，聊天列表优先使用聊天模式配置。
+
+# Theme Tokens
+
+- 样式优先复用根目录 `uni.scss` 中的通用变量，不硬编码大量颜色和间距。
+- 新增主题相关变量时遵循语义化命名（如 text/bg/primary），避免按页面私有命名。
+- 项目初始化阶段，首页 UI 若命中通用语义（主色/文字/背景/状态色），应直接复用并更新 `uni.scss` 通用变量色值与 UI 一致，不额外新增页面私有颜色变量。
+- 仅当样式明确不具备通用复用价值（一次性、强业务特征）时，才允许不沉淀为样式变量。
