@@ -4,15 +4,15 @@
  * - 非白名单页面需已登录，未登录时重定向到登录页
  */
 
-const LOGIN_PATH = '/pages/index/index'
+const LOGIN_PATH = '/pages/index/index';
 
 /** 白名单：无需登录即可访问的页面 path（与 pages.json 中 path 一致，可带前缀 /） */
 const whiteList = [
   '/pages/index/index',
   '/pages/server-config/server-config',
   // 应用更新页面（不需要登录即可进入）
-  '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update'
-]
+  '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update',
+];
 
 /**
  * 标准化路径：去掉 query、统一格式
@@ -20,9 +20,9 @@ const whiteList = [
  * @returns {string} 如 '/pages/home/home'
  */
 function normalizePath(url) {
-  if (!url || typeof url !== 'string') return ''
-  const path = url.split('?')[0].trim()
-  return path.startsWith('/') ? path : `/${path}`
+  if (!url || typeof url !== 'string') return '';
+  const path = url.split('?')[0].trim();
+  return path.startsWith('/') ? path : `/${path}`;
 }
 
 /**
@@ -30,25 +30,25 @@ function normalizePath(url) {
  * @param {string} path
  */
 export function isWhiteList(path) {
-  const normalized = normalizePath(path)
+  const normalized = normalizePath(path);
   return whiteList.some(p => {
-    const n = p.startsWith('/') ? p : `/${p}`
-    return normalized === n || normalized === p
-  })
+    const n = p.startsWith('/') ? p : `/${p}`;
+    return normalized === n || normalized === p;
+  });
 }
 
 /**
  * 是否已登录（有 token）
  */
 export function hasToken() {
-  return !!uni.getStorageSync('token')
+  return !!uni.getStorageSync('token');
 }
 
 /**
  * 需要鉴权的路径：非白名单即需鉴权
  */
 export function needAuth(path) {
-  return !isWhiteList(path)
+  return !isWhiteList(path);
 }
 
 /**
@@ -57,13 +57,13 @@ export function needAuth(path) {
  * @returns {boolean} 是否允许继续跳转
  */
 export function checkAuth(url) {
-  const path = normalizePath(url)
-  if (isWhiteList(path)) return true
+  const path = normalizePath(url);
+  if (isWhiteList(path)) return true;
   if (!hasToken()) {
-    uni.reLaunch({ url: LOGIN_PATH })
-    return false
+    uni.reLaunch({ url: LOGIN_PATH });
+    return false;
   }
-  return true
+  return true;
 }
 
 /**
@@ -73,11 +73,11 @@ export function checkAuth(url) {
  * @param {function} resolve - 调用 resolve(true) 继续跳转，resolve(false) 取消
  */
 export function routeIntercept(config, resolve) {
-  const url = config?.url || ''
+  const url = config?.url || '';
   if (checkAuth(url)) {
-    resolve(true)
+    resolve(true);
   } else {
-    resolve(false)
+    resolve(false);
   }
 }
 
@@ -85,28 +85,28 @@ export function routeIntercept(config, resolve) {
  * 包装 uni 的跳转方法，在跳转前做鉴权；未通过则不执行原方法
  * 用于 main.js 中替换 uni.navigateTo / redirectTo / reLaunch
  */
-const _navigateTo = uni.navigateTo
-const _redirectTo = uni.redirectTo
-const _reLaunch = uni.reLaunch
+const _navigateTo = uni.navigateTo;
+const _redirectTo = uni.redirectTo;
+const _reLaunch = uni.reLaunch;
 
 export function createGuardedNavigator() {
   return {
     navigateTo(options) {
-      const url = typeof options === 'object' ? options?.url : options
-      if (!checkAuth(url)) return
-      _navigateTo.call(uni, options)
+      const url = typeof options === 'object' ? options?.url : options;
+      if (!checkAuth(url)) return;
+      _navigateTo.call(uni, options);
     },
     redirectTo(options) {
-      const url = typeof options === 'object' ? options?.url : options
-      if (!checkAuth(url)) return
-      _redirectTo.call(uni, options)
+      const url = typeof options === 'object' ? options?.url : options;
+      if (!checkAuth(url)) return;
+      _redirectTo.call(uni, options);
     },
     reLaunch(options) {
-      const url = typeof options === 'object' ? options?.url : options
-      if (!checkAuth(url)) return
-      _reLaunch.call(uni, options)
-    }
-  }
+      const url = typeof options === 'object' ? options?.url : options;
+      if (!checkAuth(url)) return;
+      _reLaunch.call(uni, options);
+    },
+  };
 }
 
 export default {
@@ -117,5 +117,5 @@ export default {
   routeIntercept,
   createGuardedNavigator,
   LOGIN_PATH,
-  whiteList
-}
+  whiteList,
+};
