@@ -1,0 +1,16 @@
+{
+  "login.username": "账号",
+  "login.password": "密码",
+  "login.login": "登录",
+  "login.selectTenant": "选择机构",
+  "login.confirmLogin": "确认登录",
+  "login.confirmTenant": "您选择的租户是 {tenant}，确认登录吗？",
+  "login.welcome": "您好, 欢迎使用",
+  "login.platname": "AI协同生产运营平台",
+  "login.rememberUserAndPassword": "记住用户名和密码",
+  "login.pleaseEnterAccount": "请输入账号",
+  "login.pleaseEnterPassword": "请输入密码",
+  "login.serverConfig": "服务器配置",
+  "login.pleaseSelectServerConfig": "请选择服务器配置",
+  "login.noAvailableTenant": "没有可用的租户"
+}

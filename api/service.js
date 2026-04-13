@@ -37,6 +37,19 @@ export function fetch(options) {
     /*  #ifdef MP-WEIXIN */
     BASE_URL = import.meta.env.VITE_PROXY_WX_API
     /*  #endif  */
+    // 缓存获取服务器ip端口号
+    // try {
+    //     const raw = uni.getStorageSync('login_selected_service_config_item')
+    //     if (raw) {
+    //         const cache = typeof raw === 'string' ? JSON.parse(raw) : raw
+    //         const cachedIp = String(cache?.ip || '').trim()
+    //         if (cachedIp) {
+    //             BASE_URL = /^https?:\/\//i.test(cachedIp) ? cachedIp : `http://${cachedIp}`
+    //         }
+    //     }
+    // } catch (e) {
+    //     console.log(e)
+    // }
 
     let ContentType = options?.settings?.ContentType || 'application/json; charset=UTF-8'
     if (options.settings?.noContentType) {

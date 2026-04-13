@@ -5,38 +5,39 @@
       <image class="ai-icon" src="/static/image/login/ai-icon.png" mode="aspectFit"></image>
     </view>
     <view class="logo-text">
-      <view class="welcome">您好, 欢迎使用</view>
-      <view class="platname">AI 协同生产运营平台</view>
+      <view class="welcome">{{ $t('login.welcome') }}</view>
+      <view class="platname">{{ $t('login.platname') }}</view>
     </view>
     <view class="form-wrap">
       <view class="input-wrap select-wrap">
         <view class="select-preffix-icon">
           <image class="preffix-icon" src="/static/image/login/select-prefix-icon.png" mode="aspectFit"></image>
         </view>
-        <u-picker-data class="service-picker" :v-model="loginForm.serviceConfig" :show="showServicePicker"
-          :options="serviceConfigList" valueKey="id" labelKey="name"></u-picker-data>
+        <up-picker-data :key="servicePickerKey" class="service-picker" v-model="loginForm.serviceConfig"
+          :options="serviceConfigList" valueKey="id" labelKey="name" />
         <!-- <view class="service-config-name" @tap="showServicePicker = true">{{ loginForm.serviceConfig }}</view> -->
         <view class="select-suffix-icon">
           <image class="suffix-icon" src="/static/image/login/select-suffix-icon.png"></image>
         </view>
       </view>
       <view class="input-wrap">
-        <u-input class="flex1" placeholder="请输入账号" prefixIcon="account" v-model="loginForm.loginName"
-          :customStyle="customInputStyle" />
+        <up-input class="flex1" :placeholder="$t('login.pleaseEnterAccount')" prefixIcon="account"
+          v-model="loginForm.loginName" :customStyle="customInputStyle" />
       </view>
       <view class="input-wrap">
-        <u-input class="flex1" :type="isShowPassword ? 'text' : 'password'" placeholder="请输入密码" prefixIcon="lock"
-          v-model="loginForm.passWord" :customStyle="customInputStyle" />
+        <up-input class="flex1" :type="isShowPassword ? 'text' : 'password'"
+          :placeholder="$t('login.pleaseEnterPassword')" prefixIcon="lock" v-model="loginForm.passWord"
+          :customStyle="customInputStyle" />
         <!-- <view @tap="switchEye" :class="`eye ${isShowPassword ? 'open' : ''}`"></view> -->
       </view>
-      <up-checkbox class="checkbox" activeColor="#006FFF" label="记住用户名和密码" labelColor="#888888" labelSize="28rpx"
-        name="remember" usedAlone v-model:checked="isRemember">
+      <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('login.rememberUserAndPassword')"
+        labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
       </up-checkbox>
       <!-- uView Plus 按钮组件 -->
-      <u-button class="login-btn" text="登录" color="linear-gradient(to right, #29c8ffb3, #1562ffb3)"
-        @tap="login"></u-button>
+      <up-button class="login-btn" :text="$t('login.login')" color="linear-gradient(to right, #29c8ffb3, #1562ffb3)"
+        @tap="login"></up-button>
       <view class="toolbar">
-        <text class="config-btn" @click="goToServerConfig">服务器配置</text>
+        <text class="config-btn" @click="goToServerConfig">{{ $t('login.serverConfig') }}</text>
         <u-select class="lang-select" v-model:current="languageId" :label="languageLabel" iconColor="#666"
           :options="languageList" keyName="value" labelName="label" @select="handleSelectLanguage"></u-select>
       </view>
@@ -45,35 +46,124 @@
     </view>
 
     <!-- 租户选择弹框 -->
-    <u-popup :show="showTenantDialog" @update:show="showTenantDialog = $event" mode="center" round="10"
+    <up-popup :show="showTenantDialog" @update:show="showTenantDialog = $event" mode="center" round="10"
       :closeable="false">
       <view class="tenant-dialog">
-        <!-- <view class="dialog-title">{{ $t('login.selectTenant') }}</view> -->
-        <view class="dialog-title">选择机构</view>
+        <view class="dialog-title">{{ $t('login.selectTenant') }}</view>
         <u-picker-data :options="tenants" labelKey="name" valueKey="uuid" v-model="selectedTenantValue" />
-        <u-button type="primary" class="dialog-buttons" @click="tenantDialogClick">确认</u-button>
+        <u-button type="primary" class="dialog-buttons" @click="tenantDialogClick">{{ $t('common.confirm') }}</u-button>
       </view>
-    </u-popup>
+    </up-popup>
 
     <!-- 确认登录弹框 -->
-    <u-modal :show="showConfirmDialog" @update:show="showConfirmDialog = $event" :title="$t('login.confirmLogin')"
+    <up-modal :show="showConfirmDialog" @update:show="showConfirmDialog = $event" :title="$t('login.confirmLogin')"
       :content="$t('login.confirmTenant', { tenant: selectedTenant?.name })" :confirm-text="$t('common.confirm')"
       :cancel-text="$t('common.cancel')" @confirm="handleConfirmLogin" @cancel="showConfirmDialog = false" />
   </view>
 </template>
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
-import { $t } from '@/locale';
+import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
 const userStore = userInfoStore();
+const { t } = useI18n();
 let isShowPassword = ref(false);
-// 服务器选择picker
-const showServicePicker = ref(false);
+/** 与 pages/server-config 一致，缓存服务器列表 */
+const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';
+const LEGACY_SERVICE_LIST_KEY = 'SERVICE_CONFIG_LIST_KEY';
+/** 当前选中的服务器配置项（与 serviceConfigList 中某项一致） */
+const SELECTED_SERVICE_ITEM_KEY = 'login_selected_service_config_item';
+
 const loginForm = reactive({
   serviceConfig: '',
   loginName: '',
   passWord: '',
 });
+
+const serviceConfigList = ref([]);
+
+/** 列表从缓存就绪后变更 key，强制 up-picker-data 重挂载以同步展示（组件未 watch options） */
+const servicePickerKey = computed(() =>
+  serviceConfigList.value.length
+    ? serviceConfigList.value.map(item => String(item.id)).join(',')
+    : 'empty',
+);
+
+const loadServiceConfigListFromCache = () => {
+  try {
+    let raw = uni.getStorageSync(SERVICE_CONFIG_LIST_KEY);
+    if (raw == null || raw === '') {
+      const legacy = uni.getStorageSync(LEGACY_SERVICE_LIST_KEY);
+      if (legacy != null && legacy !== '') {
+        raw = legacy;
+      }
+    }
+    if (raw == null || raw === '') {
+      serviceConfigList.value = [];
+      return;
+    }
+    const list = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (Array.isArray(list) && list.length) {
+      serviceConfigList.value = list;
+    } else {
+      serviceConfigList.value = [];
+    }
+  } catch (e) {
+    console.log(e);
+    serviceConfigList.value = [];
+  }
+};
+
+/** 初始化选中：优先本地缓存项，否则第一项 */
+const applyServiceSelectionFromCache = () => {
+  const list = serviceConfigList.value;
+  if (!list.length) {
+    loginForm.serviceConfig = '';
+    return;
+  }
+  try {
+    const raw = uni.getStorageSync(SELECTED_SERVICE_ITEM_KEY);
+    if (raw) {
+      const saved = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const id = saved?.id;
+      if (id != null && id !== '') {
+        const match = list.find(x => String(x.id) === String(id) || x.id == id);
+        if (match) {
+          loginForm.serviceConfig = match.id;
+          return;
+        }
+      }
+    }
+  } catch (e) {
+    console.log(e);
+  }
+  loginForm.serviceConfig = list[0].id;
+};
+
+const persistSelectedServiceConfigItem = () => {
+  const list = serviceConfigList.value;
+  const id = loginForm.serviceConfig;
+  if (id === '' || id == null) {
+    return;
+  }
+  const item = list.find(x => String(x.id) === String(id) || x.id == id);
+  if (!item) {
+    return;
+  }
+  try {
+    uni.setStorageSync(SELECTED_SERVICE_ITEM_KEY, JSON.stringify(item));
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+watch(
+  () => loginForm.serviceConfig,
+  () => {
+    persistSelectedServiceConfigItem();
+  },
+);
 // 是否记住密码
 const isRemember = ref(false);
 // const switchEye = () => {
@@ -89,21 +179,20 @@ const customInputStyle = ref({
   borderRadius: '8rpx',
 });
 
-// 服务器配置列表
-const serviceConfigList = ref([
-  { id: 1, name: '服务器1' },
-  { id: 2, name: '服务器2' },
-  { id: 3, name: '服务器3' }
+// 语言（与 locale/index.js 中 languageIdToLocale 的 value 一致）
+const languageId = ref(getStoredLanguageId());
+const languageList = computed(() => [
+  { value: 'zh_CN', label: t('locale.zh-hans') },
+  { value: 'en', label: t('locale.en') },
 ]);
-// 语言
-const languageId = ref('zh_CN');
-// 语言列表
-const languageList = ref([
-  { value: 'zh_CN', label: '中文' },
-  { value: 'en', label: '英文' }
-]);
-// 语言label
-const languageLabel = computed(() => languageList.value.find(item => item.value === languageId.value)?.label)
+const languageLabel = computed(() => languageList.value.find(item => item.value === languageId.value)?.label || '');
+
+const handleSelectLanguage = item => {
+  if (!item?.value) {
+    return;
+  }
+  applyLanguageId(item.value);
+};
 
 // 跳转到服务器配置页面
 const goToServerConfig = () => {
@@ -230,21 +319,21 @@ const handleConfirmLogin = () => {
 
 async function login() {
   // 数据检测
+  if (loginForm.serviceConfig === '') {
+    showToast($t('login.pleaseSelectServerConfig'));
+    return;
+  }
   if (loginForm.loginName === '') {
-    showToast('请输入登录账号');
+    showToast($t('login.pleaseEnterAccount'));
     return;
   }
   if (loginForm.passWord === '') {
-    showToast('请输入登录密码');
-    return;
-  }
-  if (loginForm.serviceConfig === '') {
-    showToast('请选择服务器配置');
+    showToast($t('login.pleaseEnterPassword'));
     return;
   }
   uni.showLoading({
     mask: true,
-    title: '加载中',
+    title: $t('common.loading'),
   });
   uni.$API.login
     .preLogin({
@@ -271,7 +360,7 @@ async function login() {
           selectedTenantValue.value = tenants.value[0].uuid;
           showConfirmDialog.value = false;
         } else {
-          uni.$toast('没有可用的租户');
+          uni.$toast($t('login.noAvailableTenant'));
           uni.hideLoading();
         }
         // 多租户登录
@@ -286,6 +375,9 @@ async function login() {
     });
 }
 onMounted(() => {
+  loadServiceConfigListFromCache();
+  applyServiceSelectionFromCache();
+
   const token = uni.getStorageSync('token');
   const account = uni.getStorageSync(ACCOUNT_KEY) || '';
   const pwd = uni.getStorageSync(PASSWORD_KEY) || '';
