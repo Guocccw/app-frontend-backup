@@ -1,23 +1,36 @@
 {
-  "name": "basic-mobile-front",
-  "version": "0.0.0",
-  "scripts": {
-    "dev": "uni",
-    "dev:h5": "uni",
-    "dev:app": "uni -p app",
-    "dev:app-android": "uni -p app-android",
-    "dev:app-ios": "uni -p app-ios",
-    "dev:custom": "uni -p",
-    "dev:h5:ssr": "uni --ssr",
-    "dev:mp-weixin": "uni -p mp-weixin",
-    "test:h5": "uni --mode test",
-    "build:app": "uni build -p app",
-    "build:app-android": "uni build -p app-android",
-    "build:app-ios": "uni build -p app-ios",
-    "build:custom": "uni build -p",
-    "build:h5": "uni build",
-    "build:h5:ssr": "uni build --ssr",
-    "build:mp-weixin": "uni build -p mp-weixin"
+  "id": "uni-hello-i18n",
+  "name": "imom-app",
+  "displayName": "imom-app",
+  "version": "1.0.3",
+  "description": "imom-app",
+  "keywords": [
+    "i18n",
+    "hello-i18n",
+    "多语言"
+],
+  "dcloudext": {
+    "sale": {
+      "regular": {
+        "price": "0.00"
+      },
+      "sourcecode": {
+        "price": "0.00"
+      }
+    },
+    "contact": {
+      "qq": ""
+    },
+    "declaration": {
+      "ads": "无",
+      "data": "无",
+      "permissions": "无"
+    },
+    "npmurl": "",
+    "type": "uniapp-template-project",
+    "darkmode": "x",
+    "i18n": "√",
+    "widescreen": "x"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-4010520240507001",
