@@ -1,24 +1,53 @@
-import en from "./en.json";
-import zhHans from "./zh-Hans.json";
-import zhHant from "./zh-Hant.json";
-import ja from "./ja.json";
-import { createI18n } from "vue-i18n";
+﻿import { createI18n } from 'vue-i18n';
 
-const messages = {
-  en,
-  "zh-Hans": zhHans,
-  "zh-Hant": zhHant,
-  ja,
+import zhCNCommon from './modules/zh-CN/common.json';
+import zhCNMenu from './modules/zh-CN/menu.json';
+import zhCNDevice from './modules/zh-CN/device.json';
+import zhCNEnergy from './modules/zh-CN/energy.json';
+import zhCNEhs from './modules/zh-CN/ehs.json';
+import zhCNQuality from './modules/zh-CN/quality.json';
+import zhCNSystem from './modules/zh-CN/system.json';
+
+import enUSCommon from './modules/en-US/common.json';
+import enUSMenu from './modules/en-US/menu.json';
+import enUSDevice from './modules/en-US/device.json';
+import enUSEnergy from './modules/en-US/energy.json';
+import enUSEhs from './modules/en-US/ehs.json';
+import enUSQuality from './modules/en-US/quality.json';
+import enUSSystem from './modules/en-US/system.json';
+
+const zhCN = {
+  ...zhCNCommon,
+  ...zhCNMenu,
+  ...zhCNDevice,
+  ...zhCNEnergy,
+  ...zhCNEhs,
+  ...zhCNQuality,
+  ...zhCNSystem,
 };
 
-// 创建 i18n 实例
+const enUS = {
+  ...enUSCommon,
+  ...enUSMenu,
+  ...enUSDevice,
+  ...enUSEnergy,
+  ...enUSEhs,
+  ...enUSQuality,
+  ...enUSSystem,
+};
+
+const messages = {
+  'zh-CN': zhCN,
+  'en-US': enUS,
+};
+
 const i18n = createI18n({
   legacy: false,
-  locale: en, //uni.getLocale() || "zh-Hans",
+  locale: 'zh-CN',
+  fallbackLocale: 'zh-CN',
   messages,
 });
 
-// 导出 $t 方法
 export const $t = (key, values) => {
   return i18n.global.t(key, values);
 };

@@ -5,6 +5,12 @@ description: 在 IMOM uniapp+vue3+uview-plus 项目中执行功能开发到发�
 
 # UniApp Delivery Release
 
+## 子技能（细节查阅）
+
+- 分页列表、聊天列表、虚拟列表：见仓库 `.cursor/skills/z-paging/SKILL.md`。
+- 通用 easycom / 业务组件拆分与 uview-plus：见 `.cursor/skills/uniapp-components/SKILL.md`（须同时遵守 `05-components-scope.mdc`）。
+- 语言包、`$t`、`pages.json` 文案与 `uni` 语言 API：见 `.cursor/skills/uniapp-i18n/SKILL.md`。
+
 ## 触发场景
 
 - 新增/改造页面、组件、交互。
@@ -22,7 +28,7 @@ description: 在 IMOM uniapp+vue3+uview-plus 项目中执行功能开发到发�
 6. 表单页默认包含：前端校验、提交 loading、防重复提交、失败提示。
 7. 样式优先复用根目录 `uni.scss` 通用 token，减少硬编码颜色间距。
 8. 鉴权复用既有封装（`whiteList/needAuth/checkAuth`），不重复造轮子。
-9. 所有用户可见文案国际化，补齐 `zh-Hans/zh-Hant/en/ja`。
+9. 所有用户可见文案国际化，补齐 **`zh-CN` 与 `en-US`**。
 10. 涉及平台能力时使用条件编译，明确安卓/iOS/鸿蒙差异或降级策略。
 11. 发版前执行最小回归：启动、登录、核心页面、接口失败、语言切换、更新页。
 

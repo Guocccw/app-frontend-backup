@@ -1,0 +1,33 @@
+---
+description: 与 01 互补的排版与格式约定（大括号/空格/布尔命名/Vue 模板与导入），及工具链指向
+alwaysApply: true
+---
+
+# Coding Style And Format
+
+- 与 `01-core-always.mdc` 重复项以 01 为准；本节补充**排版与习惯**层面约定。
+- **工具链**：格式化以项目根目录 `.prettierrc` 为准；跨编辑器缩进与换行以 `.editorconfig` 为准；二者冲突时以 Prettier 实际输出为准。
+
+## 大括号与空格
+
+- 控制语句的 `{` 与语句同一行；`}` 单独占一行。
+- 二元/三元运算符两侧保留空格；`,` 后保留空格；`(` `)` 内侧不加多余空格。
+
+## 空行与文件末尾
+
+- 函数与函数之间、逻辑块之间保留一空行，便于阅读。
+- 文本文件末尾保留一个换行（与 EditorConfig 一致）。
+
+## 布尔命名
+
+- 布尔变量优先使用 `is`、`has`、`can` 等前缀，见名知意。
+
+## Vue 模板与脚本习惯
+
+- 模板中自定义组件标签、指令与属性优先 **kebab-case**，与 DOM 习惯一致。
+- 从 `vue` 引入 API 时使用解构：`import { ref, computed } from 'vue'`。
+
+## 生命周期（避免与 uni-app 页面规范混淆）
+
+- **页面（`pages/` 下页面 .vue）**：沿用项目既有 uni-app 页面生命周期写法（如 `onLoad` 等选项式或与项目一致的封装），**不**引入 `@dcloudio/uni-app` 的导入式 hooks；见 01。
+- **普通组件（非页面 SFC）**：可在 `<script setup>` 中使用 `onMounted`、`onUpdated`、`onUnmounted` 等组合式生命周期管理 DOM 或订阅；不在页面层替代 `onLoad` 等页面契约。

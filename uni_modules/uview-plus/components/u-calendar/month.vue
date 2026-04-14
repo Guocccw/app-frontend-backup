@@ -308,7 +308,7 @@
 				})
 			},
 			monthTitle(item) {
-				if (uni.getLocale() == 'zh-Hans' || uni.getLocale() == 'zh-Hant') {
+				if (['zh-CN', 'zh-Hans', 'zh-Hant'].includes(uni.getLocale())) {
 					return item.year + '年' + (item.month < 10 ? '0' + item.month : item.month) + '月'
 				} else {
 					return (item.month < 10 ? '0' + item.month : item.month) + '/' + item.year

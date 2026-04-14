@@ -1,0 +1,31 @@
+---
+description: 目录心智模型、常用 uni API 归类与轻量性能约定（与 02/04/05 互补，不重复业务组件边界）
+globs: "{pages/**,manifest.json,pages.json,static/**,locale/**,uni_modules/**}"
+alwaysApply: false
+---
+
+# UniApp Project Conventions
+
+## 目录心智模型
+
+- `pages/`：页面与业务内聚资源（含业务组件子目录时见 `05-components-scope.mdc`）。
+- `components/`：**仅**通用、可复用组件（easycom 路径约定见 02/05）。
+- `static/`：静态资源（图片、字体等），按平台差异必要时条件编译分包。
+- `locale/`：语言包与 i18n 入口（本项目为 JSON 语言包 + `index.js`）。
+- `uni_modules/`：uni 插件与 uview-plus 等，以插件 ID 为子目录名。
+
+## 常用 `uni.*` API 归类（页面侧优先走项目封装）
+
+- **网络**：`uni.request`（业务上优先经 `api/` 聚合，见 `03-data-network-auth.mdc`）。
+- **存储**：`uni.setStorage` / `uni.getStorage` / `uni.removeStorage`。
+- **路由**：`uni.navigateTo`、`uni.redirectTo`、`uni.reLaunch`、`uni.switchTab`、`uni.navigateBack`；与 `pages.json` 声明路径保持一致。
+
+## 性能与资源（短条款）
+
+- 减少无意义的响应式粒度与重复计算，列表大数据配合 02 中 z-paging/虚拟列表等策略。
+- 及时清理定时器、`uni.$on` 等监听与异步副作用，避免页面销毁后仍回调。
+- 可缓存的只读配置或列表首屏数据可按业务使用存储，避免重复请求；注意失效与鉴权边界。
+
+## 运行与发布
+
+- 本地运行与云打包以 HBuilderX / 项目既定流水线为准；发版清单与多端注意点见 `04-release-multi-platform.mdc`。

@@ -5,13 +5,12 @@
 - 支持多语言切换和翻译管理
 - 适用于 UniApp + Vue 3 项目
 
-## 目录结构
+## 目录结构（IMOM 当前）
 - `locale/` - 国际化文件目录
   - `index.js` - 国际化配置文件
-  - `en.js` - 英文语言文件
-  - `zh-Hans.js` - 简体中文语言文件
-  - `zh-Hant.js` - 繁体中文语言文件
-  - `ja.js` - 日语语言文件
+  - `zh-CN.json` - 简体中文（vue-i18n 语言键 `zh-CN`）
+  - `en-US.json` - 英文（vue-i18n 语言键 `en-US`）
+  - `modules/zh-CN/`、`modules/en-US/` - 按业务模块拆分的 JSON（细则见 Cursor `08-i18n-locale-modules.mdc`）
 
 ## 配置方法
 
@@ -28,25 +27,22 @@ export function createApp() {
 }
 ```
 
-### locale/index.js 配置
+### locale/index.js 配置（与仓库一致：仅双语）
 ```javascript
 import { createI18n } from 'vue-i18n';
-import en from './en';
-import zhHans from './zh-Hans';
-import zhHant from './zh-Hant';
-import ja from './ja';
+import enUS from './en-US.json';
+import zhCN from './zh-CN.json';
 
 const messages = {
-  en,
-  'zh-Hans': zhHans,
-  'zh-Hant': zhHant,
-  ja
+  'en-US': enUS,
+  'zh-CN': zhCN,
 };
 
 const i18n = createI18n({
   legacy: false,
-  locale: uni.getLocale() || 'zh-Hans',
-  messages
+  locale: 'zh-CN',
+  fallbackLocale: 'zh-CN',
+  messages,
 });
 
 export default i18n;

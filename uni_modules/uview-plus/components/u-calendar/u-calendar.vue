@@ -188,7 +188,8 @@ export default {
 		subtitle() {
 			// 初始化时，this.months为空数组，所以需要特别判断处理
 			if (this.months.length) {
-				if (uni.getLocale() == 'zh-Hans' || uni.getLocale() == 'zh-Hant') {
+				// 与项目 locale 的 zh-CN 对齐；保留 zh-Hans/zh-Hant 兼容系统/旧版返回值
+				if (['zh-CN', 'zh-Hans', 'zh-Hant'].includes(uni.getLocale())) {
 					return this.months[this.monthIndex].year + '年' + (this.months[this.monthIndex].month < 10 ? '0' + this.months[this.monthIndex].month : this.months[this.monthIndex].month) + '月'
 				} else {
 					return (this.months[this.monthIndex].month < 10 ? '0' + this.months[this.monthIndex].month : this.months[this.monthIndex].month) + '/' + this.months[this.monthIndex].year
