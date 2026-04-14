@@ -7,7 +7,7 @@ alwaysApply: false
 # Page UI I18n
 
 - 页面目录遵循 `pages/页面名/页面名.vue`，并同步注册到 `pages.json`。
-- 组件优先 easycom 结构：`components/CompName/CompName.vue`，避免重复手动注册。
+- **仅**放入通用目录 `components/` 的组件使用 easycom：`components/CompName/CompName.vue`（及 `pages.json` 中针对通用库的映射）；业务组件放在 `pages/<模块>/` 下并由页面 **显式 import**，规则见 `05-components-scope.mdc`。
 - `uview-plus` 组件优先沿用现有 `up-*`/`u-*` 约定。
 - 用户可见文案禁止硬编码，统一使用 `$t('key')` 或 `%key%`。
 - 新增翻译键时同步补全 `zh-Hans/zh-Hant/en/ja` 语言包。

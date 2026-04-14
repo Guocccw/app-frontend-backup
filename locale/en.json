@@ -22,5 +22,16 @@
   "schema.add": "Add",
   "schema.add-success": "Add success",
   "login.login": "login",
-	"login.password": "password"
+	"login.password": "password",
+  "aiSearch.title": "AI Search",
+  "aiSearch.inputPlaceholder": "Please enter keywords",
+  "aiSearch.deepAnalysis": "Deep Analysis",
+  "aiSearch.search": "Search",
+  "aiSearch.tabMenu": "Menu",
+  "aiSearch.tabQa": "Q&A",
+  "aiSearch.emptyMenu": "No menu data",
+  "aiSearch.emptyQa": "No Q&A results",
+  "aiSearch.keywordRequired": "Please enter keywords",
+  "aiSearch.menuLoadFail": "Failed to load menu",
+  "aiSearch.searchFail": "Search failed"
 }

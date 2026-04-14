@@ -12,6 +12,11 @@ alwaysApply: false
 - 后端返回结构不稳定时在调用层做兼容，不扩散到多个页面。
 - 列表类页面优先使用“查询条件 + 分页参数 + 统一请求函数”模式，便于复用。
 
+# 功能菜单图标（menuIcon）
+
+- 前端在 `static/image/menu/` 集中维护功能菜单图标（默认使用 **png**）。
+- 接口（如 `SysMenuDTO.menuIcon`）**只返回图标文件名**（如 `feature-1`，是否带 `.png` 均可）；解析时统一落到 `static/image/menu/{name}.png`，不要在接口里写完整 URL 或任意盘符路径。
+
 # Auth And Routing
 
 - 登录态判断与白名单逻辑复用 `router/permission.js` 现有封装。

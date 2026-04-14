@@ -49,5 +49,16 @@
 	"todo.paging.loadingMoreNoMore": "没有更多了",
 	"todo.paging.loadingMoreFail": "加载失败，点击重试",
 	"message.noMessage": "暂无消息通知",
-	"other.login_accountLoggedIn": "账号已经在别处登录，确认继续登录？"
+	"other.login_accountLoggedIn": "账号已经在别处登录，确认继续登录？",
+	"aiSearch.title": "AI搜索",
+	"aiSearch.inputPlaceholder": "请输入搜索内容",
+	"aiSearch.deepAnalysis": "深度分析",
+	"aiSearch.search": "搜索",
+	"aiSearch.tabMenu": "菜单",
+	"aiSearch.tabQa": "问答",
+	"aiSearch.emptyMenu": "暂无菜单数据",
+	"aiSearch.emptyQa": "暂无问答结果",
+	"aiSearch.keywordRequired": "请输入搜索内容",
+	"aiSearch.menuLoadFail": "菜单加载失败",
+	"aiSearch.searchFail": "搜索失败"
 }

@@ -19,5 +19,16 @@
   "index.language-change-confirm": "この設定を適用すると、アプリが再起動します",
   "api.message": "メッセージ",
   "schema.add": "追加",
-  "schema.add-success": "成功を追加"
+  "schema.add-success": "成功を追加",
+  "aiSearch.title": "AI検索",
+  "aiSearch.inputPlaceholder": "検索キーワードを入力してください",
+  "aiSearch.deepAnalysis": "詳細分析",
+  "aiSearch.search": "検索",
+  "aiSearch.tabMenu": "メニュー",
+  "aiSearch.tabQa": "Q&A",
+  "aiSearch.emptyMenu": "メニューデータがありません",
+  "aiSearch.emptyQa": "検索結果がありません",
+  "aiSearch.keywordRequired": "検索キーワードを入力してください",
+  "aiSearch.menuLoadFail": "メニューの読み込みに失敗しました",
+  "aiSearch.searchFail": "検索に失敗しました"
 }

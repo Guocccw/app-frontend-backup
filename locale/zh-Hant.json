@@ -20,5 +20,16 @@
   "api.message": "提示",
   "schema.name": "姓名",
   "schema.add": "新增",
-  "schema.add-success": "新增成功"
+  "schema.add-success": "新增成功",
+  "aiSearch.title": "AI搜索",
+  "aiSearch.inputPlaceholder": "請輸入搜尋內容",
+  "aiSearch.deepAnalysis": "深度分析",
+  "aiSearch.search": "搜尋",
+  "aiSearch.tabMenu": "菜單",
+  "aiSearch.tabQa": "問答",
+  "aiSearch.emptyMenu": "暫無菜單數據",
+  "aiSearch.emptyQa": "暫無問答結果",
+  "aiSearch.keywordRequired": "請輸入搜尋內容",
+  "aiSearch.menuLoadFail": "菜單加載失敗",
+  "aiSearch.searchFail": "搜尋失敗"
 }

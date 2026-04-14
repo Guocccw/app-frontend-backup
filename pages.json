@@ -35,6 +35,12 @@
             }
         },
         {
+            "path": "pages/ai-search/ai-search",
+            "style": {
+                "navigationStyle": "custom"
+            }
+        },
+        {
             "path": "pages/cockpit/cockpit",
             "style": {
                 "navigationStyle": "custom"

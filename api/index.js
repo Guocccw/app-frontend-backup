@@ -8,10 +8,14 @@
  */
 import * as login from './modules/login'
 import * as common from './modules/common'
+import * as home from './modules/home'
+import * as aiSearch from './modules/ai-search'
 
 export const API = {
     login,
-    common
+    common,
+    home,
+    aiSearch
 }
 
 const install = function (app) {
