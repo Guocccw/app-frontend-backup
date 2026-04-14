@@ -1,3 +1,18 @@
+// 字体定义
+@font-face {
+    font-family: 'AlimamaShuHeiTi';
+    src: url('@/static/fonts/AlimamaShuHeiTi-Bold.woff2') format('woff2');
+    font-weight: bold;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'PingFang SC';
+    src: url('@/static/fonts/PingFang SC.woff2') format('woff2');
+    font-weight: normal;
+    font-style: normal;
+}
+
 .footer {
     // 适配苹果x等刘海屏
     padding-bottom: calc(constant(safe-area-inset-bottom) - 10px);
