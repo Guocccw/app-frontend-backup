@@ -4,11 +4,11 @@
  * - 非白名单页面需已登录，未登录时重定向到登录页
  */
 
-const LOGIN_PATH = '/pages/index/index';
+const LOGIN_PATH = '/pages/login/login';
 
 /** 白名单：无需登录即可访问的页面 path（与 pages.json 中 path 一致，可带前缀 /） */
 const whiteList = [
-  '/pages/index/index',
+  '/pages/login/login',
   '/pages/server-config/server-config',
   // 应用更新页面（不需要登录即可进入）
   '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update',

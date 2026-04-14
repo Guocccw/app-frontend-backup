@@ -15,7 +15,6 @@
         </view>
         <up-picker-data :key="servicePickerKey" class="service-picker" v-model="loginForm.serviceConfig"
           :options="serviceConfigList" valueKey="id" labelKey="name" />
-        <!-- <view class="service-config-name" @tap="showServicePicker = true">{{ loginForm.serviceConfig }}</view> -->
         <view class="select-suffix-icon">
           <image class="suffix-icon" src="/static/image/login/select-suffix-icon.png"></image>
         </view>
@@ -33,9 +32,10 @@
       <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('login.rememberUserAndPassword')"
         labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
       </up-checkbox>
-      <!-- uView Plus 按钮组件 -->
-      <up-button class="login-btn" :text="$t('login.login')" color="linear-gradient(to right, #29c8ffb3, #1562ffb3)"
-        @tap="login"></up-button>
+      <!-- 登录按钮：根据状态显示不同文案 -->
+      <up-button class="login-btn" :text="loginButtonText" color="linear-gradient(to right, #29c8ffb3, #1562ffb3)"
+        @tap="handleLogin">
+      </up-button>
       <view class="toolbar">
         <text class="config-btn" @click="goToServerConfig">{{ $t('login.serverConfig') }}</text>
         <u-select class="lang-select" v-model:current="languageId" :label="languageLabel" iconColor="#666"
@@ -59,6 +59,16 @@
     <up-modal :show="showConfirmDialog" @update:show="showConfirmDialog = $event" :title="$t('login.confirmLogin')"
       :content="$t('login.confirmTenant', { tenant: selectedTenant?.name })" :confirm-text="$t('common.confirm')"
       :cancel-text="$t('common.cancel')" @confirm="handleConfirmLogin" @cancel="showConfirmDialog = false" />
+
+    <!-- 切换机构确认弹框 -->
+    <up-modal :show="showSwitchOrgDialog" @update:show="showSwitchOrgDialog = $event" :title="$t('login.switchOrg')"
+      :content="switchOrgDialogContent" :confirm-text="$t('common.confirm')" :cancel-text="$t('common.cancel')"
+      @confirm="handleConfirmSwitchOrg" @cancel="showSwitchOrgDialog = false" />
+
+    <!-- 无账号提示弹框（非扫码入口） -->
+    <up-modal :show="showNoAccountDialog" @update:show="showNoAccountDialog = $event" :title="$t('api.message')"
+      :content="$t('login.needRegisterFirst')" :confirm-text="$t('common.confirm')" :show-cancel="false"
+      @confirm="showNoAccountDialog = false" />
   </view>
 </template>
 <script setup>
@@ -66,14 +76,27 @@ import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
+
 const userStore = userInfoStore();
 const { t } = useI18n();
 let isShowPassword = ref(false);
+
 /** 与 pages/server-config 一致，缓存服务器列表 */
 const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';
 const LEGACY_SERVICE_LIST_KEY = 'SERVICE_CONFIG_LIST_KEY';
 /** 当前选中的服务器配置项（与 serviceConfigList 中某项一致） */
 const SELECTED_SERVICE_ITEM_KEY = 'login_selected_service_config_item';
+
+/** ========== 业务逻辑相关缓存 KEY ========== */
+/** 上次登录的机构 ID */
+const LAST_LOGIN_ORG_KEY = 'last_login_org_id';
+/** 上次登录的机构名称 */
+const LAST_LOGIN_ORG_NAME_KEY = 'last_login_org_name';
+/** 已访问过的机构列表（JSON 字符串） */
+const VISITED_ORGS_KEY = 'visited_orgs_list';
+/** 账号密码缓存 */
+const ACCOUNT_KEY = 'account_key';
+const PASSWORD_KEY = 'pwd_key';
 
 const loginForm = reactive({
   serviceConfig: '',
@@ -89,6 +112,49 @@ const servicePickerKey = computed(() =>
     ? serviceConfigList.value.map(item => String(item.id)).join(',')
     : 'empty',
 );
+
+/** ========== 扫码入口相关状态 ========== */
+/** 是否通过扫码进入（从 URL 参数判断） */
+const isScanEntry = ref(false);
+/** 目标机构 ID（从 URL 参数获取） */
+const targetOrgId = ref('');
+/** 目标机构名称（从 URL 参数获取） */
+const targetOrgName = ref('');
+/** 是否首次进入该机构 */
+const isFirstVisitOrg = ref(true);
+/** 上次登录的机构 ID */
+const lastLoginOrgId = ref('');
+/** 登录模式：login-普通登录, bind-绑定登录, register-注册登录 */
+const loginMode = ref('login');
+/** 是否正在自动登录中 */
+const isAutoLoggingIn = ref(false);
+
+/** 弹框状态 */
+const showTenantDialog = ref(false);
+const showConfirmDialog = ref(false);
+const showSwitchOrgDialog = ref(false);
+const showNoAccountDialog = ref(false);
+const tenants = ref([]);
+const selectedTenantValue = ref('');
+const selectedTenant = computed(() => {
+  const res = tenants.value.find(ele => ele.uuid == selectedTenantValue.value);
+  return res || {};
+});
+
+/** 切换机构弹框内容 */
+const switchOrgDialogContent = computed(() => {
+  return $t('login.confirmSwitchOrg', { org: targetOrgName.value || targetOrgId.value });
+});
+
+/** 登录按钮文案 */
+const loginButtonText = computed(() => {
+  if (loginMode.value === 'register') {
+    return $t('login.registerAndLogin');
+  } else if (loginMode.value === 'bind') {
+    return $t('login.bindAndLogin');
+  }
+  return $t('login.login');
+});
 
 const loadServiceConfigListFromCache = () => {
   try {
@@ -164,11 +230,9 @@ watch(
     persistSelectedServiceConfigItem();
   },
 );
+
 // 是否记住密码
 const isRemember = ref(false);
-// const switchEye = () => {
-//   isShowPassword.value = !isShowPassword.value;
-// };
 
 // 自定义的input样式
 const customInputStyle = ref({
@@ -200,6 +264,7 @@ const goToServerConfig = () => {
     url: '/pages/server-config/server-config',
   });
 };
+
 const uToastRef = ref(null);
 
 const showToast = (msg, type) => {
@@ -209,10 +274,222 @@ const showToast = (msg, type) => {
     duration: 2000,
   });
 };
-const ACCOUNT_KEY = 'account_key';
-const PASSWORD_KEY = 'pwd_key';
 
-/** 登录成功后再写入；取消「记住」时仅清本地缓存（不打断当前输入） */
+/** ========== 机构缓存管理 ========== */
+
+/** 获取上次登录的机构 ID */
+const getLastLoginOrg = () => {
+  try {
+    return uni.getStorageSync(LAST_LOGIN_ORG_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+};
+
+/** 设置上次登录的机构 */
+const setLastLoginOrg = (orgId, orgName = '') => {
+  try {
+    uni.setStorageSync(LAST_LOGIN_ORG_KEY, orgId);
+    if (orgName) {
+      uni.setStorageSync(LAST_LOGIN_ORG_NAME_KEY, orgName);
+    }
+    lastLoginOrgId.value = orgId;
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+/** 获取已访问过的机构列表 */
+const getVisitedOrgs = () => {
+  try {
+    const raw = uni.getStorageSync(VISITED_ORGS_KEY);
+    if (raw) {
+      return JSON.parse(raw);
+    }
+  } catch (e) {
+    console.log(e);
+  }
+  return [];
+};
+
+/** 添加到已访问机构列表 */
+const addToVisitedOrgs = (orgId, orgName = '') => {
+  try {
+    const list = getVisitedOrgs();
+    const index = list.findIndex(item => item.orgId === orgId);
+    if (index >= 0) {
+      // 更新访问时间
+      list[index].lastVisitTime = Date.now();
+      if (orgName) {
+        list[index].orgName = orgName;
+      }
+    } else {
+      list.push({
+        orgId,
+        orgName: orgName || '',
+        firstVisitTime: Date.now(),
+        lastVisitTime: Date.now(),
+      });
+    }
+    uni.setStorageSync(VISITED_ORGS_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.log(e);
+  }
+};
+
+/** 检查是否首次访问该机构 */
+const checkIsFirstVisitOrg = (orgId) => {
+  const list = getVisitedOrgs();
+  return !list.some(item => item.orgId === orgId);
+};
+
+/** ========== 登录流程实现 ========== */
+
+/** 解析 URL 参数，判断入口类型 */
+const parseUrlParams = () => {
+  // 获取当前页面实例
+  const pages = getCurrentPages();
+  if (pages.length) {
+    const currentPage = pages[pages.length - 1];
+    const options = currentPage.options || currentPage.$page?.options || {};
+
+    // 判断是否扫码进入
+    isScanEntry.value = options.scanCode === 'true' || options.scanCode === true;
+
+    // 获取目标机构信息
+    targetOrgId.value = options.orgId || options.org_id || '';
+    targetOrgName.value = options.orgName || options.org_name || '';
+
+    console.log('URL 参数解析:', {
+      isScanEntry: isScanEntry.value,
+      targetOrgId: targetOrgId.value,
+      targetOrgName: targetOrgName.value,
+      options
+    });
+  }
+};
+
+/** 处理自动登录逻辑 */
+const handleAutoLogin = async () => {
+  const token = uni.getStorageSync('token');
+  if (!token) {
+    return false;
+  }
+
+  try {
+    uni.showLoading({ mask: true, title: $t('common.loading') });
+
+    // 验证 token 有效性
+    const res = await uni.$API.login.getMenuPermissions();
+    uni.hideLoading();
+
+    // token 有效，判断是否需要切换机构
+    if (targetOrgId.value) {
+      const lastOrg = getLastLoginOrg();
+
+      if (lastOrg === targetOrgId.value) {
+        // 同一机构，直接进入首页（状态1：AutoLogin）
+        console.log('自动登录：同一机构，直接进入首页');
+        uni.reLaunch({ url: '/pages/home/home' });
+        return true;
+      } else {
+        // 不同机构，需要重新绑定
+        console.log('自动登录：不同机构，需要重新绑定');
+        uni.hideLoading();
+        showSwitchOrgDialog.value = true;
+        return false;
+      }
+    } else {
+      // 无目标机构，直接进入首页
+      uni.reLaunch({ url: '/pages/home/home' });
+      return true;
+    }
+  } catch (err) {
+    uni.hideLoading();
+    // token 失效
+    userStore.setUserInfo({});
+    uni.removeStorageSync('token');
+    console.log('自动登录失败:', err);
+    return false;
+  }
+};
+
+/** 处理扫码入口流程 */
+const handleScanEntryFlow = async () => {
+  const isFirstVisit = checkIsFirstVisitOrg(targetOrgId.value);
+  isFirstVisitOrg.value = isFirstVisit;
+
+  if (isFirstVisit) {
+    // 首次进入该机构，需要检查是否有账号
+    // 由于 preLogin 接口会返回账号信息，我们暂时显示登录表单
+    // 在登录时根据返回结果决定是注册还是绑定
+    loginMode.value = 'login';
+  } else {
+    // 非首次进入
+    const lastOrg = getLastLoginOrg();
+
+    if (lastOrg === targetOrgId.value) {
+      // 上次登录的就是此机构，尝试自动登录
+      isAutoLoggingIn.value = true;
+      const success = await handleAutoLogin();
+      isAutoLoggingIn.value = false;
+
+      if (!success) {
+        // 自动登录失败，显示登录表单
+        loginMode.value = 'login';
+        showToast($t('login.autoLoginFailed'), 'error');
+      }
+    } else {
+      // 上次登录的是其他机构，需要重新绑定
+      loginMode.value = 'bind';
+    }
+  }
+};
+
+/** 处理非扫码入口流程 */
+const handleNonScanEntryFlow = async () => {
+  if (targetOrgId.value) {
+    // 有目标机构
+    const isFirstVisit = checkIsFirstVisitOrg(targetOrgId.value);
+    isFirstVisitOrg.value = isFirstVisit;
+
+    if (isFirstVisit) {
+      // 首次进入，需要检查账号是否存在
+      loginMode.value = 'login';
+    } else {
+      // 非首次进入
+      const lastOrg = getLastLoginOrg();
+
+      if (lastOrg === targetOrgId.value) {
+        // 上次登录的就是此机构，尝试自动登录
+        isAutoLoggingIn.value = true;
+        const success = await handleAutoLogin();
+        isAutoLoggingIn.value = false;
+
+        if (!success) {
+          loginMode.value = 'login';
+          showToast($t('login.autoLoginFailed'), 'error');
+        }
+      } else {
+        // 上次登录的是其他机构，需要重新绑定
+        loginMode.value = 'bind';
+      }
+    }
+  } else {
+    // 无目标机构，显示普通登录表单
+    loginMode.value = 'login';
+
+    // 检查是否有 token，尝试自动登录
+    const token = uni.getStorageSync('token');
+    if (token) {
+      isAutoLoggingIn.value = true;
+      const success = await handleAutoLogin();
+      isAutoLoggingIn.value = false;
+    }
+  }
+};
+
+/** 登录成功后的处理 */
 const persistRememberedCredentials = () => {
   try {
     if (isRemember.value) {
@@ -238,16 +515,6 @@ watch(isRemember, checked => {
   }
 });
 
-// 租户选择相关变量
-const showTenantDialog = ref(false);
-const showConfirmDialog = ref(false);
-const tenants = ref([]);
-const selectedTenantValue = ref('');
-const selectedTenant = computed(() => {
-  const res = tenants.value.find(ele => ele.uuid == selectedTenantValue.value);
-  return res || {};
-});
-
 const dologin = (account, force) => {
   uni.$API.login
     .login({
@@ -260,6 +527,13 @@ const dologin = (account, force) => {
       userStore.setUserInfo(res.data);
       uni.setStorageSync('token', res.data.token);
       persistRememberedCredentials();
+
+      // 记录登录机构
+      const orgId = targetOrgId.value || res.data?.org?.uuid || res.data?.orgId || '';
+      const orgName = targetOrgName.value || res.data?.org?.name || '';
+      setLastLoginOrg(orgId, orgName);
+      addToVisitedOrgs(orgId, orgName);
+
       uni.hideLoading();
       getMenuPermissions();
       uni.reLaunch({
@@ -285,7 +559,7 @@ const dologin = (account, force) => {
         uni.hideLoading();
         showToast(firstErr?.errmsg || err?.message || '登录失败', 'false');
         uni.reLaunch({
-          url: '/pages/index/index',
+          url: '/pages/login/login',
         });
       }
     });
@@ -293,11 +567,8 @@ const dologin = (account, force) => {
 
 const getMenuPermissions = () => {
   uni.$API.login.getMenuPermissions().then(res => {
-    // 这是APP的菜单权限，根据权限在路由跳转的时候实现鉴权
     const menuPermissions = res.data || [];
-    // 可以将权限存入state或本地存储，后续路由跳转时校验访问权限
-    userStore.setMenuPermissions &&
-      userStore.setMenuPermissions(menuPermissions);
+    userStore.setMenuPermissions && userStore.setMenuPermissions(menuPermissions);
     uni.setStorageSync('menuPermissions', menuPermissions);
   });
 };
@@ -317,7 +588,92 @@ const handleConfirmLogin = () => {
   });
 };
 
-async function login() {
+// 处理切换机构确认
+const handleConfirmSwitchOrg = () => {
+  showSwitchOrgDialog.value = false;
+  loginMode.value = 'bind';
+};
+
+/** 处理注册并登录（扫码入口无账号时） */
+const handleRegisterAndLogin = async () => {
+  // 数据验证
+  if (loginForm.loginName === '') {
+    showToast($t('login.pleaseEnterAccount'));
+    return;
+  }
+  if (loginForm.passWord === '') {
+    showToast($t('login.pleaseEnterPassword'));
+    return;
+  }
+
+  uni.showLoading({ mask: true, title: $t('common.loading') });
+
+  try {
+    const res = await uni.$API.login.registerAndBind({
+      loginName: loginForm.loginName,
+      password: loginForm.passWord,
+      orgId: targetOrgId.value,
+    });
+
+    userStore.setUserInfo(res.data);
+    uni.setStorageSync('token', res.data.token);
+    persistRememberedCredentials();
+
+    // 记录登录机构
+    setLastLoginOrg(targetOrgId.value, targetOrgName.value);
+    addToVisitedOrgs(targetOrgId.value, targetOrgName.value);
+
+    uni.hideLoading();
+    getMenuPermissions();
+    uni.reLaunch({ url: '/pages/home/home' });
+  } catch (err) {
+    uni.hideLoading();
+    const firstErr = err?.errors?.[0];
+    showToast(firstErr?.errmsg || err?.message || '注册失败', 'error');
+  }
+};
+
+/** 处理绑定并登录 */
+const handleBindAndLogin = async () => {
+  // 数据验证
+  if (loginForm.loginName === '') {
+    showToast($t('login.pleaseEnterAccount'));
+    return;
+  }
+  if (loginForm.passWord === '') {
+    showToast($t('login.pleaseEnterPassword'));
+    return;
+  }
+
+  uni.showLoading({ mask: true, title: $t('common.loading') });
+
+  try {
+    const res = await uni.$API.login.bindAccount({
+      loginName: loginForm.loginName,
+      password: loginForm.passWord,
+      orgId: targetOrgId.value,
+    });
+
+    userStore.setUserInfo(res.data);
+    uni.setStorageSync('token', res.data.token);
+    persistRememberedCredentials();
+
+    // 记录登录机构
+    setLastLoginOrg(targetOrgId.value, targetOrgName.value);
+    addToVisitedOrgs(targetOrgId.value, targetOrgName.value);
+
+    uni.hideLoading();
+    getMenuPermissions();
+    uni.reLaunch({ url: '/pages/home/home' });
+  } catch (err) {
+    uni.hideLoading();
+    const firstErr = err?.errors?.[0];
+    showToast(firstErr?.errmsg || err?.message || '绑定失败', 'error');
+  }
+};
+
+/** 普通登录流程 */
+const handleNormalLogin = async () => {
   // 数据检测
   if (loginForm.serviceConfig === '') {
     showToast($t('login.pleaseSelectServerConfig'));
@@ -331,75 +687,103 @@ async function login() {
     showToast($t('login.pleaseEnterPassword'));
     return;
   }
+
   uni.showLoading({
     mask: true,
     title: $t('common.loading'),
   });
-  uni.$API.login
-    .preLogin({
+
+  try {
+    const res = await uni.$API.login.preLogin({
       loginName: loginForm.loginName,
       passWord: loginForm.passWord,
-    })
-    .then(res => {
-      console.log('data', res);
-      const data = res.data;
-      if (data.children && data.children.length == 1) {
-        dologin({
-          uuid: data.children[0].uuid,
-          accountName: data.children[0].accountName,
-        });
-      } else {
-        uni.hideLoading();
-        if (data.children && data.children.length > 0) {
-          tenants.value = data.children.map(item => ({
-            ...item.org,
-            accountName: item.accountName,
-          }));
-          showTenantDialog.value = true;
-          console.log(tenants.value[0]);
-          selectedTenantValue.value = tenants.value[0].uuid;
-          showConfirmDialog.value = false;
-        } else {
-          uni.$toast($t('login.noAvailableTenant'));
-          uni.hideLoading();
-        }
-        // 多租户登录
-        // _this.accounts = data.children;
-        // _this.showOrgs = true;
-        // _this.doing = false;
-      }
-    })
-    .catch(err => {
-      showToast(err.message, 'false');
-      uni.hideLoading();
     });
-}
-onMounted(() => {
+
+    console.log('data', res);
+    const data = res.data;
+
+    // 判断是否有账号
+    const hasAccount = data && (data.children?.length > 0);
+
+    // 非扫码入口且首次进入该机构且无账号，拦截提示
+    if (!isScanEntry.value && isFirstVisitOrg.value && targetOrgId.value && !hasAccount) {
+      uni.hideLoading();
+      showNoAccountDialog.value = true;
+      return;
+    }
+
+    // 扫码入口且首次进入且无账号，切换到注册模式
+    if (isScanEntry.value && isFirstVisitOrg.value && !hasAccount) {
+      uni.hideLoading();
+      loginMode.value = 'register';
+      showToast('该机构暂无您的账号，请注册后登录', 'default');
+      return;
+    }
+
+    if (data.children && data.children.length == 1) {
+      dologin({
+        uuid: data.children[0].uuid,
+        accountName: data.children[0].accountName,
+      });
+    } else {
+      uni.hideLoading();
+      if (data.children && data.children.length > 0) {
+        tenants.value = data.children.map(item => ({
+          ...item.org,
+          accountName: item.accountName,
+        }));
+        showTenantDialog.value = true;
+        console.log(tenants.value[0]);
+        selectedTenantValue.value = tenants.value[0].uuid;
+        showConfirmDialog.value = false;
+      } else {
+        uni.$toast($t('login.noAvailableTenant'));
+        uni.hideLoading();
+      }
+    }
+  } catch (err) {
+    showToast(err.message, 'false');
+    uni.hideLoading();
+  }
+};
+
+/** 主登录按钮点击处理 */
+const handleLogin = async () => {
+  switch (loginMode.value) {
+    case 'register':
+      await handleRegisterAndLogin();
+      break;
+    case 'bind':
+      await handleBindAndLogin();
+      break;
+    default:
+      await handleNormalLogin();
+      break;
+  }
+};
+
+onMounted(async () => {
   loadServiceConfigListFromCache();
   applyServiceSelectionFromCache();
 
-  const token = uni.getStorageSync('token');
+  // 恢复记住的账号密码
   const account = uni.getStorageSync(ACCOUNT_KEY) || '';
   const pwd = uni.getStorageSync(PASSWORD_KEY) || '';
   loginForm.loginName = account;
   loginForm.passWord = pwd;
   isRemember.value = !!(account || pwd);
 
-  // 使用菜单权限接口判断token有效性
-  if (token) {
-    uni.$API.login
-      .getMenuPermissions()
-      .then(res => {
-        // token有效，直接跳转主页
-        uni.reLaunch({
-          url: '/pages/home/home',
-        });
-      })
-      .catch(() => {
-        // token失效，清楚相关信息
-        userStore.setUserInfo({});
-        uni.removeStorageSync('token');
-      });
+  // 获取上次登录机构
+  lastLoginOrgId.value = getLastLoginOrg();
+
+  // 解析 URL 参数
+  parseUrlParams();
+
+  // 根据入口类型处理登录流程
+  if (isScanEntry.value) {
+    await handleScanEntryFlow();
+  } else {
+    await handleNonScanEntryFlow();
   }
 });
 </script>

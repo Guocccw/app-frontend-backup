@@ -12,5 +12,14 @@
   "login.pleaseEnterPassword": "请输入密码",
   "login.serverConfig": "服务器配置",
   "login.pleaseSelectServerConfig": "请选择服务器配置",
-  "login.noAvailableTenant": "没有可用的租户"
+  "login.noAvailableTenant": "没有可用的租户",
+  "login.registerAndLogin": "注册并登录",
+  "login.bindAndLogin": "绑定并登录",
+  "login.needRegisterFirst": "该机构暂无您的账号，请联系管理员或扫码注册",
+  "login.autoLoginFailed": "自动登录失败，请重新登录",
+  "login.switchOrg": "切换机构",
+  "login.currentOrg": "当前机构",
+  "login.lastLoginOrg": "上次登录机构",
+  "login.confirmSwitchOrg": "您将切换到机构 {org}，需要重新绑定账号，是否继续？"
 }
+
