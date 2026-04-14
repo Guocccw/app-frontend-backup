@@ -1,0 +1,19 @@
+{
+  "todo.title": "Todo Center",
+  "todo.noTodo": "No pending tasks",
+  "todo.tabs.pending": "Pending",
+  "todo.tabs.created": "Created",
+  "todo.tabs.processed": "Processed",
+  "todo.tabs.copied": "Copied",
+  "todo.node": "Current Node",
+  "todo.initiator": "Initiator",
+  "todo.paging.refresherDefault": "Pull down to refresh",
+  "todo.paging.refresherPulling": "Release to refresh",
+  "todo.paging.refresherRefreshing": "Refreshing...",
+  "todo.paging.refresherComplete": "Refresh complete",
+  "todo.paging.loadingMoreDefault": "Pull up to load more",
+  "todo.paging.loadingMoreLoading": "Loading...",
+  "todo.paging.loadingMoreNoMore": "No more data",
+  "todo.paging.loadingMoreFail": "Load failed, tap to retry"
+}
+

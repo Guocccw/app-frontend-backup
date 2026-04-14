@@ -1,34 +1,336 @@
 <template>
-  <view class='tab-page'>
-    <text class='title'>我的页（Demo）</text>
-    <up-button @tap="logout">退出登录</up-button>
+  <view class="page-container">
+    <view class="header-bg"></view>
+
+    <view class="header-section">
+      <view class="user-info">
+        <image class="avatar" src="/static/image/mine/default-avatar.png" mode="aspectFill"></image>
+        <view class="info-text">
+          <text class="name">Mathias</text>
+          <text class="role">生产主管</text>
+        </view>
+      </view>
+      <view class="actions">
+        <view class="icon-btn" hover-class="icon-btn-active">
+          <image class="icon-scan" src="/static/image/mine/scan.png"></image>
+        </view>
+        <view class="icon-btn" hover-class="icon-btn-active">
+          <image class="icon-settings" src="/static/image/mine/settings.png"></image>
+        </view>
+      </view>
+    </view>
+
+    <view class="banner-section" hover-class="banner-section-active">
+      <view class="banner-left">
+        <text class="banner-title">培训考试</text>
+        <text class="banner-divider">|</text>
+        <text class="banner-subtitle">以学促能,筑牢智能运维底座</text>
+      </view>
+      <view class="banner-right">
+        <text class="banner-score">总积分:10</text>
+      </view>
+    </view>
+
+    <view class="grid-section">
+      <view class="grid-item" v-for="(item, index) in gridList" :key="index" hover-class="grid-item-active">
+        <image class="grid-icon" :src="item.icon"></image>
+        <text class="grid-text">{{ item.name }}</text>
+      </view>
+    </view>
+
+    <view class="list-section">
+      <view class="list-item" v-for="(item, index) in actionList" :key="index" hover-class="list-item-active">
+        <view class="list-left">
+          <view class="list-icon-wrapper">
+            <image class="list-icon" :src="item.icon"></image>
+          </view>
+          <text class="list-text">{{ item.name }}</text>
+        </view>
+        <image class="list-arrow" src="/static/image/mine/arrow-right.png"></image>
+      </view>
+    </view>
   </view>
 </template>
 
-<script setup>
-const logout = () => {
-  uni.$API.login.logout().then(res => {
-    if (res.status === 'success') {
-      uni.reLaunch({
-        url: '/pages/index/index',
-      });
-    }
-  });
-};
+<script setup lang="ts">
+import { ref } from 'vue';
+
+// 宫格数据
+const gridList = ref([
+  { name: '我的考试', icon: '/static/image/mine/my-exam.png' },
+  { name: '历史考试', icon: '/static/image/mine/history-exam.png' },
+  { name: '全部课程', icon: '/static/image/mine/all-courses.png' },
+  { name: '我的课程', icon: '/static/image/mine/my-courses.png' },
+  { name: '我的积分', icon: '/static/image/mine/points.png' },
+  { name: '积分查询', icon: '/static/image/mine/points-query.png' },
+  { name: '我的收藏', icon: '/static/image/mine/favorites.png' }
+]);
+
+// 列表数据
+const actionList = ref([
+  { name: '更换密码', icon: '/static/image/mine/change-password.png' },
+  { name: '更换语言', icon: '/static/image/mine/change-language.png' },
+  { name: '注销', icon: '/static/image/mine/logout.png' },
+  { name: '设备发卡', icon: '/static/image/mine/device-card.png' },
+  { name: '关于', icon: '/static/image/mine/about.png' }
+]);
 </script>
 
-<style lang='scss' scoped>
-.tab-page {
+<style lang="scss" scoped>
+.page-container {
   min-height: 100vh;
-  background: $appBgColor;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
-}
+  background-color: #F4F5F7;
+  position: relative;
+  padding-bottom: 40rpx;
+  font-family: "PingFang SC", sans-serif;
 
-.title {
-  color: $textColor;
-  font-size: 32rpx;
+  /* 顶部渐变背景 */
+  .header-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 440rpx;
+    background: linear-gradient(180deg, #99C7FF 0%, #E2F0FF 40%, #F4F5F7 100%);
+    z-index: 0;
+  }
+
+  /* 头部信息区 */
+  .header-section {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 100rpx 40rpx 40rpx;
+    /* 上边距预留状态栏高度 */
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 24rpx;
+
+      .avatar {
+        width: 92rpx;
+        height: 92rpx;
+        border-radius: 50%;
+        border: 1rpx solid rgba(255, 255, 255, 0.62);
+        background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(226, 239, 255, 0.5) 100%);
+      }
+
+      .info-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        .name {
+          color: #121e34;
+          font-size: 32rpx;
+          font-weight: 500;
+          letter-spacing: 2rpx;
+        }
+
+        .role {
+          color: #121e34;
+          font-size: 24rpx;
+          margin-top: 4rpx;
+        }
+      }
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 32rpx;
+
+      .icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64rpx;
+        height: 64rpx;
+        border-radius: 50%;
+        transition: background-color 0.2s ease;
+
+        &.icon-btn-active {
+          background-color: rgba(0, 0, 0, 0.08);
+        }
+      }
+
+      .icon-scan {
+        width: 32rpx;
+        height: 32rpx;
+      }
+
+      .icon-settings {
+        width: 36rpx;
+        height: 36rpx;
+      }
+    }
+  }
+
+  /* Banner 区域 */
+  .banner-section {
+    position: relative;
+    z-index: 1;
+    margin: 20rpx auto 0;
+    width: 702rpx;
+    height: 118rpx;
+    border-radius: 16rpx;
+    background: linear-gradient(94deg, #3278EE 5.42%, #2D4AA7 51.38%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 32rpx;
+    box-sizing: border-box;
+    transition: opacity 0.2s ease;
+
+    &.banner-section-active {
+      opacity: 0.85;
+    }
+
+    /* 抽离渐变文字的公共代码 */
+    %text-gradient {
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+
+      .banner-title {
+        font-family: "AlimamaShuHeiTi", sans-serif;
+        font-size: 32rpx;
+        font-weight: bold;
+        letter-spacing: 2rpx;
+        background: linear-gradient(93deg, #FFE5D2 2.55%, #FFCDA9 61.25%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .banner-divider {
+        color: rgba(255, 255, 255, 0.4);
+        margin: 0 16rpx;
+        font-size: 24rpx;
+      }
+
+      .banner-subtitle {
+        font-size: 24rpx;
+        background: linear-gradient(93deg, #FFE5D2 2.55%, #FFCDA9 61.25%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    }
+
+    .banner-score {
+      font-size: 28rpx;
+      font-weight: 500;
+      background: linear-gradient(93deg, #FFE5D2 2.55%, #FFCDA9 61.25%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  /* 宫格区域 */
+  .grid-section {
+    position: relative;
+    z-index: 1;
+    margin: 32rpx auto;
+    width: 702rpx;
+    background-color: #FFFFFF;
+    border-radius: 24rpx;
+    padding: 40rpx 0 20rpx;
+    display: flex;
+    flex-wrap: wrap;
+
+    .grid-item {
+      width: 25%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 32rpx;
+      border-radius: 16rpx;
+      transition: background-color 0.2s ease;
+
+      &.grid-item-active {
+        background-color: rgba(0, 0, 0, 0.04);
+      }
+
+      .grid-icon {
+        width: 80rpx;
+        height: 80rpx;
+        margin-bottom: 16rpx;
+      }
+
+      .grid-text {
+        color: #333333;
+        font-size: 24rpx;
+      }
+    }
+  }
+
+  /* 列表区域 */
+  .list-section {
+    position: relative;
+    z-index: 1;
+    margin: 0 auto;
+    width: 702rpx;
+    background-color: #FFFFFF;
+    border-radius: 24rpx;
+    box-sizing: border-box;
+    min-height: 50vh;
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 12px 8px 12px;
+      border-bottom: 1rpx solid #F0F0F0;
+      transition: background-color 0.2s ease;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      &.list-item-active {
+        background-color: rgba(0, 0, 0, 0.04);
+      }
+
+      .list-left {
+        display: flex;
+        align-items: center;
+
+        .list-icon-wrapper {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 64rpx;
+          height: 64rpx;
+          margin-right: 24rpx;
+
+          .list-icon {
+            width: 100%;
+            height: 100%;
+          }
+        }
+
+        .list-text {
+          color: #333333;
+          font-size: 26rpx;
+        }
+      }
+
+      .list-arrow {
+        width: 32rpx;
+        height: 32rpx;
+        opacity: 0.3;
+      }
+    }
+  }
 }
 </style>
