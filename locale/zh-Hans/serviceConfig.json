@@ -1,0 +1,19 @@
+{
+  "serviceConfig.serviceAddress": "服务器地址",
+  "serviceConfig.addService": "新增服务",
+  "serviceConfig.connection": "连接",
+  "serviceConfig.deviceMode": "设备识别模式",
+  "serviceConfig.serverAddressLabel": "服务器地址",
+  "serviceConfig.addressLabel": "地址",
+  "serviceConfig.pleaseEnterAddress": "请输入地址",
+  "serviceConfig.pleaseEnterPort": "请输入端口号",
+  "serviceConfig.portLabel": "端口号",
+  "serviceConfig.save": "保存",
+  "serviceConfig.deviceModeLabel": "设备识别模式",
+  "serviceConfig.qrcode": "二维码",
+  "serviceConfig.pleaseEnterServerAddress": "请输入服务器地址",
+  "serviceConfig.pleaseEnterServerPort": "请输入服务器端口号",
+  "serviceConfig.testing": "测试中",
+  "serviceConfig.testSuccess": "测试成功",
+  "serviceConfig.testFail": "测试失败"
+}

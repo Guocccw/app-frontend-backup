@@ -1,192 +1,333 @@
 <template>
-    <view class="server-config">
-        
-        <view class="content">
-            <!-- 服务器地址 -->
-            <view class="item" @click="showServerAddressDialog = true">
-                <text class="label">服务器地址</text>
-                <view class="value">
-                    <text>{{ serverAddress }}</text>
-                    <u-icon name="arrow-right" size="16" color="#999"></u-icon>
+    <view class="service-config-container">
+        <view class="serice-config-list-wrap">
+            <view class="service-config-list">
+                <view v-for="(item, index) in serviceConfigList" :key="item.id" class="service-config"
+                    :class="{ border: index !== 0 }" @tap="openEditServerDialog(item)">
+                    <view class="label">{{ $t('serviceConfig.serviceAddress') }}</view>
+                    <view class="ip">
+                        {{ formatServerDisplay(item) }}
+                        <up-icon name="arrow-right" size="30rpx"></up-icon>
+                    </view>
+                    <view class="name">
+                        <template v-if="item.name">{{ item.name }}</template>
+                    </view>
+                    <up-button @tap.stop="testServerConnection(item, index)" class="connect">{{
+                        $t('serviceConfig.connection') }}</up-button>
                 </view>
             </view>
-            
-            <!-- 服务器连接测试 -->
-            <view class="item test-item">
-                <text class="label">服务器连接测试</text>
-                <u-button type="primary" size="mini" @click="testServerConnection" class="test-btn">测试</u-button>
-            </view>
-            
-            <!-- 设备识别模式 -->
-            <view class="item" @click="showDeviceModeDialog = true">
-                <text class="label">设备识别模式</text>
-                <view class="value">
-                    <text>{{ deviceModeText }}</text>
-                    <u-icon name="arrow-right" size="16" color="#999"></u-icon>
-                </view>
+            <view class="add-service-btn" @tap="openAddServerDialog">
+                <up-icon name="plus" color="#2979ff" size="24rpx"></up-icon>
+                {{ $t('serviceConfig.addService') }}
             </view>
         </view>
-        
+        <view class="pattern-recognition-wrap" @tap="showDeviceModeDialog = true">
+            <view class="left">
+                <view class="label">{{ $t('serviceConfig.deviceMode') }}</view>
+                <view class="name">{{ deviceModeText }}</view>
+            </view>
+            <up-icon name="arrow-right" size="30rpx"></up-icon>
+        </view>
         <!-- 服务器地址设置弹框 -->
-        <u-popup
-            :show="showServerAddressDialog"
-            mode="bottom"
-            :round="10"
-            :closeable="false"
-            @close="showServerAddressDialog = false"
-        >
+        <up-popup :show="showServerAddressDialog" mode="bottom" @close="closeServerAddressDialog">
             <view class="popup-content">
                 <view class="popup-header">
-                    <text class="popup-title">服务器地址</text>
-                    <u-icon name="close" size="24" color="#999" @click="showServerAddressDialog = false"></u-icon>
+                    <view class="popup-title">{{ $t('serviceConfig.serverAddressLabel') }}</view>
+                    <up-icon class="close" name="close" size="36rpx" color="#000"
+                        @tap="closeServerAddressDialog"></up-icon>
                 </view>
                 <view class="dialog-content">
-                    <view class="input-item">
-                        <text class="input-label">请输入地址</text>
-                        <input v-model="serverIp" placeholder="请输入IP地址" class="input" />
-                    </view>
-                    <view class="input-item">
-                        <text class="input-label">请输入端口号</text>
-                        <input v-model="serverPort" placeholder="请输入端口号" class="input" />
-                    </view>
+                    <u-form labelPosition="left" :labelStyle="inputLabelStyle" labelWidth="130rpx">
+                        <u-form-item :label="$t('serviceConfig.addressLabel')" :borderBottom="true">
+                            <u-input v-model="serverIp" border="none"
+                                :placeholder="$t('serviceConfig.pleaseEnterAddress')"
+                                :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
+                        </u-form-item>
+                        <u-form-item :label="$t('serviceConfig.portLabel')" :borderBottom="true">
+                            <u-input v-model="serverPort" border="none"
+                                :placeholder="$t('serviceConfig.pleaseEnterPort')"
+                                :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
+                        </u-form-item>
+                    </u-form>
                 </view>
                 <view class="popup-footer">
-                    <u-button type="default" @click="showServerAddressDialog = false" class="footer-btn">取消</u-button>
-                    <u-button type="primary" @click="saveServerAddress" class="footer-btn">确定</u-button>
+                    <up-button color="#1456F0" :customStyle="{ height: '88rpx' }" @click="saveServerAddress"
+                        class="footer-btn">{{ $t('serviceConfig.save') }}</up-button>
                 </view>
             </view>
-        </u-popup>
-        
+        </up-popup>
+
         <!-- 设备识别模式选择弹框 -->
-        <u-popup
-            :show="showDeviceModeDialog"
-            mode="bottom"
-            :round="10"
-            :closeable="false"
-            @close="showDeviceModeDialog = false"
-        >
+        <up-popup :show="showDeviceModeDialog" mode="bottom" @close="showDeviceModeDialog = false">
             <view class="popup-content">
                 <view class="popup-header">
-                    <text class="popup-title">设备识别模式</text>
-                    <u-icon name="close" size="24" color="#999" @click="showDeviceModeDialog = false"></u-icon>
+                    <view class="popup-title">{{ $t('serviceConfig.deviceModeLabel') }}</view>
+                    <up-icon class="close" name="close" size="36rpx" color="#000"
+                        @click="showDeviceModeDialog = false"></up-icon>
                 </view>
                 <view class="dialog-content">
-                    <view 
-                        v-for="mode in deviceModes" 
-                        :key="mode.value"
-                        class="mode-item"
-                        :class="{ active: selectedDeviceMode === mode.value }"
-                        @click="selectedDeviceMode = mode.value"
-                    >
-                        <text>{{ mode.label }}</text>
-                        <u-icon v-if="selectedDeviceMode === mode.value" name="checkmark-circle" size="20" color="#2979ff"></u-icon>
+                    <view class="mode-wrap">
+                        <up-radio-group v-model="selectedDeviceMode" iconPlacement="right" shape="circle"
+                            labelSize="28rpx" labelColor="#333" placement="column" @change="onModeSelect">
+                            <up-radio v-for="item in deviceModes" :key="item.value" :name="item.value"
+                                :label="item.label" />
+                        </up-radio-group>
                     </view>
                 </view>
-                <view class="popup-footer">
-                    <u-button type="default" @click="showDeviceModeDialog = false" class="footer-btn">取消</u-button>
-                    <u-button type="primary" @click="saveDeviceMode" class="footer-btn">确定</u-button>
-                </view>
             </view>
-        </u-popup>
-        
-        <!-- 测试结果提示 -->
-        <u-toast ref="uToastRef" />
+        </up-popup>
     </view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { $t } from '@/locale'
-
+import { ref, computed, onMounted, nextTick } from 'vue';
+import { $t } from '@/locale';
+import { connectTesting } from '@/api/modules/login';
+const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';
+const serviceConfigList = ref([]);
 // 页面状态
-const showServerAddressDialog = ref(false)
-const showDeviceModeDialog = ref(false)
-const uToastRef = ref(null)
+const showServerAddressDialog = ref(false);
+const showDeviceModeDialog = ref(false);
+const uToastRef = ref(null);
+// form-item label样式
+const inputLabelStyle = {
+    color: '#666',
+    fontSize: '28rpx'
+}
+// 输入框placeholder样式
+const inputPlaceHolderStyle = {
+    color: '#999',
+    fontSize: '28rpx'
+}
+// 输入框样式
+const inputCustomStyle = {
+    color: '#666',
+    fontSize: '28rpx'
+}
+
+/** 当前弹窗编辑的项 id，null 表示新增 */
+const editingId = ref(null);
+const serverName = ref('');
 
 // 服务器配置
-const serverIp = ref('')
-const serverPort = ref('')
-const serverAddress = computed(() => {
-    if (serverIp.value && serverPort.value) {
-        return `${serverIp.value}: ${serverPort.value}`
-    }
-    return '未设置'
-})
+const serverIp = ref('');
+const serverPort = ref('');
 
+const formatServerDisplay = item => {
+    if (item.serverIp && item.serverPort) {
+        return `${item.serverIp}:${item.serverPort}`;
+    }
+    return item.ip || '';
+};
+
+const parseHostPort = raw => {
+    if (!raw || typeof raw !== 'string') {
+        return { host: '', port: '' };
+    }
+    const idx = raw.lastIndexOf(':');
+    if (idx <= 0) {
+        return { host: raw.trim(), port: '' };
+    }
+    return {
+        host: raw.slice(0, idx).trim(),
+        port: raw.slice(idx + 1).trim(),
+    };
+};
+
+const normalizeListItem = row => {
+    if (row.serverIp != null && row.serverPort != null) {
+        return {
+            ...row,
+            ip: `${row.serverIp}:${row.serverPort}`,
+        };
+    }
+    const { host, port } = parseHostPort(row.ip || '');
+    return {
+        ...row,
+        serverIp: host,
+        serverPort: port,
+        ip: host && port ? `${host}:${port}` : row.ip || '',
+    };
+};
+
+const persistServiceConfigList = () => {
+    try {
+        uni.setStorageSync(SERVICE_CONFIG_LIST_KEY, JSON.stringify(serviceConfigList.value));
+    } catch (e) {
+        console.log(e);
+    }
+};
+
+const LEGACY_SERVICE_LIST_KEY = 'SERVICE_CONFIG_LIST_KEY';
+
+const loadServiceConfigList = () => {
+    try {
+        let raw = uni.getStorageSync(SERVICE_CONFIG_LIST_KEY);
+        if (raw == null || raw === '') {
+            const legacy = uni.getStorageSync(LEGACY_SERVICE_LIST_KEY);
+            if (legacy != null && legacy !== '') {
+                raw = legacy;
+                try {
+                    uni.setStorageSync(SERVICE_CONFIG_LIST_KEY, typeof legacy === 'string' ? legacy : JSON.stringify(legacy));
+                    uni.removeStorageSync(LEGACY_SERVICE_LIST_KEY);
+                } catch (e) {
+                    console.log(e);
+                }
+            }
+        }
+        if (raw == null || raw === '') {
+            serviceConfigList.value = [];
+            return;
+        }
+        const list = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (Array.isArray(list) && list.length) {
+            serviceConfigList.value = list.map(normalizeListItem);
+        } else {
+            serviceConfigList.value = [];
+        }
+    } catch (e) {
+        console.log(e);
+        serviceConfigList.value = [];
+    }
+};
+
+const clearServerDialogForm = () => {
+    serverName.value = '';
+    serverIp.value = '';
+    serverPort.value = '';
+};
+
+/** 新增：弹窗内全部为空 */
+const openAddServerDialog = () => {
+    editingId.value = null;
+    clearServerDialogForm();
+    showServerAddressDialog.value = true;
+};
+
+/** 编辑：带入当前项数据 */
+const openEditServerDialog = item => {
+    if (!item) {
+        return;
+    }
+    const n = normalizeListItem(item);
+    editingId.value = n.id;
+    serverName.value = n.name || '';
+    serverIp.value = n.serverIp || '';
+    serverPort.value = n.serverPort || '';
+    showServerAddressDialog.value = true;
+};
+
+/** 取消 / 关闭：不写入列表，清空草稿并恢复底部「当前配置」展示 */
+const closeServerAddressDialog = () => {
+    showServerAddressDialog.value = false;
+    editingId.value = null;
+    clearServerDialogForm();
+    loadConfig();
+};
 // 设备识别模式
 const deviceModes = [
-    { label: '二维码', value: 'qrcode' },
+    { label: $t('serviceConfig.qrcode'), value: 'qrcode' },
     { label: 'RFID', value: 'rfid' }
 ]
-const selectedDeviceMode = ref('qrcode')
-const deviceModeText = computed(() => {
-    const mode = deviceModes.find(m => m.value === selectedDeviceMode.value)
-    return mode ? mode.label : '未设置'
-})
+const selectedDeviceMode = ref('qrcode');
+const deviceModeText = computed(() => deviceModes.find(m => m.value === selectedDeviceMode.value)?.label);
+
+/** 单选变化：打印当前选中项的 value（与 v-model 一致，如 qrcode / rfid） */
+const onModeSelect = val => {
+    console.log('[设备识别模式] 当前选中值:', val);
+    nextTick(() => {
+        showDeviceModeDialog.value = false;
+    })
+    uni.setStorageSync('deviceMode', val);
+};
 
 // 生命周期
 onMounted(() => {
-    // 从本地存储加载配置
-    loadConfig()
-})
+    loadServiceConfigList();
+    loadConfig();
+});
 
-// 加载配置
+// 加载配置（设备模式等单项配置）
 const loadConfig = () => {
-    const config = uni.getStorageSync('serverConfig')
-    if (config) {
-        serverIp.value = config.ip || ''
-        serverPort.value = config.port || ''
-        selectedDeviceMode.value = config.deviceMode || 'qrcode'
-    }
-}
+    const deviceMode = uni.getStorageSync('deviceMode');
+    selectedDeviceMode.value = deviceMode || 'qrcode';
+};
 
-// 保存服务器地址
+// 保存服务器地址（列表项 + 本地缓存）
 const saveServerAddress = () => {
-    if (!serverIp.value) {
-        uni.showToast({ title: '请输入服务器地址', icon: 'none' })
-        return
+    if (!serverIp.value.trim()) {
+        uni.showToast({ title: $t('serviceConfig.pleaseEnterAddress'), icon: 'none' });
+        return;
     }
-    if (!serverPort.value) {
-        uni.showToast({ title: '请输入端口号', icon: 'none' })
-        return
+    if (!serverPort.value.trim()) {
+        uni.showToast({ title: $t('serviceConfig.pleaseEnterPort'), icon: 'none' });
+        return;
     }
-    
-    const config = {
-        ip: serverIp.value,
-        port: serverPort.value,
-        deviceMode: selectedDeviceMode.value
+
+    const row = {
+        id: editingId.value != null ? editingId.value : Date.now(),
+        // name: serverName.value.trim(),
+        name: `服务器${Math.random().toString(36).substring(2, 15)}`,
+        serverIp: serverIp.value.trim(),
+        serverPort: serverPort.value.trim(),
+        ip: `${serverIp.value.trim()}:${serverPort.value.trim()}`,
+    };
+
+    if (editingId.value != null) {
+        const idx = serviceConfigList.value.findIndex(x => x.id === editingId.value);
+        if (idx !== -1) {
+            serviceConfigList.value.splice(idx, 1, row);
+        } else {
+            serviceConfigList.value.push(row);
+        }
+    } else {
+        serviceConfigList.value.push(row);
     }
-    uni.setStorageSync('serverConfig', config)
-    showServerAddressDialog.value = false
-    uni.showToast({ title: '保存成功', icon: 'success' })
-}
+
+    persistServiceConfigList();
+    closeServerAddressDialog();
+};
 
 // 保存设备识别模式
 const saveDeviceMode = () => {
-    const config = {
-        ip: serverIp.value,
-        port: serverPort.value,
-        deviceMode: selectedDeviceMode.value
-    }
-    uni.setStorageSync('serverConfig', config)
+    uni.setStorageSync('deviceModel', selectedDeviceMode.value)
     showDeviceModeDialog.value = false
-    uni.showToast({ title: '保存成功', icon: 'success' })
+    uni.showToast({ title: $t('common.saveSuccess'), icon: 'success' })
 }
 
-// 测试服务器连接
-const testServerConnection = () => {
-    if (!serverIp.value || !serverPort.value) {
-        uni.showToast({ title: '请先设置服务器地址', icon: 'none' })
-        return
-    }
-    
-    // 模拟测试连接
-    uni.showLoading({ title: '测试中...' })
-    setTimeout(() => {
-        uni.hideLoading()
-        uni.showToast({ title: '连接成功', icon: 'success' })
-    }, 1500)
-}
+// 测试服务器连接（可传列表项，否则用当前表单）
+const testServerConnection = (item, index) => {
+    uni.showLoading({ title: `${$t('serviceConfig.testing')}...` });
+    const { serverIp, serverPort } = item
+    connectTesting({
+        host: serverIp,
+        port: serverPort,
+    }).then(res => {
+        console.log(res, 123);
+        uni.hideLoading();
+        if (res.status === 'success') {
+            uni.showToast({ title: $t('serviceConfig.testSuccess'), icon: 'success' });
+            const name = res.data.companyName;
+            serviceConfigList.value[index].name = name;
+            persistServiceConfigList();
+        } else {
+            uni.showToast({ title: $t('serviceConfig.testFail'), icon: 'none' });
+        }
+    })
+    // let host = serverIp.value;
+    // let port = serverPort.value;
+    // const { serverIp, serverName } = item
+    // if (item) {
+    //     const n = normalizeListItem(item);
+    //     host = n.serverIp;
+    //     port = n.serverPort;
+    // }
+    // uni.showLoading({ title: '测试中...' });
+    // setTimeout(() => {
+    //     uni.hideLoading();
+    //     uni.showToast({ title: '连接成功', icon: 'success' });
+    // }, 1500);
+};
 
 // 返回登录页面
 const goBack = () => {
@@ -194,142 +335,182 @@ const goBack = () => {
 }
 </script>
 
-<style scoped>
-.server-config {
-    height: 100vh;
-    background-color: #f5f5f5;
+<!-- 子级 height:100% 依赖 page 有高度；APP 原生导航下与 100vh 区分，避免撑出双滚动 -->
+<style lang="scss">
+page {
+    height: 100%;
+    box-sizing: border-box;
 }
 
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20rpx;
-    background-color: #fff;
-    border-bottom: 1rpx solid #eee;
+/* #ifdef APP-PLUS */
+page {
+    min-height: 100%;
 }
 
-.back-btn {
-    font-size: 28rpx;
-    color: #333;
-}
+/* #endif */
+</style>
 
-.title {
-    font-size: 32rpx;
-    font-weight: bold;
-    color: #333;
-}
-
-.content {
-    margin-top: 20rpx;
-    background-color: #fff;
-}
-
-.item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 30rpx 20rpx;
-    border-bottom: 1rpx solid #eee;
-}
-
-.label {
-    font-size: 28rpx;
-    color: #333;
-}
-
-.value {
-    display: flex;
-    align-items: center;
-}
-
-.value text {
-    font-size: 28rpx;
-    color: #999;
-    margin-right: 10rpx;
-}
-
-.dialog-content {
-    padding: 20rpx;
-}
-
-.input-item {
-    margin-bottom: 30rpx;
-}
-
-.input-label {
-    display: block;
-    font-size: 26rpx;
-    color: #666;
-    margin-bottom: 10rpx;
-}
-
-.input {
+<style lang="scss" scoped>
+.service-config-container {
+    box-sizing: border-box;
     width: 100%;
-    height: 80rpx;
-    border: 1rpx solid #eee;
-    border-radius: 8rpx;
-    padding: 0 20rpx;
+    min-height: 100%;
+    height: 100%;
+    display: flex;
+    background: #F5F6FA;
+    padding: 24rpx;
+    flex-direction: column;
+}
+
+.serice-config-list-wrap {
+    background: #fff;
+    border-radius: 12rpx;
+    padding: 0 32rpx;
+}
+
+.service-config-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32rpx;
+
+    .service-config {
+        display: flex;
+        flex-direction: column;
+        gap: 24rpx;
+        padding: 24rpx 0 0;
+        position: relative;
+
+        &.border {
+            border-top: 2rpx solid #EEE;
+        }
+
+        .label {
+            font-size: 28rpx;
+            color: #666;
+        }
+
+        .ip {
+            display: flex;
+            align-items: center;
+            gap: 12rpx;
+            font-size: 32rpx;
+            color: #333;
+        }
+
+        .name {
+            display: flex;
+            align-items: center;
+            height: 76rpx;
+            padding: 0 24rpx;
+            border-radius: 8rpx;
+            background: #F8F8F8;
+            font-size: 28rpx;
+            color: #333;
+        }
+
+        .connect {
+            position: absolute;
+            right: 0;
+            top: 52rpx;
+            display: inline-flex;
+            flex: 0 0 auto;
+            width: auto !important;
+            min-width: auto !important;
+            max-width: none;
+            padding: 0 24rpx;
+            height: 56rpx;
+            box-sizing: border-box;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8rpx;
+            background: #1456F0;
+            color: #fff;
+            font-size: 28rpx;
+        }
+    }
+}
+
+
+.add-service-btn {
+    display: flex;
+    align-items: center;
+    height: 92rpx;
+    justify-content: flex-end;
+    color: #1456f0;
+    gap: 8rpx;
     font-size: 28rpx;
 }
 
-.mode-item {
+.pattern-recognition-wrap {
+    background: #fff;
+    border-radius: 12rpx;
+    padding: 32rpx 40rpx 32rpx 32rpx;
+    margin-top: 24rpx;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20rpx 0;
-    border-bottom: 1rpx solid #eee;
-}
 
-.mode-item.active {
-    color: #2979ff;
-}
+    .left {
+        display: flex;
+        flex-direction: column;
+        gap: 24rpx;
 
-.mode-item text {
-    font-size: 28rpx;
+        .label {
+            color: #666;
+            font-size: 28rpx;
+        }
+
+        .name {
+            color: #333;
+            font-size: 32rpx;
+        }
+    }
 }
 
 /* 弹出层样式 */
 .popup-content {
     background-color: #fff;
-    border-radius: 10rpx 10rpx 0 0;
-    padding: 20rpx;
+    border-radius: 24rpx 24rpx 0 0;
+    padding: 32rpx;
 }
 
 .popup-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 30rpx;
-    padding-bottom: 20rpx;
-    border-bottom: 1rpx solid #eee;
+    position: relative;
+    margin-bottom: 32rpx;
+
+    .popup-title {
+        font-size: 32rpx;
+        font-weight: bold;
+        color: #000;
+        text-align: center;
+    }
+
+    .close {
+        position: absolute;
+        top: 6rpx;
+        right: 6rpx;
+    }
 }
 
-.popup-title {
-    font-size: 32rpx;
-    font-weight: bold;
-    color: #333;
+.checkbox {
+    width: 36rpx;
+    height: 36rpx;
+    border-radius: 36rpx;
+    border: 2rpx solid #D7D7D7;
 }
 
 .popup-footer {
     display: flex;
     margin-top: 30rpx;
     padding-top: 20rpx;
-    border-top: 1rpx solid #eee;
+}
+
+.mode-wrap {
+    padding: 36rpx 0 60rpx;
 }
 
 .footer-btn {
     flex: 1;
-    margin: 0 10rpx;
-}
-
-/* 测试按钮样式 */
-.test-item {
-    align-items: flex-start;
-}
-
-.test-btn {
-    width: 120rpx;
-    margin-top: 5rpx;
+    margin-top: 150rpx;
 }
 </style>

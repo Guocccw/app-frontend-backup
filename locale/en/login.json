@@ -1,0 +1,13 @@
+{
+  "login.login": "login",
+  "login.password": "password",
+  "login.welcome": "Hello, welcome to use",
+  "login.platname": "AI collaborative production operation platform",
+  "login.rememberUserAndPassword": "Remember user name and password",
+  "login.pleaseEnterAccount": "Please enter account",
+  "login.pleaseEnterPassword": "Please enter password",
+  "login.serverConfig": "Server configuration",
+  "login.selectTenant": "Select tenant",
+  "login.pleaseSelectServerConfig": "Please select server configuration",
+  "login.noAvailableTenant": "No available tenant"
+}
