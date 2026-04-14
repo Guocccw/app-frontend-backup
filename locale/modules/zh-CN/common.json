@@ -1,6 +1,8 @@
 ﻿{
   "common.confirm": "确认",
   "common.cancel": "取消",
+  "common.loading": "加载中",
+  "common.saveSuccess": "保存成功",
   "common.home": "首页",
   "common.ai": "AI",
   "common.cockpit": "驾驶舱",

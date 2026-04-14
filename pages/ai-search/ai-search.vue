@@ -2,7 +2,7 @@
   <view class='ai-search-page'>
     <view class='topbar'>
       <view class='back-btn' @click='onBackClick'>‹</view>
-      <text class='topbar-title'>{{ $t('aiSearch.title') }}</text>
+      <text class='topbar-title'>{{ $t('system.aiSearchTitle') }}</text>
       <view class='topbar-right'></view>
     </view>
 
@@ -10,14 +10,14 @@
       <input
         v-model='keyword'
         class='search-input'
-        :placeholder="$t('aiSearch.inputPlaceholder')"
+        :placeholder="$t('system.aiSearchInputPlaceholder')"
         placeholder-class='search-input-placeholder'
         confirm-type='search'
         @confirm='onSearch'
       />
       <view class='search-toolbar'>
-        <view class='deep-tag'>{{ $t('aiSearch.deepAnalysis') }}</view>
-        <view class='search-btn' @click='onSearch'>{{ $t('aiSearch.search') }}</view>
+        <view class='deep-tag'>{{ $t('system.aiSearchDeepAnalysis') }}</view>
+        <view class='search-btn' @click='onSearch'>{{ $t('system.aiSearchSearch') }}</view>
       </view>
     </view>
 
@@ -27,14 +27,14 @@
         :class="{ active: activeTab === 'menu' }"
         @click='setActiveTab("menu")'
       >
-        {{ $t('aiSearch.tabMenu') }}
+        {{ $t('system.aiSearchTabMenu') }}
       </view>
       <view
         class='tab-item'
         :class="{ active: activeTab === 'qa' }"
         @click='setActiveTab("qa")'
       >
-        {{ $t('aiSearch.tabQa') }}
+        {{ $t('system.aiSearchTabQa') }}
       </view>
     </view>
 
@@ -45,7 +45,7 @@
 
       <view v-else-if='activeTab === "menu"' class='menu-card'>
         <view v-if='menuList.length === 0' class='empty-text'>
-          {{ $t('aiSearch.emptyMenu') }}
+          {{ $t('system.aiSearchEmptyMenu') }}
         </view>
         <view
           v-for='item in menuList'
@@ -65,7 +65,7 @@
       <view v-else class='qa-list'>
         <view v-if='errorText' class='error-text'>{{ errorText }}</view>
         <view v-else-if='qaList.length === 0' class='empty-text'>
-          {{ $t('aiSearch.emptyQa') }}
+          {{ $t('system.aiSearchEmptyQa') }}
         </view>
         <view v-for='item in qaList' v-else :key='item.id' class='qa-card'>
           <view class='qa-title-wrap'>
@@ -106,7 +106,7 @@ const loadAiMenus = async () => {
     menuList.value = Array.isArray(res?.data) ? res.data : [];
   } catch (e) {
     menuList.value = [];
-    uni.$toast(e?.message || $t('aiSearch.menuLoadFail'), 3000);
+    uni.$toast(e?.message || $t('system.aiSearchMenuLoadFail'), 3000);
   } finally {
     loading.value = false;
   }
@@ -120,7 +120,7 @@ const onMenuItemClick = item => {
 const onSearch = async () => {
   const value = String(keyword.value || '').trim();
   if (!value) {
-    uni.$toast($t('aiSearch.keywordRequired'), 3000);
+    uni.$toast($t('system.aiSearchKeywordRequired'), 3000);
     return;
   }
 
@@ -137,7 +137,7 @@ const onSearch = async () => {
     isSearched.value = true;
   } catch (e) {
     qaList.value = [];
-    errorText.value = e?.message || $t('aiSearch.searchFail');
+    errorText.value = e?.message || $t('system.aiSearchSearchFail');
     uni.$toast(errorText.value, 3000);
   } finally {
     loading.value = false;

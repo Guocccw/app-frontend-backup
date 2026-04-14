@@ -10,7 +10,7 @@ description: IMOM 项目内 vue-i18n + JSON 语言包、$t 在模板与脚本中
 ## 目录与文件
 
 - `locale/index.js`：`createI18n`、默认导出 **i18n 实例**、命名导出 **`$t` 函数**（供脚本调用 `i18n.global.t`）。
-- `locale/en-US.json`、`locale/zh-CN.json`：各语言文案（**JSON**，非 `.js` 模块）；vue-i18n 语言键为 **`en-US`**、**`zh-CN`**（已移除繁体与日语）。
+- 语言文案来源：`locale/modules/zh-CN/*.json`、`locale/modules/en-US/*.json`（按模块拆分）。
 
 ## 应用入口（与 `main.js` 一致）
 
@@ -37,13 +37,13 @@ const title = $t('page.title');
 
 ## 新增或修改翻译
 
-- 在 **`zh-CN.json` 与 `en-US.json`** 中**同步**增加或修改同一 key（根级 `locale/*.json` 与未来的 `locale/modules/<语言>/*.json` 均以双语对齐为准）。
-- 键名建议小写 + 点分层级；**带模块前缀的新增键**（如 `system.login.title`）按 `locale-i18n-modules` 技能选文件。
+- 在 **`locale/modules/zh-CN` 与 `locale/modules/en-US`** 中同步增改同一 key。
+- `system` 模块统一使用 **`system.xxx` 单层键**；`common` 使用 `common.xxx`。
 - 用户可见文案**禁止**硬编码中文/英文混排，应走 `$t` 或（见下）`pages.json` 占位。
 
-## `pages.json` 与根目录 `locale/*.json`
+## `pages.json` 与国际化键
 
-- 导航栏等可使用占位形式（如 `navigationBarTitleText`: `%index.title%`），对应语言文件放在**项目根** `locale/` 下的 **`zh-CN.json` / `en-US.json`**（与 vue-i18n 语言键一致）；具体 key 与页面 `style` 配置对齐。
+- 导航栏等可使用占位形式（如 `navigationBarTitleText`: `%system.indexTitle%`），对应 key 在 `locale/modules/<语言>/system.json` 中维护。
 - **小程序**对 `pages.json` 这类国际化支持有限，需按平台用 API 或自定义导航处理（见官方说明）。
 
 ## 运行时切换与监听（uni）
@@ -61,10 +61,11 @@ uni.onLocaleChange((e) => {
 
 ## 与 uview-plus / 内置组件文案
 
-- uview-plus 自带多语言在 `uni_modules` 内维护；业务文案仍以 `locale/*.json` 为主。
-- 覆盖 uni-app 内置组件文案时，可在 `locale` 下增加 `uni-app.<语言>.json`（遵循官方 BCP47 文件名约定）。
+- uview-plus 自带多语言在 `uni_modules` 内维护；业务文案以 `locale/modules/<语言>/*.json` 为主。
+- 覆盖 uni-app 内置组件文案时，按官方能力与项目约定落盘，避免引入与现有模块化规则冲突的并行文案入口。
 
 ## 注意
 
 - 不要照抄其他文档里旧路径；**本项目仅使用 JSON 语言包**，语言目录/键为 **`zh-CN`**、**`en-US`**。
+- `locale/index.js` 不再保留旧 key 兼容映射，调用方必须直接使用现行 key（如 `system.xxx`）。
 - `locale/index.js` 内 `createI18n({ locale: ... })` 须与产品期望的默认语言一致；若需跟随系统，应与 `uni.getLocale()` 等统一策略后再改，避免半套逻辑。

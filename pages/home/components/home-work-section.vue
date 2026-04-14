@@ -29,11 +29,11 @@
         </view>
         <view class="task-meta">
           <view>
-            <text class="task-meta-label">当前节点 </text>
+            <text class="task-meta-label">{{ $t('system.homeTaskCurrentNode') }} </text>
             <text class="task-meta-value">{{ item.node }}</text>
           </view>
           <view>
-            <text class="task-meta-label">发起人 </text>
+            <text class="task-meta-label">{{ $t('system.homeTaskInitiator') }} </text>
             <text class="task-meta-value">{{ item.owner }}</text>
           </view>
         </view>
@@ -50,9 +50,9 @@
     <view class="task-loadmore" v-if="!isFirstPageLoading">
       <u-loadmore
         :status="loadMoreStatus"
-        :loadmore-text="'加载更多'"
-        :loading-text="'正在加载...'"
-        :nomore-text="'没有更多了'"
+        :loadmore-text="$t('system.homeTaskLoadMore')"
+        :loading-text="$t('system.homeTaskLoading')"
+        :nomore-text="$t('system.homeTaskNoMore')"
         @loadmore="onLoadMore"
       />
     </view>
@@ -67,6 +67,8 @@
 </template>
 
 <script setup>
+import { $t } from '@/locale';
+
 defineProps({
   workTabs: {
     type: Array,

@@ -9,7 +9,9 @@
   >
     <view class="dashboard-drawer">
       <view class="dashboard-drawer-header">
-        <text class="dashboard-drawer-title">选择驾驶舱</text>
+        <text class="dashboard-drawer-title">
+          {{ $t('system.homeDashboardDrawerTitle') }}
+        </text>
         <u-icon
           name="close"
           size="20"
@@ -45,14 +47,18 @@
       </scroll-view>
       <view class="dashboard-drawer-footer">
         <button class="drawer-btn drawer-btn--cancel" @click="onCancel">
-          取消
+          {{ $t('common.cancel') }}
         </button>
         <button
           class="drawer-btn drawer-btn--confirm"
           :disabled="isSubmitting"
           @click="onConfirm"
         >
-          {{ isSubmitting ? '切换中...' : '确认' }}
+          {{
+            isSubmitting
+              ? $t('system.homeDashboardDrawerSwitching')
+              : $t('common.confirm')
+          }}
         </button>
       </view>
     </view>
@@ -61,6 +67,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue';
+import { $t } from '@/locale';
 
 const emit = defineEmits(['dashboard-change']);
 
@@ -106,7 +113,7 @@ const initDashboard = async () => {
   try {
     const list = await loadDashboardOptions();
     if (list.length === 0) {
-      throw new Error('驾驶舱列表为空');
+      throw new Error($t('system.homeDashboardListEmpty'));
     }
     const defaultId = props.activeDashboardId || list[0].id;
     const selected =
@@ -118,7 +125,7 @@ const initDashboard = async () => {
     });
     emit('dashboard-change', mapDetailPayload(selected.id, selected.name, detailRes?.data));
   } catch (e) {
-    const msg = e?.message || e?.msg || '驾驶舱数据加载失败';
+    const msg = e?.message || e?.msg || $t('system.homeDashboardDataLoadFail');
     uni.$toast(msg, 3000);
   }
 };
@@ -157,7 +164,7 @@ const onConfirm = async () => {
     emit('dashboard-change', mapDetailPayload(nextId, target?.name || '', detailRes?.data));
     showDrawer.value = false;
   } catch (e) {
-    const msg = e?.message || e?.msg || '驾驶舱切换失败';
+    const msg = e?.message || e?.msg || $t('system.homeDashboardSwitchFail');
     uni.$toast(msg, 3000);
   } finally {
     isSubmitting.value = false;

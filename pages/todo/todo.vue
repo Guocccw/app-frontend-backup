@@ -1,7 +1,7 @@
 <template>
   <view class="todo-page">
     <view class="header-bg">
-      <view class="header-title">{{ $t('todo.title') }}</view>
+      <view class="header-title">{{ $t('system.todoTitle') }}</view>
 
       <view class="tabs">
         <view class="tab-item" v-for="(tab, index) in tabs" :key="tab.key" :class="{ active: currentTab === index }"
@@ -19,7 +19,7 @@
       </view>
 
       <!-- 空态 -->
-      <u-empty v-else-if="todoList.length === 0" mode="list" :text="$t('todo.noTodo')" margin-top="100"></u-empty>
+      <u-empty v-else-if="todoList.length === 0" mode="list" :text="$t('system.todoNoTodo')" margin-top="100"></u-empty>
 
       <!-- 列表内容 -->
       <template v-else>
@@ -30,8 +30,8 @@
           </view>
 
           <view class="card-info">
-            <text class="info-text">{{ $t('todo.node') }} {{ item.node }}</text>
-            <text class="info-text initiator">{{ $t('todo.initiator') }} {{ item.initiator }}</text>
+            <text class="info-text">{{ $t('system.todoNode') }} {{ item.node }}</text>
+            <text class="info-text initiator">{{ $t('system.todoInitiator') }} {{ item.initiator }}</text>
           </view>
 
           <view class="divider"></view>
@@ -47,8 +47,8 @@
 
         <!-- 加载更多 -->
         <view v-if="todoList.length > 0" class="load-more-wrap">
-          <text v-if="noMore" class="load-more-text">{{ $t('todo.paging.loadingMoreNoMore') }}</text>
-          <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('todo.paging.loadingMoreLoading') }}</text>
+          <text v-if="noMore" class="load-more-text">{{ $t('system.todoPagingLoadingMoreNoMore') }}</text>
+          <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('system.todoPagingLoadingMoreLoading') }}</text>
         </view>
       </template>
     </scroll-view>
@@ -69,10 +69,10 @@ const noMore = ref(false);
 
 // Tab 配置
 const tabs = computed(() => [
-  { key: 'pending', name: $t('todo.tabs.pending'), badge: '99+' },
-  { key: 'created', name: $t('todo.tabs.created') },
-  { key: 'processed', name: $t('todo.tabs.processed') },
-  { key: 'copied', name: $t('todo.tabs.copied') }
+  { key: 'pending', name: $t('system.todoTabsPending'), badge: '99+' },
+  { key: 'created', name: $t('system.todoTabsCreated') },
+  { key: 'processed', name: $t('system.todoTabsProcessed') },
+  { key: 'copied', name: $t('system.todoTabsCopied') }
 ]);
 
 // 待办列表数据

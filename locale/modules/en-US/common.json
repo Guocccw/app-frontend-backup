@@ -1,1 +1,10 @@
-﻿{}
+﻿{
+  "common.confirm": "Confirm",
+  "common.cancel": "Cancel",
+  "common.loading": "Loading",
+  "common.saveSuccess": "Saved successfully",
+  "common.home": "Home",
+  "common.ai": "AI",
+  "common.cockpit": "Cockpit",
+  "common.my": "Mine"
+}

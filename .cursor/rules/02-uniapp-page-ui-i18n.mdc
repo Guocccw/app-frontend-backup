@@ -10,7 +10,7 @@ alwaysApply: false
 - **仅**放入通用目录 `components/` 的组件使用 easycom：`components/CompName/CompName.vue`（及 `pages.json` 中针对通用库的映射）；业务组件放在 `pages/<模块>/` 下并由页面 **显式 import**，规则见 `05-components-scope.mdc`。
 - `uview-plus` 组件优先沿用现有 `up-*`/`u-*` 约定。
 - 用户可见文案禁止硬编码，统一使用 `$t('key')` 或 `%key%`。
-- 新增翻译键时同步补全 **`zh-CN` 与 `en-US`**；**分模块落盘与 `common` 边界**见 `08-i18n-locale-modules.mdc`（`locale/modules/<语言>/`）。
+- 新增翻译键时同步补全 **`zh-CN` 与 `en-US`**；`system` 模块统一使用 **`system.xxx` 单层键**（禁止 `system.a.b`）；**分模块落盘与 `common` 边界**见 `08-i18n-locale-modules.mdc`（`locale/modules/<语言>/`）。
 - 页面模式优先复用：列表页、详情页、表单页、搜索筛选页，不重复发明新结构。
 - 页面必须有加载态与空态（`u-loading`/`u-empty` 或等效实现）。
 - 搜索输入需要防抖，避免高频无效请求。

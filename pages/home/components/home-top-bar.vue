@@ -7,7 +7,7 @@
           src="/static/image/topbar/company.svg"
           mode="aspectFit"
         ></image>
-        <text class="brand-name">泰安中联</text>
+        <text class="brand-name">{{ $t('system.homeTopbarBrandName') }}</text>
       </view>
       <view class="search-box" @click="onSearchClick">
         <image
@@ -15,8 +15,10 @@
           src="/static/image/topbar/search.svg"
           mode="aspectFit"
         ></image>
-        <text class="search-placeholder">查询</text>
-        <view class="search-btn" @click.stop="onSearchClick">搜索</view>
+        <text class="search-placeholder">{{ $t('system.homeTopbarQuery') }}</text>
+        <view class="search-btn" @click.stop="onSearchClick">
+          {{ $t('system.homeTopbarSearch') }}
+        </view>
       </view>
       <image
         class="scan-icon"
@@ -28,6 +30,8 @@
 </template>
 
 <script setup>
+import { $t } from '@/locale';
+
 const emit = defineEmits(['search-click']);
 
 const onSearchClick = () => {

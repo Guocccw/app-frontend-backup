@@ -16,6 +16,12 @@ import enUSEhs from './modules/en-US/ehs.json';
 import enUSQuality from './modules/en-US/quality.json';
 import enUSSystem from './modules/en-US/system.json';
 
+const LANGUAGE_ID_STORAGE_KEY = 'language_id';
+const languageIdToLocale = {
+  zh_CN: 'zh-CN',
+  en_US: 'en-US',
+};
+
 const zhCN = {
   ...zhCNCommon,
   ...zhCNMenu,
@@ -43,8 +49,8 @@ const messages = {
 
 const i18n = createI18n({
   legacy: false,
-  locale: 'zh-CN',
-  fallbackLocale: 'zh-CN',
+  locale: languageIdToLocale[getStoredLanguageId()] || 'zh-CN',
+  fallbackLocale: languageIdToLocale[getStoredLanguageId()] || 'zh-CN',
   messages,
   globalInjection: true,
 });

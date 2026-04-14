@@ -4,7 +4,7 @@
             <view class="service-config-list">
                 <view v-for="(item, index) in serviceConfigList" :key="item.id" class="service-config"
                     :class="{ border: index !== 0 }" @tap="openEditServerDialog(item)">
-                    <view class="label">{{ $t('serviceConfig.serviceAddress') }}</view>
+                    <view class="label">{{ $t('system.serviceConfigServiceAddress') }}</view>
                     <view class="ip">
                         {{ formatServerDisplay(item) }}
                         <up-icon name="arrow-right" size="30rpx"></up-icon>
@@ -13,17 +13,17 @@
                         <template v-if="item.name">{{ item.name }}</template>
                     </view>
                     <up-button @tap.stop="testServerConnection(item, index)" class="connect">{{
-                        $t('serviceConfig.connection') }}</up-button>
+                        $t('system.serviceConfigConnection') }}</up-button>
                 </view>
             </view>
             <view class="add-service-btn" @tap="openAddServerDialog">
                 <up-icon name="plus" color="#2979ff" size="24rpx"></up-icon>
-                {{ $t('serviceConfig.addService') }}
+                {{ $t('system.serviceConfigAddService') }}
             </view>
         </view>
         <view class="pattern-recognition-wrap" @tap="showDeviceModeDialog = true">
             <view class="left">
-                <view class="label">{{ $t('serviceConfig.deviceMode') }}</view>
+                <view class="label">{{ $t('system.serviceConfigDeviceMode') }}</view>
                 <view class="name">{{ deviceModeText }}</view>
             </view>
             <up-icon name="arrow-right" size="30rpx"></up-icon>
@@ -32,27 +32,27 @@
         <up-popup :show="showServerAddressDialog" mode="bottom" @close="closeServerAddressDialog">
             <view class="popup-content">
                 <view class="popup-header">
-                    <view class="popup-title">{{ $t('serviceConfig.serverAddressLabel') }}</view>
+                    <view class="popup-title">{{ $t('system.serviceConfigServerAddressLabel') }}</view>
                     <up-icon class="close" name="close" size="36rpx" color="#000"
                         @tap="closeServerAddressDialog"></up-icon>
                 </view>
                 <view class="dialog-content">
                     <u-form labelPosition="left" :labelStyle="inputLabelStyle" labelWidth="130rpx">
-                        <u-form-item :label="$t('serviceConfig.addressLabel')" :borderBottom="true">
+                        <u-form-item :label="$t('system.serviceConfigAddressLabel')" :borderBottom="true">
                             <u-input v-model="serverIp" border="none"
-                                :placeholder="$t('serviceConfig.pleaseEnterAddress')"
+                                :placeholder="$t('system.serviceConfigPleaseEnterAddress')"
                                 :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
                         </u-form-item>
-                        <u-form-item :label="$t('serviceConfig.portLabel')" :borderBottom="true">
+                        <u-form-item :label="$t('system.serviceConfigPortLabel')" :borderBottom="true">
                             <u-input v-model="serverPort" border="none"
-                                :placeholder="$t('serviceConfig.pleaseEnterPort')"
+                                :placeholder="$t('system.serviceConfigPleaseEnterPort')"
                                 :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
                         </u-form-item>
                     </u-form>
                 </view>
                 <view class="popup-footer">
                     <up-button color="#1456F0" :customStyle="{ height: '88rpx' }" @click="saveServerAddress"
-                        class="footer-btn">{{ $t('serviceConfig.save') }}</up-button>
+                        class="footer-btn">{{ $t('system.serviceConfigSave') }}</up-button>
                 </view>
             </view>
         </up-popup>
@@ -61,7 +61,7 @@
         <up-popup :show="showDeviceModeDialog" mode="bottom" @close="showDeviceModeDialog = false">
             <view class="popup-content">
                 <view class="popup-header">
-                    <view class="popup-title">{{ $t('serviceConfig.deviceModeLabel') }}</view>
+                    <view class="popup-title">{{ $t('system.serviceConfigDeviceModeLabel') }}</view>
                     <up-icon class="close" name="close" size="36rpx" color="#000"
                         @click="showDeviceModeDialog = false"></up-icon>
                 </view>
@@ -226,7 +226,7 @@ const closeServerAddressDialog = () => {
 };
 // 设备识别模式
 const deviceModes = [
-    { label: $t('serviceConfig.qrcode'), value: 'qrcode' },
+    { label: $t('system.serviceConfigQrcode'), value: 'qrcode' },
     { label: 'RFID', value: 'rfid' }
 ]
 const selectedDeviceMode = ref('qrcode');
@@ -256,11 +256,11 @@ const loadConfig = () => {
 // 保存服务器地址（列表项 + 本地缓存）
 const saveServerAddress = () => {
     if (!serverIp.value.trim()) {
-        uni.showToast({ title: $t('serviceConfig.pleaseEnterAddress'), icon: 'none' });
+        uni.showToast({ title: $t('system.serviceConfigPleaseEnterAddress'), icon: 'none' });
         return;
     }
     if (!serverPort.value.trim()) {
-        uni.showToast({ title: $t('serviceConfig.pleaseEnterPort'), icon: 'none' });
+        uni.showToast({ title: $t('system.serviceConfigPleaseEnterPort'), icon: 'none' });
         return;
     }
 
@@ -297,7 +297,7 @@ const saveDeviceMode = () => {
 
 // 测试服务器连接（可传列表项，否则用当前表单）
 const testServerConnection = (item, index) => {
-    uni.showLoading({ title: `${$t('serviceConfig.testing')}...` });
+    uni.showLoading({ title: `${$t('system.serviceConfigTesting')}...` });
     const { serverIp, serverPort } = item
     connectTesting({
         host: serverIp,
@@ -306,12 +306,12 @@ const testServerConnection = (item, index) => {
         console.log(res, 123);
         uni.hideLoading();
         if (res.status === 'success') {
-            uni.showToast({ title: $t('serviceConfig.testSuccess'), icon: 'success' });
+            uni.showToast({ title: $t('system.serviceConfigTestSuccess'), icon: 'success' });
             const name = res.data.companyName;
             serviceConfigList.value[index].name = name;
             persistServiceConfigList();
         } else {
-            uni.showToast({ title: $t('serviceConfig.testFail'), icon: 'none' });
+            uni.showToast({ title: $t('system.serviceConfigTestFail'), icon: 'none' });
         }
     })
     // let host = serverIp.value;

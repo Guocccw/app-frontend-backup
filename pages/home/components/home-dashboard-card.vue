@@ -14,7 +14,7 @@
           </view>
         </view>
         <view class="view-more">
-          <text>去查看</text>
+          <text>{{ $t('system.homeDashboardViewMore') }}</text>
           <up-icon name="arrow-right" color="#ffffff" size="12"></up-icon>
         </view>
       </view>
@@ -39,12 +39,14 @@
 </template>
 
 <script setup>
+import { $t } from '@/locale';
+
 const emit = defineEmits(['open-dashboard-drawer']);
 
 defineProps({
   dashboardTitle: {
     type: String,
-    default: '综合管理驾驶舱',
+    default: '',
   },
   mainMetrics: {
     type: Array,

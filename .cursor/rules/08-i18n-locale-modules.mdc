@@ -24,12 +24,12 @@ locale/modules/en-US/（同上 7 个文件）
 
 - **安环**对应文件名为 `ehs.json`，`$t` 第一层前缀为 `ehs`；若团队统一改为拼音文件名（如 `anhuan.json`），须 **zh-CN / en-US 双语**同步改名且前缀改为 `anhuan.*`，并更新本规则与技能文档。
 
-## `$t` 键与文件名的关系
+## `$t` 键与文件名的关系（当前实现）
 
-- **文件名（去掉 `.json`）即 vue-i18n 消息树的第一层 key**。
-- 例：`common.json` 内 `{ "confirm": "确认" }` → `$t('common.confirm')`。
-- 例：`system.json` 内 `{ "login": { "title": "登录" } }` → `$t('system.login.title')`。
-- 模块文件内仍推荐**小写 + 点分层级**的子 key（如 `device.list.empty`），避免深层对象与字符串混用导致难以检索。
+- **文件名（去掉 `.json`）即消息 key 的第一层前缀**。
+- `common.json`：使用 `common.xxx`（如 `common.confirm`）。
+- `system.json`：使用 **`system.xxx` 单层键**（如 `system.loginPleaseEnterAccount`、`system.aiSearchTitle`）。
+- `system.json` **禁止新增二级及以上层级**（禁止 `system.a.b`、`system.login.title` 这类写法）。
 
 ## 模块职责（摘要）
 
@@ -67,16 +67,22 @@ locale/modules/en-US/（同上 7 个文件）
 
 - `navigationBarTitleText` 等使用 `%some.key%` 时，该 key 在模块化完成后应落在明确模块下（多为 `system.*` 或与页面所属业务模块一致）；**zh-CN 与 en-US** 须在各自语言的对应模块 JSON 中同步存在相同路径的键（合并进 `messages` 后键名一致）。
 
-## 过渡期与根级 `locale/*.json`
+## 文案落盘（当前）
 
-- 当前 `locale/index.js` 合并根级 `zh-CN.json`、`en-US.json`；**过渡期**允许旧键与 `modules` 前缀键在代码中共存。
-- **新增键**推荐只写入 `locale/modules/<语言>/<模块>.json`（待 `index.js` 做深度合并后生效）；在合并未完成前，若需立即上线文案，可临时写入根级 JSON，但须在 MR/注释中标注 **过渡期**，便于后续迁回模块文件。
+- 当前仅维护 `locale/modules/<语言>/<模块>.json`（`zh-CN` 与 `en-US`）。
+- 不再新增或迁回根级 `locale/*.json` 文案文件。
+- 页面与脚本直接使用现行 key（如 `system.xxx` / `common.xxx`），不依赖历史 key 兼容。
 
 ## 双语同步
 
 - 任意 key 在 **`zh-CN` 与 `en-US`** 两套文件中**同时**增删改，避免单语言缺键导致回退或空白。
 
+## 与 `locale/index.js` 的配套约束
+
+- `locale/index.js` 当前按模块 JSON 直接合并 `messages`，**不保留旧 key 到新 key 的 legacy 映射层**。
+- 因此页面与脚本中的调用必须直接使用现行 key（如 `system.xxx` / `common.xxx`），不要再引用历史 key（如 `login.xxx`、`todo.tabs.xxx`）。
+
 ## 与技能的分工
 
 - 分模块落键、common 判别、目录操作清单：见 `.cursor/skills/locale-i18n-modules/SKILL.md`。
-- `main.js` 安装、`uni` 语言 API、根级 `locale` 与 `pages.json` 基础说明：见 `uniapp-i18n` 技能。
+- `main.js` 安装、`uni` 语言 API、`pages.json` 国际化基础说明：见 `uniapp-i18n` 技能。

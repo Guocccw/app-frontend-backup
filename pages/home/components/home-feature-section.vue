@@ -1,7 +1,7 @@
 <template>
   <view class="section-card section-card-first section-card-plain">
     <view class="section-title-row">
-      <text class="section-title">常用功能</text>
+      <text class="section-title">{{ $t('system.homeFeatureSectionTitle') }}</text>
       <up-icon
         name="arrow-right"
         color="#333333"
@@ -52,7 +52,7 @@
               size="34"
             ></up-icon>
           </view>
-          <text class="feature-text">添加</text>
+          <text class="feature-text">{{ $t('system.homeFeatureSectionAdd') }}</text>
         </view>
       </view>
     </view>
@@ -69,6 +69,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { $t } from '@/locale';
 
 const props = defineProps({
   featureList: {

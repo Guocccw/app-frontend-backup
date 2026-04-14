@@ -60,7 +60,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import HomeTopBar from './components/home-top-bar.vue';
 import HomeDashboardCard from './components/home-dashboard-card.vue';
 import HomeDashboardDrawer from './components/home-dashboard-drawer.vue';
@@ -68,6 +69,8 @@ import HomeFeatureSection from './components/home-feature-section.vue';
 import HomeReportSection from './components/home-report-section.vue';
 import HomeWorkSection from './components/home-work-section.vue';
 import { resolveMenuIconPath } from '../../utils/menu-icon.js';
+
+const { t, locale } = useI18n();
 
 /** lower 相对默认位置再上移，遮盖 top-hero 底部（rpx） */
 const LOWER_OVERLAP_RPX = 230;
@@ -86,7 +89,7 @@ const isTabSwitching = ref(false);
 const mainMetrics = ref([]);
 const extraMetrics = ref([]);
 const activeDashboardId = ref('');
-const activeDashboardName = ref('综合管理驾驶舱');
+const activeDashboardName = ref(t('system.homeDashboardComposite'));
 const dashboardDrawerRef = ref(null);
 
 const syncDashboardMetrics = detail => {
@@ -115,21 +118,76 @@ const onDashboardChange = payload => {
   syncDashboardMetrics(payload);
 };
 /** 常用功能本地 demo：接口失败或无「已上桌面」项时继续展示，便于开发与联调前预览 */
-const FEATURE_LIST_DEMO = [
-  { key: '1', label: '设备看板', icon: '/static/image/menu/feature-1.png' },
-  { key: '2', label: '设备报表', icon: '/static/image/menu/feature-2.png' },
-  { key: '3', label: '设备保养', icon: '/static/image/menu/feature-3.png' },
-  { key: '4', label: '隐患管理', icon: '/static/image/menu/feature-4.png' },
-  { key: '5', label: '设备报警', icon: '/static/image/menu/feature-5.png' },
-  { key: '6', label: '设备维修', icon: '/static/image/menu/feature-6.png' },
-  { key: '7', label: '设备报表', icon: '/static/image/menu/feature-7.png' },
-  { key: '8', label: '设备驾驶舱', icon: '/static/image/menu/feature-8.png' },
-  { key: '9', label: '生产监控', icon: '/static/image/menu/feature-9.png' },
-  { key: '10', label: '统计分析', icon: '/static/image/menu/feature-10.png' },
-  { key: '11', label: '统计分析', icon: '/static/image/menu/feature-10.png' },
+const createFeatureDemoList = () => [
+  {
+    key: '1',
+    label: t('system.homeFeatureDeviceBoard'),
+    icon: '/static/image/menu/feature-1.png',
+    isDemo: true,
+  },
+  {
+    key: '2',
+    label: t('system.homeFeatureDeviceReport'),
+    icon: '/static/image/menu/feature-2.png',
+    isDemo: true,
+  },
+  {
+    key: '3',
+    label: t('system.homeFeatureDeviceMaintenance'),
+    icon: '/static/image/menu/feature-3.png',
+    isDemo: true,
+  },
+  {
+    key: '4',
+    label: t('system.homeFeatureHazardManagement'),
+    icon: '/static/image/menu/feature-4.png',
+    isDemo: true,
+  },
+  {
+    key: '5',
+    label: t('system.homeFeatureDeviceAlarm'),
+    icon: '/static/image/menu/feature-5.png',
+    isDemo: true,
+  },
+  {
+    key: '6',
+    label: t('system.homeFeatureDeviceRepair'),
+    icon: '/static/image/menu/feature-6.png',
+    isDemo: true,
+  },
+  {
+    key: '7',
+    label: t('system.homeFeatureDeviceReport'),
+    icon: '/static/image/menu/feature-7.png',
+    isDemo: true,
+  },
+  {
+    key: '8',
+    label: t('system.homeFeatureDeviceCockpit'),
+    icon: '/static/image/menu/feature-8.png',
+    isDemo: true,
+  },
+  {
+    key: '9',
+    label: t('system.homeFeatureProductionMonitor'),
+    icon: '/static/image/menu/feature-9.png',
+    isDemo: true,
+  },
+  {
+    key: '10',
+    label: t('system.homeFeatureStatAnalysis'),
+    icon: '/static/image/menu/feature-10.png',
+    isDemo: true,
+  },
+  {
+    key: '11',
+    label: t('system.homeFeatureStatAnalysis'),
+    icon: '/static/image/menu/feature-10.png',
+    isDemo: true,
+  },
 ];
 
-const featureList = ref(FEATURE_LIST_DEMO.map(item => ({ ...item })));
+const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
 
 /**
  * 将 getDeskMenus 返回的 SysMenuDTO 转为首页宫格项；仅展示已上桌面且有效的菜单。
@@ -166,7 +224,7 @@ const loadDeskMenus = async () => {
     }
   } catch (e) {
     console.warn('getDeskMenus failed', e);
-    const msg = e?.message || e?.msg || '常用菜单加载失败';
+    const msg = e?.message || e?.msg || t('system.homeFeatureLoadFail');
     uni.$toast(msg, 3000);
   }
 };
@@ -181,93 +239,109 @@ const onHomeSearchClick = () => {
     url: '/pages/ai-search/ai-search',
   });
 };
-const reportList = ref([
+const createReportDemoList = () => [
   {
     key: '1',
-    label: '财务月报',
+    label: t('system.homeReportMonthlyFinance'),
     icon: '/static/image/home-report/report-1.png',
   },
   {
     key: '2',
-    label: '财务报表',
+    label: t('system.homeReportFinanceStatement'),
     icon: '/static/image/home-report/report-2.png',
   },
   {
     key: '3',
-    label: '收入销售',
+    label: t('system.homeReportRevenueSales'),
     icon: '/static/image/home-report/report-3.png',
   },
   {
     key: '4',
-    label: '销售日报',
+    label: t('system.homeReportSalesDaily'),
     icon: '/static/image/home-report/report-4.png',
   },
   {
     key: '5',
-    label: '财务同比',
+    label: t('system.homeReportFinanceYearOnYear'),
     icon: '/static/image/home-report/report-5.png',
   },
-]);
+];
+const reportList = ref(createReportDemoList());
 const workTabs = ref([
-  { key: 'urgent', label: '优先工作', count: 10 },
-  { key: 'todo', label: '我的待办', count: 5 },
-  { key: 'alarm', label: '消息告警', count: 3 },
+  {
+    key: 'urgent',
+    labelKey: 'system.homeWorkTabUrgent',
+    label: t('system.homeWorkTabUrgent'),
+    count: 10,
+  },
+  {
+    key: 'todo',
+    labelKey: 'system.homeWorkTabTodo',
+    label: t('system.homeWorkTabTodo'),
+    count: 5,
+  },
+  {
+    key: 'alarm',
+    labelKey: 'system.homeWorkTabAlarm',
+    label: t('system.homeWorkTabAlarm'),
+    count: 3,
+  },
 ]);
 const TASK_MAP_DEMO = {
   urgent: [
     {
       key: 'u1',
-      title: '出厂品质记录',
-      node: '初审',
+      titleKey: 'system.homeTaskTitleFactoryQualityRecord',
+      nodeKey: 'system.homeTaskNodeFirstReview',
       owner: '徐丽',
       time: '2026.3.12 12:30:00',
     },
     {
       key: 'u2',
-      title: '设备巡检记录',
-      node: '初审',
+      titleKey: 'system.homeTaskTitleDeviceInspectionRecord',
+      nodeKey: 'system.homeTaskNodeFirstReview',
       owner: '徐丽',
       time: '2026.3.12 12:30:00',
     },
     {
       key: 'u3',
-      title: '设备巡检设备巡检设备巡检',
-      node: '初审',
+      titleKey: 'system.homeTaskTitleDeviceInspectionLong',
+      nodeKey: 'system.homeTaskNodeFirstReview',
       owner: '徐三三',
       time: '2026.3.12 12:30:00',
     },
     {
       key: 'u4',
-      title: '原料进厂质量复核',
-      node: '复审',
+      titleKey: 'system.homeTaskTitleRawMaterialReview',
+      nodeKey: 'system.homeTaskNodeSecondReview',
       owner: '李敏',
       time: '2026.3.12 13:05:00',
     },
     {
       key: 'u5',
-      title: '窑系统能耗日报确认',
-      node: '待确认',
+      titleKey: 'system.homeTaskTitleKilnEnergyConfirm',
+      nodeKey: 'system.homeTaskNodePendingConfirm',
       owner: '周涛',
       time: '2026.3.12 13:26:00',
     },
     {
       key: 'u6',
-      title: '设备点检异常闭环',
-      node: '处理',
+      titleKey: 'system.homeTaskTitleInspectionExceptionClose',
+      nodeKey: 'system.homeTaskNodeProcessing',
       owner: '王浩',
       time: '2026.3.12 14:10:00',
     },
     {
       key: 'u7',
-      title: '班组交接记录补录',
-      node: '复核',
+      titleKey: 'system.homeTaskTitleShiftRecordSupplement',
+      nodeKey: 'system.homeTaskNodeSecondReview',
       owner: '赵倩',
       time: '2026.3.12 14:32:00',
     },
     {
       key: 'u8',
-      title: '熟料库存盘点审批',
-      node: '初审',
+      titleKey: 'system.homeTaskTitleClinkerInventoryApprove',
+      nodeKey: 'system.homeTaskNodeFirstReview',
       owner: '陈超',
       time: '2026.3.12 15:08:00',
     },
@@ -275,36 +349,36 @@ const TASK_MAP_DEMO = {
   todo: [
     {
       key: 't1',
-      title: '合同审批流程',
-      node: '复核',
+      titleKey: 'system.homeTaskTitleContractApproval',
+      nodeKey: 'system.homeTaskNodeSecondReview',
       owner: '张伟',
       time: '2026.3.12 09:30:00',
     },
     {
       key: 't2',
-      title: '请假流程审批',
-      node: '部门审批',
+      titleKey: 'system.homeTaskTitleLeaveApproval',
+      nodeKey: 'system.homeTaskNodeDepartmentApproval',
       owner: '王敏',
       time: '2026.3.12 10:10:00',
     },
     {
       key: 't3',
-      title: '采购合同用印申请',
-      node: '法务审核',
+      titleKey: 'system.homeTaskTitlePurchaseSealApply',
+      nodeKey: 'system.homeTaskNodeLegalReview',
       owner: '刘洋',
       time: '2026.3.12 10:45:00',
     },
     {
       key: 't4',
-      title: '月度费用报销单',
-      node: '财务审核',
+      titleKey: 'system.homeTaskTitleMonthlyReimbursement',
+      nodeKey: 'system.homeTaskNodeFinanceReview',
       owner: '孙悦',
       time: '2026.3.12 11:20:00',
     },
     {
       key: 't5',
-      title: '项目变更评审',
-      node: '待会签',
+      titleKey: 'system.homeTaskTitleProjectChangeReview',
+      nodeKey: 'system.homeTaskNodePendingSign',
       owner: '马强',
       time: '2026.3.12 11:55:00',
     },
@@ -312,28 +386,41 @@ const TASK_MAP_DEMO = {
   alarm: [
     {
       key: 'a1',
-      title: '窑尾温度异常预警',
-      node: '待确认',
-      owner: '系统',
+      titleKey: 'system.homeTaskTitleKilnTailTempAlarm',
+      nodeKey: 'system.homeTaskNodePendingConfirm',
+      ownerKey: 'system.homeTaskOwnerSystem',
       time: '2026.3.12 08:20:00',
     },
     {
       key: 'a2',
-      title: '电耗超阈值预警',
-      node: '待确认',
-      owner: '系统',
+      titleKey: 'system.homeTaskTitlePowerOverThresholdAlarm',
+      nodeKey: 'system.homeTaskNodePendingConfirm',
+      ownerKey: 'system.homeTaskOwnerSystem',
       time: '2026.3.12 07:58:00',
     },
   ],
 };
+
+const toTaskDisplayItem = item => ({
+  ...item,
+  title: item.titleKey ? t(item.titleKey) : item.title,
+  node: item.nodeKey ? t(item.nodeKey) : item.node,
+  owner: item.ownerKey ? t(item.ownerKey) : item.owner,
+});
+
+const createTaskMapDemo = () => ({
+  urgent: (TASK_MAP_DEMO.urgent || []).map(item => ({ ...item })),
+  todo: (TASK_MAP_DEMO.todo || []).map(item => ({ ...item })),
+  alarm: (TASK_MAP_DEMO.alarm || []).map(item => ({ ...item })),
+});
+
 const taskMap = ref({
-  urgent: TASK_MAP_DEMO.urgent.map(item => ({ ...item })),
-  todo: TASK_MAP_DEMO.todo.map(item => ({ ...item })),
-  alarm: TASK_MAP_DEMO.alarm.map(item => ({ ...item })),
+  ...createTaskMapDemo(),
 });
 
 const activeTasks = computed(() => {
-  return taskMap.value[activeWorkTab.value] || [];
+  const rows = taskMap.value[activeWorkTab.value] || [];
+  return rows.map(toTaskDisplayItem);
 });
 const canAutoStickyByViewport = ref(false);
 
@@ -378,7 +465,7 @@ const genMoreTasks = (tabKey, count) => {
     out.push({
       ...t,
       key: `${tabKey}_${now}_${i}`,
-      title: t.title ? `${t.title}` : '新增任务',
+      title: t.title ? `${t.title}` : t('system.homeTaskNewTask'),
     });
   }
   return out;
@@ -415,7 +502,7 @@ const loadMoreTasks = async (reason = 'scrolltolower') => {
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('loadMoreTasks failed', reason, e);
-    uni.$toast('加载更多失败', 3000);
+    uni.$toast(t('system.homeTaskLoadMoreFail'), 3000);
   } finally {
     pager.loading = false;
     taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
@@ -444,7 +531,7 @@ const reloadTasksFirstPage = async tabKey => {
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('reloadTasksFirstPage failed', tabKey, e);
-    uni.$toast('刷新失败', 3000);
+    uni.$toast(t('system.homeTaskRefreshFail'), 3000);
   } finally {
     pager.firstLoading = false;
     taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
@@ -639,6 +726,28 @@ const workTabsFixedStyle = computed(() => {
     top: `${workTabsFixedTopPx.value}px`,
   };
 });
+
+/**
+ * 语言切换时，重建首页本地演示文案：
+ * 1) 常用功能仅在仍为 demo 列表时重建，避免覆盖接口返回；
+ * 2) 报表、tab、默认任务模板使用最新语言重新生成。
+ */
+watch(
+  () => locale.value,
+  () => {
+    activeDashboardName.value = t('system.homeDashboardComposite');
+    const isFeatureDemo = (featureList.value || []).every(item => item?.isDemo);
+    if (isFeatureDemo) {
+      featureList.value = createFeatureDemoList().map(item => ({ ...item }));
+    }
+    reportList.value = createReportDemoList();
+    workTabs.value = (workTabs.value || []).map(tab => ({
+      ...tab,
+      label: tab.labelKey ? t(tab.labelKey) : tab.label,
+    }));
+    taskMap.value = createTaskMapDemo();
+  }
+);
 
 onMounted(async () => {
   measureWorkTabsPosition();
