@@ -1,0 +1,12 @@
+---
+description: components 目录边界——通用组件（easycom）vs 业务组件（pages 内显式引入）及人工确认
+globs: "{components/**,pages/**,pages.json}"
+alwaysApply: true
+---
+
+# Components 目录边界
+
+- **`components/` 仅存放通用功能组件**：与具体业务弱绑定、可在多个页面或业务模块复用（例如通用搜索条、通用空态/加载封装、与业务无关的纯 UI 组合等）。
+- **easycom 结构仅适用于上述通用组件**：路径与命名遵循 `components/<CompName>/<CompName>.vue`（或项目已为通用组件配置的 easycom 规则），依赖 autoscan / `pages.json` 的 `easycom.custom` 自动注册，**不在业务页面里手写 import**。
+- **业务组件放在 `pages/<模块>/` 下**（推荐 `pages/<模块>/components/<组件名>.vue` 单文件；体量很大时再使用 `.../components/<组件名>/<组件名>.vue` 子目录），**一律由业务侧显式 `import` 引入**，**不**依赖 easycom、**不**放入通用 `components/` 目录。
+- **判别不清时**：若无法明确判断「是否会被多业务长期复用」，**不要默认**放进通用 `components/`；**先向需求方或负责人人工确认**归类与落盘路径后再创建文件。

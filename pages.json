@@ -35,6 +35,12 @@
       }
     },
     {
+      "path": "pages/ai-search/ai-search",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/cockpit/cockpit",
       "style": {
         "navigationStyle": "custom"
@@ -89,7 +95,6 @@
         "selectedIconPath": "static/image/tabbar/todo-active.png",
         "text": "待办"
       },
-
       {
         "pagePath": "pages/cockpit/cockpit",
         "iconPath": "static/image/tabbar/cockpit.png",
@@ -119,4 +124,3 @@
     "backgroundColor": "#F8F8F8"
   }
 }
-

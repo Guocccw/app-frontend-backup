@@ -1,213 +1,121 @@
 <template>
-  <view class='home-page'>
-    <view class='fixed-topbar'>
-      <view class='topbar-inner'>
-        <view class='brand-wrap'>
-          <image class='brand-icon' src='/static/image/topbar/company.svg' mode='aspectFit'></image>
-          <text class='brand-name'>泰安中联</text>
-        </view>
-        <view class='search-box'>
-          <image class='search-icon' src='/static/image/topbar/search.svg' mode='aspectFit'></image>
-          <text class='search-placeholder'>查询</text>
-          <view class='search-btn'>搜索</view>
-        </view>
-        <image class='scan-icon' src='/static/image/topbar/scan.svg' mode='aspectFit'></image>
-      </view>
-    </view>
+  <view class="home-page">
+    <home-top-bar @search-click="onHomeSearchClick" />
 
     <scroll-view
-      class='page-scroll'
-      :scroll-y='!tabInnerScrollActive'
-      :scroll-top='scrollTop'
-      @scroll='onPageScroll'
+      class="page-scroll"
+      scroll-y
+      :scroll-into-view="scrollIntoViewId"
+      @scroll="onPageScroll"
+      :lower-threshold="80"
+      @scrolltolower="onScrollToLower"
     >
-      <view class='top-hero'>
-        <view
-          class='dashboard-card'
-          :style='dashboardStyle'
-          @touchstart='onDashboardTouchStart'
-          @touchend='onDashboardTouchEnd'
-        >
-          <view class='dashboard-header'>
-            <view class='dashboard-title-group'>
-              <image class='dashboard-robot' src='/static/image/rabote.png' mode='aspectFit'></image>
-              <view class='title-wrap'>
-                <text class='title-text'>综合管理驾驶舱</text>
-                <text class='title-arrow'>▼</text>
-              </view>
-            </view>
-            <text class='view-more'>去查看 ></text>
-          </view>
-          <view class='main-metrics'>
-            <view class='metric-item' v-for='item in mainMetrics' :key='item.key'>
-              <text class='metric-label'>{{ item.label }}</text>
-              <text class='metric-value'>{{ item.value }}</text>
-            </view>
-          </view>
+      <home-dashboard-card
+        :dashboard-title="activeDashboardName"
+        :main-metrics="mainMetrics"
+        :extra-metrics="extraMetrics"
+        @open-dashboard-drawer="onOpenDashboardDrawer"
+      />
 
-          <view class='extra-metrics-wrap' :style='extraMetricsStyle'>
-            <view class='extra-metrics'>
-              <view class='extra-item' v-for='item in extraMetrics' :key='item.key'>
-                <text class='extra-label'>{{ item.label }}</text>
-                <text class='extra-value'>{{ item.value }}</text>
-              </view>
-            </view>
-          </view>
-
-          <view class='expand-toggle' @click='toggleTopExpanded'>
-            <text class='expand-icon' :style='expandIconStyle'>⌃</text>
-          </view>
+      <view class="lower-wrap" :style="lowerContainerStyle">
+        <view class="lower-pull-handle" @click="toggleLowerOverlap">
+          <image
+            class="lower-pull-icon"
+            :style="lowerPullIconStyle"
+            src="/static/image/home/down.png"
+            mode="aspectFit"
+          />
         </view>
-      </view>
+        <view class="lower-container">
+          <home-feature-section
+            :feature-list="featureList"
+            @more="onCommonFeatureAction"
+            @item-click="onFeatureItemClick"
+          />
+          <home-report-section :report-list="reportList" />
+          <home-work-section
+            :work-tabs="workTabs"
+            :active-work-tab="activeWorkTab"
+            :active-tasks="activeTasks"
+            :is-work-tabs-fixed="isWorkTabsFixed"
+            :work-tabs-fixed-style="workTabsFixedStyle"
+            :work-tabs-bg-style="workTabsBgStyle"
+            :load-more-status="loadMoreStatus"
+            :is-first-page-loading="isTaskFirstPageLoading"
+            @tab-click="onWorkTabClick"
+            @load-more="onLoadMoreClick"
+          />
 
-      <view class='lower-container'>
-        <view class='section-card section-card-first section-card-plain'>
-          <view class='section-title-row'>
-            <text class='section-title'>常用功能</text>
-            <text class='section-arrow'>></text>
-          </view>
-          <swiper
-            class='feature-swiper'
-            :indicator-dots='false'
-            :circular='false'
-            :autoplay='false'
-            :current='currentFeaturePage'
-            @change='onFeatureSwiperChange'
-          >
-            <swiper-item v-for='(page, pageIndex) in featurePages' :key='pageIndex'>
-              <view class='feature-grid'>
-                <view class='feature-item' v-for='item in page' :key='item.key'>
-                  <image
-                    class='feature-icon'
-                    :src='item.icon'
-                    :mode='getFeatureImageMode(item.key)'
-                  ></image>
-                  <text class='feature-text'>{{ item.label }}</text>
-                </view>
-              </view>
-            </swiper-item>
-          </swiper>
-          <view class='feature-indicator' v-if='featurePages.length > 1'>
-            <view
-              class='feature-dot'
-              :class="{ active: currentFeaturePage === idx }"
-              v-for='(_, idx) in featurePages'
-              :key='idx'
-            ></view>
-          </view>
+          <view class="page-bottom-space"></view>
         </view>
-
-        <view class='section-card section-card-plain report-section-card'>
-          <view class='report-tag'>
-            <image class='report-tag-bg' src='/static/image/home/report-bg.png' mode='scaleToFill'></image>
-            <!-- <text class='report-tag-text'>报表中心</text> -->
-          </view>
-          <view class='report-grid'>
-            <view class='report-item' v-for='item in reportList' :key='item.key'>
-              <view class='report-icon'>
-                <image class='report-icon-img' :src='item.icon' mode='aspectFit'></image>
-              </view>
-              <text class='report-text'>{{ item.label }}</text>
-            </view>
-          </view>
-        </view>
-
-        <view class='work-region' ref='workRegion'>
-          <view class='work-tabs-sticky' :class='{ "work-tabs-sticky-enabled": tabModeEnabled }'>
-            <view class='work-tabs'>
-              <view
-                class='work-tab'
-                :class="{ active: activeWorkTab === tab.key }"
-                v-for='tab in workTabs'
-                :key='tab.key'
-                @click='activeWorkTab = tab.key'
-              >
-                <text class='work-tab-label'>{{ tab.label }}</text>
-                <view class='badge'>{{ tab.count }}</view>
-              </view>
-            </view>
-          </view>
-
-          <scroll-view
-            v-if='tabInnerScrollActive && tabModeEnabled'
-            class='task-list-inner'
-            scroll-y
-            :style='{ height: innerTaskScrollHeightPx + "px" }'
-            @scroll='onTaskInnerScroll'
-            @touchstart='onTaskInnerTouchStart'
-            @touchend='onTaskInnerTouchEnd'
-          >
-            <view class='task-card' v-for='item in activeTasks' :key='item.key'>
-              <view class='task-title-row'>
-                <text class='task-title'>{{ item.title }}</text>
-                <view class='task-tag'>AI处理</view>
-              </view>
-              <view class='task-meta'>
-                <text>当前节点 {{ item.node }}</text>
-                <text>发起人 {{ item.owner }}</text>
-              </view>
-              <view class='task-time'>◷ {{ item.time }}</view>
-            </view>
-          </scroll-view>
-
-          <view v-else class='task-list'>
-            <view class='task-card' v-for='item in activeTasks' :key='item.key'>
-              <view class='task-title-row'>
-                <text class='task-title'>{{ item.title }}</text>
-                <view class='task-tag'>AI处理</view>
-              </view>
-              <view class='task-meta'>
-                <text>当前节点 {{ item.node }}</text>
-                <text>发起人 {{ item.owner }}</text>
-              </view>
-              <view class='task-time'>◷ {{ item.time }}</view>
-            </view>
-          </view>
-        </view>
-
-        <view class='page-bottom-space'></view>
       </view>
     </scroll-view>
+
+    <home-dashboard-drawer
+      ref="dashboardDrawerRef"
+      :active-dashboard-id="activeDashboardId"
+      @dashboard-change="onDashboardChange"
+    />
   </view>
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, nextTick, onMounted, ref } from 'vue';
-import customTabBarVue from '../../components/custom-tab-bar/custom-tab-bar.vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
+import HomeTopBar from './components/home-top-bar.vue';
+import HomeDashboardCard from './components/home-dashboard-card.vue';
+import HomeDashboardDrawer from './components/home-dashboard-drawer.vue';
+import HomeFeatureSection from './components/home-feature-section.vue';
+import HomeReportSection from './components/home-report-section.vue';
+import HomeWorkSection from './components/home-work-section.vue';
+import { resolveMenuIconPath } from '../../utils/menu-icon.js';
 
-const COLLAPSE_RANGE = 120;
-const isTopExpanded = ref(true);
-const collapseProgress = ref(0);
-const scrollTop = ref(0);
-const touchStartY = ref(0);
+/** lower 相对默认位置再上移，遮盖 top-hero 底部（rpx） */
+const LOWER_OVERLAP_RPX = 230;
+/** 与驾驶舱衔接的基准上移（rpx），与原 lower-container 一致 */
+const LOWER_BASE_OFFSET_RPX = 112;
+
+const isLowerOverlapExpanded = ref(false);
 const activeWorkTab = ref('urgent');
-const currentFeaturePage = ref(0);
-const tabModeEnabled = ref(false);
-const tabInnerScrollActive = ref(false);
-const innerTaskScrollHeightPx = ref(0);
-const availableHeightPx = ref(0);
-const tabTriggerScrollTop = ref(0);
-const taskInnerScrollTop = ref(0);
-const taskInnerTouchStartY = ref(0);
+const isWorkTabsFixed = ref(false);
+const workTabsTriggerTop = ref(0);
+const workTabsFixedTopPx = ref(0);
+const currentScrollTop = ref(0);
+const scrollIntoViewId = ref('');
+const isTabSwitching = ref(false);
 
-const taskInnerExitOffset = 20;
+const mainMetrics = ref([]);
+const extraMetrics = ref([]);
+const activeDashboardId = ref('');
+const activeDashboardName = ref('综合管理驾驶舱');
+const dashboardDrawerRef = ref(null);
 
-const instance = getCurrentInstance();
+const syncDashboardMetrics = detail => {
+  mainMetrics.value = Array.isArray(detail?.mainMetrics)
+    ? detail.mainMetrics.map(item => ({ ...item }))
+    : [];
+  extraMetrics.value = Array.isArray(detail?.extraMetrics)
+    ? detail.extraMetrics.map(item => ({ ...item }))
+    : [];
+};
 
-const mainMetrics = ref([
-  { key: 'time', label: '生料台时 (t/h)', value: '433.92' },
-  { key: 'power', label: '生料电耗 (kW/t)', value: '10.30' },
-  { key: 'rate', label: '运转率 (%)', value: '100.00' }
-]);
-const extraMetrics = ref([
-  { key: '1', label: '生料产量 (t)', value: '10137' },
-  { key: '2', label: '生料产量 (t)', value: '10137' },
-  { key: '3', label: '生料产量 (t)', value: '10137' },
-  { key: '4', label: '生料产量 (t)', value: '10137' },
-  { key: '5', label: '生料产量 (t)', value: '10137' },
-  { key: '6', label: '生料产量 (t)', value: '10137' }
-]);
-const featureList = ref([
+const onOpenDashboardDrawer = () => {
+  dashboardDrawerRef.value?.open();
+};
+
+/**
+ * 驾驶舱切换结果统一由抽屉组件回传：
+ * - 抽屉组件内部负责列表/详情接口；
+ * - 页面层仅接收成功结果并更新展示，避免重复管理请求细节。
+ */
+const onDashboardChange = payload => {
+  if (!payload) return;
+  activeDashboardId.value = payload.dashboardId || activeDashboardId.value;
+  activeDashboardName.value =
+    payload.dashboardName || activeDashboardName.value;
+  syncDashboardMetrics(payload);
+};
+/** 常用功能本地 demo：接口失败或无「已上桌面」项时继续展示，便于开发与联调前预览 */
+const FEATURE_LIST_DEMO = [
   { key: '1', label: '设备看板', icon: '/static/image/menu/feature-1.png' },
   { key: '2', label: '设备报表', icon: '/static/image/menu/feature-2.png' },
   { key: '3', label: '设备保养', icon: '/static/image/menu/feature-3.png' },
@@ -217,174 +125,531 @@ const featureList = ref([
   { key: '7', label: '设备报表', icon: '/static/image/menu/feature-7.png' },
   { key: '8', label: '设备驾驶舱', icon: '/static/image/menu/feature-8.png' },
   { key: '9', label: '生产监控', icon: '/static/image/menu/feature-9.png' },
-  { key: '10', label: '统计分析', icon: '/static/image/menu/feature-10.png' }
-]);
-const featurePages = computed(() => {
-  const pages = [];
-  const list = featureList.value || [];
-  const pageSize = 10;
-  for (let i = 0; i < list.length; i += pageSize) {
-    pages.push(list.slice(i, i + pageSize));
-  }
-  return pages;
-});
+  { key: '10', label: '统计分析', icon: '/static/image/menu/feature-10.png' },
+  { key: '11', label: '统计分析', icon: '/static/image/menu/feature-10.png' },
+];
 
-const getFeatureImageMode = (key) => {
-  return 'aspectFit';
+const featureList = ref(FEATURE_LIST_DEMO.map(item => ({ ...item })));
+
+/**
+ * 将 getDeskMenus 返回的 SysMenuDTO 转为首页宫格项；仅展示已上桌面且有效的菜单。
+ */
+const mapDeskMenusToFeatureItems = rows => {
+  return (rows || [])
+    .filter(
+      item =>
+        item &&
+        item.isValid !== false &&
+        item.isOnDesk === true &&
+        (item.menuName || item.shortName)
+    )
+    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+    .map(item => ({
+      key: String(item.id ?? item.uuid ?? item.menuNo ?? ''),
+      label: item.menuName || item.shortName || '',
+      icon: resolveMenuIconPath(item.menuIcon),
+      menuHref: item.menuHref,
+      menuNo: item.menuNo,
+      uuid: item.uuid,
+    }))
+    .filter(item => item.key);
+};
+
+/** 拉取桌面常用菜单；成功且存在已上桌面项则覆盖列表，否则保留 demo */
+const loadDeskMenus = async () => {
+  try {
+    const res = await uni.$API.login.getDeskMenus();
+    const rows = Array.isArray(res?.data) ? res.data : [];
+    const mapped = mapDeskMenusToFeatureItems(rows);
+    if (mapped.length > 0) {
+      featureList.value = mapped;
+    }
+  } catch (e) {
+    console.warn('getDeskMenus failed', e);
+    const msg = e?.message || e?.msg || '常用菜单加载失败';
+    uni.$toast(msg, 3000);
+  }
+};
+const onCommonFeatureAction = () => {
+  console.log('onCommonFeatureAction');
+};
+const onFeatureItemClick = item => {
+  console.log('onFeatureItemClick', item);
+};
+const onHomeSearchClick = () => {
+  uni.navigateTo({
+    url: '/pages/ai-search/ai-search',
+  });
 };
 const reportList = ref([
-  { key: '1', label: '财务月报', icon: '/static/image/home-report/report-1.png' },
-  { key: '2', label: '财务报表', icon: '/static/image/home-report/report-2.png' },
-  { key: '3', label: '收入销售', icon: '/static/image/home-report/report-3.png' },
-  { key: '4', label: '销售日报', icon: '/static/image/home-report/report-4.png' },
-  { key: '5', label: '财务同比', icon: '/static/image/home-report/report-5.png' }
+  {
+    key: '1',
+    label: '财务月报',
+    icon: '/static/image/home-report/report-1.png',
+  },
+  {
+    key: '2',
+    label: '财务报表',
+    icon: '/static/image/home-report/report-2.png',
+  },
+  {
+    key: '3',
+    label: '收入销售',
+    icon: '/static/image/home-report/report-3.png',
+  },
+  {
+    key: '4',
+    label: '销售日报',
+    icon: '/static/image/home-report/report-4.png',
+  },
+  {
+    key: '5',
+    label: '财务同比',
+    icon: '/static/image/home-report/report-5.png',
+  },
 ]);
 const workTabs = ref([
   { key: 'urgent', label: '优先工作', count: 10 },
   { key: 'todo', label: '我的待办', count: 5 },
-  { key: 'alarm', label: '消息告警', count: 3 }
+  { key: 'alarm', label: '消息告警', count: 3 },
 ]);
-const taskMap = ref({
+const TASK_MAP_DEMO = {
   urgent: [
-    { key: 'u1', title: '出厂品质记录', node: '初审', owner: '徐丽', time: '2026.3.12 12:30:00' },
-    { key: 'u2', title: '设备巡检记录', node: '初审', owner: '徐丽', time: '2026.3.12 12:30:00' },
-    { key: 'u3', title: '设备巡检设备巡检设备巡检', node: '初审', owner: '徐三三', time: '2026.3.12 12:30:00' }
+    {
+      key: 'u1',
+      title: '出厂品质记录',
+      node: '初审',
+      owner: '徐丽',
+      time: '2026.3.12 12:30:00',
+    },
+    {
+      key: 'u2',
+      title: '设备巡检记录',
+      node: '初审',
+      owner: '徐丽',
+      time: '2026.3.12 12:30:00',
+    },
+    {
+      key: 'u3',
+      title: '设备巡检设备巡检设备巡检',
+      node: '初审',
+      owner: '徐三三',
+      time: '2026.3.12 12:30:00',
+    },
+    {
+      key: 'u4',
+      title: '原料进厂质量复核',
+      node: '复审',
+      owner: '李敏',
+      time: '2026.3.12 13:05:00',
+    },
+    {
+      key: 'u5',
+      title: '窑系统能耗日报确认',
+      node: '待确认',
+      owner: '周涛',
+      time: '2026.3.12 13:26:00',
+    },
+    {
+      key: 'u6',
+      title: '设备点检异常闭环',
+      node: '处理',
+      owner: '王浩',
+      time: '2026.3.12 14:10:00',
+    },
+    {
+      key: 'u7',
+      title: '班组交接记录补录',
+      node: '复核',
+      owner: '赵倩',
+      time: '2026.3.12 14:32:00',
+    },
+    {
+      key: 'u8',
+      title: '熟料库存盘点审批',
+      node: '初审',
+      owner: '陈超',
+      time: '2026.3.12 15:08:00',
+    },
   ],
   todo: [
-    { key: 't1', title: '合同审批流程', node: '复核', owner: '张伟', time: '2026.3.12 09:30:00' },
-    { key: 't2', title: '请假流程审批', node: '部门审批', owner: '王敏', time: '2026.3.12 10:10:00' }
+    {
+      key: 't1',
+      title: '合同审批流程',
+      node: '复核',
+      owner: '张伟',
+      time: '2026.3.12 09:30:00',
+    },
+    {
+      key: 't2',
+      title: '请假流程审批',
+      node: '部门审批',
+      owner: '王敏',
+      time: '2026.3.12 10:10:00',
+    },
+    {
+      key: 't3',
+      title: '采购合同用印申请',
+      node: '法务审核',
+      owner: '刘洋',
+      time: '2026.3.12 10:45:00',
+    },
+    {
+      key: 't4',
+      title: '月度费用报销单',
+      node: '财务审核',
+      owner: '孙悦',
+      time: '2026.3.12 11:20:00',
+    },
+    {
+      key: 't5',
+      title: '项目变更评审',
+      node: '待会签',
+      owner: '马强',
+      time: '2026.3.12 11:55:00',
+    },
   ],
   alarm: [
-    { key: 'a1', title: '窑尾温度异常预警', node: '待确认', owner: '系统', time: '2026.3.12 08:20:00' },
-    { key: 'a2', title: '电耗超阈值预警', node: '待确认', owner: '系统', time: '2026.3.12 07:58:00' }
-  ]
+    {
+      key: 'a1',
+      title: '窑尾温度异常预警',
+      node: '待确认',
+      owner: '系统',
+      time: '2026.3.12 08:20:00',
+    },
+    {
+      key: 'a2',
+      title: '电耗超阈值预警',
+      node: '待确认',
+      owner: '系统',
+      time: '2026.3.12 07:58:00',
+    },
+  ],
+};
+const taskMap = ref({
+  urgent: TASK_MAP_DEMO.urgent.map(item => ({ ...item })),
+  todo: TASK_MAP_DEMO.todo.map(item => ({ ...item })),
+  alarm: TASK_MAP_DEMO.alarm.map(item => ({ ...item })),
 });
 
 const activeTasks = computed(() => {
   return taskMap.value[activeWorkTab.value] || [];
 });
-const dashboardStyle = computed(() => {
-  const translateY = -12 * collapseProgress.value;
-  return {
-    transform: `translateY(${translateY}rpx)`
-  };
-});
-const extraMetricsStyle = computed(() => {
-  const maxHeight = 260 * (1 - collapseProgress.value);
-  const opacity = 1 - collapseProgress.value;
-  return {
-    maxHeight: `${maxHeight}rpx`,
-    opacity
-  };
-});
-const expandIconStyle = computed(() => {
-  const deg = 180 * collapseProgress.value;
-  return {
-    transform: `rotate(${deg}deg)`
-  };
+const canAutoStickyByViewport = ref(false);
+
+/**
+ * Tab 列表触底上拉加载更多（当前为 mock 追加；后续接 API 只替换 loadMoreTasks 内部取数）
+ */
+const TASK_PAGE_SIZE = 10;
+const TASK_MAX_TOTAL = 30;
+const taskPagerMap = ref({
+  urgent: { loading: false, hasMore: true, firstLoading: false },
+  todo: { loading: false, hasMore: true, firstLoading: false },
+  alarm: { loading: false, hasMore: true, firstLoading: false },
 });
 
-const toggleTopExpanded = () => {
-  isTopExpanded.value = !isTopExpanded.value;
-  collapseProgress.value = isTopExpanded.value ? 0 : 1;
+const isTaskFirstPageLoading = computed(() => {
+  const pager = taskPagerMap.value[activeWorkTab.value] || {};
+  return pager.firstLoading === true;
+});
+
+const loadMoreStatus = computed(() => {
+  const pager = taskPagerMap.value[activeWorkTab.value] || {};
+  if (pager.firstLoading) return 'loading';
+  if (pager.loading) return 'loading';
+  if (pager.hasMore === false) return 'nomore';
+  return 'loadmore';
+});
+
+const syncWorkTabCount = tabKey => {
+  const list = taskMap.value[tabKey] || [];
+  const idx = (workTabs.value || []).findIndex(t => t.key === tabKey);
+  if (idx < 0) return;
+  workTabs.value[idx] = { ...workTabs.value[idx], count: list.length };
 };
 
-const onDashboardTouchStart = (event) => {
-  touchStartY.value = event.changedTouches?.[0]?.clientY || 0;
+const genMoreTasks = (tabKey, count) => {
+  const now = Date.now();
+  const src = (taskMap.value[tabKey] || []).slice(0, 3);
+  const base = src.length > 0 ? src : [];
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const t = base[i % Math.max(1, base.length)] || {};
+    out.push({
+      ...t,
+      key: `${tabKey}_${now}_${i}`,
+      title: t.title ? `${t.title}` : '新增任务',
+    });
+  }
+  return out;
 };
 
-const onDashboardTouchEnd = (event) => {
-  const endY = event.changedTouches?.[0]?.clientY || 0;
-  const offsetY = endY - touchStartY.value;
-  if (offsetY < -20 && isTopExpanded.value) {
-    isTopExpanded.value = false;
-    collapseProgress.value = 1;
-  } else if (offsetY > 20 && !isTopExpanded.value) {
-    isTopExpanded.value = true;
-    collapseProgress.value = 0;
+const loadMoreTasks = async (reason = 'scrolltolower') => {
+  const tabKey = activeWorkTab.value;
+  const pager = taskPagerMap.value[tabKey];
+  if (!pager || pager.firstLoading || pager.loading || pager.hasMore === false)
+    return;
+
+  // 关键：避免触底事件频繁触发导致并发加载
+  pager.loading = true;
+  taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+
+  try {
+    await new Promise(resolve => setTimeout(resolve, 350));
+    const list = taskMap.value[tabKey] || [];
+    const remaining = Math.max(0, TASK_MAX_TOTAL - list.length);
+    const addCount = Math.min(TASK_PAGE_SIZE, remaining);
+    if (addCount <= 0) {
+      pager.hasMore = false;
+      return;
+    }
+    const more = genMoreTasks(tabKey, addCount);
+    taskMap.value = {
+      ...taskMap.value,
+      [tabKey]: [...list, ...more],
+    };
+    syncWorkTabCount(tabKey);
+    if ((taskMap.value[tabKey] || []).length >= TASK_MAX_TOTAL) {
+      pager.hasMore = false;
+    }
+    canAutoStickyByViewport.value = await checkCanFillViewport();
+  } catch (e) {
+    console.warn('loadMoreTasks failed', reason, e);
+    uni.$toast('加载更多失败', 3000);
+  } finally {
+    pager.loading = false;
+    taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
   }
 };
 
-const onPageScroll = (event) => {
-  const nextTop = event.detail.scrollTop || 0;
-  scrollTop.value = nextTop;
+/**
+ * 重新查询当前 tab 的第一页数据：切 tab 或业务要求刷新时调用。
+ * 关键：第一页用骨架屏承接加载，避免直接展示旧列表造成错觉。
+ */
+const reloadTasksFirstPage = async tabKey => {
+  const pager = taskPagerMap.value[tabKey];
+  if (!pager || pager.firstLoading || pager.loading) return;
 
-  if (!tabModeEnabled.value) return;
-  if (tabInnerScrollActive.value) {
-    const tolerancePx = uni.upx2px(10);
-    if (nextTop < tabTriggerScrollTop.value - tolerancePx) {
-      tabInnerScrollActive.value = false;
+  pager.firstLoading = true;
+  pager.hasMore = true;
+  taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+
+  try {
+    await new Promise(resolve => setTimeout(resolve, 450));
+    const demo = (TASK_MAP_DEMO[tabKey] || []).map(item => ({ ...item }));
+    const first = demo.slice(0, TASK_PAGE_SIZE);
+    taskMap.value = { ...taskMap.value, [tabKey]: first };
+    syncWorkTabCount(tabKey);
+    pager.hasMore = demo.length > first.length;
+    canAutoStickyByViewport.value = await checkCanFillViewport();
+  } catch (e) {
+    console.warn('reloadTasksFirstPage failed', tabKey, e);
+    uni.$toast('刷新失败', 3000);
+  } finally {
+    pager.firstLoading = false;
+    taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+  }
+};
+
+const onScrollToLower = () => {
+  loadMoreTasks('scrolltolower');
+};
+
+const onLoadMoreClick = () => {
+  loadMoreTasks('click');
+};
+
+const workTabsBgStyle = computed(() => {
+  const map = {
+    urgent: '/static/image/home/tab-selected-L.png',
+    todo: '/static/image/home/tab-selected-M.png',
+    alarm: '/static/image/home/tab-selected-R.png',
+  };
+  const bg = map[activeWorkTab.value] || map.urgent;
+  return {
+    backgroundImage: `url(${bg})`,
+    backgroundSize: '100% 100%',
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'center',
+  };
+});
+const lowerContainerStyle = computed(() => {
+  const extra = isLowerOverlapExpanded.value ? LOWER_OVERLAP_RPX : 0;
+  const y = -(LOWER_BASE_OFFSET_RPX + extra);
+  return {
+    marginTop: `${y}rpx`,
+  };
+});
+
+const lowerPullIconStyle = computed(() => {
+  const deg = isLowerOverlapExpanded.value ? 0 : 180;
+  return {
+    transform: `rotate(${deg}deg)`,
+  };
+});
+
+const toggleLowerOverlap = async () => {
+  isLowerOverlapExpanded.value = !isLowerOverlapExpanded.value;
+  await nextTick();
+  await measureWorkTabsPosition();
+};
+
+const onPageScroll = event => {
+  // scroll-view 滚动事件主流程：
+  // 1) 实时记录当前滚动值，供吸顶阈值计算与位置测量复用；
+  // 2) 根据“进入阈值 / 退出阈值”决定 work tabs 是否吸顶；
+  // 3) 使用滞回（enterAt 与 exitAt 之间留缓冲）避免边界抖动闪烁。
+  const top = event?.detail?.scrollTop || 0;
+  currentScrollTop.value = top;
+
+  // 切 tab 正在进行数据切换时，不执行吸顶状态切换：
+  // 避免骨架/数据替换瞬间高度变化，导致 fixed 状态被错误释放。
+  if (isTabSwitching.value) {
+    return;
+  }
+
+  // 进入吸顶阈值：tabs 锚点滚动到顶部导航下方时吸顶。
+  const enterAt = workTabsTriggerTop.value;
+  // 退出吸顶阈值缓冲：向上回滚时要比 enterAt 更小一段距离才释放 fixed。
+  // 这个“滞回区间”可以避免 top 在临界点附近来回波动导致频繁切换。
+  const exitGap = 12;
+  const exitAt = Math.max(0, enterAt - exitGap);
+
+  if (isWorkTabsFixed.value) {
+    // 已吸顶状态：仅在回滚到退出阈值以内时释放，其他情况保持 fixed。
+    if (top <= exitAt) {
+      isWorkTabsFixed.value = false;
     }
     return;
   }
-  if (nextTop >= tabTriggerScrollTop.value) {
-    tabInnerScrollActive.value = true;
-    taskInnerScrollTop.value = 0;
+
+  // 未吸顶状态：达到进入阈值后切为 fixed。
+  if (top >= enterAt && canAutoStickyByViewport.value) {
+    isWorkTabsFixed.value = true;
   }
 };
 
-const onFeatureSwiperChange = (event) => {
-  currentFeaturePage.value = event?.detail?.current || 0;
+const checkCanFillViewport = () => {
+  return new Promise(resolve => {
+    uni
+      .createSelectorQuery()
+      .select('#home-fixed-topbar')
+      .boundingClientRect()
+      .select('#work-tabs-sticky')
+      .boundingClientRect()
+      .select('.task-list')
+      .boundingClientRect()
+      .exec(res => {
+        const topbarHeight = res?.[0]?.height || 0;
+        const taskListHeight = res?.[2]?.height || 0;
+        const windowHeight = uni.getSystemInfoSync().windowHeight || 0;
+        const availableHeight = Math.max(0, windowHeight - topbarHeight);
+        // 吸顶触发口径：仅按 tablist（任务列表）高度判定，不再叠加 tabs 高度
+        resolve(taskListHeight >= availableHeight);
+      });
+  });
 };
 
-const onTaskInnerScroll = (event) => {
-  taskInnerScrollTop.value = event.detail.scrollTop || 0;
-};
-
-const onTaskInnerTouchStart = (event) => {
-  taskInnerTouchStartY.value = event.changedTouches?.[0]?.clientY || 0;
-};
-
-const onTaskInnerTouchEnd = (event) => {
-  if (!tabInnerScrollActive.value) return;
-  if (taskInnerScrollTop.value > 0) return;
-
-  const endY = event.changedTouches?.[0]?.clientY || 0;
-  const offsetY = endY - taskInnerTouchStartY.value;
-  if (offsetY > taskInnerExitOffset) {
-    tabInnerScrollActive.value = false;
-  }
-};
-
-const measureTabLayout = async () => {
+const scrollTabsToTop = async () => {
+  scrollIntoViewId.value = 'work-tabs-anchor';
   await nextTick();
-  const sys = uni.getSystemInfoSync();
-  const windowHeightPx = sys.windowHeight || 0;
-  const statusBarHeightPx = sys.statusBarHeight || 0;
-
-  const searchBoxHeightPx = uni.upx2px(56);
-  availableHeightPx.value = Math.max(0, windowHeightPx - searchBoxHeightPx);
-
-  const stickyTopPx = uni.upx2px(6) + statusBarHeightPx + uni.upx2px(56) + uni.upx2px(10);
-
-  uni.createSelectorQuery()
-    .in(instance)
-    .select('.work-region')
-    .fields({ size: true })
-    .select('.work-tabs-sticky')
-    .fields({ size: true })
-    .select('.work-tabs-sticky')
-    .fields({ scrollOffset: true })
-    .exec((res) => {
-      const workRegionHeightPx = res?.[0]?.height || 0;
-      const stickyRowHeightPx = res?.[1]?.height || uni.upx2px(80);
-      const stickyRegionOffsetTopPx = res?.[2]?.top || 0;
-
-      tabModeEnabled.value = workRegionHeightPx >= availableHeightPx.value;
-      innerTaskScrollHeightPx.value = Math.max(0, availableHeightPx.value - stickyRowHeightPx);
-      tabTriggerScrollTop.value = Math.max(0, stickyRegionOffsetTopPx - stickyTopPx);
-    });
+  await new Promise(resolve => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => resolve());
+      return;
+    }
+    resolve();
+  });
+  scrollIntoViewId.value = '';
 };
 
-onMounted(() => {
-  measureTabLayout();
+const onWorkTabClick = async tabKey => {
+  if (activeWorkTab.value === tabKey) return;
+  const wasFixedBeforeSwitch = isWorkTabsFixed.value;
+  isTabSwitching.value = true;
+  activeWorkTab.value = tabKey;
+  try {
+    // 切 tab 时列表不清空，骨架覆盖加载，加载完成后再做吸顶/位置校正
+    await reloadTasksFirstPage(tabKey);
+
+    await nextTick();
+    await new Promise(resolve => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => resolve());
+        return;
+      }
+      resolve();
+    });
+
+    if (wasFixedBeforeSwitch) {
+      const canFillViewport = await checkCanFillViewport();
+      if (!canFillViewport) {
+        isWorkTabsFixed.value = false;
+        await measureWorkTabsPosition();
+        return;
+      }
+      // 切换前已吸顶：保持吸顶语义，确保锚点仍位于顶部
+      await scrollTabsToTop();
+      isWorkTabsFixed.value = true;
+      await measureWorkTabsPosition();
+      return;
+    }
+
+    // 切换前未吸顶：保持当前位置，仅更新后续滚动判定阈值
+    if (!isWorkTabsFixed.value) {
+      await measureWorkTabsPosition();
+      const canFillViewport = await checkCanFillViewport();
+      if (canFillViewport) {
+        await scrollTabsToTop();
+      }
+    }
+  } finally {
+    isTabSwitching.value = false;
+  }
+};
+
+const measureWorkTabsPosition = () => {
+  return new Promise(resolve => {
+    if (isWorkTabsFixed.value) {
+      resolve();
+      return;
+    }
+    uni
+      .createSelectorQuery()
+      .select('#home-fixed-topbar')
+      .boundingClientRect()
+      .select('#work-tabs-anchor')
+      .boundingClientRect()
+      .exec(res => {
+        const topbarHeight = res?.[0]?.height || 0;
+        const anchorTop = res?.[1]?.top || 0;
+        workTabsFixedTopPx.value = topbarHeight;
+        workTabsTriggerTop.value = Math.max(
+          0,
+          currentScrollTop.value + anchorTop - topbarHeight
+        );
+        resolve();
+      });
+  });
+};
+
+const workTabsFixedStyle = computed(() => {
+  if (!isWorkTabsFixed.value) return {};
+  return {
+    top: `${workTabsFixedTopPx.value}px`,
+  };
+});
+
+onMounted(async () => {
+  measureWorkTabsPosition();
+  loadDeskMenus();
+  reloadTasksFirstPage(activeWorkTab.value);
 });
 </script>
 
-<style lang='scss' scoped>
+<style lang="scss" scoped>
 .home-page {
   height: calc(100vh - var(--window-bottom));
-  // background-color: $appBgColor;
   background-image: url('/static/image/home/bg.png');
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -393,470 +658,42 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
 }
-.fixed-topbar {
-  position: relative;
-  left: 0;
-  top: 0;
-  right: 0;
-  z-index: 20;
-  padding: calc(6rpx + var(--status-bar-height)) 10rpx 10rpx;
-  background: linear-gradient(180deg, #1675ff 0%, #1ba9ff 80%, rgba(27, 169, 255, 0.5) 100%);
-}
-.topbar-inner {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-  flex-wrap: nowrap;
-}
-.brand-wrap {
-  width: auto;
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-  flex-shrink: 0;
-}
-.brand-icon {
-  width: 40rpx;
-  height: 40rpx;
-}
-.scan-icon {
-  width: 42rpx;
-  height: 42rpx;
-}
 .page-scroll {
   flex: 1;
   overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
-.top-hero {
-  // padding: calc(92rpx + var(--status-bar-height)) 20rpx 14rpx;
-  padding: 22rpx 30rpx 14rpx;
-  // background: linear-gradient(180deg, #1675ff 0%, #1ba9ff 44%, #35e9fc 100%);
-}
-.brand-name {
-  color: $appLightBgColor;
-  font-size: 32rpx;
-  font-weight: 600;
-  white-space: nowrap;
-  line-height: 32rpx;
-}
-.search-box {
-  flex: 1;
-  height: 56rpx;
-  border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  align-items: center;
-  padding: 0 8rpx 0 16rpx;
-  gap: 6rpx;
-  min-width: 0;
-}
-.search-icon {
-  width: 24rpx;
-  height: 24rpx;
-}
-.search-placeholder {
-  color: $textLighterColor;
-  font-size: 24rpx;
-  flex: 1;
-  white-space: nowrap;
-  min-width: 0;
-}
-.search-btn {
-  min-width: 78rpx;
-  height: 44rpx;
-  border-radius: 30rpx;
-  background: linear-gradient(-70deg, #185bff 1.4%, #179eff 89.8%);
-  color: $appLightBgColor;
-  font-size: 24rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.dashboard-card {
-  border-radius: 24rpx;
-  width: 100%;
-  min-height: 0;
-  margin: 0 auto;
-  padding: 20rpx 24rpx 20rpx;
-  background: linear-gradient(90deg, #227cff 0%, #2576ff 38%, #2e8dff 100%);
-  transition: transform 0.15s linear;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.dashboard-title-group {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-.dashboard-robot {
-  width: 112rpx;
-  height: 102rpx;
-  flex-shrink: 0;
-}
-.title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-.title-text {
-  color: $appLightBgColor;
-  font-size: 30rpx;
-  font-weight: 500;
-}
-.title-arrow {
-  color: $appLightBgColor;
-  font-size: 24rpx;
-}
-.view-more {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 24rpx;
-}
-.main-metrics {
-  margin-top: 20rpx;
-  display: flex;
-  align-items: flex-start;
-}
-.metric-item {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-.metric-item:nth-child(1) {
-  text-align: left;
-}
-.metric-item:nth-child(2) {
-  text-align: center;
-}
-.metric-item:nth-child(3) {
-  text-align: right;
-}
-.metric-label {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 24rpx;
-  white-space: nowrap;
-  line-height: 28rpx;
-  display: block;
-}
-.metric-value {
-  margin-top: 6rpx;
-  color: $appLightBgColor;
-  font-size: 46rpx;
-  font-weight: 600;
-  white-space: nowrap;
-  line-height: 44rpx;
-  display: block;
-}
-.extra-metrics-wrap {
-  max-height: 320rpx;
-  overflow: hidden;
-  opacity: 1;
-  transition: max-height 0.12s linear, opacity 0.12s linear;
-}
-.extra-metrics {
-  margin-top: 18rpx;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 36rpx;
-  row-gap: 10rpx;
-}
-
-.extra-label {
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 24rpx;
-  line-height: 30rpx;
-  white-space: nowrap;
-  display: block;
-}
-.extra-value {
-  margin-top: 2rpx;
-  color: $appLightBgColor;
-  font-size: 28rpx;
-  line-height: 32rpx;
-  font-weight: 500;
-  display: block;
-}
-.expand-toggle {
-  margin-top: 6rpx;
-  display: flex;
-  justify-content: center;
-}
-.expand-icon {
-  color: rgba(255, 255, 255, 0.95);
-  font-size: 24rpx;
-  transition: transform 0.12s linear;
-}
-.section-card {
-  margin: 14rpx 20rpx 0;
-  padding: 22rpx 20rpx;
-  background: $appLightBgColor;
-  border-radius: 18rpx;
-}
-
-.lower-container {
-  border-radius: 32rpx 32rpx 0 0;
-  overflow: hidden;
-  transform: translateY(-32rpx);
-  background: #EEF3F7;
+.lower-wrap {
+  position: relative;
   z-index: 2;
 }
-
-.section-card-plain {
-  margin: 0;
-  padding: 22rpx 20rpx;
-  background: transparent;
-  border-radius: 0;
-}
-
-.section-card-first {
-  margin-top: 0;
-  padding-top: 20rpx;
-}
-.section-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.section-title {
-  color: $textColor;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-.section-arrow {
-  color: $textLighterColor;
-}
-.feature-grid {
-  margin-top: 18rpx;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  row-gap: 22rpx;
-}
-
-.feature-swiper {
-  width: 100%;
-  height: 240rpx;
-}
-.feature-indicator {
-  margin-top: 6rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4rpx;
-}
-.feature-dot {
-  width: 22rpx;
-  height: 6rpx;
-  border-radius: 8rpx;
-  background: rgba(153, 153, 153, 0.54);
-}
-.feature-dot.active {
-  background: #1456f0;
-}
-.feature-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.feature-icon {
-  width: 56rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.feature-text {
-  margin-top: 12rpx;
-  color: $textColor;
-  font-size: 24rpx;
-  line-height: 28rpx;
-}
-.report-section-card {
-  background: #FFF;
-  margin: 0 20rpx;
-  padding: 0;
-  padding-bottom: 26rpx;
-  border-radius: 16rpx;
-  box-shadow: 0 8rpx 20rpx 0 #0000000a;
-}
-.report-tag {
-  position: relative;
-  width: 144rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.report-tag-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.report-tag-text {
-  position: relative;
-  color: $mainColor;
-  font-size: 24rpx;
-  font-weight: 400;
-  padding-left: 4rpx;
-  transform: skewX(6deg);
-}
-.report-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-}
-.report-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.report-icon {
-  width: 40rpx;
-  height: 40rpx;
-  border-radius: 8rpx;
-  border: 1rpx solid $borderLightColor;
-  color: $textColor;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.report-icon-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.report-text {
-  margin-top: 10rpx;
-  color: $selectColor;
-  font-size: 24rpx;
-}
-.work-tabs-sticky {
-  position: relative;
-  margin-top: 12rpx;
-  padding: 0;
-  background: transparent;
-}
-.work-tabs-sticky-enabled {
-  position: sticky;
-  top: calc(6rpx + var(--status-bar-height) + 56rpx + 10rpx);
-  z-index: 10;
-}
-.work-tabs {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8rpx 12rpx;
-  height: 80rpx;
-  border-radius: 40rpx;
-  background: rgba(0, 111, 255, 0.12);
-  width: 100%;
-}
-.work-tab {
-  position: relative;
-  flex: 1 1 0;
-  height: 60rpx;
-  border-radius: 32rpx;
-  background: transparent;
-  color: $selectColor;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8rpx;
-  font-size: 28rpx;
-  margin-left: 0;
-  z-index: 1;
-}
-.work-tab:first-child {
-  margin-left: 0;
-}
-.work-tab.active {
-  background: transparent;
-  color: $textColor;
-  font-weight: 500;
-  font-size: 32rpx;
-  z-index: 3;
-}
-.work-tab::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 30rpx;
-  bottom: 3rpx;
-  height: 6rpx;
-  border-radius: 8rpx;
-  background: transparent;
-}
-.work-tab.active::after {
-  background: $mainColor;
-}
-.badge {
-  position: relative;
-  min-width: 44rpx;
-  padding: 0 6rpx;
+.lower-pull-handle {
+  width: 36rpx;
   height: 36rpx;
-  border-radius: 18rpx;
-  background: $errorColor;
-  color: $appLightBgColor;
-  font-size: 22rpx;
-  display: inline-flex;
+  margin: 0 auto 10rpx;
+  background: transparent;
+  display: flex;
   align-items: center;
   justify-content: center;
-  line-height: 36rpx;
-  flex-shrink: 0;
-}
-.work-tab-label {
-  line-height: 32rpx;
-  white-space: nowrap;
-}
-.task-list {
-  padding: 14rpx 20rpx 0;
-}
-.task-list-inner {
-  padding: 14rpx 20rpx 0;
   box-sizing: border-box;
 }
-.task-card {
-  margin-bottom: 14rpx;
-  border-radius: 16rpx;
-  background: $appLightBgColor;
-  padding: 20rpx;
+.lower-pull-icon {
+  width: 36rpx;
+  height: 36rpx;
+  transition: transform 0.2s ease;
 }
-.task-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.task-title {
-  color: $textColor;
-  font-size: 30rpx;
-  font-weight: 600;
-}
-.task-tag {
-  border-radius: 12rpx;
-  padding: 4rpx 14rpx;
-  font-size: 24rpx;
-  color: $appLightBgColor;
-  background: #40a9ff;
-}
-.task-meta {
-  margin-top: 16rpx;
-  color: $selectColor;
-  font-size: 24rpx;
-  display: flex;
-  gap: 26rpx;
-}
-.task-time {
-  margin-top: 16rpx;
-  color: $selectColor;
-  font-size: 24rpx;
+.lower-container {
+  position: relative;
+  border-radius: 32rpx 32rpx 0 0;
+  background: #eef3f7;
 }
 .page-bottom-space {
-  height: calc(140rpx + env(safe-area-inset-bottom));
+  height: calc(20rpx + env(safe-area-inset-bottom));
+}
+
+:deep(.u-popup) {
+  flex: none;
 }
 </style>
+

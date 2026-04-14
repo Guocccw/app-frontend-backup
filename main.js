@@ -8,6 +8,25 @@ import uviewPlus from '@/uni_modules/uview-plus';
 // End of Selection
 import './style/index.scss';
 
+/* #ifdef H5 */
+// H5 滚动边界阶段（cancelable=false）若仍调用 preventDefault，会触发 Intervention 警告。
+// 这里做统一兜底：仅在事件可取消时才执行原生 preventDefault，避免无效调用刷警告。
+if (
+  typeof window !== 'undefined' &&
+  typeof Event !== 'undefined' &&
+  !window.__IMOM_PATCHED_PREVENT_DEFAULT__
+) {
+  const rawPreventDefault = Event.prototype.preventDefault;
+  Event.prototype.preventDefault = function (...args) {
+    if (this && this.cancelable === false) {
+      return;
+    }
+    return rawPreventDefault.apply(this, args);
+  };
+  window.__IMOM_PATCHED_PREVENT_DEFAULT__ = true;
+}
+/* #endif */
+
 export function createApp() {
   const app = createSSRApp(App);
   const pinia = createPinia();
