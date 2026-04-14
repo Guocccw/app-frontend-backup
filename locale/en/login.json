@@ -1,0 +1,22 @@
+{
+  "login.login": "login",
+  "login.password": "password",
+  "login.welcome": "Hello, welcome to use",
+  "login.platname": "AI collaborative production operation platform",
+  "login.rememberUserAndPassword": "Remember user name and password",
+  "login.pleaseEnterAccount": "Please enter account",
+  "login.pleaseEnterPassword": "Please enter password",
+  "login.serverConfig": "Server configuration",
+  "login.selectTenant": "Select tenant",
+  "login.pleaseSelectServerConfig": "Please select server configuration",
+  "login.noAvailableTenant": "No available tenant",
+  "login.registerAndLogin": "Register and login",
+  "login.bindAndLogin": "Bind and login",
+  "login.needRegisterFirst": "No account found for this organization. Please contact admin or scan QR code to register",
+  "login.autoLoginFailed": "Auto login failed, please login again",
+  "login.switchOrg": "Switch organization",
+  "login.currentOrg": "Current organization",
+  "login.lastLoginOrg": "Last login organization",
+  "login.confirmSwitchOrg": "You are switching to organization {org}. Account binding required. Continue?"
+}
+

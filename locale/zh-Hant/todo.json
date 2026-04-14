@@ -1,0 +1,19 @@
+{
+  "todo.title": "待辦中心",
+  "todo.noTodo": "暫無待辦事項",
+  "todo.tabs.pending": "待我處理",
+  "todo.tabs.created": "我已發起",
+  "todo.tabs.processed": "我已處理",
+  "todo.tabs.copied": "抄送我的",
+  "todo.node": "當前節點",
+  "todo.initiator": "發起人",
+  "todo.paging.refresherDefault": "繼續下拉刷新",
+  "todo.paging.refresherPulling": "鬆手立即刷新",
+  "todo.paging.refresherRefreshing": "正在刷新...",
+  "todo.paging.refresherComplete": "刷新完成",
+  "todo.paging.loadingMoreDefault": "繼續上拉加載更多",
+  "todo.paging.loadingMoreLoading": "正在加載...",
+  "todo.paging.loadingMoreNoMore": "沒有更多了",
+  "todo.paging.loadingMoreFail": "加載失敗，點擊重試"
+}
+

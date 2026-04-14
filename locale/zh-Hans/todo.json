@@ -1,0 +1,19 @@
+{
+  "todo.title": "待办中心",
+  "todo.noTodo": "暂无待办事项",
+  "todo.tabs.pending": "待我处理",
+  "todo.tabs.created": "我已发起",
+  "todo.tabs.processed": "我已处理",
+  "todo.tabs.copied": "抄送我的",
+  "todo.node": "当前节点",
+  "todo.initiator": "发起人",
+  "todo.paging.refresherDefault": "继续下拉刷新",
+  "todo.paging.refresherPulling": "松手立即刷新",
+  "todo.paging.refresherRefreshing": "正在刷新...",
+  "todo.paging.refresherComplete": "刷新完成",
+  "todo.paging.loadingMoreDefault": "继续上拉加载更多",
+  "todo.paging.loadingMoreLoading": "正在加载...",
+  "todo.paging.loadingMoreNoMore": "没有更多了",
+  "todo.paging.loadingMoreFail": "加载失败，点击重试"
+}
+

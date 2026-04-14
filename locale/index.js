@@ -1,4 +1,4 @@
-﻿import { createI18n } from 'vue-i18n';
+import { createI18n } from 'vue-i18n';
 
 import zhCNCommon from './modules/zh-CN/common.json';
 import zhCNMenu from './modules/zh-CN/menu.json';
@@ -46,10 +46,40 @@ const i18n = createI18n({
   locale: 'zh-CN',
   fallbackLocale: 'zh-CN',
   messages,
+  globalInjection: true,
 });
 
 export const $t = (key, values) => {
   return i18n.global.t(key, values);
 };
+
+/**
+ * 根据语言选项 value（如 zh_CN / en）切换界面语言并写入本地缓存
+ */
+export function applyLanguageId(languageId) {
+  const locale = languageIdToLocale[languageId];
+  if (!locale || !messages[locale]) {
+    return;
+  }
+  i18n.global.locale.value = locale;
+  try {
+    uni.setStorageSync(LANGUAGE_ID_STORAGE_KEY, languageId);
+  } catch (e) {
+    console.log(e);
+  }
+}
+
+/** 读取缓存的语言选项 value，供登录页等初始化 v-model */
+export function getStoredLanguageId() {
+  try {
+    const id = uni.getStorageSync(LANGUAGE_ID_STORAGE_KEY);
+    if (id && languageIdToLocale[id]) {
+      return id;
+    }
+  } catch (e) {
+    console.log(e);
+  }
+  return 'zh_CN';
+}
 
 export default i18n;
