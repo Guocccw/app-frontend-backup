@@ -8,20 +8,7 @@
   "alias": {
     "@": "/"
   },
-  "h5": {
-    "devServer": {
-      "proxy": {
-        "/lapi": {
-          "target": "http://192.168.13.110:32228/",
-          "changeOrigin": true,
-          "secure": false,
-          "pathRewrite": {
-            "^/lapi": ""
-          }
-        }
-      }
-    }
-  },
+  "h5": {},
   "app-plus": {
     "usingComponents": true,
     "nvueStyleCompiler": "uni-app",
