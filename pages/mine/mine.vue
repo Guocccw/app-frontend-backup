@@ -6,15 +6,15 @@
       <view class="user-info">
         <image class="avatar" src="/static/image/mine/default-avatar.png" mode="aspectFill"></image>
         <view class="info-text">
-          <text class="name">Mathias</text>
-          <text class="role">生产主管</text>
+          <text class="name">{{ userName }}</text>
+          <text class="role">{{ userRole }}</text>
         </view>
       </view>
       <view class="actions">
         <view class="icon-btn" hover-class="icon-btn-active">
           <image class="icon-scan" src="/static/image/mine/scan.png"></image>
         </view>
-        <view class="icon-btn" hover-class="icon-btn-active">
+        <view class="icon-btn" hover-class="icon-btn-active" @click="navigateToSettings">
           <image class="icon-settings" src="/static/image/mine/settings.png"></image>
         </view>
       </view>
@@ -39,7 +39,8 @@
     </view>
 
     <view class="list-section">
-      <view class="list-item" v-for="(item, index) in actionList" :key="index" hover-class="list-item-active">
+      <view class="list-item" v-for="(item, index) in actionList" :key="index" hover-class="list-item-active"
+        @click="handleActionClick(item)">
         <view class="list-left">
           <view class="list-icon-wrapper">
             <image class="list-icon" :src="item.icon"></image>
@@ -53,7 +54,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
+import { logout } from '@/api/modules/login.js';
+import { userInfoStore } from '@/stores/user.js';
+
+const userStore = userInfoStore();
+
+// 计算属性：从 store 获取用户信息
+const userName = computed(() => userStore.userInfo?.personName || '未知用户');
+const userRole = computed(() => userStore.userInfo?.jobName || '');
 
 // 宫格数据
 const gridList = ref([
@@ -74,6 +83,50 @@ const actionList = ref([
   { name: '设备发卡', icon: '/static/image/mine/device-card.png' },
   { name: '关于', icon: '/static/image/mine/about.png' }
 ]);
+
+const navigateToSettings = () => {
+};
+
+// 处理列表项点击
+const handleActionClick = (item: { name: string }) => {
+  if (item.name === '注销') {
+    handleLogout();
+  }
+};
+
+// 注销登录
+const handleLogout = async () => {
+  uni.showModal({
+    title: '提示',
+    content: '确定要退出登录吗？',
+    success: async (res) => {
+      if (res.confirm) {
+        try {
+          uni.showLoading({ title: '退出中...' });
+          await logout();
+
+          // 清除用户状态
+          userStore.setToken(null);
+          userStore.setUserInfo({});
+          userStore.setMenuPermissions([]);
+
+          uni.hideLoading();
+          uni.showToast({ title: '已退出登录', icon: 'success' });
+
+          // 跳转到登录页
+          setTimeout(() => {
+            uni.reLaunch({
+              url: '/pages/login/login'
+            });
+          }, 1500);
+        } catch (error) {
+          uni.hideLoading();
+          uni.showToast({ title: '退出失败', icon: 'none' });
+        }
+      }
+    }
+  });
+};
 </script>
 
 <style lang="scss" scoped>
@@ -91,7 +144,8 @@ const actionList = ref([
     left: 0;
     width: 100%;
     height: 440rpx;
-    background: linear-gradient(180deg, #99C7FF 0%, #E2F0FF 40%, #F4F5F7 100%);
+    background: url('/static/image/mine/head_bg.png') no-repeat center center;
+    background-size: cover;
     z-index: 0;
   }
 
@@ -103,6 +157,7 @@ const actionList = ref([
     justify-content: space-between;
     align-items: center;
     padding: 100rpx 40rpx 40rpx;
+
     /* 上边距预留状态栏高度 */
 
     .user-info {
