@@ -24,7 +24,7 @@ export const logout = async () => await GET('/logout');
  * }
  */
 export const connectTesting = async params =>
-  await POST('/leapower-user/w/accountMains/connectServerTesting', params);
+  await POST('/leapower-user/w/accountMains/connectTesting', params);
 
 /**
  * 检查账号是否存在（用于非扫码入口判断是否可登录）
@@ -68,3 +68,4 @@ export const getDeskMenus = async (params = {}) =>
     { subscribeType: 'DESKTOP', ...params },
     { hideLoading: true }
   );
+

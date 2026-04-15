@@ -12,8 +12,14 @@
                     <view class="name">
                         <template v-if="item.name">{{ item.name }}</template>
                     </view>
-                    <up-button @tap.stop="testServerConnection(item, index)" class="connect">{{
-                        $t('system.serviceConfigConnection') }}</up-button>
+                    <view class="action-btns">
+                        <up-button @tap.stop="testServerConnection(item, index)" class="connect">
+                            连接
+                        </up-button>
+                        <view @tap.stop="deleteServerConfig(index)" class="delete-icon">
+                            <up-icon name="trash" color="#ff4d4f" size="36rpx"></up-icon>
+                        </view>
+                    </view>
                 </view>
             </view>
             <view class="add-service-btn" @tap="openAddServerDialog">
@@ -44,11 +50,13 @@
                                 :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
                         </u-form-item>
                         <u-form-item :label="$t('system.serviceConfigPortLabel')" :borderBottom="true">
-                            <u-input v-model="serverPort" border="none"
+                            <u-input v-model="serverPort" border="none" type="number"
                                 :placeholder="$t('system.serviceConfigPleaseEnterPort')"
-                                :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
+                                :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle"
+                                @blur="validatePort" />
                         </u-form-item>
                     </u-form>
+                    <view v-if="portError" class="error-tip">{{ portError }}</view>
                 </view>
                 <view class="popup-footer">
                     <up-button color="#1456F0" :customStyle="{ height: '88rpx' }" @click="saveServerAddress"
@@ -82,14 +90,28 @@
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { $t } from '@/locale';
-import { connectTesting } from '@/api/modules/login';
+import { useConfigStore } from '@/stores/config';
+
+const configStore = useConfigStore();
 const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';
+const SELECTED_SERVICE_KEY = 'login_selected_service_config_item';
 const serviceConfigList = ref([]);
+
+/**
+ * 生成 UUID
+ * @returns {string} UUID 字符串
+ */
+const generateUUID = () => {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+    });
+};
 // 页面状态
 const showServerAddressDialog = ref(false);
 const showDeviceModeDialog = ref(false);
-const uToastRef = ref(null);
-// form-item label样式
+// form-item label样式 
 const inputLabelStyle = {
     color: '#666',
     fontSize: '28rpx'
@@ -112,6 +134,26 @@ const serverName = ref('');
 // 服务器配置
 const serverIp = ref('');
 const serverPort = ref('');
+const portError = ref('');
+
+/**
+ * 验证端口号
+ * 规则：1-65535 之间的整数
+ */
+const validatePort = () => {
+    const port = serverPort.value?.trim();
+    if (!port) {
+        portError.value = '';
+        return true;
+    }
+    const portNum = parseInt(port, 10);
+    if (isNaN(portNum) || portNum < 1 || portNum > 65535) {
+        portError.value = '端口号需在 1-65535 之间';
+        return false;
+    }
+    portError.value = '';
+    return true;
+};
 
 const formatServerDisplay = item => {
     if (item.serverIp && item.serverPort) {
@@ -195,6 +237,7 @@ const clearServerDialogForm = () => {
     serverName.value = '';
     serverIp.value = '';
     serverPort.value = '';
+    portError.value = '';
 };
 
 /** 新增：弹窗内全部为空 */
@@ -253,7 +296,7 @@ const loadConfig = () => {
     selectedDeviceMode.value = deviceMode || 'qrcode';
 };
 
-// 保存服务器地址（列表项 + 本地缓存）
+// 保存服务器地址（仅保存到列表，不回显企业名称，不跳转）
 const saveServerAddress = () => {
     if (!serverIp.value.trim()) {
         uni.showToast({ title: $t('system.serviceConfigPleaseEnterAddress'), icon: 'none' });
@@ -263,19 +306,29 @@ const saveServerAddress = () => {
         uni.showToast({ title: $t('system.serviceConfigPleaseEnterPort'), icon: 'none' });
         return;
     }
+    if (!validatePort()) {
+        uni.showToast({ title: portError.value, icon: 'none' });
+        return;
+    }
 
+    const trimmedIp = serverIp.value.trim();
+    const trimmedPort = serverPort.value.trim();
+    const isEdit = editingId.value != null;
+
+    // 构建基础数据（不包含企业名称，连接成功后才更新）
     const row = {
-        id: editingId.value != null ? editingId.value : Date.now(),
-        // name: serverName.value.trim(),
-        name: `服务器${Math.random().toString(36).substring(2, 15)}`,
-        serverIp: serverIp.value.trim(),
-        serverPort: serverPort.value.trim(),
-        ip: `${serverIp.value.trim()}:${serverPort.value.trim()}`,
+        id: isEdit ? editingId.value : generateUUID(),
+        name: '', // 企业名称，连接成功后更新
+        serverIp: trimmedIp,
+        serverPort: trimmedPort,
+        ip: `${trimmedIp}:${trimmedPort}`,
     };
 
-    if (editingId.value != null) {
+    if (isEdit) {
         const idx = serviceConfigList.value.findIndex(x => x.id === editingId.value);
         if (idx !== -1) {
+            // 保留原有的企业名称（如果有）
+            row.name = serviceConfigList.value[idx].name || '';
             serviceConfigList.value.splice(idx, 1, row);
         } else {
             serviceConfigList.value.push(row);
@@ -295,44 +348,153 @@ const saveDeviceMode = () => {
     uni.showToast({ title: $t('common.saveSuccess'), icon: 'success' })
 }
 
-// 测试服务器连接（可传列表项，否则用当前表单）
-const testServerConnection = (item, index) => {
-    uni.showLoading({ title: `${$t('system.serviceConfigTesting')}...` });
-    const { serverIp, serverPort } = item
-    connectTesting({
-        host: serverIp,
-        port: serverPort,
-    }).then(res => {
-        console.log(res, 123);
-        uni.hideLoading();
-        if (res.status === 'success') {
-            uni.showToast({ title: $t('system.serviceConfigTestSuccess'), icon: 'success' });
-            const name = res.data.companyName;
-            serviceConfigList.value[index].name = name;
-            persistServiceConfigList();
+/**
+ * 测试服务器连接
+ * 使用统一的请求工具类逻辑：
+ * - H5 开发环境：走 Vite 代理
+ * - H5 生产环境 / App / 小程序：使用配置的 IP:端口
+ *
+ * @param {Object} item - 服务器配置项
+ * @param {number} index - 列表索引
+ * @param {boolean} showSuccessToast - 是否显示成功提示
+ * @returns {Promise<boolean>} 连接是否成功
+ */
+const testServerConnection = (item, index, showSuccessToast = true) => {
+    return new Promise((resolve) => {
+        uni.showLoading({ title: `${$t('system.serviceConfigTesting')}...` });
+        const { serverIp, serverPort } = item;
+        const apiPath = '/lapi/leapower-user/w/accountMains/connectTesting';
+
+        // #ifdef H5
+        if (import.meta.env.DEV) {
+            // H5 开发环境：走 Vite 代理
+            const testUrl = apiPath;
+            console.log('[连接测试] H5 开发环境，使用代理路径:', testUrl);
+            console.log('[连接测试] 目标服务器:', { host: serverIp, port: serverPort });
+
+            uni.request({
+                url: testUrl,
+                method: 'POST',
+                data: { host: serverIp, port: serverPort },
+                header: {
+                    'Content-Type': 'application/json; charset=UTF-8',
+                    'Terminal-Type': 'APP',
+                },
+                timeout: 10000,
+                success: (res) => handleTestResponse(res, index, showSuccessToast, resolve),
+                fail: (err) => handleTestError(err, showSuccessToast, resolve),
+            });
         } else {
-            uni.showToast({ title: $t('system.serviceConfigTestFail'), icon: 'none' });
+            // H5 生产环境：使用完整 URL
+            const testUrl = `http://${serverIp}:${serverPort}${apiPath}`;
+            console.log('[连接测试] H5 生产环境，请求URL:', testUrl);
+
+            uni.request({
+                url: testUrl,
+                method: 'POST',
+                data: { host: serverIp, port: serverPort },
+                header: {
+                    'Content-Type': 'application/json; charset=UTF-8',
+                    'Terminal-Type': 'APP',
+                },
+                timeout: 10000,
+                success: (res) => handleTestResponse(res, index, showSuccessToast, resolve),
+                fail: (err) => handleTestError(err, showSuccessToast, resolve),
+            });
         }
-    })
-    // let host = serverIp.value;
-    // let port = serverPort.value;
-    // const { serverIp, serverName } = item
-    // if (item) {
-    //     const n = normalizeListItem(item);
-    //     host = n.serverIp;
-    //     port = n.serverPort;
-    // }
-    // uni.showLoading({ title: '测试中...' });
-    // setTimeout(() => {
-    //     uni.hideLoading();
-    //     uni.showToast({ title: '连接成功', icon: 'success' });
-    // }, 1500);
+        // #endif
+
+        // #ifdef APP-PLUS || MP-WEIXIN
+        // App/小程序环境：使用完整的 IP:端口 URL
+        const testUrl = `http://${serverIp}:${serverPort}${apiPath}`;
+        console.log('[连接测试] App/小程序环境，请求URL:', testUrl);
+
+        uni.request({
+            url: testUrl,
+            method: 'POST',
+            data: { host: serverIp, port: serverPort },
+            header: {
+                'Content-Type': 'application/json; charset=UTF-8',
+                'Terminal-Type': 'APP',
+            },
+            timeout: 10000,
+            success: (res) => handleTestResponse(res, index, showSuccessToast, resolve),
+            fail: (err) => handleTestError(err, showSuccessToast, resolve),
+        });
+        // #endif
+    });
 };
 
-// 返回登录页面
-const goBack = () => {
-    uni.navigateBack()
-}
+/**
+ * 处理连接测试响应
+ */
+const handleTestResponse = (res, index, showSuccessToast, resolve) => {
+    uni.hideLoading();
+    console.log('[连接测试] 响应:', res);
+
+    if (res.statusCode === 200 && res.data) {
+        const data = res.data;
+        const isSuccess = data.status === 'success' && data.data && data.data.result === true;
+
+        if (isSuccess) {
+            const companyName = data.data.companyName || '';
+
+            if (showSuccessToast) {
+                uni.showToast({ title: $t('system.serviceConfigTestSuccess'), icon: 'success' });
+            }
+
+            if (index !== undefined && index !== null && index >= 0) {
+                serviceConfigList.value[index].name = companyName;
+                persistServiceConfigList();
+            }
+
+            resolve(true);
+        } else {
+            if (showSuccessToast) {
+                uni.showToast({ title: $t('system.serviceConfigTestFail'), icon: 'none' });
+            }
+            resolve(false);
+        }
+    } else {
+        if (showSuccessToast) {
+            uni.showToast({ title: $t('system.serviceConfigTestFail'), icon: 'none' });
+        }
+        resolve(false);
+    }
+};
+
+/**
+ * 处理连接测试错误
+ */
+const handleTestError = (err, showSuccessToast, resolve) => {
+    uni.hideLoading();
+    console.error('[连接测试] 失败:', err);
+    if (showSuccessToast) {
+        const errorMsg = err?.errMsg || $t('system.serviceConfigTestFail');
+        uni.showToast({ title: errorMsg, icon: 'none', duration: 3000 });
+    }
+    resolve(false);
+};
+
+/**
+ * 删除服务器配置
+ * @param {number} index - 列表索引
+ */
+const deleteServerConfig = (index) => {
+    uni.showModal({
+        title: '提示',
+        content: '确定要删除该服务器配置吗？',
+        confirmColor: '#ff4d4f',
+        success: (res) => {
+            if (res.confirm) {
+                serviceConfigList.value.splice(index, 1);
+                persistServiceConfigList();
+                uni.showToast({ title: '删除成功', icon: 'success' });
+            }
+        }
+    });
+};
+
 </script>
 
 <!-- 子级 height:100% 依赖 page 有高度；APP 原生导航下与 100vh 区分，避免撑出双滚动 -->
@@ -408,24 +570,41 @@ page {
             color: #333;
         }
 
-        .connect {
+        .action-btns {
             position: absolute;
             right: 0;
             top: 52rpx;
-            display: inline-flex;
-            flex: 0 0 auto;
-            width: auto !important;
-            min-width: auto !important;
-            max-width: none;
-            padding: 0 24rpx;
-            height: 56rpx;
-            box-sizing: border-box;
-            justify-content: center;
-            align-items: center;
-            border-radius: 8rpx;
-            background: #1456F0;
-            color: #fff;
-            font-size: 28rpx;
+            display: flex;
+            gap: 16rpx;
+
+            .connect {
+                display: inline-flex;
+                flex: 0 0 auto;
+                width: auto !important;
+                min-width: auto !important;
+                max-width: none;
+                padding: 0 24rpx;
+                height: 56rpx;
+                box-sizing: border-box;
+                justify-content: center;
+                align-items: center;
+                border-radius: 8rpx;
+                background: #1456F0;
+                color: #fff;
+                font-size: 28rpx;
+            }
+
+            .delete-icon {
+                display: inline-flex;
+                flex: 0 0 auto;
+                width: 56rpx;
+                height: 56rpx;
+                box-sizing: border-box;
+                justify-content: center;
+                align-items: center;
+                border-radius: 8rpx;
+                background: #fff2f0;
+            }
         }
     }
 }
@@ -512,5 +691,12 @@ page {
 .footer-btn {
     flex: 1;
     margin-top: 150rpx;
+}
+
+.error-tip {
+    color: #ff4d4f;
+    font-size: 24rpx;
+    margin-top: 16rpx;
+    padding-left: 130rpx;
 }
 </style>

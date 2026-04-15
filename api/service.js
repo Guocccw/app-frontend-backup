@@ -1,3 +1,5 @@
+import { useConfigStore } from '@/stores/config';
+
 function getCodeMessage(code) {
   const codeMessage = {
     200: '服务器成功返回请求的数据。',
@@ -20,36 +22,99 @@ function getCodeMessage(code) {
   return codeMessage[code];
 }
 
+/**
+ * 获取请求的基础 URL
+ *
+ * 根据环境返回不同的地址：
+ * - H5 开发环境：使用 Vite Proxy 代理路径（/lapi）
+ * - H5 生产环境：使用动态配置的 IP:端口
+ * - App/小程序：使用动态配置的 IP:端口
+ *
+ * @returns {string} 基础 URL
+ */
+function getBaseUrl() {
+  // #ifdef H5
+  // H5 环境：开发走代理，生产走配置
+  if (import.meta.env.DEV) {
+    console.log(
+      '[Request] H5 开发环境，使用 Vite Proxy:',
+      import.meta.env.VITE_PROXY_H5_API || ''
+    );
+    return import.meta.env.VITE_PROXY_H5_API || '';
+  }
+  // 生产环境：使用动态配置的地址
+  try {
+    const configStore = useConfigStore();
+    const dynamicUrl = configStore.fullBaseUrl;
+    if (dynamicUrl) {
+      console.log(
+        '[Request] H5 生产环境，使用动态配置的服务器地址:',
+        dynamicUrl
+      );
+      return dynamicUrl;
+    }
+  } catch (e) {
+    console.error('[Request] H5 生产环境获取动态配置失败:', e);
+  }
+  return '';
+  // #endif
+
+  // #ifdef APP-PLUS
+  // App 环境下使用动态配置的地址
+  try {
+    const configStore = useConfigStore();
+    const dynamicUrl = configStore.fullBaseUrl;
+    if (dynamicUrl) {
+      console.log('[Request] App 环境，使用动态配置的服务器地址:', dynamicUrl);
+      return dynamicUrl;
+    }
+  } catch (e) {
+    console.error('[Request] App 环境获取动态配置失败:', e);
+  }
+  return '';
+  // #endif
+
+  // #ifdef MP-WEIXIN
+  // 微信小程序环境下使用动态配置的地址
+  try {
+    const configStore = useConfigStore();
+    const dynamicUrl = configStore.fullBaseUrl;
+    if (dynamicUrl) {
+      console.log(
+        '[Request] 微信小程序环境，使用动态配置的服务器地址:',
+        dynamicUrl
+      );
+      return dynamicUrl;
+    }
+  } catch (e) {
+    console.error('[Request] 微信小程序环境获取动态配置失败:', e);
+  }
+  return '';
+  // #endif
+
+  // 默认返回空字符串
+  return '';
+}
+
+/**
+ * 检查是否已配置服务器地址
+ * @returns {boolean}
+ */
+function checkServerConfigured() {
+  try {
+    const configStore = useConfigStore();
+    return configStore.isConfigured;
+  } catch (e) {
+    return true;
+  }
+}
+
 export function fetch(options) {
   const token = uni.getStorageSync('token');
-  // if (!options.settings?.hideLoading) {
-  //     uni.showLoading({
-  //         mask: true,
-  //         title: '加载中'
-  //     })
-  // }
-  let BASE_URL = import.meta.env.VITE_PROXY_URL;
-  const TIEM_OUT = 120000;
 
-  /* #ifdef H5 */
-  BASE_URL = import.meta.env.VITE_PROXY_H5_API;
-  /*  #endif  */
-  /*  #ifdef MP-WEIXIN */
-  BASE_URL = import.meta.env.VITE_PROXY_WX_API;
-  /*  #endif  */
-  // 缓存获取服务器ip端口号
-  // try {
-  //     const raw = uni.getStorageSync('login_selected_service_config_item')
-  //     if (raw) {
-  //         const cache = typeof raw === 'string' ? JSON.parse(raw) : raw
-  //         const cachedIp = String(cache?.ip || '').trim()
-  //         if (cachedIp) {
-  //             BASE_URL = /^https?:\/\//i.test(cachedIp) ? cachedIp : `http://${cachedIp}`
-  //         }
-  //     }
-  // } catch (e) {
-  //     console.log(e)
-  // }
+  // 获取动态配置的基础 URL
+  let BASE_URL = getBaseUrl();
+  const TIEM_OUT = 120000;
 
   let ContentType =
     options?.settings?.ContentType || 'application/json; charset=UTF-8';
@@ -63,7 +128,6 @@ export function fetch(options) {
       data: options.data || {},
       responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
       header: {
-        // 'X-Group': 'jasper',
         // Authentication: token,
         'Terminal-Type': 'APP',
         'Content-Type': ContentType,
@@ -126,13 +190,17 @@ export function uploadFile(options) {
     });
   }
   const TIEM_OUT = 5000;
-  let BASE_URL = import.meta.env.VITE_PROXY_URL;
-  /*  #ifdef H5*/
-  BASE_URL = import.meta.env.VITE_PROXY_H5_API;
-  /*  #endif  */
-  /*  #ifdef MP-WEIXIN */
-  BASE_URL = import.meta.env.VITE_PROXY_WX_API;
-  /*  #endif  */
+
+  // 获取动态配置的基础 URL
+  let BASE_URL = getBaseUrl();
+
+  // 检查是否已配置服务器地址（非 H5 环境）
+  if (!checkServerConfigured()) {
+    if (!options?.settings?.hideLoading) {
+      uni.hideLoading();
+    }
+    return Promise.reject(new Error('未配置服务器地址，请先前往配置页设置'));
+  }
   return new Promise((resolve, reject) => {
     if (!options?.data?.filePath) {
       if (!options?.settings?.hideLoading) {
