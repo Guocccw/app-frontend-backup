@@ -69,3 +69,15 @@ export const getDeskMenus = async (params = {}) =>
     { hideLoading: true }
   );
 
+// 修改主账号密码
+export const modifyPassword = async params =>
+  await POST('/leapower-user/w/accountMains/modifyMainAccountPassword', params);
+
+// 获取可否修改密码
+export const canModifyPassword = async () =>
+  await POST('/leapower-user/w/systemParamss/canModifyPswByGetminDate');
+
+// 根据账号ID获取密码规则
+export const getPasswordRulesByAccountId = async id =>
+  await GET(`/leapower-user/w/systemParamss/${id}/getByAccountId`);
+

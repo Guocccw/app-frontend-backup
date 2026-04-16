@@ -146,5 +146,22 @@
   "system.homeTaskTitleMonthlyReimbursement": "Monthly expense reimbursement",
   "system.homeTaskTitleProjectChangeReview": "Project change review",
   "system.homeTaskTitleKilnTailTempAlarm": "Kiln tail temperature alarm",
-  "system.homeTaskTitlePowerOverThresholdAlarm": "Power over-threshold alarm"
+  "system.homeTaskTitlePowerOverThresholdAlarm": "Power over-threshold alarm",
+  "system.changePassword": "Change Password",
+  "system.changePasswordOldPassword": "Old Password",
+  "system.changePasswordNewPassword": "New Password",
+  "system.changePasswordConfirmPassword": "Confirm Password",
+  "system.changePasswordPleaseEnterOldPassword": "Please enter old password",
+  "system.changePasswordPleaseEnterNewPassword": "Please enter new password",
+  "system.changePasswordPleaseConfirmNewPassword": "Please confirm new password",
+  "system.changePasswordMismatch": "Passwords do not match",
+  "system.changePasswordMinLength": "Password must be at least 6 characters",
+  "system.changePasswordSuccess": "Password changed, please login again",
+  "system.changePasswordFailed": "Failed to change password",
+  "system.changePasswordCannotModify": "Password cannot be modified at this time",
+  "system.changePasswordSave": "Save Changes",
+  "system.changePasswordLogout": "Logout",
+  "system.changePasswordLogoutConfirm": "Are you sure you want to logout?",
+  "system.changePasswordCurrentUser": "Current User"
 }
+

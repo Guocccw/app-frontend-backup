@@ -146,5 +146,22 @@
   "system.homeTaskTitleMonthlyReimbursement": "月度费用报销单",
   "system.homeTaskTitleProjectChangeReview": "项目变更评审",
   "system.homeTaskTitleKilnTailTempAlarm": "窑尾温度异常预警",
-  "system.homeTaskTitlePowerOverThresholdAlarm": "电耗超阈值预警"
+  "system.homeTaskTitlePowerOverThresholdAlarm": "电耗超阈值预警",
+  "system.changePassword": "更换密码",
+  "system.changePasswordOldPassword": "旧密码",
+  "system.changePasswordNewPassword": "新密码",
+  "system.changePasswordConfirmPassword": "确认新密码",
+  "system.changePasswordPleaseEnterOldPassword": "请输入旧密码",
+  "system.changePasswordPleaseEnterNewPassword": "请输入新密码",
+  "system.changePasswordPleaseConfirmNewPassword": "请确认新密码",
+  "system.changePasswordMismatch": "两次密码输入不一致",
+  "system.changePasswordMinLength": "密码长度不能少于6位",
+  "system.changePasswordSuccess": "密码修改成功，请重新登录",
+  "system.changePasswordFailed": "密码修改失败",
+  "system.changePasswordCannotModify": "当前不允许修改密码",
+  "system.changePasswordSave": "保存修改",
+  "system.changePasswordLogout": "注销登录",
+  "system.changePasswordLogoutConfirm": "确定要注销登录吗？",
+  "system.changePasswordCurrentUser": "当前用户"
 }
+
