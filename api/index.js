@@ -6,29 +6,32 @@
  * @Description:
  * @FilePath: /tsib-mobile-front/src/api/index.js
  */
-import * as login from './modules/login'
-import * as common from './modules/common'
-import * as home from './modules/home'
-import * as aiSearch from './modules/ai-search'
+import * as login from './modules/login';
+import * as common from './modules/common';
+import * as home from './modules/home';
+import * as aiSearch from './modules/ai-search';
+import * as deviceCard from './modules/device-card';
 
 export const API = {
-    login,
-    common,
-    home,
-    aiSearch
-}
+  login,
+  common,
+  home,
+  aiSearch,
+  deviceCard,
+};
 
 const install = function (app) {
-    if (install.installed) {
-        return (install.installed = true)
-    }
-    Object.defineProperties(app.config.globalProperties, {
-        $API: {
-            get() {
-                return API
-            }
-        }
-    })
-}
+  if (install.installed) {
+    return (install.installed = true);
+  }
+  Object.defineProperties(app.config.globalProperties, {
+    $API: {
+      get() {
+        return API;
+      },
+    },
+  });
+};
 
-export default { install }
+export default { install };
+
