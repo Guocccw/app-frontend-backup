@@ -27,16 +27,24 @@
         <!-- 编辑模式提示文字 -->
         <text v-if="isEditing" class="edit-hint">拖动可调整位置</text>
         <view class="common-card">
-          <view v-for="(item, index) in commonFeatures" :key="item.key" class="feature-item"
-            :class="{ 'drag-source': isDragging && dragSourceIndex === index && dragSourceType === 'common' }"
-            @click="onCommonItemClick(item, index)" @touchstart="onCommonTouchStart($event, item, index)"
-            @touchmove="onCommonTouchMove" @touchend="onCommonTouchEnd">
-            <image class="feature-icon" :src="item.icon" mode="aspectFit" />
-            <text class="feature-name">{{ item.label }}</text>
-            <!-- 编辑模式减号badge -->
-            <image v-if="isEditing" class="remove-badge" src="/static/image/home-function-list/remove.png"
-              mode="aspectFit" @click.stop="onRemoveCommon(index)" />
-          </view>
+          <template v-for="(item, index) in commonFeatures" :key="item.key">
+            <view class="feature-item"
+              :class="{ 'drag-source': isDragging && dragSourceIndex === index && dragSourceType === 'common' }"
+              @click="onCommonItemClick(item, index)" @touchstart="onCommonTouchStart($event, item, index)"
+              @touchmove="onCommonTouchMove" @touchend="onCommonTouchEnd">
+              <image class="feature-icon" :src="item.icon" mode="aspectFit" />
+              <text class="feature-name">{{ item.label }}</text>
+              <!-- 编辑模式减号badge -->
+              <image v-if="isEditing" class="remove-badge" src="/static/image/home-function-list/remove.png"
+                mode="aspectFit" @click.stop="onRemoveCommon(index)" />
+            </view>
+            <!-- 分割线：编辑模式下第10项后显示 -->
+            <view v-if="isEditing && commonFeatures.length > 10 && index === 9" class="divider-section">
+              <view class="divider-line"></view>
+              <text class="divider-text">首屏暂只支持 10个，以下为第二屏</text>
+              <view class="divider-line"></view>
+            </view>
+          </template>
         </view>
       </view>
 
@@ -444,20 +452,22 @@ const onCategoryTouchEnd = (e) => {
   if (isDragging.value && draggedItem.value) {
     const touch = e.changedTouches[0];
 
-    // 判断松手位置是否在常用功能区内
-    if (commonSectionRect.value) {
-      const rect = commonSectionRect.value;
-      const isInCommonArea =
-        touch.clientX >= rect.left &&
-        touch.clientX <= rect.right &&
-        touch.clientY >= rect.top &&
-        touch.clientY <= rect.bottom;
+    // 实时获取常用功能区位置（解决区域位置可能变化的问题）
+    const query = uni.createSelectorQuery().in(getCurrentInstance());
+    query.select('#common-section').boundingClientRect(rect => {
+      if (rect) {
+        const isInCommonArea =
+          touch.clientX >= rect.left &&
+          touch.clientX <= rect.right &&
+          touch.clientY >= rect.top &&
+          touch.clientY <= rect.bottom;
 
-      if (isInCommonArea && !commonFeatureKeys.value.has(draggedItem.value.key)) {
-        // 添加到常用功能
-        commonFeatures.value.push({ ...draggedItem.value });
+        if (isInCommonArea && !commonFeatureKeys.value.has(draggedItem.value.key)) {
+          // 添加到常用功能
+          commonFeatures.value.push({ ...draggedItem.value });
+        }
       }
-    }
+    }).exec();
   }
 
   resetDragState();
@@ -605,6 +615,32 @@ onMounted(() => {
     align-self: stretch;
     flex-wrap: wrap;
     gap: 16px 0;
+  }
+
+  // 分割线区域
+  .divider-section {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: #e5e5e5;
+    }
+
+    .divider-text {
+      color: #999999;
+      font-family: "PingFang SC";
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 22px;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
   }
 }
 
