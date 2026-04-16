@@ -50,15 +50,46 @@
         <image class="list-arrow" src="/static/image/mine/arrow-right.png"></image>
       </view>
     </view>
+
+    <!-- 语言选择弹出层 -->
+    <u-popup :show="showLanguagePopup" mode="bottom" round="24" @close="showLanguagePopup = false">
+      <view class="language-popup">
+        <view class="popup-header">
+          <text class="popup-title">{{ $t('mine.changeLanguage') }}</text>
+          <view class="popup-close" @click="showLanguagePopup = false">
+            <text class="close-text">✕</text>
+          </view>
+        </view>
+        <view class="language-options">
+          <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'zh_CN' }"
+            @click="selectLanguage('zh_CN')">
+            <text class="language-text">简体中文</text>
+            <uni-icons v-if="currentLanguageId === 'zh_CN'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
+          </view>
+          <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'en_US' }"
+            @click="selectLanguage('en_US')">
+            <text class="language-text">English</text>
+            <uni-icons v-if="currentLanguageId === 'en_US'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
+          </view>
+        </view>
+      </view>
+    </u-popup>
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { logout } from '@/api/modules/login.js';
 import { userInfoStore } from '@/stores/user.js';
+import { applyLanguageId, getStoredLanguageId } from '@/locale/index.js';
 
+const { t } = useI18n();
 const userStore = userInfoStore();
+
+// 语言选择弹出层
+const showLanguagePopup = ref(false);
+const currentLanguageId = ref(getStoredLanguageId());
 
 // 计算属性：从 store 获取用户信息
 const userName = computed(() => userStore.userInfo?.personName || '未知用户');
@@ -76,12 +107,12 @@ const gridList = ref([
 ]);
 
 // 列表数据
-const actionList = ref([
-  { name: '更换密码', icon: '/static/image/mine/change-password.png' },
-  { name: '更换语言', icon: '/static/image/mine/change-language.png' },
-  { name: '注销', icon: '/static/image/mine/logout.png' },
-  { name: '设备发卡', icon: '/static/image/mine/device-card.png' },
-  { name: '关于', icon: '/static/image/mine/about.png' }
+const actionList = computed(() => [
+  { name: t('mine.changePassword'), icon: '/static/image/mine/change-password.png' },
+  { name: t('mine.changeLanguage'), icon: '/static/image/mine/change-language.png' },
+  { name: t('mine.logout'), icon: '/static/image/mine/logout.png' },
+  { name: t('mine.deviceCard'), icon: '/static/image/mine/device-card.png' },
+  { name: t('mine.about'), icon: '/static/image/mine/about.png' }
 ]);
 
 const navigateToSettings = () => {
@@ -89,20 +120,49 @@ const navigateToSettings = () => {
 
 // 处理列表项点击
 const handleActionClick = (item: { name: string }) => {
-  if (item.name === '注销') {
+  if (item.name === t('mine.changePassword')) {
+    uni.navigateTo({
+      url: '/pages/change-password/change-password'
+    });
+  } else if (item.name === t('mine.changeLanguage')) {
+    showLanguagePopup.value = true;
+  } else if (item.name === t('mine.logout')) {
     handleLogout();
+  } else if (item.name === t('mine.deviceCard')) {
+    uni.navigateTo({
+      url: '/pages/device-card/device-card'
+    });
+  } else if (item.name === t('mine.about')) {
+    uni.navigateTo({
+      url: '/pages/about/about'
+    });
   }
+};
+
+// 选择语言
+const selectLanguage = (languageId: string) => {
+  if (languageId === currentLanguageId.value) {
+    showLanguagePopup.value = false;
+    return;
+  }
+  currentLanguageId.value = languageId;
+  applyLanguageId(languageId);
+  showLanguagePopup.value = false;
+  uni.showToast({
+    title: languageId === 'zh_CN' ? '已切换为中文' : 'Switched to English',
+    icon: 'success'
+  });
 };
 
 // 注销登录
 const handleLogout = async () => {
   uni.showModal({
-    title: '提示',
-    content: '确定要退出登录吗？',
+    title: t('common.confirm'),
+    content: t('mine.logoutConfirm'),
     success: async (res) => {
       if (res.confirm) {
         try {
-          uni.showLoading({ title: '退出中...' });
+          uni.showLoading({ title: t('mine.loggingOut') });
           await logout();
 
           // 清除用户状态
@@ -111,7 +171,7 @@ const handleLogout = async () => {
           userStore.setMenuPermissions([]);
 
           uni.hideLoading();
-          uni.showToast({ title: '已退出登录', icon: 'success' });
+          uni.showToast({ title: t('mine.logoutSuccess'), icon: 'success' });
 
           // 跳转到登录页
           setTimeout(() => {
@@ -121,7 +181,7 @@ const handleLogout = async () => {
           }, 1500);
         } catch (error) {
           uni.hideLoading();
-          uni.showToast({ title: '退出失败', icon: 'none' });
+          uni.showToast({ title: t('mine.logoutFailed'), icon: 'none' });
         }
       }
     }
@@ -384,6 +444,68 @@ const handleLogout = async () => {
         width: 32rpx;
         height: 32rpx;
         opacity: 0.3;
+      }
+    }
+  }
+
+  /* 语言选择弹出层 */
+  .language-popup {
+    background-color: #FFFFFF;
+    border-radius: 24rpx 24rpx 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 32rpx 40rpx;
+      border-bottom: 1rpx solid #F0F0F0;
+
+      .popup-title {
+        font-size: 32rpx;
+        font-weight: 600;
+        color: #333333;
+      }
+
+      .popup-close {
+        width: 48rpx;
+        height: 48rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .close-text {
+          font-size: 32rpx;
+          color: #999999;
+        }
+      }
+    }
+
+    .language-options {
+      padding: 16rpx 0;
+
+      .language-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 28rpx 40rpx;
+        transition: background-color 0.2s ease;
+
+        &:active {
+          background-color: #F5F5F5;
+        }
+
+        &.language-item-active {
+          .language-text {
+            color: #3278EE;
+            font-weight: 500;
+          }
+        }
+
+        .language-text {
+          font-size: 30rpx;
+          color: #333333;
+        }
       }
     }
   }

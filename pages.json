@@ -53,6 +53,13 @@
       }
     },
     {
+      "path": "pages/change-password/change-password",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "更换密码"
+      }
+    },
+    {
       "path": "pages/server-config/server-config",
       "style": {
         "navigationBarTitleText": "服务器设置",
@@ -64,6 +71,12 @@
       "style": {
         "navigationStyle": "custom",
         "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/about/about",
+      "style": {
+        "navigationBarTitleText": "关于"
       }
     },
     {
@@ -79,6 +92,18 @@
           "animationType": "fade-in",
           "animationDuration": 200
         }
+      }
+    },
+    {
+      "path": "pages/device-card/device-card",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/device-card/rfid-management",
+      "style": {
+        "navigationStyle": "custom"
       }
     }
   ],
