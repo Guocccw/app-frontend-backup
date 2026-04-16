@@ -6,5 +6,15 @@
   "common.home": "首页",
   "common.ai": "AI",
   "common.cockpit": "驾驶舱",
-  "common.my": "我的"
+  "common.my": "我的",
+  "mine.changePassword": "更换密码",
+  "mine.changeLanguage": "更换语言",
+  "mine.logout": "注销",
+  "mine.deviceCard": "设备发卡",
+  "mine.about": "关于",
+  "mine.logoutConfirm": "确定要退出登录吗？",
+  "mine.loggingOut": "退出中...",
+  "mine.logoutSuccess": "已退出登录",
+  "mine.logoutFailed": "退出失败"
 }
+

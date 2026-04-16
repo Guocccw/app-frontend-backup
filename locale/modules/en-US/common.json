@@ -6,5 +6,15 @@
   "common.home": "Home",
   "common.ai": "AI",
   "common.cockpit": "Cockpit",
-  "common.my": "Mine"
+  "common.my": "Mine",
+  "mine.changePassword": "Change Password",
+  "mine.changeLanguage": "Change Language",
+  "mine.logout": "Logout",
+  "mine.deviceCard": "Device Card",
+  "mine.about": "About",
+  "mine.logoutConfirm": "Are you sure you want to logout?",
+  "mine.loggingOut": "Logging out...",
+  "mine.logoutSuccess": "Logged out",
+  "mine.logoutFailed": "Logout failed"
 }
+
