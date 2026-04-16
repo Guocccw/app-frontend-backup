@@ -2,60 +2,32 @@
   <view class="home-page">
     <home-top-bar @search-click="onHomeSearchClick" />
 
-    <scroll-view
-      class="page-scroll"
-      scroll-y
-      :scroll-into-view="scrollIntoViewId"
-      @scroll="onPageScroll"
-      :lower-threshold="80"
-      @scrolltolower="onScrollToLower"
-    >
-      <home-dashboard-card
-        :dashboard-title="activeDashboardName"
-        :main-metrics="mainMetrics"
-        :extra-metrics="extraMetrics"
-        @open-dashboard-drawer="onOpenDashboardDrawer"
-      />
+    <scroll-view class="page-scroll" scroll-y :scroll-into-view="scrollIntoViewId" @scroll="onPageScroll"
+      :lower-threshold="80" @scrolltolower="onScrollToLower">
+      <home-dashboard-card :dashboard-title="activeDashboardName" :main-metrics="mainMetrics"
+        :extra-metrics="extraMetrics" @open-dashboard-drawer="onOpenDashboardDrawer" />
 
       <view class="lower-wrap" :style="lowerContainerStyle">
         <view class="lower-pull-handle" @click="toggleLowerOverlap">
-          <image
-            class="lower-pull-icon"
-            :style="lowerPullIconStyle"
-            src="/static/image/home/down.png"
-            mode="aspectFit"
-          />
+          <image class="lower-pull-icon" :style="lowerPullIconStyle" src="/static/image/home/down.png"
+            mode="aspectFit" />
         </view>
         <view class="lower-container">
-          <home-feature-section
-            :feature-list="featureList"
-            @more="onCommonFeatureAction"
-            @item-click="onFeatureItemClick"
-          />
+          <home-feature-section :feature-list="featureList" @more="onCommonFeatureAction"
+            @item-click="onFeatureItemClick" />
           <home-report-section :report-list="reportList" />
-          <home-work-section
-            :work-tabs="workTabs"
-            :active-work-tab="activeWorkTab"
-            :active-tasks="activeTasks"
-            :is-work-tabs-fixed="isWorkTabsFixed"
-            :work-tabs-fixed-style="workTabsFixedStyle"
-            :work-tabs-bg-style="workTabsBgStyle"
-            :load-more-status="loadMoreStatus"
-            :is-first-page-loading="isTaskFirstPageLoading"
-            @tab-click="onWorkTabClick"
-            @load-more="onLoadMoreClick"
-          />
+          <home-work-section :work-tabs="workTabs" :active-work-tab="activeWorkTab" :active-tasks="activeTasks"
+            :is-work-tabs-fixed="isWorkTabsFixed" :work-tabs-fixed-style="workTabsFixedStyle"
+            :work-tabs-bg-style="workTabsBgStyle" :load-more-status="loadMoreStatus"
+            :is-first-page-loading="isTaskFirstPageLoading" @tab-click="onWorkTabClick" @load-more="onLoadMoreClick" />
 
           <view class="page-bottom-space"></view>
         </view>
       </view>
     </scroll-view>
 
-    <home-dashboard-drawer
-      ref="dashboardDrawerRef"
-      :active-dashboard-id="activeDashboardId"
-      @dashboard-change="onDashboardChange"
-    />
+    <home-dashboard-drawer ref="dashboardDrawerRef" :active-dashboard-id="activeDashboardId"
+      @dashboard-change="onDashboardChange" />
   </view>
 </template>
 
@@ -230,6 +202,9 @@ const loadDeskMenus = async () => {
 };
 const onCommonFeatureAction = () => {
   console.log('onCommonFeatureAction');
+  uni.navigateTo({
+    url: '/pages/home/function-list',
+  });
 };
 const onFeatureItemClick = item => {
   console.log('onFeatureItemClick', item);
@@ -767,16 +742,19 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
 }
+
 .page-scroll {
   flex: 1;
   overflow: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
 }
+
 .lower-wrap {
   position: relative;
   z-index: 2;
 }
+
 .lower-pull-handle {
   width: 36rpx;
   height: 36rpx;
@@ -787,16 +765,19 @@ onMounted(async () => {
   justify-content: center;
   box-sizing: border-box;
 }
+
 .lower-pull-icon {
   width: 36rpx;
   height: 36rpx;
   transition: transform 0.2s ease;
 }
+
 .lower-container {
   position: relative;
   border-radius: 32rpx 32rpx 0 0;
   background: #eef3f7;
 }
+
 .page-bottom-space {
   height: calc(20rpx + env(safe-area-inset-bottom));
 }
@@ -805,4 +786,3 @@ onMounted(async () => {
   flex: none;
 }
 </style>
-

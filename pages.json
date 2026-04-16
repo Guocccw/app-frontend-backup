@@ -60,6 +60,13 @@
       }
     },
     {
+      "path": "pages/home/function-list",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update",
       "style": {
         "disableScroll": true,
@@ -124,3 +131,4 @@
     "backgroundColor": "#F8F8F8"
   }
 }
+
