@@ -1,5 +1,6 @@
 <template>
   <view class="page-container">
+    <custom-nav-bar title="关于" />
     <view class="content">
       <!-- Logo 占位区域 -->
       <view class="logo-wrapper">
@@ -21,7 +22,7 @@ const version = ref('1.0.0');
 
 <style lang="scss" scoped>
 .page-container {
-  min-height: calc(100vh - 90rpx);
+  min-height: 100vh;
   background-color: #F4F5F7;
   display: flex;
   flex-direction: column;

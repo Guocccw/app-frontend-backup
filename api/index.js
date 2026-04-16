@@ -11,6 +11,7 @@ import * as common from './modules/common';
 import * as home from './modules/home';
 import * as aiSearch from './modules/ai-search';
 import * as deviceCard from './modules/device-card';
+import * as todo from './modules/todo';
 
 export const API = {
   login,
@@ -18,6 +19,7 @@ export const API = {
   home,
   aiSearch,
   deviceCard,
+  todo,
 };
 
 const install = function (app) {

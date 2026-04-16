@@ -48,14 +48,15 @@
         <view class="dialog-title">{{ $t('system.loginSelectTenant') }}</view>
         <u-picker-data :options="tenants" labelKey="name" valueKey="index" v-model="selectedTenantValue" />
         <u-button type="primary" class="dialog-buttons" @click="handleTenantConfirm">{{ $t('common.confirm')
-          }}</u-button>
+        }}</u-button>
       </view>
     </up-popup>
   </view>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onShow, computed, watch } from 'vue';
+import { ref, reactive, onMounted, computed, watch } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';

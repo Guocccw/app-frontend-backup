@@ -12,7 +12,8 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="list-container" @scrolltolower="loadMore">
+    <scroll-view scroll-y class="list-container" @scrolltolower="loadMore" refresher-enabled
+      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore">
       <!-- 加载态 -->
       <view v-if="loading" class="loading-wrap">
         <u-loading-icon mode="circle" size="40"></u-loading-icon>
@@ -48,7 +49,8 @@
         <!-- 加载更多 -->
         <view v-if="todoList.length > 0" class="load-more-wrap">
           <text v-if="noMore" class="load-more-text">{{ $t('system.todoPagingLoadingMoreNoMore') }}</text>
-          <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('system.todoPagingLoadingMoreLoading') }}</text>
+          <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('system.todoPagingLoadingMoreLoading')
+            }}</text>
         </view>
       </template>
     </scroll-view>
@@ -58,6 +60,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { $t } from '@/locale/index.js';
+import { API } from '@/api/index.js';
 
 // 当前选中的 tab
 const currentTab = ref(0);
@@ -66,49 +69,104 @@ const currentTab = ref(0);
 const loading = ref(false);
 const loadMoreLoading = ref(false);
 const noMore = ref(false);
+const isRefreshing = ref(false);
+
+// 分页参数
+const currentPage = ref(0);
+const pageSize = 10;
+const totalElements = ref(0);
 
 // Tab 配置
 const tabs = computed(() => [
-  { key: 'pending', name: $t('system.todoTabsPending'), badge: '99+' },
-  { key: 'created', name: $t('system.todoTabsCreated') },
-  { key: 'processed', name: $t('system.todoTabsProcessed') },
-  { key: 'copied', name: $t('system.todoTabsCopied') }
+  { key: 'pending', name: $t('system.todoTabsPending'), processType: 0 },
+  { key: 'created', name: $t('system.todoTabsCreated'), processType: 1 },
+  { key: 'processed', name: $t('system.todoTabsProcessed'), processType: 2 },
+  { key: 'copied', name: $t('system.todoTabsCopied'), processType: 3 }
 ]);
 
 // 待办列表数据
 const todoList = ref([]);
 
-// 模拟数据
-const mockData = {
-  pending: [
-    { id: '1', title: '设备巡检设备巡检设备巡检设备巡检', node: '初审', initiator: '徐三三', time: '2026.3.12 12:30:00', tag: 'AI处理' },
-    { id: '2', title: '出厂品质记录审核', node: '初审', initiator: '徐丽', time: '2026.3.12 11:20:00', tag: 'AI处理' },
-    { id: '3', title: '合同审批流程', node: '复核', initiator: '张伟', time: '2026.3.12 09:30:00' }
-  ],
-  created: [
-    { id: '4', title: '请假申请流程', node: '部门审批', initiator: '我', time: '2026.3.11 16:00:00' },
-    { id: '5', title: '报销单据提交', node: '财务审核', initiator: '我', time: '2026.3.10 14:30:00' }
-  ],
-  processed: [
-    { id: '6', title: '设备维修申请', node: '已完成', initiator: '李明', time: '2026.3.09 10:00:00' }
-  ],
-  copied: [
-    { id: '7', title: '采购申请审批', node: '已完成', initiator: '王芳', time: '2026.3.08 09:00:00' }
-  ]
+/**
+ * 格式化时间戳为可读时间
+ * @param {number} timestamp - 时间戳
+ * @returns {string} 格式化后的时间字符串
+ */
+const formatTime = (timestamp) => {
+  if (!timestamp) return '';
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const seconds = String(date.getSeconds()).padStart(2, '0');
+  return `${year}.${month}.${day} ${hours}:${minutes}:${seconds}`;
 };
 
+/**
+ * 将API返回的数据转换为页面需要的格式
+ * @param {Object} item - API返回的单条数据
+ * @returns {Object} 转换后的数据
+ */
+const transformTaskData = (item) => ({
+  id: item.taskId,
+  title: item.processName || '',
+  node: item.taskName || '',
+  initiator: item.startUser || '',
+  time: formatTime(item.startTime),
+  // 保留原始数据供后续使用
+  raw: item
+});
+
 // 获取当前 tab 的数据
-const fetchTodoList = async () => {
+const fetchTodoList = async (isRefresh = false) => {
+  if (isRefresh) {
+    currentPage.value = 0;
+    todoList.value = [];
+    noMore.value = false;
+  }
+
   loading.value = true;
   try {
-    // 模拟 API 请求延迟
-    await new Promise(resolve => setTimeout(resolve, 500));
-    const currentKey = tabs.value[currentTab.value]?.key || 'pending';
-    todoList.value = mockData[currentKey] || [];
-    console.log(todoList)
+    const currentTabData = tabs.value[currentTab.value];
+    const processType = currentTabData?.processType ?? 0;
+
+    const res = await API.todo.getTodoTaskList({
+      page: currentPage.value,
+      size: pageSize,
+      processType
+    });
+
+    const dataList = res.data || [];
+    const pageable = res.pageable || {};
+
+    // 转换数据格式
+    const transformedList = dataList.map(transformTaskData);
+
+    if (isRefresh || currentPage.value === 0) {
+      todoList.value = transformedList;
+    } else {
+      todoList.value = [...todoList.value, ...transformedList];
+    }
+
+    totalElements.value = pageable.totalElements || 0;
+
+    // 判断是否还有更多数据
+    const totalPages = pageable.totalPages || 1;
+    noMore.value = currentPage.value >= totalPages - 1 || dataList.length < pageSize;
+
+  } catch (error) {
+    console.error('获取待办列表失败:', error);
+    uni.$toast($t('system.homeTaskRefreshFail'));
+    // 加载失败时也标记为无更多数据，避免无限重试
+    if (currentPage.value === 0) {
+      todoList.value = [];
+    }
     noMore.value = true;
   } finally {
     loading.value = false;
+    loadMoreLoading.value = false;
   }
 };
 
@@ -116,18 +174,29 @@ const fetchTodoList = async () => {
 const handleTabChange = (index) => {
   if (currentTab.value === index) return;
   currentTab.value = index;
-  fetchTodoList();
+  fetchTodoList(true);
+};
+
+// 下拉刷新
+const onRefresh = async () => {
+  isRefreshing.value = true;
+  currentPage.value = 0;
+  noMore.value = false;
+  await fetchTodoList(true);
+  isRefreshing.value = false;
+};
+
+// 下拉刷新复位
+const onRefreshRestore = () => {
+  isRefreshing.value = false;
 };
 
 // 加载更多
-const loadMore = () => {
-  if (noMore.value || loadMoreLoading.value) return;
+const loadMore = async () => {
+  if (noMore.value || loadMoreLoading.value || loading.value) return;
   loadMoreLoading.value = true;
-  // 模拟加载更多
-  setTimeout(() => {
-    loadMoreLoading.value = false;
-    noMore.value = true;
-  }, 500);
+  currentPage.value++;
+  await fetchTodoList();
 };
 
 // 卡片点击
