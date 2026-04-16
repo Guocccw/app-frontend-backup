@@ -42,13 +42,13 @@
       "style": {}
     },
     {
-      "path": "pages/change-password/change-password",
+      "path": "pages/mine/change-password",
       "style": {
         "navigationBarTitleText": "更换密码"
       }
     },
     {
-      "path": "pages/server-config/server-config",
+      "path": "pages/login/server-config",
       "style": {
         "navigationBarTitleText": "服务器设置",
         "disableScroll": true
@@ -61,7 +61,7 @@
       }
     },
     {
-      "path": "pages/about/about",
+      "path": "pages/mine/about",
       "style": {
         "navigationBarTitleText": "关于"
       }

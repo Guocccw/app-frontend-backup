@@ -122,7 +122,7 @@ const navigateToSettings = () => {
 const handleActionClick = (item: { name: string }) => {
   if (item.name === t('mine.changePassword')) {
     uni.navigateTo({
-      url: '/pages/change-password/change-password'
+      url: '/pages/mine/change-password'
     });
   } else if (item.name === t('mine.changeLanguage')) {
     showLanguagePopup.value = true;
@@ -134,7 +134,7 @@ const handleActionClick = (item: { name: string }) => {
     });
   } else if (item.name === t('mine.about')) {
     uni.navigateTo({
-      url: '/pages/about/about'
+      url: '/pages/mine/about'
     });
   }
 };

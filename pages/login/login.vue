@@ -55,7 +55,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed, watch } from 'vue';
+import { ref, reactive, onMounted, onShow, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
@@ -184,7 +184,7 @@ const handleSelectLanguage = item => {
 // 跳转到服务器配置页面
 const goToServerConfig = () => {
   uni.navigateTo({
-    url: '/pages/server-config/server-config',
+    url: '/pages/login/server-config',
   });
 };
 
@@ -323,15 +323,18 @@ const handleLogin = async () => {
 };
 
 onMounted(() => {
-  loadServiceConfigListFromCache();
-  applyServiceSelectionFromCache();
-
   // 恢复记住的账号密码
   const account = uni.getStorageSync(ACCOUNT_KEY) || '';
   const pwd = uni.getStorageSync(PASSWORD_KEY) || '';
   loginForm.loginName = account;
   loginForm.passWord = pwd;
   isRemember.value = !!(account || pwd);
+});
+
+// 每次页面显示时重新加载服务器配置列表（从配置页面返回时需要）
+onShow(() => {
+  loadServiceConfigListFromCache();
+  applyServiceSelectionFromCache();
 });
 </script>
 
