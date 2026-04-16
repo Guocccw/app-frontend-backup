@@ -4,58 +4,46 @@
     "custom": {
       "^u--(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
       "^up-(.*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
-      "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue"
+      "^u-([^-].*)": "@/uni_modules/uview-plus/components/u-$1/u-$1.vue",
+      "^custom-(.*)": "@/components/custom-$1/custom-$1.vue"
     }
   },
   "pages": [
     {
       "path": "pages/home/home",
       "style": {
-        "navigationStyle": "custom",
         "disableScroll": true
       }
     },
     {
       "path": "pages/login/login",
       "style": {
-        "navigationStyle": "custom",
         "navigationBarTitleText": "登录"
       }
     },
     {
       "path": "pages/todo/todo",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     },
     {
       "path": "pages/ai/ai",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     },
     {
       "path": "pages/ai-search/ai-search",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     },
     {
       "path": "pages/cockpit/cockpit",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     },
     {
       "path": "pages/mine/mine",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     },
     {
       "path": "pages/change-password/change-password",
       "style": {
-        "navigationStyle": "custom",
         "navigationBarTitleText": "更换密码"
       }
     },
@@ -69,7 +57,6 @@
     {
       "path": "pages/home/function-list",
       "style": {
-        "navigationStyle": "custom",
         "disableScroll": true
       }
     },
@@ -96,15 +83,11 @@
     },
     {
       "path": "pages/device-card/device-card",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     },
     {
       "path": "pages/device-card/rfid-management",
-      "style": {
-        "navigationStyle": "custom"
-      }
+      "style": {}
     }
   ],
   "tabBar": {
@@ -153,7 +136,8 @@
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "uni-app",
     "navigationBarBackgroundColor": "#F8F8F8",
-    "backgroundColor": "#F8F8F8"
+    "backgroundColor": "#F8F8F8",
+    "navigationStyle": "custom"
   }
 }
 

@@ -1,15 +1,7 @@
 <template>
   <view class="page-container">
     <!-- 自定义导航栏 -->
-    <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
-      <view class="nav-content">
-        <view class="nav-left" @click="goBack">
-          <up-icon name="arrow-left" color="#333" size="20"></up-icon>
-        </view>
-        <view class="nav-title">{{ $t('system.changePassword') }}</view>
-        <view class="nav-right"></view>
-      </view>
-    </view>
+    <custom-nav-bar :title="$t('system.changePassword')" @back="goBack" />
 
     <!-- 用户信息卡片 -->
     <view class="user-card">
@@ -82,8 +74,7 @@ import { modifyPassword, canModifyPassword } from '@/api/modules/login.js';
 
 const userStore = userInfoStore();
 
-// 状态栏高度
-const statusBarHeight = ref(0);
+
 
 // 用户名
 const userName = computed(() => userStore.userInfo?.personName || '未知用户');
@@ -219,14 +210,7 @@ const handleSave = async () => {
   }
 };
 
-// 初始化
-const init = () => {
-  // 获取状态栏高度
-  const systemInfo = uni.getSystemInfoSync();
-  statusBarHeight.value = systemInfo.statusBarHeight || 20;
-};
 
-init();
 </script>
 
 <style lang="scss" scoped>
@@ -234,38 +218,6 @@ init();
   min-height: 100vh;
   background-color: #F4F5F7;
   font-family: "PingFang SC", sans-serif;
-}
-
-/* 导航栏 */
-.nav-bar {
-  background-color: #FFFFFF;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.nav-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 88rpx;
-  padding: 0 32rpx;
-}
-
-.nav-left {
-  width: 60rpx;
-  display: flex;
-  align-items: center;
-}
-
-.nav-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333333;
-}
-
-.nav-right {
-  width: 60rpx;
 }
 
 /* 用户信息卡片 */

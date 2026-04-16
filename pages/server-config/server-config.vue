@@ -1,5 +1,6 @@
 <template>
     <view class="service-config-container">
+        <custom-nav-bar title="服务器配置" />
         <view class="serice-config-list-wrap">
             <view class="service-config-list">
                 <view v-for="(item, index) in serviceConfigList" :key="item.id" class="service-config"
@@ -91,6 +92,8 @@
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { $t } from '@/locale';
 import { useConfigStore } from '@/stores/config';
+import CustomNavBar from '@/components/custom-nav-bar/custom-nav-bar.vue';
+
 
 const configStore = useConfigStore();
 const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';

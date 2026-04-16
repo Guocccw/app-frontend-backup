@@ -1,16 +1,7 @@
 <template>
   <view class="device-card-page">
     <!-- 自定义导航栏 -->
-    <view class="header-section">
-      <view class="nav-bar">
-        <view class="nav-left" hover-class="nav-left-hover" :hover-start-time="0" :hover-stay-time="100"
-          @click="handleBack">
-          <u-icon name="arrow-left" size="40rpx" color="#333"></u-icon>
-        </view>
-        <text class="nav-title">{{ $t('device.pageTitle') }}</text>
-        <view class="nav-right"></view>
-      </view>
-    </view>
+    <custom-nav-bar :title="$t('device.pageTitle')" @back="handleBack" />
 
     <!-- 搜索栏 -->
     <view class="search-section">
@@ -315,45 +306,7 @@ const onScrollToLower = () => {
   background-color: $appBgColor;
   display: flex;
   flex-direction: column;
-}
-
-/* 自定义导航栏 */
-.header-section {
-  background: linear-gradient(180deg, #E6F0FF 0%, $appBgColor 100%);
-  padding-top: calc(var(--status-bar-height) + 24rpx);
-  flex-shrink: 0;
-}
-
-.nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 32rpx;
-  height: 88rpx;
-}
-
-.nav-left {
-  width: 72rpx;
-  height: 72rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.nav-left-hover {
-  background-color: rgba(0, 0, 0, 0.06);
-}
-
-.nav-title {
-  font-size: 36rpx;
-  font-weight: 600;
-  color: $textColor;
-  letter-spacing: 2rpx;
-}
-
-.nav-right {
-  width: 72rpx;
+  gap: 16rpx;
 }
 
 /* 搜索栏 */
@@ -361,9 +314,9 @@ const onScrollToLower = () => {
   display: flex;
   align-items: center;
   gap: 20rpx;
-  padding: 16rpx 32rpx;
+  padding: 24rpx $left-right-gap;
   background-color: $appLightBgColor;
-  margin: 0 24rpx;
+  margin: 16rpx $left-right-gap;
   border-radius: 20rpx;
   box-shadow: 0 4rpx 24rpx 0 rgba(0, 0, 0, 0.04);
 }
@@ -402,7 +355,7 @@ const onScrollToLower = () => {
 
 /* 面包屑导航 */
 .breadcrumb-section {
-  padding: 20rpx 32rpx;
+  padding: 16rpx $left-right-gap;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -436,7 +389,7 @@ const onScrollToLower = () => {
 /* 列表区域 */
 .list-section {
   flex: 1;
-  padding: 16rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
+  padding: 0 $left-right-gap calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 

@@ -1,21 +1,14 @@
 <template>
   <view class="function-list-page">
     <!-- 自定义导航栏 -->
-    <view class="custom-nav-bar">
-      <!-- 左侧：返回箭头或取消文字 -->
-      <view class="nav-left">
-        <view v-if="!isEditing" class="nav-back" @click="onBackClick">
-          <uni-icons type="left" size="20" color="#000000"></uni-icons>
-        </view>
-        <text v-else class="nav-cancel" @click="onCancelEdit">取消</text>
-      </view>
-      <view class="nav-title">更多功能</view>
-      <!-- 右侧：保存按钮或占位 -->
-      <view class="nav-right">
-        <text v-if="isEditing" class="nav-save" @click="onSaveEdit">保存</text>
-        <view v-else class="nav-placeholder"></view>
-      </view>
-    </view>
+    <custom-nav-bar title="更多功能" :show-back="!isEditing" :custom-left="isEditing" @back="onNavBack">
+      <template #left>
+        <text v-if="isEditing" class="nav-cancel-text" @click="onCancelEdit">取消</text>
+      </template>
+      <template #right>
+        <text v-if="isEditing" class="nav-save-text" @click="onSaveEdit">保存</text>
+      </template>
+    </custom-nav-bar>
 
     <scroll-view class="page-scroll" scroll-y>
       <!-- 常用功能区域 -->
@@ -139,6 +132,15 @@ const onSaveEdit = () => {
   isEditing.value = false;
   resetDragState();
   uni.$toast('保存成功', 3000);
+};
+
+// 导航栏返回事件
+const onNavBack = () => {
+  // 编辑模式下点击返回箭头，执行取消逻辑
+  if (isEditing.value) {
+    return; // 不执行默认返回，由 left slot 的取消按钮处理
+  }
+  onBackClick();
 };
 
 // 返回上一页
@@ -496,70 +498,31 @@ onMounted(() => {
 .function-list-page {
   min-height: 100vh;
   background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-// 自定义导航栏
-.custom-nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 44px;
-  padding: 0 16px;
-  background: #ffffff;
-  position: relative;
+// 导航栏文字样式
+.nav-cancel-text {
+  color: #2f2f2f;
+  font-family: 'PingFangSC';
+  font-size: 28rpx;
+  font-weight: 400;
+  padding: 16rpx;
+}
 
-  .nav-left {
-    width: 60px;
-    display: flex;
-    align-items: center;
-
-    .nav-back {
-      width: 40px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-    }
-
-    .nav-cancel {
-      color: #2f2f2f;
-      font-family: 'PingFangSC';
-      font-size: 16px;
-      font-weight: 400;
-    }
-  }
-
-  .nav-title {
-    color: #000000;
-    font-family: 'PingFangSC';
-    font-size: 17px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-    opacity: 0.9;
-  }
-
-  .nav-right {
-    width: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-
-    .nav-save {
-      color: #006fff;
-      font-family: 'PingFangSC';
-      font-size: 16px;
-      font-weight: 400;
-    }
-  }
-
-  .nav-placeholder {
-    width: 40px;
-  }
+.nav-save-text {
+  color: #006fff;
+  font-family: 'PingFangSC';
+  font-size: 28rpx;
+  font-weight: 400;
+  padding: 16rpx;
 }
 
 .page-scroll {
-  height: calc(100vh - 44px - env(safe-area-inset-top));
+  flex: 1;
+  height: 0; // 重要：flex 子项需要设置 height: 0 才能正确收缩
 }
 
 // 常用功能区域
