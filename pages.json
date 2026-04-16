@@ -88,6 +88,12 @@
     {
       "path": "pages/device-card/rfid-management",
       "style": {}
+    },
+    {
+      "path": "pages/demo/custom-nav-bar-demo",
+      "style": {
+        "navigationBarTitleText": "导航栏组件演示"
+      }
     }
   ],
   "tabBar": {
