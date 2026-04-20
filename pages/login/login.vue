@@ -48,7 +48,7 @@
         <view class="dialog-title">{{ $t('system.loginSelectTenant') }}</view>
         <u-picker-data :options="tenants" labelKey="name" valueKey="index" v-model="selectedTenantValue" />
         <u-button type="primary" class="dialog-buttons" @click="handleTenantConfirm">{{ $t('common.confirm')
-        }}</u-button>
+          }}</u-button>
       </view>
     </up-popup>
   </view>
