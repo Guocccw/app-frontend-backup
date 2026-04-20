@@ -5,25 +5,6 @@
  * RFID绑定数据属于设备
  */
 
-// 组织树数据
-export const mockOrganizations = [
-  // 根组织
-  { id: 'org-root', name: '组织架构', parentId: null, hasChildren: true },
-
-  // 第一层：工厂
-  { id: 'org-1', name: '工厂A', parentId: 'org-root', hasChildren: true },
-  { id: 'org-2', name: '工厂B', parentId: 'org-root', hasChildren: true },
-
-  // 第二层：车间（工厂A下属）
-  { id: 'org-1-1', name: '车间A-1', parentId: 'org-1', hasChildren: false },
-  { id: 'org-1-2', name: '车间A-2', parentId: 'org-1', hasChildren: false },
-  { id: 'org-1-3', name: '车间A-3', parentId: 'org-1', hasChildren: false },
-
-  // 第二层：车间（工厂B下属）
-  { id: 'org-2-1', name: '车间B-1', parentId: 'org-2', hasChildren: false },
-  { id: 'org-2-2', name: '车间B-2', parentId: 'org-2', hasChildren: false },
-];
-
 // 设备数据
 export const mockDevices = [
   // 车间A-1的设备

@@ -99,8 +99,8 @@
   "tabBar": {
     "color": "#7D8BBB",
     "selectedColor": "#006FFF",
-    "borderStyle": "white",
-    "backgroundColor": "#F8F8F8",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
     "fontSize": "12px",
     "height": "56px",
     "list": [
@@ -134,8 +134,9 @@
       "height": "80px",
       "text": "AI",
       "pagePath": "pages/ai/ai",
-      "iconPath": "static/image/tabbar/ai-center.gif",
-      "iconWidth": "24px"
+      "iconPath": "/static/image/tabbar/ai-center.gif",
+      "iconWidth": "52px",
+      "backgroundImage": "/static/image/tabbar/ai-center-bg.png"
     }
   },
   "globalStyle": {

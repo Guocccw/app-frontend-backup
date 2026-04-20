@@ -1,38 +1,28 @@
 /**
  * 设备发卡功能 API 模块
- * 当前阶段使用 Mock 数据，后续替换为真实 API
  */
-// import { GET, POST } from '../service.js'; // TODO: 接入真实API时取消注释
-import * as mockData from '../mock/device-card.js';
+import { GET, POST } from '../service.js';
 
 /**
- * 获取指定父组织的子组织列表
- * @param {string|null} parentId - 父组织ID，null表示获取根组织
- * @returns {Promise<{status: string, data: Array}>}
+ * 获取区域和设备树
+ * @param {string} orgId - 组织ID
+ * @returns {Promise<{status: string, data: Object}>}
  */
-export const getChildOrganizations = async parentId => {
-  // 当前使用 Mock 数据
-  return mockData.getChildOrganizations(parentId);
-
-  // TODO: 替换为真实 API
-  // return GET('/api/device-card/organizations/children', { parentId });
+export const getAreaAndEquipmentTree = async orgId => {
+  return GET(
+    `/imom-business-equipment/w/equipments/${orgId}/areaAndEquipmentTree`
+  );
 };
 
 /**
- * 获取指定组织下的设备列表
- * @param {string} orgId - 组织ID
- * @param {Object} params - 查询参数
- * @param {string} params.search - 搜索关键词（设备编号或名称）
- * @param {string} params.cardStatus - 发卡状态筛选（all/issued/notIssued）
- * @param {string} params.schemeStatus - 巡检方案状态筛选（all/bound/unbound）
+ * 搜索设备列表（分页）
+ * @param {Object} webRequest - 查询请求体
+ * @param {Object} webRequest.page - 分页参数 { page: 0, size: 10, orders: [{property: 'id', direction: 'ASC'}] }
+ * @param {Object} webRequest.condition - 查询条件
  * @returns {Promise<{status: string, data: Array}>}
  */
-export const getDevicesByOrg = async (orgId, params = {}) => {
-  // 当前使用 Mock 数据
-  return mockData.getDevicesByOrg(orgId, params);
-
-  // TODO: 替换为真实 API
-  // return GET('/api/device-card/devices', { orgId, ...params });
+export const searchEquipments = async webRequest => {
+  return POST('/imom-business-equipment/w/equipments', webRequest);
 };
 
 /**
@@ -41,11 +31,8 @@ export const getDevicesByOrg = async (orgId, params = {}) => {
  * @returns {Promise<{status: string, data: Array}>}
  */
 export const getRfidsByDevice = async deviceId => {
-  // 当前使用 Mock 数据
-  return mockData.getRfidsByDevice(deviceId);
-
-  // TODO: 替换为真实 API
-  // return GET('/api/device-card/rfid-bindings', { deviceId });
+  // TODO: 接入真实API
+  return { status: 'success', data: [] };
 };
 
 /**
@@ -55,11 +42,8 @@ export const getRfidsByDevice = async deviceId => {
  * @returns {Promise<{status: string, data: Object}>}
  */
 export const addRfidBinding = async (deviceId, cardNo) => {
-  // 当前使用 Mock 数据
-  return mockData.addRfidBinding(deviceId, cardNo);
-
-  // TODO: 替换为真实 API
-  // return POST('/api/device-card/rfid-bindings', { deviceId, cardNo });
+  // TODO: 接入真实API
+  return { status: 'success', data: {} };
 };
 
 /**
@@ -68,10 +52,7 @@ export const addRfidBinding = async (deviceId, cardNo) => {
  * @returns {Promise<{status: string, data: null}>}
  */
 export const deleteRfidBinding = async bindingId => {
-  // 当前使用 Mock 数据
-  return mockData.deleteRfidBinding(bindingId);
-
-  // TODO: 替换为真实 API
-  // return POST('/api/device-card/rfid-bindings/delete', { bindingId });
+  // TODO: 接入真实API
+  return { status: 'success', data: null };
 };
 

@@ -160,11 +160,16 @@ const breadcrumbs = ref([]);
 const orgList = ref([]);
 const deviceList = ref([]);
 const currentOrgId = ref(null);
+const currentNodeType = ref('ORG'); // 当前节点类型: ORG/AREA/EQT
 const isDeviceLevel = ref(false);
 const searchKeyword = ref('');
 const filters = ref({ cardStatus: 'all', schemeStatus: 'all' });
 const tempFilters = ref({ cardStatus: 'all', schemeStatus: 'all' });
 const showFilterPopup = ref(false);
+
+// 缓存完整树数据
+const fullTreeData = ref(null);
+const treeNodeMap = ref(new Map()); // 节点ID -> 节点数据的映射
 
 // 防抖定时器
 let searchTimer = null;
@@ -176,47 +181,174 @@ onMounted(() => {
 
 // 初始化页面数据
 const initPage = () => {
-  breadcrumbs.value = [{ id: 'org-root', name: $t('device.rootOrg') }];
-  currentOrgId.value = 'org-root';
-  loadChildOrganizations('org-root');
+  // 从用户信息中获取当前组织ID
+  const userInfo = uni.getStorageSync('userInfo');
+  const orgData = userInfo?.orgUnit || userInfo?.org;
+  const rootOrgId = orgData?.id || userInfo?.orgId || '604034056782368769';
+
+  currentOrgId.value = rootOrgId;
+  currentNodeType.value = 'ORG';
+  loadAreaAndEquipmentTree(rootOrgId);
 };
 
-// 加载子组织
-const loadChildOrganizations = async (parentId) => {
+// 加载区域和设备树（只调用一次）
+const loadAreaAndEquipmentTree = async (orgId) => {
   loading.value = true;
   try {
-    const res = await uni.$API.deviceCard.getChildOrganizations(parentId);
+    const res = await uni.$API.deviceCard.getAreaAndEquipmentTree(orgId);
     if (res.status === 'success') {
-      orgList.value = res.data;
-      deviceList.value = [];
-      isDeviceLevel.value = false;
+      // 缓存完整树数据
+      fullTreeData.value = res.data;
+      // 使用接口返回的 name 作为面包屑根节点
+      breadcrumbs.value = [{ id: res.data.id, name: res.data.name, type: 'ORG' }];
+      currentOrgId.value = res.data.id;
+      // 构建节点映射表
+      buildNodeMap(res.data);
+      // 解析当前节点的子数据
+      parseChildren(res.data);
     }
   } catch (error) {
-    console.error('加载组织失败:', error);
+    console.error('加载树结构失败:', error);
+    uni.$toast('加载数据失败', 2000);
   } finally {
     loading.value = false;
   }
 };
 
-// 加载设备列表
-const loadDevices = async (orgId) => {
+// 构建节点映射表，方便快速查找
+const buildNodeMap = (node) => {
+  if (!node) return;
+  treeNodeMap.value.set(node.id, node);
+  if (node.children && node.children.length > 0) {
+    node.children.forEach(child => buildNodeMap(child));
+  }
+};
+
+// 解析指定节点的 children，分离组织和设备
+const parseNodeChildren = (nodeId) => {
+  const node = treeNodeMap.value.get(nodeId);
+  if (!node) {
+    orgList.value = [];
+    deviceList.value = [];
+    isDeviceLevel.value = true;
+    return;
+  }
+  parseChildren(node);
+};
+
+// 解析树数据，分离组织和设备
+const parseChildren = (node) => {
+  const children = node.children || [];
+
+  // 分离 AREA 和 EQT 类型节点
+  const areas = [];
+  const equipments = [];
+
+  children.forEach(item => {
+    if (item.type === 'AREA') {
+      areas.push({
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        hasChildren: item.children && item.children.length > 0
+      });
+    } else if (item.type === 'EQT') {
+      equipments.push({
+        id: item.id,
+        code: item.data?.code || item.name,
+        name: item.data?.name || item.name,
+        cardStatus: item.data?.rfidStatus === 'ATTACTED' ? 'issued' : 'notIssued',
+        rawData: item.data
+      });
+    }
+  });
+
+  orgList.value = areas;
+  deviceList.value = equipments;
+  isDeviceLevel.value = equipments.length > 0 || (areas.length === 0 && equipments.length === 0 && children.length === 0);
+};
+
+// 搜索设备列表
+const searchDeviceList = async () => {
   loading.value = true;
   try {
-    const res = await uni.$API.deviceCard.getDevicesByOrg(orgId, {
-      search: searchKeyword.value,
-      cardStatus: filters.value.cardStatus,
-      schemeStatus: filters.value.schemeStatus,
-    });
+    const webRequest = buildSearchRequest();
+    const res = await uni.$API.deviceCard.searchEquipments(webRequest);
     if (res.status === 'success') {
-      deviceList.value = res.data;
+      // 转换设备数据格式
+      deviceList.value = (res.data || []).map(item => ({
+        id: item.id,
+        code: item.code,
+        name: item.name,
+        cardStatus: item.rfid ? 'issued' : 'notIssued',
+        rawData: item
+      }));
       orgList.value = [];
       isDeviceLevel.value = true;
     }
   } catch (error) {
-    console.error('加载设备失败:', error);
+    console.error('搜索设备失败:', error);
+    uni.$toast('搜索失败', 2000);
   } finally {
     loading.value = false;
   }
+};
+
+// 构建搜索请求体
+const buildSearchRequest = () => {
+  const userInfo = uni.getStorageSync('userInfo');
+  const orgId = userInfo?.orgId || currentOrgId.value;
+
+  const conditions = [{
+    property: 'orgId',
+    value: [orgId],
+    operator: 'EQ',
+    connect: 'SINGLE',
+    children: null
+  }];
+
+  // 搜索关键词条件
+  if (searchKeyword.value) {
+    conditions.push({
+      property: null,
+      value: null,
+      type: null,
+      operator: null,
+      connect: 'OR',
+      children: [
+        {
+          property: 'code',
+          value: [searchKeyword.value],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null
+        },
+        {
+          property: 'name',
+          value: [searchKeyword.value],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null
+        }
+      ]
+    });
+  }
+
+  return {
+    page: {
+      page: 0,
+      size: 50,
+      orders: [{ property: 'id', direction: 'ASC' }]
+    },
+    condition: {
+      property: null,
+      value: null,
+      type: null,
+      operator: null,
+      connect: 'AND',
+      children: conditions
+    }
+  };
 };
 
 // 返回上一页
@@ -224,19 +356,13 @@ const handleBack = () => {
   uni.navigateBack();
 };
 
-// 组织点击
+// 组织/区域点击
 const handleOrgClick = (org) => {
-  if (org.hasChildren) {
-    // 有子组织，下钻加载子组织
-    breadcrumbs.value.push({ id: org.id, name: org.name });
-    currentOrgId.value = org.id;
-    loadChildOrganizations(org.id);
-  } else {
-    // 末级组织，加载设备
-    breadcrumbs.value.push({ id: org.id, name: org.name });
-    currentOrgId.value = org.id;
-    loadDevices(org.id);
-  }
+  // 下钻到子节点，从缓存中解析 children
+  breadcrumbs.value.push({ id: org.id, name: org.name, type: org.type || 'AREA' });
+  currentOrgId.value = org.id;
+  currentNodeType.value = org.type || 'AREA';
+  parseNodeChildren(org.id);
 };
 
 // 设备点击
@@ -254,27 +380,26 @@ const handleBreadcrumbClick = (index) => {
   breadcrumbs.value = breadcrumbs.value.slice(0, index + 1);
   const targetOrg = breadcrumbs.value[index];
   currentOrgId.value = targetOrg.id;
+  currentNodeType.value = targetOrg.type || 'ORG';
 
   // 重置搜索和筛选
   searchKeyword.value = '';
   filters.value = { cardStatus: 'all', schemeStatus: 'all' };
 
-  // 重新加载
-  if (targetOrg.id === 'org-root') {
-    loadChildOrganizations('org-root');
-  } else {
-    // 需要判断是加载子组织还是设备
-    // 先尝试加载子组织，如果没有子组织则加载设备
-    loadChildOrganizations(targetOrg.id);
-  }
+  // 从缓存中解析对应节点的 children
+  parseNodeChildren(targetOrg.id);
 };
 
 // 搜索输入（防抖）
 const handleSearchInput = () => {
   if (searchTimer) clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
-    if (isDeviceLevel.value && currentOrgId.value) {
-      loadDevices(currentOrgId.value);
+    if (searchKeyword.value) {
+      // 有搜索关键词时，调用搜索接口
+      searchDeviceList();
+    } else {
+      // 清空搜索时，回到树结构浏览模式，从缓存解析
+      parseNodeChildren(currentOrgId.value);
     }
   }, 300);
 };
@@ -289,8 +414,9 @@ const handleConfirmFilter = () => {
   filters.value = { ...tempFilters.value };
   showFilterPopup.value = false;
 
-  if (isDeviceLevel.value && currentOrgId.value) {
-    loadDevices(currentOrgId.value);
+  // 筛选时调用搜索接口
+  if (currentOrgId.value) {
+    searchDeviceList();
   }
 };
 
@@ -355,6 +481,8 @@ const onScrollToLower = () => {
 
 /* 面包屑导航 */
 .breadcrumb-section {
+  width: 100%;
+  box-sizing: border-box;
   padding: 16rpx $left-right-gap;
   white-space: nowrap;
   flex-shrink: 0;
@@ -363,12 +491,15 @@ const onScrollToLower = () => {
 .breadcrumb-list {
   display: inline-flex;
   align-items: center;
+  flex-wrap: nowrap;
+  min-width: 100%;
 }
 
 .breadcrumb-item {
   display: inline-flex;
   padding: 8rpx 16rpx;
   border-radius: 8rpx;
+  flex-shrink: 0;
 }
 
 .breadcrumb-item-hover {
@@ -378,12 +509,14 @@ const onScrollToLower = () => {
 .breadcrumb-text {
   font-size: 26rpx;
   color: $mainColor;
+  white-space: nowrap;
 }
 
 .breadcrumb-separator {
   font-size: 26rpx;
   color: $textLighterColor;
   margin: 0 4rpx;
+  flex-shrink: 0;
 }
 
 /* 列表区域 */

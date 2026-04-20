@@ -4,7 +4,7 @@
   "description": "",
   "versionName": "10.0.1",
   "versionCode": 300,
-  "transformPx": false,
+  "transformPx": true,
   "alias": {
     "@": "/"
   },

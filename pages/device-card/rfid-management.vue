@@ -1,15 +1,7 @@
 <template>
   <view class="rfid-management-container">
     <!-- 自定义导航栏 -->
-    <view class="custom-navbar">
-      <view class="navbar-content">
-        <view class="back-btn" hover-class="item-hover" :hover-start-time="0" :hover-stay-time="100" @tap="goBack">
-          <u-icon name="arrow-left" size="40rpx" color="#333"></u-icon>
-        </view>
-        <view class="navbar-title">{{ $t('device.rfidManagement') }}</view>
-        <view class="placeholder"></view>
-      </view>
-    </view>
+    <custom-nav-bar title="RFID管理"></custom-nav-bar>
 
     <!-- 页面内容 -->
     <view class="page-content">
@@ -409,7 +401,8 @@ const cancelNFCRead = () => {
 
 /* 页面内容 */
 .page-content {
-  padding: calc(var(--status-bar-height) + 112rpx + 24rpx) 24rpx 24rpx;
+  flex: 1;
+  padding: 16rpx 16rpx;
 }
 
 /* 设备信息卡片 */

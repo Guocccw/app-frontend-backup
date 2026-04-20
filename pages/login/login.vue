@@ -225,8 +225,8 @@ const doLogin = (accountName, force = false) => {
     })
     .then(res => {
       console.log('登录成功:', res.data);
+      userStore.setToken(res.data.token);
       userStore.setUserInfo(res.data);
-      uni.setStorageSync('token', res.data.token);
       persistRememberedCredentials();
       uni.hideLoading();
       uni.reLaunch({
