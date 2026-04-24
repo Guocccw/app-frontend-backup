@@ -50,7 +50,7 @@
         <view v-if="todoList.length > 0" class="load-more-wrap">
           <text v-if="noMore" class="load-more-text">{{ $t('system.todoPagingLoadingMoreNoMore') }}</text>
           <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('system.todoPagingLoadingMoreLoading')
-            }}</text>
+          }}</text>
         </view>
       </template>
     </scroll-view>
@@ -158,7 +158,7 @@ const fetchTodoList = async (isRefresh = false) => {
 
   } catch (error) {
     console.error('获取待办列表失败:', error);
-    uni.$toast($t('system.homeTaskRefreshFail'));
+    uni.showToast({ title: $t('system.homeTaskRefreshFail'), icon: 'none' });
     // 加载失败时也标记为无更多数据，避免无限重试
     if (currentPage.value === 0) {
       todoList.value = [];

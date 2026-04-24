@@ -209,7 +209,7 @@ const loadAreaAndEquipmentTree = async (orgId) => {
     }
   } catch (error) {
     console.error('加载树结构失败:', error);
-    uni.$toast('加载数据失败', 2000);
+    uni.showToast({ title: '加载数据失败', icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }
@@ -288,7 +288,7 @@ const searchDeviceList = async () => {
     }
   } catch (error) {
     console.error('搜索设备失败:', error);
-    uni.$toast('搜索失败', 2000);
+    uni.showToast({ title: '搜索失败', icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }

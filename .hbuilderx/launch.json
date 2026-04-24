@@ -2,8 +2,16 @@
     "version" : "1.0",
     "configurations" : [
         {
+            "customPlaygroundType" : "device",
+            "localRepoPath" : "/Users/mose/Documents/project/中电前端项目/app-frontend",
+            "openVueDevtools" : true,
+            "packageName" : "",
             "playground" : "standard",
             "type" : "uni-app:app-android"
+        },
+        {
+            "openVueDevtools" : true,
+            "type" : "uni-app:app-ios"
         }
     ]
 }

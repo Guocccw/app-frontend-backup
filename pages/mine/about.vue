@@ -13,7 +13,7 @@
   </view>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { ref } from 'vue';
 
 // 版本号

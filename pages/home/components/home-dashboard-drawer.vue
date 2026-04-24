@@ -1,47 +1,22 @@
 <template>
-  <u-popup
-    :show="showDrawer"
-    mode="bottom"
-    :round="16"
-    :z-index="12090"
-    :closeable="false"
-    @close="onCancel"
-  >
+  <u-popup :show="showDrawer" mode="bottom" :round="16" :z-index="12090" :closeable="false" @close="onCancel">
     <view class="dashboard-drawer">
       <view class="dashboard-drawer-header">
         <text class="dashboard-drawer-title">
           {{ $t('system.homeDashboardDrawerTitle') }}
         </text>
-        <u-icon
-          name="close"
-          size="20"
-          color="#333333"
-          @click="onCancel"
-        ></u-icon>
+        <u-icon name="close" size="20" color="#333333" @click="onCancel"></u-icon>
       </view>
       <scroll-view class="dashboard-drawer-list" scroll-y>
-        <view
-          v-for="item in dashboardOptions"
-          :key="item.id"
-          class="dashboard-option"
-          @click="onPendingChange(item.id)"
-        >
-          <text
-            class="dashboard-option-name"
-            :class="{ 'dashboard-option-name--active': pendingDashboardId === item.id }"
-          >
+        <view v-for="item in dashboardOptions" :key="item.id" class="dashboard-option"
+          @click="onPendingChange(item.id)">
+          <text class="dashboard-option-name"
+            :class="{ 'dashboard-option-name--active': pendingDashboardId === item.id }">
             {{ item.name }}
           </text>
-          <view
-            class="dashboard-option-check"
-            :class="{ 'dashboard-option-check--active': pendingDashboardId === item.id }"
-          >
-            <u-icon
-              v-if="pendingDashboardId === item.id"
-              name="checkmark"
-              color="#ffffff"
-              size="14"
-            ></u-icon>
+          <view class="dashboard-option-check"
+            :class="{ 'dashboard-option-check--active': pendingDashboardId === item.id }">
+            <u-icon v-if="pendingDashboardId === item.id" name="checkmark" color="#ffffff" size="14"></u-icon>
           </view>
         </view>
       </scroll-view>
@@ -49,11 +24,7 @@
         <button class="drawer-btn drawer-btn--cancel" @click="onCancel">
           {{ $t('common.cancel') }}
         </button>
-        <button
-          class="drawer-btn drawer-btn--confirm"
-          :disabled="isSubmitting"
-          @click="onConfirm"
-        >
+        <button class="drawer-btn drawer-btn--confirm" :disabled="isSubmitting" @click="onConfirm">
           {{
             isSubmitting
               ? $t('system.homeDashboardDrawerSwitching')
@@ -126,7 +97,7 @@ const initDashboard = async () => {
     emit('dashboard-change', mapDetailPayload(selected.id, selected.name, detailRes?.data));
   } catch (e) {
     const msg = e?.message || e?.msg || $t('system.homeDashboardDataLoadFail');
-    uni.$toast(msg, 3000);
+    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
   }
 };
 
@@ -165,7 +136,7 @@ const onConfirm = async () => {
     showDrawer.value = false;
   } catch (e) {
     const msg = e?.message || e?.msg || $t('system.homeDashboardSwitchFail');
-    uni.$toast(msg, 3000);
+    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
   } finally {
     isSubmitting.value = false;
   }
@@ -187,6 +158,7 @@ onMounted(() => {
   border-radius: 32rpx 32rpx 0 0;
   padding: 16rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
 }
+
 .dashboard-drawer-header {
   height: 96rpx;
   display: flex;
@@ -195,20 +167,24 @@ onMounted(() => {
   position: relative;
   border-bottom: 1rpx solid #eceef1;
 }
+
 .dashboard-drawer-title {
   font-size: 36rpx;
   color: #333333;
   font-weight: 600;
 }
+
 .dashboard-drawer-header :deep(.u-icon) {
   position: absolute;
   right: 8rpx;
   top: 50%;
   transform: translateY(-50%);
 }
+
 .dashboard-drawer-list {
   max-height: 560rpx;
 }
+
 .dashboard-option {
   height: 88rpx;
   border-bottom: 1rpx solid #eceef1;
@@ -216,13 +192,16 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
 }
+
 .dashboard-option-name {
   color: #3b3b3b;
   font-size: 32rpx;
 }
+
 .dashboard-option-name--active {
   color: #1d74ff;
 }
+
 .dashboard-option-check {
   width: 34rpx;
   height: 34rpx;
@@ -233,10 +212,12 @@ onMounted(() => {
   justify-content: center;
   box-sizing: border-box;
 }
+
 .dashboard-option-check--active {
   background: #1d74ff;
   border-color: #1d74ff;
 }
+
 .dashboard-drawer-footer {
   margin-top: 28rpx;
   display: flex;
@@ -244,6 +225,7 @@ onMounted(() => {
   justify-content: space-between;
   gap: 24rpx;
 }
+
 .drawer-btn {
   flex: 1;
   height: 76rpx;
@@ -252,15 +234,18 @@ onMounted(() => {
   line-height: 76rpx;
   border: none;
 }
+
 .drawer-btn--cancel {
   color: #444444;
   background: #ffffff;
   border: 1rpx solid #d2d6dc;
 }
+
 .drawer-btn--confirm {
   color: #ffffff;
   background: #1d74ff;
 }
+
 .drawer-btn--confirm[disabled] {
   opacity: 0.65;
 }

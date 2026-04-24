@@ -131,7 +131,7 @@ const onSaveEdit = () => {
   // TODO: 这里可以添加保存到后端的逻辑
   isEditing.value = false;
   resetDragState();
-  uni.$toast('保存成功', 3000);
+  uni.showToast({ title: '保存成功', icon: 'success', duration: 3000 });
 };
 
 // 导航栏返回事件
@@ -270,7 +270,7 @@ const onCategoryItemClick = (item) => {
 // 功能项点击（通用）
 const onFeatureClick = (item) => {
   console.log('Feature clicked:', item);
-  uni.$toast(`点击了: ${item.label}`, 3000);
+  uni.showToast({ title: `点击了: ${item.label}`, icon: 'none', duration: 3000 });
 };
 
 // ==================== 拖动相关状态 ====================

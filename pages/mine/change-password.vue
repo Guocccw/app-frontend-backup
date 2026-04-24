@@ -12,9 +12,6 @@
           <text class="name">{{ userName }}</text>
         </view>
       </view>
-      <view class="logout-btn" @click="handleLogout">
-        {{ $t('system.changePasswordLogout') }}
-      </view>
     </view>
 
     <!-- 表单区域 -->
@@ -117,28 +114,6 @@ const goBack = () => {
   uni.navigateBack();
 };
 
-// 注销登录
-const handleLogout = () => {
-  uni.showModal({
-    title: $t('system.message'),
-    content: $t('system.changePasswordLogoutConfirm'),
-    confirmText: $t('common.confirm'),
-    cancelText: $t('common.cancel'),
-    success: (res) => {
-      if (res.confirm) {
-        // 清除用户状态
-        userStore.setToken(null);
-        userStore.setUserInfo({});
-        userStore.setMenuPermissions([]);
-
-        // 跳转登录页
-        uni.reLaunch({
-          url: '/pages/login/login'
-        });
-      }
-    }
-  });
-};
 
 // 表单验证
 const validateForm = () => {

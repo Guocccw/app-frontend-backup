@@ -1,12 +1,49 @@
+<template>
+  <view>
+    <custom-global-modal />
+  </view>
+</template>
+
 <style lang="scss">
 @import "./uni_modules/uview-plus/index.scss";
 </style>
 <script>
 import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js' //引入静默更新
 import { needAuth, hasToken } from './router/permission'
+import { useConfigStore } from '@/stores/config'
+
+/**
+ * App 启动时将已选服务器配置同步到 configStore
+ * 解决：非登录页（首页、App.vue 版本检查等）发起请求时 configStore.fullBaseUrl 为空的问题
+ */
+function syncSelectedServiceToConfigStore() {
+  try {
+    const configStore = useConfigStore()
+    // 如果 configStore 已有值，无需重复同步
+    if (configStore.fullBaseUrl) return
+
+    const raw = uni.getStorageSync('login_selected_service_config_item')
+    if (!raw) return
+    const item = typeof raw === 'string' ? JSON.parse(raw) : raw
+    if (item?.serverIp && item?.serverPort) {
+      configStore.updateServerConfig(item.serverIp, item.serverPort)
+      console.log('[App] 已同步服务器配置到 configStore:', `${item.serverIp}:${item.serverPort}`)
+    } else if (item?.ip) {
+      configStore.updateBaseUrl(item.ip)
+      console.log('[App] 已同步服务器地址到 configStore:', item.ip)
+    }
+  } catch (e) {
+    console.error('[App] 同步服务器配置失败:', e)
+  }
+}
+
 export default {
   onLaunch: function () {
     console.log('App Launch');
+    // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
+    // #ifdef APP-PLUS
+    syncSelectedServiceToConfigStore()
+    // #endif
   },
   onShow: function () {
     console.log('App Show');

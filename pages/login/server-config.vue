@@ -13,11 +13,11 @@
                     <view class="name">
                         <template v-if="item.name">{{ item.name }}</template>
                     </view>
-                    <view class="action-btns">
-                        <up-button @tap.stop="testServerConnection(item, index)" class="connect">
+                    <view class="action-btns" @tap.stop @click.stop>
+                        <view @click.stop="testServerConnection(item, index)" class="connect">
                             连接
-                        </up-button>
-                        <view @tap.stop="deleteServerConfig(index)" class="delete-icon">
+                        </view>
+                        <view @click.stop="deleteServerConfig(index)" class="delete-icon">
                             <up-icon name="trash" color="#ff4d4f" size="36rpx"></up-icon>
                         </view>
                     </view>
@@ -85,6 +85,7 @@
                 </view>
             </view>
         </up-popup>
+        <custom-global-modal />
     </view>
 </template>
 
@@ -92,7 +93,7 @@
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { $t } from '@/locale';
 import { useConfigStore } from '@/stores/config';
-import CustomNavBar from '@/components/custom-nav-bar/custom-nav-bar.vue';
+import { showConfirmModal } from '@/utils/modal.js';
 
 
 const configStore = useConfigStore();
@@ -221,14 +222,30 @@ const loadServiceConfigList = () => {
             }
         }
         if (raw == null || raw === '') {
-            serviceConfigList.value = [];
+            // 如果没有配置，则添加默认配置
+            serviceConfigList.value = [{
+                id: generateUUID(),
+                name: '', // 企业名称，连接成功后更新
+                serverIp: '192.168.13.110',
+                serverPort: '32228',
+                ip: '192.168.13.110:32228',
+            }];
+            persistServiceConfigList();
             return;
         }
         const list = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (Array.isArray(list) && list.length) {
             serviceConfigList.value = list.map(normalizeListItem);
         } else {
-            serviceConfigList.value = [];
+            // 如果解析后为空数组，也添加默认配置
+            serviceConfigList.value = [{
+                id: generateUUID(),
+                name: '', // 企业名称，连接成功后更新
+                serverIp: '192.168.13.110',
+                serverPort: '32228',
+                ip: '192.168.13.110:32228',
+            }];
+            persistServiceConfigList();
         }
     } catch (e) {
         console.log(e);
@@ -484,16 +501,15 @@ const handleTestError = (err, showSuccessToast, resolve) => {
  * @param {number} index - 列表索引
  */
 const deleteServerConfig = (index) => {
-    uni.showModal({
+    showConfirmModal({
         title: '提示',
         content: '确定要删除该服务器配置吗？',
-        confirmColor: '#ff4d4f',
-        success: (res) => {
-            if (res.confirm) {
-                serviceConfigList.value.splice(index, 1);
-                persistServiceConfigList();
-                uni.showToast({ title: '删除成功', icon: 'success' });
-            }
+        confirmColor: '#ff4d4f'
+    }).then((res) => {
+        if (res.confirm) {
+            serviceConfigList.value.splice(index, 1);
+            persistServiceConfigList();
+            uni.showToast({ title: '删除成功', icon: 'success' });
         }
     });
 };

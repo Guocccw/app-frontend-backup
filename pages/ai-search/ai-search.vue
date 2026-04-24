@@ -7,14 +7,8 @@
     </view>
 
     <view class='search-panel'>
-      <input
-        v-model='keyword'
-        class='search-input'
-        :placeholder="$t('system.aiSearchInputPlaceholder')"
-        placeholder-class='search-input-placeholder'
-        confirm-type='search'
-        @confirm='onSearch'
-      />
+      <input v-model='keyword' class='search-input' :placeholder="$t('system.aiSearchInputPlaceholder')"
+        placeholder-class='search-input-placeholder' confirm-type='search' @confirm='onSearch' />
       <view class='search-toolbar'>
         <view class='deep-tag'>{{ $t('system.aiSearchDeepAnalysis') }}</view>
         <view class='search-btn' @click='onSearch'>{{ $t('system.aiSearchSearch') }}</view>
@@ -22,18 +16,10 @@
     </view>
 
     <view class='tabs-wrap'>
-      <view
-        class='tab-item'
-        :class="{ active: activeTab === 'menu' }"
-        @click='setActiveTab("menu")'
-      >
+      <view class='tab-item' :class="{ active: activeTab === 'menu' }" @click='setActiveTab("menu")'>
         {{ $t('system.aiSearchTabMenu') }}
       </view>
-      <view
-        class='tab-item'
-        :class="{ active: activeTab === 'qa' }"
-        @click='setActiveTab("qa")'
-      >
+      <view class='tab-item' :class="{ active: activeTab === 'qa' }" @click='setActiveTab("qa")'>
         {{ $t('system.aiSearchTabQa') }}
       </view>
     </view>
@@ -47,13 +33,7 @@
         <view v-if='menuList.length === 0' class='empty-text'>
           {{ $t('system.aiSearchEmptyMenu') }}
         </view>
-        <view
-          v-for='item in menuList'
-          v-else
-          :key='item.id'
-          class='menu-item'
-          @click='onMenuItemClick(item)'
-        >
+        <view v-for='item in menuList' v-else :key='item.id' class='menu-item' @click='onMenuItemClick(item)'>
           <view class='menu-left'>
             <text class='menu-dot'>✦</text>
             <text class='menu-name'>{{ item.name }}</text>
@@ -89,7 +69,6 @@ const menuList = ref([]);
 const qaList = ref([]);
 const loading = ref(false);
 const errorText = ref('');
-const isSearched = ref(false);
 
 const onBackClick = () => {
   uni.navigateBack();
@@ -106,7 +85,7 @@ const loadAiMenus = async () => {
     menuList.value = Array.isArray(res?.data) ? res.data : [];
   } catch (e) {
     menuList.value = [];
-    uni.$toast(e?.message || $t('system.aiSearchMenuLoadFail'), 3000);
+    uni.showToast({ title: e?.message || $t('system.aiSearchMenuLoadFail'), icon: 'none', duration: 3000 });
   } finally {
     loading.value = false;
   }
@@ -120,7 +99,7 @@ const onMenuItemClick = item => {
 const onSearch = async () => {
   const value = String(keyword.value || '').trim();
   if (!value) {
-    uni.$toast($t('system.aiSearchKeywordRequired'), 3000);
+    uni.showToast({ title: $t('system.aiSearchKeywordRequired'), icon: 'none', duration: 3000 });
     return;
   }
 
@@ -134,11 +113,10 @@ const onSearch = async () => {
      */
     const res = await uni.$API.aiSearch.searchAiQaDemo({ keyword: value });
     qaList.value = Array.isArray(res?.data) ? res.data : [];
-    isSearched.value = true;
   } catch (e) {
     qaList.value = [];
     errorText.value = e?.message || $t('system.aiSearchSearchFail');
-    uni.$toast(errorText.value, 3000);
+    uni.showToast({ title: errorText.value, icon: 'none', duration: 3000 });
   } finally {
     loading.value = false;
   }

@@ -68,6 +68,7 @@ function getBaseUrl() {
       console.log('[Request] App 环境，使用动态配置的服务器地址:', dynamicUrl);
       return dynamicUrl;
     }
+    console.warn('[Request] App 环境，服务器地址未配置，fullBaseUrl 为空');
   } catch (e) {
     console.error('[Request] App 环境获取动态配置失败:', e);
   }
@@ -116,6 +117,14 @@ export function fetch(options) {
   let BASE_URL = getBaseUrl();
   const TIEM_OUT = 120000;
 
+  // 非 H5 环境：检查是否已配置服务器地址
+  // #ifndef H5
+  if (!BASE_URL) {
+    console.warn('[Request] 服务器地址未配置，跳过请求:', options.url);
+    return Promise.reject(new Error('未配置服务器地址，请先前往配置页设置'));
+  }
+  // #endif
+
   let ContentType =
     options?.settings?.ContentType || 'application/json; charset=UTF-8';
   if (options.settings?.noContentType) {
@@ -143,9 +152,9 @@ export function fetch(options) {
         uni.stopPullDownRefresh();
       },
       success: res => {
-        console.log('options.url', options.url);
-        console.log('options', JSON.stringify(options));
-        console.log('res', JSON.stringify(res));
+        // console.log('options.url', options.url);
+        // console.log('options', JSON.stringify(options));
+        // console.log('res', JSON.stringify(res));
         const resData = res.data;
         // TODO: 非合理， 需后端统一处理
         if (resData.status === 'success') {
@@ -174,7 +183,8 @@ export function fetch(options) {
         // resolve(res.data)
       },
       fail: err => {
-        uni.$toast('接口请求异常', 3000);
+        console.log(BASE_URL + options.url);
+        uni.showToast({ title: '接口请求异常', icon: 'none', duration: 3000 });
         console.log('接口请求异常', err);
         reject(err);
       },
@@ -234,7 +244,7 @@ export function uploadFile(options) {
             resolve(data);
           }
           if ([401, 201, 202].indexOf(code) >= 0) {
-            uni.$toast(getCodeMessage(code));
+            uni.showToast({ title: getCodeMessage(code), icon: 'none' });
             uni.reLaunch({
               url: '/pages/login/login',
             });
@@ -245,12 +255,16 @@ export function uploadFile(options) {
             reject(new Error(message || 'Error'));
           }
         } else {
-          uni.$toast('接口请求异常', 3000);
+          uni.showToast({
+            title: '接口请求异常',
+            icon: 'none',
+            duration: 3000,
+          });
           reject(res?.errMsg);
         }
       },
       fail: err => {
-        uni.$toast('接口请求异常', 3000);
+        uni.showToast({ title: '接口请求异常', icon: 'none', duration: 3000 });
         reject(err);
       },
     });

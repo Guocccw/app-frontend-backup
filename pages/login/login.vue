@@ -51,6 +51,8 @@
           }}</u-button>
       </view>
     </up-popup>
+
+    <custom-global-modal />
   </view>
 </template>
 
@@ -59,9 +61,12 @@ import { ref, reactive, onMounted, computed, watch } from 'vue';
 import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
+import { useConfigStore } from '@/stores/config';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
+import { showConfirmModal } from '@/utils/modal.js';
 
 const userStore = userInfoStore();
+const configStore = useConfigStore();
 const { t } = useI18n();
 
 // 服务器配置缓存 KEY
@@ -86,7 +91,6 @@ const uToastRef = ref(null);
 const showTenantDialog = ref(false);
 const tenants = ref([]);
 const selectedTenantValue = ref(0);
-const preLoginData = ref(null);
 
 // 服务选择器 key
 const servicePickerKey = computed(() =>
@@ -137,6 +141,21 @@ const loadServiceConfigListFromCache = () => {
   }
 };
 
+/** 将当前选中的服务器配置同步到 configStore，确保请求层能拿到 baseUrl */
+const syncSelectedServiceToConfigStore = () => {
+  const list = serviceConfigList.value;
+  const id = loginForm.serviceConfig;
+  if (!id || !list.length) return;
+  const item = list.find(x => String(x.id) === String(id));
+  if (item?.serverIp && item?.serverPort) {
+    configStore.updateServerConfig(item.serverIp, item.serverPort);
+    console.log('[Login] 已同步服务器配置到 configStore:', `${item.serverIp}:${item.serverPort}`);
+  } else if (item?.ip) {
+    configStore.updateBaseUrl(item.ip);
+    console.log('[Login] 已同步服务器地址到 configStore:', item.ip);
+  }
+};
+
 // 初始化选中的服务器配置
 const applyServiceSelectionFromCache = () => {
   const list = serviceConfigList.value;
@@ -151,6 +170,8 @@ const applyServiceSelectionFromCache = () => {
       const match = list.find(x => String(x.id) === String(saved?.id));
       if (match) {
         loginForm.serviceConfig = match.id;
+        // 同步到 configStore
+        syncSelectedServiceToConfigStore();
         return;
       }
     }
@@ -158,6 +179,8 @@ const applyServiceSelectionFromCache = () => {
     console.log(e);
   }
   loginForm.serviceConfig = list[0].id;
+  // 同步到 configStore
+  syncSelectedServiceToConfigStore();
 };
 
 // 持久化选中的服务器配置
@@ -174,7 +197,10 @@ const persistSelectedServiceConfigItem = () => {
   }
 };
 
-watch(() => loginForm.serviceConfig, persistSelectedServiceConfigItem);
+watch(() => loginForm.serviceConfig, () => {
+  persistSelectedServiceConfigItem();
+  syncSelectedServiceToConfigStore();
+});
 
 // 切换语言
 const handleSelectLanguage = item => {
@@ -238,16 +264,15 @@ const doLogin = (accountName, force = false) => {
       // 强制登录处理
       if (firstErr?.errcode === 'sys_errormsg_common_20013') {
         uni.hideLoading();
-        uni.showModal({
+        showConfirmModal({
           title: $t('system.message'),
           content: firstErr?.errmsg || $t('system.loginAccountLoggedIn'),
           confirmText: $t('common.confirm'),
-          cancelText: $t('common.cancel'),
-          success: ({ confirm }) => {
-            if (confirm) {
-              doLogin(accountName, true);
-            }
-          },
+          cancelText: $t('common.cancel')
+        }).then(({ confirm }) => {
+          if (confirm) {
+            doLogin(accountName, true);
+          }
         });
       } else {
         uni.hideLoading();
@@ -294,7 +319,6 @@ const handleLogin = async () => {
     });
 
     const data = res.data;
-    preLoginData.value = data;
 
     // 2. 处理 children 数组
     if (!data.children || data.children.length === 0) {

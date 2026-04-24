@@ -197,7 +197,7 @@ const loadDeskMenus = async () => {
   } catch (e) {
     console.warn('getDeskMenus failed', e);
     const msg = e?.message || e?.msg || t('system.homeFeatureLoadFail');
-    uni.$toast(msg, 3000);
+    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
   }
 };
 const onCommonFeatureAction = () => {
@@ -477,7 +477,7 @@ const loadMoreTasks = async (reason = 'scrolltolower') => {
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('loadMoreTasks failed', reason, e);
-    uni.$toast(t('system.homeTaskLoadMoreFail'), 3000);
+    uni.showToast({ title: t('system.homeTaskLoadMoreFail'), icon: 'none', duration: 3000 });
   } finally {
     pager.loading = false;
     taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
@@ -506,7 +506,7 @@ const reloadTasksFirstPage = async tabKey => {
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('reloadTasksFirstPage failed', tabKey, e);
-    uni.$toast(t('system.homeTaskRefreshFail'), 3000);
+    uni.showToast({ title: t('system.homeTaskRefreshFail'), icon: 'none', duration: 3000 });
   } finally {
     pager.firstLoading = false;
     taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };

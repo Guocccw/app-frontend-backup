@@ -51,6 +51,10 @@
       </view>
     </view>
 
+    <view class="footer-section">
+      <view class="footer-btn" hover-class="footer-btn-active" @click="handleLogout">{{ $t('mine.logout') }}</view>
+    </view>
+
     <!-- 语言选择弹出层 -->
     <u-popup :show="showLanguagePopup" mode="bottom" round="24" @close="showLanguagePopup = false">
       <view class="language-popup">
@@ -74,15 +78,16 @@
         </view>
       </view>
     </u-popup>
+    <custom-global-modal />
   </view>
 </template>
 
-<script setup lang="ts">
+<script setup>
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { logout } from '@/api/modules/login.js';
 import { userInfoStore } from '@/stores/user.js';
 import { applyLanguageId, getStoredLanguageId } from '@/locale/index.js';
+import { showConfirmModal } from '@/utils/modal.js';
 
 const { t } = useI18n();
 const userStore = userInfoStore();
@@ -110,7 +115,6 @@ const gridList = ref([
 const actionList = computed(() => [
   { name: t('mine.changePassword'), icon: '/static/image/mine/change-password.png' },
   { name: t('mine.changeLanguage'), icon: '/static/image/mine/change-language.png' },
-  { name: t('mine.logout'), icon: '/static/image/mine/logout.png' },
   { name: t('mine.deviceCard'), icon: '/static/image/mine/device-card.png' },
   { name: t('mine.about'), icon: '/static/image/mine/about.png' }
 ]);
@@ -119,7 +123,7 @@ const navigateToSettings = () => {
 };
 
 // 处理列表项点击
-const handleActionClick = (item: { name: string }) => {
+const handleActionClick = (item) => {
   if (item.name === t('mine.changePassword')) {
     uni.navigateTo({
       url: '/pages/mine/change-password'
@@ -140,7 +144,7 @@ const handleActionClick = (item: { name: string }) => {
 };
 
 // 选择语言
-const selectLanguage = (languageId: string) => {
+const selectLanguage = (languageId) => {
   if (languageId === currentLanguageId.value) {
     showLanguagePopup.value = false;
     return;
@@ -156,36 +160,37 @@ const selectLanguage = (languageId: string) => {
 
 // 注销登录
 const handleLogout = async () => {
-  uni.showModal({
-    title: t('common.confirm'),
-    content: t('mine.logoutConfirm'),
-    success: async (res) => {
-      if (res.confirm) {
-        try {
-          uni.showLoading({ title: t('mine.loggingOut') });
-          await logout();
+  try {
+    const res = await showConfirmModal({
+      title: t('common.confirm'),
+      content: t('mine.logoutConfirm')
+    });
 
-          // 清除用户状态
-          userStore.setToken(null);
-          userStore.setUserInfo({});
-          userStore.setMenuPermissions([]);
+    if (res.confirm) {
+      try {
+        uni.showLoading({ title: t('mine.loggingOut') });
 
-          uni.hideLoading();
-          uni.showToast({ title: t('mine.logoutSuccess'), icon: 'success' });
+        // 清除用户状态
+        userStore.clearUserData();
 
-          // 跳转到登录页
-          setTimeout(() => {
-            uni.reLaunch({
-              url: '/pages/login/login'
-            });
-          }, 1500);
-        } catch (error) {
-          uni.hideLoading();
-          uni.showToast({ title: t('mine.logoutFailed'), icon: 'none' });
-        }
+        uni.hideLoading();
+        uni.showToast({ title: t('mine.logoutSuccess'), icon: 'success' });
+
+        // 跳转到登录页
+        setTimeout(() => {
+          uni.reLaunch({
+            url: '/pages/login/login'
+          });
+        }, 1500);
+      } catch (error) {
+        console.error('[退出] 清除数据或跳转失败:', error);
+        uni.hideLoading();
+        uni.showToast({ title: t('mine.logoutFailed'), icon: 'none' });
       }
     }
-  });
+  } catch (error) {
+    console.error('[退出] showConfirmModal 调用失败:', error);
+  }
 };
 </script>
 
@@ -196,6 +201,7 @@ const handleLogout = async () => {
   position: relative;
   padding-bottom: 40rpx;
   font-family: "PingFang SC", sans-serif;
+  padding: 0 40rpx;
 
   /* 顶部渐变背景 */
   .header-bg {
@@ -289,7 +295,7 @@ const handleLogout = async () => {
     position: relative;
     z-index: 1;
     margin: 20rpx auto 0;
-    width: 702rpx;
+
     height: 118rpx;
     border-radius: 16rpx;
     background: linear-gradient(94deg, #3278EE 5.42%, #2D4AA7 51.38%);
@@ -356,7 +362,7 @@ const handleLogout = async () => {
     position: relative;
     z-index: 1;
     margin: 32rpx auto;
-    width: 702rpx;
+
     background-color: #FFFFFF;
     border-radius: 24rpx;
     padding: 40rpx 0 20rpx;
@@ -394,11 +400,10 @@ const handleLogout = async () => {
     position: relative;
     z-index: 1;
     margin: 0 auto;
-    width: 702rpx;
+
     background-color: #FFFFFF;
     border-radius: 24rpx;
     box-sizing: border-box;
-    min-height: 50vh;
 
     .list-item {
       display: flex;
@@ -506,6 +511,36 @@ const handleLogout = async () => {
           font-size: 30rpx;
           color: #333333;
         }
+      }
+    }
+  }
+
+  /* 底部退出按钮 */
+  .footer-section {
+    position: relative;
+    z-index: 10;
+    margin: 40rpx 40rpx 0;
+    padding-bottom: env(safe-area-inset-bottom);
+
+    .footer-btn {
+      width: 100%;
+      height: 88rpx;
+      line-height: 88rpx;
+      text-align: center;
+      background: linear-gradient(135deg, #FF6B6B 0%, #EE5A5A 100%);
+      border-radius: 44rpx;
+      color: #FFFFFF;
+      font-size: 32rpx;
+      font-weight: 500;
+      letter-spacing: 2rpx;
+      box-shadow: 0 8rpx 24rpx rgba(238, 90, 90, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+
+      &.footer-btn-active {
+        transform: scale(0.98);
+        box-shadow: 0 4rpx 12rpx rgba(238, 90, 90, 0.4);
+        opacity: 0.9;
       }
     }
   }
