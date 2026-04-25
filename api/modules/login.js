@@ -13,18 +13,6 @@ export const getMenuPermissions = async () =>
   await GET('/leapower-user/w/authorizations/getAuthorizedMenus');
 
 export const logout = async () => await GET('/logout');
-/**
- * 连接测试
- * @param {*} params
- * @returns {
- *  "data": {
- *      "success": true,
- *      "message": "连接成功"
- *  }
- * }
- */
-export const connectTesting = async params =>
-  await POST('/leapower-user/w/accountMains/connectTesting', params);
 
 /**
  * 检查账号是否存在（用于非扫码入口判断是否可登录）

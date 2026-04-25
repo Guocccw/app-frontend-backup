@@ -383,7 +383,7 @@ const testServerConnection = (item, index, showSuccessToast = true) => {
     return new Promise((resolve) => {
         uni.showLoading({ title: `${$t('system.serviceConfigTesting')}...` });
         const { serverIp, serverPort } = item;
-        const apiPath = '/leapower-user/w/accountMains/connectTesting';
+        const apiPath = '/leapower-user/w/accountMains/connectServerTesting';
 
         // #ifdef H5
         if (import.meta.env.DEV) {

@@ -12,6 +12,92 @@ import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js'
 import { needAuth, hasToken } from './router/permission'
 import { useConfigStore } from '@/stores/config'
 
+// #ifdef APP-PLUS
+let __nfcAdapter = null
+let __nfcPendingIntent = null
+let __nfcIntentFiltersArray = null
+let __nfcTechLists = null
+let __nfcNewIntentBound = false
+
+function __bytesToHex(bytes) {
+  const HEX_CHARS = '0123456789ABCDEF'
+  let out = ''
+  for (const b of bytes) {
+    const v = b & 0xff
+    out += HEX_CHARS[(v >>> 4) & 0x0f]
+    out += HEX_CHARS[v & 0x0f]
+  }
+  return out
+}
+
+function __ensureNfcForegroundDispatch() {
+  try {
+    if (!(plus.os && plus.os.name === 'Android')) return
+
+    const main = plus.android.runtimeMainActivity()
+    const NfcAdapter = plus.android.importClass('android.nfc.NfcAdapter')
+    const Intent = plus.android.importClass('android.content.Intent')
+    const PendingIntent = plus.android.importClass('android.app.PendingIntent')
+    const IntentFilter = plus.android.importClass('android.content.IntentFilter')
+
+    __nfcAdapter = NfcAdapter.getDefaultAdapter(main)
+    if (!__nfcAdapter) return
+
+    if (!__nfcPendingIntent) {
+      const intent = new Intent(main, main.getClass())
+      intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      __nfcPendingIntent = PendingIntent.getActivity(main, 0, intent, 0)
+
+      const tech = new IntentFilter(NfcAdapter.ACTION_TECH_DISCOVERED)
+      __nfcIntentFiltersArray = [tech]
+      __nfcTechLists = [
+        ['android.nfc.tech.IsoDep'],
+        ['android.nfc.tech.NfcA'],
+        ['android.nfc.tech.NfcB'],
+        ['android.nfc.tech.NfcF'],
+        ['android.nfc.tech.NfcV'],
+        ['android.nfc.tech.NdefFormatable'],
+        ['android.nfc.tech.MifareClassic'],
+        ['android.nfc.tech.MifareUltralight']
+      ]
+    }
+
+    __nfcAdapter.enableForegroundDispatch(main, __nfcPendingIntent, __nfcIntentFiltersArray, __nfcTechLists)
+
+    if (!__nfcNewIntentBound) {
+      plus.globalEvent.addEventListener('newintent', () => {
+        try {
+          const intent = main.getIntent()
+          const action = intent.getAction()
+          if (action !== NfcAdapter.ACTION_TECH_DISCOVERED) return
+
+          const bytesId = intent.getByteArrayExtra(NfcAdapter.EXTRA_ID)
+          if (!bytesId || bytesId.length <= 0) return
+
+          const tagId = __bytesToHex(bytesId)
+          uni.$emit('nfc-tag', tagId)
+        } catch (e) {
+          console.error('[App][NFC] 处理 newintent 异常:', e)
+        }
+      })
+      __nfcNewIntentBound = true
+    }
+  } catch (e) {
+    console.error('[App][NFC] 初始化前台分发异常:', e)
+  }
+}
+
+function __disableNfcForegroundDispatch() {
+  try {
+    if (!(plus.os && plus.os.name === 'Android')) return
+    const main = plus.android.runtimeMainActivity()
+    if (__nfcAdapter) __nfcAdapter.disableForegroundDispatch(main)
+  } catch (e) {
+    console.error('[App][NFC] 禁用前台分发异常:', e)
+  }
+}
+// #endif
+
 /**
  * App 启动时将已选服务器配置同步到 configStore
  * 解决：非登录页（首页、App.vue 版本检查等）发起请求时 configStore.fullBaseUrl 为空的问题
@@ -60,61 +146,66 @@ export default {
 
     //#ifdef APP-PLUS
     console.log('APP-plus')
+    // App 在前台期间常驻启用 NFC 前台分发：避免贴卡时弹“选择应用”框
+    __ensureNfcForegroundDispatch()
     // 获取本地应用资源版本号
-    plus.runtime.getProperty(plus.runtime.appid, inf => {
-      console.log('inf', inf.versionCode)
-      uni.$API.common
-        .newest({
-          editionType: '__UNI__D1B4CC7',
-          versionType: uni.getSystemInfoSync().platform, //android或者ios
-          editionNumber: inf.versionCode // 打包时manifest设置的版本号
-        })
-        .then(response => {
-          console.log('版本相关：', response)
-          const res = response.data
-          //判断后台返回版本号是否大于当前应用版本号 && 是否发行 （上架应用市场时一定不能弹出更新提示）
-          if (Number(res.editionNumber) > Number(inf.versionCode) && res.editionIssue) {
-            //如果是wgt升级，并且是静默更新 （注意！！！ 如果是手动检查新版本，就不用判断静默更新，请直接跳转更新页，不然点击检查新版本后会没反应）
-            if (res.packageType && res.editionSilence) {
-              //调用静默更新方法 传入下载地址
-              silenceUpdate(res.editionUrl)
-            } else {
-              //跳转更新页面 （注意！！！如果pages.json第一页的代码里有一打开就跳转其他页面的操作，下面这行代码最好写在setTimeout里面设置延时3到5秒再执行）
-              setTimeout(() => {
-                console.log('update.')
-                uni.navigateTo({
-                  url: '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update?obj=' +
-                    JSON.stringify({
-                      describe: res.description,
-                      edition_url: res.editionUrl,
-                      edition_force: res.editionForce,
-                      package_type: res.packageType,
-                      edition_issue: res.editionIssue,
-                      edition_number: res.editionNumber,
-                      edition_name: res.editionName,
-                      edition_silence: res.editionSilence
-                    })
-                })
-              }, 5000)
-            }
-          } else {
-            // 如果是手动检查新版本 需开启以下注释
-            /* uni.showModal({
-              title: '提示',
-              content: '已是最新版本',
-              showCancel: false
-            }) */
-          }
-        })
-        .catch(err => {
-          console.log('errr', err)
-          console.log(err)
-        })
-    })
+    // plus.runtime.getProperty(plus.runtime.appid, inf => {
+    //   console.log('inf', inf.versionCode)
+    //   uni.$API.common
+    //     .newest({
+    //       editionType: '__UNI__D1B4CC7',
+    //       versionType: uni.getSystemInfoSync().platform, //android或者ios
+    //       editionNumber: inf.versionCode // 打包时manifest设置的版本号
+    //     })
+    //     .then(response => {
+    //       console.log('版本相关：', response)
+    //       const res = response.data
+    //       //判断后台返回版本号是否大于当前应用版本号 && 是否发行 （上架应用市场时一定不能弹出更新提示）
+    //       if (Number(res.editionNumber) > Number(inf.versionCode) && res.editionIssue) {
+    //         //如果是wgt升级，并且是静默更新 （注意！！！ 如果是手动检查新版本，就不用判断静默更新，请直接跳转更新页，不然点击检查新版本后会没反应）
+    //         if (res.packageType && res.editionSilence) {
+    //           //调用静默更新方法 传入下载地址
+    //           silenceUpdate(res.editionUrl)
+    //         } else {
+    //           //跳转更新页面 （注意！！！如果pages.json第一页的代码里有一打开就跳转其他页面的操作，下面这行代码最好写在setTimeout里面设置延时3到5秒再执行）
+    //           setTimeout(() => {
+    //             console.log('update.')
+    //             uni.navigateTo({
+    //               url: '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update?obj=' +
+    //                 JSON.stringify({
+    //                   describe: res.description,
+    //                   edition_url: res.editionUrl,
+    //                   edition_force: res.editionForce,
+    //                   package_type: res.packageType,
+    //                   edition_issue: res.editionIssue,
+    //                   edition_number: res.editionNumber,
+    //                   edition_name: res.editionName,
+    //                   edition_silence: res.editionSilence
+    //                 })
+    //             })
+    //           }, 5000)
+    //         }
+    //       } else {
+    //         // 如果是手动检查新版本 需开启以下注释
+    //         /* uni.showModal({
+    //           title: '提示',
+    //           content: '已是最新版本',
+    //           showCancel: false
+    //         }) */
+    //       }
+    //     })
+    //     .catch(err => {
+    //       console.log('errr', err)
+    //       console.log(err)
+    //     })
+    // })
     //#endif
   },
   onHide: function () {
     console.log('App Hide');
+    // #ifdef APP-PLUS
+    __disableNfcForegroundDispatch()
+    // #endif
   },
 };
 </script>

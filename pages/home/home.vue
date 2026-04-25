@@ -157,6 +157,13 @@ const createFeatureDemoList = () => [
     icon: '/static/image/menu/feature-10.png',
     isDemo: true,
   },
+  {
+    key: 'energy',
+    label: t('energy.pageTitle'),
+    icon: '/static/image/menu/feature-1.png',
+    isDemo: true,
+    url: '/pages/energy/energy',
+  },
 ];
 
 const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
@@ -208,6 +215,9 @@ const onCommonFeatureAction = () => {
 };
 const onFeatureItemClick = item => {
   console.log('onFeatureItemClick', item);
+  if (item?.url) {
+    uni.navigateTo({ url: item.url });
+  }
 };
 const onHomeSearchClick = () => {
   uni.navigateTo({

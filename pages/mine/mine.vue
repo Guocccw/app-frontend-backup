@@ -11,10 +11,10 @@
         </view>
       </view>
       <view class="actions">
-        <view class="icon-btn" hover-class="icon-btn-active">
+        <view class="icon-btn" hover-class="icon-btn-active" @click="navigateToScan">
           <image class="icon-scan" src="/static/image/mine/scan.png"></image>
         </view>
-        <view class="icon-btn" hover-class="icon-btn-active" @click="navigateToSettings">
+        <view class="icon-btn" hover-class="icon-btn-active" @click="showScanOptions">
           <image class="icon-settings" src="/static/image/mine/settings.png"></image>
         </view>
       </view>
@@ -119,6 +119,32 @@ const actionList = computed(() => [
   { name: t('mine.about'), icon: '/static/image/mine/about.png' }
 ]);
 
+const navigateToScan = () => {
+  uni.navigateTo({
+    url: '/pages/mine/scan/code'
+  });
+};
+
+const showScanOptions = () => {
+  // 显示选择菜单，让用户选择扫码或随手拍
+  uni.showActionSheet({
+    itemList: ['扫码', '随手拍'],
+    success: (res) => {
+      if (res.tapIndex === 0) {
+        // 扫码
+        uni.navigateTo({
+          url: '/pages/mine/scan/code'
+        });
+      } else if (res.tapIndex === 1) {
+        // 随手拍
+        uni.navigateTo({
+          url: '/pages/mine/scan/quick-report'
+        });
+      }
+    }
+  });
+};
+
 const navigateToSettings = () => {
 };
 
@@ -200,7 +226,7 @@ const handleLogout = async () => {
   background-color: #F4F5F7;
   position: relative;
   padding-bottom: 40rpx;
-  font-family: "PingFang SC", sans-serif;
+  // font-family: "PingFang SC", sans-serif;
   padding: 0 40rpx;
 
   /* 顶部渐变背景 */
