@@ -1,1 +1,15 @@
-﻿{}
+﻿{
+  "energy.pageTitle": "Energy Management",
+  "energy.electricityConsumption": "Clinker Comprehensive Electricity Consumption (Unit)",
+  "energy.enterpriseEnergyStructure": "Enterprise Energy Structure",
+  "energy.iconElectric": "⚡",
+  "energy.iconFire": "🔥",
+  "energy.iconWater": "💧",
+  "energy.barConsumption": "Bar Consumption",
+  "energy.lineConsumption": "Line Consumption",
+  "energy.energyA": "Energy A",
+  "energy.energyB": "Energy B",
+  "energy.energyC": "Energy C",
+  "energy.energyD": "Energy D"
+}
+

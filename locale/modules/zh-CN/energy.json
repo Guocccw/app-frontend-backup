@@ -1,1 +1,15 @@
-﻿{}
+﻿{
+  "energy.pageTitle": "能源管理",
+  "energy.electricityConsumption": "熟料综合电耗 (单位)",
+  "energy.enterpriseEnergyStructure": "企业能源结构",
+  "energy.iconElectric": "⚡",
+  "energy.iconFire": "🔥",
+  "energy.iconWater": "💧",
+  "energy.barConsumption": "柱状能耗",
+  "energy.lineConsumption": "折线能耗",
+  "energy.energyA": "能源A",
+  "energy.energyB": "能源B",
+  "energy.energyC": "能源C",
+  "energy.energyD": "能源D"
+}
+

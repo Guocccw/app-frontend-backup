@@ -38,5 +38,17 @@
   "device.selectOrg": "Please select organization",
   "device.loading": "Loading...",
   "device.networkError": "Network error, please try again"
+  ,
+  "device.rfidDraftTitle": "RFID to bind",
+  "device.rfidDraftTip": "Supports comma-separated batch input",
+  "device.addRfidTitle": "Add RFID",
+  "device.inputRfidComma": "Enter RFID(s), separated by commas",
+  "device.addToDraft": "Add to pending",
+  "device.unbindConfirmTitle": "Confirm unbind",
+  "device.unbindConfirmContent": "Are you sure to unbind RFID",
+  "device.unbindSuccess": "Unbound successfully",
+  "device.unbindFail": "Unbind failed",
+  "device.nfcPleaseNear": "Please bring the NFC tag close",
+  "device.rfidAlreadyAdded": "RFID already exists"
 }
 

@@ -38,5 +38,17 @@
   "device.selectOrg": "请选择组织",
   "device.loading": "加载中...",
   "device.networkError": "网络异常，请重试"
+  ,
+  "device.rfidDraftTitle": "待绑定RFID",
+  "device.rfidDraftTip": "支持逗号分隔批量添加",
+  "device.addRfidTitle": "添加RFID",
+  "device.inputRfidComma": "请输入RFID，多个用英文逗号分隔",
+  "device.addToDraft": "加入待绑定",
+  "device.unbindConfirmTitle": "确认解绑",
+  "device.unbindConfirmContent": "确定要解绑RFID",
+  "device.unbindSuccess": "解绑成功",
+  "device.unbindFail": "解绑失败",
+  "device.nfcPleaseNear": "请将NFC标签靠近",
+  "device.rfidAlreadyAdded": "该RFID已存在"
 }
 
