@@ -42,7 +42,7 @@ const props = defineProps({
   showBack: { type: Boolean, default: true },
   backText: { type: String, default: '' },
   tintColor: { type: String, default: '#1a1a1a' },
-  bgColor: { type: String, default: 'rgba(255, 255, 255, 0.8)' },
+  bgColor: { type: String, default: 'transparent' },
   blur: { type: Boolean, default: true },
   // 是否使用自定义左侧内容（为 true 时不显示默认返回按钮）
   customLeft: { type: Boolean, default: false }

@@ -3,28 +3,28 @@
     <!-- 顶部蓝色背景与导航 -->
     <view class="header-bg">
       <view class="nav-bar">
-        <text class="icon-back">‹</text>
+        <text class="icon-back" @click="goBack">‹</text>
         <text class="nav-title">能源概览</text>
       </view>
 
       <!-- 筛选区 -->
       <view class="filter-section">
-        <!-- 生产线下拉：靠内容和 padding 撑开，不写死宽 -->
-        <view class="line-picker">
-          <text>{{ currentLine }}</text>
+        <!-- 生产线下拉 -->
+        <view class="line-picker" @click="showLinePicker = true">
+          <text>{{ currentLineName || '请选择产线' }}</text>
           <text class="arrow">v</text>
         </view>
 
-        <!-- 时间筛选容器：利用 flex 左右两端对齐 -->
+        <!-- 时间筛选容器 -->
         <view class="time-filter">
-          <view class="date-text">
+          <view class="date-text" @click="showDatePicker = true">
             <text>{{ currentDate }}</text>
             <text class="arrow">▼</text>
           </view>
 
           <view class="tabs-wrap">
             <view v-for="(tab, index) in timeTabs" :key="index"
-              :class="['tab-item', activeTab === index ? 'active' : '']" @click="activeTab = index">
+              :class="['tab-item', activeTab === index ? 'active' : '']" @click="onTimeTabChange(index)">
               {{ tab }}
             </view>
           </view>
@@ -36,24 +36,28 @@
     <view class="card trend-card">
       <view class="card-title">企业能耗趋势</view>
 
-      <!-- KPI 数据行：利用 flex: 1 均分宽度 -->
+      <!-- KPI 数据行 -->
       <view class="kpi-row">
-        <view class="kpi-box">
+        <view class="kpi-box kpi-box-current">
           <text class="kpi-label">本期</text>
-          <text class="kpi-val">58.25</text>
+          <text class="kpi-val kpi-val-current">{{ kpiData.current || '-' }}</text>
         </view>
-        <view class="kpi-box">
+        <view class="kpi-box kpi-box-compare">
           <text class="kpi-label">上期</text>
           <view class="val-group">
-            <text class="kpi-val">53.25</text>
-            <text class="kpi-rate up">+9.5%</text>
+            <text class="kpi-val">{{ kpiData.previous || '-' }}</text>
+            <text :class="['kpi-rate', kpiData.previousRate >= 0 ? 'up' : 'down']">
+              {{ kpiData.previousRate >= 0 ? '+' : '' }}{{ kpiData.previousRate || '-' }}%
+            </text>
           </view>
         </view>
-        <view class="kpi-box">
+        <view class="kpi-box kpi-box-compare">
           <text class="kpi-label">去年同期</text>
           <view class="val-group">
-            <text class="kpi-val">53.25</text>
-            <text class="kpi-rate up">+7.5%</text>
+            <text class="kpi-val">{{ kpiData.yearOneYear || '-' }}</text>
+            <text :class="['kpi-rate', kpiData.yearRate >= 0 ? 'up' : 'down']">
+              {{ kpiData.yearRate >= 0 ? '+' : '' }}{{ kpiData.yearRate || '-' }}%
+            </text>
           </view>
         </view>
       </view>
@@ -61,21 +65,20 @@
       <view class="chart-header">
         <text class="chart-title">熟料综合电耗 (单位)</text>
         <view class="chart-tools">
-          <view v-for="(icon, idx) in chartIcons" :key="idx" :class="['tool-icon', activeIcon === idx ? 'active' : '']"
-            @click="activeIcon = idx">
-            <image :src="activeIcon === idx ? icon.active : icon.default" class="tool-img" />
+          <view v-for="(medium, idx) in mediumList" :key="idx"
+            :class="['tool-icon', currentMediumId === medium.id ? 'active' : '']" @click="onMediumChange(medium)">
+            <image :src="getMediumIcon(medium.icon)" class="tool-img" />
           </view>
         </view>
       </view>
 
-      <!-- 图表容器：ECharts 必须指定高度 -->
+      <!-- 图表容器 -->
       <view class="chart-container">
         <l-echart ref="trendChartRef"></l-echart>
       </view>
     </view>
 
     <!-- 模块二 & 三：企业能源结构与列表 -->
-    <!-- 外层卡片仅给 padding，高度由内容自适应撑开 -->
     <view class="card energy-struct-card">
       <view class="card-title">企业能源结构</view>
 
@@ -83,18 +86,18 @@
         <l-echart ref="pieChartRef"></l-echart>
       </view>
 
-      <!-- 列表内容：不再写死 138px，使用 flex-column 和 gap/padding 自然撑开 -->
+      <!-- 列表内容 -->
       <view class="list-card" v-for="(item, index) in listData" :key="index">
         <view class="list-header">
           <text class="list-title">{{ item.name }}</text>
-          <text class="list-unit">单位</text>
+          <text class="list-unit">{{ item.unit || '单位' }}</text>
         </view>
 
         <view class="list-rate-row">
           <text :class="['rate-icon', item.isUp ? 'up' : 'down']">
             {{ item.isUp ? '↑' : '↓' }}
           </text>
-          <text :class="['rate-val', !item.isUp ? 'down' : 'up']">
+          <text :class="['rate-val', item.isUp ? 'up' : 'down']">
             {{ item.rate }}%
           </text>
           <text class="rate-label">环比增长</text>
@@ -118,40 +121,116 @@
       </view>
     </view>
 
+    <!-- 产线选择器 -->
+    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
+
+    <!-- 日期选择器 -->
+    <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
   </view>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, nextTick } from 'vue'
+import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
+import { userInfoStore } from '@/stores/user'
 
-const currentLine = ref('1号生产线')
-const currentDate = ref('2025-05-25')
+// 获取用户信息
+const userStore = userInfoStore()
+const orgId = computed(() => userStore.userInfo?.currentOrgId || '')
+
+// 产线相关
+const lineList = ref([])
+const currentLineName = ref('')
+const currentObjId = ref('')
+const showLinePicker = ref(false)
+const lineColumns = computed(() => [lineList.value.map(item => item.name)])
+
+// 介质相关
+const mediumList = ref([])
+const currentMediumId = ref('')
+
+// 时间相关
+const currentDate = ref('')
 const timeTabs = ['日', '周', '月', '年']
 const activeTab = ref(0)
+const currentDatetime = ref(0)
+const sourceSpanCode = ref('DAY')
+const showDatePicker = ref(false)
 
-const chartIcons = reactive([
-  { default: '/static/image/home-energy/icon-1.png', active: '/static/image/home-energy/icon-1-active.png' },
-  { default: '/static/image/home-energy/icon-2.png', active: '/static/image/home-energy/icon-2-active.png' },
-  { default: '/static/image/home-energy/icon-3.png', active: '/static/image/home-energy/icon-3-active.png' }
-])
-const activeIcon = ref(0)
+// 日期选择器列数据
+const dateColumns = computed(() => {
+  const now = new Date()
+  const currentYear = now.getFullYear()
 
-const listData = reactive([
-  { name: '石灰石破损电耗', rate: '58.25', isUp: true, current: 24.5, prev: 24.5, currentPercent: 75, prevPercent: 45 },
-  { name: '石灰石破损电耗', rate: '58.25', isUp: true, current: 24.5, prev: 24.5, currentPercent: 75, prevPercent: 45 },
-  { name: '石灰石破损电耗', rate: '58.25', isUp: false, current: 24.5, prev: 24.5, currentPercent: 75, prevPercent: 45 }
-])
+  // 生成年份选项（最近5年，最近的在前）
+  const years = Array.from({ length: 5 }, (_, i) => `${currentYear - i}年`)
+
+  if (activeTab.value === 0) {
+    // 日：年-月-日
+    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
+    const days = Array.from({ length: 31 }, (_, i) => `${i + 1}日`)
+    return [years, months, days]
+  } else if (activeTab.value === 1) {
+    // 周：年-周
+    const weeks = Array.from({ length: 52 }, (_, i) => `第${i + 1}周`)
+    return [years, weeks]
+  } else if (activeTab.value === 2) {
+    // 月：年-月
+    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
+    return [years, months]
+  } else {
+    // 年：年（最近10年，最近的在前）
+    const yearRange = Array.from({ length: 10 }, (_, i) => `${currentYear - i}年`)
+    return [yearRange]
+  }
+})
+
+// 数据相关
+const kpiData = reactive({
+  current: 0,
+  previous: 0,
+  previousRate: 0,
+  yearOneYear: 0,
+  yearRate: 0
+})
+
+const listData = reactive([])
 
 const trendChartRef = ref(null)
 const pieChartRef = ref(null)
 
-// --- 图表配置项与初始化 ---
-const trendOption = {
-  grid: { top: 30, right: 10, bottom: 20, left: 30, containLabel: true },
+// 图表配置项
+const trendOption = reactive({
+  tooltip: {
+    trigger: 'axis',
+    axisPointer: {
+      type: 'line',
+      lineStyle: {
+        color: '#3A8DFE',
+        width: 2,
+        type: 'dashed'
+      }
+    },
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    textStyle: {
+      color: '#fff',
+      fontSize: 12
+    },
+    padding: [8, 12],
+    formatter: function (params) {
+      if (!params || params.length === 0) return ''
+      let result = params[0].axisValue + '\n'
+      params.forEach(item => {
+        result += item.marker + ' ' + item.seriesName + ': ' + item.value + '\n'
+      })
+      return result
+    }
+  },
+  grid: { top: 30, right: 0, bottom: 20, left: 10, containLabel: true },
   xAxis: {
     type: 'category',
-    data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+    data: [],
     axisLine: { show: false },
     axisTick: { show: false },
     axisLabel: { color: '#999', fontSize: 10 }
@@ -167,7 +246,7 @@ const trendOption = {
       type: 'bar',
       barWidth: 8,
       itemStyle: { color: '#3A8DFE', borderRadius: [4, 4, 0, 0] },
-      data: [12, 13, 15, 10, 17, 18, 18, 10, 17, 14, 16, 10]
+      data: []
     },
     {
       name: '上期',
@@ -177,12 +256,22 @@ const trendOption = {
       symbolSize: 4,
       itemStyle: { color: '#FFAA33' },
       lineStyle: { width: 2 },
-      data: [15, 7, 23, 7, 12, 11, 2, 18, 7, 12, 5, 13]
+      data: []
     }
   ]
-}
+})
 
-const pieOption = {
+const pieOption = reactive({
+  tooltip: {
+    trigger: 'item',
+    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    textStyle: {
+      color: '#fff',
+      fontSize: 12
+    },
+    padding: [8, 12],
+    formatter: '{a}\n{b}: {c} ({d}%)'
+  },
   color: ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'],
   series: [
     {
@@ -197,34 +286,393 @@ const pieOption = {
         fontSize: 12
       },
       labelLine: { smooth: 0.2, length: 15, length2: 15, lineStyle: { width: 1 } },
-      data: [
-        { value: 43, name: '能源A' },
-        { value: 24, name: '能源B' },
-        { value: 4, name: '能源C' },
-        { value: 8, name: '能源D' },
-        { value: 21, name: '能源E' }
-      ]
+      data: []
     }
   ]
+})
+
+// 获取介质图标
+const getMediumIcon = (icon) => {
+  const iconMap = {
+    'TECHNOLOGY': '/static/image/home-energy/icon-1-active.png',
+    'WATER': '/static/image/home-energy/icon-2-active.png',
+    'FIRE': '/static/image/home-energy/icon-3-active.png'
+  }
+  return iconMap[icon] || '/static/image/home-energy/icon-1-active.png'
 }
 
+// 返回上一页
+const goBack = () => {
+  uni.navigateBack()
+}
+
+// 加载产线列表
+const loadLineList = async () => {
+  try {
+    const res = await uni.$API.energy.getAllLineAndGyd(orgId.value)
+    lineList.value = res.data || []
+    if (lineList.value.length > 0) {
+      currentLineName.value = lineList.value[0].name
+      currentObjId.value = lineList.value[0].id
+    }
+  } catch (error) {
+    console.error('加载产线列表失败:', error)
+  }
+}
+
+// 加载介质列表
+const loadMediumList = async () => {
+  try {
+    if (!currentObjId.value) return
+    const res = await uni.$API.energy.getMediumByObj(currentObjId.value, 'AREA')
+    mediumList.value = res.data || []
+    if (mediumList.value.length > 0) {
+      currentMediumId.value = mediumList.value[0].id
+    }
+  } catch (error) {
+    console.error('加载介质列表失败:', error)
+  }
+}
+
+// 加载能源概览数据
+const loadEnergyOverview = async () => {
+  try {
+    if (!currentMediumId.value || !currentObjId.value || !currentDatetime.value) return
+
+    const params = {
+      datetime: currentDatetime.value,
+      mediumId: currentMediumId.value,
+      objId: currentObjId.value,
+      objType: 'AREA',
+      orgId: orgId.value,
+      sourceSpanCode: sourceSpanCode.value
+    }
+
+    const res = await uni.$API.energy.getEnergyOverview(params)
+    const data = res.data
+
+    console.log('=== 能源概览数据 ===')
+    console.log('当前选择的产线:', currentLineName.value, currentObjId.value)
+    console.log('当前选择的介质:', mediumList.value.find(m => m.id === currentMediumId.value)?.name, currentMediumId.value)
+    console.log('完整返回数据:', data)
+    console.log('whole.total:', data.whole?.total)
+
+    // 更新 KPI 数据
+    if (data.whole && data.whole.total) {
+      const total = data.whole.total
+      kpiData.current = total.current !== null && total.current !== undefined
+        ? Number(total.current.toFixed(2))
+        : 0
+      kpiData.previous = total.previous !== null && total.previous !== undefined
+        ? Number(total.previous.toFixed(2))
+        : 0
+      kpiData.yearOneYear = total.yearOneYear !== null && total.yearOneYear !== undefined
+        ? Number(total.yearOneYear.toFixed(2))
+        : 0
+
+      // 计算环比
+      if (total.previous && total.previous !== 0) {
+        kpiData.previousRate = Number((((total.current - total.previous) / total.previous) * 100).toFixed(2))
+      }
+      if (total.yearOneYear && total.yearOneYear !== 0) {
+        kpiData.yearRate = Number((((total.current - total.yearOneYear) / total.yearOneYear) * 100).toFixed(2))
+      }
+    }
+
+    // 更新图表数据
+    updateChartData(data)
+
+    // 更新列表数据
+    if (data.parts && data.parts.length > 0) {
+      listData.splice(0, listData.length, ...data.parts.map(item => {
+        const current = item.partData?.current !== null && item.partData?.current !== undefined
+          ? Number(item.partData.current.toFixed(2))
+          : 0
+        const previous = item.partData?.previous !== null && item.partData?.previous !== undefined
+          ? Number(item.partData.previous.toFixed(2))
+          : 0
+        const maxVal = Math.max(current, previous, 1)
+
+        return {
+          name: item.partName,
+          rate: previous !== 0
+            ? Number((((current - previous) / previous) * 100).toFixed(2))
+            : 0,
+          isUp: current > previous,
+          current: current,
+          prev: previous,
+          currentPercent: (current / maxVal * 100).toFixed(0),
+          prevPercent: (previous / maxVal * 100).toFixed(0),
+          unit: item.unit || ''
+        }
+      }))
+    }
+
+    // 更新饼图数据
+    updatePieChart(data.parts)
+
+  } catch (error) {
+    console.error('加载能源概览数据失败:', error)
+  }
+}
+
+// 更新图表数据
+const updateChartData = (data) => {
+  // 从接口返回的时间序列数据中提取
+  if (data.whole && data.whole.list && data.whole.list.length > 0) {
+    // 提取时间轴数据
+    const xAxisData = data.whole.list.map(item => {
+      const date = new Date(item.gathertime)
+      return formatAxisLabel(date, sourceSpanCode.value)
+    })
+    trendOption.xAxis.data = xAxisData
+
+    // 提取本期数据（保留2位小数）
+    trendOption.series[0].data = data.whole.list.map(item =>
+      item.value.current !== null && item.value.current !== undefined
+        ? Number(item.value.current.toFixed(2))
+        : 0
+    )
+
+    // 提取上期数据（保留2位小数）
+    trendOption.series[1].data = data.whole.list.map(item =>
+      item.value.previous !== null && item.value.previous !== undefined
+        ? Number(item.value.previous.toFixed(2))
+        : 0
+    )
+  } else {
+    // 如果没有时间序列数据，使用空数组
+    const xAxisData = generateXAxisData(sourceSpanCode.value)
+    trendOption.xAxis.data = xAxisData
+    trendOption.series[0].data = []
+    trendOption.series[1].data = []
+  }
+
+  // 刷新图表
+  refreshTrendChart()
+}
+
+// 格式化坐标轴标签
+const formatAxisLabel = (date, spanCode) => {
+  switch (spanCode) {
+    case 'DAY':
+      return `${date.getHours()}:00`
+    case 'WEEK':
+      const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+      return weekdays[date.getDay()]
+    case 'MONTH':
+      return `${date.getDate()}日`
+    case 'YEAR':
+      return `${date.getMonth() + 1}月`
+    default:
+      return ''
+  }
+}
+
+// 生成 x 轴数据
+const generateXAxisData = (spanCode) => {
+  switch (spanCode) {
+    case 'DAY':
+      return Array.from({ length: 24 }, (_, i) => `${i}:00`)
+    case 'WEEK':
+      return ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+    case 'MONTH':
+      return Array.from({ length: 30 }, (_, i) => `${i + 1}日`)
+    case 'YEAR':
+      return ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+    default:
+      return []
+  }
+}
+
+// 更新饼图
+const updatePieChart = (parts) => {
+  if (!parts || parts.length === 0) return
+
+  pieOption.series[0].data = parts.map(item => ({
+    value: item.partData?.current !== null && item.partData?.current !== undefined
+      ? Number(item.partData.current.toFixed(2))
+      : 0,
+    name: item.partName
+  }))
+
+  refreshPieChart()
+}
+
+// 刷新趋势图表
+const refreshTrendChart = () => {
+  nextTick(() => {
+    setTimeout(() => {
+      if (trendChartRef.value) {
+        trendChartRef.value.init(echarts, chart => {
+          chart.setOption(trendOption, true)
+        })
+      }
+    }, 100)
+  })
+}
+
+// 刷新饼图
+const refreshPieChart = () => {
+  nextTick(() => {
+    setTimeout(() => {
+      if (pieChartRef.value) {
+        pieChartRef.value.init(echarts, chart => {
+          chart.setOption(pieOption, true)
+        })
+      }
+    }, 100)
+  })
+}
+
+// 初始化图表
 const initCharts = () => {
-  setTimeout(() => {
-    if (trendChartRef.value) {
-      trendChartRef.value.init(echarts, chart => {
-        chart.setOption(trendOption)
-      })
-    }
-    if (pieChartRef.value) {
-      pieChartRef.value.init(echarts, chart => {
-        chart.setOption(pieOption)
-      })
-    }
-  }, 200)
+  nextTick(() => {
+    setTimeout(() => {
+      if (trendChartRef.value) {
+        trendChartRef.value.init(echarts, chart => {
+          chart.setOption(trendOption)
+        })
+      }
+      if (pieChartRef.value) {
+        pieChartRef.value.init(echarts, chart => {
+          chart.setOption(pieOption)
+        })
+      }
+    }, 300)
+  })
 }
 
-onMounted(() => {
+// 设置默认日期为今天
+const setDefaultDate = () => {
+  const now = new Date()
+  currentDatetime.value = now.getTime()
+
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  currentDate.value = `${year}-${month}-${day}`
+}
+
+// 切换时间维度
+const onTimeTabChange = (index) => {
+  activeTab.value = index
+  const spanCodes = ['DAY', 'WEEK', 'MONTH', 'YEAR']
+  sourceSpanCode.value = spanCodes[index]
+
+  // 更新日期显示
+  updateDateDisplay()
+
+  // 重新加载数据
+  loadEnergyOverview()
+}
+
+// 更新日期显示
+const updateDateDisplay = () => {
+  const now = new Date(currentDatetime.value)
+  const year = now.getFullYear()
+
+  if (activeTab.value === 0) {
+    // 日
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const day = String(now.getDate()).padStart(2, '0')
+    currentDate.value = `${year}-${month}-${day}`
+  } else if (activeTab.value === 1) {
+    // 周
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    const day = String(now.getDate()).padStart(2, '0')
+    currentDate.value = `${year}-${month}-${day}`
+  } else if (activeTab.value === 2) {
+    // 月
+    const month = String(now.getMonth() + 1).padStart(2, '0')
+    currentDate.value = `${year}-${month}`
+  } else {
+    // 年
+    currentDate.value = `${year}年`
+  }
+}
+
+// 产线选择确认
+const onLineConfirm = (e) => {
+  const selectedLineName = e.value[0]
+  const selectedLine = lineList.value.find(item => item.name === selectedLineName)
+
+  if (selectedLine) {
+    currentLineName.value = selectedLine.name
+    currentObjId.value = selectedLine.id
+
+    // 重新加载介质和概览数据
+    loadMediumList().then(() => {
+      loadEnergyOverview()
+    })
+  }
+
+  showLinePicker.value = false
+}
+
+// 日期选择确认
+const onDateConfirm = (e) => {
+  let selectedDate = new Date()
+
+  if (activeTab.value === 0) {
+    // 日：年-月-日
+    const year = parseInt(e.value[0])
+    const month = parseInt(e.value[1]) - 1
+    const day = parseInt(e.value[2])
+    selectedDate = new Date(year, month, day)
+  } else if (activeTab.value === 1) {
+    // 周：年-第几周
+    const year = parseInt(e.value[0])
+    const week = parseInt(e.value[1].replace('第', '').replace('周', ''))
+    // 计算该周周一的日期
+    const firstDayOfYear = new Date(year, 0, 1)
+    const daysOffset = (week - 1) * 7 - firstDayOfYear.getDay() + 1
+    selectedDate = new Date(year, 0, 1 + daysOffset)
+  } else if (activeTab.value === 2) {
+    // 月：年-月
+    const year = parseInt(e.value[0])
+    const month = parseInt(e.value[1]) - 1
+    selectedDate = new Date(year, month, 1)
+  } else {
+    // 年
+    const year = parseInt(e.value[0])
+    selectedDate = new Date(year, 0, 1)
+  }
+
+  currentDatetime.value = selectedDate.getTime()
+  updateDateDisplay()
+  showDatePicker.value = false
+
+  // 重新加载数据
+  loadEnergyOverview()
+}
+
+// 切换介质
+const onMediumChange = (medium) => {
+  currentMediumId.value = medium.id
+  loadEnergyOverview()
+}
+
+// 页面初始化
+const initPage = async () => {
+  // 1. 加载产线列表
+  await loadLineList()
+
+  // 2. 加载介质列表
+  await loadMediumList()
+
+  // 3. 设置默认日期
+  setDefaultDate()
+
+  // 4. 初始化图表
   initCharts()
+
+  // 5. 加载能源概览数据
+  await loadEnergyOverview()
+}
+
+onReady(() => {
+  initPage()
 })
 </script>
 
@@ -368,7 +816,6 @@ onMounted(() => {
 
 /* 利用 flex: 1 均分，不写死宽 */
 .kpi-box {
-  flex: 1;
   display: flex;
   flex-direction: column;
   padding: 16rpx;
@@ -376,6 +823,25 @@ onMounted(() => {
   border-radius: 12rpx;
   border: 1rpx solid rgba(20, 86, 240, 0.08);
   background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+}
+
+/* 本期数据块 - 更紧凑，不包含环比 */
+.kpi-box-current {
+  flex: 0.8;
+  padding: 20rpx 16rpx;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 对比数据块（上期、去年同期）- 包含环比 */
+.kpi-box-compare {
+  flex: 1.1;
+}
+
+.kpi-val-current {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1677FF;
 }
 
 .kpi-label {
@@ -400,6 +866,10 @@ onMounted(() => {
 
   &.up {
     color: #FC584E;
+  }
+
+  &.down {
+    color: #10B981;
   }
 }
 
@@ -550,8 +1020,8 @@ onMounted(() => {
 }
 
 .progress-value {
-  width: 60rpx;
-  font-size: 24rpx;
+  width: 95rpx;
+  font-size: 22rpx;
   color: #666;
   text-align: right;
 }

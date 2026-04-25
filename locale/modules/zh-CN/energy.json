@@ -1,7 +1,11 @@
 ﻿{
   "energy.pageTitle": "能源管理",
   "energy.electricityConsumption": "熟料综合电耗 (单位)",
+  "energy.enterpriseEnergyTrend": "企业能耗趋势",
   "energy.enterpriseEnergyStructure": "企业能源结构",
+  "energy.currentPeriod": "本期",
+  "energy.previousPeriod": "上期",
+  "energy.samePeriodLastYear": "去年同期",
   "energy.iconElectric": "⚡",
   "energy.iconFire": "🔥",
   "energy.iconWater": "💧",
@@ -10,6 +14,9 @@
   "energy.energyA": "能源A",
   "energy.energyB": "能源B",
   "energy.energyC": "能源C",
-  "energy.energyD": "能源D"
+  "energy.energyD": "能源D",
+  "energy.selectProductionLine": "请选择产线",
+  "energy.unit": "单位",
+  "energy.ringGrowth": "环比增长"
 }
 

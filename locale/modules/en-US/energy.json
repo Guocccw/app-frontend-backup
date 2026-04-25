@@ -1,7 +1,11 @@
 ﻿{
   "energy.pageTitle": "Energy Management",
   "energy.electricityConsumption": "Clinker Comprehensive Electricity Consumption (Unit)",
+  "energy.enterpriseEnergyTrend": "Enterprise Energy Trend",
   "energy.enterpriseEnergyStructure": "Enterprise Energy Structure",
+  "energy.currentPeriod": "Current Period",
+  "energy.previousPeriod": "Previous Period",
+  "energy.samePeriodLastYear": "Same Period Last Year",
   "energy.iconElectric": "⚡",
   "energy.iconFire": "🔥",
   "energy.iconWater": "💧",
@@ -10,6 +14,9 @@
   "energy.energyA": "Energy A",
   "energy.energyB": "Energy B",
   "energy.energyC": "Energy C",
-  "energy.energyD": "Energy D"
+  "energy.energyD": "Energy D",
+  "energy.selectProductionLine": "Select Production Line",
+  "energy.unit": "Unit",
+  "energy.ringGrowth": "Ring Growth"
 }
 

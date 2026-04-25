@@ -1,143 +1,156 @@
 <template>
-  <view class="scan-container">
-    <view class="camera-preview">
-      <image class="bg-image" src="/static/truck.jpg" mode="aspectFill" />
-    </view>
+  <view class="scan-page">
+    <custom-nav-bar title="扫码" :tintColor="'#fff'" class="nav-bar" />
 
-    <view class="mask">
-      <view class="scan-box">
-        <view class="corner top-left"></view>
-        <view class="corner top-right"></view>
-        <view class="corner bottom-left"></view>
-        <view class="corner bottom-right"></view>
+    <view class="overlay-container">
+      <view class="scan-window">
+        <view class="corner corner-tl"></view>
+        <view class="corner corner-tr"></view>
+        <view class="corner corner-bl"></view>
+        <view class="corner corner-br"></view>
         <view class="scan-line"></view>
       </view>
-      <text class="hint">将二维码/条码放入框内，即可自动扫描</text>
     </view>
 
-    <view class="bottom-nav">
-      <view class="nav-item active">扫码</view>
-      <view class="nav-item" @click="$emit('switch', 'report')">随手拍</view>
+    <view class="footer-safe-area">
+      <text class="hint-text">将二维码放入框内，即可自动扫描</text>
     </view>
   </view>
 </template>
 
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+
+let barcode = null
+const isReady = ref(false)
+
+onMounted(() => {
+  // #ifdef APP-PLUS
+  const sys = uni.getSystemInfoSync()
+  // 核心计算：避开顶部导航栏 (状态栏 + 44)
+  const top = sys.statusBarHeight + 44
+  // 底部留出 150px 给 Vue 显示文字和按钮
+  const bottomSpace = 150
+  const height = sys.screenHeight - top - bottomSpace
+
+  setTimeout(() => {
+    createBarcode(top, height)
+  }, 400)
+  // #endif
+})
+
+const createBarcode = (top, height) => {
+  const currentWebview = getCurrentPages()[getCurrentPages().length - 1].$getAppWebview()
+
+  if (!barcode) {
+    // 创建原生控件
+    barcode = plus.barcode.create('barcode', [plus.barcode.QR], {
+      top: top + 'px',
+      left: '0px',
+      width: '100%',
+      height: height + 'px',
+      position: 'absolute',
+      frameColor: 'transparent',
+      scanbarColor: 'transparent',
+      autoZoom: true // 开启自动缩放
+    })
+
+    barcode.onmarked = (type, result) => {
+      uni.vibrateShort()
+      uni.showToast({ title: '扫码成功' })
+      setTimeout(() => closeScan(), 800)
+    }
+
+    currentWebview.append(barcode)
+  }
+
+  barcode.start()
+  isReady.value = true
+}
+
+const closeScan = () => {
+  if (barcode) {
+    barcode.close()
+    barcode = null
+  }
+  uni.navigateBack()
+}
+
+onUnmounted(() => {
+  if (barcode) barcode.close()
+})
+</script>
+
 <style lang="scss" scoped>
-.scan-container {
-  position: relative;
+.scan-page {
+  width: 100vw;
   height: 100vh;
+  background-color: #000; // 整个背景黑色
+}
+
+.nav-bar {
+  position: relative;
+  z-index: 100;
   background-color: #000;
-
-  .camera-preview {
-    width: 100%;
-    height: 100%;
-
-    .bg-image {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .mask {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.3);
-
-    .scan-box {
-      width: 500rpx;
-      height: 500rpx;
-      border: 1rpx solid rgba(255, 255, 255, 0.2);
-      position: relative;
-
-      .corner {
-        position: absolute;
-        width: 40rpx;
-        height: 40rpx;
-        border: 6rpx solid #fff;
-      }
-
-      .top-left {
-        top: -2rpx;
-        left: -2rpx;
-        border-right: none;
-        border-bottom: none;
-      }
-
-      .top-right {
-        top: -2rpx;
-        right: -2rpx;
-        border-left: none;
-        border-bottom: none;
-      }
-
-      .bottom-left {
-        bottom: -2rpx;
-        left: -2rpx;
-        border-right: none;
-        border-top: none;
-      }
-
-      .bottom-right {
-        bottom: -2rpx;
-        right: -2rpx;
-        border-left: none;
-        border-top: none;
-      }
-
-      .scan-line {
-        width: 100%;
-        height: 4rpx;
-        background: linear-gradient(to right, transparent, #3a8ee6, transparent);
-        position: absolute;
-        animation: scan 3s infinite linear;
-      }
-    }
-
-    .hint {
-      color: #ccc;
-      font-size: 24rpx;
-      margin-top: 40rpx;
-    }
-  }
-
-  @keyframes scan {
-    0% {
-      top: 0;
-    }
-
-    100% {
-      top: 100%;
-    }
-  }
 }
 
-.bottom-nav {
-  position: absolute;
+/* 装饰层：中间的框 */
+.overlay-container {
+  position: fixed;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
+  pointer-events: none; // 禁止捕获手势，确保缩放手势穿透
+}
+
+.scan-window {
+  width: 480rpx;
+  height: 480rpx;
+  position: relative;
+  /* 不加 box-shadow，防止覆盖整个屏幕导致手势失效 */
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 底部文字区：这里是不透明的，因为 barcode 没覆盖到这里 */
+.footer-safe-area {
+  position: fixed;
   bottom: 0;
+  left: 0;
   width: 100%;
-  height: 120rpx;
+  height: 300rpx; // 对应上面留出的 bottomSpace
+  background-color: #000; // 纯黑背景，确保文字 100% 可见
   display: flex;
-  background: rgba(0, 0, 0, 0.8);
-  padding-bottom: env(safe-area-inset-bottom);
-
-  .nav-item {
-    flex: 1;
-    color: #999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &.active {
-      color: #3a8ee6;
-      font-weight: bold;
-    }
-  }
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
 }
+
+.hint-text {
+  color: #3c9cff;
+  font-size: 28rpx;
+  margin-bottom: 40rpx;
+}
+
+.back-btn {
+  padding: 20rpx 100rpx;
+  background: #333;
+  color: #fff;
+  border-radius: 50rpx;
+  font-size: 30rpx;
+}
+
+/* 装饰线 */
+.corner { position: absolute; width: 40rpx; height: 40rpx; border: 6rpx solid #3c9cff; }
+.corner-tl { top: -4rpx; left: -4rpx; border-right: 0; border-bottom: 0; }
+.corner-tr { top: -4rpx; right: -4rpx; border-left: 0; border-bottom: 0; }
+.corner-bl { bottom: -4rpx; left: -4rpx; border-right: 0; border-top: 0; }
+.corner-br { bottom: -4rpx; right: -4rpx; border-left: 0; border-top: 0; }
+.scan-line {
+  position: absolute; width: 100%; height: 2rpx; background: #3c9cff;
+  box-shadow: 0 0 15rpx #3c9cff;
+  animation: move 3s infinite linear;
+}
+@keyframes move { from { top: 0; } to { top: 100%; } }
 </style>

@@ -388,7 +388,7 @@ const testServerConnection = (item, index, showSuccessToast = true) => {
         // #ifdef H5
         if (import.meta.env.DEV) {
             // H5 开发环境：走 Vite 代理
-            const testUrl = apiPath;
+            const testUrl = "/lapi" + apiPath;
             console.log('[连接测试] H5 开发环境，使用代理路径:', testUrl);
             console.log('[连接测试] 目标服务器:', { host: serverIp, port: serverPort });
 
