@@ -94,6 +94,22 @@
       "style": {
         "navigationBarTitleText": "导航栏组件演示"
       }
+    },
+    {
+      "path": "pages/energy/energy",
+      "style": {}
+    },
+    {
+      "path": "pages/mine/scan/code",
+      "style": {
+        "navigationBarTitleText": "扫码"
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-report",
+      "style": {
+        "navigationBarTitleText": "随手拍"
+      }
     }
   ],
   "tabBar": {
