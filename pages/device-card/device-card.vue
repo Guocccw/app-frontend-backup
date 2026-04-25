@@ -112,28 +112,6 @@
           </view>
         </view>
 
-        <!-- 巡检方案 -->
-        <view class="filter-group">
-          <text class="filter-label">{{ $t('device.schemeStatus') }}</text>
-          <view class="filter-options">
-            <view class="option-tag" :class="{ 'option-active': tempFilters.schemeStatus === 'all' }"
-              hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
-              @click="tempFilters.schemeStatus = 'all'">
-              {{ $t('device.all') }}
-            </view>
-            <view class="option-tag" :class="{ 'option-active': tempFilters.schemeStatus === 'bound' }"
-              hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
-              @click="tempFilters.schemeStatus = 'bound'">
-              {{ $t('device.bound') }}
-            </view>
-            <view class="option-tag" :class="{ 'option-active': tempFilters.schemeStatus === 'unbound' }"
-              hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
-              @click="tempFilters.schemeStatus = 'unbound'">
-              {{ $t('device.unbound') }}
-            </view>
-          </view>
-        </view>
-
         <!-- 底部按钮 -->
         <view class="filter-footer">
           <view class="btn-reset" hover-class="btn-hover" :hover-start-time="0" :hover-stay-time="100"
@@ -246,12 +224,15 @@ const parseChildren = (node) => {
 
   children.forEach(item => {
     if (item.type === 'AREA') {
-      areas.push({
-        id: item.id,
-        name: item.name,
-        type: item.type,
-        hasChildren: item.children && item.children.length > 0
-      });
+      // 只添加有子节点的 AREA
+      if (item.children && item.children.length > 0) {
+        areas.push({
+          id: item.id,
+          name: item.name,
+          type: item.type,
+          hasChildren: true
+        });
+      }
     } else if (item.type === 'EQT') {
       equipments.push({
         id: item.id,

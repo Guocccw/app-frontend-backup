@@ -21,7 +21,7 @@
       <view class="rfid-list-section">
         <view class="section-header">
           <text class="section-title">{{ $t('device.boundRfid') }}</text>
-          <text class="section-count">({{ rfidList.length }})</text>
+          <text v-if="rfidList.length > 0" class="section-count">({{ rfidList.length }}/3)</text>
         </view>
 
         <!-- 加载状态 -->
@@ -36,48 +36,45 @@
         </view>
 
         <!-- RFID列表 -->
-        <view v-else class="rfid-list">
+        <view v-if="rfidList.length > 0" class="rfid-list">
           <view v-for="item in rfidList" :key="item.id" class="rfid-item" hover-class="item-hover" :hover-start-time="0"
             :hover-stay-time="100">
+            <view class="rfid-icon">
+              <text class="icon-text">💳</text>
+            </view>
             <view class="rfid-info">
               <view class="card-no">{{ item.cardNo }}</view>
-              <view class="bind-time">{{ item.createdTime }}</view>
             </view>
-            <view class="delete-btn" hover-class="delete-btn-hover" :hover-start-time="0" :hover-stay-time="100"
-              @tap="handleDelete(item)">
-              {{ $t('device.delete') }}
+            <view class="unbind-btn" hover-class="unbind-btn-hover" :hover-start-time="0" :hover-stay-time="100"
+              @tap="handleUnbind(item)">
+              解绑
             </view>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 底部按钮区域：仅保留 NFC 录入 -->
-    <view class="bottom-actions">
-      <view class="nfc-add-btn" hover-class="nfc-add-btn-hover" :hover-start-time="0" :hover-stay-time="100"
-        @tap="startNFCRead">
-        {{ $t('device.addRfid') }}
+    <!-- 底部NFC读取提示区域（固定） -->
+    <view class="nfc-fixed-bar" :class="{ 'nfc-reading': nfcReading }">
+      <view class="nfc-icon">
+        <text class="nfc-symbol">📡</text>
+      </view>
+      <view class="nfc-hint-content">
+        <text class="nfc-hint-title">请将NFC标签靠近手机背部</text>
+        <text class="nfc-hint-desc">读取成功后将自动绑定</text>
       </view>
     </view>
 
-    <!-- NFC读取中遮罩 -->
-    <view v-if="nfcReading" class="nfc-reading-mask" @tap="cancelNFCRead">
-      <view class="nfc-reading-content" @tap.stop>
-        <u-loading-icon size="80rpx" color="#006fff"></u-loading-icon>
-        <view class="nfc-reading-text">{{ $t('device.nfcReading') }}</view>
-        <view class="nfc-cancel-btn" hover-class="btn-hover" :hover-start-time="0" :hover-stay-time="100"
-          @tap="cancelNFCRead">
-          {{ $t('device.cancel') }}
-        </view>
-      </view>
-    </view>
+    <!-- 全局确认弹窗 -->
+    <custom-global-modal />
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { $t } from '@/locale/index.js';
+import { showConfirmModal } from '@/utils/modal.js';
 
 // 页面参数
 const deviceId = ref('');
@@ -89,9 +86,12 @@ const rfidList = ref([]);
 const loading = ref(false);
 const nfcReading = ref(false);
 
-// NFC 相关状态（原生 Android API - ReaderMode）
+const boundTokens = computed(() => rfidList.value.map(item => item.cardNo).filter(Boolean));
+
+// NFC 相关状态
 let nfcNativeAdapter = null;
 let nfcReaderCallback = null;
+let __nfcTagHandler = null;
 
 /**
  * 统一日志输出（带前缀，方便过滤）
@@ -115,6 +115,40 @@ onLoad((options) => {
     deviceName.value = decodeURIComponent(options.deviceName || '');
     loadRfidList();
   }
+
+  // NFC 标签读取事件处理器
+  __nfcTagHandler = (tagId) => {
+    log('=== NFC读取成功 ===');
+    log('TagID:', tagId);
+    log('===================');
+
+    // 检查是否已绑定
+    if (boundTokens.value.includes(tagId)) {
+      uni.showToast({
+        title: '该RFID已绑定',
+        icon: 'none',
+      });
+      return;
+    }
+
+    // 检查数量限制
+    if (boundTokens.value.length >= 3) {
+      uni.showToast({
+        title: '最多只能绑定3个RFID',
+        icon: 'none',
+      });
+      return;
+    }
+
+    // 直接调用绑定接口
+    handleBindRfid(tagId);
+  };
+
+  // 注册 NFC 事件监听
+  uni.$on('nfc-tag', __nfcTagHandler);
+
+  // 页面加载时自动启动 NFC 读取
+  startNFCRead();
 });
 
 /**
@@ -123,14 +157,11 @@ onLoad((options) => {
 onUnload(() => {
   log('页面卸载，清理NFC状态');
   stopNFCDiscovery();
+  if (__nfcTagHandler) {
+    uni.$off('nfc-tag', __nfcTagHandler);
+    __nfcTagHandler = null;
+  }
 });
-
-/**
- * 返回上一页
- */
-const goBack = () => {
-  uni.navigateBack();
-};
 
 /**
  * 加载RFID绑定列表
@@ -139,18 +170,34 @@ const loadRfidList = async () => {
   if (!deviceId.value) return;
 
   loading.value = true;
-  log('开始加载RFID列表，deviceId:', deviceId.value);
+  log('开始加载设备详情，deviceId:', deviceId.value);
   try {
-    const res = await uni.$API.deviceCard.getRfidsByDevice(deviceId.value);
-    log('RFID列表接口返回:', res);
+    const res = await uni.$API.deviceCard.getEquipmentDetail(deviceId.value);
+    log('设备详情接口返回:', res);
     if (res.status === 'success') {
-      rfidList.value = res.data || [];
-      log('RFID列表加载成功，数量:', rfidList.value.length);
+      const deviceData = res.data || {};
+      const rfid = deviceData.rfid;
+      const rfidStatus = deviceData.rfidStatus;
+
+      log('设备RFID信息:', { rfid, rfidStatus });
+
+      if (rfid) {
+        const rfidArray = rfid.split(',').map(r => r.trim()).filter(r => r);
+        rfidList.value = rfidArray.map((cardNo, index) => ({
+          id: `${deviceId.value}_${index}`,
+          cardNo: cardNo,
+          status: rfidStatus || 'UNKNOWN'
+        }));
+        log('RFID列表加载成功，数量:', rfidList.value.length);
+      } else {
+        rfidList.value = [];
+        log('设备未绑定RFID');
+      }
     } else {
-      log('RFID列表加载失败，响应状态:', res.status);
+      log('设备详情加载失败，响应状态:', res.status);
     }
   } catch (error) {
-    log('加载RFID列表异常:', error);
+    log('加载设备详情异常:', error);
     uni.showToast({
       title: $t('device.networkError'),
       icon: 'none',
@@ -161,37 +208,110 @@ const loadRfidList = async () => {
 };
 
 /**
- * 删除RFID绑定
+ * 绑定RFID到设备
  */
-const handleDelete = (item) => {
-  log('点击删除RFID，item:', item);
-  // TODO: 接入删除API
-};
-
-/**
- * 添加RFID绑定
- */
-const handleAddRfid = async (cardNo) => {
-  log('开始添加RFID绑定，cardNo:', cardNo);
+const handleBindRfid = async (rfidValue) => {
+  log('开始绑定RFID,rfidValue:', rfidValue);
   try {
-    uni.showLoading({ title: $t('device.loading') });
-    const res = await uni.$API.deviceCard.addRfidBinding(deviceId.value, cardNo);
+    uni.showLoading({ title: '绑定中...' });
+
+    // 合并已绑定的和新读取的RFID
+    const allTokens = [...boundTokens.value, rfidValue];
+    const allValue = allTokens.join(',');
+
+    const res = await uni.$API.deviceCard.bindRfid(deviceId.value, allValue);
     uni.hideLoading();
-    log('添加RFID接口返回:', res);
+    log('绑定RFID接口返回:', res);
 
     if (res.status === 'success') {
       uni.showToast({
-        title: $t('device.addSuccess'),
+        title: '绑定成功',
         icon: 'success',
       });
-      log('RFID添加成功，刷新列表');
+      log('绑定RFID成功,刷新列表');
       loadRfidList();
     } else {
-      log('RFID添加失败，响应状态:', res.status);
+      log('绑定RFID失败,响应状态:', res.status);
+      const errmsg = res?.errors?.[0]?.errmsg || res?.message;
+      uni.showToast({
+        title: errmsg || '绑定失败',
+        icon: 'none',
+      });
     }
   } catch (error) {
     uni.hideLoading();
-    log('添加RFID异常:', error);
+    log('绑定RFID异常:', error);
+    const payload = error?.data || error?.response?.data || error;
+    const errmsg = payload?.errors?.[0]?.errmsg || payload?.message;
+    uni.showToast({
+      title: errmsg || $t('device.networkError'),
+      icon: 'none',
+    });
+  }
+};
+
+/**
+ * 解绑RFID
+ */
+const handleUnbind = async (item) => {
+  log('点击解绑RFID,item:', item);
+
+  const res = await showConfirmModal({
+    title: '确认解绑',
+    content: `确定要解绑RFID ${item.cardNo} 吗？`,
+    cancelText: '取消',
+    confirmText: '确定',
+  });
+
+  if (res.confirm) {
+    await handleUnbindRfid(item.cardNo);
+  }
+};
+
+/**
+ * 解绑RFID（支持部分解绑）
+ */
+const handleUnbindRfid = async (cardNo) => {
+  log('开始解绑RFID,cardNo:', cardNo);
+  try {
+    uni.showLoading({ title: '解绑中...' });
+
+    const currentBoundTokens = boundTokens.value;
+    log('当前绑定的RFID列表:', currentBoundTokens);
+
+    const remaining = currentBoundTokens.filter(t => t !== cardNo);
+    log('解绑后剩余的RFID列表:', remaining);
+
+    let res;
+    if (remaining.length > 0) {
+      const remainingValue = remaining.join(',');
+      log('调用绑定接口更新为剩余RFID:', remainingValue);
+      res = await uni.$API.deviceCard.bindRfid(deviceId.value, remainingValue);
+    } else {
+      log('调用解绑接口清空所有RFID');
+      res = await uni.$API.deviceCard.unbindRfid(deviceId.value);
+    }
+
+    uni.hideLoading();
+    log('解绑RFID接口返回:', res);
+
+    if (res.status === 'success') {
+      uni.showToast({
+        title: '解绑成功',
+        icon: 'success',
+      });
+      log('RFID解绑成功,刷新列表');
+      loadRfidList();
+    } else {
+      log('RFID解绑失败,响应状态:', res.status);
+      uni.showToast({
+        title: res.message || '解绑失败',
+        icon: 'none',
+      });
+    }
+  } catch (error) {
+    uni.hideLoading();
+    log('解绑RFID异常:', error);
     uni.showToast({
       title: $t('device.networkError'),
       icon: 'none',
@@ -229,10 +349,10 @@ const checkNFCAvailable = () => {
     if (!enabled) {
       log('5. NFC未开启，弹出引导设置弹窗');
       uni.showModal({
-        title: $t('device.nfcReadFail'),
+        title: 'NFC未开启',
         content: 'NFC功能未开启，是否前往设置开启？',
-        confirmText: $t('device.confirm'),
-        cancelText: $t('device.cancel'),
+        confirmText: '去设置',
+        cancelText: '取消',
         success: (res) => {
           log('6. NFC设置弹窗用户选择:', res.confirm ? '确认去设置' : '取消');
           if (res.confirm) {
@@ -269,95 +389,18 @@ const checkNFCAvailable = () => {
 };
 
 /**
- * 开始NFC读取（使用 Android ReaderMode 回调方式，无需依赖 Intent）
+ * 开始NFC读取
  */
 const startNFCRead = async () => {
-  log('=== 用户点击NFC添加按钮 ===');
+  log('=== 启动NFC读取 ===');
   // #ifdef APP-PLUS
   if (!checkNFCAvailable()) {
     log('NFC不可用，直接返回');
     return;
   }
 
-  try {
-    nfcReading.value = true;
-    log('1. nfcReading 置为 true');
-
-    const main = plus.android.runtimeMainActivity();
-    const NfcAdapter = plus.android.importClass('android.nfc.NfcAdapter');
-
-    nfcNativeAdapter = NfcAdapter.getDefaultAdapter(main);
-    log('2. 获取原生 NfcAdapter 成功');
-
-    // 导入 Tag 类，确保代理对象可调用方法
-    plus.android.importClass('android.nfc.Tag');
-    log('3. 导入 Tag 类成功');
-
-    // 创建 ReaderCallback 回调
-    nfcReaderCallback = plus.android.implements('android.nfc.NfcAdapter$ReaderCallback', {
-      onTagDiscovered: function (tag) {
-        log('=== onTagDiscovered 触发 ===');
-        try {
-          const rawId = tag.getId();
-          log('rawId (原始):', rawId);
-
-          // 将 byte[] 转为 HEX 字符串
-          const bytes = [];
-          for (let i = 0; i < rawId.length; i++) {
-            const b = rawId[i] & 0xff;
-            bytes.push(b.toString(16).padStart(2, '0').toUpperCase());
-          }
-          const tagId = bytes.join('');
-
-          // 获取 TechList
-          let techListStr = 'unknown';
-          try {
-            const techList = tag.getTechList();
-            techListStr = Array.from(techList).join(', ');
-          } catch (te) {
-            log('获取 TechList 异常:', te);
-          }
-
-          log('=== NFC 读取结果 ===');
-          log('标签ID (HEX):', tagId);
-          log('TechList:', techListStr);
-          log('===================');
-
-          // 弹窗展示读取结果
-          uni.showModal({
-            title: 'NFC 读取成功',
-            content: `标签ID: ${tagId}`,
-            showCancel: false,
-          });
-        } catch (e) {
-          log('解析NFC标签异常:', e);
-          uni.showModal({
-            title: 'NFC 读取异常',
-            content: String(e),
-            showCancel: false,
-          });
-        }
-
-        // 清理 NFC 状态
-        stopNFCDiscovery();
-        nfcReading.value = false;
-      },
-    });
-    log('4. ReaderCallback 创建成功');
-
-    // 启用 ReaderMode（回调方式，不会触发 App Hide/Show）
-    // FLAG: NFC_A=1 | NFC_B=2 | NFC_F=4 | NFC_V=8 | SKIP_NDEF_CHECK=128
-    const flags = 1 | 2 | 4 | 8 | 128;
-    nfcNativeAdapter.enableReaderMode(main, nfcReaderCallback, flags, null);
-    log('5. enableReaderMode 已启用，等待贴卡...');
-  } catch (error) {
-    log('NFC初始化异常:', error);
-    nfcReading.value = false;
-    uni.showToast({
-      title: $t('device.nfcNotSupported'),
-      icon: 'none',
-    });
-  }
+  nfcReading.value = true;
+  log('nfcReading 置为 true,等待贴卡...');
   // #endif
 
   // #ifdef H5 || MP-WEIXIN
@@ -370,36 +413,13 @@ const startNFCRead = async () => {
 };
 
 /**
- * 停止NFC扫描（原生 Android ReaderMode）
+ * 停止NFC扫描
  */
 const stopNFCDiscovery = () => {
   log('调用 stopNFCDiscovery');
-  // #ifdef APP-PLUS
-  try {
-    const main = plus.android.runtimeMainActivity();
-
-    // 禁用 ReaderMode
-    if (nfcNativeAdapter && nfcReaderCallback) {
-      nfcNativeAdapter.disableReaderMode(main);
-      log('disableReaderMode 已调用');
-    }
-
-    nfcNativeAdapter = null;
-    nfcReaderCallback = null;
-    log('NFC 资源已清理');
-  } catch (e) {
-    log('stopNFCDiscovery 异常:', e);
-  }
-  // #endif
-};
-
-/**
- * 取消NFC读取
- */
-const cancelNFCRead = () => {
-  log('用户取消NFC读取');
   nfcReading.value = false;
-  stopNFCDiscovery();
+  nfcNativeAdapter = null;
+  nfcReaderCallback = null;
 };
 </script>
 
@@ -408,44 +428,6 @@ const cancelNFCRead = () => {
   min-height: 100vh;
   background: $appBgColor;
   padding-bottom: calc(180rpx + env(safe-area-inset-bottom));
-}
-
-/* 自定义导航栏 */
-.custom-navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  background: $appLightBgColor;
-  padding-top: calc(var(--status-bar-height) + 24rpx);
-}
-
-.navbar-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 88rpx;
-  padding: 0 32rpx;
-}
-
-.back-btn {
-  width: 72rpx;
-  height: 72rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.navbar-title {
-  font-size: 34rpx;
-  font-weight: 600;
-  color: $textColor;
-}
-
-.placeholder {
-  width: 72rpx;
 }
 
 /* 页面内容 */
@@ -540,13 +522,28 @@ const cancelNFCRead = () => {
 .rfid-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 24rpx 0;
+  gap: 16rpx;
+  padding: 20rpx 0;
   border-bottom: 2rpx solid $borderLightColor;
 
   &:last-child {
     border-bottom: none;
   }
+}
+
+.rfid-icon {
+  flex-shrink: 0;
+  width: 60rpx;
+  height: 60rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-text {
+  font-size: 32rpx;
 }
 
 .rfid-info {
@@ -557,18 +554,36 @@ const cancelNFCRead = () => {
 }
 
 .card-no {
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-family: monospace;
   color: $textColor;
   letter-spacing: 1rpx;
 }
 
-.bind-time {
-  font-size: 24rpx;
-  color: $textLighterColor;
+.rfid-status {
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  display: inline-block;
+  align-self: flex-start;
 }
 
-.delete-btn {
+.status-bound {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.status-unbound {
+  background: rgba(250, 173, 20, 0.1);
+  color: #faad14;
+}
+
+.status-unknown {
+  background: rgba(191, 191, 191, 0.1);
+  color: #bfbfbf;
+}
+
+.unbind-btn {
   flex-shrink: 0;
   padding: 12rpx 24rpx;
   font-size: 26rpx;
@@ -576,12 +591,12 @@ const cancelNFCRead = () => {
   border-radius: 8rpx;
 }
 
-.delete-btn-hover {
+.unbind-btn-hover {
   background: rgba(255, 77, 79, 0.1);
 }
 
-/* 底部按钮区域 */
-.bottom-actions {
+/* 底部NFC固定提示条 */
+.nfc-fixed-bar {
   position: fixed;
   left: 0;
   right: 0;
@@ -590,63 +605,61 @@ const cancelNFCRead = () => {
   padding: 24rpx 32rpx;
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
   display: flex;
-  flex-direction: column;
-  gap: 16rpx;
+  align-items: center;
+  gap: 24rpx;
   box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+
+  &.nfc-reading {
+    background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);
+    animation: pulse 2s infinite;
+  }
 }
 
-.nfc-add-btn {
-  height: 88rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@keyframes pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 -2rpx 16rpx rgba(0, 111, 255, 0.2);
+  }
+
+  50% {
+    box-shadow: 0 -2rpx 24rpx rgba(0, 111, 255, 0.4);
+  }
+}
+
+.nfc-icon {
+  flex-shrink: 0;
+  width: 80rpx;
+  height: 80rpx;
   background: $mainColor;
-  border-radius: 44rpx;
-  font-size: 32rpx;
-  color: $appLightBgColor;
-  font-weight: 500;
-}
-
-.nfc-add-btn-hover {
-  opacity: 0.85;
-}
-
-/* NFC读取中遮罩 */
-.nfc-reading-mask {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 999;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.nfc-reading-content {
-  background: $appLightBgColor;
-  border-radius: 24rpx;
-  padding: 60rpx 80rpx;
+.nfc-symbol {
+  font-size: 40rpx;
+  filter: brightness(0) invert(1);
+}
+
+.nfc-hint-content {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 8rpx;
 }
 
-.nfc-reading-text {
-  font-size: 32rpx;
+.nfc-hint-title {
+  font-size: 30rpx;
+  font-weight: 600;
   color: $textColor;
-  margin-top: 32rpx;
 }
 
-.nfc-cancel-btn {
-  margin-top: 40rpx;
-  padding: 16rpx 48rpx;
-  font-size: 28rpx;
-  color: $mainColor;
-  border: 2rpx solid $mainColor;
-  border-radius: 40rpx;
+.nfc-hint-desc {
+  font-size: 24rpx;
+  color: $textLighterColor;
 }
 
 /* 按压效果 */
