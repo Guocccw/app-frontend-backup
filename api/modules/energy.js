@@ -46,3 +46,47 @@ export const getEnergyOverview = async params => {
   );
 };
 
+/**
+ * 获取KPI对比模板列表
+ * @param {Object} params - 查询参数
+ * @param {string} params.orgId - 组织ID
+ * @param {number} params.pageSize - 每页条数
+ * @returns {Promise} KPI对比模板列表
+ */
+export const getKpiComparisonTemplates = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/kpiComparisonTemplates',
+    {
+      page: {
+        size: params.pageSize || 0,
+        orders: [{ property: 'id', direction: 'ASC' }],
+      },
+      condition: {
+        connect: 'AND',
+        children: [
+          {
+            property: 'orgId',
+            value: [params.orgId],
+            operator: 'EQ',
+            connect: 'SINGLE',
+            children: null,
+          },
+        ],
+      },
+    }
+  );
+};
+
+/**
+ * 按日期获取KPI对比数据
+ * @param {string} templateId - 模板ID
+ * @param {number} time - 时间戳（毫秒）
+ * @returns {Promise} KPI对比数据
+ */
+export const getKpiByDate = async (templateId, time) => {
+  return await GET(
+    '/leapower-business-manufacturing/w/kpiComparisonTemplates/kpiByDate',
+    { id: templateId, time }
+  );
+};
+

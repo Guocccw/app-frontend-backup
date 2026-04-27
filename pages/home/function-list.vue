@@ -175,11 +175,15 @@ const categoryTabs = ref([
     key: 'energy',
     label: '能源管理',
     features: [
-      { key: 'e1', label: '能耗看板', icon: '/static/image/menu/feature-1.png' },
-      { key: 'e2', label: '能耗报表', icon: '/static/image/menu/feature-2.png' },
-      { key: 'e3', label: '能效分析', icon: '/static/image/menu/feature-3.png' },
-      { key: 'e4', label: '用能监测', icon: '/static/image/menu/feature-4.png' },
-      { key: 'e5', label: '节能管理', icon: '/static/image/menu/feature-5.png' },
+      { key: 'e1', label: '能源概况', icon: '/static/image/menu/feature-1.png' },
+      { key: 'e2', label: '能效对标', icon: '/static/image/menu/feature-2.png' },
+      { key: 'e3', label: '电量分析', icon: '/static/image/menu/feature-3.png' },
+      { key: 'e4', label: '运行报告', icon: '/static/image/menu/feature-4.png' },
+      { key: 'e5', label: '峰尖谷平', icon: '/static/image/menu/feature-5.png' },
+      { key: 'e6', label: '运行报告', icon: '/static/image/menu/feature-6.png' },
+      { key: 'e7', label: '班组绩效', icon: '/static/image/menu/feature-7.png' },
+      { key: 'e8', label: '热工分析', icon: '/static/image/menu/feature-8.png' },
+      { key: 'e9', label: '生产避峰', icon: '/static/image/menu/feature-9.png' },
     ],
   },
   {
@@ -267,9 +271,41 @@ const onCategoryItemClick = (item) => {
   onFeatureClick(item);
 };
 
-// 功能项点击（通用）
+// 功能项点击(通用)
 const onFeatureClick = (item) => {
   console.log('Feature clicked:', item);
+
+  // 能源管理功能路由映射
+  const energyRoutes = {
+    'e1': '/pages/energy/energy-overview', // 能源概况
+    'e2': '/pages/energy/energy-compare',  // 能效对标
+    'e3': null, // 电量分析 - 待开发
+    'e4': null, // 运行报告 - 待开发
+    'e5': null, // 峰尖谷平 - 待开发
+    'e6': null, // 运行报告 - 待开发
+    'e7': null, // 班组绩效 - 待开发
+    'e8': null, // 热工分析 - 待开发
+    'e9': null, // 生产避峰 - 待开发
+  };
+
+  // 检查是否是能源管理功能
+  if (energyRoutes.hasOwnProperty(item.key)) {
+    const route = energyRoutes[item.key];
+    if (route) {
+      // 已开发的页面，直接跳转
+      uni.navigateTo({ url: route });
+    } else {
+      // 未开发的页面，显示提示
+      uni.showToast({
+        title: `${item.label}功能开发中`,
+        icon: 'none',
+        duration: 2000
+      });
+    }
+    return;
+  }
+
+  // 其他功能的默认处理
   uni.showToast({ title: `点击了: ${item.label}`, icon: 'none', duration: 3000 });
 };
 

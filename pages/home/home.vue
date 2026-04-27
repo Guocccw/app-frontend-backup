@@ -162,7 +162,7 @@ const createFeatureDemoList = () => [
     label: t('energy.pageTitle'),
     icon: '/static/image/menu/feature-1.png',
     isDemo: true,
-    url: '/pages/energy/energy',
+    url: '/pages/energy/energy-overview',
   },
 ];
 

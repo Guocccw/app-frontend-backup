@@ -125,7 +125,8 @@
     <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
 
     <!-- 日期选择器 -->
-    <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
+      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
   </view>
 </template>
 
@@ -157,31 +158,41 @@ const activeTab = ref(0)
 const currentDatetime = ref(0)
 const sourceSpanCode = ref('DAY')
 const showDatePicker = ref(false)
+const pickerKey = ref(0) // 用于强制重新渲染 u-picker 组件
+const dateDefaultIndex = ref([0, 0, 0]) // 日期选择器默认选中索引
 
 // 日期选择器列数据
 const dateColumns = computed(() => {
   const now = new Date()
   const currentYear = now.getFullYear()
 
-  // 生成年份选项（最近5年，最近的在前）
+  // 生成年份选项(最近5年,最近的在前)
   const years = Array.from({ length: 5 }, (_, i) => `${currentYear - i}年`)
 
   if (activeTab.value === 0) {
-    // 日：年-月-日
+    // 日:年-月-日
     const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
     const days = Array.from({ length: 31 }, (_, i) => `${i + 1}日`)
+    // 设置默认索引为当前日期(0=今年, 0=1月, 0=1日)
+    dateDefaultIndex.value = [0, now.getMonth(), now.getDate() - 1]
     return [years, months, days]
   } else if (activeTab.value === 1) {
-    // 周：年-周
+    // 周:年-周
     const weeks = Array.from({ length: 52 }, (_, i) => `第${i + 1}周`)
+    // 设置默认索引(0=今年, 0=第1周)
+    dateDefaultIndex.value = [0, 0]
     return [years, weeks]
   } else if (activeTab.value === 2) {
-    // 月：年-月
+    // 月:年-月
     const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
+    // 设置默认索引(0=今年, 0=1月)
+    dateDefaultIndex.value = [0, now.getMonth()]
     return [years, months]
   } else {
-    // 年：年（最近10年，最近的在前）
+    // 年:年(最近10年,最近的在前)
     const yearRange = Array.from({ length: 10 }, (_, i) => `${currentYear - i}年`)
+    // 设置默认索引(0=今年)
+    dateDefaultIndex.value = [0]
     return [yearRange]
   }
 })
@@ -505,7 +516,7 @@ const refreshTrendChart = () => {
     setTimeout(() => {
       if (trendChartRef.value) {
         trendChartRef.value.init(echarts, chart => {
-          chart.setOption(trendOption, true)
+          chart.setOption(trendOption)
         })
       }
     }, 100)
@@ -518,7 +529,7 @@ const refreshPieChart = () => {
     setTimeout(() => {
       if (pieChartRef.value) {
         pieChartRef.value.init(echarts, chart => {
-          chart.setOption(pieOption, true)
+          chart.setOption(pieOption)
         })
       }
     }, 100)
@@ -560,6 +571,9 @@ const onTimeTabChange = (index) => {
   const spanCodes = ['DAY', 'WEEK', 'MONTH', 'YEAR']
   sourceSpanCode.value = spanCodes[index]
 
+  // 强制重新渲染 u-picker 组件,清除旧的选择状态
+  pickerKey.value++
+
   // 更新日期显示
   updateDateDisplay()
 
@@ -569,7 +583,20 @@ const onTimeTabChange = (index) => {
 
 // 更新日期显示
 const updateDateDisplay = () => {
+  // 验证 currentDatetime 是否有效
+  if (!currentDatetime.value || isNaN(currentDatetime.value)) {
+    console.error('currentDatetime 无效:', currentDatetime.value)
+    return
+  }
+
   const now = new Date(currentDatetime.value)
+
+  // 验证日期对象是否有效
+  if (isNaN(now.getTime())) {
+    console.error('日期对象无效:', now)
+    return
+  }
+
   const year = now.getFullYear()
 
   if (activeTab.value === 0) {
@@ -612,31 +639,97 @@ const onLineConfirm = (e) => {
 
 // 日期选择确认
 const onDateConfirm = (e) => {
+  console.log('日期选择器返回数据:', e)
+
+  // 安全获取选中的值 (u-picker 可能返回一维或二维数组)
+  const getSelectedValue = (index) => {
+    if (Array.isArray(e.value)) {
+      // 如果是二维数组 [[值1], [值2]]
+      if (Array.isArray(e.value[index])) {
+        return e.value[index][0]
+      }
+      // 如果是一维数组 [值1, 值2]
+      return e.value[index]
+    }
+    return null
+  }
+
   let selectedDate = new Date()
 
   if (activeTab.value === 0) {
-    // 日：年-月-日
-    const year = parseInt(e.value[0])
-    const month = parseInt(e.value[1]) - 1
-    const day = parseInt(e.value[2])
+    // 日:年-月-日 (格式: "2024年", "1月", "1日")
+    const yearStr = getSelectedValue(0)
+    const monthStr = getSelectedValue(1)
+    const dayStr = getSelectedValue(2)
+
+    if (!yearStr || !monthStr || !dayStr) {
+      console.error('日期选择数据不完整:', e.value)
+      uni.showToast({ title: '日期选择无效', icon: 'none' })
+      showDatePicker.value = false
+      return
+    }
+
+    const year = parseInt(yearStr.replace('年', ''))
+    const month = parseInt(monthStr.replace('月', '')) - 1
+    const day = parseInt(dayStr.replace('日', ''))
     selectedDate = new Date(year, month, day)
   } else if (activeTab.value === 1) {
-    // 周：年-第几周
-    const year = parseInt(e.value[0])
-    const week = parseInt(e.value[1].replace('第', '').replace('周', ''))
+    // 周:年-第几周 (格式: "2024年", "第1周")
+    const yearStr = getSelectedValue(0)
+    const weekStr = getSelectedValue(1)
+
+    if (!yearStr || !weekStr) {
+      console.error('周选择数据不完整:', e.value)
+      uni.showToast({ title: '日期选择无效', icon: 'none' })
+      showDatePicker.value = false
+      return
+    }
+
+    const year = parseInt(yearStr.replace('年', ''))
+    const week = parseInt(weekStr.replace('第', '').replace('周', ''))
     // 计算该周周一的日期
     const firstDayOfYear = new Date(year, 0, 1)
     const daysOffset = (week - 1) * 7 - firstDayOfYear.getDay() + 1
     selectedDate = new Date(year, 0, 1 + daysOffset)
   } else if (activeTab.value === 2) {
-    // 月：年-月
-    const year = parseInt(e.value[0])
-    const month = parseInt(e.value[1]) - 1
+    // 月:年-月 (格式: "2024年", "1月")
+    const yearStr = getSelectedValue(0)
+    const monthStr = getSelectedValue(1)
+
+    if (!yearStr || !monthStr) {
+      console.error('月份选择数据不完整:', e.value)
+      uni.showToast({ title: '日期选择无效', icon: 'none' })
+      showDatePicker.value = false
+      return
+    }
+
+    const year = parseInt(yearStr.replace('年', ''))
+    const month = parseInt(monthStr.replace('月', '')) - 1
     selectedDate = new Date(year, month, 1)
   } else {
-    // 年
-    const year = parseInt(e.value[0])
+    // 年 (格式: "2024年")
+    const yearStr = getSelectedValue(0)
+
+    if (!yearStr) {
+      console.error('年份选择数据不完整:', e.value)
+      uni.showToast({ title: '日期选择无效', icon: 'none' })
+      showDatePicker.value = false
+      return
+    }
+
+    const year = parseInt(yearStr.replace('年', ''))
     selectedDate = new Date(year, 0, 1)
+  }
+
+  // 验证日期是否有效
+  if (isNaN(selectedDate.getTime())) {
+    console.error('日期计算结果无效:', selectedDate)
+    uni.showToast({
+      title: '日期选择无效',
+      icon: 'none'
+    })
+    showDatePicker.value = false
+    return
   }
 
   currentDatetime.value = selectedDate.getTime()

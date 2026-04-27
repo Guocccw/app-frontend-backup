@@ -96,7 +96,11 @@
       }
     },
     {
-      "path": "pages/energy/energy",
+      "path": "pages/energy/energy-overview",
+      "style": {}
+    },
+    {
+      "path": "pages/energy/energy-compare",
       "style": {}
     },
     {
