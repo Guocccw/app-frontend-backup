@@ -104,6 +104,12 @@
       "style": {}
     },
     {
+      "path": "pages/energy/energy-compare-detail",
+      "style": {
+        "navigationBarTitleText": "对标分析"
+      }
+    },
+    {
       "path": "pages/mine/scan/code",
       "style": {
         "navigationBarTitleText": "扫码"

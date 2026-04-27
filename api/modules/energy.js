@@ -90,3 +90,17 @@ export const getKpiByDate = async (templateId, time) => {
   );
 };
 
+/**
+ * 获取关键能耗指标钻取数据（详情页数据）
+ * @param {Object} params - 查询参数
+ * @param {string} params.id - 指标ID（KPI ID）
+ * @param {number} params.time - 时间戳（毫秒）
+ * @returns {Promise} KPI钻取数据（包含表格数据和图表数据）
+ */
+export const getKpiDrilling = async params => {
+  return await GET(
+    '/leapower-business-manufacturing/w/kpiComparisonTemplates/getKpiDrilling',
+    params
+  );
+};
+

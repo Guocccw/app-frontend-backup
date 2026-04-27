@@ -2,7 +2,7 @@
   <view class="page-container">
     <!-- 顶部蓝色背景与导航 -->
     <view class="header-bg">
-      <custom-nav-bar title="能效对比" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
+      <custom-nav-bar title="能效对标" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
 
       <!-- 筛选区 -->
       <view class="filter-section">
@@ -51,7 +51,7 @@
         <!-- 数据网格 -->
         <view class="data-grid" v-if="kpiDataList.length > 0">
           <view class="data-item" v-for="(item, index) in kpiDataList" :key="index"
-            :class="{ 'is-warning': item.isWarning }">
+            :class="{ 'is-warning': item.isWarning }" @click="goToDetail(item)">
             <view class="item-header">
               <text class="item-title">{{ item.indicators }}</text>
               <text v-if="item.isWarning" class="icon-bell">!</text>
@@ -142,6 +142,21 @@ const rawKpiData = ref([])
 // 返回上一页
 const goBack = () => {
   uni.navigateBack()
+}
+
+// 跳转到详情页
+const goToDetail = (item) => {
+  if (!item.id) {
+    uni.showToast({ title: '指标ID不存在', icon: 'none' })
+    return
+  }
+
+  // 构建页面上下文信息（产线 + 时间）
+  const context = `${currentLineName.value} / ${currentDate.value}`
+
+  uni.navigateTo({
+    url: `/pages/energy/energy-compare-detail?id=${item.id}&time=${currentDatetime.value}&kpiName=${encodeURIComponent(item.indicators)}&unit=${encodeURIComponent(item.unit)}&context=${encodeURIComponent(context)}`
+  })
 }
 
 // 加载模板列表
@@ -342,6 +357,7 @@ const processKpiData = () => {
     }
 
     return {
+      id: kpiInfo.id || '', // 保存指标ID用于跳转
       indicators: kpiInfo.indicators || '-',
       unit: kpiInfo.unit || '',
       value,
@@ -682,6 +698,13 @@ onMounted(async () => {
     gap: 8rpx;
     border-radius: 12rpx;
     background: linear-gradient(282deg, #FFF 0.26%, #F6F9FF 100%);
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:active {
+      opacity: 0.7;
+      transform: scale(0.98);
+    }
 
     .item-header {
       display: flex;
