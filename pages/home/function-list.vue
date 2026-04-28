@@ -279,9 +279,9 @@ const onFeatureClick = (item) => {
     'e1': '/pages/energy/energy-overview', // 能源概况
     'e2': '/pages/energy/energy-compare',  // 能效对标
     'e3': '/pages/energy/energy-analysis', // 电量分析 - 待开发
-    'e4': null, // 峰尖谷平 - 待开发
+    'e4': '/pages/energy/energy-peak-valley', // 峰尖谷平 - 待开发
     'e5': null, // 运行报告 - 待开发
-    'e6': null, // 班组绩效 - 待开发
+    'e6': '/pages/energy/energy-class', // 班组绩效 - 待开发
     'e7': null, // 热工分析 - 待开发
     'e8': null, // 生产避峰 - 待开发
   };

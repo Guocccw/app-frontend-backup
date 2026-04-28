@@ -34,8 +34,8 @@
           <view class="data-row">
             <text class="label">环比</text>
             <view class="trend-value" :class="getTrendClass(tableData.qoq, tableData.calcType)">
-              <text class="icon" v-if="tableData.qoq !== null">{{ tableData.qoq > 0 ? '↑' : (tableData.qoq < 0 ? '↓'
-                : '') }}</text>
+              <text class="icon" v-if="tableData.qoq !== null">
+                {{ tableData.qoq > 0 ? '↑' : (tableData.qoq < 0 ? '↓' : '') }} </text>
                   <text>{{ formatPercent(tableData.qoq) }}</text>
             </view>
           </view>

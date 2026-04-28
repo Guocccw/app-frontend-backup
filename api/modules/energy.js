@@ -104,3 +104,84 @@ export const getKpiDrilling = async params => {
   );
 };
 
+/**
+ * 获取电量电费分析数据（峰尖谷平）
+ * @param {Object} params - 查询参数
+ * @param {string} params.nodeType - 节点类型（固定为 "AREA"）
+ * @param {string} params.nodeDataId - 节点ID（区域ID）
+ * @param {number} params.startDate - 开始时间戳（毫秒）
+ * @param {number} params.endDate - 结束时间戳（毫秒）
+ * @returns {Promise} 电量电费分析数据（包含子节点递归结构）
+ */
+export const getElectricityConsumptionAndCost = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/powerSets/getElectricityConsumptionAndCost',
+    params
+  );
+};
+
+/**
+ * 获取平均电价趋势数据（每日电价走势）
+ * @param {Object} params - 查询参数（同getElectricityConsumptionAndCost）
+ * @returns {Promise} 平均电价趋势数据 { axises: [timestamp], values: [price] }
+ */
+export const getDailyPrice = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/powerSets/getDailyPrice',
+    params
+  );
+};
+
+/**
+ * 获取电量电费账单详情（用电明细）
+ * @param {Object} params - 查询参数（同getElectricityConsumptionAndCost）
+ * @returns {Promise} 电量电费账单详情列表（无数据时为空数组）
+ */
+export const getElectricDetail = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/powerSets/getElectricDetail',
+    params
+  );
+};
+
+/**
+ * 获取电力树形结构（区域选择器）
+ * @param {string|number} orgId - 组织ID
+ * @returns {Promise} 电力树形结构数据
+ */
+export const getPowerTree = async orgId => {
+  return await GET('/leapower-business-manufacturing/w/electric/powerTree', {
+    orgId,
+  });
+};
+
+/**
+ * 获取区域设备树（用于班组绩效的部门选择）
+ * @param {string|number} orgId - 组织ID
+ * @returns {Promise} 区域设备树数据
+ */
+export const getAreaTree = async orgId => {
+  return await GET(
+    '/leapower-business-manufacturing/w/examineGoalSets/getTree',
+    {
+      orgId,
+    }
+  );
+};
+
+/**
+ * 获取班组绩效数据
+ * @param {Object} params - 查询参数
+ * @param {string} params.areaId - 区域ID
+ * @param {string} params.orgId - 组织ID
+ * @param {string} params.gran - 统计粒度（YEAR/MONTH/DAY）
+ * @param {number} params.date - 基准时间戳（毫秒）
+ * @returns {Promise} 班组绩效数据（包含table和paiming）
+ */
+export const getTeamPerformance = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/examineGoalSets/teamPerformance',
+    params
+  );
+};
+
