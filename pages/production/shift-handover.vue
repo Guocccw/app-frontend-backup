@@ -261,13 +261,26 @@ const formatDateLabel = value => {
   return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 };
 
+const formatMinuteTime = value => {
+  if (!value && value !== 0) return '未填写';
+  const time = Number(value);
+  const date = Number.isFinite(time) ? new Date(time) : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+};
+
 const getDefaultDateRange = () => {
   const endDate = Date.now();
   const startDate = new Date(endDate);
   startDate.setFullYear(startDate.getFullYear() - 1);
   return {
-    startDate: startDate.getTime(),
-    endDate,
+    startDate: '1745998440000',
+    endDate: '1777534471858',
   };
 };
 
@@ -301,18 +314,39 @@ const pickTime = (item, keys = []) => {
   return '';
 };
 
+const stopTypeMap = {
+  exception: '异常停机',
+  normal: '正常停机',
+};
+
+const stopReasonTypeMap = {
+  MECHANICS: '机械',
+  ELECTRICAL: '电气',
+  SAFETYEP: '安环',
+  TECHNOLOGY: '工艺',
+};
+
+const formatEquipmentName = equipment => {
+  if (!equipment) return '未填写';
+  return valueOrFallback(
+    `${equipment.code || ''}${equipment.name ? ` ${equipment.name}` : ''}`.trim(),
+    equipment.name,
+    equipment.code
+  );
+};
+
+const formatBracketEquipmentName = equipment => {
+  if (!equipment) return '未填写';
+  return valueOrFallback(
+    `${equipment.code ? `【${equipment.code}】` : ''}${equipment.name || ''}`.trim(),
+    equipment.name,
+    equipment.code
+  );
+};
+
 const mapStopRecord = item => {
   const equipment = item.equipmentDTO || {};
   const log = item.lastBoundManuLog || {};
-  const stopTypeMap = {
-    exception: '异常停机',
-    normal: '正常停机',
-  };
-  const reasonMap = {
-    MECHANICS: '机械',
-    ELECTRICAL: '电气',
-    SAFETYEP: '安环',
-  };
   const sortTime = Number(item.start || item.createTime || item.updateTime || 0);
   return {
     id: `stop-${item.id || sortTime}`,
@@ -321,18 +355,18 @@ const mapStopRecord = item => {
     dateLabel: formatDateLabel(sortTime || item.start),
     title: '停机记录',
     fields: [
-      { label: '停机位置', value: valueOrFallback(`${equipment.code || ''}${equipment.name ? ` ${equipment.name}` : ''}`.trim(), equipment.name, item.tagCode) },
+      { label: '停机位置', value: valueOrFallback(formatEquipmentName(equipment), item.tagCode) },
       { label: '停机时间', value: formatDateTime(item.start) },
       { label: '停机持续时间', value: formatDuration(item.duration) },
       { label: '停机分类', value: stopTypeMap[log.stopType] || valueOrFallback(log.stopType) },
-      { label: '停机原因', value: reasonMap[log.stopReasonType] || valueOrFallback(log.stopReasonType) },
+      { label: '停机原因', value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType) },
       { label: '停机说明', value: valueOrFallback(log.stopRemark) },
       { label: '操作员', value: valueOrFallback(log.insertMan?.personName, log.insertMan?.name) },
       { label: '时间', value: formatDateTime(sortTime || item.start) },
     ],
     tags: [
       stopTypeMap[log.stopType] || '停机',
-      reasonMap[log.stopReasonType] || '原因待确认',
+      stopReasonTypeMap[log.stopReasonType] || '原因待确认',
     ].filter(Boolean),
     actions: ['拆分', '异常', '正常'],
   };
@@ -355,26 +389,28 @@ const formatRecordType = value => {
 };
 
 const mapAbnormalRecord = item => {
-  const sortTime = Number(
-    pickTime(item, ['time', 'createdDate', 'createdTime', 'lastModifiedDate', 'start', 'reportTime']) || 0
-  );
+  const equipment = item.exceptionPositionEqtDTO || item.equipmentDTO || {};
+  const duration = item.dwhStatDurationDTO || {};
+  const log = duration.lastBoundManuLog || item.lastBoundManuLog || {};
+  const abnormalTime = pickTime(item, ['insertTime', 'createdDate', 'lastModifiedDate', 'createdTime', 'reportTime']) ||
+    pickTime(log, ['createdDate', 'lastModifiedDate', 'insertTime']);
+  const stopTime = pickTime(duration, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']) ||
+    pickTime(item, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']);
+  const sortTime = Number(abnormalTime || stopTime || 0);
   return {
     id: `abnormal-${item.id || sortTime}`,
     type: 'abnormal',
     sortTime,
-    dateLabel: formatDateLabel(sortTime || pickTime(item, ['time', 'createdDate', 'reportTime'])),
+    dateLabel: formatDateLabel(sortTime || abnormalTime || stopTime),
     title: '异常填报',
     fields: [
-      { label: '隐患单号', value: valueOrFallback(item.hiddenDangerNo, item.dangerNo, item.ticketNo, item.recordNo, item.code, item.id) },
-      { label: '异常区域', value: valueOrFallback(item.areaName, item.regionName, item.abnormalArea, item.nodeName, item.nodeLabel) },
-      { label: '异常设备', value: valueOrFallback(item.equipmentName, item.deviceName, item.device, item.equipmentDTO?.name, item.equipmentDTO?.code) },
-      { label: '现场处理', value: formatYesNo(item.siteHandle ?? item.onSiteHandle ?? item.siteProcessed ?? item.handled) },
-      { label: '已停机', value: formatYesNo(item.isStop ?? item.stopped ?? item.stopFlag ?? item.stopStatus) },
-      { label: '停机时刻点', value: formatDateTime(pickTime(item, ['stopTime', 'stopDateTime', 'haltTime', 'shutdownTime'])) },
-      { label: '停机原因', value: valueOrFallback(item.stopReason, item.reason, item.stopCause, item.lastBoundManuLog?.stopReasonType) },
-      { label: '异常描述/停机原因', value: valueOrFallback(item.abnormalDesc, item.description, item.remark, item.stopRemark, item.content) },
-      { label: '操作员', value: valueOrFallback(item.insertMan?.personName, item.insertMan?.name, item.operatorName, item.personName, item.createdByName) },
-      { label: '时间', value: formatDateTime(sortTime || pickTime(item, ['time', 'createdDate', 'reportTime'])) },
+      { label: '异常时间', value: formatMinuteTime(abnormalTime || sortTime) },
+      { label: '异常设备', value: valueOrFallback(formatBracketEquipmentName(equipment), item.tagCode) },
+      { label: '是否停机', value: formatYesNo(item.exceptionCauseStop ?? Boolean(stopTime)) },
+      { label: '停机时间', value: formatDateTime(stopTime) },
+      { label: '停机原因', value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType, item.stopReason, item.reason, item.stopCause) },
+      { label: '异常描述', value: valueOrFallback(item.exceptionDesc, log.stopRemark, item.stopRemark, item.abnormalDesc, item.description, item.remark, item.content) },
+      { label: '操作员', value: valueOrFallback(item.insertMan?.personName, item.insertMan?.name, log.insertMan?.personName, log.insertMan?.name, item.operatorName, item.personName, item.createdByName) },
     ],
     actions: ['删除', '编辑'],
   };
