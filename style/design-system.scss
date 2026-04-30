@@ -1,0 +1,26 @@
+page {
+  --app-page-bg: #f5f5f5;
+  --app-primary: #1677ff;
+  --app-primary-strong: #1677ff;
+  --app-page-header-gradient: linear-gradient(180deg, #1677ff 57%, rgba(255, 255, 255, 0) 100%);
+  --app-card-soft-gradient: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  --app-white-panel-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%);
+}
+
+.app-page {
+  min-height: 100vh;
+  background-color: var(--app-page-bg, #f5f5f5);
+  font-family: "PingFang SC", sans-serif;
+}
+
+.app-gradient-header {
+  background: var(--app-page-header-gradient, linear-gradient(180deg, #1677ff 57%, rgba(255, 255, 255, 0) 100%));
+}
+
+.app-soft-gradient-panel {
+  background: var(--app-card-soft-gradient, linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%));
+}
+
+.app-white-gradient-panel {
+  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
+}

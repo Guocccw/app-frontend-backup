@@ -131,6 +131,12 @@
       "style": {
         "navigationBarTitleText": "随手拍"
       }
+    },
+    {
+      "path": "pages/production/shift-handover",
+      "style": {
+        "navigationBarTitleText": "交接班"
+      }
     }
   ],
   "tabBar": {

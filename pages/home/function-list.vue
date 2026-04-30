@@ -274,6 +274,37 @@ const onCategoryItemClick = (item) => {
 const onFeatureClick = (item) => {
   console.log('Feature clicked:', item);
 
+  // 生产管理功能路由映射
+  const productionRoutes = {
+    'p1': null, // 设备看板 - 待开发
+    'p2': null, // 设备报表 - 待开发
+    'p3': null, // 设备保养 - 待开发
+    'p4': null, // 隐患管理 - 待开发
+    'p5': null, // 设备报警 - 待开发
+    'p6': null, // 设备维修 - 待开发
+    'p7': null, // 设备驾驶舱 - 待开发
+    'p8': null, // 生产监控 - 待开发
+    'p9': null, // 生产看板 - 待开发
+    'p10': '/pages/production/shift-handover', // 交接班
+  };
+
+  // 检查是否是生产管理功能
+  if (productionRoutes.hasOwnProperty(item.key)) {
+    const route = productionRoutes[item.key];
+    if (route) {
+      // 已开发的页面，直接跳转
+      uni.navigateTo({ url: route });
+    } else {
+      // 未开发的页面，显示提示
+      uni.showToast({
+        title: `${item.label}功能开发中`,
+        icon: 'none',
+        duration: 2000
+      });
+    }
+    return;
+  }
+
   // 能源管理功能路由映射
   const energyRoutes = {
     'e1': '/pages/energy/energy-overview', // 能源概况

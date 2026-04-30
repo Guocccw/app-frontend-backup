@@ -13,6 +13,7 @@ import * as aiSearch from './modules/ai-search';
 import * as deviceCard from './modules/device-card';
 import * as todo from './modules/todo';
 import * as energy from './modules/energy';
+import * as shiftHandover from './modules/shift-handover';
 
 export const API = {
   login,
@@ -22,6 +23,7 @@ export const API = {
   deviceCard,
   todo,
   energy,
+  shiftHandover,
 };
 
 const install = function (app) {
@@ -38,4 +40,3 @@ const install = function (app) {
 };
 
 export default { install };
-
