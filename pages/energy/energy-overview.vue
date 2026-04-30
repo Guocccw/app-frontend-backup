@@ -1,41 +1,20 @@
 <template>
-  <view class="page-container">
-    <!-- 顶部蓝色背景与导航 -->
-    <view class="header-bg">
-      <view class="nav-bar">
-        <text class="icon-back" @click="goBack">‹</text>
-        <text class="nav-title">能源概览</text>
-      </view>
-
-      <!-- 筛选区 -->
-      <view class="filter-section">
-        <!-- 生产线下拉 -->
-        <view class="line-picker" @click="showLinePicker = true">
-          <text>{{ currentLineName || '请选择产线' }}</text>
-          <text class="arrow">v</text>
-        </view>
-
-        <!-- 时间筛选容器 -->
-        <view class="time-filter">
-          <view class="date-text" @click="showDatePicker = true">
-            <text>{{ currentDate }}</text>
-            <text class="arrow">▼</text>
-          </view>
-
-          <view class="tabs-wrap">
-            <view v-for="(tab, index) in timeTabs" :key="index"
-              :class="['tab-item', activeTab === index ? 'active' : '']" @click="onTimeTabChange(index)">
-              {{ tab }}
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
+  <energy-page-shell title="能源概览" @back="goBack">
+    <template #header>
+      <energy-filter-bar
+        :selector-text="currentLineName"
+        selector-placeholder="请选择产线"
+        :date-text="currentDate"
+        :tabs="timeTabs"
+        :active-tab="activeTab"
+        @selector-click="showLinePicker = true"
+        @date-click="showDatePicker = true"
+        @tab-change="onTimeTabChange"
+      />
+    </template>
 
     <!-- 模块一：企业能耗趋势 -->
-    <view class="card trend-card">
-      <view class="card-title">企业能耗趋势</view>
-
+    <energy-card title="企业能耗趋势" class="trend-card">
       <!-- KPI 数据行 -->
       <view class="kpi-row">
         <view class="kpi-box kpi-box-current">
@@ -76,12 +55,10 @@
       <view class="chart-container">
         <l-echart ref="trendChartRef"></l-echart>
       </view>
-    </view>
+    </energy-card>
 
     <!-- 模块二 & 三：企业能源结构与列表 -->
-    <view class="card energy-struct-card">
-      <view class="card-title">企业能源结构</view>
-
+    <energy-card title="企业能源结构" class="energy-struct-card">
       <view class="pie-container">
         <l-echart ref="pieChartRef"></l-echart>
       </view>
@@ -119,7 +96,7 @@
           <text class="progress-value">{{ item.prev }}</text>
         </view>
       </view>
-    </view>
+    </energy-card>
 
     <!-- 产线选择器 -->
     <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
@@ -127,7 +104,7 @@
     <!-- 日期选择器 -->
     <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
       @confirm="onDateConfirm" @cancel="showDatePicker = false" />
-  </view>
+  </energy-page-shell>
 </template>
 
 <script setup>
@@ -135,6 +112,14 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
+import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
+import EnergyCard from '@/components/energy-card/energy-card.vue'
+import {
+  buildEnergyDatePickerState,
+  formatEnergyDisplayDate,
+  parseEnergyPickerDate
+} from '@/utils/energy-date-picker.js'
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -160,41 +145,16 @@ const sourceSpanCode = ref('DAY')
 const showDatePicker = ref(false)
 const pickerKey = ref(0) // 用于强制重新渲染 u-picker 组件
 const dateDefaultIndex = ref([0, 0, 0]) // 日期选择器默认选中索引
+const pickerTypeMap = ['day', 'week', 'month', 'year']
 
 // 日期选择器列数据
 const dateColumns = computed(() => {
-  const now = new Date()
-  const currentYear = now.getFullYear()
-
-  // 生成年份选项(最近5年,最近的在前)
-  const years = Array.from({ length: 5 }, (_, i) => `${currentYear - i}年`)
-
-  if (activeTab.value === 0) {
-    // 日:年-月-日
-    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
-    const days = Array.from({ length: 31 }, (_, i) => `${i + 1}日`)
-    // 设置默认索引为当前日期(0=今年, 0=1月, 0=1日)
-    dateDefaultIndex.value = [0, now.getMonth(), now.getDate() - 1]
-    return [years, months, days]
-  } else if (activeTab.value === 1) {
-    // 周:年-周
-    const weeks = Array.from({ length: 52 }, (_, i) => `第${i + 1}周`)
-    // 设置默认索引(0=今年, 0=第1周)
-    dateDefaultIndex.value = [0, 0]
-    return [years, weeks]
-  } else if (activeTab.value === 2) {
-    // 月:年-月
-    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
-    // 设置默认索引(0=今年, 0=1月)
-    dateDefaultIndex.value = [0, now.getMonth()]
-    return [years, months]
-  } else {
-    // 年:年(最近10年,最近的在前)
-    const yearRange = Array.from({ length: 10 }, (_, i) => `${currentYear - i}年`)
-    // 设置默认索引(0=今年)
-    dateDefaultIndex.value = [0]
-    return [yearRange]
-  }
+  const pickerState = buildEnergyDatePickerState(
+    pickerTypeMap[activeTab.value],
+    new Date(currentDatetime.value || Date.now())
+  )
+  dateDefaultIndex.value = pickerState.defaultIndex
+  return pickerState.columns
 })
 
 // 数据相关
@@ -558,11 +518,7 @@ const initCharts = () => {
 const setDefaultDate = () => {
   const now = new Date()
   currentDatetime.value = now.getTime()
-
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  currentDate.value = `${year}-${month}-${day}`
+  currentDate.value = formatEnergyDisplayDate(now.getTime(), pickerTypeMap[activeTab.value])
 }
 
 // 切换时间维度
@@ -589,34 +545,13 @@ const updateDateDisplay = () => {
     return
   }
 
+  const currentType = pickerTypeMap[activeTab.value]
   const now = new Date(currentDatetime.value)
-
-  // 验证日期对象是否有效
   if (isNaN(now.getTime())) {
     console.error('日期对象无效:', now)
     return
   }
-
-  const year = now.getFullYear()
-
-  if (activeTab.value === 0) {
-    // 日
-    const month = String(now.getMonth() + 1).padStart(2, '0')
-    const day = String(now.getDate()).padStart(2, '0')
-    currentDate.value = `${year}-${month}-${day}`
-  } else if (activeTab.value === 1) {
-    // 周
-    const month = String(now.getMonth() + 1).padStart(2, '0')
-    const day = String(now.getDate()).padStart(2, '0')
-    currentDate.value = `${year}-${month}-${day}`
-  } else if (activeTab.value === 2) {
-    // 月
-    const month = String(now.getMonth() + 1).padStart(2, '0')
-    currentDate.value = `${year}-${month}`
-  } else {
-    // 年
-    currentDate.value = `${year}年`
-  }
+  currentDate.value = formatEnergyDisplayDate(now.getTime(), currentType)
 }
 
 // 产线选择确认
@@ -639,88 +574,7 @@ const onLineConfirm = (e) => {
 
 // 日期选择确认
 const onDateConfirm = (e) => {
-  console.log('日期选择器返回数据:', e)
-
-  // 安全获取选中的值 (u-picker 可能返回一维或二维数组)
-  const getSelectedValue = (index) => {
-    if (Array.isArray(e.value)) {
-      // 如果是二维数组 [[值1], [值2]]
-      if (Array.isArray(e.value[index])) {
-        return e.value[index][0]
-      }
-      // 如果是一维数组 [值1, 值2]
-      return e.value[index]
-    }
-    return null
-  }
-
-  let selectedDate = new Date()
-
-  if (activeTab.value === 0) {
-    // 日:年-月-日 (格式: "2024年", "1月", "1日")
-    const yearStr = getSelectedValue(0)
-    const monthStr = getSelectedValue(1)
-    const dayStr = getSelectedValue(2)
-
-    if (!yearStr || !monthStr || !dayStr) {
-      console.error('日期选择数据不完整:', e.value)
-      uni.showToast({ title: '日期选择无效', icon: 'none' })
-      showDatePicker.value = false
-      return
-    }
-
-    const year = parseInt(yearStr.replace('年', ''))
-    const month = parseInt(monthStr.replace('月', '')) - 1
-    const day = parseInt(dayStr.replace('日', ''))
-    selectedDate = new Date(year, month, day)
-  } else if (activeTab.value === 1) {
-    // 周:年-第几周 (格式: "2024年", "第1周")
-    const yearStr = getSelectedValue(0)
-    const weekStr = getSelectedValue(1)
-
-    if (!yearStr || !weekStr) {
-      console.error('周选择数据不完整:', e.value)
-      uni.showToast({ title: '日期选择无效', icon: 'none' })
-      showDatePicker.value = false
-      return
-    }
-
-    const year = parseInt(yearStr.replace('年', ''))
-    const week = parseInt(weekStr.replace('第', '').replace('周', ''))
-    // 计算该周周一的日期
-    const firstDayOfYear = new Date(year, 0, 1)
-    const daysOffset = (week - 1) * 7 - firstDayOfYear.getDay() + 1
-    selectedDate = new Date(year, 0, 1 + daysOffset)
-  } else if (activeTab.value === 2) {
-    // 月:年-月 (格式: "2024年", "1月")
-    const yearStr = getSelectedValue(0)
-    const monthStr = getSelectedValue(1)
-
-    if (!yearStr || !monthStr) {
-      console.error('月份选择数据不完整:', e.value)
-      uni.showToast({ title: '日期选择无效', icon: 'none' })
-      showDatePicker.value = false
-      return
-    }
-
-    const year = parseInt(yearStr.replace('年', ''))
-    const month = parseInt(monthStr.replace('月', '')) - 1
-    selectedDate = new Date(year, month, 1)
-  } else {
-    // 年 (格式: "2024年")
-    const yearStr = getSelectedValue(0)
-
-    if (!yearStr) {
-      console.error('年份选择数据不完整:', e.value)
-      uni.showToast({ title: '日期选择无效', icon: 'none' })
-      showDatePicker.value = false
-      return
-    }
-
-    const year = parseInt(yearStr.replace('年', ''))
-    selectedDate = new Date(year, 0, 1)
-  }
-
+  const selectedDate = parseEnergyPickerDate(pickerTypeMap[activeTab.value], e.value)
   // 验证日期是否有效
   if (isNaN(selectedDate.getTime())) {
     console.error('日期计算结果无效:', selectedDate)
@@ -770,129 +624,6 @@ onReady(() => {
 </script>
 
 <style scoped lang="scss">
-/* 全局变量和基础配置 */
-.page-container {
-  min-height: 100vh;
-  background-color: #F5F5F5;
-  /* 页面统一背景色 */
-  font-family: "PingFang SC", sans-serif;
-  padding-bottom: 40rpx;
-}
-
-/* 顶部与导航 */
-.header-bg {
-  background: linear-gradient(180deg, #1E81FF 0%, #3A8DFE 60%, transparent 100%);
-  padding-top: var(--status-bar-height, 88rpx);
-  /* 适配刘海屏状态栏 */
-  padding-bottom: 40rpx;
-}
-
-.nav-bar {
-  display: flex;
-  align-items: center;
-  padding: 20rpx 32rpx;
-  color: #FFF;
-
-  .icon-back {
-    font-size: 48rpx;
-    width: 64rpx;
-  }
-
-  .nav-title {
-    flex: 1;
-    text-align: center;
-    font-size: 36rpx;
-    font-weight: 500;
-    margin-right: 64rpx;
-    /* 居中占位偏移 */
-  }
-}
-
-/* 筛选区 */
-.filter-section {
-  padding: 20rpx 24rpx;
-}
-
-/* 去除固定宽高，利用 padding 和行高撑开 */
-.line-picker {
-  display: inline-flex;
-  align-items: center;
-  padding: 10rpx 24rpx;
-  background: #3A8DFE;
-  border-radius: 30rpx;
-  color: #FFF;
-  font-size: 28rpx;
-  margin-bottom: 24rpx;
-  gap: 16rpx;
-
-  .arrow {
-    font-size: 24rpx;
-    transform: scaleX(1.5);
-  }
-}
-
-/* 时间筛选去掉了写死的 width: 351px，改用 margin 和 flex */
-.time-filter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12rpx 16rpx;
-  border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #FFF 100%);
-}
-
-.date-text {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  font-size: 28rpx;
-  color: #666;
-  padding-left: 12rpx;
-
-  .arrow {
-    font-size: 20rpx;
-  }
-}
-
-.tabs-wrap {
-  display: flex;
-  align-items: center;
-  padding: 4rpx;
-  background: #F8F8F8;
-  border-radius: 30rpx;
-}
-
-.tab-item {
-  padding: 8rpx 24rpx;
-  border-radius: 40rpx;
-  font-size: 28rpx;
-  color: #999999;
-  transition: all 0.3s;
-
-  &.active {
-    background: #FFF;
-    color: #1677FF;
-    font-weight: 500;
-    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-  }
-}
-
-/* 卡片通用 */
-.card {
-  margin: 0 24rpx 24rpx;
-  background: #FFF;
-  border-radius: 16rpx;
-  padding: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
-}
-
-.card-title {
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #2F2F2F;
-  margin-bottom: 32rpx;
-}
-
 /* 模块一：能耗趋势 */
 .trend-card {
   margin-top: -30rpx;
@@ -915,7 +646,7 @@ onReady(() => {
   gap: 8rpx;
   border-radius: 12rpx;
   border: 1rpx solid rgba(20, 86, 240, 0.08);
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  background: var(--app-card-soft-gradient, linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%));
 }
 
 /* 本期数据块 - 更紧凑，不包含环比 */

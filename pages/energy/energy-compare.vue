@@ -1,7 +1,7 @@
 <template>
   <view class="page-container">
     <!-- 顶部蓝色背景与导航 -->
-    <view class="header-bg">
+    <view class="header-bg app-gradient-header">
       <custom-nav-bar title="能效对标" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
 
       <!-- 筛选区 -->
@@ -85,6 +85,11 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { userInfoStore } from '@/stores/user'
 import * as echarts from 'echarts'
+import {
+  buildEnergyDatePickerState,
+  formatEnergyDisplayDate,
+  parseEnergyPickerDate
+} from '@/utils/energy-date-picker.js'
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -112,14 +117,9 @@ const dateDefaultIndex = ref([0, 0, 0])
 
 // 日期选择器列数据
 const dateColumns = computed(() => {
-  const now = new Date()
-  const currentYear = now.getFullYear()
-  const years = Array.from({ length: 5 }, (_, i) => `${currentYear - i}年`)
-  const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
-  const days = Array.from({ length: 31 }, (_, i) => `${i + 1}日`)
-  // 设置默认索引为当前日期
-  dateDefaultIndex.value = [0, now.getMonth(), now.getDate() - 1]
-  return [years, months, days]
+  const pickerState = buildEnergyDatePickerState('day', new Date(currentDatetime.value || Date.now()))
+  dateDefaultIndex.value = pickerState.defaultIndex
+  return pickerState.columns
 })
 
 // 周期tabs
@@ -418,31 +418,7 @@ const changeDate = (offset) => {
 
 // 日期选择确认
 const onDateConfirm = (e) => {
-  const getSelectedValue = (index) => {
-    if (Array.isArray(e.value)) {
-      if (Array.isArray(e.value[index])) {
-        return e.value[index][0]
-      }
-      return e.value[index]
-    }
-    return null
-  }
-
-  const yearStr = getSelectedValue(0)
-  const monthStr = getSelectedValue(1)
-  const dayStr = getSelectedValue(2)
-
-  if (!yearStr || !monthStr || !dayStr) {
-    uni.showToast({ title: '日期选择无效', icon: 'none' })
-    showDatePicker.value = false
-    return
-  }
-
-  const year = parseInt(yearStr.replace('年', ''))
-  const month = parseInt(monthStr.replace('月', '')) - 1
-  const day = parseInt(dayStr.replace('日', ''))
-  const selectedDate = new Date(year, month, day)
-
+  const selectedDate = parseEnergyPickerDate('day', e.value)
   if (isNaN(selectedDate.getTime())) {
     uni.showToast({ title: '日期选择无效', icon: 'none' })
     showDatePicker.value = false
@@ -457,20 +433,13 @@ const onDateConfirm = (e) => {
 
 // 更新日期显示
 const updateDateDisplay = () => {
-  const now = new Date(currentDatetime.value)
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  currentDate.value = `${year}-${month}-${day}`
+  currentDate.value = formatEnergyDisplayDate(currentDatetime.value, 'day')
 }
 
 // 设置默认日期为今天
 const setDefaultDate = () => {
   const now = new Date()
   currentDatetime.value = now.getTime()
-
-  // const testDate = new Date('2025-12-13')
-  // currentDatetime.value = testDate.getTime()
   updateDateDisplay()
 }
 
@@ -493,7 +462,6 @@ onMounted(async () => {
 }
 
 .header-bg {
-  background: linear-gradient(180deg, #1E81FF 0%, #3A8DFE 60%, transparent 100%);
   padding-bottom: 40rpx;
 }
 
@@ -534,7 +502,7 @@ onMounted(async () => {
   align-items: center;
   gap: 8rpx;
   border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, #FFF 100%);
+  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
 
   .btn {

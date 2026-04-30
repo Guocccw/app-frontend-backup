@@ -1,14 +1,16 @@
 <template>
   <view class="page-container">
-    <custom-nav-bar title="电费账单" :showBack="true" bgColor="#1E81FF" tintColor="#ffffff" />
+    <view class="bill-header app-gradient-header">
+      <custom-nav-bar title="电费账单" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
 
-    <view class="header-section">
-      <view class="line-info" v-if="currentLineName">
-        <text class="line-name">{{ currentLineName }}</text>
-      </view>
-      <view class="time-picker-btn" @click="showDatePicker = true">
-        <text class="date-text">{{ currentMonthText }}</text>
-        <text class="arrow-icon">▼</text>
+      <view class="header-section">
+        <view class="line-info" v-if="currentLineName">
+          <text class="line-name">{{ currentLineName }}</text>
+        </view>
+        <view class="time-picker-btn" @click="showDatePicker = true">
+          <text class="date-text">{{ currentMonthText }}</text>
+          <text class="arrow-icon">▼</text>
+        </view>
       </view>
     </view>
 
@@ -293,9 +295,12 @@ onMounted(() => {
   padding-bottom: 40rpx;
 }
 
+.bill-header {
+  padding-bottom: 40rpx;
+}
+
 .header-section {
   padding: 24rpx 32rpx;
-  background-color: #1E81FF;
   display: flex;
   flex-direction: column;
   gap: 16rpx;
@@ -350,7 +355,7 @@ onMounted(() => {
   align-items: flex-start;
   gap: 16px;
   border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #FFF 100%);
+  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
   box-sizing: border-box;
 }
 
@@ -399,7 +404,7 @@ onMounted(() => {
   gap: 4px;
   border-radius: 6px;
   border: 0.5px solid rgba(20, 86, 240, 0.08);
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  background: var(--app-card-soft-gradient, linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%));
 }
 
 .type-badge {

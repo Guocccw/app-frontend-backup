@@ -1,36 +1,20 @@
 <template>
-  <view class="page-container">
-    <!-- 顶部蓝色背景与导航 -->
-    <view class="header-bg">
-      <custom-nav-bar title="峰尖谷平" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
-
-      <!-- 筛选区 -->
-      <view class="filter-section">
-        <!-- 生产线下拉 -->
-        <view class="line-picker" @click="showLinePicker = true">
-          <text>{{ currentLineName || '请选择产线' }}</text>
-          <text class="arrow">v</text>
-        </view>
-
-        <!-- 时间筛选容器 -->
-        <view class="time-filter">
-          <view class="date-text" @click="showDatePicker = true">
-            <text>{{ currentDate }}</text>
-            <text class="arrow">▼</text>
-          </view>
-
-          <view class="tabs-wrap">
-            <view v-for="(tab, index) in timeTabs" :key="index"
-              :class="['tab-item', activeTab === index ? 'active' : '']" @click="onTimeTabChange(index)">
-              {{ tab }}
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
+  <energy-page-shell title="峰尖谷平" @back="goBack">
+    <template #header>
+      <energy-filter-bar
+        :selector-text="currentLineName"
+        selector-placeholder="请选择产线"
+        :date-text="currentDate"
+        :tabs="timeTabs"
+        :active-tab="activeTab"
+        @selector-click="showLinePicker = true"
+        @date-click="showDatePicker = true"
+        @tab-change="onTimeTabChange"
+      />
+    </template>
 
     <!-- 模块一：总电量/总电费环形图 + 统计卡片 -->
-    <view class="card trend-card">
+    <energy-card card-class="trend-card">
       <!-- 第一排：两个饼图 -->
       <view class="pie-row">
         <view class="pie-wrapper">
@@ -56,19 +40,11 @@
       </view>
 
       <!-- 第二排：2行2列统计卡片 -->
-      <view class="stats-grid">
-        <view class="stat-item" v-for="(stat, index) in statsCards" :key="index">
-          <text class="stat-label">{{ stat.label }}</text>
-          <view class="stat-value-row">
-            <text class="stat-value">{{ stat.value }}</text>
-            <text class="stat-unit">{{ stat.unit }}</text>
-          </view>
-        </view>
-      </view>
-    </view>
+      <energy-stat-grid :items="statsCards" root-class="stats-grid" />
+    </energy-card>
 
     <!-- 模块二：平均电价趋势 + 区域峰谷分析 -->
-    <view class="card charts-card">
+    <energy-card card-class="charts-card">
       <view class="card-title">平均电价趋势</view>
       <view class="chart-container trend-chart-container">
         <l-echart ref="priceTrendChartRef"></l-echart>
@@ -78,10 +54,10 @@
       <view class="chart-container bar-chart-container">
         <l-echart ref="areaBarChartRef"></l-echart>
       </view>
-    </view>
+    </energy-card>
 
     <!-- 模块三：区域平均电价排名 -->
-    <view class="card price-rank-card">
+    <energy-card card-class="price-rank-card">
       <view class="card-title">区域平均电价排名</view>
       <view class="rank-list">
         <view class="rank-item" v-for="(item, index) in priceRankList" :key="index">
@@ -100,7 +76,7 @@
           </view>
         </view>
       </view>
-    </view>
+    </energy-card>
 
     <!-- 产线选择器 -->
     <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
@@ -111,7 +87,7 @@
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
-  </view>
+  </energy-page-shell>
 </template>
 
 <script setup>
@@ -120,6 +96,15 @@ import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 import FloatImage from '@/components/float-image/float-image.vue'
+import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
+import EnergyCard from '@/components/energy-card/energy-card.vue'
+import EnergyStatGrid from '@/components/energy-stat-grid/energy-stat-grid.vue'
+import {
+  buildEnergyDatePickerState,
+  formatEnergyDisplayDate,
+  parseEnergyPickerDate
+} from '@/utils/energy-date-picker.js'
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -141,23 +126,13 @@ const sourceSpanCode = ref('DAY')
 const showDatePicker = ref(false)
 const pickerKey = ref(0)
 const dateDefaultIndex = ref([0, 0, 0])
+const activePickerType = computed(() => (activeTab.value === 0 ? 'day' : 'month'))
 
 // 日期选择器列数据
 const dateColumns = computed(() => {
-  const now = new Date()
-  const currentYear = now.getFullYear()
-  const years = Array.from({ length: 5 }, (_, i) => `${currentYear - i}年`)
-
-  if (activeTab.value === 0) {
-    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
-    const days = Array.from({ length: 31 }, (_, i) => `${i + 1}日`)
-    dateDefaultIndex.value = [0, now.getMonth(), now.getDate() - 1]
-    return [years, months, days]
-  } else {
-    const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`)
-    dateDefaultIndex.value = [0, now.getMonth()]
-    return [years, months]
-  }
+  const pickerState = buildEnergyDatePickerState(activePickerType.value, new Date(currentDatetime.value || Date.now()))
+  dateDefaultIndex.value = pickerState.defaultIndex
+  return pickerState.columns
 })
 
 // 图表引用
@@ -411,14 +386,15 @@ const getPriceTrendIcon = () => {
   return ''
 }
 
+const goBack = () => {
+  uni.navigateBack()
+}
+
 // 设置默认日期为今天
 const setDefaultDate = () => {
   const now = new Date()
   currentDatetime.value = now.getTime()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  currentDate.value = `${year}-${month}-${day}`
+  currentDate.value = formatEnergyDisplayDate(now.getTime(), activePickerType.value)
 }
 
 // 加载产线列表
@@ -449,42 +425,7 @@ const onLineConfirm = (e) => {
 
 // 日期选择确认
 const onDateConfirm = (e) => {
-  const getSelectedValue = (index) => {
-    if (Array.isArray(e.value)) {
-      if (Array.isArray(e.value[index])) return e.value[index][0]
-      return e.value[index]
-    }
-    return null
-  }
-
-  let selectedDate = new Date()
-
-  if (activeTab.value === 0) {
-    const yearStr = getSelectedValue(0)
-    const monthStr = getSelectedValue(1)
-    const dayStr = getSelectedValue(2)
-    if (!yearStr || !monthStr || !dayStr) {
-      uni.showToast({ title: '日期选择无效', icon: 'none' })
-      showDatePicker.value = false
-      return
-    }
-    const year = parseInt(yearStr.replace('年', ''))
-    const month = parseInt(monthStr.replace('月', '')) - 1
-    const day = parseInt(dayStr.replace('日', ''))
-    selectedDate = new Date(year, month, day)
-  } else {
-    const yearStr = getSelectedValue(0)
-    const monthStr = getSelectedValue(1)
-    if (!yearStr || !monthStr) {
-      uni.showToast({ title: '日期选择无效', icon: 'none' })
-      showDatePicker.value = false
-      return
-    }
-    const year = parseInt(yearStr.replace('年', ''))
-    const month = parseInt(monthStr.replace('月', '')) - 1
-    selectedDate = new Date(year, month, 1)
-  }
-
+  const selectedDate = parseEnergyPickerDate(activePickerType.value, e.value)
   if (isNaN(selectedDate.getTime())) {
     uni.showToast({ title: '日期选择无效', icon: 'none' })
     showDatePicker.value = false
@@ -500,17 +441,7 @@ const onDateConfirm = (e) => {
 // 更新日期显示
 const updateDateDisplay = () => {
   if (!currentDatetime.value || isNaN(currentDatetime.value)) return
-  const now = new Date(currentDatetime.value)
-  if (isNaN(now.getTime())) return
-  const year = now.getFullYear()
-  if (activeTab.value === 0) {
-    const month = String(now.getMonth() + 1).padStart(2, '0')
-    const day = String(now.getDate()).padStart(2, '0')
-    currentDate.value = `${year}-${month}-${day}`
-  } else {
-    const month = String(now.getMonth() + 1).padStart(2, '0')
-    currentDate.value = `${year}-${month}`
-  }
+  currentDate.value = formatEnergyDisplayDate(currentDatetime.value, activePickerType.value)
 }
 
 // 切换时间维度
@@ -858,7 +789,6 @@ onReady(() => {
 
 /* 顶部与导航 */
 .header-bg {
-  background: linear-gradient(180deg, #1E81FF 0%, #3A8DFE 60%, transparent 100%);
   padding-top: var(--status-bar-height, 88rpx);
   padding-bottom: 40rpx;
 }
@@ -891,7 +821,7 @@ onReady(() => {
   justify-content: space-between;
   padding: 12rpx 16rpx;
   border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #FFF 100%);
+  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
 }
 
 .date-text {

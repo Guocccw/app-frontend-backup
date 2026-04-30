@@ -1,6 +1,6 @@
 <template>
   <view class="page-container">
-    <view class="header-bg">
+    <view class="header-bg app-gradient-header">
       <custom-nav-bar title="对标分析" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
     </view>
     <view class="content-wrapper">
@@ -322,7 +322,6 @@ onReady(() => {
 }
 
 .header-bg {
-  background: linear-gradient(180deg, #1E81FF 0%, #3A8DFE 60%, transparent 100%);
   padding-bottom: 40rpx;
   height: 340rpx;
 }
@@ -357,7 +356,7 @@ onReady(() => {
   flex-direction: column;
   padding: 24rpx 24rpx 0 24rpx;
   border-radius: 12rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, #FFF 100%);
+  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
 }
 
 .detail-header {

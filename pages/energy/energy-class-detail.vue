@@ -1,6 +1,6 @@
 <template>
   <view class="page-container">
-    <view class="header-bg">
+    <view class="header-bg app-gradient-header">
       <custom-nav-bar title="绩效报表" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
 
       <view class="filter-section">
@@ -110,7 +110,6 @@ const onDateConfirm = (e) => {
 
 /* 顶部复用样式 */
 .header-bg {
-  background: linear-gradient(180deg, #1E81FF 0%, #3A8DFE 60%, transparent 100%);
   padding-top: var(--status-bar-height, 88rpx);
   padding-bottom: 40rpx;
 }

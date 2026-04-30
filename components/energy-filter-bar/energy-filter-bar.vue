@@ -1,12 +1,26 @@
 <template>
   <view class="energy-filter-bar" :class="rootClass">
-    <view v-if="showSelector" class="energy-filter-bar__selector" @click="onSelectorClick">
+    <view
+      v-if="showSelector"
+      class="energy-filter-bar__selector"
+      :class="`energy-filter-bar__selector--${selectorVariant}`"
+      @click="onSelectorClick"
+    >
       <text>{{ selectorText || selectorPlaceholder }}</text>
       <text class="energy-filter-bar__arrow">v</text>
     </view>
 
-    <view v-if="showDate || tabs.length" class="energy-filter-bar__time">
-      <view v-if="showDate" class="energy-filter-bar__date" @click="onDateClick">
+    <view
+      v-if="showDate || tabs.length"
+      class="energy-filter-bar__time"
+      :class="`energy-filter-bar__time--${timeVariant}`"
+    >
+      <view
+        v-if="showDate"
+        class="energy-filter-bar__date"
+        :class="{ 'energy-filter-bar__date--emphasis': dateEmphasis }"
+        @click="onDateClick"
+      >
         <text>{{ dateText }}</text>
         <text class="energy-filter-bar__date-arrow">▼</text>
       </view>
@@ -60,6 +74,18 @@ defineProps({
     type: [String, Array, Object],
     default: '',
   },
+  selectorVariant: {
+    type: String,
+    default: 'solid',
+  },
+  timeVariant: {
+    type: String,
+    default: 'gradient',
+  },
+  dateEmphasis: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['selectorClick', 'dateClick', 'tabChange']);
@@ -86,12 +112,21 @@ const onTabClick = index => {
   display: inline-flex;
   align-items: center;
   padding: 10rpx 24rpx;
-  background: #3A8DFE;
   border-radius: 30rpx;
-  color: #FFF;
   font-size: 28rpx;
   margin-bottom: 24rpx;
   gap: 16rpx;
+}
+
+.energy-filter-bar__selector--solid {
+  background: #3A8DFE;
+  color: #FFF;
+}
+
+.energy-filter-bar__selector--ghost {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #FFF;
 }
 
 .energy-filter-bar__arrow {
@@ -105,7 +140,15 @@ const onTabClick = index => {
   justify-content: space-between;
   padding: 12rpx 16rpx;
   border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #FFF 100%);
+}
+
+.energy-filter-bar__time--gradient {
+  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
+}
+
+.energy-filter-bar__time--solid {
+  background: #FFF;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
 }
 
 .energy-filter-bar__date {
@@ -115,6 +158,11 @@ const onTabClick = index => {
   font-size: 28rpx;
   color: #666;
   padding-left: 12rpx;
+}
+
+.energy-filter-bar__date--emphasis {
+  color: #333;
+  font-weight: 500;
 }
 
 .energy-filter-bar__date-arrow {

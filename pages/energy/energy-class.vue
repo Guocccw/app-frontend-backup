@@ -1,31 +1,27 @@
 <template>
-  <view class="page-container">
-    <view class="header-bg">
-      <custom-nav-bar title="班组绩效" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
+  <energy-page-shell
+    title="班组绩效"
+    page-class="energy-class-page"
+    header-class="energy-class-page__header"
+    @back="goBack"
+  >
+    <template #header>
+      <energy-filter-bar
+        :selector-text="currentDeptName"
+        selector-placeholder="原料制备"
+        :date-text="currentDate"
+        :tabs="timeTabs"
+        :active-tab="activeTab"
+        selector-variant="ghost"
+        time-variant="solid"
+        :date-emphasis="true"
+        @selector-click="showDeptPicker = true"
+        @date-click="showDatePicker = true"
+        @tab-change="onTimeTabChange"
+      />
+    </template>
 
-      <view class="filter-section">
-        <view class="line-picker" @click="showDeptPicker = true">
-          <text>{{ currentDeptName || '原料制备' }}</text>
-          <text class="arrow">v</text>
-        </view>
-
-        <view class="time-filter">
-          <view class="date-text" @click="showDatePicker = true">
-            <text>{{ currentDate }}</text>
-            <text class="arrow">▼</text>
-          </view>
-
-          <view class="tabs-wrap">
-            <view v-for="(tab, index) in timeTabs" :key="index"
-              :class="['tab-item', activeTab === index ? 'active' : '']" @click="onTimeTabChange(index)">
-              {{ tab }}
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <view class="card chart-card">
+    <energy-card card-class="chart-card">
       <view class="card-title">
         <text>{{ currentProjectName }}</text>
         <text v-if="tableData.length > 1" class="project-indicator">({{ currentProjectIndex + 1 }}/{{ tableData.length
@@ -54,9 +50,9 @@
         <view :class="['btn-item', dateRangeType === 'year' ? 'active' : '']" @click="onDateRangeChange('year')">年数据
         </view>
       </view>
-    </view>
+    </energy-card>
 
-    <view class="card podium-card">
+    <energy-card card-class="podium-card">
       <!-- 空数据提示 -->
       <view v-if="rankingData.length === 0" class="empty-state small">
         <text class="empty-text">暂无排名数据</text>
@@ -108,9 +104,9 @@
           <text class="name">-</text>
         </view>
       </view>
-    </view>
+    </energy-card>
 
-    <view class="card table-card">
+    <energy-card card-class="table-card">
       <!-- 空数据提示 -->
       <view v-if="tableData.length === 0" class="empty-state small">
         <text class="empty-text">暂无表格数据</text>
@@ -132,14 +128,14 @@
           </view>
         </view>
       </view>
-    </view>
+    </energy-card>
 
     <u-picker :show="showDeptPicker" :columns="deptColumns" @confirm="onDeptConfirm" @cancel="showDeptPicker = false" />
     <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
-  </view>
+  </energy-page-shell>
 </template>
 
 <script setup>
@@ -148,9 +144,17 @@ import * as echarts from 'echarts'
 import { getAreaTree, getTeamPerformance } from '@/api/modules/energy.js'
 import { userInfoStore } from '@/stores/user.js'
 import FloatImage from '@/components/float-image/float-image.vue'
+import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
+import EnergyCard from '@/components/energy-card/energy-card.vue'
+import { buildEnergyDatePickerState } from '@/utils/energy-date-picker.js'
 
 // 用户信息
 const userStore = userInfoStore()
+
+const goBack = () => {
+  uni.navigateBack()
+}
 
 // 状态控制
 const showDeptPicker = ref(false)
@@ -391,15 +395,8 @@ const updateDateDisplay = () => {
   }
 
   // 更新日期选择器列
-  const years = []
-  const months = []
-  for (let y = year - 2; y <= year; y++) {
-    years.push(`${y}年`)
-  }
-  for (let m = 1; m <= 12; m++) {
-    months.push(`${String(m).padStart(2, '0')}月`)
-  }
-  dateColumns.value = [years, months]
+  const { columns } = buildEnergyDatePickerState('month', now)
+  dateColumns.value = columns
 }
 
 const onTimeTabChange = (index) => {
@@ -524,16 +521,13 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.page-container {
+.energy-class-page {
   min-height: 100vh;
   background-color: #F8FAFF;
   padding-bottom: 40rpx;
 }
 
-/* 沿用 energy-peak-valley 的顶部样式 */
-.header-bg {
-  background: linear-gradient(180deg, #1E81FF 0%, #3A8DFE 60%, transparent 100%);
-  padding-top: var(--status-bar-height, 88rpx);
+.energy-class-page__header {
   padding-bottom: 60rpx;
 }
 
