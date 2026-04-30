@@ -70,8 +70,8 @@
                   </view>
                 </view>
 
-                <view v-if="record.tags && record.tags.length" class="tag-row">
-                  <view v-for="tag in record.tags" :key="tag" class="record-tag">{{ tag }}</view>
+                <view v-if="record.actions && record.actions.length" class="tag-row">
+                  <view v-for="action in record.actions" :key="action" class="record-tag">{{ action }}</view>
                 </view>
               </view>
             </view>
@@ -334,6 +334,7 @@ const mapStopRecord = item => {
       stopTypeMap[log.stopType] || '停机',
       reasonMap[log.stopReasonType] || '原因待确认',
     ].filter(Boolean),
+    actions: ['拆分', '异常', '正常'],
   };
 };
 
@@ -375,7 +376,7 @@ const mapAbnormalRecord = item => {
       { label: '操作员', value: valueOrFallback(item.insertMan?.personName, item.insertMan?.name, item.operatorName, item.personName, item.createdByName) },
       { label: '时间', value: formatDateTime(sortTime || pickTime(item, ['time', 'createdDate', 'reportTime'])) },
     ],
-    tags: ['异常填报'],
+    actions: ['删除', '编辑'],
   };
 };
 
@@ -409,7 +410,7 @@ const mapShiftRecord = item => {
     dateLabel: formatDateLabel(sortTime || pickTime(item, ['handoverTime', 'createTime'])),
     title: '生产记事',
     fields: fieldEntries.map(([label, value]) => ({ label, value: valueOrFallback(value) })),
-    tags: [valueOrFallback(item.status, shiftDetail.type)].filter(Boolean),
+    actions: ['删除', '编辑'],
   };
 };
 
