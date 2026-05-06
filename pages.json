@@ -137,6 +137,41 @@
       "style": {
         "navigationBarTitleText": "交接班"
       }
+    },
+    {
+      "path": "pages/production/shift-production-indicators",
+      "style": {
+        "navigationBarTitleText": "近两班生产指标",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/manufacturing-log-create",
+      "style": {
+        "navigationBarTitleText": "生产记事",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/abnormal-report-create",
+      "style": {
+        "navigationBarTitleText": "异常填报",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/abnormal-report-selector",
+      "style": {
+        "navigationBarTitleText": "选择",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/abnormal-stop-time-selector",
+      "style": {
+        "navigationBarTitleText": "选择停机时刻点",
+        "disableScroll": true
+      }
     }
   ],
   "tabBar": {
@@ -190,4 +225,3 @@
     "navigationStyle": "custom"
   }
 }
-
