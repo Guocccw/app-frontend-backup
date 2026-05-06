@@ -155,7 +155,21 @@ export function fetch(options) {
         // console.log('options.url', options.url);
         // console.log('options', JSON.stringify(options));
         // console.log('res', JSON.stringify(res));
+        if (res.statusCode === 204) {
+          resolve({ status: 'success', data: null });
+          return;
+        }
+
         const resData = res.data;
+        if (
+          (resData === '' || resData === null || resData === undefined) &&
+          res.statusCode >= 200 &&
+          res.statusCode < 300
+        ) {
+          resolve({ status: 'success', data: null });
+          return;
+        }
+
         // TODO: 非合理， 需后端统一处理
         if (resData.status === 'success') {
           resolve(res.data);
@@ -299,6 +313,15 @@ export const POST = async (url, data, settings) => {
   });
 };
 
+export const DELETE = async (url, data, settings) => {
+  return await fetch({
+    url,
+    data,
+    method: 'DELETE',
+    settings,
+  });
+};
+
 export const UPLOAD = async (url, data, settings) => {
   return await uploadFile({
     url,
@@ -306,4 +329,3 @@ export const UPLOAD = async (url, data, settings) => {
     settings,
   });
 };
-

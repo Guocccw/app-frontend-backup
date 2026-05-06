@@ -71,7 +71,15 @@
                 </view>
 
                 <view v-if="record.actions && record.actions.length" class="tag-row">
-                  <view v-for="action in record.actions" :key="action" class="record-tag">{{ action }}</view>
+                  <view
+                    v-for="action in record.actions"
+                    :key="action"
+                    class="record-tag"
+                    :class="{ disabled: isRecordDeleting(record) }"
+                    @tap.stop="handleRecordAction(record, action)"
+                  >
+                    {{ action }}
+                  </view>
                 </view>
               </view>
             </view>
@@ -135,12 +143,17 @@
         <text>{{ treeLoading ? '加载组织树中' : '加载记录中' }}</text>
       </view>
     </view>
+
+    <custom-global-modal />
   </view>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
+import { showConfirmModal } from '@/utils/modal.js';
+import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
 const userStore = userInfoStore();
 
@@ -148,6 +161,7 @@ const shiftTree = ref(null);
 const showLinePicker = ref(false);
 const pickerPath = ref([]);
 const selectedPath = ref([]);
+const selectedAreaNode = ref(null);
 const selectedNodeId = ref('');
 const selectedNodeType = ref('AREA');
 const pageTitle = ref('交接班');
@@ -157,6 +171,7 @@ const recordsLoading = ref(false);
 const stopRecords = ref([]);
 const abnormalRecords = ref([]); // 异常填报列表接口待确认，先保留占位
 const shiftRecords = ref([]);
+const deletingRecordIds = ref([]);
 
 const activityTabs = [
   { key: 'all', label: '全部' },
@@ -306,6 +321,11 @@ const valueOrFallback = (...values) => {
   return '未填写';
 };
 
+const getErrorMessage = error => {
+  const payload = error?.data || error?.response?.data || error;
+  return payload?.errors?.[0]?.errmsg || payload?.message || payload?.errMsg || '';
+};
+
 const pickTime = (item, keys = []) => {
   for (const key of keys) {
     const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), item);
@@ -379,6 +399,12 @@ const formatYesNo = value => {
   return valueOrFallback(value);
 };
 
+const parseRecordBoolean = value => {
+  if (typeof value === 'boolean') return value;
+  if (value === 1 || value === '1' || value === 'true' || value === 'YES' || value === 'Y') return true;
+  return false;
+};
+
 const formatRecordType = value => {
   const dict = {
     '1': '生产记事',
@@ -396,22 +422,53 @@ const mapAbnormalRecord = item => {
     pickTime(log, ['createdDate', 'lastModifiedDate', 'insertTime']);
   const stopTime = pickTime(duration, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']) ||
     pickTime(item, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']);
+  const hasStop = parseRecordBoolean(item.exceptionCauseStop);
+  const hazardLabel = valueOrFallback(item.exceptionFaultCode, item.exceptionFaultId);
   const sortTime = Number(abnormalTime || stopTime || 0);
+  const fields = [
+    { label: '异常时间', value: formatMinuteTime(abnormalTime || sortTime) },
+    { label: '异常设备', value: valueOrFallback(formatBracketEquipmentName(equipment), item.tagCode) },
+  ];
+
+  if (hazardLabel) {
+    fields.push({ label: '隐患单号', value: hazardLabel });
+  }
+
+  fields.push({ label: '是否停机', value: formatYesNo(hasStop) });
+
+  if (hasStop) {
+    fields.push({ label: '停机时间', value: formatDateTime(stopTime) });
+    fields.push({
+      label: '停机原因',
+      value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType, item.stopReason, item.reason, item.stopCause),
+    });
+  }
+
+  fields.push(
+    { label: '异常描述', value: valueOrFallback(item.exceptionDesc, item.log, item.abnormalDesc, item.description, item.content, item.remark) },
+    {
+      label: '操作员',
+      value: valueOrFallback(
+        item.insertMan?.personName,
+        item.insertMan?.name,
+        log.insertMan?.personName,
+        log.insertMan?.name,
+        item.operatorName,
+        item.personName,
+        item.createdByName
+      ),
+    }
+  );
+
   return {
     id: `abnormal-${item.id || sortTime}`,
+    rawId: item.id || '',
     type: 'abnormal',
+    raw: item,
     sortTime,
     dateLabel: formatDateLabel(sortTime || abnormalTime || stopTime),
     title: '异常填报',
-    fields: [
-      { label: '异常时间', value: formatMinuteTime(abnormalTime || sortTime) },
-      { label: '异常设备', value: valueOrFallback(formatBracketEquipmentName(equipment), item.tagCode) },
-      { label: '是否停机', value: formatYesNo(item.exceptionCauseStop ?? Boolean(stopTime)) },
-      { label: '停机时间', value: formatDateTime(stopTime) },
-      { label: '停机原因', value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType, item.stopReason, item.reason, item.stopCause) },
-      { label: '异常描述', value: valueOrFallback(item.exceptionDesc, log.stopRemark, item.stopRemark, item.abnormalDesc, item.description, item.remark, item.content) },
-      { label: '操作员', value: valueOrFallback(item.insertMan?.personName, item.insertMan?.name, log.insertMan?.personName, log.insertMan?.name, item.operatorName, item.personName, item.createdByName) },
-    ],
+    fields,
     actions: ['删除', '编辑'],
   };
 };
@@ -531,15 +588,9 @@ const loadAbnormalRecords = async () => {
     const res = await uni.$API.shiftHandover.getShiftList({
       ...buildBaseParams(),
       logType: '3',
-      isTwoShift: false,
       isPaged: true,
-      accountIds: [],
       pageNumber: 1,
       pageSize: 10,
-      banEndTime: null,
-      banStartTime: null,
-      stopReasonType: null,
-      stopType: null,
     });
     abnormalRecords.value = Array.isArray(res?.data)
       ? res.data.map(mapAbnormalRecord)
@@ -550,6 +601,53 @@ const loadAbnormalRecords = async () => {
   }
 };
 
+const isRecordDeleting = record => deletingRecordIds.value.includes(String(record.rawId || record.id));
+
+const removeDeletingRecordId = id => {
+  deletingRecordIds.value = deletingRecordIds.value.filter(item => item !== id);
+};
+
+const deleteAbnormalRecord = async record => {
+  const recordId = String(record.rawId || record.raw?.id || '');
+  if (!recordId) {
+    uni.showToast({ title: '未获取到异常记录ID', icon: 'none' });
+    return;
+  }
+
+  const deletingId = recordId || record.id;
+  if (deletingRecordIds.value.includes(deletingId)) return;
+
+  const res = await showConfirmModal({
+    title: '确认删除',
+    content: '确定要删除该异常填报记录吗？',
+    cancelText: '取消',
+    confirmText: '删除',
+    confirmColor: '#e5484d',
+  });
+
+  if (!res.confirm) return;
+
+  deletingRecordIds.value = [...deletingRecordIds.value, deletingId];
+  uni.showLoading({ title: '删除中', mask: true });
+
+  try {
+    await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
+    abnormalRecords.value = abnormalRecords.value.filter(item => String(item.rawId) !== recordId);
+    uni.hideLoading();
+    uni.showToast({ title: '删除成功', icon: 'success' });
+    await loadAbnormalRecords();
+  } catch (error) {
+    console.error('[交接班] 删除异常填报失败:', error);
+    uni.hideLoading();
+    uni.showToast({
+      title: getErrorMessage(error) || '删除失败',
+      icon: 'none',
+    });
+  } finally {
+    removeDeletingRecordId(deletingId);
+  }
+};
+
 const selectPickerPath = async (path, updateRecords = true) => {
   if (!path.length) return;
   const leaf = path[path.length - 1];
@@ -557,6 +655,7 @@ const selectPickerPath = async (path, updateRecords = true) => {
 
   selectedNodeId.value = leaf.id;
   selectedNodeType.value = leaf.type || 'AREA';
+  selectedAreaNode.value = leaf;
   selectedPath.value = path.map(item => item.name);
   pickerPath.value = path.slice(0, Math.max(path.length - 1, 0));
   showLinePicker.value = false;
@@ -597,12 +696,61 @@ const goIndicator = () => {
     uni.showToast({ title: '请先选择制备名称', icon: 'none' });
     return;
   }
-  uni.showToast({ title: '生产指标待接入', icon: 'none' });
+
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const query = {
+    orgId,
+    areaId: selectedNodeId.value,
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+    area: encodeURIComponent(JSON.stringify(selectedAreaNode.value || {})),
+    path: encodeURIComponent(JSON.stringify(selectedPath.value)),
+  };
+  const queryString = Object.entries(query)
+    .map(([key, value]) => `${key}=${value}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/shift-production-indicators?${queryString}`,
+  });
 };
 
 const createRecord = () => {
+  if (!hasSelectedLine.value || !selectedAreaNode.value) {
+    uni.showToast({ title: '请先选择工艺段', icon: 'none' });
+    return;
+  }
+
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const query = {
+    orgId,
+    area: encodeURIComponent(JSON.stringify(selectedAreaNode.value)),
+    path: encodeURIComponent(JSON.stringify(selectedPath.value)),
+  };
+  const queryString = Object.entries(query)
+    .map(([key, value]) => `${key}=${value}`)
+    .join('&');
+
   uni.showActionSheet({
-    itemList: ['新增停机记录', '新增排班记录'],
+    itemList: ['异常填报', '生产记事'],
+    success: res => {
+      const targetUrl = res.tapIndex === 0
+        ? '/pages/production/abnormal-report-create'
+        : '/pages/production/manufacturing-log-create';
+      uni.navigateTo({
+        url: `${targetUrl}?${queryString}`,
+      });
+    },
   });
 };
 
@@ -610,8 +758,44 @@ const goHistory = () => {
   uni.showToast({ title: '统计与历史待接入', icon: 'none' });
 };
 
+const handleRecordAction = async (record, action) => {
+  if (record.type === 'abnormal' && action === '删除') {
+    await deleteAbnormalRecord(record);
+    return;
+  }
+
+  if (record.type !== 'abnormal' || action !== '编辑') {
+    uni.showToast({ title: `${action}功能待接入`, icon: 'none' });
+    return;
+  }
+
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  uni.setStorageSync('abnormalReportEditRecord', {
+    record: record.raw || {},
+    path: selectedPath.value,
+  });
+  uni.navigateTo({
+    url: `/pages/production/abnormal-report-create?mode=edit&id=${record.rawId || ''}&orgId=${orgId}`,
+  });
+};
+
 onMounted(async () => {
   await loadShiftTree();
+});
+
+onShow(() => {
+  const shouldRefresh = uni.getStorageSync('manufacturingLogCreated');
+  if (shouldRefresh) {
+    uni.removeStorageSync('manufacturingLogCreated');
+    if (selectedNodeId.value) {
+      Promise.all([loadShiftRecords(), loadAbnormalRecords()]);
+    }
+  }
 });
 </script>
 
@@ -987,6 +1171,11 @@ onMounted(async () => {
   color: #1778fd;
   font-size: 24rpx;
   box-sizing: border-box;
+}
+
+.record-tag.disabled {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .empty-activity {
