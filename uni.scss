@@ -104,6 +104,22 @@ button[type='primary'] {
     }
 }
 button[type='primary'][plain] {
-    border-color: $defaultText;
-    color: $defaultText;
+  border-color: $defaultText;
+  color: $defaultText;
+}
+
+/* 宫格菜单名称：短名称一行、超长最多两行+省略（首页/更多功能/报表等复用） */
+.app-menu-grid-label {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 2px;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-overflow: ellipsis;
 }

@@ -133,6 +133,13 @@
       }
     },
     {
+      "path": "pages/mine/scan/report-record",
+      "style": {
+        "navigationBarTitleText": "上报记录",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/production/shift-handover",
       "style": {
         "navigationBarTitleText": "交接班"

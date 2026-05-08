@@ -3,7 +3,7 @@
     <view class="nav-fixed" :style="[containerStyle]">
       <view :style="{ height: statusBarHeight + 'px' }"></view>
 
-      <view class="nav-body" :style="{ height: navBarHeight + 'px', paddingRight: menuButtonWidth + 'px' }">
+      <view class="nav-body" :style="navBodyStyle">
 
         <view class="nav-left" @tap="handleBack">
           <!-- 自定义左侧内容 -->
@@ -44,6 +44,8 @@ const props = defineProps({
   tintColor: { type: String, default: '#1a1a1a' },
   bgColor: { type: String, default: 'transparent' },
   blur: { type: Boolean, default: true },
+  bodyPaddingLeft: { type: String, default: '30rpx' },
+  bodyPaddingRight: { type: String, default: '30rpx' },
   // 是否使用自定义左侧内容（为 true 时不显示默认返回按钮）
   customLeft: { type: Boolean, default: false }
 });
@@ -87,6 +89,18 @@ const containerStyle = computed(() => {
     backgroundColor: props.bgColor,
     backdropFilter: props.blur ? 'blur(10px)' : 'none',
     '-webkit-backdrop-filter': props.blur ? 'blur(10px)' : 'none',
+  };
+});
+
+const navBodyStyle = computed(() => {
+  const rightPadding = menuButtonWidth.value
+    ? `calc(${menuButtonWidth.value}px + ${props.bodyPaddingRight})`
+    : props.bodyPaddingRight;
+
+  return {
+    height: navBarHeight.value + 'px',
+    paddingLeft: props.bodyPaddingLeft,
+    paddingRight: rightPadding,
   };
 });
 
