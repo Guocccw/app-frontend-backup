@@ -348,6 +348,27 @@ const getRecordDescription = record => {
   return pickFirst(record, ['exceptionDesc', 'log', 'abnormalDesc', 'description', 'content', 'remark']);
 };
 
+const getRecordStopReason = record => {
+  const lastBoundManuLog = pickObject(record, ['dwhStatDurationDTO.lastBoundManuLog', 'lastBoundManuLog']) || {};
+  const stopReasonType = pickFirst(record, [
+    'stopReasonType',
+    'stopReason.type',
+    'reason.type',
+    'stopCauseType',
+  ]) || pickFirst(lastBoundManuLog, ['stopReasonType']);
+  const stopRemark = pickFirst(record, [
+    'stopRemark',
+    'stopReason.stopRemark',
+    'stopReason.name',
+    'reason.stopRemark',
+    'reason.name',
+    'stopCause',
+  ]) || pickFirst(lastBoundManuLog, ['stopRemark']);
+
+  if (!stopReasonType && !stopRemark) return null;
+  return { stopReasonType, stopRemark };
+};
+
 const hydrateEditRecord = record => {
   if (!record) return;
 
@@ -362,13 +383,7 @@ const hydrateEditRecord = record => {
   equipmentNode.value = pickObject(record, ['exceptionPositionEqtDTO', 'equipmentDTO', 'equipment']);
   stopDurationRecord.value = pickObject(record, ['dwhStatDurationDTO', 'stopDurationDTO']);
 
-  const lastBoundManuLog = stopDurationRecord.value?.lastBoundManuLog || record.lastBoundManuLog || {};
-  if (record.stopReasonType || record.stopRemark || lastBoundManuLog.stopReasonType || lastBoundManuLog.stopRemark) {
-    stopReason.value = {
-      stopReasonType: record.stopReasonType || lastBoundManuLog.stopReasonType,
-      stopRemark: record.stopRemark || lastBoundManuLog.stopRemark,
-    };
-  }
+  stopReason.value = getRecordStopReason(record);
 
   if (record.exceptionFaultId || record.exceptionFaultCode) {
     selectedHazard.value = {
@@ -418,7 +433,8 @@ const buildPayload = () => {
       type: stopDurationDTO?.type || 'EQT',
       eqtAreaId: stopDurationDTO?.eqtAreaId || equipmentDTO.id,
       tagCode: stopDurationDTO?.tagCode || equipmentDTO.uuid || equipmentDTO.code,
-      lastBoundManuLog: stopDurationDTO?.lastBoundManuLog || {
+      lastBoundManuLog: {
+        ...(stopDurationDTO?.lastBoundManuLog || {}),
         stopType: 'exception',
         stopReasonType: payload.stopReasonType,
         stopRemark: payload.stopRemark,
