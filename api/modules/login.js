@@ -12,6 +12,17 @@ export const login = async params => await POST('/login', params);
 export const getMenuPermissions = async () =>
   await GET('/leapower-user/w/authorizations/getAuthorizedMenus');
 
+/**
+ * APP 端授权菜单（树形 TreeNode，见文档 data[].children + data.data 为 SysMenuDTO）。
+ * 请求头 Terminal-Type 由 `api/service.js` 统一为 APP。
+ */
+export const getAuthorizedMenus4App = async (params = {}) =>
+  await GET(
+    '/leapower-user/w/authorizations/getAuthorizedMenus4App',
+    params,
+    { hideLoading: true }
+  );
+
 export const logout = async () => await GET('/logout');
 
 /**
@@ -56,6 +67,20 @@ export const getDeskMenus = async (params = {}) =>
     { subscribeType: 'DESKTOP', ...params },
     { hideLoading: true }
   );
+
+/**
+ * 覆盖式保存桌面/常用菜单偏好（同 subscribeType 下未提交的项会被移除）。
+ * Query：`subscribeType` 默认 DESKTOP；Body：`AccountMenuDTO[]`。
+ * 请求头 `Terminal-Type` 由 `api/service.js` 统一携带（当前为 APP）。
+ */
+export const setDeskMenus = async (accountMenuDTOList, query = {}) => {
+  const subscribeType = query.subscribeType || 'DESKTOP';
+  const qs = `subscribeType=${encodeURIComponent(subscribeType)}`;
+  const url = `/leapower-user/w/authorizations/setDeskMenus?${qs}`;
+  return await POST(url, accountMenuDTOList, {
+    hideLoading: true,
+  });
+};
 
 // 修改主账号密码
 export const modifyPassword = async params =>

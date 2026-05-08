@@ -1,4 +1,5 @@
 import { DASHBOARD_DETAIL_DEMO, DASHBOARD_LIST_DEMO } from '../mock/home-dashboard.js';
+import { POST } from '../service.js';
 
 const sleep = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -35,4 +36,122 @@ export const getDashboardDetailDemo = async (params = {}) => {
     },
     msg: 'ok',
   };
+};
+
+const pickFirst = (source, keys) => {
+  for (const key of keys) {
+    const value = source?.[key];
+    if (value !== null && value !== undefined && value !== '') return value;
+  }
+  return '';
+};
+
+const readStoredUserInfo = () => {
+  try {
+    const raw = uni.getStorageSync('userInfo');
+    if (!raw) return {};
+    return typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch (e) {
+    console.warn('read userInfo failed', e);
+    return {};
+  }
+};
+
+const resolveUserContext = () => {
+  const user = readStoredUserInfo();
+  const orgUnit = user?.orgUnit || user?.org || {};
+  return {
+    orgId: pickFirst(user, ['currentOrgId', 'orgId']) || pickFirst(orgUnit, ['id', 'orgId']),
+    accountId: pickFirst(user, ['accountId', 'id', 'userId', 'accountMainId', 'mainAccountId']),
+  };
+};
+
+const createCondition = children => ({
+  property: null,
+  value: null,
+  type: null,
+  operator: null,
+  connect: 'AND',
+  children: children.filter(Boolean),
+});
+
+const createSingleCondition = (property, value, operator = 'EQ') => {
+  const normalized = Array.isArray(value) ? value : [value];
+  if (normalized.some(item => item === null || item === undefined || item === '')) {
+    return null;
+  }
+  return {
+    property,
+    value: normalized,
+    operator,
+    connect: 'SINGLE',
+    children: null,
+  };
+};
+
+const createHomeTodoWebRequest = (params = {}) => {
+  const { page = 0, size = 10, processType = '0', processStatus = '0' } = params;
+  return {
+    page: {
+      orders: [{ property: 'taskId', direction: 'DESC' }],
+      page,
+      size,
+    },
+    condition: createCondition([
+      createSingleCondition('processType', [`${processType}`], 'IN'),
+      createSingleCondition('processStatus', [`${processStatus}`], 'IN'),
+    ]),
+    addition: null,
+  };
+};
+
+/**
+ * 首页「我的待办」列表。
+ */
+export const getHomeTodoTaskList = async (params = {}) => {
+  const { page = 0, size = 10, processType = 0 } = params;
+  return await POST(
+    '/leapower-workflow/w/wfTask/getPageListToDoTaskByWebRequest',
+    createHomeTodoWebRequest({ page, size, processType })
+  );
+};
+
+/**
+ * 首页「消息告警」消息列表。
+ * msgLevel: TODO-待办，ALARM-报警，NOTICE-通知。
+ */
+export const getHomeMessageList = async (params = {}) => {
+  const { page = 0, size = 10, msgLevel, clientType = 'WEB_SOCKET' } = params;
+  const context = resolveUserContext();
+  const orgId = params.orgId ?? context.orgId;
+  const receiverId = params.receiverId ?? params.accountId ?? context.accountId;
+
+  return await POST('/leapower-user/w/message', {
+    page: {
+      orders: [
+        { property: 'msg.receiveDate', direction: 'DESC' },
+        { property: 'id', direction: 'DESC' },
+      ],
+      page,
+      size,
+    },
+    condition: createCondition([
+      createSingleCondition('orgId', orgId),
+      createSingleCondition('isDelete', false),
+      createSingleCondition('receiverId', receiverId),
+      createSingleCondition('clientType', clientType),
+      createSingleCondition('msgLevel', [msgLevel], 'IN'),
+    ]),
+    addition: {},
+  });
+};
+
+/**
+ * 首页一级工作区未读数量。
+ */
+export const getHomeUnreadMessagesCountForApp = async (params = {}) => {
+  return await POST(
+    '/leapower-user/w/message/getUnreadMessagesCountForApp',
+    createHomeTodoWebRequest(params)
+  );
 };

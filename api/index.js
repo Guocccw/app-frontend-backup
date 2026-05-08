@@ -14,6 +14,7 @@ import * as deviceCard from './modules/device-card';
 import * as todo from './modules/todo';
 import * as energy from './modules/energy';
 import * as shiftHandover from './modules/shift-handover';
+import * as scan from './modules/scan';
 
 export const API = {
   login,
@@ -24,6 +25,7 @@ export const API = {
   todo,
   energy,
   shiftHandover,
+  scan,
 };
 
 const install = function (app) {

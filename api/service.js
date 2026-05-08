@@ -131,15 +131,23 @@ export function fetch(options) {
     ContentType = '';
   }
   return new Promise((resolve, reject) => {
+    const method = (options.method || 'GET').toUpperCase();
+    let requestData = options.data || {};
+    // POST 根为 JSON 数组时，部分运行时必须显式序列化，否则网关/后端无法按 List 解析
+    if (method === 'POST' && Array.isArray(requestData)) {
+      requestData = JSON.stringify(requestData);
+    }
+
     uni.request({
       url: BASE_URL + options.url,
-      method: options.method || 'GET',
-      data: options.data || {},
+      method,
+      data: requestData,
       responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
       header: {
         // Authentication: token,
         'Terminal-Type': 'APP',
         'Content-Type': ContentType,
+        ...(options?.settings?.header || {}),
         // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
         // 'X-Solution-Id': uni.getStorageSync('solutionId')
       },
@@ -160,7 +168,10 @@ export function fetch(options) {
           return;
         }
 
-        const resData = res.data;
+        const resData =
+          typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())
+            ? JSON.parse(res.data)
+            : res.data;
         if (
           (resData === '' || resData === null || resData === undefined) &&
           res.statusCode >= 200 &&
@@ -231,6 +242,7 @@ export function uploadFile(options) {
         uni.hideLoading();
       }
       reject();
+      return;
     }
     uni.uploadFile({
       url: BASE_URL + options.url,
@@ -241,6 +253,7 @@ export function uploadFile(options) {
         Authentication: uni.getStorageSync('token'),
         'X-Tenant-Id': uni.getStorageSync('tanentId'),
         'X-Solution-Id': uni.getStorageSync('solutionId'),
+        ...(options?.settings?.header || {}),
       },
       timeout: options.settings?.timeout || TIEM_OUT,
       complete: res => {
@@ -252,10 +265,15 @@ export function uploadFile(options) {
       success: res => {
         if (res?.statusCode === 200) {
           // res.data: 开发者服务器返回的数据
-          const resData = JSON.parse(res.data);
+          const resData = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+          if (resData?.status === 'success') {
+            resolve(resData);
+            return;
+          }
           const { code, message, data } = resData;
           if (code === 200) {
             resolve(data);
+            return;
           }
           if ([401, 201, 202].indexOf(code) >= 0) {
             uni.showToast({ title: getCodeMessage(code), icon: 'none' });
