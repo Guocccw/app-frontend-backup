@@ -15,6 +15,11 @@
     <view class="footer-safe-area">
       <text class="hint-text">将二维码放入框内，即可自动扫描</text>
     </view>
+
+    <view class="bottom-nav">
+      <view class="nav-item active">扫码</view>
+      <view class="nav-item" @tap="goQuickReport">随手拍</view>
+    </view>
   </view>
 </template>
 
@@ -76,6 +81,16 @@ const closeScan = () => {
   uni.navigateBack()
 }
 
+const goQuickReport = () => {
+  if (barcode) {
+    barcode.close()
+    barcode = null
+  }
+  uni.redirectTo({
+    url: '/pages/mine/scan/quick-report'
+  })
+}
+
 onUnmounted(() => {
   if (barcode) barcode.close()
 })
@@ -115,22 +130,63 @@ onUnmounted(() => {
 /* 底部文字区：这里是不透明的，因为 barcode 没覆盖到这里 */
 .footer-safe-area {
   position: fixed;
-  bottom: 0;
+  bottom: 120rpx;
   left: 0;
   width: 100%;
-  height: 300rpx; // 对应上面留出的 bottomSpace
+  height: 180rpx; // 对应上面留出的 bottomSpace
   background-color: #000; // 纯黑背景，确保文字 100% 可见
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   z-index: 100;
+  box-sizing: border-box;
 }
 
 .hint-text {
-  color: #3c9cff;
+  color: #fff;
   font-size: 28rpx;
-  margin-bottom: 40rpx;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 120rpx;
+  display: flex;
+  align-items: center;
+  background: #000;
+  z-index: 120;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+}
+
+.nav-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c8c8c;
+  font-size: 28rpx;
+}
+
+.nav-item.active {
+  color: #007aff;
+  font-weight: 600;
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 24rpx;
+  width: 32rpx;
+  height: 4rpx;
+  border-radius: 2rpx;
+  background: #007aff;
+  transform: translateX(-50%);
 }
 
 .back-btn {

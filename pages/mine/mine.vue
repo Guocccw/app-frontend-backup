@@ -10,14 +10,6 @@
           <text class="role">{{ userRole }}</text>
         </view>
       </view>
-      <view class="actions">
-        <view class="icon-btn" hover-class="icon-btn-active" @click="navigateToScan">
-          <image class="icon-scan" src="/static/image/mine/scan.png"></image>
-        </view>
-        <view class="icon-btn" hover-class="icon-btn-active" @click="showScanOptions">
-          <image class="icon-settings" src="/static/image/mine/settings.png"></image>
-        </view>
-      </view>
     </view>
 
     <view class="banner-section" hover-class="banner-section-active">
@@ -118,35 +110,6 @@ const actionList = computed(() => [
   { name: t('mine.deviceCard'), icon: '/static/image/mine/device-card.png' },
   { name: t('mine.about'), icon: '/static/image/mine/about.png' }
 ]);
-
-const navigateToScan = () => {
-  uni.navigateTo({
-    url: '/pages/mine/scan/code'
-  });
-};
-
-const showScanOptions = () => {
-  // 显示选择菜单，让用户选择扫码或随手拍
-  uni.showActionSheet({
-    itemList: ['扫码', '随手拍'],
-    success: (res) => {
-      if (res.tapIndex === 0) {
-        // 扫码
-        uni.navigateTo({
-          url: '/pages/mine/scan/code'
-        });
-      } else if (res.tapIndex === 1) {
-        // 随手拍
-        uni.navigateTo({
-          url: '/pages/mine/scan/quick-report'
-        });
-      }
-    }
-  });
-};
-
-const navigateToSettings = () => {
-};
 
 // 处理列表项点击
 const handleActionClick = (item) => {
@@ -285,35 +248,6 @@ const handleLogout = async () => {
       }
     }
 
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 32rpx;
-
-      .icon-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 64rpx;
-        height: 64rpx;
-        border-radius: 50%;
-        transition: background-color 0.2s ease;
-
-        &.icon-btn-active {
-          background-color: rgba(0, 0, 0, 0.08);
-        }
-      }
-
-      .icon-scan {
-        width: 32rpx;
-        height: 32rpx;
-      }
-
-      .icon-settings {
-        width: 36rpx;
-        height: 36rpx;
-      }
-    }
   }
 
   /* Banner 区域 */
