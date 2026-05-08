@@ -1,0 +1,104 @@
+import { resolveMenuIconPath } from '@/utils/menu-icon.js';
+
+/**
+ * 后端 `SysMenuDTO.menuNo`（uc_sys_menu.menu_no）→ 前端固定图标 / 文案键 / 页面路径。
+ *
+ * 用途：
+ * - 接口仍负责「有哪些菜单、顺序、桌面偏好」；前端只在命中本表时覆盖展示（图标、名称）并允许跳转。
+ * - 未命中的菜单仍展示接口下发的名称/图标，但点击视为未接入小程序页面（与既有「开发中」一致）。
+ *
+ * 维护方式：从 `getDeskMenus` / `getAuthorizedMenus4App` 返回值中抄录真实 `menuNo` 作为键，指向已落地的 `pages.json` 路径。
+ */
+
+/** @typedef {{ iconFile?: string, i18nKey?: string, pagePath: string }} AppFunctionMenuRegistryEntry */
+
+/**
+ * @type {Record<string, AppFunctionMenuRegistryEntry>}
+ *
+ * 以下为文档示例编码，若与贵司库中 menu_no 不一致，请仅保留/改成你们环境真实值。
+ */
+export const APP_FUNCTION_MENU_REGISTRY = {
+  appletOverviewSafety: {
+    iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureDeviceCockpit',
+    pagePath: '/pages/cockpit/cockpit',
+  },
+  appletOverviewEnergy: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureStatAnalysis',
+    pagePath: '/pages/energy/energy-overview',
+  },
+};
+
+/** 与 `pages.json` tabBar（含 midButton）路径一致，需走 switchTab */
+const TAB_BAR_PAGE_PATHS = new Set([
+  '/pages/home/home',
+  '/pages/todo/todo',
+  '/pages/cockpit/cockpit',
+  '/pages/mine/mine',
+  '/pages/ai/ai',
+]);
+
+/**
+ * 按注册表路由跳转：tab 页用 switchTab，其余 navigateTo。
+ * @param {string} url 须为站内路径，如 `/pages/foo/bar` 或带 query
+ * @param {() => void} [onFail]
+ */
+export function navigateAppFeaturePage(url, onFail) {
+  const raw = String(url || '').trim();
+  if (!raw) {
+    onFail?.();
+    return;
+  }
+  const full = raw.startsWith('/') ? raw : `/${raw}`;
+  const pathOnly = full.split('?')[0];
+  if (TAB_BAR_PAGE_PATHS.has(pathOnly)) {
+    uni.switchTab({
+      url: pathOnly,
+      fail: () => onFail?.(),
+    });
+    return;
+  }
+  uni.navigateTo({
+    url: full,
+    fail: () => onFail?.(),
+  });
+}
+
+/**
+ * 将单条宫格数据按 menuNo 合并前端静态配置（图标、展示名、可跳转路径）。
+ * @param {Record<string, any>} item 与首页宫格项一致（含 menuNo、icon、label 等）
+ * @param {(key: string) => string} t i18n 翻译函数
+ */
+export function enrichDeskMenuFeatureItem(item, t) {
+  if (!item) {
+    return item;
+  }
+  const mn = item.menuNo != null ? String(item.menuNo).trim() : '';
+  const entry = mn ? APP_FUNCTION_MENU_REGISTRY[mn] : null;
+  if (!entry || !entry.pagePath) {
+    return {
+      ...item,
+      appRegistryMatched: false,
+      appNavigateUrl: '',
+    };
+  }
+
+  const icon = entry.iconFile
+    ? resolveMenuIconPath(entry.iconFile)
+    : item.icon;
+  const label =
+    entry.i18nKey && typeof t === 'function'
+      ? t(entry.i18nKey)
+      : item.label;
+  const pagePath = String(entry.pagePath).trim();
+  const appNavigateUrl = pagePath.startsWith('/') ? pagePath : `/${pagePath}`;
+
+  return {
+    ...item,
+    icon,
+    label,
+    appRegistryMatched: true,
+    appNavigateUrl,
+  };
+}
