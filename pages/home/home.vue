@@ -15,11 +15,15 @@
         <view class="lower-container">
           <home-feature-section :feature-list="featureList" @more="onCommonFeatureAction"
             @item-click="onFeatureItemClick" />
-          <home-report-section :report-list="reportList" />
+          <home-report-section :report-list="reportList" @item-click="onReportItemClick" />
           <home-work-section :work-tabs="workTabs" :active-work-tab="activeWorkTab" :active-tasks="activeTasks"
             :is-work-tabs-fixed="isWorkTabsFixed" :work-tabs-fixed-style="workTabsFixedStyle"
             :work-tabs-bg-style="workTabsBgStyle" :load-more-status="loadMoreStatus"
-            :is-first-page-loading="isTaskFirstPageLoading" @tab-click="onWorkTabClick" @load-more="onLoadMoreClick" />
+            :is-first-page-loading="isTaskFirstPageLoading" :show-message-filters="activeWorkTab === 'alarm'"
+            :message-filter-tabs="messageFilterTabs" :active-message-filter="activeMessageFilter"
+            :show-task-tag="activeWorkTab === 'urgent'"
+            @tab-click="onWorkTabClick" @load-more="onLoadMoreClick"
+            @message-filter-click="onMessageFilterClick" />
 
           <view class="page-bottom-space"></view>
         </view>
@@ -33,6 +37,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import HomeTopBar from './components/home-top-bar.vue';
 import HomeDashboardCard from './components/home-dashboard-card.vue';
@@ -40,7 +45,19 @@ import HomeDashboardDrawer from './components/home-dashboard-drawer.vue';
 import HomeFeatureSection from './components/home-feature-section.vue';
 import HomeReportSection from './components/home-report-section.vue';
 import HomeWorkSection from './components/home-work-section.vue';
-import { resolveMenuIconPath } from '../../utils/menu-icon.js';
+import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
+import {
+  authorizedTreeToReportMenuRows,
+  collectAuthorizedLeafMenuDtos,
+  deskMenuRowsToFeatures,
+  deskMenuRowsToReportItems,
+  menuRowsToFeatureItems,
+  normalizeDeskMenusApiResult,
+} from '../../utils/function-menu.js';
+import {
+  enrichDeskMenuFeatureItem,
+  navigateAppFeaturePage,
+} from '../../config/app-function-menu-registry.js';
 
 const { t, locale } = useI18n();
 
@@ -89,344 +106,209 @@ const onDashboardChange = payload => {
     payload.dashboardName || activeDashboardName.value;
   syncDashboardMetrics(payload);
 };
-/** 常用功能本地 demo：接口失败或无「已上桌面」项时继续展示，便于开发与联调前预览 */
-const createFeatureDemoList = () => [
-  {
-    key: '1',
-    label: t('system.homeFeatureDeviceBoard'),
-    icon: '/static/image/menu/feature-1.png',
-    isDemo: true,
-  },
-  {
-    key: '2',
-    label: t('system.homeFeatureDeviceReport'),
-    icon: '/static/image/menu/feature-2.png',
-    isDemo: true,
-  },
-  {
-    key: '3',
-    label: t('system.homeFeatureDeviceMaintenance'),
-    icon: '/static/image/menu/feature-3.png',
-    isDemo: true,
-  },
-  {
-    key: '4',
-    label: t('system.homeFeatureHazardManagement'),
-    icon: '/static/image/menu/feature-4.png',
-    isDemo: true,
-  },
-  {
-    key: '5',
-    label: t('system.homeFeatureDeviceAlarm'),
-    icon: '/static/image/menu/feature-5.png',
-    isDemo: true,
-  },
-  {
-    key: '6',
-    label: t('system.homeFeatureDeviceRepair'),
-    icon: '/static/image/menu/feature-6.png',
-    isDemo: true,
-  },
-  {
-    key: '7',
-    label: t('system.homeFeatureDeviceReport'),
-    icon: '/static/image/menu/feature-7.png',
-    isDemo: true,
-  },
-  {
-    key: '8',
-    label: t('system.homeFeatureDeviceCockpit'),
-    icon: '/static/image/menu/feature-8.png',
-    isDemo: true,
-  },
-  {
-    key: '9',
-    label: t('system.homeFeatureProductionMonitor'),
-    icon: '/static/image/menu/feature-9.png',
-    isDemo: true,
-  },
-  {
-    key: '10',
-    label: t('system.homeFeatureStatAnalysis'),
-    icon: '/static/image/menu/feature-10.png',
-    isDemo: true,
-  },
-  {
-    key: '11',
-    label: t('system.homeFeatureStatAnalysis'),
-    icon: '/static/image/menu/feature-10.png',
-    isDemo: true,
-  },
-  {
-    key: 'energy',
-    label: t('energy.pageTitle'),
-    icon: '/static/image/menu/feature-1.png',
-    isDemo: true,
-    url: '/pages/energy/energy-overview',
-  },
-];
-
-const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
+/** 常用功能：优先 getDeskMenus；若为空则用授权树叶子兜底（与后端授权一致） */
+const featureList = ref([]);
 
 /**
- * 将 getDeskMenus 返回的 SysMenuDTO 转为首页宫格项；仅展示已上桌面且有效的菜单。
+ * 拉取 getDeskMenus + getAuthorizedMenus4App：
+ * - 常用：桌面偏好为主，空时用授权树叶子兜底；
+ * - 报表中心：以授权树为准（含「报表中心」目录），与是否加入桌面偏好无关。
  */
-const mapDeskMenusToFeatureItems = rows => {
-  return (rows || [])
-    .filter(
-      item =>
-        item &&
-        item.isValid !== false &&
-        item.isOnDesk === true &&
-        (item.menuName || item.shortName)
-    )
-    .sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
-    .map(item => ({
-      key: String(item.id ?? item.uuid ?? item.menuNo ?? ''),
-      label: item.menuName || item.shortName || '',
-      icon: resolveMenuIconPath(item.menuIcon),
-      menuHref: item.menuHref,
-      menuNo: item.menuNo,
-      uuid: item.uuid,
-    }))
-    .filter(item => item.key);
-};
-
-/** 拉取桌面常用菜单；成功且存在已上桌面项则覆盖列表，否则保留 demo */
 const loadDeskMenus = async () => {
   try {
-    const res = await uni.$API.login.getDeskMenus();
-    const rows = Array.isArray(res?.data) ? res.data : [];
-    const mapped = mapDeskMenusToFeatureItems(rows);
-    if (mapped.length > 0) {
-      featureList.value = mapped;
+    const [deskResult, treeResult] = await Promise.allSettled([
+      uni.$API.login.getDeskMenus(),
+      uni.$API.login.getAuthorizedMenus4App(),
+    ]);
+
+    let reportNoSet = null;
+    let treeRoots = [];
+    if (treeResult.status === 'fulfilled') {
+      treeRoots = Array.isArray(treeResult.value?.data)
+        ? treeResult.value.data
+        : [];
+      reportNoSet = collectReportMenuNosFromAuthorizedTree(treeRoots);
+    } else {
+      console.warn('getAuthorizedMenus4App failed (home desk split)', treeResult.reason);
+    }
+
+    let deskRows = [];
+    if (deskResult.status === 'fulfilled') {
+      deskRows = normalizeDeskMenusApiResult(deskResult.value);
+      // 桌面偏好未保存时接口常返回空数组；此时用授权树叶子兜底，保证首页能看到后端授权菜单
+      if (
+        deskRows.length === 0 &&
+        treeResult.status === 'fulfilled' &&
+        treeRoots.length > 0
+      ) {
+        deskRows = collectAuthorizedLeafMenuDtos(treeRoots);
+      }
+      featureList.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
+        enrichDeskMenuFeatureItem(item, t)
+      );
+    } else {
+      console.warn('getDeskMenus failed', deskResult.reason);
+      featureList.value = [];
+      const msg =
+        deskResult.reason?.message ||
+        deskResult.reason?.msg ||
+        t('system.homeFeatureLoadFail');
+      uni.showToast({ title: msg, icon: 'none', duration: 3000 });
+    }
+
+    // 报表区：必须跟授权树里的「报表中心」一致；树成功则不再只用 getDeskMenus 里出现的报表项
+    if (treeResult.status === 'fulfilled') {
+      const reportRows = authorizedTreeToReportMenuRows(treeRoots, reportNoSet);
+      reportList.value = menuRowsToFeatureItems(reportRows).map(item =>
+        enrichDeskMenuFeatureItem(item, t)
+      );
+    } else if (deskResult.status === 'fulfilled') {
+      reportList.value = deskMenuRowsToReportItems(deskRows, reportNoSet).map(
+        item => enrichDeskMenuFeatureItem(item, t)
+      );
+    } else {
+      reportList.value = [];
     }
   } catch (e) {
-    console.warn('getDeskMenus failed', e);
-    const msg = e?.message || e?.msg || t('system.homeFeatureLoadFail');
-    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
+    console.warn('loadDeskMenus failed', e);
+    featureList.value = [];
+    reportList.value = [];
   }
 };
 const onCommonFeatureAction = () => {
-  console.log('onCommonFeatureAction');
   uni.navigateTo({
     url: '/pages/home/function-list',
   });
 };
-const onFeatureItemClick = item => {
-  console.log('onFeatureItemClick', item);
-  if (item?.url) {
-    uni.navigateTo({ url: item.url });
+/**
+ * 常用 / 报表宫格：仅当 menuNo 命中 `app-function-menu-registry` 时跳转；
+ * 展示名与图标亦由注册表覆盖，与「更多功能」页一致。
+ */
+const navigateHomeMenuItem = item => {
+  const developing = () => {
+    uni.showToast({
+      title: t('system.homeFunctionListDeveloping', { name: item?.label || '' }),
+      icon: 'none',
+      duration: 2000,
+    });
+  };
+
+  if (item?.appRegistryMatched && item?.appNavigateUrl) {
+    navigateAppFeaturePage(item.appNavigateUrl, developing);
+    return;
   }
+  developing();
+};
+
+const onFeatureItemClick = item => {
+  navigateHomeMenuItem(item);
+};
+
+const onReportItemClick = item => {
+  navigateHomeMenuItem(item);
 };
 const onHomeSearchClick = () => {
   uni.navigateTo({
     url: '/pages/ai-search/ai-search',
   });
 };
-const createReportDemoList = () => [
-  {
-    key: '1',
-    label: t('system.homeReportMonthlyFinance'),
-    icon: '/static/image/home-report/report-1.png',
-  },
-  {
-    key: '2',
-    label: t('system.homeReportFinanceStatement'),
-    icon: '/static/image/home-report/report-2.png',
-  },
-  {
-    key: '3',
-    label: t('system.homeReportRevenueSales'),
-    icon: '/static/image/home-report/report-3.png',
-  },
-  {
-    key: '4',
-    label: t('system.homeReportSalesDaily'),
-    icon: '/static/image/home-report/report-4.png',
-  },
-  {
-    key: '5',
-    label: t('system.homeReportFinanceYearOnYear'),
-    icon: '/static/image/home-report/report-5.png',
-  },
-];
-const reportList = ref(createReportDemoList());
+/** 报表中心：来自 getAuthorizedMenus4App 树（报表 Tab + 报表类叶子）；树失败时才退回桌面拆分 */
+const reportList = ref([]);
 const workTabs = ref([
   {
     key: 'urgent',
     labelKey: 'system.homeWorkTabUrgent',
     label: t('system.homeWorkTabUrgent'),
-    count: 10,
+    count: 0,
   },
   {
     key: 'todo',
     labelKey: 'system.homeWorkTabTodo',
     label: t('system.homeWorkTabTodo'),
-    count: 5,
+    count: 0,
   },
   {
     key: 'alarm',
     labelKey: 'system.homeWorkTabAlarm',
     label: t('system.homeWorkTabAlarm'),
-    count: 3,
+    count: 0,
   },
 ]);
-const TASK_MAP_DEMO = {
-  urgent: [
-    {
-      key: 'u1',
-      titleKey: 'system.homeTaskTitleFactoryQualityRecord',
-      nodeKey: 'system.homeTaskNodeFirstReview',
-      owner: '徐丽',
-      time: '2026.3.12 12:30:00',
-    },
-    {
-      key: 'u2',
-      titleKey: 'system.homeTaskTitleDeviceInspectionRecord',
-      nodeKey: 'system.homeTaskNodeFirstReview',
-      owner: '徐丽',
-      time: '2026.3.12 12:30:00',
-    },
-    {
-      key: 'u3',
-      titleKey: 'system.homeTaskTitleDeviceInspectionLong',
-      nodeKey: 'system.homeTaskNodeFirstReview',
-      owner: '徐三三',
-      time: '2026.3.12 12:30:00',
-    },
-    {
-      key: 'u4',
-      titleKey: 'system.homeTaskTitleRawMaterialReview',
-      nodeKey: 'system.homeTaskNodeSecondReview',
-      owner: '李敏',
-      time: '2026.3.12 13:05:00',
-    },
-    {
-      key: 'u5',
-      titleKey: 'system.homeTaskTitleKilnEnergyConfirm',
-      nodeKey: 'system.homeTaskNodePendingConfirm',
-      owner: '周涛',
-      time: '2026.3.12 13:26:00',
-    },
-    {
-      key: 'u6',
-      titleKey: 'system.homeTaskTitleInspectionExceptionClose',
-      nodeKey: 'system.homeTaskNodeProcessing',
-      owner: '王浩',
-      time: '2026.3.12 14:10:00',
-    },
-    {
-      key: 'u7',
-      titleKey: 'system.homeTaskTitleShiftRecordSupplement',
-      nodeKey: 'system.homeTaskNodeSecondReview',
-      owner: '赵倩',
-      time: '2026.3.12 14:32:00',
-    },
-    {
-      key: 'u8',
-      titleKey: 'system.homeTaskTitleClinkerInventoryApprove',
-      nodeKey: 'system.homeTaskNodeFirstReview',
-      owner: '陈超',
-      time: '2026.3.12 15:08:00',
-    },
-  ],
-  todo: [
-    {
-      key: 't1',
-      titleKey: 'system.homeTaskTitleContractApproval',
-      nodeKey: 'system.homeTaskNodeSecondReview',
-      owner: '张伟',
-      time: '2026.3.12 09:30:00',
-    },
-    {
-      key: 't2',
-      titleKey: 'system.homeTaskTitleLeaveApproval',
-      nodeKey: 'system.homeTaskNodeDepartmentApproval',
-      owner: '王敏',
-      time: '2026.3.12 10:10:00',
-    },
-    {
-      key: 't3',
-      titleKey: 'system.homeTaskTitlePurchaseSealApply',
-      nodeKey: 'system.homeTaskNodeLegalReview',
-      owner: '刘洋',
-      time: '2026.3.12 10:45:00',
-    },
-    {
-      key: 't4',
-      titleKey: 'system.homeTaskTitleMonthlyReimbursement',
-      nodeKey: 'system.homeTaskNodeFinanceReview',
-      owner: '孙悦',
-      time: '2026.3.12 11:20:00',
-    },
-    {
-      key: 't5',
-      titleKey: 'system.homeTaskTitleProjectChangeReview',
-      nodeKey: 'system.homeTaskNodePendingSign',
-      owner: '马强',
-      time: '2026.3.12 11:55:00',
-    },
-  ],
-  alarm: [
-    {
-      key: 'a1',
-      titleKey: 'system.homeTaskTitleKilnTailTempAlarm',
-      nodeKey: 'system.homeTaskNodePendingConfirm',
-      ownerKey: 'system.homeTaskOwnerSystem',
-      time: '2026.3.12 08:20:00',
-    },
-    {
-      key: 'a2',
-      titleKey: 'system.homeTaskTitlePowerOverThresholdAlarm',
-      nodeKey: 'system.homeTaskNodePendingConfirm',
-      ownerKey: 'system.homeTaskOwnerSystem',
-      time: '2026.3.12 07:58:00',
-    },
-  ],
-};
-
-const toTaskDisplayItem = item => ({
-  ...item,
-  title: item.titleKey ? t(item.titleKey) : item.title,
-  node: item.nodeKey ? t(item.nodeKey) : item.node,
-  owner: item.ownerKey ? t(item.ownerKey) : item.owner,
-});
-
-const createTaskMapDemo = () => ({
-  urgent: (TASK_MAP_DEMO.urgent || []).map(item => ({ ...item })),
-  todo: (TASK_MAP_DEMO.todo || []).map(item => ({ ...item })),
-  alarm: (TASK_MAP_DEMO.alarm || []).map(item => ({ ...item })),
-});
 
 const taskMap = ref({
-  ...createTaskMapDemo(),
+  urgent: [],
+  todo: [],
+  alarm: {
+    todo: [],
+    alarm: [],
+    notice: [],
+  },
+});
+
+const workTabCountMap = ref({
+  urgent: 0,
+  todo: 0,
+  alarm: 0,
 });
 
 const activeTasks = computed(() => {
-  const rows = taskMap.value[activeWorkTab.value] || [];
-  return rows.map(toTaskDisplayItem);
+  if (activeWorkTab.value === 'alarm') {
+    return taskMap.value.alarm?.[activeMessageFilter.value] || [];
+  }
+  return taskMap.value[activeWorkTab.value] || [];
 });
 const canAutoStickyByViewport = ref(false);
 
-/**
- * Tab 列表触底上拉加载更多（当前为 mock 追加；后续接 API 只替换 loadMoreTasks 内部取数）
- */
-const TASK_PAGE_SIZE = 10;
-const TASK_MAX_TOTAL = 30;
+const TASK_PAGE_SIZE = 5;
+const MESSAGE_LEVEL_BY_FILTER = {
+  todo: 'TODO',
+  alarm: 'ALARM',
+  notice: 'NOTICE',
+};
+const activeMessageFilter = ref('todo');
+const messageFilterTabs = computed(() => [
+  { key: 'todo', label: t('system.homeMessageFilterTodo') },
+  { key: 'alarm', label: t('system.homeMessageFilterAlarm') },
+  { key: 'notice', label: t('system.homeMessageFilterNotice') },
+]);
+
 const taskPagerMap = ref({
-  urgent: { loading: false, hasMore: true, firstLoading: false },
-  todo: { loading: false, hasMore: true, firstLoading: false },
-  alarm: { loading: false, hasMore: true, firstLoading: false },
+  urgent: { page: 0, total: 0, loading: false, hasMore: false, firstLoading: false },
+  todo: { page: 0, total: 0, loading: false, hasMore: true, firstLoading: false },
+  alarm: {
+    todo: { page: 0, total: 0, loading: false, hasMore: true, firstLoading: false },
+    alarm: { page: 0, total: 0, loading: false, hasMore: true, firstLoading: false },
+    notice: { page: 0, total: 0, loading: false, hasMore: true, firstLoading: false },
+  },
 });
 
+const getActivePager = () => {
+  if (activeWorkTab.value === 'alarm') {
+    return taskPagerMap.value.alarm?.[activeMessageFilter.value] || {};
+  }
+  return taskPagerMap.value[activeWorkTab.value] || {};
+};
+
+const setPager = (tabKey, pager, filterKey = activeMessageFilter.value) => {
+  if (tabKey === 'alarm') {
+    taskPagerMap.value = {
+      ...taskPagerMap.value,
+      alarm: {
+        ...taskPagerMap.value.alarm,
+        [filterKey]: { ...pager },
+      },
+    };
+    return;
+  }
+  taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+};
+
 const isTaskFirstPageLoading = computed(() => {
-  const pager = taskPagerMap.value[activeWorkTab.value] || {};
-  return pager.firstLoading === true;
+  return getActivePager().firstLoading === true;
 });
 
 const loadMoreStatus = computed(() => {
-  const pager = taskPagerMap.value[activeWorkTab.value] || {};
+  const pager = getActivePager();
   if (pager.firstLoading) return 'loading';
   if (pager.loading) return 'loading';
   if (pager.hasMore === false) return 'nomore';
@@ -434,55 +316,152 @@ const loadMoreStatus = computed(() => {
 });
 
 const syncWorkTabCount = tabKey => {
-  const list = taskMap.value[tabKey] || [];
   const idx = (workTabs.value || []).findIndex(t => t.key === tabKey);
   if (idx < 0) return;
-  workTabs.value[idx] = { ...workTabs.value[idx], count: list.length };
+  workTabs.value[idx] = {
+    ...workTabs.value[idx],
+    count: Number(workTabCountMap.value[tabKey]) || 0,
+  };
 };
 
-const genMoreTasks = (tabKey, count) => {
-  const now = Date.now();
-  const src = (taskMap.value[tabKey] || []).slice(0, 3);
-  const base = src.length > 0 ? src : [];
-  const out = [];
-  for (let i = 0; i < count; i++) {
-    const t = base[i % Math.max(1, base.length)] || {};
-    out.push({
-      ...t,
-      key: `${tabKey}_${now}_${i}`,
-      title: t.title ? `${t.title}` : t('system.homeTaskNewTask'),
-    });
+const formatTime = value => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return `${value}`;
+  const pad = num => String(num).padStart(2, '0');
+  return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+};
+
+const stripHtml = value => `${value || ''}`.replace(/<[^>]*>/g, '').trim();
+
+const parseApiResponse = res => {
+  if (typeof res !== 'string') return res || {};
+  try {
+    return JSON.parse(res);
+  } catch (e) {
+    return {};
   }
-  return out;
+};
+
+const normalizePageResult = res => {
+  const result = parseApiResponse(res);
+  const rows = Array.isArray(result?.data) ? result.data : [];
+  const pageable = result?.pageable || {};
+  const total = Number(pageable.totalElements ?? rows.length) || 0;
+  const totalPages = Number(pageable.totalPages ?? 0);
+  return { rows, pageable, total, totalPages };
+};
+
+const transformTodoTask = item => ({
+  key: item.taskId || item.processExecutionId || item.processInstanceId || `${Date.now()}_${Math.random()}`,
+  title: item.processName || item.currentBusinessStatus || '',
+  node: item.taskName || item.currentBusinessStatus || '',
+  owner: item.startUser || item.approveUserName || '',
+  time: formatTime(item.startTime || item.createDate || item.taskToTime),
+  raw: item,
+});
+
+const transformMessageTask = (item, tabKey) => {
+  const msg = item?.msg || {};
+  const sender = msg.sender || {};
+  return {
+    key: item.id || msg.id || `${tabKey}_${Date.now()}_${Math.random()}`,
+    title: stripHtml(msg.subject || msg.content),
+    node: msg.msgType || msg.msgSource || msg.msgLevel || '',
+    owner: sender.personName || sender.accountName || t('system.homeTaskOwnerSystem'),
+    time: formatTime(msg.receiveDate || item.lastModifiedDate || msg.createdDate),
+    raw: item,
+  };
+};
+
+const fetchTaskPage = async (tabKey, page) => {
+  if (tabKey === 'urgent') {
+    return { list: [], total: 0, hasMore: false };
+  }
+
+  if (tabKey === 'todo') {
+    const res = await uni.$API.home.getHomeTodoTaskList({
+      page,
+      size: TASK_PAGE_SIZE,
+      processType: 0,
+    });
+    const { rows, total, totalPages } = normalizePageResult(res);
+    return {
+      list: rows.map(transformTodoTask),
+      total,
+      hasMore: totalPages > 0 ? page < totalPages - 1 : rows.length >= TASK_PAGE_SIZE,
+    };
+  }
+
+  const res = await uni.$API.home.getHomeMessageList({
+    page,
+    size: TASK_PAGE_SIZE,
+    msgLevel: MESSAGE_LEVEL_BY_FILTER[activeMessageFilter.value],
+  });
+  const { rows, total, totalPages } = normalizePageResult(res);
+  return {
+    list: rows.map(item => transformMessageTask(item, tabKey)),
+    total,
+    hasMore: totalPages > 0 ? page < totalPages - 1 : rows.length >= TASK_PAGE_SIZE,
+  };
+};
+
+const syncMessageSummaryCounts = async () => {
+  try {
+    const res = await uni.$API.home.getHomeUnreadMessagesCountForApp();
+    const data = parseApiResponse(res)?.data || {};
+    workTabCountMap.value = {
+      urgent: Number(data.priorityWorkCount) || 0,
+      todo: Number(data.toDoCount) || 0,
+      alarm: Number(data.messageAlertCount) || 0,
+    };
+    syncWorkTabCount('urgent');
+    syncWorkTabCount('todo');
+    syncWorkTabCount('alarm');
+  } catch (e) {
+    console.warn('getHomeUnreadMessagesCountForApp failed', e);
+  }
 };
 
 const loadMoreTasks = async (reason = 'scrolltolower') => {
   const tabKey = activeWorkTab.value;
-  const pager = taskPagerMap.value[tabKey];
+  const filterKey = activeMessageFilter.value;
+  const pager = tabKey === 'alarm'
+    ? taskPagerMap.value.alarm?.[filterKey]
+    : taskPagerMap.value[tabKey];
   if (!pager || pager.firstLoading || pager.loading || pager.hasMore === false)
     return;
 
   // 关键：避免触底事件频繁触发导致并发加载
   pager.loading = true;
-  taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+  setPager(tabKey, pager, filterKey);
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 350));
-    const list = taskMap.value[tabKey] || [];
-    const remaining = Math.max(0, TASK_MAX_TOTAL - list.length);
-    const addCount = Math.min(TASK_PAGE_SIZE, remaining);
-    if (addCount <= 0) {
-      pager.hasMore = false;
-      return;
+    const nextPage = (pager.page || 0) + 1;
+    const result = await fetchTaskPage(tabKey, nextPage);
+    if (tabKey === 'alarm') {
+      taskMap.value = {
+        ...taskMap.value,
+        alarm: {
+          ...taskMap.value.alarm,
+          [filterKey]: [...(taskMap.value.alarm?.[filterKey] || []), ...result.list],
+        },
+      };
+    } else {
+      taskMap.value = {
+        ...taskMap.value,
+        [tabKey]: [...(taskMap.value[tabKey] || []), ...result.list],
+      };
     }
-    const more = genMoreTasks(tabKey, addCount);
-    taskMap.value = {
-      ...taskMap.value,
-      [tabKey]: [...list, ...more],
-    };
-    syncWorkTabCount(tabKey);
-    if ((taskMap.value[tabKey] || []).length >= TASK_MAX_TOTAL) {
-      pager.hasMore = false;
+    pager.page = nextPage;
+    pager.total = result.total;
+    pager.hasMore = result.hasMore;
+    if (tabKey === 'todo') {
+      workTabCountMap.value = {
+        ...workTabCountMap.value,
+        todo: result.total,
+      };
+      syncWorkTabCount(tabKey);
     }
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
@@ -490,7 +469,7 @@ const loadMoreTasks = async (reason = 'scrolltolower') => {
     uni.showToast({ title: t('system.homeTaskLoadMoreFail'), icon: 'none', duration: 3000 });
   } finally {
     pager.loading = false;
-    taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+    setPager(tabKey, pager, filterKey);
   }
 };
 
@@ -499,27 +478,46 @@ const loadMoreTasks = async (reason = 'scrolltolower') => {
  * 关键：第一页用骨架屏承接加载，避免直接展示旧列表造成错觉。
  */
 const reloadTasksFirstPage = async tabKey => {
-  const pager = taskPagerMap.value[tabKey];
+  const filterKey = activeMessageFilter.value;
+  const pager = tabKey === 'alarm'
+    ? taskPagerMap.value.alarm?.[filterKey]
+    : taskPagerMap.value[tabKey];
   if (!pager || pager.firstLoading || pager.loading) return;
 
   pager.firstLoading = true;
   pager.hasMore = true;
-  taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+  pager.page = 0;
+  setPager(tabKey, pager, filterKey);
 
   try {
-    await new Promise(resolve => setTimeout(resolve, 450));
-    const demo = (TASK_MAP_DEMO[tabKey] || []).map(item => ({ ...item }));
-    const first = demo.slice(0, TASK_PAGE_SIZE);
-    taskMap.value = { ...taskMap.value, [tabKey]: first };
-    syncWorkTabCount(tabKey);
-    pager.hasMore = demo.length > first.length;
+    const result = await fetchTaskPage(tabKey, 0);
+    if (tabKey === 'alarm') {
+      taskMap.value = {
+        ...taskMap.value,
+        alarm: {
+          ...taskMap.value.alarm,
+          [filterKey]: result.list,
+        },
+      };
+    } else {
+      taskMap.value = { ...taskMap.value, [tabKey]: result.list };
+    }
+    pager.total = result.total;
+    pager.hasMore = result.hasMore;
+    if (tabKey === 'todo') {
+      workTabCountMap.value = {
+        ...workTabCountMap.value,
+        todo: result.total,
+      };
+      syncWorkTabCount(tabKey);
+    }
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('reloadTasksFirstPage failed', tabKey, e);
     uni.showToast({ title: t('system.homeTaskRefreshFail'), icon: 'none', duration: 3000 });
   } finally {
     pager.firstLoading = false;
-    taskPagerMap.value = { ...taskPagerMap.value, [tabKey]: { ...pager } };
+    setPager(tabKey, pager, filterKey);
   }
 };
 
@@ -529,6 +527,14 @@ const onScrollToLower = () => {
 
 const onLoadMoreClick = () => {
   loadMoreTasks('click');
+};
+
+const onMessageFilterClick = async filterKey => {
+  if (activeMessageFilter.value === filterKey) return;
+  activeMessageFilter.value = filterKey;
+  await reloadTasksFirstPage('alarm');
+  await nextTick();
+  canAutoStickyByViewport.value = await checkCanFillViewport();
 };
 
 const workTabsBgStyle = computed(() => {
@@ -713,41 +719,35 @@ const workTabsFixedStyle = computed(() => {
 });
 
 /**
- * 语言切换时，重建首页本地演示文案：
- * 1) 常用功能仅在仍为 demo 列表时重建，避免覆盖接口返回；
- * 2) 报表、tab、默认任务模板使用最新语言重新生成。
+ * 语言切换时，重建首页 tab 文案。
  */
 watch(
   () => locale.value,
   () => {
     activeDashboardName.value = t('system.homeDashboardComposite');
-    const isFeatureDemo = (featureList.value || []).every(item => item?.isDemo);
-    if (isFeatureDemo) {
-      featureList.value = createFeatureDemoList().map(item => ({ ...item }));
-    }
-    reportList.value = createReportDemoList();
     workTabs.value = (workTabs.value || []).map(tab => ({
       ...tab,
       label: tab.labelKey ? t(tab.labelKey) : tab.label,
     }));
-    taskMap.value = createTaskMapDemo();
   }
 );
 
+// 每次进入/回到首页都拉一次常用菜单（从更多功能保存后 navigateBack 不会走 onMounted）
+onShow(() => {
+  loadDeskMenus();
+  syncMessageSummaryCounts();
+});
+
 onMounted(async () => {
   measureWorkTabsPosition();
-  loadDeskMenus();
-  reloadTasksFirstPage(activeWorkTab.value);
+  await reloadTasksFirstPage(activeWorkTab.value);
 });
 </script>
 
 <style lang="scss" scoped>
 .home-page {
   height: calc(100vh - var(--window-bottom));
-  background-image: url('/static/image/home/bg.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
+  background: linear-gradient(180deg, #1f86f4 0%, #2f7ff7 18%, #eef3f7 34%, #eef3f7 100%);
   overflow: hidden;
   display: flex;
   flex-direction: column;

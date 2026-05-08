@@ -8,7 +8,7 @@
       ></image>
     </view>
     <view class="report-grid">
-      <view class="report-item" v-for="item in reportList" :key="item.key">
+      <view class="report-item" v-for="item in reportList" :key="item.key" @click="onItemClick(item)">
         <view class="report-icon">
           <image
             class="report-icon-img"
@@ -16,7 +16,7 @@
             mode="aspectFit"
           ></image>
         </view>
-        <text class="report-text">{{ item.label }}</text>
+        <text class="report-text app-menu-grid-label">{{ item.label }}</text>
       </view>
     </view>
   </view>
@@ -29,6 +29,12 @@ defineProps({
     default: () => [],
   },
 });
+
+const emit = defineEmits(['itemClick']);
+
+const onItemClick = item => {
+  emit('itemClick', item);
+};
 </script>
 
 <style lang="scss" scoped>
@@ -96,5 +102,8 @@ defineProps({
   margin-top: 10rpx;
   color: $selectColor;
   font-size: 24rpx;
+  line-height: 28rpx;
+  align-self: stretch;
+  text-align: center;
 }
 </style>

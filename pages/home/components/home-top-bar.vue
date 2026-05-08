@@ -24,6 +24,7 @@
         class="scan-icon"
         src="/static/image/topbar/scan.svg"
         mode="aspectFit"
+        @click="onScanClick"
       ></image>
     </view>
   </view>
@@ -36,6 +37,12 @@ const emit = defineEmits(['search-click']);
 
 const onSearchClick = () => {
   emit('search-click');
+};
+
+const onScanClick = () => {
+  uni.navigateTo({
+    url: '/pages/mine/scan/code',
+  });
 };
 </script>
 

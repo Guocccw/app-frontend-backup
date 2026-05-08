@@ -37,23 +37,22 @@
               :src="item.icon"
               :mode="getFeatureImageMode(item.key)"
             ></image>
-            <text class="feature-text">{{ item.label }}</text>
+            <text class="feature-text app-menu-grid-label">{{ item.label }}</text>
           </view>
         </view>
       </swiper-item>
     </swiper>
-    <view v-else class="feature-empty-grid">
-      <view class="feature-grid">
-        <view class="feature-item" @click="onMore">
-          <view class="feature-icon feature-icon-add">
-            <up-icon
-              name="plus-circle"
-              color="#1456F0"
-              size="34"
-            ></up-icon>
-          </view>
-          <text class="feature-text">{{ $t('system.homeFeatureSectionAdd') }}</text>
+    <view v-else class="feature-add-placeholder" @click="onMore">
+      <view class="feature-add-placeholder-inner">
+        <view class="feature-add-icon-wrap">
+          <up-icon
+            name="plus-circle"
+            color="#1456F0"
+            size="40"
+          ></up-icon>
         </view>
+        <text class="feature-add-title">{{ $t('system.homeFeatureSectionAdd') }}</text>
+        <text class="feature-add-hint">{{ $t('system.homeFeatureSectionEmptyHint') }}</text>
       </view>
     </view>
     <view class="feature-indicator" v-if="featurePages.length > 1">
@@ -180,13 +179,45 @@ watch(
 .feature-swiper-two-rows {
   height: 300rpx;
 }
-.feature-empty-grid {
+/* 无常用项时：整行占位，引导去「更多功能」配置 */
+.feature-add-placeholder {
   margin-top: 18rpx;
+  min-height: 168rpx;
+  box-sizing: border-box;
+  padding: 24rpx 20rpx;
+  border-radius: 16rpx;
+  border: 2rpx dashed #c5d4f5;
+  background: linear-gradient(180deg, #f7f9fd 0%, #f0f4fb 100%);
 }
-.feature-icon-add {
+.feature-add-placeholder-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 120rpx;
+  gap: 8rpx;
+}
+.feature-add-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
   border-radius: 50%;
-  border: 2rpx dashed #b8cbff;
-  background: #f7f9fc;
+  background: rgba(20, 86, 240, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.feature-add-title {
+  color: $textColor;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 40rpx;
+}
+.feature-add-hint {
+  color: #6b7a8f;
+  font-size: 22rpx;
+  line-height: 32rpx;
+  text-align: center;
+  padding: 0 8rpx;
 }
 .feature-indicator {
   margin-top: 6rpx;
@@ -221,5 +252,7 @@ watch(
   color: $textColor;
   font-size: 24rpx;
   line-height: 28rpx;
+  align-self: stretch;
+  text-align: center;
 }
 </style>

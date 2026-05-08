@@ -16,14 +16,25 @@
         @click="onTabClick(tab.key)"
       >
         <text class="work-tab-label">{{ tab.label }}</text>
-        <view class="badge">{{ tab.count }}</view>
+        <view v-if="shouldShowTabCount(tab.count)" class="badge">{{ formatCount(tab.count) }}</view>
       </view>
     </view>
   </view>
   <view class="work-region">
+    <view v-if="showMessageFilters" class="message-filter-tabs">
+      <view
+        class="message-filter-tab"
+        :class="{ active: activeMessageFilter === item.key }"
+        v-for="item in messageFilterTabs"
+        :key="item.key"
+        @click="onMessageFilterClick(item.key)"
+      >
+        <text>{{ item.label }}</text>
+      </view>
+    </view>
     <view class="task-list">
       <view class="task-card" v-for="item in activeTasks" :key="item.key">
-        <view class="task-tag"></view>
+        <view v-if="showTaskTag" class="task-tag"></view>
         <view class="task-title-row">
           <text class="task-title">{{ item.title }}</text>
         </view>
@@ -106,9 +117,25 @@ defineProps({
     type: [String, Number],
     default: 3,
   },
+  showMessageFilters: {
+    type: Boolean,
+    default: false,
+  },
+  messageFilterTabs: {
+    type: Array,
+    default: () => [],
+  },
+  activeMessageFilter: {
+    type: String,
+    default: '',
+  },
+  showTaskTag: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['tabClick', 'loadMore']);
+const emit = defineEmits(['tabClick', 'loadMore', 'messageFilterClick']);
 
 const onTabClick = key => {
   emit('tabClick', key);
@@ -116,6 +143,22 @@ const onTabClick = key => {
 
 const onLoadMore = () => {
   emit('loadMore');
+};
+
+const onMessageFilterClick = key => {
+  emit('messageFilterClick', key);
+};
+
+const formatCount = value => {
+  const count = Number(value) || 0;
+  if (count > 99) return '99+';
+  return String(count);
+};
+
+/** 数量为 0 时不展示角标，避免占位与视觉噪音 */
+const shouldShowTabCount = value => {
+  const n = Number(value) || 0;
+  return n > 0;
 };
 </script>
 
@@ -184,15 +227,17 @@ const onLoadMore = () => {
 }
 .badge {
   position: relative;
-  min-width: 44rpx;
-  padding: 0 6rpx;
+  min-width: 48rpx;
+  padding: 0 8rpx;
   height: 36rpx;
   border-radius: 18rpx;
   background: $errorColor;
   color: $appLightBgColor;
   font-size: 22rpx;
+  line-height: 1;
   display: inline-flex;
-  align-items: baseline;
+  /* baseline 会导致数字在胶囊内视觉上偏上，与 Tab 行内对齐时改用居中 */
+  align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
@@ -202,6 +247,30 @@ const onLoadMore = () => {
 }
 .work-region {
   position: relative;
+}
+.message-filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 46rpx;
+  padding: 20rpx 48rpx 0;
+  background: #eef3f7;
+}
+.message-filter-tab {
+  min-width: 96rpx;
+  height: 44rpx;
+  padding: 0 18rpx;
+  border: 2rpx solid transparent;
+  border-radius: 24rpx;
+  color: #333333;
+  font-size: 24rpx;
+  line-height: 44rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+.message-filter-tab.active {
+  border-color: #2f7ff7;
+  color: #2f7ff7;
+  background: #ffffff;
 }
 .task-list {
   padding: 20rpx 20rpx 0;
@@ -224,7 +293,7 @@ const onLoadMore = () => {
 }
 .task-card {
   margin-bottom: 20rpx;
-  height: 224rpx;
+  min-height: 198rpx;
   border-radius: 16rpx;
   padding: 14rpx 32rpx 32rpx;
   position: relative;
