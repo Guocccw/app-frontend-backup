@@ -32,7 +32,8 @@
     </view>
 
     <view class="grid-section">
-      <view class="grid-item" v-for="(item, index) in gridList" :key="index" hover-class="grid-item-active">
+      <view class="grid-item" v-for="(item, index) in gridList" :key="index" hover-class="grid-item-active"
+        @click="tabGrid(item)">
         <image class="grid-icon" :src="item.icon"></image>
         <text class="grid-text">{{ item.name }}</text>
       </view>
@@ -83,13 +84,27 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { userInfoStore } from '@/stores/user.js';
-import { applyLanguageId, getStoredLanguageId } from '@/locale/index.js';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  ref,
+  computed
+} from 'vue';
+import {
+  useI18n
+} from 'vue-i18n';
+import {
+  userInfoStore
+} from '@/stores/user.js';
+import {
+  applyLanguageId,
+  getStoredLanguageId
+} from '@/locale/index.js';
+import {
+  showConfirmModal
+} from '@/utils/modal.js';
 
-const { t } = useI18n();
+const {
+  t
+} = useI18n();
 const userStore = userInfoStore();
 
 // 语言选择弹出层
@@ -101,22 +116,69 @@ const userName = computed(() => userStore.userInfo?.personName || '未知用户'
 const userRole = computed(() => userStore.userInfo?.jobName || '');
 
 // 宫格数据
-const gridList = ref([
-  { name: '我的考试', icon: '/static/image/mine/my-exam.png' },
-  { name: '历史考试', icon: '/static/image/mine/history-exam.png' },
-  { name: '全部课程', icon: '/static/image/mine/all-courses.png' },
-  { name: '我的课程', icon: '/static/image/mine/my-courses.png' },
-  { name: '我的积分', icon: '/static/image/mine/points.png' },
-  { name: '积分查询', icon: '/static/image/mine/points-query.png' },
-  { name: '我的收藏', icon: '/static/image/mine/favorites.png' }
+const gridList = ref([{
+  name: '我的考试',
+  icon: '/static/image/mine/my-exam.png'
+},
+{
+  name: '历史考试',
+  icon: '/static/image/mine/history-exam.png'
+},
+{
+  name: '全部课程',
+  icon: '/static/image/mine/all-courses.png'
+},
+{
+  name: '我的课程',
+  icon: '/static/image/mine/my-courses.png'
+},
+{
+  name: '我的积分',
+  icon: '/static/image/mine/points.png'
+},
+{
+  name: '积分查询',
+  icon: '/static/image/mine/points-query.png'
+},
+{
+  name: '我的收藏',
+  icon: '/static/image/mine/favorites.png'
+},
+{
+  name: '线上课程',
+  icon: '/static/image/mine/favorites.png'
+},
+{
+  name: '学习中心',
+  icon: '/static/image/mine/favorites.png'
+},
+{
+  name: '阅卷任务',
+  icon: '/static/image/mine/favorites.png'
+},
+{
+  name: '培训档案',
+  icon: '/static/image/mine/favorites.png'
+},
 ]);
 
 // 列表数据
-const actionList = computed(() => [
-  { name: t('mine.changePassword'), icon: '/static/image/mine/change-password.png' },
-  { name: t('mine.changeLanguage'), icon: '/static/image/mine/change-language.png' },
-  { name: t('mine.deviceCard'), icon: '/static/image/mine/device-card.png' },
-  { name: t('mine.about'), icon: '/static/image/mine/about.png' }
+const actionList = computed(() => [{
+  name: t('mine.changePassword'),
+  icon: '/static/image/mine/change-password.png'
+},
+{
+  name: t('mine.changeLanguage'),
+  icon: '/static/image/mine/change-language.png'
+},
+{
+  name: t('mine.deviceCard'),
+  icon: '/static/image/mine/device-card.png'
+},
+{
+  name: t('mine.about'),
+  icon: '/static/image/mine/about.png'
+}
 ]);
 
 const navigateToScan = () => {
@@ -124,6 +186,28 @@ const navigateToScan = () => {
     url: '/pages/mine/scan/code'
   });
 };
+
+const tabGrid = (item) => {
+  console.log(item)
+  // debugger
+  if (item.name == '线上课程') {
+    uni.navigateTo({
+      url: '/pages/mine/online-course/online-course'
+    })
+  } else if (item.name == '学习中心') {
+    uni.navigateTo({
+      url: '/pages/mine/learning-center/learning-center'
+    })
+  } else if (item.name == '阅卷任务') {
+    uni.navigateTo({
+      url: '/pages/mine/grading-task/grading-task'
+    })
+  } else if (item.name == '培训档案') {
+    uni.navigateTo({
+      url: '/pages/mine/training-records/training-records'
+    })
+  }
+}
 
 const showScanOptions = () => {
   // 显示选择菜单，让用户选择扫码或随手拍
@@ -145,8 +229,7 @@ const showScanOptions = () => {
   });
 };
 
-const navigateToSettings = () => {
-};
+const navigateToSettings = () => { };
 
 // 处理列表项点击
 const handleActionClick = (item) => {
@@ -194,13 +277,18 @@ const handleLogout = async () => {
 
     if (res.confirm) {
       try {
-        uni.showLoading({ title: t('mine.loggingOut') });
+        uni.showLoading({
+          title: t('mine.loggingOut')
+        });
 
         // 清除用户状态
         userStore.clearUserData();
 
         uni.hideLoading();
-        uni.showToast({ title: t('mine.logoutSuccess'), icon: 'success' });
+        uni.showToast({
+          title: t('mine.logoutSuccess'),
+          icon: 'success'
+        });
 
         // 跳转到登录页
         setTimeout(() => {
@@ -211,7 +299,10 @@ const handleLogout = async () => {
       } catch (error) {
         console.error('[退出] 清除数据或跳转失败:', error);
         uni.hideLoading();
-        uni.showToast({ title: t('mine.logoutFailed'), icon: 'none' });
+        uni.showToast({
+          title: t('mine.logoutFailed'),
+          icon: 'none'
+        });
       }
     }
   } catch (error) {
