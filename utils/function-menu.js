@@ -6,6 +6,45 @@ import {
   splitDeskMenuRowsForHome,
 } from '@/utils/desk-menu-split.js';
 
+const ENERGY_RUNNING_REPORT_MENU = {
+  key: 'energy-running-report',
+  label: '运行报告',
+  icon: resolveMenuIconPath('feature-3'),
+  menuNo: 'appletEnergyRunningReport',
+};
+
+const ENERGY_PEAK_AVOIDANCE_MENU = {
+  key: 'energy-peak-avoidance',
+  label: '避峰管理',
+  icon: resolveMenuIconPath('feature-3'),
+  menuNo: 'appletEnergyPeakAvoidance',
+};
+
+function isEnergyCategoryTab(tab) {
+  const text = `${tab?.key || ''}${tab?.label || ''}`.toLowerCase();
+  return text.includes('能源') || text.includes('energy');
+}
+
+function appendEnergyStaticFeatures(tabs) {
+  const energyTab = tabs.find(isEnergyCategoryTab);
+  if (!energyTab) {
+    return tabs;
+  }
+  const staticMenus = [ENERGY_RUNNING_REPORT_MENU, ENERGY_PEAK_AVOIDANCE_MENU];
+  staticMenus.forEach(menu => {
+    const exists = energyTab.features.some(
+      item =>
+        item.key === menu.key ||
+        item.menuNo === menu.menuNo ||
+        item.label === menu.label
+    );
+    if (!exists) {
+      energyTab.features.push({ ...menu });
+    }
+  });
+  return tabs;
+}
+
 /**
  * 解析 getDeskMenus（或其它列表接口）返回值，统一得到 SysMenuDTO[]。
  * 兼容：直接数组、RestDTO、字符串 JSON、常见分页字段名，避免 `value.data` 取错导致整页空白。
@@ -235,5 +274,5 @@ export function appAuthorizedTreeToCategoryTabs(apiRoots, reportMenuNoSet) {
     }
   }
 
-  return tabs;
+  return appendEnergyStaticFeatures(tabs);
 }

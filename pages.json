@@ -121,6 +121,42 @@
       "style": {}
     },
     {
+      "path": "pages/energy/energy-peak-avoidance",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/energy/energy-peak-avoidance-device",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/energy/energy-peak-avoidance-detail",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/energy/energy-running-report",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/energy/energy-running-report-detail",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/energy/energy-node-selector",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/mine/scan/code",
       "style": {
         "navigationBarTitleText": "扫码"

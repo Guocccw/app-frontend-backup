@@ -28,6 +28,14 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureStatAnalysis',
     pagePath: '/pages/energy/energy-overview',
   },
+  appletEnergyRunningReport: {
+    iconFile: 'feature-3',
+    pagePath: '/pages/energy/energy-running-report',
+  },
+  appletEnergyPeakAvoidance: {
+    iconFile: 'feature-3',
+    pagePath: '/pages/energy/energy-peak-avoidance',
+  },
 };
 
 /** 与 `pages.json` tabBar（含 midButton）路径一致，需走 switchTab */
