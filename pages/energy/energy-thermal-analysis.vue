@@ -273,6 +273,12 @@ const getRowAxisLabel = (row, index) => {
     'x',
     'axis'
   ])
+  if ((value === null || value === undefined || value === '') && row && typeof row === 'object') {
+    const keys = Object.keys(row)
+    if (keys.length === 1) {
+      return formatAxisLabel(keys[0])
+    }
+  }
   return formatAxisLabel(value) || String(index + 1)
 }
 
@@ -281,23 +287,98 @@ const getRowMetricValue = (row, keys) => {
     return toNumber(row)
   }
   const value = pickFirstValue(row, keys)
+  if ((value === null || value === undefined || value === '') && row && typeof row === 'object') {
+    const keys = Object.keys(row)
+    if (keys.length === 1) {
+      return toNumber(row[keys[0]])
+    }
+  }
   return toNumber(Array.isArray(value) ? value[0] : value)
 }
 
+const hasNumericData = values =>
+  Array.isArray(values) && values.some(value => Number.isFinite(Number(value)))
+
+const mapMetricRows = (rows, keys) =>
+  Array.isArray(rows) ? rows.map(item => getRowMetricValue(item, keys)) : []
+
+const pickMetricData = (primaryRows, fallbackRows, keys) => {
+  const primaryData = mapMetricRows(primaryRows, keys)
+  if (hasNumericData(primaryData)) return primaryData
+  return mapMetricRows(fallbackRows, keys)
+}
+
 const getSeriesArrayValue = (source, nameKeywords = []) => {
+  if (source && !Array.isArray(source) && typeof source === 'object') {
+    const values = source.value || source.values || source.data
+    if (Array.isArray(values)) {
+      const data = values.map(item => getRowMetricValue(item, ['value', 'y', 'data']))
+      return hasNumericData(data) ? data : null
+    }
+    return null
+  }
   if (!Array.isArray(source)) return null
+  if (source.some(item => typeof item === 'number' || typeof item === 'string')) {
+    const data = source.map(item => getRowMetricValue(item, ['value', 'y']))
+    return hasNumericData(data) ? data : null
+  }
   const series = source.find(item => {
     const name = String(item?.name || item?.label || item?.title || '')
     return nameKeywords.some(keyword => name.includes(keyword))
   }) || source.find(item => Array.isArray(item?.value) || Array.isArray(item?.values) || Array.isArray(item?.data))
   const values = series?.value || series?.values || series?.data
-  return Array.isArray(values) ? values.map(item => getRowMetricValue(item, ['value', 'y'])) : null
+  if (!Array.isArray(values)) return null
+  const data = values.map(item => getRowMetricValue(item, ['value', 'y', 'data']))
+  return hasNumericData(data) ? data : null
 }
 
 const getAxisArrayValue = source => {
+  if (Array.isArray(source)) {
+    const seriesWithAxis = source.find(item =>
+      Array.isArray(item?.axises) ||
+      Array.isArray(item?.axis) ||
+      Array.isArray(item?.xAxis) ||
+      Array.isArray(item?.times)
+    )
+    if (seriesWithAxis) {
+      return getAxisArrayValue(seriesWithAxis)
+    }
+    const rowAxis = source.map(getRowAxisLabel)
+    return rowAxis.some((label, index) => label !== String(index + 1)) ? rowAxis : null
+  }
   const axises = source?.axises || source?.axis || source?.xAxis || source?.times
   return Array.isArray(axises) ? axises.map(formatAxisLabel) : null
 }
+
+const CLINKER_VALUE_KEYS = [
+  'clinker',
+  'clinkerTime',
+  'clinker_time',
+  'shuliao',
+  'shuliaotaishi',
+  '熟料台时',
+  'value',
+  'val',
+  'v',
+  'data',
+  'y'
+]
+
+const HEAT_VALUE_KEYS = [
+  'sanre_ton',
+  'sanre_all',
+  'sanre',
+  'heat',
+  'heatValue',
+  '散热量',
+  '吨熟料散热',
+  '吨熟料散热量',
+  'value',
+  'val',
+  'v',
+  'data',
+  'y'
+]
 
 const goBack = () => {
   uni.navigateBack()
@@ -315,19 +396,20 @@ const renderTrendChart = () => {
   const axisSourceRows = detailRows.value.length ? detailRows.value : chartRows
   const xData =
     getAxisArrayValue(analyseData.value?.chart) ||
+    getAxisArrayValue(analyseData.value?.clinkerChart) ||
     axisSourceRows.map(getRowAxisLabel)
   const heatArrayData = getSeriesArrayValue(analyseData.value?.chart, ['散热', 'sanre'])
-  const heatRows = chartRows.length ? chartRows : detailRows.value
-  const heatData = heatArrayData || heatRows.map(item =>
-    getRowMetricValue(item, ['sanre_ton', 'sanre_all', 'heat', 'value', 'y'])
+  const heatData = heatArrayData || pickMetricData(
+    chartRows,
+    detailRows.value,
+    HEAT_VALUE_KEYS
   )
   const clinkerSource = analyseData.value?.clinkerChart
-  const clinkerArrayData = getSeriesArrayValue(clinkerSource, ['熟料', 'clinker'])
-  const clinkerRows = Array.isArray(clinkerSource) && !clinkerArrayData
-    ? clinkerSource
-    : detailRows.value
-  const clinkerData = clinkerArrayData || clinkerRows.map(item =>
-    getRowMetricValue(item, ['clinker', 'value', 'y'])
+  const clinkerArrayData = getSeriesArrayValue(clinkerSource, ['熟料', 'clinker', '台时'])
+  const clinkerData = clinkerArrayData || pickMetricData(
+    Array.isArray(clinkerSource) ? clinkerSource : [],
+    detailRows.value,
+    CLINKER_VALUE_KEYS
   )
 
   nextTick(() => {
@@ -338,8 +420,8 @@ const renderTrendChart = () => {
           grid: {
             left: '2%',
             right: '2%',
-            top: '12%',
-            bottom: '8%',
+            top: '10%',
+            bottom: '18%',
             containLabel: true
           },
           tooltip: { trigger: 'axis' },
@@ -350,7 +432,12 @@ const renderTrendChart = () => {
             data: xData,
             axisLine: { lineStyle: { color: '#E8E8E8' } },
             axisTick: { show: false },
-            axisLabel: { color: '#9AA4B2', fontSize: 11 }
+            axisLabel: {
+              color: '#9AA4B2',
+              fontSize: 10,
+              margin: 10,
+              interval: xData.length > 12 ? 1 : 0
+            }
           },
           yAxis: {
             type: 'value',
@@ -494,7 +581,7 @@ onMounted(() => {
 }
 
 .chart-box {
-  height: 260rpx;
+  height: 300rpx;
   border-bottom: 1rpx solid #E5E5E5;
 }
 
