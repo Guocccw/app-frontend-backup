@@ -185,3 +185,68 @@ export const getTeamPerformance = async params => {
   );
 };
 
+/**
+ * 获取避峰率数据
+ * @param {Object} params - 查询参数
+ * @param {string} params.nodeType - 节点类型（AREA/EQT 等）
+ * @param {string|number} params.nodeDataId - 节点ID
+ * @param {number} params.startDate - 开始时间戳（毫秒）
+ * @param {number} params.endDate - 结束时间戳（毫秒）
+ * @returns {Promise} 避峰率树形数据
+ */
+export const getPeakAvoidanceRate = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/peakAvoidanceSets/getPeakAvoidanceRate',
+    params
+  );
+};
+
+/**
+ * 获取避峰率钻取详情
+ * @param {Object} params - 查询参数
+ * @param {string} params.type - 节点类型（AREA/EQT 等）
+ * @param {string|number} params.id - 节点ID
+ * @param {number} params.date - 统计日期时间戳（毫秒）
+ * @param {string} params.gran - 统计粒度（MONTH/YEAR）
+ * @returns {Promise} 避峰率钻取详情
+ */
+export const getPeakAvoidanceDrilling = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/peakAvoidanceSets/getPeakAvoidanceDrilling',
+    params
+  );
+};
+
+/**
+ * 获取运行报告状态列表
+ * @param {Object} params - 查询参数
+ * @param {number} params.startTime - 开始时间戳（毫秒）
+ * @param {number} params.endTime - 结束时间戳（毫秒）
+ * @param {string} params.nodeDataId - 节点ID
+ * @param {string} params.nodeType - 节点类型
+ * @param {number} params.pageNo - 页码
+ * @param {number} params.pageSize - 每页条数
+ * @returns {Promise} 运行报告状态列表
+ */
+export const getShutdownReportStatus = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/shutdownReportSets/getStatus',
+    params
+  );
+};
+
+/**
+ * 获取运行报告无效运行趋势
+ * @param {Object} params - 查询参数
+ * @param {string|number} params.id - 设备/区域ID
+ * @param {string} params.type - 对象类型
+ * @param {number} params.startDate - 开始时间戳（毫秒）
+ * @param {number} params.endDate - 结束时间戳（毫秒）
+ * @returns {Promise} 无效运行时长与电量趋势
+ */
+export const getPowerDuration = async params => {
+  return await GET(
+    '/leapower-business-manufacturing/w/shutdownReportSets/getPowerDuration',
+    params
+  );
+};
