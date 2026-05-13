@@ -121,6 +121,14 @@
       "style": {}
     },
     {
+      "path": "pages/energy/energy-thermal-analysis",
+      "style": {}
+    },
+    {
+      "path": "pages/energy/energy-thermal-detail",
+      "style": {}
+    },
+    {
       "path": "pages/energy/energy-peak-avoidance",
       "style": {
         "disableScroll": true

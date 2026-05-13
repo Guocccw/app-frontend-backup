@@ -186,6 +186,60 @@ export const getTeamPerformance = async params => {
 };
 
 /**
+ * 获取热工配置列表
+ * @param {Object} params - 查询参数
+ * @param {string} params.orgId - 组织ID
+ * @returns {Promise} 热工配置列表
+ */
+export const getThermalConfigs = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/energyThermalConfigs',
+    {
+      page: {
+        orders: [{ property: 'id', direction: 'ASC' }],
+        page: 0,
+        size: 0,
+      },
+      condition: {
+        connect: 'AND',
+        children: [
+          {
+            property: 'orgId',
+            value: [params.orgId],
+            operator: 'EQ',
+            connect: 'SINGLE',
+            children: null,
+          },
+          {
+            property: 'isDelete',
+            value: [false],
+            operator: 'EQ',
+            connect: 'SINGLE',
+            children: null,
+          },
+        ],
+      },
+      addition: null,
+    }
+  );
+};
+
+/**
+ * 获取热工配置分析数据
+ * @param {Object} params - 查询参数
+ * @param {number} params.datetime - 目标日期时间戳（毫秒）
+ * @param {string} params.configId - 热工配置ID
+ * @param {string} params.sourceSpanCode - 时间跨度（DAY/MONTH等）
+ * @returns {Promise} 热工配置分析数据
+ */
+export const getThermalConfigAnalyse = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/energyThermalConfigs/analyse',
+    params
+  );
+};
+
+/**
  * 获取避峰率数据
  * @param {Object} params - 查询参数
  * @param {string} params.nodeType - 节点类型（AREA/EQT 等）

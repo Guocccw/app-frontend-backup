@@ -20,6 +20,13 @@ const ENERGY_PEAK_AVOIDANCE_MENU = {
   menuNo: 'appletEnergyPeakAvoidance',
 };
 
+const ENERGY_THERMAL_ANALYSIS_MENU = {
+  key: 'energy-thermal-analysis',
+  label: '热工分析',
+  icon: resolveMenuIconPath('feature-3'),
+  menuNo: 'appletEnergyThermalAnalysis',
+};
+
 function isEnergyCategoryTab(tab) {
   const text = `${tab?.key || ''}${tab?.label || ''}`.toLowerCase();
   return text.includes('能源') || text.includes('energy');
@@ -30,7 +37,11 @@ function appendEnergyStaticFeatures(tabs) {
   if (!energyTab) {
     return tabs;
   }
-  const staticMenus = [ENERGY_RUNNING_REPORT_MENU, ENERGY_PEAK_AVOIDANCE_MENU];
+  const staticMenus = [
+    ENERGY_RUNNING_REPORT_MENU,
+    ENERGY_PEAK_AVOIDANCE_MENU,
+    ENERGY_THERMAL_ANALYSIS_MENU,
+  ];
   staticMenus.forEach(menu => {
     const exists = energyTab.features.some(
       item =>

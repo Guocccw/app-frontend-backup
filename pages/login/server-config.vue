@@ -384,7 +384,7 @@ const testServerConnection = (item, index, showSuccessToast = true) => {
         uni.showLoading({ title: `${$t('system.serviceConfigTesting')}...` });
         const { serverIp, serverPort } = item;
         const apiPath = '/leapower-user/w/accountMains/connectServerTesting';
-
+        // const apiPath = '/leapower-user/w/accountMains/connectTesting';
         // #ifdef H5
         if (import.meta.env.DEV) {
             // H5 开发环境：走 Vite 代理

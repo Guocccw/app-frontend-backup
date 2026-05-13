@@ -50,7 +50,7 @@
         <view v-if="todoList.length > 0" class="load-more-wrap">
           <text v-if="noMore" class="load-more-text">{{ $t('system.todoPagingLoadingMoreNoMore') }}</text>
           <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('system.todoPagingLoadingMoreLoading')
-          }}</text>
+            }}</text>
         </view>
       </template>
     </scroll-view>
@@ -221,7 +221,6 @@ onMounted(() => {
 /* 顶部区域 */
 .header-bg {
   background: linear-gradient(180deg, #E6F0FF 0%, $appBgColor 100%);
-  padding-top: calc(var(--status-bar-height) + 24rpx);
   padding-bottom: 8rpx;
   flex-shrink: 0;
   height: 128px;
