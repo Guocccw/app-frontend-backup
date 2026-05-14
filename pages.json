@@ -193,6 +193,27 @@
       }
     },
     {
+      "path": "pages/production/production-panel",
+      "style": {
+        "navigationBarTitleText": "生产看板",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/production-panel-detail",
+      "style": {
+        "navigationBarTitleText": "看板详情",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/production-panel-query",
+      "style": {
+        "navigationBarTitleText": "查询条件",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/production/manufacturing-log-create",
       "style": {
         "navigationBarTitleText": "生产记事",

@@ -9,8 +9,12 @@ export const login = async params => await POST('/login', params);
  *
  * @returns 菜单权限
  */
-export const getMenuPermissions = async () =>
-  await GET('/leapower-user/w/authorizations/getAuthorizedMenus');
+export const getMenuPermissions = async (params = {}, settings) =>
+  await GET(
+    '/leapower-user/w/authorizations/getAuthorizedMenus',
+    params,
+    settings
+  );
 
 /**
  * APP 端授权菜单（树形 TreeNode，见文档 data[].children + data.data 为 SysMenuDTO）。
@@ -93,4 +97,3 @@ export const canModifyPassword = async () =>
 // 根据账号ID获取密码规则
 export const getPasswordRulesByAccountId = async id =>
   await GET(`/leapower-user/w/systemParamss/${id}/getByAccountId`);
-

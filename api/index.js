@@ -15,6 +15,7 @@ import * as todo from './modules/todo';
 import * as energy from './modules/energy';
 import * as shiftHandover from './modules/shift-handover';
 import * as scan from './modules/scan';
+import * as production from './modules/production';
 
 export const API = {
   login,
@@ -26,6 +27,7 @@ export const API = {
   energy,
   shiftHandover,
   scan,
+  production,
 };
 
 const install = function (app) {

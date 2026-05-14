@@ -1,0 +1,384 @@
+<template>
+  <view class="query-page">
+    <custom-nav-bar title="查询条件" bg-color="#f5f7fb" @back="onCancel" />
+
+    <scroll-view class="query-scroll" scroll-y>
+      <view class="query-card">
+        <view class="section-label">周期</view>
+        <view class="button-grid button-grid--period">
+          <view
+            v-for="item in periodOptions"
+            :key="item.value"
+            class="option-btn"
+            :class="{ active: periodKey === item.value }"
+            @click="selectPeriod(item.value)"
+          >
+            {{ item.label }}
+          </view>
+        </view>
+
+        <view class="section-label">时间</view>
+        <view class="range-row">
+          <picker mode="date" :value="startDateText" @change="onStartDateChange">
+            <view class="range-field">
+              <text class="range-value">{{ startDateText }}</text>
+            </view>
+          </picker>
+          <text class="range-separator">—</text>
+          <picker mode="date" :value="endDateText" @change="onEndDateChange">
+            <view class="range-field">
+              <text class="range-value">{{ endDateText }}</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="section-label">粒度</view>
+        <view class="button-grid button-grid--gran">
+          <view
+            v-for="item in granOptions"
+            :key="item.value"
+            class="option-btn"
+            :class="{ active: gran === item.value }"
+            @click="selectGran(item.value)"
+          >
+            {{ item.label }}
+          </view>
+        </view>
+      </view>
+      <view class="safe-area-bottom"></view>
+    </scroll-view>
+
+    <view class="footer">
+      <view class="footer-btn footer-btn--ghost" @click="onCancel">取消</view>
+      <view class="footer-btn footer-btn--primary" @click="onConfirm">确定</view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { computed, ref } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
+
+const periodOptions = [
+  { value: 'today', label: '今天' },
+  { value: 'yesterday', label: '昨天' },
+  { value: 'last7', label: '近7天' },
+  { value: 'last30', label: '近30天' },
+  { value: 'month', label: '本月' },
+  { value: 'lastMonth', label: '上月' },
+  { value: 'custom', label: '自定义' },
+];
+
+const granOptions = [
+  { value: 'HOUR', label: '时' },
+  { value: 'SHIFT', label: '班' },
+  { value: 'DAY', label: '日' },
+  { value: 'WEEK', label: '周' },
+  { value: 'MONTH', label: '月' },
+  { value: 'QUARTER', label: '季度' },
+  { value: 'YEAR', label: '年' },
+];
+
+const periodKey = ref('last7');
+const gran = ref('DAY');
+const startDate = ref(createDefaultStartDate());
+const endDate = ref(createDefaultEndDate());
+let eventChannel = null;
+let stateKey = '';
+
+const startDateText = computed(() => formatDateInput(startDate.value));
+const endDateText = computed(() => formatDateInput(endDate.value));
+
+function cloneDate(date) {
+  return new Date(date.getTime());
+}
+
+function startOfDay(date) {
+  const next = cloneDate(date);
+  next.setHours(0, 0, 0, 0);
+  return next;
+}
+
+function endOfDay(date) {
+  const next = cloneDate(date);
+  next.setHours(23, 59, 59, 999);
+  return next;
+}
+
+function startOfMonth(date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
+}
+
+function endOfMonth(date) {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999);
+}
+
+function getRangeByPeriod(key) {
+  const today = new Date();
+  const end = endOfDay(today);
+  const start = startOfDay(today);
+  switch (key) {
+    case 'today':
+      return { start, end };
+    case 'yesterday': {
+      const prev = new Date(today);
+      prev.setDate(prev.getDate() - 1);
+      return { start: startOfDay(prev), end: endOfDay(prev) };
+    }
+    case 'last7': {
+      const prev = new Date(today);
+      prev.setDate(prev.getDate() - 6);
+      return { start: startOfDay(prev), end };
+    }
+    case 'last30': {
+      const prev = new Date(today);
+      prev.setDate(prev.getDate() - 29);
+      return { start: startOfDay(prev), end };
+    }
+    case 'month':
+      return { start: startOfMonth(today), end: endOfMonth(today) };
+    case 'lastMonth': {
+      const prev = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      return { start: startOfMonth(prev), end: endOfMonth(prev) };
+    }
+    default:
+      return { start, end };
+  }
+}
+
+function createDefaultStartDate() {
+  return getRangeByPeriod('last7').start;
+}
+
+function createDefaultEndDate() {
+  return getRangeByPeriod('last7').end;
+}
+
+function formatDateInput(date) {
+  const value = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(value.getTime())) return '';
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, '0');
+  const day = String(value.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function parseDateInput(value, isEnd = false) {
+  const text = String(value || '').trim();
+  if (!text) return null;
+  const date = new Date(`${text}T${isEnd ? '23:59:59.999' : '00:00:00.000'}`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function selectPeriod(key) {
+  periodKey.value = key;
+  if (key !== 'custom') {
+    const range = getRangeByPeriod(key);
+    startDate.value = range.start;
+    endDate.value = range.end;
+  }
+}
+
+function selectGran(key) {
+  gran.value = key;
+}
+
+function onStartDateChange(event) {
+  const next = parseDateInput(event.detail.value, false);
+  if (next) {
+    startDate.value = next;
+    periodKey.value = 'custom';
+  }
+}
+
+function onEndDateChange(event) {
+  const next = parseDateInput(event.detail.value, true);
+  if (next) {
+    endDate.value = next;
+    periodKey.value = 'custom';
+  }
+}
+
+function onCancel() {
+  clearStoragePayload(stateKey);
+  uni.navigateBack();
+}
+
+function onConfirm() {
+  eventChannel?.emit('confirm', {
+    periodKey: periodKey.value,
+    gran: gran.value,
+    startDate: startDate.value.getTime(),
+    endDate: endDate.value.getTime(),
+  });
+  clearStoragePayload(stateKey);
+  uni.navigateBack();
+}
+
+function readStoragePayload(key) {
+  if (!key) return null;
+  try {
+    return uni.getStorageSync(key);
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearStoragePayload(key) {
+  if (!key) return;
+  try {
+    uni.removeStorageSync(key);
+  } catch (e) {
+    // ignore
+  }
+}
+
+onLoad(options => {
+  stateKey = String(options?.stateKey || '').trim();
+  const state = readStoragePayload(stateKey) || {};
+  eventChannel = typeof getOpenerEventChannel === 'function'
+    ? getOpenerEventChannel()
+    : null;
+  const nextPeriod = String(state.periodKey || 'last7').trim();
+  const nextGran = String(state.gran || 'DAY').trim();
+  const nextStart = Number(state.startDate);
+  const nextEnd = Number(state.endDate);
+
+  periodKey.value = nextPeriod || 'last7';
+  gran.value = nextGran || 'DAY';
+  if (Number.isFinite(nextStart) && nextStart > 0) {
+    startDate.value = new Date(nextStart);
+  }
+  if (Number.isFinite(nextEnd) && nextEnd > 0) {
+    endDate.value = new Date(nextEnd);
+  } else {
+    const range = getRangeByPeriod(periodKey.value);
+    startDate.value = range.start;
+    endDate.value = range.end;
+  }
+});
+</script>
+
+<style scoped lang="scss">
+.query-page {
+  min-height: 100vh;
+  background: #f5f7fb;
+  display: flex;
+  flex-direction: column;
+}
+
+.query-scroll {
+  flex: 1;
+  height: 0;
+}
+
+.query-card {
+  margin: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.section-label {
+  margin-top: 12px;
+  margin-bottom: 8px;
+  color: #222;
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.button-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.button-grid--period {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.button-grid--gran {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.option-btn {
+  min-height: 42px;
+  padding: 0 8px;
+  border-radius: 2px;
+  border: 1px solid #e7e7e7;
+  background: #f6f6f6;
+  color: #333;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.option-btn.active {
+  border-color: #1778fd;
+  background: #1778fd;
+  color: #fff;
+}
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.range-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #e7ecf3;
+  background: #f9fbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.range-value {
+  color: #121e34;
+  font-size: 14px;
+}
+
+.range-separator {
+  color: #c4c9d4;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.footer {
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: #fff;
+  border-top: 1px solid #eef1f7;
+}
+
+.footer-btn {
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.footer-btn--ghost {
+  background: #f4f6fa;
+  color: #334155;
+}
+
+.footer-btn--primary {
+  background: #1778fd;
+  color: #fff;
+}
+
+.safe-area-bottom {
+  height: 16px;
+}
+</style>

@@ -116,6 +116,7 @@
   "system.homeFeatureDeviceRepair": "Device repair",
   "system.homeFeatureDeviceCockpit": "Device cockpit",
   "system.homeFeatureProductionMonitor": "Production monitoring",
+  "system.homeFeatureProductionPanel": "Production panel",
   "system.homeFeatureStatAnalysis": "Statistical analysis",
   "system.homeFeatureLoadFail": "Failed to load common menu",
   "system.homeFeatureSectionEmptyHint": "Add shortcuts in More features",

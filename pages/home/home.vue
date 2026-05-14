@@ -109,6 +109,25 @@ const onDashboardChange = payload => {
 /** 常用功能：优先 getDeskMenus；若为空则用授权树叶子兜底（与后端授权一致） */
 const featureList = ref([]);
 
+const appendProductionPanelEntry = items => {
+  const rows = Array.isArray(items) ? [...items] : [];
+  const exists = rows.some(item => String(item?.menuNo || '') === 'productionPanel');
+  if (exists) {
+    return rows;
+  }
+  return [
+    enrichDeskMenuFeatureItem(
+      {
+        key: 'productionPanel',
+        label: t('system.homeFeatureProductionPanel'),
+        menuNo: 'productionPanel',
+      },
+      t
+    ),
+    ...rows,
+  ];
+};
+
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
  * - 常用：桌面偏好为主，空时用授权树叶子兜底；
@@ -143,12 +162,14 @@ const loadDeskMenus = async () => {
       ) {
         deskRows = collectAuthorizedLeafMenuDtos(treeRoots);
       }
-      featureList.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-        enrichDeskMenuFeatureItem(item, t)
+      featureList.value = appendProductionPanelEntry(
+        deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
+          enrichDeskMenuFeatureItem(item, t)
+        )
       );
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      featureList.value = [];
+      featureList.value = appendProductionPanelEntry([]);
       const msg =
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
@@ -171,7 +192,7 @@ const loadDeskMenus = async () => {
     }
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
-    featureList.value = [];
+    featureList.value = appendProductionPanelEntry([]);
     reportList.value = [];
   }
 };

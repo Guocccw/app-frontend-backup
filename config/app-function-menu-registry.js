@@ -40,6 +40,11 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     iconFile: 'feature-3',
     pagePath: '/pages/energy/energy-thermal-analysis',
   },
+  productionPanel: {
+    iconFile: 'feature-8',
+    i18nKey: 'system.homeFeatureProductionPanel',
+    pagePath: '/pages/production/production-panel',
+  },
 };
 
 /** 与 `pages.json` tabBar（含 midButton）路径一致，需走 switchTab */
