@@ -30,10 +30,6 @@
       "style": {}
     },
     {
-      "path": "pages/ai-search/ai-search",
-      "style": {}
-    },
-    {
       "path": "pages/cockpit/cockpit",
       "style": {}
     },
@@ -246,6 +242,12 @@
         "text": "待办"
       },
       {
+        "pagePath": "pages/ai/ai",
+        "iconPath": "static/image/tabbar/ai-center.gif",
+        "selectedIconPath": "static/image/tabbar/ai-center.gif",
+        "text": "AI"
+      },
+      {
         "pagePath": "pages/cockpit/cockpit",
         "iconPath": "static/image/tabbar/cockpit.png",
         "selectedIconPath": "static/image/tabbar/cockpit-active.png",
@@ -257,16 +259,7 @@
         "selectedIconPath": "static/image/tabbar/mine-active.png",
         "text": "我的"
       }
-    ],
-    "midButton": {
-      "width": "80px",
-      "height": "80px",
-      "text": "AI",
-      "pagePath": "pages/ai/ai",
-      "iconPath": "/static/image/tabbar/ai-center.gif",
-      "iconWidth": "52px",
-      "backgroundImage": "/static/image/tabbar/ai-center-bg.png"
-    }
+    ]
   },
   "globalStyle": {
     "navigationBarTextStyle": "black",

@@ -208,8 +208,8 @@ const onReportItemClick = item => {
   navigateHomeMenuItem(item);
 };
 const onHomeSearchClick = () => {
-  uni.navigateTo({
-    url: '/pages/ai-search/ai-search',
+  uni.switchTab({
+    url: '/pages/ai/ai',
   });
 };
 /** 报表中心：来自 getAuthorizedMenus4App 树（报表 Tab + 报表类叶子）；树失败时才退回桌面拆分 */
