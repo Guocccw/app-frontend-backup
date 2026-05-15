@@ -9,6 +9,10 @@
     "hello-i18n",
     "多语言"
   ],
+  "scripts": {
+    "dev:h5": "UNI_INPUT_DIR=$PWD uni -p h5",
+    "build:h5": "UNI_INPUT_DIR=$PWD uni build -p h5"
+  },
   "dcloudext": {
     "sale": {
       "regular": {
@@ -90,9 +94,20 @@
     "uni-app-x": ""
   },
   "dependencies": {
+    "@dcloudio/types": "^3.4.31",
+    "@dcloudio/uni-app": "^3.0.0-alpha-1000920260514001",
+    "@dcloudio/uni-h5": "^3.0.0-alpha-1000920260514001",
     "echarts": "^5.4.1",
     "lodash": "^4.17.23",
+    "pinia": "^2.1.7",
     "tslib": "^2.8.1",
+    "vue": "^3.4.21",
+    "vue-i18n": "^9.1.9",
     "zrender": "^5.4.4"
+  },
+  "devDependencies": {
+    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-1000920260514001",
+    "sass": "^1.79.6",
+    "vite": "npm:rolldown-vite@^7.3.1"
   }
 }
