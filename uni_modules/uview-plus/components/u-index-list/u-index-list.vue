@@ -222,12 +222,13 @@
 					screenY
 				} = touchStartData
 				// 根据当前触摸点的坐标，获取当前触摸的为第几个字母
+				let currentIndex
 				// #ifdef APP-NVUE
 				// 使用screenY要减去导航栏44和状态栏24高度
-				const currentIndex = this.getIndexListLetter(screenY - 68)
+				currentIndex = this.getIndexListLetter(screenY - 68)
 				// #endif
 				// #ifndef APP-NVUE
-				const currentIndex = this.getIndexListLetter(pageY)
+				currentIndex = this.getIndexListLetter(pageY)
 				// #endif
 				this.setValueForTouch(currentIndex)
 			},
@@ -245,12 +246,13 @@
 					pageY,
 					screenY
 				} = touchMove
+				let currentIndex
 				// #ifdef APP-NVUE
 				// 使用screenY要减去导航栏44和状态栏24高度
-				const currentIndex = this.getIndexListLetter(screenY - 68)
+				currentIndex = this.getIndexListLetter(screenY - 68)
 				// #endif
 				// #ifndef APP-NVUE
-				const currentIndex = this.getIndexListLetter(pageY)
+				currentIndex = this.getIndexListLetter(pageY)
 				// #endif
 
 				this.setValueForTouch(currentIndex)

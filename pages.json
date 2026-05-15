@@ -34,6 +34,12 @@
       "style": {}
     },
     {
+      "path": "pages/cockpit/cockpit-frame",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/mine/mine",
       "style": {}
     },

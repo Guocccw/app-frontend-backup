@@ -365,29 +365,34 @@ onShow(() => {
 
 <style lang="scss" scoped>
 .login {
-  height: 100vh;
-  padding: 162rpx 54rpx 0;
+  min-height: 100vh;
+  padding: clamp(162rpx, calc((100vh - 1180rpx) / 2), 240rpx) 54rpx 0;
   background-image: url('/static/image/login/login-bg.png');
   background-size: 100%;
+  background-position: center top;
   background-repeat: no-repeat;
   position: relative;
   box-sizing: border-box;
+  overflow-y: auto;
 }
 
 .ai-icon-container {
   position: relative;
-  width: 92rpx;
+  width: 640rpx;
+  max-width: 420px;
   height: 88rpx;
+  max-height: 44px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  margin: 0 auto;
 }
 
 .ai-icon {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  width: 92rpx;
+  max-width: 46px;
+  height: 88rpx;
+  max-height: 44px;
 }
 
 .logo-text {
@@ -397,8 +402,11 @@ onShow(() => {
   font-style: normal;
   font-weight: 400;
   line-height: 44rpx;
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
   margin-bottom: 68rpx;
-  letter-spacing: -2rpx;
+  letter-spacing: 0;
 
   .welcome {
     color: #333333;
@@ -422,12 +430,15 @@ onShow(() => {
 .form-wrap {
   display: flex;
   flex-direction: column;
+  width: 640rpx;
+  max-width: 420px;
+  margin: 0 auto;
   gap: 32rpx;
 }
 
 .input-wrap {
   display: flex;
-  width: 640rpx;
+  width: 100%;
   max-width: 100%;
   height: 88rpx;
   align-items: center;
@@ -505,6 +516,7 @@ onShow(() => {
 
 .tenant-dialog {
   width: 80%;
+  max-width: 360px;
   padding: 40rpx;
   background-color: #fff;
   border-radius: 10rpx;

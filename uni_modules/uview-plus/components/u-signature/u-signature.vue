@@ -262,11 +262,12 @@
 			
 			// 同步获取canvas坐标点（兼容处理）
 			getCanvasPoint(e) {
+				let touch;
 				// #ifdef MP-WEIXIN
-				const touch = e.touches && e.touches[0] ? e.touches[0] : e.mp.touches[0];
+				touch = e.touches && e.touches[0] ? e.touches[0] : e.mp.touches[0];
 				// #endif
 				// #ifndef MP-WEIXIN
-				const touch = e.touches[0];
+				touch = e.touches[0];
 				// #endif
 				
 				// 计算相对于canvas的坐标
