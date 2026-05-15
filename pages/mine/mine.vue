@@ -34,7 +34,9 @@
     <view class="grid-section">
       <view class="grid-item" v-for="(item, index) in gridList" :key="index" hover-class="grid-item-active"
         @click="tabGrid(item)">
-        <image class="grid-icon" :src="item.icon"></image>
+
+
+        <image class="grid-icon" :src="item.icon" mode="aspectFit" />
         <text class="grid-text">{{ item.name }}</text>
       </view>
     </view>
@@ -146,19 +148,19 @@ const gridList = ref([{
 },
 {
   name: '线上课程',
-  icon: '/static/image/mine/favorites.png'
+  icon: '/static/image/mine/icon-training-onlinecourse.png'
 },
 {
   name: '学习中心',
-  icon: '/static/image/mine/favorites.png'
+  icon: '/static/image/mine/icon-training-study.png'
 },
 {
   name: '阅卷任务',
-  icon: '/static/image/mine/favorites.png'
+  icon: '/static/image/mine/grading-task.png'
 },
 {
   name: '培训档案',
-  icon: '/static/image/mine/favorites.png'
+  icon: '/static/image/mine/icon-training-archives.png'
 },
 ]);
 
@@ -503,6 +505,103 @@ const handleLogout = async () => {
         width: 80rpx;
         height: 80rpx;
         margin-bottom: 16rpx;
+      }
+
+      /* 与「全部课程」等 PNG 宫格同尺寸，扁平绿 + 白点缀 */
+      .grid-icon--custom {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ico-online {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64rpx;
+        height: 48rpx;
+      }
+
+      .ico-online__screen {
+        width: 100%;
+        height: 100%;
+        background: #2fc25b;
+        border-radius: 12rpx;
+        box-shadow: 0 2rpx 8rpx rgba(47, 194, 91, 0.28);
+      }
+
+      .ico-online__play {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-40%, -50%);
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 12rpx 0 12rpx 18rpx;
+        border-color: transparent transparent transparent #ffffff;
+      }
+
+      .ico-learn {
+        position: relative;
+        width: 56rpx;
+        height: 72rpx;
+      }
+
+      .ico-learn__head {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 24rpx;
+        height: 24rpx;
+        background: #2fc25b;
+        border-radius: 50%;
+      }
+
+      .ico-learn__body {
+        position: absolute;
+        top: 26rpx;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36rpx;
+        height: 32rpx;
+        background: #2fc25b;
+        border-radius: 14rpx 14rpx 10rpx 10rpx;
+        z-index: 1;
+      }
+
+      .ico-learn__book {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 3rpx;
+        width: 52rpx;
+        height: 22rpx;
+        z-index: 2;
+      }
+
+      .ico-learn__book-l,
+      .ico-learn__book-r {
+        width: 22rpx;
+        height: 18rpx;
+        background: #2fc25b;
+        border-radius: 4rpx;
+        border: 2rpx solid #ffffff;
+        box-sizing: border-box;
+      }
+
+      .ico-learn__book-r {
+        transform: rotate(6deg);
+      }
+
+      .ico-learn__book-l {
+        transform: rotate(-6deg);
       }
 
       .grid-text {

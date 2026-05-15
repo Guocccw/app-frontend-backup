@@ -1,0 +1,169 @@
+<template>
+  <view class="page">
+    <custom-nav-bar :title="title" :blur="false" bg-color="#ffffff" :custom-left="true" :show-back="false">
+      <template #left>
+        <view class="nav-close" hover-class="nav-close--active">
+          <uni-icons type="closeempty" size="22" color="#8c8c8c" />
+        </view>
+      </template>
+    </custom-nav-bar>
+
+    <view v-if="pageTotal > 0" class="corner-count">{{ current + 1 }}/{{ pageTotal }}</view>
+
+    <swiper v-if="pageTotal > 0" class="swiper" :current="current" :duration="300" @change="onSwiperChange">
+      <swiper-item v-for="(src, idx) in pageImages" :key="idx" class="swiper-item">
+        <scroll-view scroll-y class="page-scroll" :show-scrollbar="true">
+          <view class="sheet">
+            <image v-if="src" class="sheet-img" :src="src" mode="widthFix" />
+            <view v-else class="sheet-placeholder">
+              <text class="placeholder-text">文字</text>
+            </view>
+          </view>
+        </scroll-view>
+      </swiper-item>
+    </swiper>
+
+    <view v-else class="empty">
+      <text class="empty-text">暂无课件内容</text>
+    </view>
+
+    <view class="footer">
+      <text class="footer-text">{{ footerLabel }}</text>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
+
+const PREVIEW_KEY = '__courseware_file_preview__';
+
+const title = ref('课件预览');
+const pageImages = ref([]);
+const current = ref(0);
+
+const pageTotal = computed(() => pageImages.value.length);
+
+const footerLabel = computed(() => {
+  const n = pageTotal.value;
+  if (n === 0) return '';
+  if (current.value >= n - 1) return '最后一页';
+  return `第${current.value + 1}页`;
+});
+
+function onSwiperChange(e) {
+  current.value = e.detail?.current ?? 0;
+}
+
+onLoad(() => {
+  try {
+    const payload = uni.getStorageSync(PREVIEW_KEY);
+    if (payload && typeof payload === 'object') {
+      if (payload.title) title.value = payload.title;
+      if (Array.isArray(payload.pages) && payload.pages.length) {
+        pageImages.value = payload.pages.map((p) => (typeof p === 'string' ? p : p?.url || ''));
+      }
+    }
+  } finally {
+    uni.removeStorageSync(PREVIEW_KEY);
+  }
+});
+</script>
+
+<style lang="scss" scoped>
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f5f6f8;
+  box-sizing: border-box;
+}
+
+.nav-close {
+  padding: 8rpx 16rpx 8rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-close--active {
+  opacity: 0.65;
+}
+
+.corner-count {
+  align-self: flex-end;
+  margin: 12rpx 28rpx 0;
+  font-size: 26rpx;
+  color: #595959;
+}
+
+.swiper {
+  flex: 1;
+  height: 0;
+  width: 100%;
+}
+
+.swiper-item {
+  height: 100%;
+}
+
+.page-scroll {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 24rpx 16rpx;
+}
+
+.sheet {
+  min-height: 70vh;
+  background: #ebecef;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.sheet-img {
+  width: 100%;
+  display: block;
+}
+
+.sheet-placeholder {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid #3278ee;
+  box-sizing: border-box;
+}
+
+.placeholder-text {
+  font-size: 40rpx;
+  color: #8c8c8c;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #b8c1cc;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 24rpx 0 calc(24rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid #e8e8e8;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-text {
+  font-size: 28rpx;
+  color: #595959;
+}
+</style>
