@@ -308,25 +308,76 @@ const fetchMyExamList = async () => {
 	// }
 };
 
-// searchMyTrain
-const fetchMyTrainList = async () => {
+
+const currentTrainPage = ref(0);
+const trainPageSize = 10;
+const trainUserInfo = userStore.userInfo;
+
+const fetchMyTrainList = async (isRefresh = false) => {
+	if (isRefresh) {
+		currentTrainPage.value = 0;
+		trainList.value = [];
+	}
 	try {
 		let params = {
 			page: {
 				orders: [{ direction: 'DESC', property: 'id' }],
-				page: currentPage.value,
-				size: pageSize,
+				page: currentTrainPage.value,
+				size: trainPageSize,
 			},
 		}
 		const res = await API.learningCenter.searchMyTrain(params);
+		if (isRefresh || currentPage.value === 0) {
+			trainList.value = res.data;
+		} else {
+			trainList.value = [...trainList.value, ...res.data];
+		}
 	} catch (error) {
-		console.error(error);
+		// console.error(error);
+		if (currentPage.value > 0) {
+			currentPage.value--;
+		}
 	}
 };
+
+const fetchTrainCourseTasksMaterials = async () => {
+
+	try {
+		let params = {
+			page: {
+				orders: [{ direction: 'DESC', property: 'id' }],
+				page: currentTrainPage.value,
+				size: trainPageSize,
+			},
+			condition: {
+				property: null,
+				value: null,
+				type: null,
+				operator: null,
+				connect: 'AND',
+			},
+			addition: null,
+		}
+		const res = await API.learningCenter.getTrainCourseTasksMaterials(params);
+		// if (isRefresh || currentTrainPage.value === 0) {
+		// trainList.value = res.data;
+		// } else {
+		// trainList.value = [...trainList.value, ...res.data];
+		// }
+		if (res.status === "success") {
+			// trainList.value = res.data;
+		}
+	} catch (error) {
+		// console.error(error);
+	}
+};
+
+
 
 onMounted(async () => {
 	await fetchMyExamList();
 	fetchMyTrainList()
+	fetchTrainCourseTasksMaterials()
 });
 
 const statusLabel = (status) => {
@@ -544,6 +595,8 @@ const onTrainCardTap = (item) => {
 	align-items: center;
 	padding: 8rpx 24rpx 20rpx;
 	gap: 80rpx;
+	background: #ffffff;
+	margin-bottom: 20rpx;
 }
 
 .tab-item {

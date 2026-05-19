@@ -68,23 +68,63 @@ export const searchMyTrain = async (params = {}) => {
   //   page,
   // };
 
+  // {"page":{"orders":[{"property":"id","direction":"DESC"}],"page":0,"size":15},
+  // "condition":{"property":null,"value":null,"type":null,"operator":null,"connect":"AND",
+  // "children":[{"property":"orgId","value":["604034056782368769"],"operator":"EQ","connect":"SINGLE","children":null},{"property":"isDelete","value":[false],"operator":"EQ","connect":"SINGLE","children":null},{"property":"taskStatusTemp","value":["not_started"],"operator":"IN","connect":"SINGLE"},{"property":"traineeStatus","value":["completed"],"operator":"IN","connect":"SINGLE"}]},"addition":null}
+
   const {
-    courseName = '',
-    isFavor = [],
-    traineeStatus = [],
-    className = [],
+    // courseName = '',
+    // isFavor = [],
+    // traineeStatus = [],
+    // className = [],
     page = {
       orders: [{ direction: 'DESC', property: 'id' }],
       page: 0,
       size: 10,
     },
+    condition = {
+      property: null,
+      value: null,
+      type: null,
+      operator: null,
+      connect: 'AND',
+      children: [
+        {
+          property: 'orgId',
+          value: [],
+          operator: 'EQ',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'isDelete',
+          value: [false],
+          operator: 'EQ',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'taskStatusTemp',
+          value: ['not_started'],
+          operator: 'IN',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'traineeStatus',
+          value: ['completed'],
+          operator: 'IN',
+          connect: 'SINGLE',
+          children: null,
+        },
+      ],
+    },
+    addition = null,
   } = params;
   const requestData = {
-    courseName,
-    isFavor,
-    traineeStatus,
-    className,
     page,
+    condition,
+    addition,
   };
   return await POST(
     '/leapower-learning/w/trainCourseTraineeRels/searchMyTrain',
@@ -98,11 +138,37 @@ export const getTrainCourseTasksMaterials = async (params = {}) => {
     page = {
       orders: [{ direction: 'DESC', property: 'id' }],
       page: 0,
-      size: 0,
+      size: 15,
     },
+    condition = {
+      property: null,
+      value: null,
+      type: null,
+      operator: null,
+      connect: 'AND',
+      children: [
+        {
+          property: 'orgId',
+          value: [],
+          operator: 'EQ',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'isDelete',
+          value: [false],
+          operator: 'EQ',
+          connect: 'SINGLE',
+          children: null,
+        },
+      ],
+    },
+    addition = null,
   } = params;
   const requestData = {
     page,
+    condition,
+    addition,
   };
   return await POST(
     '/leapower-learning/w/trainCourseTasks/materials',

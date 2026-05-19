@@ -1,6 +1,6 @@
 <template>
   <view class="page">
-    <custom-nav-bar :title="course.courseName" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="course.title" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <scroll-view class="body" scroll-y :show-scrollbar="false">
       <view class="media-card">
@@ -24,22 +24,20 @@
 
       <view class="info-card">
         <text class="info-dates">
-          开始时间：{{ formatDateTime(course.createdDate) }}　结束时间：{{ formatDateTime(course.lastModifiedDate) }}
+          开始时间：{{ course.start }}　结束时间：{{ course.end }}
         </text>
         <view class="info-row">
           <text class="info-course">课程：{{ course.courseName }}</text>
-          <view class="badge" :class="'badge--' + studyStatusBadgeKind">
-            {{ studyStatusLabel }}
-          </view>
+          <view class="badge" :class="'badge--' + course.studyStatus">{{ studyStatusLabel }}</view>
         </view>
         <text class="info-chapter">章节：
-          {{ completedCount }}/{{ course.courseware.length }}
+          <!-- {{ completedCount }}/{{ course.courseware.length }} -->
         </text>
       </view>
 
       <view class="section-title">课件</view>
       <view class="timeline">
-        <view v-for="(item, index) in course.chapterList" :key="item.id" class="tl-item"
+        <view v-for="(item, index) in course.courseware" :key="item.id" class="tl-item"
           :class="{ 'tl-item--active': activeIndex === index }" @tap="onPickWare(index)">
           <view class="tl-rail">
             <view class="tl-dot" :class="dotClass(index)">
@@ -48,7 +46,7 @@
             <view v-if="index < course.courseware.length - 1" class="tl-line" />
           </view>
           <view class="tl-body">
-            <text class="tl-title">{{ item.chapterName }}</text>
+            <text class="tl-title">{{ item.title }}</text>
             <view class="tl-meta">
               <view class="type-tag" :class="item.type === 'video' ? 'type-tag--video' : 'type-tag--file'">
                 <uni-icons v-if="item.type === 'video'" type="videocam-filled" size="14" color="#ffffff" />
@@ -79,52 +77,37 @@ import { API } from '@/api/index.js';
 
 const PREVIEW_KEY = '__courseware_file_preview__';
 
-const formatDateTime = value => {
-  if (!value && value !== 0) return '未填写';
-  const time = Number(value);
-  const date = Number.isFinite(time) ? new Date(time) : new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  // const hour = String(date.getHours()).padStart(2, '0');
-  // const minute = String(date.getMinutes()).padStart(2, '0');
-  // const second = String(date.getSeconds()).padStart(2, '0');
-  return `${year}/${month}/${day}`;
-};
-
-
-
+/** 示例数据：接入接口后替换为请求结果 */
 const course = ref({
-  // title: '生产安全学习培训',
-  // start: '2020/05/30',
-  // end: '2020/05/30',
-  // courseName: '生产安全学习',
-  // studyStatus: 'in_progress',
-  // exam: { title: '生产安全学习1', status: 'pending' },
-  // courseware: [
-  //   {
-  //     id: 'w1',
-  //     type: 'video',
-  //     title: '生产安全学习',
-  //     durationMin: 10,
-  //     completed: false,
-  //     poster: '/static/image/mine/default-avatar.png',
-  //     videoUrl:
-  //       'https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4',
-  //   },
-  //   {
-  //     id: 'w2',
-  //     type: 'file',
-  //     title: '生产安全学习',
-  //     durationMin: '',
-  //     completed: false,
-  //     pages: [
-  //       '/static/image/mine/default-avatar.png',
-  //       '/static/image/mine/default-avatar.png',
-  //     ],
-  //   },
-  // ],
+  title: '生产安全学习培训',
+  start: '2020/05/30',
+  end: '2020/05/30',
+  courseName: '生产安全学习',
+  studyStatus: 'in_progress',
+  exam: { title: '生产安全学习1', status: 'pending' },
+  courseware: [
+    {
+      id: 'w1',
+      type: 'video',
+      title: '生产安全学习',
+      durationMin: 10,
+      completed: false,
+      poster: '/static/image/mine/default-avatar.png',
+      videoUrl:
+        'https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4',
+    },
+    {
+      id: 'w2',
+      type: 'file',
+      title: '生产安全学习',
+      durationMin: '',
+      completed: false,
+      pages: [
+        '/static/image/mine/default-avatar.png',
+        '/static/image/mine/default-avatar.png',
+      ],
+    },
+  ],
 });
 
 const activeIndex = ref(0);
@@ -139,23 +122,9 @@ const videoMaxProgressSec = ref(0);
 const currentWare = computed(() => course.value?.courseware[activeIndex.value] || {});
 
 
-/** 与列表页 traineeStatus 一致：unlearned / learning / completed */
-const courseTraineeStatus = computed(
-  () => course.value?.traineeStatus || course.value?.progressStatus || 'unlearned',
-);
-
 const studyStatusLabel = computed(() => {
-  const status = courseTraineeStatus.value;
-  if (status === 'unlearned') return '未学习';
-  if (status === 'learning') return '学习中';
-  return '已完成';
-});
-
-const studyStatusBadgeKind = computed(() => {
-  const status = courseTraineeStatus.value;
-  if (status === 'unlearned') return 'not_started';
-  if (status === 'learning') return 'in_progress';
-  return 'completed';
+  const m = { not_started: '未学习', in_progress: '学习中', completed: '已完成' };
+  return m[course.value.studyStatus] || '';
 });
 
 const examStatusLabel = computed(() => {
@@ -176,21 +145,20 @@ const fileFirstSrc = computed(() => {
 
 onLoad((options) => {
   if (options.info) {
-    const info = JSON.parse(decodeURIComponent(options.info));
-    getCourseInfo(info.id, info.traineeStatus);
+    const info = JSON.parse(options.info);
+    console.log(info, 'info');
+    getCourseInfo(info.id);
   }
 });
 
-const getCourseInfo = async (id, traineeStatusFromList) => {
+const getCourseInfo = async (id) => {
   const res = await API.onlineCourse.getOnlineCourseInfo(id);
-  if (res.status === 'success') {
-    course.value = res.data;
-    // 详情接口 DTO 未必带学员状态，列表带入的 traineeStatus 作为兜底
-    if (traineeStatusFromList && !course.value.traineeStatus) {
-      course.value.traineeStatus = traineeStatusFromList;
-    }
+  if (res.status === "success") {
+    // course.value = res.data;
+    // console.log(res.data, 'res.data');
+    // debugger
   }
-};
+}
 
 function dotClass(index) {
   if (activeIndex.value === index) return 'tl-dot--on';
