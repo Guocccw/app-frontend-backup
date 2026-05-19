@@ -1,16 +1,9 @@
 <template>
   <energy-page-shell title="峰尖谷平" @back="goBack">
     <template #header>
-      <energy-filter-bar
-        :selector-text="currentLineName"
-        selector-placeholder="请选择产线"
-        :date-text="currentDate"
-        :tabs="timeTabs"
-        :active-tab="activeTab"
-        @selector-click="showLinePicker = true"
-        @date-click="showDatePicker = true"
-        @tab-change="onTimeTabChange"
-      />
+      <energy-filter-bar :selector-text="currentLineName" selector-placeholder="请选择产线" :date-text="currentDate"
+        :tabs="timeTabs" :active-tab="activeTab" @selector-click="showLinePicker = true"
+        @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
     </template>
 
     <!-- 模块一：总电量/总电费环形图 + 统计卡片 -->
@@ -1018,26 +1011,32 @@ onReady(() => {
 .rank-list {
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
+  gap: 16rpx;
+  width: 100%;
 }
 
 .rank-item {
   display: flex;
-  align-items: flex-start;
-  gap: 16rpx;
-  padding-bottom: 24rpx;
-  border-bottom: 2rpx solid #F0F0F0;
+  align-items: center;
+  gap: 32rpx;
+  width: 100%;
+  min-height: 158rpx;
+  padding: 32rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  background-image: url('/static/image/home-energy/energy-peak-valley-stats-bg.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
 
   &:last-child {
     border-bottom: none;
-    padding-bottom: 0;
   }
 }
 
 .rank-number {
   width: 40rpx;
   height: 40rpx;
-  padding: 0 14rpx;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1054,13 +1053,15 @@ onReady(() => {
 
 .rank-content {
   flex: 1;
+  min-width: 0;
 }
 
 .rank-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12rpx;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
 }
 
 .rank-name {
@@ -1070,12 +1071,18 @@ onReady(() => {
   font-style: normal;
   font-weight: 500;
   line-height: 40rpx;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rank-value-row {
   display: flex;
   align-items: baseline;
   gap: 8rpx;
+  flex-shrink: 0;
 }
 
 .rank-value {
@@ -1091,7 +1098,8 @@ onReady(() => {
 
 .rank-progress {
   height: 12rpx;
-  background: #F0F0F0;
+  width: 100%;
+  background: rgba(37, 92, 244, 0.08);
   border-radius: 8rpx;
   overflow: hidden;
 }

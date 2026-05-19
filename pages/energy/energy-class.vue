@@ -1,31 +1,17 @@
 <template>
-  <energy-page-shell
-    title="班组绩效"
-    page-class="energy-class-page"
-    header-class="energy-class-page__header"
-    @back="goBack"
-  >
+  <energy-page-shell title="班组绩效" page-class="energy-class-page" header-class="energy-class-page__header"
+    @back="goBack">
     <template #header>
-      <energy-filter-bar
-        :selector-text="currentDeptName"
-        selector-placeholder="原料制备"
-        :date-text="currentDate"
-        :tabs="timeTabs"
-        :active-tab="activeTab"
-        selector-variant="ghost"
-        time-variant="solid"
-        :date-emphasis="true"
-        @selector-click="showDeptPicker = true"
-        @date-click="showDatePicker = true"
-        @tab-change="onTimeTabChange"
-      />
+      <energy-filter-bar :selector-text="currentDeptName" selector-placeholder="原料制备" :date-text="currentDate"
+        :tabs="timeTabs" :active-tab="activeTab" selector-variant="ghost" time-variant="solid" :date-emphasis="true"
+        @selector-click="showDeptPicker = true" @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
     </template>
 
     <energy-card card-class="chart-card">
       <view class="card-title">
         <text>{{ currentProjectName }}</text>
         <text v-if="tableData.length > 1" class="project-indicator">({{ currentProjectIndex + 1 }}/{{ tableData.length
-        }})</text>
+          }})</text>
       </view>
 
       <!-- 空数据提示 -->
@@ -44,7 +30,8 @@
 
       <view v-if="tableData.length > 0" class="btn-group">
         <view :class="['btn-item', dateRangeType === 'lastMonth' ? 'active' : '']"
-          @click="onDateRangeChange('lastMonth')">上月</view>
+          @click="onDateRangeChange('lastMonth')">
+          上月</view>
         <view :class="['btn-item', dateRangeType === 'month' ? 'active' : '']" @click="onDateRangeChange('month')">月数据
         </view>
         <view :class="['btn-item', dateRangeType === 'year' ? 'active' : '']" @click="onDateRangeChange('year')">年数据
@@ -59,49 +46,14 @@
       </view>
 
       <view v-else class="podium-wrapper">
-        <view v-if="rankingData.length >= 2" class="podium-item silver">
-          <view class="avatar-wrap">
-            <image class="avatar" src="/static/avatar_default.png" />
-            <view class="medal silver-medal">2</view>
+        <view v-for="item in podiumItems" :key="item.rank" :class="['podium-item', `podium-item--${item.type}`]">
+          <view class="podium-visual">
+            <image class="rank-medal" :src="item.medal" mode="aspectFit" />
+            <view class="team-icon-shell">
+              <image class="team-icon" src="/static/image/energy-class/team-icon.png" mode="aspectFit" />
+            </view>
           </view>
-          <text class="name">{{ rankingData[1].name }}</text>
-        </view>
-        <view v-else class="podium-item silver">
-          <view class="avatar-wrap">
-            <image class="avatar" src="/static/avatar_default.png" />
-            <view class="medal silver-medal">2</view>
-          </view>
-          <text class="name">-</text>
-        </view>
-
-        <view v-if="rankingData.length >= 1" class="podium-item gold">
-          <view class="avatar-wrap">
-            <image class="avatar main" src="/static/avatar_default.png" />
-            <view class="medal gold-medal">1</view>
-          </view>
-          <text class="name">{{ rankingData[0].name }}</text>
-        </view>
-        <view v-else class="podium-item gold">
-          <view class="avatar-wrap">
-            <image class="avatar main" src="/static/avatar_default.png" />
-            <view class="medal gold-medal">1</view>
-          </view>
-          <text class="name">-</text>
-        </view>
-
-        <view v-if="rankingData.length >= 3" class="podium-item bronze">
-          <view class="avatar-wrap">
-            <image class="avatar" src="/static/avatar_default.png" />
-            <view class="medal bronze-medal">3</view>
-          </view>
-          <text class="name">{{ rankingData[2].name }}</text>
-        </view>
-        <view v-else class="podium-item bronze">
-          <view class="avatar-wrap">
-            <image class="avatar" src="/static/avatar_default.png" />
-            <view class="medal bronze-medal">3</view>
-          </view>
-          <text class="name">-</text>
+          <text class="name">{{ item.name }}</text>
         </view>
       </view>
     </energy-card>
@@ -186,6 +138,27 @@ const currentProjectName = computed(() => {
 
 // 排名数据
 const rankingData = ref([])
+
+const podiumItems = computed(() => [
+  {
+    rank: 2,
+    type: 'silver',
+    name: rankingData.value[1]?.name || '-',
+    medal: '/static/image/energy-class/medal-silver.png'
+  },
+  {
+    rank: 1,
+    type: 'gold',
+    name: rankingData.value[0]?.name || '-',
+    medal: '/static/image/energy-class/medal-gold.png'
+  },
+  {
+    rank: 3,
+    type: 'bronze',
+    name: rankingData.value[2]?.name || '-',
+    medal: '/static/image/energy-class/medal-bronze.png'
+  }
+])
 
 // 计算表头（从表格数据中提取班组名称）
 const tableHeaders = computed(() => {
@@ -699,68 +672,84 @@ onMounted(() => {
 }
 
 /* 领奖台排名 */
+.podium-card {
+  padding: 0 22px 10px;
+  box-shadow: none;
+}
+
 .podium-wrapper {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  padding: 20rpx 0;
-  gap: 40rpx;
+  gap: clamp(18px, 5vw, 24px);
+  min-height: clamp(140px, 34vw, 170px);
+  padding: 6px 0 0;
 }
 
 .podium-item {
+  --podium-width: clamp(92px, 22vw, 116px);
+  --podium-icon-size: clamp(72px, 58%, 72px);
+  --podium-medal-size: clamp(34px, 43%, 48px);
+
+  width: var(--podium-width);
+  aspect-ratio: 79 / 120;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #E4EDFF 0%, rgba(255, 255, 255, 0) 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-top: calc(var(--podium-width) * 0.215);
+  box-sizing: border-box;
 
-  .avatar-wrap {
+  &--gold {
+    margin-bottom: calc(var(--podium-width) * 0.24);
+  }
+
+  .podium-visual {
     position: relative;
+    width: var(--podium-icon-size);
+    height: var(--podium-icon-size);
+  }
 
-    .avatar {
-      width: 100rpx;
-      height: 100rpx;
-      border-radius: 50%;
-      border: 4rpx solid #EEE;
+  .team-icon-shell {
+    width: var(--podium-icon-size);
+    height: var(--podium-icon-size);
+    border-radius: 50%;
+    border: 0.5px solid rgba(255, 255, 255, 0.62);
+    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(186, 218, 255, 0.5) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
 
-      &.main {
-        width: 130rpx;
-        height: 130rpx;
-        border-color: #FFD700;
-      }
-    }
+  .team-icon {
+    width: var(--podium-icon-size);
+    height: var(--podium-icon-size);
+  }
+
+  .rank-medal {
+    position: absolute;
+    top: calc(var(--podium-medal-size) * -0.38);
+    left: calc(var(--podium-medal-size) * -0.29);
+    width: var(--podium-medal-size);
+    height: var(--podium-medal-size);
+    z-index: 2;
   }
 
   .name {
-    margin-top: 16rpx;
-    font-size: 26rpx;
-    color: #333;
+    margin-top: calc(var(--podium-width) * 0.177);
+    max-width: calc(var(--podium-width) - 13px);
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 1.4;
+    color: #333333;
+    text-align: center;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-
-  .medal {
-    position: absolute;
-    top: -10rpx;
-    left: -10rpx;
-    width: 40rpx;
-    height: 40rpx;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #FFF;
-    font-size: 20rpx;
-    font-weight: bold;
-  }
-}
-
-.gold-medal {
-  background: linear-gradient(135deg, #FFD700, #FFA500);
-}
-
-.silver-medal {
-  background: linear-gradient(135deg, #C0C0C0, #808080);
-}
-
-.bronze-medal {
-  background: linear-gradient(135deg, #CD7F32, #8B4513);
 }
 
 /* 数据表格 */

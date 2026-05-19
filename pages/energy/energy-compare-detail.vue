@@ -34,17 +34,17 @@
           <view class="data-row">
             <text class="label">环比</text>
             <view class="trend-value" :class="getTrendClass(tableData.qoq, tableData.calcType)">
-              <text class="icon" v-if="tableData.qoq !== null">
-                {{ tableData.qoq > 0 ? '↑' : (tableData.qoq < 0 ? '↓' : '') }} </text>
-                  <text>{{ formatPercent(tableData.qoq) }}</text>
+              <image v-if="getTrendIcon(tableData.qoq)" class="trend-icon" :src="getTrendIcon(tableData.qoq)"
+                mode="aspectFit" />
+              <text>{{ formatPercent(tableData.qoq) }}</text>
             </view>
           </view>
           <view class="data-row">
             <text class="label">同比</text>
             <view class="trend-value" :class="getTrendClass(tableData.yoy, tableData.calcType)">
-              <text class="icon" v-if="tableData.yoy !== null">{{ tableData.yoy > 0 ? '↑' : (tableData.yoy < 0 ? '↓'
-                : '') }}</text>
-                  <text>{{ formatPercent(tableData.yoy) }}</text>
+              <image v-if="getTrendIcon(tableData.yoy)" class="trend-icon" :src="getTrendIcon(tableData.yoy)"
+                mode="aspectFit" />
+              <text>{{ formatPercent(tableData.yoy) }}</text>
             </view>
           </view>
         </view>
@@ -134,6 +134,15 @@ const getTrendClass = (val, calcType) => {
   } else {
     return num > 0 ? 'is-success' : 'is-danger'
   }
+}
+
+const getTrendIcon = (val) => {
+  if (val === null || val === undefined) return ''
+  const num = parseFloat(val)
+  if (isNaN(num) || num === 0) return ''
+  return num > 0
+    ? '/static/image/home-energy/energy-trend-up.svg'
+    : '/static/image/home-energy/energy-trend-down.svg'
 }
 
 // 格式化时间戳为图表 X 轴 (日用 dd, 月用 MM)
@@ -407,9 +416,10 @@ onReady(() => {
     font-size: 28rpx;
     color: #333;
 
-    .icon {
-      font-size: 24rpx;
-      font-weight: bold;
+    .trend-icon {
+      width: 28rpx;
+      height: 28rpx;
+      flex: 0 0 28rpx;
     }
 
     &.is-danger {

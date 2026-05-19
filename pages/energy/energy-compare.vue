@@ -52,9 +52,13 @@
         <view class="data-grid" v-if="kpiDataList.length > 0">
           <view class="data-item" v-for="(item, index) in kpiDataList" :key="index"
             :class="{ 'is-warning': item.isWarning }" @click="goToDetail(item)">
+            <image
+              class="data-item-bg"
+              :src="item.isWarning ? '/static/image/home-energy/energy-compare-card-warning-bg.svg' : '/static/image/home-energy/energy-compare-card-bg.svg'"
+              mode="scaleToFill"
+            />
             <view class="item-header">
               <text class="item-title">{{ item.indicators }}</text>
-              <text v-if="item.isWarning" class="icon-bell">!</text>
             </view>
             <text class="item-value">{{ item.value }}</text>
             <text class="item-unit">{{ item.unit }}</text>
@@ -659,15 +663,27 @@ onMounted(async () => {
   .data-item {
     display: flex;
     width: calc(50% - 8rpx);
-    padding: 24rpx;
+    min-height: 144rpx;
+    padding: 18rpx 24rpx 16rpx;
     box-sizing: border-box;
     flex-direction: column;
     align-items: flex-start;
     gap: 8rpx;
     border-radius: 12rpx;
-    background: linear-gradient(282deg, #FFF 0.26%, #F6F9FF 100%);
+    background-color: #fff9f3;
+    overflow: hidden;
+    position: relative;
     cursor: pointer;
     transition: all 0.2s;
+
+    .data-item-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
 
     &:active {
       opacity: 0.7;
@@ -677,42 +693,38 @@ onMounted(async () => {
     .item-header {
       display: flex;
       width: 100%;
-      justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
     }
 
     .item-title {
       color: #2f2f2f;
       font-family: "PingFang SC";
       font-size: 24rpx;
-      line-height: 40rpx;
-    }
-
-    .icon-bell {
-      width: 32rpx;
-      height: 32rpx;
-      background: #FC584E;
-      color: #FFF;
-      border-radius: 50%;
-      font-size: 20rpx;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      line-height: 34rpx;
+      word-break: break-all;
     }
 
     .item-value {
       font-family: "DIN-Medium", sans-serif;
       font-size: 36rpx;
       color: #333;
+      position: relative;
+      z-index: 1;
     }
 
     .item-unit {
       font-size: 22rpx;
       color: #999;
+      position: relative;
+      z-index: 1;
     }
 
     &.is-warning {
-      background: #fff8f1;
+      .item-title {
+        padding-right: 44rpx;
+      }
 
       .item-value {
         color: #ff8d1a;

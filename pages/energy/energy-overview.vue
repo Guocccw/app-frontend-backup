@@ -46,7 +46,7 @@
         <view class="chart-tools">
           <view v-for="(medium, idx) in mediumList" :key="idx"
             :class="['tool-icon', currentMediumId === medium.id ? 'active' : '']" @click="onMediumChange(medium)">
-            <image :src="getMediumIcon(medium.icon)" class="tool-img" />
+            <image :src="getMediumIcon(medium, currentMediumId === medium.id)" class="tool-img" mode="aspectFit" />
           </view>
         </view>
       </view>
@@ -71,9 +71,11 @@
         </view>
 
         <view class="list-rate-row">
-          <text :class="['rate-icon', item.isUp ? 'up' : 'down']">
-            {{ item.isUp ? '↑' : '↓' }}
-          </text>
+          <image
+            class="rate-icon"
+            :src="item.isUp ? '/static/image/home-energy/energy-trend-up.svg' : '/static/image/home-energy/energy-trend-down.svg'"
+            mode="aspectFit"
+          />
           <text :class="['rate-val', item.isUp ? 'up' : 'down']">
             {{ item.rate }}%
           </text>
@@ -262,14 +264,47 @@ const pieOption = reactive({
   ]
 })
 
+const mediumIconMap = {
+  TECHNOLOGY: 'technology',
+  PROCESS: 'technology',
+  CRAFT: 'technology',
+  ELECTRIC: 'electric',
+  ELECTRICITY: 'electric',
+  POWER: 'electric',
+  WATER: 'water',
+  FIRE: 'fire',
+  HEAT: 'fire',
+  GAS: 'fire'
+}
+
+const resolveMediumIconType = (medium = {}) => {
+  const candidates = [medium.icon, medium.code, medium.type, medium.name]
+    .filter(Boolean)
+    .map(item => String(item).trim().toUpperCase())
+
+  const matchedKey = candidates.find(item => mediumIconMap[item])
+  if (matchedKey) return mediumIconMap[matchedKey]
+
+  const matchedText = candidates.find(item => (
+    item.includes('电') ||
+    item.includes('水') ||
+    item.includes('火') ||
+    item.includes('热') ||
+    item.includes('气') ||
+    item.includes('工艺')
+  ))
+
+  if (matchedText?.includes('水')) return 'water'
+  if (matchedText?.includes('火') || matchedText?.includes('热') || matchedText?.includes('气')) return 'fire'
+  if (matchedText?.includes('电')) return 'electric'
+  return 'technology'
+}
+
 // 获取介质图标
-const getMediumIcon = (icon) => {
-  const iconMap = {
-    'TECHNOLOGY': '/static/image/home-energy/icon-1-active.png',
-    'WATER': '/static/image/home-energy/icon-2-active.png',
-    'FIRE': '/static/image/home-energy/icon-3-active.png'
-  }
-  return iconMap[icon] || '/static/image/home-energy/icon-1-active.png'
+const getMediumIcon = (medium, isActive) => {
+  const iconType = resolveMediumIconType(medium)
+  const activeSuffix = isActive ? '-active' : ''
+  return `/static/image/home-energy/energy-medium-${iconType}${activeSuffix}.svg`
 }
 
 // 返回上一页
@@ -785,8 +820,9 @@ onReady(() => {
   gap: 12rpx;
 
   .rate-icon {
-    font-size: 28rpx;
-    font-weight: bold;
+    width: 32rpx;
+    height: 32rpx;
+    flex: 0 0 32rpx;
   }
 
   .rate-val {

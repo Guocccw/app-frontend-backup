@@ -14,46 +14,54 @@
       </view>
     </view>
 
-    <view class="summary-card">
-      <view class="summary-header">
-        <view class="summary-col">
-          <text class="label">总电量（kWh）</text>
-          <text class="value">{{ formatNumber(summaryData.totalKwh) }}</text>
-        </view>
-        <view class="summary-col">
-          <text class="label">总电费（元）</text>
-          <text class="value">{{ formatNumber(summaryData.totalExpense) }}</text>
-        </view>
-      </view>
-
-      <view class="detail-grid">
-        <view class="grid-item" v-for="(item, index) in peakValleyList" :key="index">
-          <view class="item-header">
-            <view :class="['type-badge', item.typeClass]">{{ item.label }}</view>
+    <view class="page-content">
+      <view class="summary-card">
+        <view class="summary-header">
+          <view class="summary-col">
+            <text class="label">总电量（kWh）</text>
+            <text class="value">{{ formatNumber(summaryData.totalKwh) }}</text>
           </view>
-          <view class="item-body">
-            <text class="val-num">{{ formatNumber(item.value) }}</text>
-            <text class="unit">kWh</text>
+          <view class="summary-col">
+            <text class="label">总电费（元）</text>
+            <text class="value">{{ formatNumber(summaryData.totalExpense) }}</text>
           </view>
         </view>
+
+        <view class="detail-grid">
+          <view class="grid-item" v-for="(item, index) in peakValleyList" :key="index">
+            <view class="period-content">
+              <image class="type-icon" :src="item.icon" mode="aspectFit" />
+              <view class="period-values">
+                <view class="metric-row">
+                  <text class="val-num">{{ formatNumber(item.kwh) }}</text>
+                  <text class="unit">kWh</text>
+                </view>
+                <view class="metric-row">
+                  <text class="val-num">{{ formatNumber(item.expense) }}</text>
+                  <text class="unit">元</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
       </view>
-    </view>
 
-    <view class="trend-section">
-      <view class="section-title">峰谷电费走势</view>
+      <view class="trend-section">
+        <view class="section-title">峰谷电费走势</view>
 
-      <view class="chart-box">
-        <l-echart ref="trendChartRef"></l-echart>
-      </view>
+        <view class="chart-box">
+          <l-echart ref="trendChartRef"></l-echart>
+        </view>
 
-      <view class="data-list">
-        <view class="list-item" v-for="(item, index) in dailyList" :key="index">
-          <text class="date-label">{{ item.date }}</text>
-          <view class="list-right">
-            <text class="amount-val">{{ formatNumber(item.amount) }}</text>
-            <text :class="['percent-tag', item.trend >= 0 ? 'up' : 'down']">
-              {{ item.trend >= 0 ? '+' : '' }}{{ item.trend }}%
-            </text>
+        <view class="data-list">
+          <view class="list-item" v-for="(item, index) in dailyList" :key="index">
+            <text class="date-label">{{ item.date }}</text>
+            <view class="list-right">
+              <text class="amount-val">{{ formatNumber(item.amount) }}</text>
+              <text :class="['percent-tag', item.trend >= 0 ? 'up' : 'down']">
+                {{ item.trend >= 0 ? '+' : '' }}{{ item.trend }}%
+              </text>
+            </view>
           </view>
         </view>
       </view>
@@ -67,6 +75,10 @@
 import { ref, reactive, onMounted, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
+
+defineOptions({
+  inheritAttrs: false
+})
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -90,10 +102,10 @@ const summaryData = reactive({
 
 // 峰尖谷平列表
 const peakValleyList = ref([
-  { label: '峰', value: 0, typeClass: 'peak-bg' },
-  { label: '谷', value: 0, typeClass: 'valley-bg' },
-  { label: '平', value: 0, typeClass: 'flat-bg' },
-  { label: '尖', value: 0, typeClass: 'tip-bg' }
+  { label: '峰', kwh: 0, expense: 0, icon: '/static/image/energy-bill/peak.svg' },
+  { label: '尖', kwh: 0, expense: 0, icon: '/static/image/energy-bill/tip.svg' },
+  { label: '谷', kwh: 0, expense: 0, icon: '/static/image/energy-bill/valley.svg' },
+  { label: '平', kwh: 0, expense: 0, icon: '/static/image/energy-bill/flat.svg' }
 ])
 
 // 列表数据（电费账单详情）
@@ -143,10 +155,10 @@ const loadData = async () => {
 
       // 更新峰尖谷平列表
       peakValleyList.value = [
-        { label: '峰', value: data.ftotalKwh || 0, typeClass: 'peak-bg' },
-        { label: '谷', value: data.gtotalKwh || 0, typeClass: 'valley-bg' },
-        { label: '平', value: data.ptotalKwh || 0, typeClass: 'flat-bg' },
-        { label: '尖', value: data.jtotalKwh || 0, typeClass: 'tip-bg' }
+        { label: '峰', kwh: data.ftotalKwh || 0, expense: data.ftotalExpense || 0, icon: '/static/image/energy-bill/peak.svg' },
+        { label: '尖', kwh: data.jtotalKwh || 0, expense: data.jtotalExpense || 0, icon: '/static/image/energy-bill/tip.svg' },
+        { label: '谷', kwh: data.gtotalKwh || 0, expense: data.gtotalExpense || 0, icon: '/static/image/energy-bill/valley.svg' },
+        { label: '平', kwh: data.ptotalKwh || 0, expense: data.ptotalExpense || 0, icon: '/static/image/energy-bill/flat.svg' }
       ]
     }
 
@@ -291,51 +303,56 @@ onMounted(() => {
 <style scoped lang="scss">
 .page-container {
   min-height: 100vh;
-  background-color: #F7F8FA;
+  background-color: #F5F7FB;
   padding-bottom: 40rpx;
 }
 
 .bill-header {
-  padding-bottom: 40rpx;
+  width: 100%;
+  height: 442rpx;
+  padding-bottom: 0;
+  background: linear-gradient(180deg, #1677FF 57%, rgba(255, 255, 255, 0) 100%);
+  box-sizing: border-box;
 }
 
 .header-section {
-  padding: 24rpx 32rpx;
+  padding: 36rpx 48rpx 0;
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 24rpx;
 }
 
 .line-info {
   .line-name {
     color: #ffffff;
     font-family: "PingFang SC";
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 500;
-    line-height: 24px;
+    line-height: 25px;
   }
 }
 
 /* 时间下拉 */
 .time-picker-btn {
   display: flex;
-  width: 140px;
-  height: 30px;
-  padding: 0 10px 0 12px;
+  width: 240rpx;
+  height: 60rpx;
+  padding: 0 20rpx 0 24rpx;
   flex-direction: row;
   /* 修正：时间文字与箭头横向排列 */
   align-items: center;
-  gap: 10px;
-  border-radius: 15px;
-  background: #3A8DFE;
+  gap: 20rpx;
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border: 0.5px solid rgba(255, 255, 255, 0.28);
 
   .date-text {
     flex: 1;
     color: #ffffff;
     font-family: "PingFang SC";
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 400;
-    line-height: 22px;
+    line-height: 24px;
   }
 
   .arrow-icon {
@@ -344,25 +361,35 @@ onMounted(() => {
   }
 }
 
+.page-content {
+  margin-top: -148rpx;
+  position: relative;
+  z-index: 1;
+}
+
 /* 区域一：外框 */
 .summary-card {
   display: flex;
-  width: 351px;
-  min-height: 224px;
-  margin: 24rpx auto;
-  padding: 16px 12px;
+  width: 702rpx;
+  max-width: calc(100vw - 48rpx);
+  height: 448rpx;
+  margin: 0 auto 24rpx;
+  padding: 32rpx 24rpx;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
-  border-radius: 8px;
-  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
+  gap: 22rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #FFF 100%);
   box-sizing: border-box;
+  box-shadow: 0 20rpx 52rpx rgba(40, 96, 170, 0.06);
 }
 
 .summary-header {
   display: flex;
   width: 100%;
   justify-content: space-between;
+  padding: 0 18rpx 4rpx;
+  box-sizing: border-box;
 }
 
 .summary-col {
@@ -371,19 +398,23 @@ onMounted(() => {
   flex-direction: column;
 
   .label {
+    align-self: stretch;
     color: #666666;
     font-family: "PingFang SC";
-    font-size: 12px;
+    font-size: 13px;
+    font-style: normal;
     font-weight: 500;
-    line-height: 20px;
+    line-height: 21px;
   }
 
   .value {
+    align-self: stretch;
     color: #2F2F2F;
     font-family: "PingFang SC";
-    font-size: 16px;
+    font-size: 18px;
+    font-style: normal;
     font-weight: 500;
-    line-height: 22px;
+    line-height: 25px;
   }
 }
 
@@ -391,90 +422,96 @@ onMounted(() => {
 .detail-grid {
   display: grid;
   width: 100%;
+  flex: 1;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-rows: repeat(2, 1fr);
+  gap: 16rpx;
 }
 
 .grid-item {
   display: flex;
-  padding: 8px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 4px;
-  border-radius: 6px;
-  border: 0.5px solid rgba(20, 86, 240, 0.08);
-  background: var(--app-card-soft-gradient, linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%));
-}
-
-.type-badge {
-  display: flex;
-  padding: 0 8rpx;
+  min-height: 0;
+  padding: 16rpx 18rpx;
+  flex-direction: row;
   justify-content: center;
   align-items: center;
-  border-radius: 4px;
-  font-size: 10px;
-  height: 32rpx;
-
-  &.peak-bg {
-    background: #FBD4D4;
-    color: #E54D4D;
-  }
-
-  &.valley-bg {
-    background: #D1E9FF;
-    color: #1677FF;
-  }
-
-  &.flat-bg {
-    background: #D2F2E9;
-    color: #3DC99C;
-  }
-
-  &.tip-bg {
-    background: #FFE8D1;
-    color: #FF9433;
-  }
+  border-radius: 12rpx;
+  border: 0.5px solid rgba(20, 86, 240, 0.08);
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  box-sizing: border-box;
 }
 
-.item-body {
+.period-content {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.type-icon {
+  width: 42rpx;
+  height: 42rpx;
+  flex-shrink: 0;
+}
+
+.period-values {
+  min-width: 0;
+  flex: 1;
+}
+
+.metric-row {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  line-height: 42rpx;
+
   .val-num {
     color: #2F2F2F;
     font-family: "PingFang SC";
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    line-height: 22px;
+    line-height: 21px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .unit {
     color: #333333;
     font-family: "PingFang SC";
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
+    line-height: 19px;
     margin-left: 4rpx;
+    flex-shrink: 0;
   }
 }
 
 /* 区域二：峰谷电费走势 */
 .trend-section {
-  width: 351px;
+  width: 702rpx;
+  max-width: calc(100vw - 48rpx);
   margin: 0 auto;
-  border-radius: 8px;
-  background: #FFF;
-  padding: 24rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, #FFF 100%);
+  padding: 32rpx 24rpx 28rpx;
   box-sizing: border-box;
+  box-shadow: 0 16rpx 48rpx rgba(40, 96, 170, 0.04);
 }
 
 .section-title {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: #2F2F2F;
-  margin-bottom: 20rpx;
+  margin-bottom: 18rpx;
+  line-height: 24px;
 }
 
 .chart-box {
   width: 100%;
-  height: 200px;
+  height: 408rpx;
+  overflow: hidden;
 }
 
 /* 列表样式 */
@@ -501,9 +538,9 @@ onMounted(() => {
   flex: 1;
   color: #2F2F2F;
   font-family: "PingFang SC";
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 21px;
 }
 
 .list-right {
@@ -514,13 +551,13 @@ onMounted(() => {
   .amount-val {
     color: #333333;
     font-family: "PingFang SC";
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
   }
 
   .percent-tag {
     font-family: "PingFang SC";
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 400;
     opacity: 0.9;
 
