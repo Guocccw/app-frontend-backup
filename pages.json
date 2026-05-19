@@ -111,6 +111,10 @@
       "style": {}
     },
     {
+      "path": "pages/energy/energy-electricity-analysis",
+      "style": {}
+    },
+    {
       "path": "pages/energy/energy-peak-account",
       "style": {}
     },

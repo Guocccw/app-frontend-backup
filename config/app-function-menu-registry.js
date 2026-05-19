@@ -15,35 +15,94 @@ import { resolveMenuIconPath } from '@/utils/menu-icon.js';
 /**
  * @type {Record<string, AppFunctionMenuRegistryEntry>}
  *
- * 以下为文档示例编码，若与贵司库中 menu_no 不一致，请仅保留/改成你们环境真实值。
+ * 菜单编号规范：
+ * - 一级目录：app{Domain}Management，例如 appProductionManagement。
+ * - 二级功能：app{Domain}{Feature}，例如 appEnergyCompare。
+ * - 生产看板使用 appProductionPanel；旧 productionPanel 仅作为兼容别名保留。
+ *
+ * 只登记已经有移动端页面的功能。未登记的后端菜单仍会展示，但点击提示“开发中”。
  */
 export const APP_FUNCTION_MENU_REGISTRY = {
-  appletOverviewSafety: {
-    iconFile: 'feature-2',
-    i18nKey: 'system.homeFeatureDeviceCockpit',
-    pagePath: '/pages/cockpit/cockpit',
+  appEnergyOverview: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyOverview',
+    pagePath: '/pages/energy/energy-overview',
+  },
+  appEnergyCompare: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyCompare',
+    pagePath: '/pages/energy/energy-compare',
+  },
+  appEnergyElectricityAnalysis: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyElectricityAnalysis',
+    pagePath: '/pages/energy/energy-electricity-analysis',
+  },
+  appEnergyPeakValley: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyPeakValley',
+    pagePath: '/pages/energy/energy-peak-valley',
+  },
+  appEnergyRunningReport: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyRunningReport',
+    pagePath: '/pages/energy/energy-running-report',
+  },
+  appEnergyClassPerformance: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyClassPerformance',
+    pagePath: '/pages/energy/energy-class',
+  },
+  appEnergyThermalAnalysis: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyThermalAnalysis',
+    pagePath: '/pages/energy/energy-thermal-analysis',
+  },
+  appProductionPanel: {
+    iconFile: 'feature-8',
+    i18nKey: 'system.homeFeatureProductionPanel',
+    pagePath: '/pages/production/production-panel',
+  },
+  appProductionShiftHandover: {
+    iconFile: 'feature-8',
+    i18nKey: 'system.homeFeatureProductionShiftHandover',
+    pagePath: '/pages/production/shift-handover',
+  },
+
+  // 兼容旧/示例 menuNo。后端统一后可以逐步删除这些别名。
+  productionPanel: {
+    iconFile: 'feature-8',
+    i18nKey: 'system.homeFeatureProductionPanel',
+    pagePath: '/pages/production/production-panel',
   },
   appletOverviewEnergy: {
     iconFile: 'feature-3',
-    i18nKey: 'system.homeFeatureStatAnalysis',
+    i18nKey: 'system.homeFeatureEnergyOverview',
     pagePath: '/pages/energy/energy-overview',
   },
   appletEnergyRunningReport: {
     iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyRunningReport',
     pagePath: '/pages/energy/energy-running-report',
+  },
+  appletEnergyElectricityAnalysis: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyElectricityAnalysis',
+    pagePath: '/pages/energy/energy-electricity-analysis',
+  },
+  appletEnergyThermalAnalysis: {
+    iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyThermalAnalysis',
+    pagePath: '/pages/energy/energy-thermal-analysis',
   },
   appletEnergyPeakAvoidance: {
     iconFile: 'feature-3',
     pagePath: '/pages/energy/energy-peak-avoidance',
   },
-  appletEnergyThermalAnalysis: {
-    iconFile: 'feature-3',
-    pagePath: '/pages/energy/energy-thermal-analysis',
-  },
-  productionPanel: {
-    iconFile: 'feature-8',
-    i18nKey: 'system.homeFeatureProductionPanel',
-    pagePath: '/pages/production/production-panel',
+  appletOverviewSafety: {
+    iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureDeviceCockpit',
+    pagePath: '/pages/cockpit/cockpit',
   },
 };
 

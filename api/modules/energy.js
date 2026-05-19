@@ -156,6 +156,47 @@ export const getPowerTree = async orgId => {
 };
 
 /**
+ * 获取电力设备树
+ * @param {string|number} orgId - 组织ID
+ * @returns {Promise} 电力设备树结构
+ */
+export const getElecTree = async orgId => {
+  return await GET(
+    '/leapower-business-manufacturing/w/powerSets/getElecTree',
+    { orgId }
+  );
+};
+
+/**
+ * 获取用电分析数据
+ * @param {Object} params - 查询参数
+ * @param {string} params.nodeType - 节点类型（ORG/AREA/EQT）
+ * @param {string|number} params.nodeDataId - 节点ID
+ * @param {string} params.gran - 时间粒度（DAY）
+ * @param {number} params.startDate - 开始时间戳（毫秒）
+ * @param {number} params.endDate - 结束时间戳（毫秒）
+ * @returns {Promise} 用电分析汇总与功率变化数据
+ */
+export const getElectricityAnalysis = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/powerSets/getElectricityAnalysis',
+    params
+  );
+};
+
+/**
+ * 获取用电分析钻取数据
+ * @param {Object} params - 查询参数（同 getElectricityAnalysis）
+ * @returns {Promise} 用电趋势钻取数据
+ */
+export const getAnalysisDrilling = async params => {
+  return await POST(
+    '/leapower-business-manufacturing/w/powerSets/getAnalysisDrilling',
+    params
+  );
+};
+
+/**
  * 获取区域设备树（用于班组绩效的部门选择）
  * @param {string|number} orgId - 组织ID
  * @returns {Promise} 区域设备树数据

@@ -20,6 +20,13 @@ const ENERGY_PEAK_AVOIDANCE_MENU = {
   menuNo: 'appletEnergyPeakAvoidance',
 };
 
+const ENERGY_ELECTRICITY_ANALYSIS_MENU = {
+  key: 'energy-electricity-analysis',
+  label: '电量分析',
+  icon: resolveMenuIconPath('feature-3'),
+  menuNo: 'appletEnergyElectricityAnalysis',
+};
+
 const ENERGY_THERMAL_ANALYSIS_MENU = {
   key: 'energy-thermal-analysis',
   label: '热工分析',
@@ -39,6 +46,7 @@ function appendEnergyStaticFeatures(tabs) {
   }
   const staticMenus = [
     ENERGY_RUNNING_REPORT_MENU,
+    ENERGY_ELECTRICITY_ANALYSIS_MENU,
     ENERGY_PEAK_AVOIDANCE_MENU,
     ENERGY_THERMAL_ANALYSIS_MENU,
   ];
