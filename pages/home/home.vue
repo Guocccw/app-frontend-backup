@@ -111,16 +111,18 @@ const featureList = ref([]);
 
 const appendProductionPanelEntry = items => {
   const rows = Array.isArray(items) ? [...items] : [];
-  const exists = rows.some(item => String(item?.menuNo || '') === 'productionPanel');
+  const exists = rows.some(item =>
+    ['appProductionPanel', 'productionPanel'].includes(String(item?.menuNo || ''))
+  );
   if (exists) {
     return rows;
   }
   return [
     enrichDeskMenuFeatureItem(
       {
-        key: 'productionPanel',
+        key: 'appProductionPanel',
         label: t('system.homeFeatureProductionPanel'),
-        menuNo: 'productionPanel',
+        menuNo: 'appProductionPanel',
       },
       t
     ),

@@ -1,10 +1,10 @@
 <template>
   <view class="query-page">
-    <custom-nav-bar title="查询条件" bg-color="#f5f7fb" @back="onCancel" />
+    <custom-nav-bar :title="pageTitle" bg-color="#f5f7fb" @back="onCancel" />
 
     <scroll-view class="query-scroll" scroll-y>
       <view class="query-card">
-        <view class="section-label">周期</view>
+        <view class="section-label">{{ periodSectionLabel }}</view>
         <view class="button-grid button-grid--period">
           <view
             v-for="item in periodOptions"
@@ -17,7 +17,7 @@
           </view>
         </view>
 
-        <view class="section-label">时间</view>
+        <view class="section-label">{{ rangeSectionLabel }}</view>
         <view class="range-row">
           <picker mode="date" :value="startDateText" @change="onStartDateChange">
             <view class="range-field">
@@ -83,6 +83,9 @@ const periodKey = ref('last7');
 const gran = ref('DAY');
 const startDate = ref(createDefaultStartDate());
 const endDate = ref(createDefaultEndDate());
+const pageTitle = ref('查询条件');
+const periodSectionLabel = ref('周期');
+const rangeSectionLabel = ref('时间');
 let eventChannel = null;
 let stateKey = '';
 
@@ -205,12 +208,20 @@ function onCancel() {
 }
 
 function onConfirm() {
-  eventChannel?.emit('confirm', {
+  const payload = {
     periodKey: periodKey.value,
     gran: gran.value,
     startDate: startDate.value.getTime(),
     endDate: endDate.value.getTime(),
-  });
+  };
+  if (stateKey) {
+    try {
+      uni.setStorageSync(`${stateKey}:result`, payload);
+    } catch (e) {
+      // ignore
+    }
+  }
+  eventChannel?.emit('confirm', payload);
   clearStoragePayload(stateKey);
   uni.navigateBack();
 }
@@ -235,6 +246,9 @@ function clearStoragePayload(key) {
 
 onLoad(options => {
   stateKey = String(options?.stateKey || '').trim();
+  pageTitle.value = decodeURIComponent(options?.title || '') || '查询条件';
+  periodSectionLabel.value = decodeURIComponent(options?.periodLabel || '') || '周期';
+  rangeSectionLabel.value = decodeURIComponent(options?.rangeLabel || '') || '时间';
   const state = readStoragePayload(stateKey) || {};
   eventChannel = typeof getOpenerEventChannel === 'function'
     ? getOpenerEventChannel()

@@ -28,7 +28,7 @@
 import { onMounted, ref } from 'vue';
 import ProductionPanelMenuNode from './components/production-panel-menu-node.vue';
 
-const ROOT_PARENT_NO = 'productionPanel';
+const ROOT_PARENT_NOS = ['appProductionPanel', 'productionPanel'];
 const BLOCKED_MENU_NO = 'opknowledgeMain';
 
 const pageLoading = ref(false);
@@ -114,7 +114,13 @@ const buildProductionPanelTree = rows => {
     }
     childrenMap.get(parentNo).push(item);
   });
-  return buildChildren(ROOT_PARENT_NO, childrenMap);
+  for (const rootParentNo of ROOT_PARENT_NOS) {
+    const tree = buildChildren(rootParentNo, childrenMap);
+    if (tree.length > 0) {
+      return tree;
+    }
+  }
+  return [];
 };
 
 const loadMenus = async () => {
