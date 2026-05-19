@@ -1,6 +1,22 @@
 const YEAR_COUNT = 5;
 const YEAR_ONLY_COUNT = 10;
 
+const buildYearOptions = (count, selectedYear) => {
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: count }, (_, i) => currentYear - i);
+
+  if (selectedYear && !years.includes(selectedYear)) {
+    years.push(selectedYear);
+  }
+
+  return years.sort((a, b) => b - a).map(year => `${year}年`);
+};
+
+const getYearDefaultIndex = (years, selectedYear) => {
+  const index = years.findIndex(year => parseInt(year, 10) === selectedYear);
+  return index >= 0 ? index : 0;
+};
+
 const getSelectedValue = (pickerValue, index) => {
   if (!Array.isArray(pickerValue)) return null;
   const item = pickerValue[index];
@@ -8,8 +24,9 @@ const getSelectedValue = (pickerValue, index) => {
 };
 
 export const buildEnergyDatePickerState = (type, baseDate = new Date()) => {
-  const currentYear = baseDate.getFullYear();
-  const years = Array.from({ length: YEAR_COUNT }, (_, i) => `${currentYear - i}年`);
+  const selectedYear = baseDate.getFullYear();
+  const years = buildYearOptions(YEAR_COUNT, selectedYear);
+  const yearDefaultIndex = getYearDefaultIndex(years, selectedYear);
   const months = Array.from({ length: 12 }, (_, i) => `${i + 1}月`);
   const days = Array.from({ length: 31 }, (_, i) => `${i + 1}日`);
 
@@ -17,27 +34,29 @@ export const buildEnergyDatePickerState = (type, baseDate = new Date()) => {
     case 'day':
       return {
         columns: [years, months, days],
-        defaultIndex: [0, baseDate.getMonth(), baseDate.getDate() - 1],
+        defaultIndex: [yearDefaultIndex, baseDate.getMonth(), baseDate.getDate() - 1],
       };
     case 'week':
       return {
         columns: [years, Array.from({ length: 52 }, (_, i) => `第${i + 1}周`)],
-        defaultIndex: [0, 0],
+        defaultIndex: [yearDefaultIndex, 0],
       };
     case 'month':
       return {
         columns: [years, months],
-        defaultIndex: [0, baseDate.getMonth()],
+        defaultIndex: [yearDefaultIndex, baseDate.getMonth()],
       };
-    case 'year':
+    case 'year': {
+      const yearOnlyOptions = buildYearOptions(YEAR_ONLY_COUNT, selectedYear);
       return {
-        columns: [Array.from({ length: YEAR_ONLY_COUNT }, (_, i) => `${currentYear - i}年`)],
-        defaultIndex: [0],
+        columns: [yearOnlyOptions],
+        defaultIndex: [getYearDefaultIndex(yearOnlyOptions, selectedYear)],
       };
+    }
     default:
       return {
         columns: [years, months, days],
-        defaultIndex: [0, baseDate.getMonth(), baseDate.getDate() - 1],
+        defaultIndex: [yearDefaultIndex, baseDate.getMonth(), baseDate.getDate() - 1],
       };
   }
 };
