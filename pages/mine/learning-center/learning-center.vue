@@ -308,8 +308,25 @@ const fetchMyExamList = async () => {
 	// }
 };
 
+// searchMyTrain
+const fetchMyTrainList = async () => {
+	try {
+		let params = {
+			page: {
+				orders: [{ direction: 'DESC', property: 'id' }],
+				page: currentPage.value,
+				size: pageSize,
+			},
+		}
+		const res = await API.learningCenter.searchMyTrain(params);
+	} catch (error) {
+		console.error(error);
+	}
+};
+
 onMounted(async () => {
 	await fetchMyExamList();
+	fetchMyTrainList()
 });
 
 const statusLabel = (status) => {

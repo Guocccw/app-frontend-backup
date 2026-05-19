@@ -19,7 +19,7 @@
         @tap="onCardTap(item)">
 
         <view class="thumb-wrap">
-          <image class="thumb" :src="item.cover" mode="aspectFill" />
+          <image class="thumb" :src="getCourseCover(item)" mode="aspectFill" @error="onCoverError(item)" />
           <view class="status-badge" :class="'status-badge--' + statusBadgeKind(item.traineeStatus)">
             {{ statusLabel(item.traineeStatus) }}
           </view>
@@ -117,6 +117,9 @@
 import { ref, reactive, onMounted } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
+
+const DEFAULT_COURSE_COVER = '/static/image/learning-center/course_def_cover.png';
 
 const keyword = ref('');
 const filterVisible = ref(false);
@@ -292,6 +295,51 @@ const onRefreshRestore = () => {
   isRefreshing.value = false;
 };
 
+// 列表接口附件 no 为 OSS 文件编号，需拼完整地址供 image 等组件使用
+const withAttachmentUrls = (list) =>
+  list.map((item) => {
+    const pkg = item.attachmentPackage;
+    if (!pkg?.attachments?.length) {
+
+      const cover = buildOssDownloadUrl(item.cover);
+      console.log('获取11111背景地址', cover);
+
+      return { ...item, cover };
+    }
+    const attachments = pkg.attachments.map((att) => {
+      const url = buildOssDownloadUrl(att?.no);
+      return url ? { ...att, no: url } : att;
+    });
+    const cover =
+      buildOssDownloadUrl(attachments[0]?.no) || buildOssDownloadUrl(item.cover);
+
+
+
+    return {
+      ...item,
+      cover,
+      attachmentPackage: { ...pkg, attachments },
+    };
+  });
+
+const getCourseCover = (item) => {
+  const url = item?.cover;
+
+  if (url && String(url).trim()) {
+    console.log('获取内容内容。。。', url);
+
+    return url;
+  }
+  return DEFAULT_COURSE_COVER;
+};
+
+/** 远程封面加载失败时回退本地默认图，避免空白 */
+const onCoverError = (item) => {
+  if (item.cover && item.cover !== DEFAULT_COURSE_COVER) {
+    item.cover = DEFAULT_COURSE_COVER;
+  }
+};
+
 const fetchCourseList = async (isRefresh = false) => {
   if (isRefresh) {
     currentPage.value = 0;
@@ -309,7 +357,8 @@ const fetchCourseList = async (isRefresh = false) => {
         size: pageSize,
       },
     });
-    const dataList = res.data || [];
+
+    const dataList = withAttachmentUrls(res.data || []);
     const pageable = res.pageable || {};
     totalElements.value = pageable.totalElements || 0;
     if (dataList.length < pageSize) {
@@ -318,6 +367,7 @@ const fetchCourseList = async (isRefresh = false) => {
 
     if (isRefresh || currentPage.value === 0) {
       courseList.value = dataList;
+      console.log('获取地址诶爸爸爸爸爸爸', courseList.value);
     } else {
       courseList.value = [...courseList.value, ...dataList];
     }
@@ -397,6 +447,7 @@ const onSearchConfirm = () => {
 };
 
 const onCardTap = (item) => {
+  // console.log('点击了点击了点击了', item);
 
   uni.navigateTo({
     url: '/pages/mine/online-course/start-learn?info=' + encodeURIComponent(JSON.stringify(item)),

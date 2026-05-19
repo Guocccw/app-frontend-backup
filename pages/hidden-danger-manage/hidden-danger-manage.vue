@@ -1,7 +1,9 @@
 <template>
 	<view class="hd-page">
-		<view class="hd-header app-gradient-header">
-			<custom-nav-bar title="隐患记录" :show-back="true" bg-color="transparent" tint-color="#ffffff" :blur="false" />
+		<view class="hd-header app-gradient-header" :class="{ 'hd-header--gap': !filterVisible }">
+			<custom-nav-bar :title="isPageTitleHidden ? '' : '隐患记录'" :show-back="true"
+				:bg-color="isPageTitleHidden ? '#ffffff' : 'transparent'"
+				:tint-color="isPageTitleHidden ? '#333333' : '#ffffff'" :blur="false" />
 
 			<view class="hd-search-row">
 				<view class="hd-search-box">
@@ -17,9 +19,9 @@
 					<image class="scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit"></image>
 				</view>
 			</view>
-
 			<view class="hd-tabs-bar">
 				<scroll-view class="hd-tabs-scroll" scroll-x :show-scrollbar="false">
+
 					<view class="hd-tabs-inner">
 						<view v-for="(tab, index) in tabs" :key="tab.key" class="hd-tab"
 							:class="{ 'hd-tab--active': activeTabIndex === index }" hover-class="hd-tab--hover" :hover-stay-time="100"
@@ -29,43 +31,78 @@
 						</view>
 					</view>
 				</scroll-view>
-				<view class="hd-filter-btn" hover-class="hd-filter-btn--active" :hover-stay-time="100" @click="onFilterTap">
-					<u-icon name="level" size="40rpx" color="#ffffff" />
+				<view class="hd-filter-btn" :class="{ 'hd-filter-btn--open': filterVisible }"
+					hover-class="hd-filter-btn--active" :hover-stay-time="100" @click="onFilterTap">
+					<image class="filter-icon" src="/static/image/hidden-danger-manage/filter-box.png" mode="aspectFit"></image>
+				</view>
+			</view>
+
+			<view v-if="filterVisible" class="hd-filter-panel">
+				<view class="hd-filter-section">
+					<text class="hd-filter-section-title">状态</text>
+					<view class="hd-filter-tags">
+						<view v-for="opt in statusOptions" :key="opt.value" class="hd-filter-tag"
+							:class="{ 'hd-filter-tag--active': draftStatus === opt.value }" hover-class="hd-filter-tag--hover"
+							:hover-stay-time="100" @click="onSelectStatus(opt.value)">
+							<text class="hd-filter-tag-txt">{{ opt.label }}</text>
+						</view>
+					</view>
+				</view>
+				<view class="hd-filter-actions">
+					<view class="hd-filter-btn-reset" hover-class="hd-filter-btn-reset--active" :hover-stay-time="100"
+						@click="onFilterReset">
+						<text class="hd-filter-btn-reset-txt">重置</text>
+					</view>
+					<view class="hd-filter-btn-confirm" hover-class="hd-filter-btn-confirm--active" :hover-stay-time="100"
+						@click="onFilterConfirm">
+						<text class="hd-filter-btn-confirm-txt">确认</text>
+					</view>
 				</view>
 			</view>
 		</view>
 
-		<scroll-view class="hd-list-scroll" scroll-y :show-scrollbar="false" refresher-enabled
-			:refresher-triggered="refresherTriggered" @refresherrefresh="onPullRefresh" @refresherrestore="onRefreshRestore">
-			<view class="hd-list-pad">
-				<view v-for="item in displayList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
-					:hover-stay-time="100" @click="onCardClick(item)">
-					<view class="hd-card-head">
-						<text class="hd-card-title">{{ item.title }}</text>
-						<view class="hd-tag" :class="item.tagClass">
-							<text class="hd-tag-txt">{{ item.statusLabel }}</text>
-						</view>
+		<view class="hd-body">
+			<scroll-view class="hd-list-scroll" scroll-y :show-scrollbar="false" refresher-enabled
+				:refresher-triggered="refresherTriggered" @scroll="onListScroll" @refresherrefresh="onPullRefresh"
+				@refresherrestore="onRefreshRestore">
+				<view class="hd-list-pad">
+					<view v-if="loading" class="loading-wrap">
+						<u-loading-icon mode="circle" size="40"></u-loading-icon>
 					</view>
-					<view class="hd-card-meta">
-						<text class="hd-meta-item">当前节点 {{ item.nodeName }}</text>
-						<text class="hd-meta-item">发起人 {{ item.initiatorName }}</text>
+					<view v-else-if="displayList.length === 0" class="hd-empty">
+						<u-empty mode="list" text="暂无隐患记录" margin-top="80" />
 					</view>
-					<view class="hd-card-divider" />
-					<view class="hd-card-foot">
-						<view class="hd-time-wrap">
-							<u-icon name="clock" size="24rpx" color="#999999" />
-							<text class="hd-time-txt">{{ item.timeText }}</text>
-						</view>
-						<u-icon v-if="item.showArrow" name="arrow-right" size="28rpx" color="#cccccc" />
-					</view>
-				</view>
 
-				<view v-if="displayList.length === 0" class="hd-empty">
-					<u-empty mode="list" text="暂无隐患记录" margin-top="80" />
+					<template v-else>
+						<view v-for="item in displayList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
+							:hover-stay-time="100" @click="onCardClick(item)">
+							<view class="hd-card-head">
+								<text class="hd-card-title">{{ item.title }}</text>
+								<view class="hd-tag" :class="item.tagClass">
+									<text class="hd-tag-txt">{{ item.statusLabel }}</text>
+								</view>
+							</view>
+							<view class="hd-card-meta">
+								<text class="hd-meta-item">当前节点 {{ item.nodeName }}</text>
+								<text class="hd-meta-item">发起人 {{ item.initiatorName }}</text>
+							</view>
+							<view class="hd-card-divider" />
+							<view class="hd-card-foot">
+								<view class="hd-time-wrap">
+									<u-icon name="clock" size="24rpx" color="#999999" />
+									<text class="hd-time-txt">{{ item.timeText }}</text>
+								</view>
+								<u-icon v-if="item.showArrow" name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
+					</template>
+
+
+					<view v-if="!loading && displayList.length > 0" class="hd-list-footer-space" />
 				</view>
-				<view v-else class="hd-list-footer-space" />
-			</view>
-		</scroll-view>
+			</scroll-view>
+			<view v-if="filterVisible" class="hd-filter-mask" @click="closeFilter" />
+		</view>
 
 		<view class="hd-fab" hover-class="hd-fab--active" :hover-stay-time="100" @click="onCreateTap">
 			<u-icon name="plus" color="#ffffff" size="48rpx" />
@@ -81,6 +118,10 @@ const searchKeyword = ref('');
 const activeTabIndex = ref(0);
 const refresherTriggered = ref(false);
 
+/** 列表上拉超过阈值：导航栏白底黑字并收起标题 */
+const NAV_ELEVATE_SCROLL_TOP = 20;
+const isPageTitleHidden = ref(false);
+
 const tabs = [
 	{ key: 'pending', label: '待我处理', badge: '99+' },
 	{ key: 'created', label: '已发起' },
@@ -89,11 +130,12 @@ const tabs = [
 	{ key: 'all', label: '全部' }
 ];
 
-/** 演示数据：与 UI 稿卡片文案、状态色一致，联调接口后替换为请求结果 */
+
 const recordList = ref([
 	{
 		id: '1',
 		title: '[2111-AF01] 板式喂料机',
+		statusKey: 'new',
 		statusLabel: '新建',
 		tagClass: 'hd-tag--new',
 		nodeName: '初审',
@@ -104,6 +146,7 @@ const recordList = ref([
 	{
 		id: '2',
 		title: '[2111-AF01] 板式喂料机',
+		statusKey: 'returned',
 		statusLabel: '已退回',
 		tagClass: 'hd-tag--returned',
 		nodeName: '初审',
@@ -114,6 +157,7 @@ const recordList = ref([
 	{
 		id: '3',
 		title: '[2111-AF01] 板式喂料机',
+		statusKey: 'audit',
 		statusLabel: '待审核',
 		tagClass: 'hd-tag--audit',
 		nodeName: '初审',
@@ -124,6 +168,7 @@ const recordList = ref([
 	{
 		id: '4',
 		title: '[2111-AF01] 板式喂料机',
+		statusKey: 'processing',
 		statusLabel: '处理中',
 		tagClass: 'hd-tag--processing',
 		nodeName: '初审',
@@ -134,6 +179,7 @@ const recordList = ref([
 	{
 		id: '5',
 		title: '[2111-AF01] 板式喂料机',
+		statusKey: 'accepted',
 		statusLabel: '已验收',
 		tagClass: 'hd-tag--accepted',
 		nodeName: '初审',
@@ -143,16 +189,83 @@ const recordList = ref([
 	}
 ]);
 
-const displayList = computed(() => recordList.value);
+
+/** 状态筛选项：综合表示不过滤 */
+const statusOptions = [
+	{ value: 'all', label: '综合' },
+	{ value: 'new', label: '新建' },
+	{ value: 'returned', label: '已退回' },
+	{ value: 'audit', label: '待审核' },
+	{ value: 'processing', label: '处理中' },
+	{ value: 'done', label: '已处理' },
+	{ value: 'accepted', label: '已验收' }
+];
+
+const STATUS_LABEL_MAP = {
+	new: '新建',
+	returned: '已退回',
+	audit: '待审核',
+	processing: '处理中',
+	done: '已处理',
+	accepted: '已验收'
+};
+
+const filterVisible = ref(false);
+const draftStatus = ref('all');
+const appliedStatus = ref('all');
+
+const displayList = computed(() => {
+	if (appliedStatus.value === 'all') {
+		return recordList.value;
+	}
+	const label = STATUS_LABEL_MAP[appliedStatus.value];
+	return recordList.value.filter((item) => item.statusLabel === label);
+});
+
+// 加载状态
+const loading = ref(false);
+const loadMoreLoading = ref(false);
+const noMore = ref(false);
+const isRefreshing = ref(false);
+
+// 分页参数
+const currentPage = ref(0);
+const pageSize = 10;
+const totalElements = ref(0);
 
 const onTabChange = (index) => {
 	if (activeTabIndex.value === index) {
 		return;
 	}
+	// debugger
 	activeTabIndex.value = index;
-	// 切换 Tab 后重新拉列表（此处保留占位，避免联调前静默无反馈）
-	uni.showToast({ title: `已切换：${tabs[index].label}`, icon: 'none', duration: 1200 });
+	fetchHiddenDangerList(true)
 };
+
+const fetchHiddenDangerList = async (isRefresh = false) => {
+	if (isRefresh) {
+		currentPage.value = 0;
+		recordList.value = [];
+		noMore.value = false;
+	}
+
+	loading.value = true;
+
+	try {
+
+	} catch (error) {
+		if (currentPage.value == 0) {
+			recordList.value = [];
+		}
+		noMore.value = true;
+	} finally {
+		setTimeout(() => {
+			loading.value = false;
+			loadMoreLoading.value = false;
+		}, 3000)
+
+	}
+}
 
 const onSearchConfirm = () => {
 	const kw = (searchKeyword.value || '').trim();
@@ -163,19 +276,61 @@ const onSearchConfirm = () => {
 };
 
 const onScanTap = () => {
-	uni.showToast({ title: '扫码查询（待接入）', icon: 'none' });
+	uni.navigateTo({
+		url: '/pages/mine/scan/code'
+	});
 };
 
 const onFilterTap = () => {
-	uni.showToast({ title: '筛选（待接入）', icon: 'none' });
+	if (filterVisible.value) {
+		closeFilter();
+		return;
+	}
+	draftStatus.value = appliedStatus.value;
+	filterVisible.value = true;
 };
 
+const closeFilter = () => {
+	filterVisible.value = false;
+};
+
+const onSelectStatus = (value) => {
+	draftStatus.value = value;
+};
+
+const onFilterReset = () => {
+	draftStatus.value = 'all';
+};
+
+const onFilterConfirm = () => {
+	appliedStatus.value = draftStatus.value;
+	filterVisible.value = false;
+};
+
+/** 可进入详情页的状态：待审核进审核页，已验收进信息页 */
+const DETAIL_NAV_STATUS_KEYS = ['audit', 'accepted'];
+
 const onCardClick = (item) => {
-	uni.showToast({ title: `记录 ${item.id}`, icon: 'none' });
+	if (!DETAIL_NAV_STATUS_KEYS.includes(item.statusKey)) {
+		uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+		return;
+	}
+	if (item.statusKey === 'audit') {
+		uni.navigateTo({
+			url: `/pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review?id=${item.id}`
+		});
+		return;
+	}
+	uni.navigateTo({
+		url: `/pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information?id=${item.id}&status=${item.statusKey}`
+	});
 };
 
 const onCreateTap = () => {
-	uni.showToast({ title: '新建隐患（待接入）', icon: 'none' });
+	uni.navigateTo({
+		url: '/pages/hidden-danger-manage/add-hidden-danger'
+	});
+	// uni.showToast({ title: '新建隐患（待接入）', icon: 'none' });
 };
 
 const onPullRefresh = async () => {
@@ -190,6 +345,11 @@ const onPullRefresh = async () => {
 
 const onRefreshRestore = () => {
 	refresherTriggered.value = false;
+};
+
+const onListScroll = (event) => {
+	const top = event?.detail?.scrollTop || 0;
+	isPageTitleHidden.value = top > NAV_ELEVATE_SCROLL_TOP;
 };
 
 onMounted(() => {
@@ -208,9 +368,133 @@ onMounted(() => {
 
 .hd-header {
 	flex-shrink: 0;
-	padding-bottom: 32rpx;
+	padding-bottom: 0;
+
+	&--gap {
+		padding-bottom: 32rpx;
+	}
+
 	/* 稿图：顶栏蓝色略深于渐变末端，覆盖 design-system 默认值以贴近设计 */
 	// background: linear-gradient(180deg, #2d7be8 0%, #4f9dff 48%, #6db0ff 100%) !important;
+}
+
+.hd-body {
+	flex: 1;
+	min-height: 0;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+}
+
+.hd-filter-mask {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	z-index: 80;
+	background-color: rgba(0, 0, 0, 0.45);
+}
+
+.hd-filter-panel {
+	background-color: #ffffff;
+	padding: 28rpx 24rpx 32rpx;
+	box-sizing: border-box;
+	border-radius: 0 0 24rpx 24rpx;
+	box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.hd-filter-section-title {
+	display: block;
+	font-size: 30rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 42rpx;
+	margin-bottom: 24rpx;
+}
+
+.hd-filter-tags {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	column-gap: 20rpx;
+	row-gap: 20rpx;
+}
+
+.hd-filter-tag {
+	width: 100%;
+	height: 64rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12rpx;
+	background-color: #f5f5f5;
+	box-sizing: border-box;
+}
+
+.hd-filter-tag--active {
+	background-color: #e8f3ff;
+
+	.hd-filter-tag-txt {
+		color: #1677ff;
+		font-weight: 500;
+	}
+}
+
+.hd-filter-tag--hover {
+	opacity: 0.88;
+}
+
+.hd-filter-tag-txt {
+	font-size: 26rpx;
+	color: #666666;
+	line-height: 36rpx;
+}
+
+.hd-filter-actions {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 24rpx;
+	margin-top: 12rpx;
+}
+
+.hd-filter-btn-reset,
+.hd-filter-btn-confirm {
+	flex: 1;
+	height: 88rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 16rpx;
+	box-sizing: border-box;
+}
+
+.hd-filter-btn-reset {
+	background-color: #f5f5f5;
+}
+
+.hd-filter-btn-reset--active {
+	opacity: 0.88;
+}
+
+.hd-filter-btn-reset-txt {
+	font-size: 30rpx;
+	color: #666666;
+	font-weight: 500;
+}
+
+.hd-filter-btn-confirm {
+	background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+}
+
+.hd-filter-btn-confirm--active {
+	opacity: 0.9;
+}
+
+.hd-filter-btn-confirm-txt {
+	font-size: 30rpx;
+	color: #ffffff;
+	font-weight: 500;
 }
 
 .hd-search-row {
@@ -288,6 +572,14 @@ onMounted(() => {
 		object-fit: contain;
 		object-position: center;
 	}
+}
+
+.filter-icon {
+	width: 20px;
+	height: 20px;
+	object-fit: contain;
+	object-position: center;
+
 }
 
 .hd-scan-wrap--active {
@@ -383,6 +675,10 @@ onMounted(() => {
 
 .hd-filter-btn--active {
 	opacity: 0.8;
+}
+
+.hd-filter-btn--open {
+	opacity: 1;
 }
 
 .hd-list-scroll {

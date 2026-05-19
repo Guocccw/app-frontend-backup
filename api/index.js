@@ -14,6 +14,10 @@ import * as deviceCard from './modules/device-card';
 import * as todo from './modules/todo';
 import * as energy from './modules/energy';
 import * as shiftHandover from './modules/shift-handover';
+import * as trainingRecords from './modules/training-records';
+import * as learningCenter from './modules/learning-center';
+import * as onlineCourse from './modules/online-course';
+import * as gradingTask from './modules/grading-task';
 
 export const API = {
   login,
@@ -24,6 +28,10 @@ export const API = {
   todo,
   energy,
   shiftHandover,
+  learningCenter,
+  onlineCourse,
+  gradingTask,
+  trainingRecords,
 };
 
 const install = function (app) {

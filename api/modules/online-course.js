@@ -2,8 +2,8 @@ import { POST, GET } from '../service.js';
 
 // 线上课程分页查询
 export const getOnlineCourseList = async (params = {}) => {
-  console.log(params, 'pa11234567890rams');
-  debugger;
+  // console.log(params, 'pa11234567890rams');
+  // debugger;
   const {
     courseName = '',
     isFavor = [],
@@ -15,7 +15,7 @@ export const getOnlineCourseList = async (params = {}) => {
       size: 10,
     },
   } = params;
-  debugger;
+  // debugger;
   const requestData = {
     courseName,
     isFavor,
