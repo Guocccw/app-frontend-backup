@@ -133,7 +133,6 @@ const createFeatureDemoList = () => [
     appRegistryMatched: true,
     appNavigateUrl: '/pages/hidden-danger-manage/hidden-danger-manage',
     url: '/pages/hidden-danger-manage/hidden-danger-manage',
-
   },
   {
     key: '5',
@@ -188,6 +187,33 @@ const createFeatureDemoList = () => [
 
 const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
 
+const appendProductionEntries = items => {
+  const rows = Array.isArray(items) ? [...items] : [];
+  const productionEntries = [
+    {
+      key: 'appProductionPanel',
+      label: t('system.homeFeatureProductionPanel'),
+      menuNo: 'appProductionPanel',
+    },
+    {
+      key: 'appProductionMonitor',
+      label: t('system.homeFeatureProductionMonitor'),
+      menuNo: 'appProductionMonitor',
+    },
+  ];
+  for (const entry of [...productionEntries].reverse()) {
+    const aliases =
+      entry.menuNo === 'appProductionPanel'
+        ? ['appProductionPanel', 'productionPanel']
+        : [entry.menuNo];
+    const exists = rows.some(item => aliases.includes(String(item?.menuNo || '')));
+    if (!exists) {
+      rows.unshift(enrichDeskMenuFeatureItem(entry, t));
+    }
+  }
+  return rows;
+};
+
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
  * - 常用：桌面偏好为主，空时用授权树叶子兜底；
@@ -222,14 +248,16 @@ const loadDeskMenus = async () => {
       ) {
         deskRows = collectAuthorizedLeafMenuDtos(treeRoots);
       }
-      featureList.value = appendProductionPanelEntry(
-        deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-          enrichDeskMenuFeatureItem(item, t)
-        )
+      featureList.value = appendProductionEntries(
+        deskRows.length > 0
+          ? deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
+              enrichDeskMenuFeatureItem(item, t)
+            )
+          : createFeatureDemoList()
       );
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      featureList.value = appendProductionPanelEntry([]);
+      featureList.value = appendProductionEntries(createFeatureDemoList());
       const msg =
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
@@ -252,7 +280,7 @@ const loadDeskMenus = async () => {
     }
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
-    featureList.value = appendProductionPanelEntry([]);
+    featureList.value = appendProductionEntries(createFeatureDemoList());
     reportList.value = [];
   }
 };
@@ -283,7 +311,6 @@ const navigateHomeMenuItem = item => {
 
 const onFeatureItemClick = item => {
   navigateHomeMenuItem(item);
-
 };
 
 const onReportItemClick = item => {

@@ -267,6 +267,22 @@
       }
     },
     {
+      "path": "pages/production/production-monitor",
+      "style": {
+        "navigationBarTitleText": "生产监控",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/common/landscapeIframePage",
+      "style": {
+        "navigationBarTitleText": "监控画面",
+        "disableScroll": true,
+        "navigationStyle": "custom",
+        "pageOrientation": "landscape"
+      }
+    },
+    {
       "path": "pages/production/manufacturing-log-create",
       "style": {
         "navigationBarTitleText": "生产记事",
