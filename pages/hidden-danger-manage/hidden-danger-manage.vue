@@ -245,7 +245,7 @@ const onTabChange = (index) => {
 const fetchHiddenDangerList = async (isRefresh = false) => {
 	if (isRefresh) {
 		currentPage.value = 0;
-		recordList.value = [];
+		// recordList.value = [];
 		noMore.value = false;
 	}
 
