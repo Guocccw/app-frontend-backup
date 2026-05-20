@@ -21,8 +21,7 @@
             :work-tabs-bg-style="workTabsBgStyle" :load-more-status="loadMoreStatus"
             :is-first-page-loading="isTaskFirstPageLoading" :show-message-filters="activeWorkTab === 'alarm'"
             :message-filter-tabs="messageFilterTabs" :active-message-filter="activeMessageFilter"
-            :show-task-tag="activeWorkTab === 'urgent'"
-            @tab-click="onWorkTabClick" @load-more="onLoadMoreClick"
+            :show-task-tag="activeWorkTab === 'urgent'" @tab-click="onWorkTabClick" @load-more="onLoadMoreClick"
             @message-filter-click="onMessageFilterClick" />
 
           <view class="page-bottom-space"></view>
@@ -106,29 +105,88 @@ const onDashboardChange = payload => {
     payload.dashboardName || activeDashboardName.value;
   syncDashboardMetrics(payload);
 };
-/** 常用功能：优先 getDeskMenus；若为空则用授权树叶子兜底（与后端授权一致） */
-const featureList = ref([]);
+/** 常用功能本地 demo：接口失败或无「已上桌面」项时继续展示，便于开发与联调前预览 */
+const createFeatureDemoList = () => [
+  {
+    key: '1',
+    label: t('system.homeFeatureDeviceBoard'),
+    icon: '/static/image/menu/feature-1.png',
+    isDemo: true,
+  },
+  {
+    key: '2',
+    label: t('system.homeFeatureDeviceReport'),
+    icon: '/static/image/menu/feature-2.png',
+    isDemo: true,
+  },
+  {
+    key: '3',
+    label: t('system.homeFeatureDeviceMaintenance'),
+    icon: '/static/image/menu/feature-3.png',
+    isDemo: true,
+  },
+  {
+    key: '4',
+    label: t('system.homeFeatureHazardManagement'),
+    icon: '/static/image/menu/feature-4.png',
+    isDemo: true,
+    appRegistryMatched: true,
+    appNavigateUrl: '/pages/hidden-danger-manage/hidden-danger-manage',
+    url: '/pages/hidden-danger-manage/hidden-danger-manage',
 
-const appendProductionPanelEntry = items => {
-  const rows = Array.isArray(items) ? [...items] : [];
-  const exists = rows.some(item =>
-    ['appProductionPanel', 'productionPanel'].includes(String(item?.menuNo || ''))
-  );
-  if (exists) {
-    return rows;
-  }
-  return [
-    enrichDeskMenuFeatureItem(
-      {
-        key: 'appProductionPanel',
-        label: t('system.homeFeatureProductionPanel'),
-        menuNo: 'appProductionPanel',
-      },
-      t
-    ),
-    ...rows,
-  ];
-};
+  },
+  {
+    key: '5',
+    label: t('system.homeFeatureDeviceAlarm'),
+    icon: '/static/image/menu/feature-5.png',
+    isDemo: true,
+  },
+  {
+    key: '6',
+    label: t('system.homeFeatureDeviceRepair'),
+    icon: '/static/image/menu/feature-6.png',
+    isDemo: true,
+  },
+  {
+    key: '7',
+    label: t('system.homeFeatureDeviceReport'),
+    icon: '/static/image/menu/feature-7.png',
+    isDemo: true,
+  },
+  {
+    key: '8',
+    label: t('system.homeFeatureDeviceCockpit'),
+    icon: '/static/image/menu/feature-8.png',
+    isDemo: true,
+  },
+  {
+    key: '9',
+    label: t('system.homeFeatureProductionMonitor'),
+    icon: '/static/image/menu/feature-9.png',
+    isDemo: true,
+  },
+  {
+    key: '10',
+    label: t('system.homeFeatureStatAnalysis'),
+    icon: '/static/image/menu/feature-10.png',
+    isDemo: true,
+  },
+  {
+    key: '11',
+    label: t('system.homeFeatureStatAnalysis'),
+    icon: '/static/image/menu/feature-10.png',
+    isDemo: true,
+  },
+  {
+    key: 'energy',
+    label: t('energy.pageTitle'),
+    icon: '/static/image/menu/feature-1.png',
+    isDemo: true,
+    url: '/pages/energy/energy-overview',
+  },
+];
+
+const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
 
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
@@ -225,6 +283,7 @@ const navigateHomeMenuItem = item => {
 
 const onFeatureItemClick = item => {
   navigateHomeMenuItem(item);
+
 };
 
 const onReportItemClick = item => {

@@ -16,6 +16,10 @@ import * as energy from './modules/energy';
 import * as shiftHandover from './modules/shift-handover';
 import * as scan from './modules/scan';
 import * as production from './modules/production';
+import * as trainingRecords from './modules/training-records';
+import * as learningCenter from './modules/learning-center';
+import * as onlineCourse from './modules/online-course';
+import * as gradingTask from './modules/grading-task';
 
 export const API = {
   login,
@@ -28,6 +32,10 @@ export const API = {
   shiftHandover,
   scan,
   production,
+  learningCenter,
+  onlineCourse,
+  gradingTask,
+  trainingRecords,
 };
 
 const install = function (app) {
