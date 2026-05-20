@@ -274,6 +274,14 @@
       }
     },
     {
+      "path": "pages/report/report-menu",
+      "style": {
+        "navigationBarTitleText": "报表",
+        "disableScroll": true,
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/common/landscapeIframePage",
       "style": {
         "navigationBarTitleText": "监控画面",

@@ -46,11 +46,8 @@ import HomeReportSection from './components/home-report-section.vue';
 import HomeWorkSection from './components/home-work-section.vue';
 import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
 import {
-  authorizedTreeToReportMenuRows,
   collectAuthorizedLeafMenuDtos,
   deskMenuRowsToFeatures,
-  deskMenuRowsToReportItems,
-  menuRowsToFeatureItems,
   normalizeDeskMenusApiResult,
 } from '../../utils/function-menu.js';
 import {
@@ -59,6 +56,47 @@ import {
 } from '../../config/app-function-menu-registry.js';
 
 const { t, locale } = useI18n();
+
+const FIXED_HOME_REPORT_LIST = [
+  {
+    key: 'production-record-report',
+    label: '生产记录',
+    icon: '/static/image/home-report/report-1.png',
+    reportTitle: '生产记录报表',
+    rootMenuNo: 'productionRecordReport',
+    url: '',
+  },
+  {
+    key: 'electricity-report',
+    label: '电量报表',
+    icon: '/static/image/home-report/report-2.png',
+    reportTitle: '电量报表',
+    rootMenuNo: 'electricityReport',
+    url: '',
+  },
+  {
+    key: 'patrol-report',
+    label: '巡检报表',
+    icon: '/static/image/home-report/report-3.png',
+    reportTitle: '巡检报表',
+    rootMenuNo: 'patrolReport',
+    url: '',
+  },
+  {
+    key: 'quality-report',
+    label: '品质报表',
+    icon: '/static/image/home-report/report-4.png',
+    reportTitle: '品质报表',
+    rootMenuNo: 'qualityReport',
+    url: '',
+  },
+  {
+    key: 'report-query',
+    label: '报表查询',
+    icon: '/static/image/home-report/report-5.png',
+    url: '',
+  },
+];
 
 /** lower 相对默认位置再上移，遮盖 top-hero 底部（rpx） */
 const LOWER_OVERLAP_RPX = 230;
@@ -217,7 +255,7 @@ const appendProductionEntries = items => {
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
  * - 常用：桌面偏好为主，空时用授权树叶子兜底；
- * - 报表中心：以授权树为准（含「报表中心」目录），与是否加入桌面偏好无关。
+ * - 报表中心：产品固定 5 个前端入口，不由后端菜单动态生成。
  */
 const loadDeskMenus = async () => {
   try {
@@ -265,23 +303,11 @@ const loadDeskMenus = async () => {
       uni.showToast({ title: msg, icon: 'none', duration: 3000 });
     }
 
-    // 报表区：必须跟授权树里的「报表中心」一致；树成功则不再只用 getDeskMenus 里出现的报表项
-    if (treeResult.status === 'fulfilled') {
-      const reportRows = authorizedTreeToReportMenuRows(treeRoots, reportNoSet);
-      reportList.value = menuRowsToFeatureItems(reportRows).map(item =>
-        enrichDeskMenuFeatureItem(item, t)
-      );
-    } else if (deskResult.status === 'fulfilled') {
-      reportList.value = deskMenuRowsToReportItems(deskRows, reportNoSet).map(
-        item => enrichDeskMenuFeatureItem(item, t)
-      );
-    } else {
-      reportList.value = [];
-    }
+    reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
     featureList.value = appendProductionEntries(createFeatureDemoList());
-    reportList.value = [];
+    reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   }
 };
 const onCommonFeatureAction = () => {
@@ -314,15 +340,31 @@ const onFeatureItemClick = item => {
 };
 
 const onReportItemClick = item => {
-  navigateHomeMenuItem(item);
+  if (item?.rootMenuNo) {
+    uni.navigateTo({
+      url: `/pages/report/report-menu?key=${encodeURIComponent(item.key || '')}&title=${encodeURIComponent(item.reportTitle || item.label || '报表')}&rootMenuNo=${encodeURIComponent(item.rootMenuNo)}`,
+    });
+    return;
+  }
+  if (item?.url) {
+    uni.navigateTo({
+      url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.label || '报表')}&url=${encodeURIComponent(item.url)}&showBall=false`,
+    });
+    return;
+  }
+  uni.showToast({
+    title: `${item?.label || '报表'}地址未配置`,
+    icon: 'none',
+    duration: 2000,
+  });
 };
 const onHomeSearchClick = () => {
   uni.switchTab({
     url: '/pages/ai/ai',
   });
 };
-/** 报表中心：来自 getAuthorizedMenus4App 树（报表 Tab + 报表类叶子）；树失败时才退回桌面拆分 */
-const reportList = ref([]);
+/** 报表中心：产品固定 5 个前端入口，不再由后端授权树动态生成。 */
+const reportList = ref(FIXED_HOME_REPORT_LIST.map(item => ({ ...item })));
 const workTabs = ref([
   {
     key: 'urgent',

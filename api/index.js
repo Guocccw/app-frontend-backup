@@ -21,6 +21,7 @@ import * as learningCenter from './modules/learning-center';
 import * as onlineCourse from './modules/online-course';
 import * as gradingTask from './modules/grading-task';
 import * as productionMonitor from './modules/production-monitor';
+import * as report from './modules/report';
 import * as maintenance from './modules/maintenance';
 
 export const API = {
@@ -39,6 +40,7 @@ export const API = {
   gradingTask,
   trainingRecords,
   productionMonitor,
+  report,
   maintenance,
 };
 
