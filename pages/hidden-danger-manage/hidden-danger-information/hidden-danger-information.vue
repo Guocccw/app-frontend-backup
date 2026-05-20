@@ -1,5 +1,5 @@
 <template>
-	<view class="hdi-page" :class="{ 'hdi-page--footer': showWithdrawBtn }">
+	<view class="hdi-page" :class="{ 'hdi-page--footer': showWithdrawBtn, 'hdi-page--audit': pageStatus === 'audit' }">
 		<custom-nav-bar title="隐患信息" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="hdi-tabs">
@@ -99,7 +99,7 @@ const STATUS_META = {
 		stampText: '待审核',
 		sectionKeys: ['info'],
 		showWithdraw: true,
-		equipmentRequired: false
+		equipmentRequired: true
 	},
 	accepted: {
 		stampText: '已验收',
@@ -411,10 +411,19 @@ onLoad((options) => {
 }
 
 .hdi-stamp--audit {
-	border: 3rpx solid rgba(22, 119, 255, 0.35);
+	top: 4rpx;
+	right: 20rpx;
+	width: 140rpx;
+	height: 140rpx;
+	border: 3rpx solid rgba($mainColor, 0.28);
+	background-color: rgba($mainColor, 0.04);
+	box-shadow: inset 0 0 0 8rpx rgba($mainColor, 0.06);
+	transform: rotate(-24deg);
 
 	.hdi-stamp-txt {
-		color: rgba(22, 119, 255, 0.55);
+		color: rgba($mainColor, 0.42);
+		font-size: 28rpx;
+		letter-spacing: 4rpx;
 	}
 }
 
@@ -431,9 +440,25 @@ onLoad((options) => {
 	justify-content: space-between;
 	gap: 24rpx;
 	min-height: 96rpx;
-	padding: 24rpx 0;
+	padding: 28rpx 0;
 	border-top: 1rpx solid $borderLightColor;
 	box-sizing: border-box;
+}
+
+/* 待审核：分隔线自标签列右侧起，贴近设计稿 */
+.hdi-page--audit .hdi-field {
+	position: relative;
+	border-top: none;
+}
+
+.hdi-page--audit .hdi-field + .hdi-field::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 200rpx;
+	right: 0;
+	height: 1rpx;
+	background-color: $borderLightColor;
 }
 
 .hdi-field--block {
@@ -578,19 +603,33 @@ onLoad((options) => {
 	right: 0;
 	bottom: 0;
 	z-index: 100;
-	padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+	padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
 	background-color: #ffffff;
-	box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+	box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.05);
 	box-sizing: border-box;
+}
+
+.hdi-page--audit .hdi-footer {
+	padding-left: 24rpx;
+	padding-right: 24rpx;
 }
 
 .hdi-footer-btn {
 	height: 88rpx;
-	border-radius: 44rpx;
+	border-radius: 16rpx;
 	background-color: $mainColor;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+}
+
+.hdi-page--audit .hdi-footer-btn {
+	border-radius: 16rpx;
+}
+
+.hdi-page--audit .hdi-section-body {
+	padding-top: 8rpx;
+	min-height: 120rpx;
 }
 
 .hdi-footer-btn--active {

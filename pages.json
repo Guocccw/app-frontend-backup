@@ -399,7 +399,13 @@
       "style": {
         "navigationBarTitleText": ""
       }
-    }
+	},
+	{
+		"path": "pages/hidden-danger-manage/hidden-danger-processing/hidden-danger-processing",
+		"style": {
+			"navigationBarTitleText": ""
+		}
+	}
   ],
   "tabBar": {
     "color": "#7D8BBB",

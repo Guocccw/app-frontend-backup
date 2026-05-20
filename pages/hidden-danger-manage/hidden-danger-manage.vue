@@ -141,7 +141,7 @@ const recordList = ref([
 		nodeName: '初审',
 		initiatorName: '徐三三',
 		timeText: '2026.3.12 12:30:00',
-		showArrow: false
+		showArrow: true
 	},
 	{
 		id: '2',
@@ -307,23 +307,33 @@ const onFilterConfirm = () => {
 	filterVisible.value = false;
 };
 
-/** 可进入详情页的状态：待审核进审核页，已验收进信息页 */
-const DETAIL_NAV_STATUS_KEYS = ['audit', 'accepted'];
+/** 进入隐患审核页（可编辑审核表单）的状态 */
+const REVIEW_NAV_STATUS_KEYS = ['new', 'returned', 'processing'];
+
+/** 进入隐患信息页：待审核可撤回，已验收为只读详情 */
+const INFO_NAV_STATUS_KEYS = ['audit', 'accepted'];
 
 const onCardClick = (item) => {
-	if (!DETAIL_NAV_STATUS_KEYS.includes(item.statusKey)) {
-		uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+	const statusKey = item?.statusKey;
+	if (!statusKey) {
 		return;
 	}
-	if (item.statusKey === 'audit') {
+
+	if (REVIEW_NAV_STATUS_KEYS.includes(statusKey)) {
 		uni.navigateTo({
-			url: `/pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review?id=${item.id}`
+			url: `/pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review?id=${item.id}&status=${statusKey}`
 		});
 		return;
 	}
-	uni.navigateTo({
-		url: `/pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information?id=${item.id}&status=${item.statusKey}`
-	});
+
+	if (INFO_NAV_STATUS_KEYS.includes(statusKey)) {
+		uni.navigateTo({
+			url: `/pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information?id=${item.id}&status=${statusKey}`
+		});
+		return;
+	}
+
+	uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
 };
 
 const onCreateTap = () => {
