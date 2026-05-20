@@ -20,6 +20,7 @@ import * as trainingRecords from './modules/training-records';
 import * as learningCenter from './modules/learning-center';
 import * as onlineCourse from './modules/online-course';
 import * as gradingTask from './modules/grading-task';
+import * as maintenance from './modules/maintenance';
 
 export const API = {
   login,
@@ -36,6 +37,7 @@ export const API = {
   onlineCourse,
   gradingTask,
   trainingRecords,
+  maintenance,
 };
 
 const install = function (app) {

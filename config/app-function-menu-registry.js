@@ -68,6 +68,16 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureProductionShiftHandover',
     pagePath: '/pages/production/shift-handover',
   },
+  appDeviceMaintenance: {
+    iconFile: 'feature-4',
+    i18nKey: 'system.homeFeatureDeviceMaintenance',
+    pagePath: '/pages/maintenance/maintenance',
+  },
+  appEquipmentMaintenance: {
+    iconFile: 'feature-4',
+    i18nKey: 'system.homeFeatureDeviceMaintenance',
+    pagePath: '/pages/maintenance/maintenance',
+  },
 
   // 兼容旧/示例 menuNo。后端统一后可以逐步删除这些别名。
   productionPanel: {

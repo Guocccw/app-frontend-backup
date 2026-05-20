@@ -92,6 +92,48 @@
       "path": "pages/device-card/rfid-management",
       "style": {}
     },
+    {
+      "path": "pages/maintenance/maintenance",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-detail",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-dispatch",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-handle",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-create",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-item-selector",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-item-create",
+      "style": {
+        "disableScroll": true
+      }
+    },
 
     {
       "path": "pages/energy/energy-overview",
