@@ -1,6 +1,6 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="阅卷" back-text="返回" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar title="阅卷" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<scroll-view class="body" scroll-y :show-scrollbar="false">
 			<view class="exam-banner">

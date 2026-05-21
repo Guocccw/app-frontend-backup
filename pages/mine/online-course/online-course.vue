@@ -64,12 +64,12 @@
 
         <view v-if="categoryOptions.length" class="filter-section">
           <text class="filter-section-title">课程分类</text>
-          <view class="filter-options">
+          <view class="filter-options filter-options--category">
             <view v-for="opt in categoryOptions" :key="opt.value" class="filter-chip"
-              :class="{ 'filter-chip--selected': draft.category === opt.value }"
-              @tap="toggleSingle('category', opt.value)">
+              :class="{ 'filter-chip--selected': isDraftSelected('category', opt.value) }"
+              @tap="toggleMulti('category', opt.value)">
               <text class="filter-chip-text">{{ opt.label }}</text>
-              <view v-if="draft.category === opt.value" class="filter-chip-corner" aria-hidden="true">
+              <view v-if="isDraftSelected('category', opt.value)" class="filter-chip-corner" aria-hidden="true">
                 <text class="filter-chip-corner-check">✓</text>
               </view>
             </view>
@@ -80,10 +80,10 @@
           <text class="filter-section-title">是否收藏</text>
           <view class="filter-options">
             <view v-for="opt in favoriteOptions" :key="opt.value" class="filter-chip"
-              :class="{ 'filter-chip--selected': draft.favorite === opt.value }"
-              @tap="toggleSingle('favorite', opt.value)">
+              :class="{ 'filter-chip--selected': isDraftSelected('favorite', opt.value) }"
+              @tap="toggleMulti('favorite', opt.value)">
               <text class="filter-chip-text">{{ opt.label }}</text>
-              <view v-if="draft.favorite === opt.value" class="filter-chip-corner" aria-hidden="true">
+              <view v-if="isDraftSelected('favorite', opt.value)" class="filter-chip-corner" aria-hidden="true">
                 <text class="filter-chip-corner-check">✓</text>
               </view>
             </view>
@@ -94,10 +94,10 @@
           <text class="filter-section-title">学习状态</text>
           <view class="filter-options filter-options--triple">
             <view v-for="opt in statusOptions" :key="opt.value" class="filter-chip"
-              :class="{ 'filter-chip--selected': draft.learnStatus === opt.value }"
-              @tap="toggleSingle('learnStatus', opt.value)">
+              :class="{ 'filter-chip--selected': isDraftSelected('learnStatus', opt.value) }"
+              @tap="toggleMulti('learnStatus', opt.value)">
               <text class="filter-chip-text">{{ opt.label }}</text>
-              <view v-if="draft.learnStatus === opt.value" class="filter-chip-corner" aria-hidden="true">
+              <view v-if="isDraftSelected('learnStatus', opt.value)" class="filter-chip-corner" aria-hidden="true">
                 <text class="filter-chip-corner-check">✓</text>
               </view>
             </view>
@@ -114,7 +114,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, computed } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
@@ -126,6 +126,7 @@ const filterVisible = ref(false);
 
 const categoryOptions = ref([]);
 const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
 const favoriteOptions = [
   { label: '我的收藏', value: 'fav' },
@@ -139,22 +140,23 @@ const statusOptions = [
   { label: '已完成', value: 'completed' },
 ];
 
+
 const applied = reactive({
-  category: null,
-  favorite: null,
-  learnStatus: null,
+  category: [],
+  favorite: [],
+  learnStatus: [],
 });
 
 const draft = reactive({
-  category: null,
-  favorite: null,
-  learnStatus: null,
+  category: [],
+  favorite: [],
+  learnStatus: [],
 });
 
 const cloneDraftFromApplied = () => {
-  draft.category = applied.category;
-  draft.favorite = applied.favorite;
-  draft.learnStatus = applied.learnStatus;
+  draft.category = [...applied.category];
+  draft.favorite = [...applied.favorite];
+  draft.learnStatus = [...applied.learnStatus];
 };
 
 const openFilter = () => {
@@ -166,20 +168,30 @@ const closeFilter = () => {
   filterVisible.value = false;
 };
 
-const toggleSingle = (key, value) => {
-  draft[key] = draft[key] === value ? null : value;
+const isDraftSelected = (key, value) => Array.isArray(draft[key]) && draft[key].includes(value);
+
+const toggleMulti = (key, value) => {
+  if (!Array.isArray(draft[key])) {
+    draft[key] = [];
+  }
+  const idx = draft[key].indexOf(value);
+  if (idx >= 0) {
+    draft[key].splice(idx, 1);
+  } else {
+    draft[key].push(value);
+  }
 };
 
 const resetDraft = () => {
-  draft.category = null;
-  draft.favorite = null;
-  draft.learnStatus = null;
+  draft.category = [];
+  draft.favorite = [];
+  draft.learnStatus = [];
 };
 
 const confirmFilter = () => {
-  applied.category = draft.category;
-  applied.favorite = draft.favorite;
-  applied.learnStatus = draft.learnStatus;
+  applied.category = [...draft.category];
+  applied.favorite = [...draft.favorite];
+  applied.learnStatus = [...draft.learnStatus];
   filterVisible.value = false;
   currentPage.value = 0;
   noMore.value = false;
@@ -188,11 +200,11 @@ const confirmFilter = () => {
 
 const buildListQuery = () => {
   const isFavor = [];
-  if (applied.favorite === 'fav') isFavor.push(true);
-  if (applied.favorite === 'unfav') isFavor.push(false);
-  const traineeStatus = applied.learnStatus ? [applied.learnStatus] : [];
+  if (applied.favorite.includes('fav')) isFavor.push(true);
+  if (applied.favorite.includes('unfav')) isFavor.push(false);
+  const traineeStatus = [...applied.learnStatus];
   // 后端字段名 className，语义为课程分类 id 列表
-  const className = applied.category ? [applied.category] : [];
+  const className = [...applied.category];
   return {
     courseName: keyword.value.trim(),
     isFavor,
@@ -205,23 +217,24 @@ const buildListQuery = () => {
  * 拉取当前组织下一级课程分类（parent 为空），用于筛选「课程分类」
  */
 const loadCourseClasses = async () => {
-  debugger
-  const uStore = userInfoStore();
-  const orgId = uStore.userInfo?.orgUnit?.id || uStore.userInfo?.orgId;
+  // debugger
+  console.log(userStore.userInfo, 'userStore.userInfo');
+
   if (!orgId) {
     categoryOptions.value = [];
     return;
   }
+
   try {
-    debugger
-    const res = await API.onlineCourse.getOnlineCourseClassList({
-      page: { page: 0, size: 500 },
+
+    let params = {
+      page: { page: 0, size: 99 },
       condition: {
         connect: 'AND',
         children: [
           {
             property: 'orgId',
-            value: [orgId],
+            value: [orgId.value],
             operator: 'EQ',
             connect: 'SINGLE',
             children: null,
@@ -235,16 +248,26 @@ const loadCourseClasses = async () => {
           },
         ],
       },
-    });
-    debugger
-    console.log(res, 'r22222222222222222222es');
+    }
 
-    const raw = res?.data ?? res?.content ?? res;
-    const list = Array.isArray(raw) ? raw : raw?.content || raw?.data || [];
-    categoryOptions.value = list.map((row) => ({
-      label: row.className || row.name || row.title || '—',
-      value: String(row.id),
-    }));
+    const res = await API.onlineCourse.getOnlineCourseClassList(params);
+
+    // console.log(res, 'r22222222222222222222es');
+
+    // debugger
+    if (res.status === "success") {
+      // categoryOptions.value = res.data
+      categoryOptions.value = res.data.map((row) => ({
+        label: row.className || row.name || row.title || '—',
+        value: String(row.id),
+      }));
+    }
+    // const raw = res?.data ?? res?.content ?? res;
+    // const list = Array.isArray(raw) ? raw : raw?.content || raw?.data || [];
+    // categoryOptions.value = list.map((row) => ({
+    //   label: row.className || row.name || row.title || '—',
+    //   value: String(row.id),
+    // }));
   } catch (e) {
     categoryOptions.value = [];
   }
@@ -381,7 +404,7 @@ const fetchCourseList = async (isRefresh = false) => {
 };
 
 onMounted(async () => {
-  // await loadCourseClasses();
+  loadCourseClasses();
   fetchCourseList();
 });
 
@@ -406,10 +429,6 @@ const toggleFavorite = async (item) => {
 
   const userInfo = userStore.userInfo;
 
-
-  // debugger
-  console.log(item.isFavor, 'item.isFavor');
-  // debugger
   if (item.isFavor) {
     const params = {
       courseId: item.id,
@@ -592,15 +611,26 @@ const onCardTap = (item) => {
   flex-wrap: nowrap;
 }
 
+/* 课程分类：每行最多 3 个，超出自动换行 */
+.filter-options--category .filter-chip {
+  flex: 0 0 calc((100% - 40rpx) / 3);
+  width: calc((100% - 40rpx) / 3);
+  max-width: calc((100% - 40rpx) / 3);
+}
+
 .filter-options--triple .filter-chip {
-  flex: 1 1 0;
-  min-width: 0;
+  // flex: 1 1 0;
+  // min-width: 0;
+  // height: 36px;
 }
 
 .filter-chip {
   position: relative;
   min-width: 0;
-  padding: 24rpx 20rpx;
+  // padding: 24rpx 20rpx;
+  // calc(33.33333% - 6.66667px)
+  width: calc(33.3% - 6.6px);
+  height: 36px;
   background: #f0f2f5;
   border-radius: 8rpx;
   border: 2rpx solid transparent;
@@ -612,7 +642,7 @@ const onCardTap = (item) => {
   overflow: hidden;
 }
 
-.filter-options:not(.filter-options--triple) .filter-chip {
+.filter-options:not(.filter-options--triple):not(.filter-options--category) .filter-chip {
   flex: 1;
 }
 
