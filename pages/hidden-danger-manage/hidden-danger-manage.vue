@@ -1,9 +1,7 @@
 <template>
 	<view class="hd-page">
 		<view class="hd-header app-gradient-header" :class="{ 'hd-header--gap': !filterVisible }">
-			<custom-nav-bar :title="isPageTitleHidden ? '' : '隐患记录'" :show-back="true"
-				:bg-color="isPageTitleHidden ? '#ffffff' : 'transparent'"
-				:tint-color="isPageTitleHidden ? '#333333' : '#ffffff'" :blur="false" />
+			<custom-nav-bar title="隐患记录" :showBack="true" bgColor="transparent" :tint-color="'#ffffff'" :blur="false" />
 
 			<view class="hd-search-row">
 				<view class="hd-search-box">
@@ -42,7 +40,7 @@
 					<text class="hd-filter-section-title">状态</text>
 					<view class="hd-filter-tags">
 						<view v-for="opt in statusOptions" :key="opt.value" class="hd-filter-tag"
-							:class="{ 'hd-filter-tag--active': isDraftStatusActive(opt.value) }" hover-class="hd-filter-tag--hover"
+							:class="{ 'hd-filter-tag--active': draftStatus === opt.value }" hover-class="hd-filter-tag--hover"
 							:hover-stay-time="100" @click="onSelectStatus(opt.value)">
 							<text class="hd-filter-tag-txt">{{ opt.label }}</text>
 						</view>
@@ -112,12 +110,6 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-import { API } from '@/api/index.js';
-import { userInfoStore } from '@/stores/user';
-const userStore = userInfoStore();
-const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
 
 /** 搜索关键词：后续对接列表接口时作为 query 参数 */
 const searchKeyword = ref('');
@@ -216,40 +208,17 @@ const STATUS_LABEL_MAP = {
 	accepted: '已验收'
 };
 
-/** 筛选项 value -> 接口 BugReportStatusEnum */
-const STATUS_API_MAP = {
-	new: 'XINJIAN',
-	returned: 'TUIHUI',
-	audit: 'DAISHENHE',
-	processing: 'YISHENHE',
-	done: 'YICHULI',
-	accepted: 'YIYANSHOU'
-};
-
 const filterVisible = ref(false);
-/** 草稿/已应用状态均为多选；含 all 表示「综合」不过滤 */
-const draftStatuses = ref(['all']);
-const appliedStatuses = ref(['all']);
-
-const isDraftStatusActive = (value) => draftStatuses.value.includes(value);
+const draftStatus = ref('all');
+const appliedStatus = ref('all');
 
 const displayList = computed(() => {
-	const selected = appliedStatuses.value.filter((v) => v !== 'all');
-	if (!selected.length) {
+	if (appliedStatus.value === 'all') {
 		return recordList.value;
 	}
-	const labels = selected.map((key) => STATUS_LABEL_MAP[key]).filter(Boolean);
-	return recordList.value.filter((item) => labels.includes(item.statusLabel));
+	const label = STATUS_LABEL_MAP[appliedStatus.value];
+	return recordList.value.filter((item) => item.statusLabel === label);
 });
-
-/** 将已选状态转为接口 status IN 条件值；综合或未选具体状态时返回 null */
-const getStatusApiValues = (statusKeys) => {
-	const selected = (statusKeys || []).filter((v) => v !== 'all');
-	if (!selected.length) {
-		return null;
-	}
-	return selected.map((key) => STATUS_API_MAP[key]).filter(Boolean);
-};
 
 // 加载状态
 const loading = ref(false);
@@ -279,84 +248,29 @@ const fetchHiddenDangerList = async (isRefresh = false) => {
 	}
 
 	loading.value = true;
+
 	try {
 
-		const params = {
-			page: {
-				orders: [{ property: 'code', direction: 'DESC' }],
-				page: currentPage.value,
-				size: pageSize,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-				children: [
-					{
-						property: 'orgId',
-						value: [orgId.value],
-						operator: 'EQ',
-						connect: 'SINGLE',
-						children: null,
-					},
-					{
-						property: 'isDelete',
-						value: [false],
-						operator: 'EQ',
-						connect: 'SINGLE',
-						children: null,
-					},
-					{
-						property: 'processTodo',
-						value: ['1'],
-						operator: 'IN',
-						connect: 'SINGLE',
-						children: null,
-					},
-				],
-			},
-			addition: {
-			},
-		};
-		const statusApiValues = getStatusApiValues(appliedStatuses.value);
-		if (statusApiValues?.length) {
-			params.condition.children.push({
-				property: 'status',
-				value: statusApiValues,
-				operator: 'IN',
-				connect: 'SINGLE',
-				children: null,
-			});
-		}
-		const res = await API.shiftHandover.getBugReports(params);
-		// debugger
-		if (res.status == 'success') {
-			// recordList.value = res.data;
-		}
 	} catch (error) {
-		if (currentPage.value > 0) {
-			currentPage.value--;
+		if (currentPage.value == 0) {
+			recordList.value = [];
 		}
+		noMore.value = true;
 	} finally {
-		// debugger
-		loading.value = false;
-		// loadMoreLoading.value = false;
+		setTimeout(() => {
+			loading.value = false;
+			loadMoreLoading.value = false;
+		}, 3000)
+
 	}
 }
 
-onLoad(() => {
-	fetchHiddenDangerList(true);
-});
-
-
 const onSearchConfirm = () => {
 	const kw = (searchKeyword.value || '').trim();
-	// uni.showToast({
-	// 	title: kw ? `搜索：${kw}` : '请输入查询条件',
-	// 	icon: 'none'
-	// });
+	uni.showToast({
+		title: kw ? `搜索：${kw}` : '请输入查询条件',
+		icon: 'none'
+	});
 };
 
 const onScanTap = () => {
@@ -370,7 +284,7 @@ const onFilterTap = () => {
 		closeFilter();
 		return;
 	}
-	draftStatuses.value = [...appliedStatuses.value];
+	draftStatus.value = appliedStatus.value;
 	filterVisible.value = true;
 };
 
@@ -379,29 +293,16 @@ const closeFilter = () => {
 };
 
 const onSelectStatus = (value) => {
-	// 「综合」与其它状态互斥：选综合即清空具体状态筛选
-	if (value === 'all') {
-		draftStatuses.value = ['all'];
-		return;
-	}
-	let next = draftStatuses.value.filter((v) => v !== 'all');
-	const index = next.indexOf(value);
-	if (index >= 0) {
-		next = next.filter((v) => v !== value);
-	} else {
-		next = [...next, value];
-	}
-	draftStatuses.value = next.length ? next : ['all'];
+	draftStatus.value = value;
 };
 
 const onFilterReset = () => {
-	draftStatuses.value = ['all'];
+	draftStatus.value = 'all';
 };
 
 const onFilterConfirm = () => {
-	appliedStatuses.value = [...draftStatuses.value];
+	appliedStatus.value = draftStatus.value;
 	filterVisible.value = false;
-	fetchHiddenDangerList(true);
 };
 
 /** 进入隐患审核页（可编辑审核表单）的状态 */
@@ -468,7 +369,8 @@ onMounted(() => {
 .hd-page {
 	display: flex;
 	flex-direction: column;
-	min-height: 100vh;
+	height: 100vh;
+	overflow: hidden;
 	background-color: $appBgColor;
 	box-sizing: border-box;
 }
@@ -668,6 +570,7 @@ onMounted(() => {
 	width: 72rpx;
 	height: 72rpx;
 	border-radius: 16rpx;
+	// background-color: rgba(255, 255, 255, 0.22);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -745,8 +648,8 @@ onMounted(() => {
 	left: 50%;
 	bottom: 8rpx;
 	transform: translateX(-50%);
-	width: 78rpx;
-	height: 4rpx;
+	width: 48rpx;
+	height: 6rpx;
 	background-color: #ffffff;
 	border-radius: 6rpx;
 }
@@ -791,6 +694,7 @@ onMounted(() => {
 	flex: 1;
 	height: 0;
 	min-height: 0;
+	overflow: hidden;
 	box-sizing: border-box;
 }
 
@@ -800,15 +704,11 @@ onMounted(() => {
 }
 
 .hd-card {
-	background-color: $appLightBgColor;
+	background-color: #ffffff;
 	border-radius: 24rpx;
 	padding: 28rpx 28rpx 24rpx;
 	margin-bottom: 24rpx;
-	padding: 28rpx;
 	box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
-	background-image: url("~@/static/image/todo/item_bg.png");
-	background-repeat: no-repeat;
-	background-origin: 100% 100%;
 	box-sizing: border-box;
 }
 
