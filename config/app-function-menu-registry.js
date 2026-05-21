@@ -124,6 +124,12 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureDeviceCockpit',
     pagePath: '/pages/cockpit/cockpit',
   },
+
+  appEquipmentHazard: {
+    iconFile: 'feature-4',
+    i18nKey: 'system.homeFeatureHazardManagement',
+    pagePath: '/pages/hidden-danger-manage/hidden-danger-manage',
+  },
 };
 
 /** 与 `pages.json` tabBar（含 midButton）路径一致，需走 switchTab */
@@ -180,13 +186,9 @@ export function enrichDeskMenuFeatureItem(item, t) {
     };
   }
 
-  const icon = entry.iconFile
-    ? resolveMenuIconPath(entry.iconFile)
-    : item.icon;
+  const icon = entry.iconFile ? resolveMenuIconPath(entry.iconFile) : item.icon;
   const label =
-    entry.i18nKey && typeof t === 'function'
-      ? t(entry.i18nKey)
-      : item.label;
+    entry.i18nKey && typeof t === 'function' ? t(entry.i18nKey) : item.label;
   const pagePath = String(entry.pagePath).trim();
   const appNavigateUrl = pagePath.startsWith('/') ? pagePath : `/${pagePath}`;
 
