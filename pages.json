@@ -403,6 +403,7 @@
       "path": "pages/mine/training-records/training-records",
       "style": {
         "navigationStyle": "custom",
+        "disableScroll": true,
         "app-plus": {
           "titleNView": false
         }

@@ -5,12 +5,8 @@
     <scroll-view class="hda-scroll" scroll-y :show-scrollbar="false">
       <view class="hda-content">
         <view class="hda-section">
-          <view
-            class="hda-section-head"
-            hover-class="hda-section-head--hover"
-            :hover-stay-time="100"
-            @click="isSectionExpanded = !isSectionExpanded"
-          >
+          <view class="hda-section-head" hover-class="hda-section-head--hover" :hover-stay-time="100"
+            @click="isSectionExpanded = !isSectionExpanded">
             <view class="hda-section-title-wrap">
               <view class="hda-section-bar" />
               <text class="hda-section-title">基础信息</text>
@@ -25,26 +21,16 @@
                 <text class="hda-field-label">设备</text>
               </view>
               <view class="hda-field-value-wrap">
-                <view
-                  class="hda-field-select"
-                  hover-class="hda-field--hover"
-                  :hover-stay-time="100"
-                  @click="onSelectEquipment"
-                >
-                  <text
-                    class="hda-field-placeholder"
-                    :class="{ 'hda-field-value--filled': form.equipment }"
-                  >
+                <view class="hda-field-select" hover-class="hda-field--hover" :hover-stay-time="100"
+                  @click="onSelectEquipment">
+                  <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.equipment }">
                     {{ form.equipment || '扫码/选择设备' }}
                   </text>
                 </view>
-                <view
-                  class="hda-scan-btn"
-                  hover-class="hda-scan-btn--hover"
-                  :hover-stay-time="100"
-                  @click.stop="onScanEquipment"
-                >
-                  <image class="hda-scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" />
+                <view class="hda-scan-btn" hover-class="hda-scan-btn--hover" :hover-stay-time="100"
+                  @click.stop="onScanEquipment">
+                  <image class="hda-scan-icon" src="/static/image/hidden-danger-manage/scan-code.png"
+                    mode="aspectFit" />
                 </view>
               </view>
             </view>
@@ -53,28 +39,16 @@
               <view class="hda-field-label-row">
                 <text class="hda-field-label">故障部位</text>
               </view>
-              <input
-                v-model="form.faultPart"
-                class="hda-input"
-                type="text"
-                placeholder="请输入"
-                placeholder-class="hda-input-ph"
-              />
+              <input v-model="form.faultPart" class="hda-input" type="text" placeholder="请输入"
+                placeholder-class="hda-input-ph" />
             </view>
 
-            <view
-              class="hda-field hda-field--select"
-              hover-class="hda-field--hover"
-              :hover-stay-time="100"
-              @click="openDatetimePicker('discoverTime')"
-            >
+            <view class="hda-field hda-field--select" hover-class="hda-field--hover" :hover-stay-time="100"
+              @click="openDatetimePicker('discoverTime')">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">发现时间</text>
               </view>
-              <text
-                class="hda-field-placeholder"
-                :class="{ 'hda-field-value--filled': form.discoverTime }"
-              >
+              <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.discoverTime }">
                 {{ form.discoverTime || '请输入时间' }}
               </text>
             </view>
@@ -83,45 +57,26 @@
               <view class="hda-field-label-row">
                 <text class="hda-field-label">发现地点</text>
               </view>
-              <input
-                v-model="form.discoverPlace"
-                class="hda-input"
-                type="text"
-                placeholder="请输入"
-                placeholder-class="hda-input-ph"
-              />
+              <input v-model="form.discoverPlace" class="hda-input" type="text" placeholder="请输入"
+                placeholder-class="hda-input-ph" />
             </view>
 
-            <view
-              class="hda-field hda-field--select"
-              hover-class="hda-field--hover"
-              :hover-stay-time="100"
-              @click="openSpecialtyPicker"
-            >
+            <view class="hda-field hda-field--select" hover-class="hda-field--hover" :hover-stay-time="100"
+              @click="openSpecialtyPicker">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">专业</text>
               </view>
-              <text
-                class="hda-field-placeholder"
-                :class="{ 'hda-field-value--filled': form.specialty }"
-              >
+              <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.specialty }">
                 {{ form.specialty || '请选择' }}
               </text>
             </view>
 
-            <view
-              class="hda-field hda-field--select"
-              hover-class="hda-field--hover"
-              :hover-stay-time="100"
-              @click="openDatetimePicker('expectedTime')"
-            >
+            <view class="hda-field hda-field--select" hover-class="hda-field--hover" :hover-stay-time="100"
+              @click="openDatetimePicker('expectedTime')">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">期望处理时间</text>
               </view>
-              <text
-                class="hda-field-placeholder"
-                :class="{ 'hda-field-value--filled': form.expectedTime }"
-              >
+              <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.expectedTime }">
                 {{ form.expectedTime || '请选择' }}
               </text>
             </view>
@@ -129,32 +84,17 @@
             <view class="hda-field hda-field--block">
               <text class="hda-field-label hda-field-label--block">症状</text>
               <view class="hda-symptom-block">
-                <textarea
-                  v-model="form.symptom"
-                  class="hda-textarea"
-                  placeholder="请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报"
-                  placeholder-class="hda-textarea-ph"
-                  maxlength="500"
-                  :show-confirm-bar="false"
-                  :auto-height="false"
-                />
+                <textarea v-model="form.symptom" class="hda-textarea" placeholder="请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报"
+                  placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
 
                 <view class="hda-media-actions">
-                  <view
-                    class="hda-media-btn"
-                    hover-class="hda-media-btn--hover"
-                    :hover-stay-time="100"
-                    @click="onChooseImage"
-                  >
+                  <view class="hda-media-btn" hover-class="hda-media-btn--hover" :hover-stay-time="100"
+                    @click="onChooseImage">
                     <u-icon name="camera-fill" size="32rpx" color="#006fff" />
                     <text class="hda-media-btn-txt">上传照片</text>
                   </view>
-                  <view
-                    class="hda-media-btn"
-                    hover-class="hda-media-btn--hover"
-                    :hover-stay-time="100"
-                    @click="onRecordVoice"
-                  >
+                  <view class="hda-media-btn" hover-class="hda-media-btn--hover" :hover-stay-time="100"
+                    @click="onRecordVoice">
                     <u-icon name="mic" size="32rpx" color="#006fff" />
                     <text class="hda-media-btn-txt">语音录入</text>
                   </view>
@@ -162,12 +102,7 @@
 
                 <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
                   <view class="hda-audio-wave">
-                    <view
-                      v-for="n in 5"
-                      :key="n"
-                      class="hda-audio-bar"
-                      :style="{ height: audioBarHeights[n - 1] }"
-                    />
+                    <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
                   </view>
                   <text class="hda-audio-duration">{{ form.audioDuration }}</text>
                   <view class="hda-audio-play">
@@ -177,12 +112,7 @@
 
                 <view v-if="form.images.length" class="hda-images">
                   <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
-                    <image
-                      class="hda-image"
-                      :src="img"
-                      mode="aspectFill"
-                      @click="onPreviewImage(imgIdx)"
-                    />
+                    <image class="hda-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
                     <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
                       <u-icon name="close" size="20rpx" color="#ffffff" />
                     </view>
@@ -198,45 +128,33 @@
     </scroll-view>
 
     <view class="hda-footer">
-      <view
-        class="hda-footer-btn hda-footer-btn--ghost"
-        hover-class="hda-footer-btn--active"
-        :hover-stay-time="100"
-        @click="onDelete"
-      >
+      <view class="hda-footer-btn hda-footer-btn--ghost" hover-class="hda-footer-btn--active" :hover-stay-time="100"
+        @click="onDelete">
         <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">删除</text>
       </view>
-      <view
-        class="hda-footer-btn hda-footer-btn--primary"
-        hover-class="hda-footer-btn--active"
-        :hover-stay-time="100"
-        @click="onSubmit"
-      >
+      <view class="hda-footer-btn hda-footer-btn--primary" hover-class="hda-footer-btn--active" :hover-stay-time="100"
+        @click="onSubmit">
         <text class="hda-footer-btn-txt">提交上报</text>
       </view>
     </view>
 
-    <u-datetime-picker
-      :show="datetimePickerShow"
-      v-model="datetimePickerValue"
-      mode="datetime"
-      @confirm="onDatetimeConfirm"
-      @cancel="datetimePickerShow = false"
-      @close="datetimePickerShow = false"
-    />
+    <u-datetime-picker :show="datetimePickerShow" v-model="datetimePickerValue" mode="datetime"
+      @confirm="onDatetimeConfirm" @cancel="datetimePickerShow = false" @close="datetimePickerShow = false" />
 
-    <u-picker
-      :show="specialtyPickerShow"
-      :columns="specialtyColumns"
-      @confirm="onSpecialtyConfirm"
-      @cancel="specialtyPickerShow = false"
-      @close="specialtyPickerShow = false"
-    />
+    <u-picker :show="specialtyPickerShow" :columns="specialtyColumns" @confirm="onSpecialtyConfirm"
+      @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
   </view>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { reactive, ref, computed, onMounted } from 'vue';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+
+const userStore = userInfoStore();
+const userInfo = userStore.userInfo;
+const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+
 
 const isSectionExpanded = ref(true);
 const maxImageCount = 9;
@@ -263,7 +181,10 @@ const specialtyPickerShow = ref(false);
 const specialtyColumns = [['机械', '电气', '仪表', '工艺']];
 
 const onSelectEquipment = () => {
-  uni.showToast({ title: '选择设备（待接入）', icon: 'none' });
+  uni.navigateTo({
+    url: `/pages/production/abnormal-report-selector?type=equipment&orgId=${orgId.value}`,
+  })
+  // uni.showToast({ title: '选择设备（待接入）', icon: 'none' });
 };
 
 const onScanEquipment = () => {
@@ -386,7 +307,7 @@ const onSubmit = () => {
     isSubmitting.value = false;
     uni.showToast({ title: '提交成功', icon: 'success' });
     setTimeout(() => {
-      uni.navigateBack({ fail: () => {} });
+      uni.navigateBack({ fail: () => { } });
     }, 1200);
   }, 600);
 };

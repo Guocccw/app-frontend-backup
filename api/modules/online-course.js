@@ -30,8 +30,41 @@ export const getOnlineCourseList = async (params = {}) => {
 };
 
 // 获取课程分类分页查询（条件查询），与列表接口同前缀便于网关转发
-export const getOnlineCourseClassList = async params =>
-  await POST('/leapower-learning/w/trainCourseClasss', params);
+export const getOnlineCourseClassList = async params => {
+  const {
+    page = {
+      page: 0,
+      size: 10,
+    },
+    condition = {
+      connect: 'AND',
+      children: [
+        {
+          property: 'orgId',
+          operator: 'EQ',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'parent',
+          value: [],
+          operator: 'IS_NULL',
+          connect: 'SINGLE',
+          children: null,
+        },
+      ],
+    },
+  } = params;
+
+  const requestData = {
+    page,
+    condition,
+  };
+  // console.log(requestData, 'reque7777777777777777777777777stData');
+  // debugger;
+
+  return await POST('/leapower-learning/w/trainCourseClasss', requestData);
+};
 
 // 获取线上课程详情
 export const getOnlineCourseInfo = async id =>

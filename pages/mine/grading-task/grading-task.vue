@@ -1,12 +1,12 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="阅卷任务" back-text="返回" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar title="阅卷任务" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="toolbar">
 			<view class="search-box">
 				<uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
 				<input class="search-input" type="text" confirm-type="search" placeholder="请输入姓名"
-					placeholder-class="search-placeholder" v-model="keyword" />
+					placeholder-class="search-placeholder" v-model="keyword" @confirm="onSearchConfirm" />
 				<view v-if="keyword.trim()" class="search-clear" hover-class="search-clear--active" @tap="keyword = ''">
 					<uni-icons type="clear" size="18" color="#b8c1cc" />
 				</view>
@@ -14,17 +14,21 @@
 		</view>
 
 		<view class="tabs">
-			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'pending' }" @tap="activeTab = 'pending'">
+			<!-- activeTab = 'pending' -->
+			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'pending' }" @tap="activeTabClick('pending')">
 				<text class="tab-text">待阅卷</text>
 				<view v-if="pendingTotal > 0" class="tab-badge">{{ pendingTotal > 99 ? '99+' : pendingTotal }}</view>
 			</view>
-			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'done' }" @tap="activeTab = 'done'">
+			<!-- activeTab = 'done -->
+			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'done' }" @tap="activeTabClick('done')">
 				<text class="tab-text">已阅卷</text>
 				<uni-icons v-if="gradedTotal > 0" class="tab-side-icon" type="checkbox-filled" size="16" color="#3278ee" />
 			</view>
 		</view>
 
-		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false">
+		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
+			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
+			@scrolltolower="loadMore">
 			<view v-for="item in displayList" :key="item.id" class="task-card" hover-class="task-card--active">
 				<view class="task-main">
 					<view class="info-row">
@@ -54,7 +58,7 @@
 				</view>
 			</view>
 
-			<view v-if="!displayList.length" class="empty-tip">
+			<view v-if="!listLoading && !displayList.length" class="empty-tip">
 				<uni-icons type="info" size="40" color="#d9d9d9" />
 				<text class="empty-tip-text">{{ emptyHint }}</text>
 			</view>
@@ -64,15 +68,44 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+
+const userStore = userInfoStore();
+const userInfo = userStore.userInfo;
+
+const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+const judgeId = computed(() => userInfo?.accountId || userInfo?.id || '');
 
 const keyword = ref('');
 const activeTab = ref('pending');
 
-/** 接入接口后改为请求结果；当前为原型演示数据 */
-const taskList = ref([
+const pendingList = ref([]);
+const gradedList = ref([]);
+const displayList = computed(() => (activeTab.value === 'pending' ? pendingList.value : gradedList.value));
+
+const pendingTotal = ref(0);
+const gradedTotal = ref(0);
+
+const PAGE_SIZE = 15;
+const pendingPage = ref(0);
+const gradedPage = ref(0);
+const pendingNoMore = ref(false);
+const gradedNoMore = ref(false);
+const listLoading = ref(false);
+const loadMoreLoading = ref(false);
+const isRefreshing = ref(false);
+
+const emptyHint = computed(() => {
+	if (keyword.value.trim()) return '未找到匹配的姓名';
+	return activeTab.value === 'pending' ? '暂无待阅卷任务' : '暂无已阅卷记录';
+});
+
+/** 接口无数据时的演示数据，对接完成后可删除 */
+const MOCK_PENDING_LIST = [
 	{
-		id: '1',
+		id: 'mock-pending-1',
 		examName: '安全培训考试',
 		name: '张三',
 		dept: '人事部',
@@ -80,7 +113,7 @@ const taskList = ref([
 		status: 'pending',
 	},
 	{
-		id: '2',
+		id: 'mock-pending-2',
 		examName: '安全培训考试',
 		name: '李四',
 		dept: '生产一部',
@@ -88,15 +121,18 @@ const taskList = ref([
 		status: 'pending',
 	},
 	{
-		id: '3',
+		id: 'mock-pending-3',
 		examName: '设备操作规程考核',
 		name: '王五',
 		dept: '设备管理部设备管理室',
 		submitTime: '2022-09-19 16:20:00',
 		status: 'pending',
 	},
+];
+
+const MOCK_GRADED_LIST = [
 	{
-		id: '4',
+		id: 'mock-graded-1',
 		examName: '消防安全知识测验',
 		name: '赵六',
 		dept: '安环部',
@@ -105,7 +141,7 @@ const taskList = ref([
 		score: 88,
 	},
 	{
-		id: '5',
+		id: 'mock-graded-2',
 		examName: '安全培训考试',
 		name: '钱七',
 		dept: '仓储中心',
@@ -113,23 +149,240 @@ const taskList = ref([
 		status: 'graded',
 		score: 92,
 	},
-]);
+];
 
-const pendingTotal = computed(() => taskList.value.filter((t) => t.status === 'pending').length);
-const gradedTotal = computed(() => taskList.value.filter((t) => t.status === 'graded').length);
-
-const displayList = computed(() => {
+const filterMockList = (list) => {
 	const k = keyword.value.trim();
-	const byTab = taskList.value.filter((t) =>
-		activeTab.value === 'pending' ? t.status === 'pending' : t.status === 'graded'
-	);
-	if (!k) return byTab;
-	return byTab.filter((t) => t.name.includes(k));
+	if (!k) return list;
+	return list.filter((t) => t.name.includes(k));
+};
+
+/** 首屏无数据时用假数据填充，便于联调前预览 */
+const fillPendingMockIfNeeded = () => {
+	if (pendingPage.value !== 0 || pendingList.value.length) return;
+	const mock = filterMockList(MOCK_PENDING_LIST);
+	if (!mock.length) return;
+	pendingList.value = mock;
+	pendingTotal.value = mock.length;
+	pendingNoMore.value = true;
+};
+
+const fillGradedMockIfNeeded = () => {
+	if (gradedPage.value !== 0 || gradedList.value.length) return;
+	const mock = filterMockList(MOCK_GRADED_LIST);
+	if (!mock.length) return;
+	gradedList.value = mock;
+	gradedTotal.value = mock.length;
+	gradedNoMore.value = true;
+};
+
+const formatDateTime = (ts) => {
+	if (ts == null || ts === '') return '--';
+	const n = Number(ts);
+	const d = n ? new Date(n) : new Date(ts);
+	if (Number.isNaN(d.getTime())) return '--';
+	const y = d.getFullYear();
+	const m = String(d.getMonth() + 1).padStart(2, '0');
+	const day = String(d.getDate()).padStart(2, '0');
+	const h = String(d.getHours()).padStart(2, '0');
+	const min = String(d.getMinutes()).padStart(2, '0');
+	const s = String(d.getSeconds()).padStart(2, '0');
+	return `${y}-${m}-${day} ${h}:${min}:${s}`;
+};
+
+const mapUnFinishItem = (item) => ({
+	id: item.id,
+	examName: item.examName || '',
+	name: item.personName || '',
+	dept: item.depName || item.suppName || '',
+	submitTime: formatDateTime(item.submitDate),
+	status: 'pending',
 });
 
-const emptyHint = computed(() => {
-	if (keyword.value.trim()) return '未找到匹配的姓名';
-	return activeTab.value === 'pending' ? '暂无待阅卷任务' : '暂无已阅卷记录';
+const mapFinishItem = (item) => ({
+	id: item.id,
+	examName: item.examName || '',
+	name: item.personName || '',
+	dept: item.depName || item.suppName || '',
+	submitTime: formatDateTime(item.submitDate),
+	status: 'graded',
+	score: item.scoreResult,
+});
+
+/** 组织 + 阅卷人 + 可选姓名模糊查询 */
+const buildCondition = () => {
+	const children = [
+		{
+			property: 'orgId',
+			value: [orgId.value],
+			operator: 'EQ',
+			connect: 'SINGLE',
+			children: null,
+		},
+		{
+			property: 'judgeId',
+			value: judgeId.value ? [judgeId.value] : [],
+			operator: 'EQ',
+			connect: 'SINGLE',
+			children: null,
+		},
+	];
+	const k = keyword.value.trim();
+	if (k) {
+		children.push({
+			property: 'personName',
+			value: [k],
+			operator: 'LIKE',
+			connect: 'SINGLE',
+			children: null,
+		});
+	}
+	return {
+		connect: 'AND',
+		children,
+	};
+};
+
+const fetchTaskList = async (isRefresh = false) => {
+	if (isRefresh) {
+		pendingPage.value = 0;
+		pendingNoMore.value = false;
+		pendingList.value = [];
+	}
+	if (pendingNoMore.value && !isRefresh) return;
+
+	listLoading.value = pendingPage.value === 0;
+	try {
+		const params = {
+			page: {
+				page: pendingPage.value,
+				size: PAGE_SIZE,
+			},
+			condition: buildCondition(),
+			addition: null,
+		};
+		const res = await API.gradingTask.searchPostUnFinish(params);
+		if (res.status !== 'success') {
+			throw new Error('request failed');
+		}
+		const rows = (res.data || []).map(mapUnFinishItem);
+		if (isRefresh || pendingPage.value === 0) {
+			pendingList.value = rows;
+		} else {
+			pendingList.value = [...pendingList.value, ...rows];
+		}
+		const pageable = res.pageable || {};
+		pendingTotal.value = pageable.totalElements ?? 0;
+		pendingNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
+		fillPendingMockIfNeeded();
+	} catch (error) {
+		if (pendingPage.value > 0) {
+			pendingPage.value--;
+		}
+		fillPendingMockIfNeeded();
+		if (!pendingList.value.length) {
+			uni.showToast({ title: '待阅卷列表加载失败', icon: 'none' });
+		}
+	} finally {
+		listLoading.value = false;
+	}
+};
+
+const searchPostFinish = async (isRefresh = false) => {
+	if (isRefresh) {
+		gradedPage.value = 0;
+		gradedNoMore.value = false;
+		gradedList.value = [];
+	}
+	if (gradedNoMore.value && !isRefresh) return;
+
+	listLoading.value = gradedPage.value === 0;
+	try {
+		const params = {
+			page: {
+				page: gradedPage.value,
+				size: PAGE_SIZE,
+			},
+			condition: buildCondition(),
+			addition: null,
+		};
+		const res = await API.gradingTask.searchPostFinish(params);
+		if (res.status !== 'success') {
+			throw new Error('request failed');
+		}
+		const rows = (res.data || []).map(mapFinishItem);
+		if (isRefresh || gradedPage.value === 0) {
+			gradedList.value = rows;
+		} else {
+			gradedList.value = [...gradedList.value, ...rows];
+		}
+		const pageable = res.pageable || {};
+		gradedTotal.value = pageable.totalElements ?? 0;
+		gradedNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
+		fillGradedMockIfNeeded();
+	} catch (error) {
+		if (gradedPage.value > 0) {
+			gradedPage.value--;
+		}
+		fillGradedMockIfNeeded();
+		if (!gradedList.value.length) {
+			uni.showToast({ title: '已阅卷列表加载失败', icon: 'none' });
+		}
+	} finally {
+		listLoading.value = false;
+	}
+};
+
+const reloadCurrentList = async (isRefresh = false) => {
+	if (activeTab.value === 'pending') {
+		await fetchTaskList(isRefresh);
+		return;
+	}
+	await searchPostFinish(isRefresh);
+};
+
+const activeTabClick = (tab) => {
+	if (activeTab.value === tab) return;
+	activeTab.value = tab;
+	reloadCurrentList(true);
+};
+
+const onSearchConfirm = () => {
+	reloadCurrentList(true);
+};
+
+const onRefresh = async () => {
+	isRefreshing.value = true;
+	try {
+		await reloadCurrentList(true);
+	} finally {
+		isRefreshing.value = false;
+	}
+};
+
+const onRefreshRestore = () => {
+	isRefreshing.value = false;
+};
+
+const loadMore = async () => {
+	const noMore = activeTab.value === 'pending' ? pendingNoMore.value : gradedNoMore.value;
+	if (noMore || loadMoreLoading.value || listLoading.value) return;
+
+	loadMoreLoading.value = true;
+	if (activeTab.value === 'pending') {
+		pendingPage.value++;
+	} else {
+		gradedPage.value++;
+	}
+	try {
+		await reloadCurrentList(false);
+	} finally {
+		loadMoreLoading.value = false;
+	}
+};
+
+onMounted(() => {
+	reloadCurrentList(true);
 });
 
 const onPrimaryAction = (item) => {
@@ -163,6 +416,7 @@ const onPrimaryAction = (item) => {
 
 .toolbar {
 	padding: 16rpx 24rpx 8rpx;
+	background: #ffffff;
 }
 
 .search-box {
@@ -170,7 +424,7 @@ const onPrimaryAction = (item) => {
 	align-items: center;
 	height: 72rpx;
 	padding: 0 24rpx;
-	background: #ffffff;
+	background: #f2f4f7;
 	border-radius: 36rpx;
 	box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
@@ -212,7 +466,7 @@ const onPrimaryAction = (item) => {
 	align-items: center;
 	padding: 12rpx 24rpx 20rpx;
 	gap: 100rpx;
-	background: transparent;
+	background: #ffffff;
 }
 
 .tab-item {
@@ -266,7 +520,7 @@ const onPrimaryAction = (item) => {
 	flex: 1;
 	height: 0;
 	box-sizing: border-box;
-	padding: 0 24rpx;
+	padding: 10rpx 24rpx;
 }
 
 .task-card {

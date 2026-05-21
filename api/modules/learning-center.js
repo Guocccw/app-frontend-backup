@@ -6,7 +6,7 @@ export const getMyExamList = async (params = {}) => {
     page = {
       orders: [{ direction: 'DESC', property: 'id' }],
       page: 0,
-      size: 10,
+      size: 15,
     },
     condition = {
       property: null,
@@ -41,42 +41,14 @@ export const getMyExamList = async (params = {}) => {
   };
   return await POST(
     '/leapower-learning/w/trainExamAccounts/searchMyExam',
-    params
+    requestData
   );
 };
 
 // /leapower-learning/w/trainCourseTraineeRels/searchMyTrain
 // 当前培训 / 历史培训（我的培训分页）
 export const searchMyTrain = async (params = {}) => {
-  // const {
-  //   courseName = '',
-  //   isFavor = [],
-  //   traineeStatus = [],
-  //   className = [],
-  //   page = {
-  //     orders: [{ direction: 'DESC' }],
-  //     page: 0,
-  //     size: 10,
-  //   },
-  // } = params;
-  // debugger;
-  // const requestData = {
-  //   courseName,
-  //   isFavor,
-  //   traineeStatus,
-  //   className,
-  //   page,
-  // };
-
-  // {"page":{"orders":[{"property":"id","direction":"DESC"}],"page":0,"size":15},
-  // "condition":{"property":null,"value":null,"type":null,"operator":null,"connect":"AND",
-  // "children":[{"property":"orgId","value":["604034056782368769"],"operator":"EQ","connect":"SINGLE","children":null},{"property":"isDelete","value":[false],"operator":"EQ","connect":"SINGLE","children":null},{"property":"taskStatusTemp","value":["not_started"],"operator":"IN","connect":"SINGLE"},{"property":"traineeStatus","value":["completed"],"operator":"IN","connect":"SINGLE"}]},"addition":null}
-
   const {
-    // courseName = '',
-    // isFavor = [],
-    // traineeStatus = [],
-    // className = [],
     page = {
       orders: [{ direction: 'DESC', property: 'id' }],
       page: 0,
@@ -100,20 +72,6 @@ export const searchMyTrain = async (params = {}) => {
           property: 'isDelete',
           value: [false],
           operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'taskStatusTemp',
-          value: ['not_started'],
-          operator: 'IN',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'traineeStatus',
-          value: ['completed'],
-          operator: 'IN',
           connect: 'SINGLE',
           children: null,
         },
