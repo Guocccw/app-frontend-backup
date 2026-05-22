@@ -710,6 +710,11 @@ onMounted(() => {
 	margin-bottom: 24rpx;
 	box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
 	box-sizing: border-box;
+
+	background-image: url(/static/image/todo/item_bg.png);
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	background-position: center 2px;
 }
 
 .hd-card--hover {
