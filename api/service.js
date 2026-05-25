@@ -1,4 +1,6 @@
+import { $t } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
+import { userInfoStore } from '@/stores/user';
 
 function getCodeMessage(code) {
   const codeMessage = {
@@ -20,6 +22,41 @@ function getCodeMessage(code) {
     614: '远程文件名冲突',
   };
   return codeMessage[code];
+}
+
+/**
+ * 后端 failure + errcode 406 表示登录态失效
+ */
+function isLoginExpiredResponse(resData) {
+  if (!resData || resData.status !== 'failure') {
+    return false;
+  }
+  const errors = resData.errors;
+  if (!Array.isArray(errors) || !errors.length) {
+    return false;
+  }
+  return errors.some(err => String(err?.errcode) === '406');
+}
+
+/** 登录失效：提示、清理凭证并跳转登录页 */
+function handleLoginExpired() {
+  uni.showToast({
+    title: $t('system.loginSessionExpired'),
+    icon: 'none',
+    duration: 2000,
+  });
+  try {
+    userInfoStore().clearUserData();
+  } catch (e) {
+    uni.removeStorageSync('token');
+    uni.removeStorageSync('userInfo');
+    uni.removeStorageSync('menuPermissions');
+  }
+  uni.removeStorageSync('tanentId');
+  uni.removeStorageSync('solutionId');
+  uni.reLaunch({
+    url: '/pages/login/login',
+  });
 }
 
 /**
@@ -181,31 +218,16 @@ export function fetch(options) {
           return;
         }
 
-        // TODO: 非合理， 需后端统一处理
         if (resData.status === 'success') {
           resolve(res.data);
-        } else {
-          reject(res.data);
+          return;
         }
-        // 响应数据为二进制流处理(Excel导出)
-        // if (resData instanceof Blob || resData instanceof ArrayBuffer) {
-        //     resolve(res)
-        // }
-        if ([401, 201, 202].indexOf(res.statusCode) >= 0) {
-          // uni.$toast(getCodeMessage(code))
-          uni.reLaunch({
-            url: '/pages/login/login',
-          });
-          uni.removeStorageSync('token');
-          uni.removeStorageSync('tanentId');
-          uni.removeStorageSync('solutionId');
-        } else {
-          reject({
-            code: res.statusCode,
-            message: res.errMsg,
-          });
+        if (isLoginExpiredResponse(resData)) {
+          handleLoginExpired();
+          reject(resData);
+          return;
         }
-        // resolve(res.data)
+        reject(resData);
       },
       fail: err => {
         console.log(BASE_URL + options.url);
@@ -270,6 +292,11 @@ export function uploadFile(options) {
             resolve(resData);
             return;
           }
+          if (isLoginExpiredResponse(resData)) {
+            handleLoginExpired();
+            reject(resData);
+            return;
+          }
           const { code, message, data } = resData;
           if (code === 200) {
             resolve(data);
@@ -301,16 +328,6 @@ export function uploadFile(options) {
       },
     });
   });
-}
-
-function toLogin() {
-  uni.reLaunch({
-    url: '/pages/login/login',
-  });
-  uni.removeStorageSync('token');
-  uni.removeStorageSync('tanentId');
-  uni.removeStorageSync('solutionId');
-  return;
 }
 
 export const GET = async (url, data, settings) => {
