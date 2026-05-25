@@ -46,7 +46,6 @@ import HomeReportSection from './components/home-report-section.vue';
 import HomeWorkSection from './components/home-work-section.vue';
 import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
 import {
-  collectAuthorizedLeafMenuDtos,
   deskMenuRowsToFeatures,
   normalizeDeskMenusApiResult,
 } from '../../utils/function-menu.js';
@@ -223,7 +222,7 @@ const createFeatureDemoList = () => [
   },
 ];
 
-const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
+const featureList = ref([]);
 
 const appendProductionEntries = items => {
   const rows = Array.isArray(items) ? [...items] : [];
@@ -254,7 +253,7 @@ const appendProductionEntries = items => {
 
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
- * - 常用：桌面偏好为主，空时用授权树叶子兜底；
+ * - 常用：严格以 getDeskMenus 为准，空列表表示用户未配置或已清空；
  * - 报表中心：产品固定 5 个前端入口，不由后端菜单动态生成。
  */
 const loadDeskMenus = async () => {
@@ -265,9 +264,8 @@ const loadDeskMenus = async () => {
     ]);
 
     let reportNoSet = null;
-    let treeRoots = [];
     if (treeResult.status === 'fulfilled') {
-      treeRoots = Array.isArray(treeResult.value?.data)
+      const treeRoots = Array.isArray(treeResult.value?.data)
         ? treeResult.value.data
         : [];
       reportNoSet = collectReportMenuNosFromAuthorizedTree(treeRoots);
@@ -278,21 +276,14 @@ const loadDeskMenus = async () => {
     let deskRows = [];
     if (deskResult.status === 'fulfilled') {
       deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      // 桌面偏好未保存时接口常返回空数组；此时用授权树叶子兜底，保证首页能看到后端授权菜单
-      if (
-        deskRows.length === 0 &&
-        treeResult.status === 'fulfilled' &&
-        treeRoots.length > 0
-      ) {
-        deskRows = collectAuthorizedLeafMenuDtos(treeRoots);
-      }
-      featureList.value = appendProductionEntries(
+      featureList.value =
         deskRows.length > 0
-          ? deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-              enrichDeskMenuFeatureItem(item, t)
+          ? appendProductionEntries(
+              deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
+                enrichDeskMenuFeatureItem(item, t)
+              )
             )
-          : createFeatureDemoList()
-      );
+          : [];
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
       featureList.value = appendProductionEntries(createFeatureDemoList());
