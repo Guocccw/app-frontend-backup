@@ -15,16 +15,16 @@ export const getMaintReminder = async data => {
   return POST('/imom-business-equipment/w/tasks/getMaintReminder', data);
 };
 
-export const getMaintSpecialties = async (data = {}) => {
-  return POST('/imom-business-equipment/w/maintTaskDispatch/getSpecialties', data);
+export const getAnalysisTeam = async data => {
+  return POST('/leapower-user/w/teams', data);
 };
 
-export const getMaintTeams = async (data = {}) => {
-  return POST('/imom-business-equipment/w/maintTaskDispatch/getTeams', data);
+export const getChildAccountsByMainAccIdOrOrgUuid = async data => {
+  return POST('/leapower-user/w/accountMains/getChildAccountsByMainAccIdOrOrgUuid', data);
 };
 
-export const getMaintPlanExecutors = async (data = {}) => {
-  return POST('/imom-business-equipment/w/maintTaskDispatch/getPlanExecutors', data);
+export const getChildEquipmentsOfTreeNode = async data => {
+  return POST('/imom-business-equipment/w/equipments/childEquipmentsOfTreeNode', data);
 };
 
 export const getMaintItems = async data => {

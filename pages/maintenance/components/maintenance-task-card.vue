@@ -1,44 +1,20 @@
 <template>
   <view class="task-card" hover-class="task-card--hover" @click="$emit('click', task)">
-    <view class="task-card__head">
+    <view class="task-card__main">
       <view class="task-title">
+        <text v-if="task.overdueLevel" class="task-title__overdue">【超期】</text>
+        <text class="task-title__code">[{{ task.equipmentCode }}]</text>
         <text class="task-title__name">{{ task.equipmentName }}</text>
-        <text class="task-title__code">{{ task.equipmentCode }}</text>
       </view>
       <view class="status-tag" :class="`status-tag--${task.statusGroup}`">
         <text>{{ task.statusText }}</text>
       </view>
     </view>
 
-    <view class="task-code">{{ task.code || '未生成任务编号' }}</view>
-
     <view class="task-meta">
-      <view class="task-meta__item">
-        <u-icon name="clock" size="26rpx" color="#8a95a8"></u-icon>
-        <text>计划 {{ task.scheduleTimeText }}</text>
-      </view>
-      <view v-if="task.finishTimeText" class="task-meta__item">
-        <u-icon name="checkmark-circle" size="26rpx" color="#20b486"></u-icon>
-        <text>完成 {{ task.finishTimeText }}</text>
-      </view>
-    </view>
-
-    <view class="task-card__foot">
-      <view
-        v-if="task.overdueLevel"
-        class="overdue-tag"
-        :class="`overdue-tag--${task.overdueLevel}`"
-      >
-        <text>{{ task.overdueText }}</text>
-      </view>
-      <view v-else class="overdue-tag overdue-tag--normal">
-        <text>{{ task.normalTip }}</text>
-      </view>
-
-      <view class="scan-mode" @click.stop="$emit('scan', task)">
-        <u-icon :name="task.scanIcon" size="32rpx" color="#1677ff"></u-icon>
-        <text>{{ task.scanText }}</text>
-      </view>
+      <text>计划时间</text>
+      <text>{{ task.scheduleTimeText }}</text>
+      <text v-if="task.finishTimeText" class="task-meta__finish">完成 {{ task.finishTimeText }}</text>
     </view>
   </view>
 </template>
@@ -56,119 +32,97 @@ defineEmits(['click', 'scan']);
 
 <style lang="scss" scoped>
 .task-card {
-  background: #ffffff;
-  border-radius: 8rpx;
-  padding: 24rpx;
-  border: 1rpx solid #edf1f7;
-  box-shadow: 0 8rpx 24rpx rgba(42, 61, 97, 0.06);
+  min-height: 148rpx;
+  border-radius: 12rpx;
+  padding: 26rpx 28rpx 22rpx;
+  background:
+    radial-gradient(140rpx 104rpx at 93% 24%, rgba(189, 221, 255, 0.72) 0%, rgba(189, 221, 255, 0) 72%),
+    linear-gradient(118deg, rgba(225, 239, 255, 0.86) 0%, rgba(255, 255, 255, 0.96) 34%, #ffffff 62%, rgba(235, 244, 255, 0.96) 100%);
+  box-shadow: inset 0 0 0 2rpx rgba(255, 255, 255, 0.86);
+  box-sizing: border-box;
 }
 
 .task-card--hover {
   opacity: 0.88;
 }
 
-.task-card__head,
-.task-card__foot,
-.task-meta__item,
-.scan-mode {
+.task-card__main,
+.task-title,
+.task-meta {
   display: flex;
   align-items: center;
 }
 
-.task-card__head,
-.task-card__foot {
+.task-card__main {
   justify-content: space-between;
-  gap: 16rpx;
+  gap: 20rpx;
 }
 
 .task-title {
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
+  flex: 1;
+  gap: 14rpx;
+  font-size: 29rpx;
+  line-height: 1.25;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .task-title__name {
-  color: #1f2a3d;
-  font-size: 30rpx;
-  font-weight: 600;
-  line-height: 1.25;
+  min-width: 0;
+  color: #132037;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.task-title__code,
-.task-code {
-  color: #7b8798;
-  font-size: 24rpx;
+.task-title__code {
+  color: #132037;
+  flex-shrink: 0;
 }
 
-.task-code {
-  margin-top: 16rpx;
+.task-title__overdue {
+  color: #ff5252;
+  flex-shrink: 0;
 }
 
 .status-tag {
   flex-shrink: 0;
-  padding: 8rpx 16rpx;
-  border-radius: 6rpx;
-  font-size: 24rpx;
+  min-width: 104rpx;
+  height: 44rpx;
+  padding: 0 18rpx;
+  border-radius: 4rpx;
+  font-size: 26rpx;
+  line-height: 44rpx;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .status-tag--new {
-  color: #7a4d00;
-  background: #fff4d6;
+  color: #00a9ff;
+  background: #d8f2ff;
 }
 
 .status-tag--todo {
-  color: #1252a6;
-  background: #e8f2ff;
+  color: #1677ff;
+  background: #dcecff;
 }
 
 .status-tag--done {
-  color: #087a5c;
-  background: #e8f8f2;
+  color: #7c8794;
+  background: rgba(225, 229, 234, 0.82);
 }
 
 .task-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-  margin-top: 20rpx;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  color: #4f4f4f;
+  font-size: 26rpx;
+  line-height: 1.25;
+  flex-wrap: wrap;
 }
 
-.task-meta__item {
-  gap: 8rpx;
-  color: #536070;
-  font-size: 25rpx;
-}
-
-.task-card__foot {
-  margin-top: 22rpx;
-}
-
-.overdue-tag {
-  padding: 8rpx 14rpx;
-  border-radius: 6rpx;
-  font-size: 24rpx;
-}
-
-.overdue-tag--yellow {
-  color: #8f5f00;
-  background: #fff2c7;
-}
-
-.overdue-tag--red {
-  color: #c12d20;
-  background: #ffe7e3;
-}
-
-.overdue-tag--normal {
-  color: #6c7788;
-  background: #f2f5f9;
-}
-
-.scan-mode {
-  gap: 6rpx;
-  color: #1677ff;
-  font-size: 24rpx;
-  flex-shrink: 0;
+.task-meta__finish {
+  color: #7c8794;
 }
 </style>

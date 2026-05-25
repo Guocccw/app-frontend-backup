@@ -130,7 +130,7 @@ watch(
 .report-panel {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 14rpx;
 }
 
 .summary-grid {
@@ -144,7 +144,7 @@ watch(
   background: #ffffff;
   border: 1rpx solid #e7edf6;
   border-radius: 8rpx;
-  padding: 18rpx 8rpx;
+  padding: 14rpx 8rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -164,14 +164,14 @@ watch(
 
 .summary-card__value {
   color: #1f2a3d;
-  font-size: 34rpx;
+  font-size: 32rpx;
   font-weight: 700;
 }
 
 .chart-section {
   background: #ffffff;
   border-radius: 8rpx;
-  padding: 22rpx;
+  padding: 18rpx 20rpx;
   border: 1rpx solid #edf1f7;
 }
 
@@ -182,7 +182,7 @@ watch(
 }
 
 .chart-wrap {
-  height: 400rpx;
+  height: 300rpx;
   margin-top: 8rpx;
 }
 

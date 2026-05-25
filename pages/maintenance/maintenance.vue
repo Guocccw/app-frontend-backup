@@ -1,5 +1,12 @@
 <template>
-  <energy-page-shell title="设备保养" page-class="maintenance-page" header-class="maintenance-page__header" @back="goBack">
+  <app-page-shell
+    title="设备保养"
+    page-class="maintenance-page"
+    header-class="maintenance-page__header"
+    nav-tint-color="#1f1f1f"
+    nav-bg-color="transparent"
+    @back="goBack"
+  >
     <template #header>
       <view class="top-tabs">
         <view
@@ -12,22 +19,27 @@
           <text>{{ tab.label }}</text>
         </view>
       </view>
+
+      <view class="search-row">
+        <view class="search-box">
+          <u-icon name="search" size="36rpx" color="#222222"></u-icon>
+          <input
+            v-model="keyword"
+            class="search-input"
+            confirm-type="search"
+            placeholder="请输入设备编码或设备名称"
+            placeholder-class="search-placeholder"
+            @confirm="reload"
+          />
+          <u-icon v-if="keyword" name="close-circle" size="30rpx" color="#a6b0c0" @click="clearSearch"></u-icon>
+        </view>
+        <view class="search-scan" @tap="scanByKeyword">
+          <u-icon name="scan" size="48rpx" color="#4f94ff"></u-icon>
+        </view>
+      </view>
     </template>
 
     <view class="maintenance-content">
-      <view class="search-box">
-        <u-icon name="search" size="30rpx" color="#8a95a8"></u-icon>
-        <input
-          v-model="keyword"
-          class="search-input"
-          confirm-type="search"
-          placeholder="搜索设备编号或设备名称"
-          placeholder-class="search-placeholder"
-          @confirm="reload"
-        />
-        <u-icon v-if="keyword" name="close-circle" size="30rpx" color="#a6b0c0" @click="clearSearch"></u-icon>
-      </view>
-
       <maintenance-report-panel
         v-if="activeTab === 'report'"
         :stat="reportStat"
@@ -35,17 +47,19 @@
         @status-change="onReportStatusChange"
       />
 
-      <maintenance-status-filter
-        v-if="activeTab === 'task'"
-        v-model="taskStatus"
-        :options="taskStatusOptions"
-      />
-      <maintenance-status-filter
-        v-else
-        v-model="reportStatus"
-        :options="reportStatusOptions"
-        @update:model-value="showStatusTip"
-      />
+      <view class="status-filter-wrap">
+        <maintenance-status-filter
+          v-if="activeTab === 'task'"
+          v-model="taskStatus"
+          :options="taskStatusOptions"
+        />
+        <maintenance-status-filter
+          v-else
+          v-model="reportStatus"
+          :options="reportStatusOptions"
+          @update:model-value="showStatusTip"
+        />
+      </view>
 
       <scroll-view
         class="task-scroll"
@@ -61,12 +75,13 @@
           <u-loading-icon mode="circle" size="42"></u-loading-icon>
         </view>
 
-        <u-empty
-          v-else-if="filteredList.length === 0"
-          mode="list"
-          text="暂无保养任务"
-          margin-top="100"
-        ></u-empty>
+        <view v-else-if="filteredList.length === 0" class="empty-wrap">
+          <u-empty
+            mode="list"
+            text="暂无保养任务"
+            margin-top="0"
+          ></u-empty>
+        </view>
 
         <template v-else>
           <view class="task-list">
@@ -91,7 +106,7 @@
     <view v-if="activeTab === 'task'" class="add-button" @tap="createTask">
       <u-icon name="plus" color="#ffffff" size="44rpx"></u-icon>
     </view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
@@ -99,7 +114,7 @@ import { computed, ref, watch } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue';
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import MaintenanceReportPanel from './components/maintenance-report-panel.vue';
 import MaintenanceStatusFilter from './components/maintenance-status-filter.vue';
 import MaintenanceTaskCard from './components/maintenance-task-card.vue';
@@ -109,8 +124,8 @@ const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
   XINJIAN: { text: '待派工', group: 'new' },
   DAIPAIGONG: { text: '待派工', group: 'new' },
-  DAIZHIXING: { text: '待完成', group: 'todo' },
-  DAIWANCHENG: { text: '待完成', group: 'todo' },
+  DAIZHIXING: { text: '待完工', group: 'todo' },
+  DAIWANCHENG: { text: '待完工', group: 'todo' },
   YIZHIXING: { text: '已完成', group: 'done' },
   YIWANCHENG: { text: '已完成', group: 'done' },
   FINISHED: { text: '已完成', group: 'done' },
@@ -147,7 +162,7 @@ const taskStatusOptions = computed(() => [
       Number(taskStat.value.yiZhiXingNum || 0),
   },
   { key: 'DAIPAIGONG', label: '待派工', count: Number(taskStat.value.xinJianNum || 0) },
-  { key: 'DAIZHIXING', label: '待完成', count: Number(taskStat.value.daiZhiXingNum || 0) },
+  { key: 'DAIZHIXING', label: '待完工', count: Number(taskStat.value.daiZhiXingNum || 0) },
   { key: 'YIZHIXING', label: '已完成', count: Number(taskStat.value.yiZhiXingNum || 0) },
 ]);
 
@@ -474,6 +489,18 @@ function scanTask(task) {
   });
 }
 
+function scanByKeyword() {
+  uni.scanCode({
+    success: result => {
+      keyword.value = result.result || '';
+      reload();
+    },
+    fail: () => {
+      uni.showToast({ title: '扫码失败', icon: 'none' });
+    },
+  });
+}
+
 function createTask() {
   uni.navigateTo({
     url: '/pages/maintenance/maintenance-dispatch',
@@ -490,67 +517,114 @@ function goBack() {
 
 <style lang="scss" scoped>
 .maintenance-page {
-  --app-page-bg: #f4f7fb;
+  --app-page-bg: #f5f5f5;
+  --app-page-header-gradient:
+    radial-gradient(circle at 9% 0%, rgba(203, 235, 255, 0.6) 0, rgba(203, 235, 255, 0) 34%),
+    radial-gradient(circle at 91% 0%, rgba(232, 224, 255, 0.66) 0, rgba(232, 224, 255, 0) 36%),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 78%, #f9f9fb 100%);
+  height: 100vh;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: "PingFang SC", sans-serif;
+  box-sizing: border-box;
 }
 
 :deep(.maintenance-page__header) {
-  padding-bottom: 26rpx;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+  flex-shrink: 0;
 }
 
 .top-tabs {
-  margin: 20rpx 32rpx 0;
+  margin: 0;
   height: 72rpx;
-  padding: 6rpx;
-  border-radius: 8rpx;
-  background: rgba(255, 255, 255, 0.2);
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8rpx;
+  gap: 0;
+  border-bottom: 1rpx solid #e8e8e8;
+  box-sizing: border-box;
 }
 
 .top-tab {
-  border-radius: 6rpx;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 28rpx;
+  color: #6e6e6e;
+  font-size: 30rpx;
+  font-weight: 600;
 }
 
 .top-tab--active {
   color: #1677ff;
-  background: #ffffff;
-  font-weight: 600;
+}
+
+.top-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1rpx;
+  height: 3rpx;
+  background: #1677ff;
 }
 
 .maintenance-content {
-  height: calc(100vh - 236rpx);
-  padding: 20rpx 24rpx 0;
+  flex: 1;
+  min-height: 0;
+  padding: 0 20rpx;
+  background: #f5f5f5;
   display: flex;
   flex-direction: column;
-  gap: 18rpx;
+  gap: 0;
+  box-sizing: border-box;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  height: 88rpx;
+  padding: 12rpx 24rpx 10rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #eeeeee;
+  box-sizing: border-box;
 }
 
 .search-box {
-  height: 72rpx;
-  padding: 0 22rpx;
-  border-radius: 8rpx;
-  background: #ffffff;
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: 12rpx;
+  background: #f5f6fa;
   display: flex;
   align-items: center;
-  gap: 14rpx;
-  border: 1rpx solid #e6edf6;
+  gap: 8rpx;
+}
+
+.search-scan {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .search-input {
   flex: 1;
   min-width: 0;
   color: #1f2a3d;
-  font-size: 27rpx;
+  font-size: 28rpx;
 }
 
 .search-placeholder {
-  color: #a6b0c0;
+  color: #9a9a9a;
 }
 
 .task-scroll {
@@ -558,17 +632,31 @@ function goBack() {
   min-height: 0;
 }
 
+.status-filter-wrap {
+  margin: 0 -20rpx;
+  background: #f5f5f5;
+}
+
 .task-list {
   display: flex;
   flex-direction: column;
   gap: 18rpx;
-  padding-bottom: 8rpx;
+  padding: 20rpx 0 8rpx;
 }
 
 .loading-wrap {
   padding-top: 120rpx;
   display: flex;
   justify-content: center;
+}
+
+.empty-wrap {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 220rpx;
+  box-sizing: border-box;
 }
 
 .load-more {
@@ -581,20 +669,20 @@ function goBack() {
 }
 
 .safe-bottom {
-  height: 140rpx;
+  height: calc(132rpx + env(safe-area-inset-bottom));
 }
 
 .add-button {
   position: fixed;
   right: 36rpx;
   bottom: calc(44rpx + env(safe-area-inset-bottom));
-  width: 96rpx;
-  height: 96rpx;
+  width: 112rpx;
+  height: 112rpx;
   border-radius: 50%;
-  background: #1677ff;
+  background: linear-gradient(138deg, #64a7ff 14.82%, #1d7fff 70.31%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12rpx 28rpx rgba(22, 119, 255, 0.32);
+  box-shadow: 0 8rpx 16rpx rgba(22, 61, 112, 0.3);
 }
 </style>
