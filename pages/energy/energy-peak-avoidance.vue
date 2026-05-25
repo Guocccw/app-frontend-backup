@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="避峰管理" page-class="peak-avoidance-page" header-class="peak-avoidance-page__header"
+  <app-page-shell title="避峰管理" page-class="peak-avoidance-page" header-class="peak-avoidance-page__header"
     @back="goBack">
     <template #header>
       <view class="area-pill" @click="showNodePanel = true">
@@ -73,14 +73,14 @@
         </scroll-view>
       </view>
     </view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onReady } from '@dcloudio/uni-app'
 import { userInfoStore } from '@/stores/user.js'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import {
   buildEnergyDatePickerState,
   formatEnergyDisplayDate,

@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell
+  <app-page-shell
     title="热工分析"
     page-class="thermal-analysis-page"
     @back="goBack"
@@ -85,13 +85,13 @@
       @confirm="onDateConfirm"
       @cancel="showDatePicker = false"
     />
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, ref } from 'vue'
 import * as echarts from 'echarts'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
 import EnergyCard from '@/components/energy-card/energy-card.vue'
 import { userInfoStore } from '@/stores/user.js'

@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell :title="pageTitle" page-class="peak-device-page" header-class="peak-device-page__header"
+  <app-page-shell :title="pageTitle" page-class="peak-device-page" header-class="peak-device-page__header"
     @back="goBack">
     <template #header>
       <view class="header-row">
@@ -58,14 +58,14 @@
 
     <energy-period-picker v-model:show="showDatePicker" :gran="gran" :value="selectedDate"
       @confirm="onPeriodConfirm" />
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import { onLoad, onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyPeriodPicker from '@/components/energy-period-picker/energy-period-picker.vue'
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
 

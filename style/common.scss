@@ -13,6 +13,13 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'PingFang SC';
+  src: url('/static/fonts/PingFangSC-Semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+
 .footer {
   // 适配苹果x等刘海屏
   padding-bottom: calc(constant(safe-area-inset-bottom) - 10px);
@@ -216,4 +223,3 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-

@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="运行报告" page-class="running-report-page" header-class="running-report-page__header"
+  <app-page-shell title="运行报告" page-class="running-report-page" header-class="running-report-page__header"
     @back="goBack">
     <template #header>
       <view class="line-selector" @click="openNodeSelector">
@@ -86,7 +86,7 @@
         </view>
       </view>
     </view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
@@ -94,7 +94,7 @@ import { computed, nextTick, ref } from 'vue'
 import { onReady, onShow } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user.js'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 
 const ENERGY_NODE_SELECTION_KEY = 'energyNodeSelection'
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail'

@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="执行保养" @back="goBack">
+  <app-page-shell title="执行保养" @back="goBack">
     <view class="detail-placeholder">
       <view class="placeholder-card">
         <text class="placeholder-title">待完成任务</text>
@@ -7,13 +7,13 @@
         <text class="placeholder-text">这里预留保养执行处理展示。</text>
       </view>
     </view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue';
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 
 const taskId = ref('');
 

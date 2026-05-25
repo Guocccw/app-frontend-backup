@@ -1,16 +1,16 @@
 <template>
-  <energy-page-shell title="新增保养任务" @back="goBack">
+  <app-page-shell title="新增保养任务" @back="goBack">
     <view class="detail-placeholder">
       <view class="placeholder-card">
         <text class="placeholder-title">新增保养任务</text>
         <text class="placeholder-text">这里预留新增保养任务表单。</text>
       </view>
     </view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue';
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 
 function goBack() {
   uni.navigateBack();

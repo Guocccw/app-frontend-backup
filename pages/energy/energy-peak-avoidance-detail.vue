@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="避峰明细表" page-class="peak-avoidance-detail-page"
+  <app-page-shell title="避峰明细表" page-class="peak-avoidance-detail-page"
     header-class="peak-avoidance-detail-page__header" @back="goBack">
     <template #header>
       <view class="device-title">【{{ detail.code || '设备编码' }}】 {{ detail.name || '名称' }}</view>
@@ -34,13 +34,13 @@
 
     <energy-period-picker v-model:show="showDatePicker" :gran="gran" :value="selectedDate"
       @confirm="onPeriodConfirm" />
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyPeriodPicker from '@/components/energy-period-picker/energy-period-picker.vue'
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
 

@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell :title="pageTitle" page-class="running-report-detail-page" header-class="running-report-detail-page__header"
+  <app-page-shell :title="pageTitle" page-class="running-report-detail-page" header-class="running-report-detail-page__header"
     @back="goBack">
     <scroll-view class="detail-scroll" scroll-y>
       <view class="summary-card">
@@ -63,14 +63,14 @@
 
       <view class="safe-area-bottom"></view>
     </scroll-view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import { onLoad, onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail'
 
