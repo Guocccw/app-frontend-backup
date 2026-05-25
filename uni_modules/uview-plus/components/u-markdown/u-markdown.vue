@@ -108,49 +108,49 @@ export default {
   word-wrap: break-word;
   
   /* 标题样式 */
-  ::v-deep h1 {
+  :deep(h1) {
     font-size: 32px;
     margin: 8px 0;
     font-weight: bold;
   }
   
-  ::v-deep h2 {
+  :deep(h2) {
     font-size: 24px;
     margin: 8px 0;
     font-weight: bold;
   }
   
-  ::v-deep h3 {
+  :deep(h3) {
     font-size: 18px;
     margin: 7px 0;
     font-weight: bold;
   }
   
-  ::v-deep h4 {
+  :deep(h4) {
     font-size: 16px;
     margin: 7px 0;
     font-weight: bold;
   }
   
-  ::v-deep h5 {
+  :deep(h5) {
     font-size: 13px;
     margin: 6px 0;
     font-weight: bold;
   }
   
-  ::v-deep h6 {
+  :deep(h6) {
     font-size: 10px;
     margin: 5px 0;
     font-weight: bold;
   }
   
   /* 段落样式 */
-  ::v-deep p {
+  :deep(p) {
     margin: 16px 0;
   }
   
   /* 链接样式 */
-  ::v-deep a {
+  :deep(a) {
     color: #007AFF;
     text-decoration: none;
     
@@ -160,8 +160,8 @@ export default {
   }
   
   /* 列表样式 */
-  ::v-deep ul,
-  ::v-deep ol {
+  :deep(ul),
+  :deep(ol) {
     margin: 16px 0;
     padding-left: 32px;
     
@@ -170,16 +170,16 @@ export default {
     }
   }
   
-  ::v-deep ul li {
+  :deep(ul li) {
     list-style-type: disc;
   }
   
-  ::v-deep ol li {
+  :deep(ol li) {
     list-style-type: decimal;
   }
   
   /* 引用样式 */
-  ::v-deep blockquote {
+  :deep(blockquote) {
     margin: 8px 0;
     padding: 0 10px;
     border-left: 4px solid #ccc;
@@ -187,7 +187,7 @@ export default {
   }
   
   /* 代码样式 */
-  ::v-deep &-code {
+  :deep(.up-markdown-code) {
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
     font-size: 14px;
     background-color: #f6f8fa;
@@ -195,12 +195,12 @@ export default {
     border-radius: 3px;
     display: flex;
   }
-  ::v-deep .code-lang {
+  :deep(.code-lang) {
     width: 100%;
     overflow-x: auto;
   }
   
-  ::v-deep pre {
+  :deep(pre) {
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
     font-size: 14px;
     background-color: #f6f8fa;
@@ -208,15 +208,15 @@ export default {
     overflow: auto;
     border-radius: 6px;
     margin: 16px 0;
-    
-    ::v-deep code {
-      background: none;
-      padding: 0;
-    }
+  }
+
+  :deep(pre code) {
+    background: none;
+    padding: 0;
   }
   
   /* 表格样式 */
-  ::v-deep table {
+  :deep(table) {
     border-collapse: collapse;
     margin: 16px 0;
     width: 100%;
@@ -237,7 +237,7 @@ export default {
   }
   
   /* 图片样式 */
-  ::v-deep img {
+  :deep(img) {
     max-width: 100%;
     box-sizing: content-box;
     background-color: #fff;
@@ -245,7 +245,7 @@ export default {
   }
   
   /* 分割线样式 */
-  ::v-deep hr {
+  :deep(hr) {
     height: 1px;
     padding: 0;
     margin: 24px 0;
@@ -258,31 +258,31 @@ export default {
     color: #ccc;
     background-color: #1e1e1e;
     
-    ::v-deep &-code {
+    :deep(.up-markdown-code) {
       background-color: #2d2d2d;
       color: #dcdcdc;
     }
     
-    ::v-deep pre {
+    :deep(pre) {
       background-color: #2d2d2d;
       color: #dcdcdc;
     }
 
-    ::v-deep blockquote {
+    :deep(blockquote) {
         margin: 8px 0;
         padding: 0 10px;
         border-left: 4px solid #ccc;
         color: #bbb;
     }
     
-    ::v-deep a {
+    :deep(a) {
       color: #4da6ff;
     }
   }
 }
 
 /* 代码块行号样式 */
-::v-deep .up-markdown-line-numbers {
+:deep(.up-markdown-line-numbers) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
