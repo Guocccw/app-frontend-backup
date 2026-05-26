@@ -134,6 +134,12 @@
         "disableScroll": true
       }
     },
+    {
+      "path": "pages/maintenance/maintenance-material-create",
+      "style": {
+        "disableScroll": true
+      }
+    },
 
     {
       "path": "pages/energy/energy-overview",

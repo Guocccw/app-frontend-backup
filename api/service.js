@@ -301,6 +301,15 @@ export const POST = async (url, data, settings) => {
   });
 };
 
+export const PUT = async (url, data, settings) => {
+  return await fetch({
+    url,
+    data,
+    method: 'PUT',
+    settings,
+  });
+};
+
 export const DELETE = async (url, data, settings) => {
   return await fetch({
     url,

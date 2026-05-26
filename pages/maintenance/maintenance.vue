@@ -123,10 +123,11 @@ const TASK_TYPE = 'BAOYANG';
 const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
   XINJIAN: { text: '待派工', group: 'new' },
-  DAIPAIGONG: { text: '待派工', group: 'new' },
   DAIZHIXING: { text: '待完工', group: 'todo' },
-  DAIWANCHENG: { text: '待完工', group: 'todo' },
   YIZHIXING: { text: '已完成', group: 'done' },
+  // 兼容历史或别名状态码
+  DAIPAIGONG: { text: '待派工', group: 'new' },
+  DAIWANCHENG: { text: '待完工', group: 'todo' },
   YIWANCHENG: { text: '已完成', group: 'done' },
   FINISHED: { text: '已完成', group: 'done' },
 };
@@ -161,7 +162,7 @@ const taskStatusOptions = computed(() => [
       Number(taskStat.value.daiZhiXingNum || 0) +
       Number(taskStat.value.yiZhiXingNum || 0),
   },
-  { key: 'DAIPAIGONG', label: '待派工', count: Number(taskStat.value.xinJianNum || 0) },
+  { key: 'XINJIAN', label: '待派工', count: Number(taskStat.value.xinJianNum || 0) },
   { key: 'DAIZHIXING', label: '待完工', count: Number(taskStat.value.daiZhiXingNum || 0) },
   { key: 'YIZHIXING', label: '已完成', count: Number(taskStat.value.yiZhiXingNum || 0) },
 ]);
@@ -464,7 +465,7 @@ function showStatusTip(status) {
 }
 
 function openTask(task) {
-  const isDispatch = ['XINJIAN', 'DAIPAIGONG'].includes(String(task.status || '').toUpperCase());
+  const isDispatch = String(task.status || '').toUpperCase() === 'XINJIAN';
   const isFinished = task.reportStatus === 'FINISHED' || task.statusGroup === 'done';
   const url = isDispatch
     ? `/pages/maintenance/maintenance-dispatch?id=${task.id}`

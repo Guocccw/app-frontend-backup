@@ -4,10 +4,10 @@
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
-        <view class="form-row selectable" @tap="showTypePicker = true">
+        <view class="form-row selectable" @tap="openTypePicker">
           <text class="form-label required">保养项目类型</text>
           <view class="form-value-wrap">
-            <text class="form-value">{{ currentType.label }}</text>
+            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || '请选择' }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
@@ -62,12 +62,14 @@
           <text class="type-title">保养项目类型</text>
           <text class="type-action"></text>
         </view>
-        <view v-for="item in typeOptions" :key="item.value" class="type-row" @tap="selectType(item.value)">
+        <view v-if="catalogLoading" class="type-empty">加载中...</view>
+        <view v-else-if="!maintItemCatalog.length" class="type-empty">暂无保养类型</view>
+        <view v-for="item in maintItemCatalog" :key="item.id" class="type-row" @tap="selectMaintItem(item)">
           <view>
-            <text class="type-name">{{ item.label }}</text>
-            <text class="type-sub">{{ item.materialLabel }}</text>
+            <text class="type-name">{{ item.name }}</text>
+            <text class="type-sub">{{ getMaterialLabelFromMaintItem(item) }}</text>
           </view>
-          <uni-icons v-if="form.type === item.value" type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
+          <uni-icons v-if="form.maintItem?.id === item.id" type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
         </view>
       </view>
     </u-popup>
@@ -76,33 +78,43 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
+import {
+  buildBatchNewMaintItem,
+  buildEquipmentMaintItemsQuery,
+  buildMaintItemCatalogQuery,
+  getCurrentOrgId,
+  getMaterialLabelFromMaintItem,
+  normalizeEquipmentMaintItem,
+  toDayStart,
+} from './utils/equipment-maint-item.js';
 
 const ITEM_DRAFT_KEY = 'maintenanceItemDraft';
 const CREATED_ITEM_KEY = 'maintenanceCreatedItem';
 
 const draft = uni.getStorageSync(ITEM_DRAFT_KEY) || {};
 const equipment = ref(draft.equipment || null);
+const major = ref(draft.major || draft.specialty?.id || 'JIXIE');
 const submitting = ref(false);
 const showTypePicker = ref(false);
+const catalogLoading = ref(false);
+const maintItemCatalog = ref([]);
 const firstMaintTime = ref(Date.now());
 
-const typeOptions = [
-  { value: 'CLEAN', label: '清洗', materialLabel: '保养用料+备件' },
-  { value: 'REPLACE', label: '更换', materialLabel: '备件' },
-  { value: 'LUBRICATE', label: '润滑', materialLabel: '保养用料' },
-];
-
 const form = reactive({
-  type: 'LUBRICATE',
+  maintItem: null,
   part: '',
   method: '',
   pointCount: '',
   description: '',
 });
 
-const currentType = computed(() => typeOptions.find(item => item.value === form.type) || typeOptions[0]);
 const firstTimeText = computed(() => formatDateTime(firstMaintTime.value));
+
+onLoad(() => {
+  loadMaintItemCatalog();
+});
 
 function formatDateTime(value) {
   const date = new Date(value);
@@ -110,8 +122,30 @@ function formatDateTime(value) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-function selectType(type) {
-  form.type = type;
+async function loadMaintItemCatalog() {
+  const orgId = getCurrentOrgId();
+  if (!orgId) return;
+  catalogLoading.value = true;
+  try {
+    const res = await API.maintenance.getMaintItemCatalog(buildMaintItemCatalogQuery({ orgId, major: major.value }));
+    maintItemCatalog.value = Array.isArray(res.data) ? res.data : [];
+  } catch (error) {
+    console.warn('[新增保养项目] 保养类型加载失败:', error);
+    maintItemCatalog.value = [];
+  } finally {
+    catalogLoading.value = false;
+  }
+}
+
+async function openTypePicker() {
+  showTypePicker.value = true;
+  if (!maintItemCatalog.value.length) {
+    await loadMaintItemCatalog();
+  }
+}
+
+function selectMaintItem(maintItem) {
+  form.maintItem = maintItem;
   showTypePicker.value = false;
   syncDescription();
 }
@@ -119,11 +153,14 @@ function selectType(type) {
 function syncDescription() {
   const equipmentCode = equipment.value?.code || '';
   const equipmentName = equipment.value?.name || '';
-  form.description = `${equipmentCode}${equipmentName}${form.part || ''}${currentType.value.label}`;
+  const typeName = form.maintItem?.name || '';
+  form.description = equipmentCode
+    ? `[${equipmentCode}]${equipmentName}${form.part || ''}${typeName}`
+    : `${equipmentName}${form.part || ''}${typeName}`;
 }
 
 function validateForm() {
-  if (!form.type) return '请选择保养项目类型';
+  if (!form.maintItem) return '请选择保养项目类型';
   if (!form.part.trim()) return '请输入保养部位';
   if (!form.description.trim()) return '请输入描述';
   return '';
@@ -136,49 +173,64 @@ async function handleSave() {
     return;
   }
 
-  const payload = {
-    equipment: equipment.value,
-    equipmentId: equipment.value?.id,
-    type: form.type,
-    typeLabel: currentType.value.label,
-    part: form.part.trim(),
-    method: form.method.trim(),
-    pointCount: Number(form.pointCount || 0),
-    firstMaintTime: firstMaintTime.value,
-    description: form.description.trim(),
-    materialLabel: currentType.value.materialLabel,
-  };
+  const orgId = getCurrentOrgId();
+  const equipmentId = equipment.value?.id;
+  if (!equipmentId || !orgId) {
+    uni.showToast({ title: '未获取到设备或组织信息', icon: 'none' });
+    return;
+  }
 
+  const part = form.part.trim();
   submitting.value = true;
   try {
-    const duplicateRes = await API.maintenance.checkMaintItemDuplicate(payload);
-    if (duplicateRes.data === true) {
+    const existingRes = await API.maintenance.getEquipmentMaintItems(
+      buildEquipmentMaintItemsQuery({ orgId, equipmentId })
+    );
+    const existingRows = Array.isArray(existingRes.data) ? existingRes.data : [];
+    const isDuplicate = existingRows.some(
+      row => String(row.maintItem?.id) === String(form.maintItem.id) && row.lubriPosition === part
+    );
+    if (isDuplicate) {
       uni.showToast({ title: '已存在相同设备保养项目', icon: 'none' });
       return;
     }
-    const createRes = await API.maintenance.createMaintItem(payload);
-    const item = createRes.data && typeof createRes.data === 'object' ? createRes.data : payload;
+
+    const maxSort = existingRows.reduce((max, row) => Math.max(max, Number(row.sortOrder) || 0), 0);
+    const newItem = buildBatchNewMaintItem({
+      maintItem: form.maintItem,
+      equipment: equipment.value,
+      orgId,
+      part,
+      method: form.method.trim(),
+      pointCount: form.pointCount,
+      description: form.description.trim(),
+      firstMaintDate: toDayStart(firstMaintTime.value),
+      sortOrder: maxSort + 1,
+    });
+
+    await API.maintenance.batchUpdateEquipmentMaintItems(equipmentId, [...existingRows, newItem]);
+
+    const listRes = await API.maintenance.getEquipmentMaintItems(
+      buildEquipmentMaintItemsQuery({
+        orgId,
+        equipmentId,
+        major: major.value,
+      })
+    );
+    const rows = Array.isArray(listRes.data) ? listRes.data : [];
+    const created =
+      rows.find(row => String(row.maintItem?.id) === String(form.maintItem.id) && row.lubriPosition === part) ||
+      newItem;
+
     uni.setStorageSync(CREATED_ITEM_KEY, {
-      item: {
-        ...payload,
-        ...item,
-        localKey: item.id || `${payload.type}-${payload.part}-${Date.now()}`,
-      },
+      item: normalizeEquipmentMaintItem(created),
       time: Date.now(),
     });
     uni.showToast({ title: '新增成功', icon: 'success' });
     setTimeout(() => uni.navigateBack(), 400);
   } catch (error) {
-    console.warn('[新增保养项目] 保存接口失败，使用本地项目返回:', error);
-    uni.setStorageSync(CREATED_ITEM_KEY, {
-      item: {
-        ...payload,
-        localKey: `${payload.type}-${payload.part}-${Date.now()}`,
-      },
-      time: Date.now(),
-    });
-    uni.showToast({ title: '已添加到本次选择', icon: 'success' });
-    setTimeout(() => uni.navigateBack(), 400);
+    console.error('[新增保养项目] 保存失败:', error);
+    uni.showToast({ title: '新增失败，请稍后重试', icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -244,6 +296,10 @@ function goBack() {
 .readonly-value {
   color: #1f2a3d;
   font-size: 27rpx;
+}
+
+.form-value.placeholder {
+  color: #a6b0c0;
 }
 
 .form-input {
@@ -364,5 +420,12 @@ function goBack() {
   margin-top: 6rpx;
   color: #7b8798;
   font-size: 24rpx;
+}
+
+.type-empty {
+  padding: 40rpx 0;
+  text-align: center;
+  color: #98a2b3;
+  font-size: 27rpx;
 }
 </style>

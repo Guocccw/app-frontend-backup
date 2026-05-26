@@ -32,7 +32,7 @@
           <text class="form-label required">执行计划人</text>
           <view class="form-value-wrap">
             <text class="form-value multi-value" :class="{ placeholder: !selectedExecutors.length }">{{ executorLabel
-              }}</text>
+            }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
@@ -81,15 +81,16 @@
               <uni-icons type="trash" size="18" color="#ff3b30" @tap.stop="removeItem(item.localKey)"></uni-icons>
             </view>
             <view class="material-row" v-for="(material, materialIndex) in item.materialRows"
-              :key="`${item.localKey}-${materialIndex}`">
+              :key="`${item.localKey}-${material.materialId || materialIndex}`">
               <view class="material-name">
                 <uni-icons type="closeempty" size="16" color="#a6a6a6"
                   @tap.stop="removeMaterial(item.localKey, materialIndex)"></uni-icons>
-                <input v-model="material.name" class="material-input" placeholder="请输入" />
+                <text class="material-label">{{ material.name }}</text>
               </view>
-              <input v-model="material.amount" class="material-input material-amount" placeholder="请输入" />
+              <input v-model="material.amount" class="material-input material-amount" type="digit"
+                :placeholder="material.unit ? `数量(${material.unit})` : '请输入数量'" />
             </view>
-            <view class="add-material" @tap="addMaterial(item.localKey)">+ 添加物料</view>
+            <view class="add-material" @tap="openMaterialPanel(item.localKey)">+ 添加物料</view>
           </view>
         </view>
       </view>
@@ -144,10 +145,11 @@
         </view>
         <scroll-view scroll-y class="create-scroll">
           <view class="form-panel sheet-form">
-            <view class="form-row selectable" @tap="showTypePicker = true">
+            <view class="form-row selectable" @tap="openTypePicker">
               <text class="form-label required">保养项目类型</text>
               <view class="form-value-wrap">
-                <text class="form-value" :class="{ placeholder: !createForm.type }">{{ currentType.label || '请选择'
+                <text class="form-value" :class="{ placeholder: !createForm.maintItem }">{{
+                  currentMaintItemType?.name || '请选择'
                   }}</text>
               </view>
             </view>
@@ -192,11 +194,15 @@
           <text class="popup-title">保养项目类型</text>
           <text class="popup-action"></text>
         </view>
-        <view v-for="item in typeOptions" :key="item.value" class="popup-row" @tap="selectCreateType(item.value)">
+        <view v-if="maintItemCatalogLoading" class="popup-empty">加载中...</view>
+        <view v-else-if="!maintItemCatalog.length" class="popup-empty">暂无保养类型</view>
+        <view v-for="item in maintItemCatalog" :key="item.id" class="popup-row" @tap="selectCreateMaintItem(item)">
           <view class="popup-row-main">
-            <text class="popup-row-title">{{ item.label }}</text>
+            <text class="popup-row-title">{{ item.name }}</text>
+            <text class="popup-row-sub">{{ getMaterialLabelFromMaintItem(item) }}</text>
           </view>
-          <uni-icons v-if="createForm.type === item.value" type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
+          <uni-icons v-if="createForm.maintItem?.id === item.id" type="checkbox-filled" size="18"
+            color="#1778FD"></uni-icons>
         </view>
       </view>
     </u-popup>
@@ -211,10 +217,10 @@
         <view class="popup-search">
           <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
           <input v-model="equipmentKeyword" class="popup-search-input" placeholder="搜索设备编号或名称" confirm-type="search"
-            @confirm="loadEquipmentList" />
+            @confirm="loadEquipmentList({ reset: true })" />
         </view>
-        <scroll-view scroll-y class="popup-list">
-          <view v-if="equipmentLoading" class="popup-empty">加载中...</view>
+        <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMoreEquipment">
+          <view v-if="equipmentLoading && !equipmentList.length" class="popup-empty">加载中...</view>
           <view v-else-if="!equipmentList.length" class="popup-empty">暂无设备</view>
           <view v-for="item in equipmentList" :key="item.id" class="popup-row" @tap="selectEquipment(item)">
             <view class="popup-row-main">
@@ -224,6 +230,8 @@
             </view>
             <uni-icons type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
           </view>
+          <view v-if="equipmentLoading && equipmentList.length" class="load-more">加载中...</view>
+          <view v-else-if="!equipmentHasMore && equipmentList.length" class="load-more">没有更多了</view>
         </scroll-view>
       </view>
     </u-popup>
@@ -246,6 +254,36 @@
             </view>
             <uni-icons type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
           </view>
+        </scroll-view>
+      </view>
+    </u-popup>
+
+    <u-popup :show="showMaterialPanel" mode="bottom" round="20" @close="showMaterialPanel = false">
+      <view class="popup-panel">
+        <view class="popup-header">
+          <text class="popup-cancel" @tap="showMaterialPanel = false">取消</text>
+          <text class="popup-title">选择物料</text>
+          <text class="popup-action" @tap="openCreateMaterial">新增物料</text>
+        </view>
+        <view class="popup-search">
+          <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
+          <input v-model="materialKeyword" class="popup-search-input" placeholder="搜索物料名称" confirm-type="search"
+            @confirm="loadMaterialList({ reset: true })" />
+        </view>
+        <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMoreMaterials">
+          <view v-if="materialLoading && !materialList.length" class="popup-empty">加载中...</view>
+          <view v-else-if="!materialList.length" class="popup-empty">暂无物料</view>
+          <view v-for="item in materialList" :key="item.id" class="popup-row" @tap="selectMaterial(item)">
+            <view class="popup-row-main">
+              <text class="popup-row-title">{{ item.name }}</text>
+              <text v-if="item.code || item.unit?.name" class="popup-row-sub">
+                {{ [item.code, item.unit?.name].filter(Boolean).join(' · ') }}
+              </text>
+            </view>
+            <uni-icons type="right" size="16" color="#c6ceda"></uni-icons>
+          </view>
+          <view v-if="materialLoading && materialList.length" class="load-more">加载中...</view>
+          <view v-else-if="!materialHasMore && materialList.length" class="load-more">没有更多了</view>
         </scroll-view>
       </view>
     </u-popup>
@@ -286,9 +324,23 @@ import { computed, reactive, ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
+import {
+  buildBatchNewMaintItem,
+  buildEquipmentMaintItemsQuery,
+  buildMaintItemCatalogQuery,
+  buildMaintItemDescription,
+  buildMaterialsQuery,
+  buildSubmitMaintTaskPayload,
+  getMaterialLabelFromMaintItem,
+  normalizeEquipmentMaintItem,
+  normalizeMaterialOption,
+  toDayStart,
+} from './utils/equipment-maint-item.js';
 
 const ITEM_SELECTION_KEY = 'maintenanceDispatchItemSelection';
 const ITEM_DRAFT_KEY = 'maintenanceItemDraft';
+const MATERIAL_DRAFT_KEY = 'maintenanceMaterialDraft';
+const CREATED_MATERIAL_KEY = 'maintenanceCreatedMaterial';
 const userStore = userInfoStore();
 
 const taskId = ref('');
@@ -308,15 +360,28 @@ const showOptionPanel = ref(false);
 const showExecutorPanel = ref(false);
 const showItemSelectorPanel = ref(false);
 const showCreatePanel = ref(false);
+const maintItemCatalog = ref([]);
+const maintItemCatalogLoading = ref(false);
 const showTypePicker = ref(false);
 const optionType = ref('specialty');
 const equipmentKeyword = ref('');
 const executorKeyword = ref('');
-const executorPage = ref(1);
+const materialKeyword = ref('');
+const materialList = ref([]);
+const materialPage = ref(0);
+const materialPageSize = ref(20);
+const materialHasMore = ref(true);
+const materialLoading = ref(false);
+const showMaterialPanel = ref(false);
+const pendingMaterialItemKey = ref('');
+const executorPage = ref(0);
 const executorPageSize = ref(10);
 const executorHasMore = ref(true);
 const itemKeyword = ref('');
 const equipmentList = ref([]);
+const equipmentPage = ref(0);
+const equipmentPageSize = ref(20);
+const equipmentHasMore = ref(true);
 const equipmentLoading = ref(false);
 const executorLoading = ref(false);
 const teamLoading = ref(false);
@@ -324,6 +389,7 @@ const itemLoading = ref(false);
 const submitting = ref(false);
 const creatingItem = ref(false);
 const consumedSelectionTime = ref(0);
+const consumedMaterialTime = ref(0);
 const firstMaintTime = ref(Date.now());
 
 const now = new Date();
@@ -333,18 +399,12 @@ const form = reactive({
   remark: '',
 });
 const createForm = reactive({
-  type: 'LUBRICATE',
+  maintItem: null,
   part: '',
   method: '',
   pointCount: '',
   description: '',
 });
-
-const typeOptions = [
-  { value: 'CLEAN', label: '清洗', materialLabel: '保养用料+备件' },
-  { value: 'REPLACE', label: '更换', materialLabel: '备件' },
-  { value: 'LUBRICATE', label: '润滑', materialLabel: '保养用料' },
-];
 const majorOptions = [
   { id: 'JIXIE', name: '机械' },
   { id: 'GONGYI', name: '工艺' },
@@ -371,7 +431,7 @@ const filteredMaintItems = computed(() => {
     `${item.part || ''} ${item.method || ''} ${item.description || ''} ${item.typeLabel || ''}`.toLowerCase().includes(kw)
   );
 });
-const currentType = computed(() => typeOptions.find(item => item.value === createForm.type) || typeOptions[0]);
+const currentMaintItemType = computed(() => createForm.maintItem || null);
 const firstTimeText = computed(() => `${formatDate(firstMaintTime.value)} ${formatTime(firstMaintTime.value)}:00`);
 
 onLoad(options => {
@@ -381,6 +441,7 @@ onLoad(options => {
 
 onShow(() => {
   consumeSelectedItems();
+  consumeCreatedMaterial();
 });
 
 function readLoginUserInfo() {
@@ -473,6 +534,7 @@ function normalizeOption(item) {
 function normalizeAccount(item) {
   return {
     ...item,
+    raw: item,
     id: item.id,
     name: item.personName || item.accountName || item.loginName || '',
     teamName: item.dept?.depName || item.dept?.name || item.org?.orgName || '',
@@ -517,13 +579,26 @@ function buildExecutorListPayload(pageNo) {
 
 function openEquipmentPanel() {
   showEquipmentPanel.value = true;
-  loadEquipmentList();
+  loadEquipmentList({ reset: true });
 }
 
-async function loadEquipmentList() {
+async function loadEquipmentList({ reset = false } = {}) {
+  const orgId = getCurrentOrgId();
+  if (!orgId) {
+    equipmentList.value = [];
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+  if (equipmentLoading.value) return;
+  if (reset) {
+    equipmentPage.value = 0;
+    equipmentHasMore.value = true;
+    equipmentList.value = [];
+  }
+  if (!equipmentHasMore.value && !reset) return;
+
   equipmentLoading.value = true;
   try {
-    const orgId = getCurrentOrgId();
     const children = [
       { property: 'orgId', value: [orgId], operator: 'EQ', connect: 'SINGLE', children: null },
       { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
@@ -548,8 +623,8 @@ async function loadEquipmentList() {
     const res = await API.maintenance.getChildEquipmentsOfTreeNode({
       page: {
         orders: [{ property: 'id', direction: 'ASC' }],
-        page: 0,
-        size: 10,
+        page: equipmentPage.value,
+        size: equipmentPageSize.value,
       },
       condition: {
         property: null,
@@ -564,14 +639,25 @@ async function loadEquipmentList() {
         type: 'ORG',
       },
     });
-    equipmentList.value = res.data || [];
+    const rows = Array.isArray(res.data) ? res.data : [];
+    equipmentList.value = reset ? rows : [...equipmentList.value, ...rows];
+    const pageable = res.pageable || {};
+    equipmentHasMore.value = pageable.last === undefined ? rows.length >= equipmentPageSize.value : !pageable.last;
+    if (equipmentHasMore.value) {
+      equipmentPage.value += 1;
+    }
   } catch (error) {
     console.error('[保养派工] 加载设备失败:', error);
+    if (reset) equipmentList.value = [];
     uni.showToast({ title: '加载设备失败', icon: 'none' });
-    equipmentList.value = [];
   } finally {
     equipmentLoading.value = false;
   }
+}
+
+async function loadMoreEquipment() {
+  if (equipmentLoading.value || !equipmentHasMore.value) return;
+  await loadEquipmentList();
 }
 
 function selectEquipment(item) {
@@ -589,7 +675,7 @@ function scanEquipment() {
   uni.scanCode({
     success: result => {
       equipmentKeyword.value = result.result || '';
-      loadEquipmentList();
+      loadEquipmentList({ reset: true });
     },
     fail: () => uni.showToast({ title: '扫码识别失败', icon: 'none' }),
   });
@@ -677,7 +763,7 @@ async function loadExecutorList({ reset = false } = {}) {
   }
   if (executorLoading.value) return;
   if (reset) {
-    executorPage.value = 1;
+    executorPage.value = 0;
     executorHasMore.value = true;
     executors.value = [];
   }
@@ -763,12 +849,20 @@ function openItemSelector() {
 
 async function loadMaintItems() {
   if (!selectedEquipment.value) return;
+  const orgId = getCurrentOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
   itemLoading.value = true;
   try {
-    const res = await API.maintenance.getMaintItems({
-      equipmentId: selectedEquipment.value.id,
-      equipmentCode: selectedEquipment.value.code,
-    });
+    const res = await API.maintenance.getEquipmentMaintItems(
+      buildEquipmentMaintItemsQuery({
+        orgId,
+        equipmentId: selectedEquipment.value.id,
+        major: selectedSpecialty.value?.id || 'JIXIE',
+      })
+    );
     const rows = Array.isArray(res.data) ? res.data : [];
     const remoteItems = rows.map(normalizeMaintItem);
     const merged = [...remoteItems];
@@ -783,6 +877,25 @@ async function loadMaintItems() {
     maintItems.value = pendingMaintItems.value.slice();
   } finally {
     itemLoading.value = false;
+  }
+}
+
+async function loadMaintItemCatalog() {
+  const orgId = getCurrentOrgId();
+  const major = selectedSpecialty.value?.id || 'JIXIE';
+  if (!orgId) {
+    maintItemCatalog.value = [];
+    return;
+  }
+  maintItemCatalogLoading.value = true;
+  try {
+    const res = await API.maintenance.getMaintItemCatalog(buildMaintItemCatalogQuery({ orgId, major }));
+    maintItemCatalog.value = Array.isArray(res.data) ? res.data : [];
+  } catch (error) {
+    console.warn('[保养派工] 保养类型加载失败:', error);
+    maintItemCatalog.value = [];
+  } finally {
+    maintItemCatalogLoading.value = false;
   }
 }
 
@@ -810,6 +923,14 @@ function confirmMaintSelection() {
 function openCreatePanel() {
   resetCreateForm();
   showCreatePanel.value = true;
+  loadMaintItemCatalog();
+}
+
+async function openTypePicker() {
+  showTypePicker.value = true;
+  if (!maintItemCatalog.value.length) {
+    await loadMaintItemCatalog();
+  }
 }
 
 function consumeSelectedItems() {
@@ -820,35 +941,32 @@ function consumeSelectedItems() {
 }
 
 function normalizeMaintItem(item) {
-  const type = item.type || item.itemType || item.maintenanceType || 'LUBRICATE';
-  const typeLabel = item.typeLabel || getTypeLabel(type);
+  if (item.maintItem || item.lubriPosition !== undefined || item.raw) {
+    return normalizeEquipmentMaintItem(item.raw || item);
+  }
   const materialRows = normalizeMaterialRows(item);
   return {
     ...item,
-    localKey: item.localKey || item.id || `${type}-${item.part || item.position}-${Date.now()}-${Math.random()}`,
-    type,
-    typeLabel,
+    localKey: item.localKey || item.id || `${item.type || 'item'}-${item.part || item.position}-${Date.now()}`,
+    typeLabel: item.typeLabel || item.maintItem?.name || '',
     part: item.part || item.position || '',
     method: item.method || item.maintenanceMethod || '',
     pointCount: item.pointCount || item.maintenancePointCount || 0,
     description: item.description || item.desc || '',
-    materialLabel: item.materialLabel || getMaterialLabel(typeLabel),
+    materialLabel: item.materialLabel || getMaterialLabelFromMaintItem(item.maintItem),
     materialRows,
   };
 }
 
 function normalizeMaterialRows(item) {
-  const rows = item.materialRows || item.materials || item.maintenanceMaterials || [];
-  if (Array.isArray(rows) && rows.length) {
-    return rows.map(row => ({
-      name: row.name || row.materialName || row.itemName || '',
-      amount: row.amount || row.quantity || row.dosage || '',
-    }));
-  }
-  return [
-    { name: item.materialName || '链条润滑油', amount: item.materialAmount || '200mg' },
-    { name: '', amount: '' },
-  ];
+  const rows = item.materialRows || item.materials || item.maintenanceMaterials || item.eqtMaintItemMaterialList || [];
+  if (!Array.isArray(rows) || !rows.length) return [];
+  return rows.map(row => {
+    if (row.materialId || row.material) {
+      return normalizeMaterialOption(row.raw || row.material || row, row);
+    }
+    return normalizeMaterialOption(null, row);
+  });
 }
 
 function cloneMaintItem(item) {
@@ -858,50 +976,129 @@ function cloneMaintItem(item) {
   });
 }
 
-function getTypeLabel(type) {
-  const map = {
-    CLEAN: '清洗',
-    REPLACE: '更换',
-    LUBRICATE: '润滑',
-    清洗: '清洗',
-    更换: '更换',
-    润滑: '润滑',
-  };
-  return map[type] || type || '润滑';
-}
-
-function getMaterialLabel(typeLabel) {
-  if (typeLabel === '更换') return '备件';
-  if (typeLabel === '清洗') return '保养用料+备件';
-  return '保养用料';
-}
-
 function buildItemDescription(item) {
-  const equipment = selectedEquipment.value || {};
-  return `${equipment.code || ''}${equipment.name || ''}${item.part || ''}${item.typeLabel || ''}`;
+  return buildMaintItemDescription(selectedEquipment.value || {}, item);
 }
 
 function removeItem(localKey) {
   selectedItems.value = selectedItems.value.filter(item => item.localKey !== localKey);
 }
 
-function addMaterial(localKey) {
-  const item = selectedItems.value.find(row => row.localKey === localKey);
+function openMaterialPanel(localKey) {
+  pendingMaterialItemKey.value = localKey;
+  materialKeyword.value = '';
+  showMaterialPanel.value = true;
+  loadMaterialList({ reset: true });
+}
+
+function openCreateMaterial() {
+  if (!pendingMaterialItemKey.value) {
+    uni.showToast({ title: '未找到关联保养项目', icon: 'none' });
+    return;
+  }
+  uni.setStorageSync(MATERIAL_DRAFT_KEY, {
+    itemLocalKey: pendingMaterialItemKey.value,
+    time: Date.now(),
+  });
+  showMaterialPanel.value = false;
+  uni.navigateTo({
+    url: '/pages/maintenance/maintenance-material-create',
+  });
+}
+
+function consumeCreatedMaterial() {
+  const payload = uni.getStorageSync(CREATED_MATERIAL_KEY);
+  if (!payload || payload.time === consumedMaterialTime.value) return;
+  consumedMaterialTime.value = payload.time;
+  uni.removeStorageSync(CREATED_MATERIAL_KEY);
+
+  const itemKey = payload.itemLocalKey || pendingMaterialItemKey.value;
+  const item = selectedItems.value.find(row => row.localKey === itemKey);
+  if (!item || !payload.material) return;
+
+  const normalized = normalizeMaterialOption(payload.material);
+  const isDuplicate = item.materialRows.some(
+    row => String(row.materialId) === String(normalized.materialId)
+  );
+  if (isDuplicate) {
+    uni.showToast({ title: '该物料已添加', icon: 'none' });
+    return;
+  }
+
+  item.materialRows.push(normalized);
+  uni.showToast({ title: '物料已添加', icon: 'success' });
+}
+
+async function loadMaterialList({ reset = false } = {}) {
+  const orgId = getCurrentOrgId();
+  if (!orgId) {
+    materialList.value = [];
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+  if (materialLoading.value) return;
+  if (reset) {
+    materialPage.value = 0;
+    materialHasMore.value = true;
+    materialList.value = [];
+  }
+  if (!materialHasMore.value && !reset) return;
+
+  materialLoading.value = true;
+  try {
+    const res = await API.maintenance.getMaterials(
+      buildMaterialsQuery({
+        orgId,
+        keyword: materialKeyword.value,
+        page: materialPage.value,
+        size: materialPageSize.value,
+      })
+    );
+    const rows = Array.isArray(res.data) ? res.data : [];
+    materialList.value = reset ? rows : [...materialList.value, ...rows];
+    const pageable = res.pageable || {};
+    materialHasMore.value = pageable.last === undefined ? rows.length >= materialPageSize.value : !pageable.last;
+    if (materialHasMore.value) {
+      materialPage.value += 1;
+    }
+  } catch (error) {
+    console.error('[保养派工] 加载物料失败:', error);
+    if (reset) materialList.value = [];
+    uni.showToast({ title: '加载物料失败', icon: 'none' });
+  } finally {
+    materialLoading.value = false;
+  }
+}
+
+async function loadMoreMaterials() {
+  if (materialLoading.value || !materialHasMore.value) return;
+  await loadMaterialList();
+}
+
+function selectMaterial(material) {
+  const item = selectedItems.value.find(row => row.localKey === pendingMaterialItemKey.value);
   if (!item) return;
-  item.materialRows.push({ name: '', amount: '' });
+
+  const normalized = normalizeMaterialOption(material);
+  const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
+  if (isDuplicate) {
+    uni.showToast({ title: '该物料已添加', icon: 'none' });
+    return;
+  }
+
+  item.materialRows.push(normalized);
+  showMaterialPanel.value = false;
+  pendingMaterialItemKey.value = '';
 }
 
 function removeMaterial(localKey, materialIndex) {
   const item = selectedItems.value.find(row => row.localKey === localKey);
   if (!item) return;
   item.materialRows.splice(materialIndex, 1);
-  if (!item.materialRows.length) {
-    item.materialRows.push({ name: '', amount: '' });
-  }
 }
 
-function selectCreateType(type) {
-  createForm.type = type;
+function selectCreateMaintItem(maintItem) {
+  createForm.maintItem = maintItem;
   showTypePicker.value = false;
   syncCreateDescription();
 }
@@ -909,12 +1106,15 @@ function selectCreateType(type) {
 function syncCreateDescription() {
   const equipmentCode = selectedEquipment.value?.code || '';
   const equipmentName = selectedEquipment.value?.name || '';
-  createForm.description = `${equipmentCode}${equipmentName}${createForm.part || ''}${currentType.value.label}`;
+  const typeName = createForm.maintItem?.name || '';
+  createForm.description = equipmentCode
+    ? `[${equipmentCode}]${equipmentName}${createForm.part || ''}${typeName}`
+    : `${equipmentName}${createForm.part || ''}${typeName}`;
 }
 
 function resetCreateForm() {
   firstMaintTime.value = Date.now();
-  createForm.type = 'LUBRICATE';
+  createForm.maintItem = null;
   createForm.part = '';
   createForm.method = '';
   createForm.pointCount = '';
@@ -922,7 +1122,7 @@ function resetCreateForm() {
 }
 
 function validateCreateForm() {
-  if (!createForm.type) return '请选择保养项目类型';
+  if (!createForm.maintItem) return '请选择保养项目类型';
   if (!createForm.description.trim()) return '请输入描述';
   return '';
 }
@@ -934,46 +1134,74 @@ async function handleCreateItem() {
     return;
   }
 
-  const payload = {
-    equipment: selectedEquipment.value,
-    equipmentId: selectedEquipment.value?.id,
-    type: createForm.type,
-    typeLabel: currentType.value.label,
-    part: createForm.part.trim(),
-    method: createForm.method.trim(),
-    pointCount: Number(createForm.pointCount || 0),
-    firstMaintTime: firstMaintTime.value,
-    description: createForm.description.trim(),
-    materialLabel: currentType.value.materialLabel,
-  };
+  const orgId = getCurrentOrgId();
+  const equipmentId = selectedEquipment.value?.id;
+  if (!equipmentId || !orgId) {
+    uni.showToast({ title: '未获取到设备或组织信息', icon: 'none' });
+    return;
+  }
+
+  const part = createForm.part.trim();
+  const isDuplicate = maintItems.value.some(
+    item => String(item.maintItem?.id) === String(createForm.maintItem.id) && item.part === part
+  );
+  if (isDuplicate) {
+    uni.showToast({ title: '已存在相同设备保养项目', icon: 'none' });
+    return;
+  }
 
   creatingItem.value = true;
   try {
-    const duplicateRes = await API.maintenance.checkMaintItemDuplicate(payload);
-    if (duplicateRes.data === true) {
-      uni.showToast({ title: '已存在相同设备保养项目', icon: 'none' });
-      return;
+    const existingRes = await API.maintenance.getEquipmentMaintItems(
+      buildEquipmentMaintItemsQuery({ orgId, equipmentId })
+    );
+    const existingRows = Array.isArray(existingRes.data) ? existingRes.data : [];
+    const maxSort = existingRows.reduce((max, row) => Math.max(max, Number(row.sortOrder) || 0), 0);
+    const newItem = buildBatchNewMaintItem({
+      maintItem: createForm.maintItem,
+      equipment: selectedEquipment.value,
+      orgId,
+      part,
+      method: createForm.method.trim(),
+      pointCount: createForm.pointCount,
+      description: createForm.description.trim(),
+      firstMaintDate: toDayStart(firstMaintTime.value),
+      sortOrder: maxSort + 1,
+    });
+
+    await API.maintenance.batchUpdateEquipmentMaintItems(equipmentId, [...existingRows, newItem]);
+    await loadMaintItems();
+
+    const created = maintItems.value.find(
+      item => String(item.maintItem?.id) === String(createForm.maintItem.id) && item.part === part
+    );
+    if (created) {
+      appendCreatedItem(created);
+    } else {
+      appendCreatedItem(
+        normalizeMaintItem({
+          ...newItem,
+          maintItem: createForm.maintItem,
+          lubriPosition: part,
+          lubriType: createForm.method.trim(),
+          lubriPoint: createForm.pointCount,
+          remark: createForm.description.trim(),
+        })
+      );
     }
-    const createRes = await API.maintenance.createMaintItem(payload);
-    const created = createRes.data && typeof createRes.data === 'object' ? createRes.data : payload;
-    appendCreatedItem({ ...payload, ...created });
     uni.showToast({ title: '新增成功', icon: 'success' });
   } catch (error) {
-    console.warn('[新增保养项目] 保存接口失败，使用本地项目返回:', error);
-    appendCreatedItem(payload);
-    uni.showToast({ title: '已添加到本次选择', icon: 'success' });
+    console.error('[新增保养项目] 保存失败:', error);
+    uni.showToast({ title: '新增失败，请稍后重试', icon: 'none' });
   } finally {
     creatingItem.value = false;
   }
 }
 
-function appendCreatedItem(payload) {
-  const item = normalizeMaintItem({
-    ...payload,
-    localKey: payload.id || `${payload.type}-${payload.part || payload.description}-${Date.now()}`,
-  });
-  maintItems.value = [item, ...maintItems.value.filter(row => row.localKey !== item.localKey)];
-  pendingMaintItems.value = [item, ...pendingMaintItems.value.filter(row => row.localKey !== item.localKey)];
+function appendCreatedItem(item) {
+  const normalized = normalizeMaintItem(item);
+  maintItems.value = [normalized, ...maintItems.value.filter(row => row.localKey !== normalized.localKey)];
+  pendingMaintItems.value = [normalized, ...pendingMaintItems.value.filter(row => row.localKey !== normalized.localKey)];
   showCreatePanel.value = false;
 }
 
@@ -986,21 +1214,17 @@ function validateForm() {
 }
 
 function buildSubmitPayload() {
+  const orgId = getCurrentOrgId();
   const scheduleStartDate = new Date(`${planDate.value} ${planTime.value}:00`).getTime();
-  const itemDescriptions = selectedItems.value.map(buildItemDescription).filter(Boolean);
-  const autoRemark = itemDescriptions.join('；');
-  return {
-    id: taskId.value || undefined,
-    taskType: 'BAOYANG',
+  return buildSubmitMaintTaskPayload({
+    orgId,
     equipment: selectedEquipment.value,
-    major: selectedSpecialty.value?.id || '',
-    specialty: selectedSpecialty.value,
-    team: selectedTeam.value,
-    planExecutors: selectedExecutors.value,
+    major: selectedSpecialty.value?.id || selectedEquipment.value?.major || 'JIXIE',
+    team: selectedTeam.value || null,
+    accountList: selectedExecutors.value.map(item => item.raw || item),
     scheduleStartDate,
-    remark: form.remark ? `${form.remark}\n${autoRemark}` : autoRemark,
-    maintenanceItems: selectedItems.value,
-  };
+    taskItems: selectedItems.value,
+  });
 }
 
 async function handleDispatch() {
@@ -1011,14 +1235,14 @@ async function handleDispatch() {
   }
   submitting.value = true;
   try {
-    await API.maintenance.dispatchMaintTask(buildSubmitPayload());
+    await API.maintenance.submitMaintTask(buildSubmitPayload());
     uni.showToast({ title: '派工成功', icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[保养派工] 派工失败:', error);
-    uni.showToast({ title: '派工失败，请稍后重试', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || '派工失败，请稍后重试', icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -1277,6 +1501,16 @@ function goBack() {
   display: flex;
   align-items: center;
   gap: 16rpx;
+}
+
+.material-label {
+  min-width: 0;
+  flex: 1;
+  color: #333333;
+  font-size: 28rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .material-input {
