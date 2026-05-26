@@ -116,7 +116,6 @@ import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
   appAuthorizedTreeToCategoryTabs,
-  collectAuthorizedLeafMenuDtos,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
 import { collectReportMenuNosFromAuthorizedTree } from '@/utils/desk-menu-split.js';
@@ -660,14 +659,7 @@ const loadInitialData = async () => {
     }
 
     if (deskResult.status === 'fulfilled') {
-      let deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      if (
-        deskRows.length === 0 &&
-        treeResult.status === 'fulfilled' &&
-        Array.isArray(treeResult.value?.data)
-      ) {
-        deskRows = collectAuthorizedLeafMenuDtos(treeResult.value.data);
-      }
+      const deskRows = normalizeDeskMenusApiResult(deskResult.value);
       commonFeatures.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(
         row => enrichDeskMenuFeatureItem(row, t)
       );

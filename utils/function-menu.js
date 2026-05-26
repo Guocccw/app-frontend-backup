@@ -195,7 +195,7 @@ function collectLeafMenuDtos(treeNodes, acc) {
 
 /**
  * getAuthorizedMenus4App 整棵树 → 扁平 SysMenuDTO[]（仅叶子）。
- * 当 getDeskMenus 仍为空（从未保存桌面偏好）时，用于首页/常用区展示兜底，与后端授权一致。
+ * 供报表拆分、授权树解析等内部逻辑使用，不用于常用菜单空列表兜底。
  */
 export function collectAuthorizedLeafMenuDtos(apiRoots) {
   const roots = Array.isArray(apiRoots) ? apiRoots : [];

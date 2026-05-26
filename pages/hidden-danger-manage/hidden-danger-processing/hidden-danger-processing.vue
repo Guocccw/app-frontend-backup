@@ -1,0 +1,1166 @@
+<template>
+	<view class="hdr-page hdr-page--footer">
+		<custom-nav-bar title="隐患审核" :show-back="true" bg-color="#ffffff" :blur="false" />
+
+		<view class="hdr-tabs">
+			<view v-for="tab in pageTabs" :key="tab.key" class="hdr-tab"
+				:class="{ 'hdr-tab--active': activeTabKey === tab.key }" hover-class="hdr-tab--hover" :hover-stay-time="100"
+				@click="onTabChange(tab.key)">
+				<text class="hdr-tab-txt">{{ tab.label }}</text>
+			</view>
+		</view>
+
+		<scroll-view v-if="activeTabKey === 'detail'" class="hdr-scroll" scroll-y :show-scrollbar="false">
+			<view class="hdr-content">
+				<view class="hdr-section">
+					<view class="hdr-section-head" hover-class="hdr-section-head--hover" :hover-stay-time="100"
+						@click="sectionExpanded.info = !sectionExpanded.info">
+						<view class="hdr-section-title-wrap">
+							<view class="hdr-section-bar" />
+							<text class="hdr-section-title">隐患信息</text>
+						</view>
+						<u-icon :name="sectionExpanded.info ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+					</view>
+
+					<view v-if="sectionExpanded.info" class="hdr-section-body">
+						<view class="hdr-field">
+							<view class="hdr-field-label-row">
+								<text class="hdr-required">*</text>
+								<text class="hdr-field-label">设备</text>
+							</view>
+							<text class="hdr-field-value">{{ infoData.equipment || '—' }}</text>
+						</view>
+
+						<view class="hdr-field">
+							<view class="hdr-field-label-row">
+								<text class="hdr-field-label">故障部位</text>
+							</view>
+							<text class="hdr-field-value" :class="{ 'hdr-field-value--empty': !infoData.faultPart }">
+								{{ infoData.faultPart || '—' }}
+							</text>
+						</view>
+
+						<view v-for="row in infoPlainRows" :key="row.key" class="hdr-field">
+							<view class="hdr-field-label-row">
+								<text class="hdr-field-label">{{ row.label }}</text>
+							</view>
+							<text class="hdr-field-value">{{ row.value || '—' }}</text>
+						</view>
+
+						<view class="hdr-field hdr-field--block">
+							<text class="hdr-field-label">症状</text>
+							<view class="hdr-field-block-value">
+								<text v-if="infoData.symptom" class="hdr-field-value hdr-field-value--multiline">
+									{{ infoData.symptom }}
+								</text>
+								<text v-else class="hdr-field-value hdr-field-value--empty">—</text>
+
+								<view v-if="infoData.audioDuration" class="hdr-audio" @click="onAudioTap">
+									<view class="hdr-audio-wave">
+										<view v-for="n in 5" :key="n" class="hdr-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+									</view>
+									<text class="hdr-audio-duration">{{ infoData.audioDuration }}</text>
+									<view class="hdr-audio-play">
+										<u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+									</view>
+								</view>
+
+								<view v-if="infoData.images.length" class="hdr-images">
+									<image v-for="(img, imgIdx) in infoData.images" :key="imgIdx" class="hdr-image" :src="img"
+										mode="aspectFill" @click="onPreviewImage(infoData.images, imgIdx)" />
+								</view>
+							</view>
+						</view>
+					</view>
+				</view>
+
+				<view class="hdr-section">
+					<view class="hdr-section-head" hover-class="hdr-section-head--hover" :hover-stay-time="100"
+						@click="sectionExpanded.audit = !sectionExpanded.audit">
+						<view class="hdr-section-title-wrap">
+							<view class="hdr-section-bar" />
+							<text class="hdr-section-title">隐患审核</text>
+						</view>
+						<u-icon :name="sectionExpanded.audit ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+					</view>
+
+					<view v-if="sectionExpanded.audit" class="hdr-section-body">
+						<view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+							@click="openProcessMethodPicker">
+							<view class="hdr-field-label-row">
+								<text class="hdr-required">*</text>
+								<text class="hdr-field-label">处理方式</text>
+								<view class="hdr-tip-icon" hover-class="hdr-tip-icon--hover" :hover-stay-time="100"
+									@click.stop="onProcessMethodTip">
+									<u-icon name="question-circle" size="28rpx" color="#cccccc" />
+								</view>
+							</view>
+							<view class="hdr-field-value-row">
+								<text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.processMethod }">
+									{{ auditForm.processMethod || '请选择' }}
+								</text>
+								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
+
+						<view class="hdr-field hdr-field--repair">
+							<view class="hdr-field-label-row">
+								<text class="hdr-required">*</text>
+								<text class="hdr-field-label">维修类型</text>
+							</view>
+							<view class="hdr-repair-group">
+								<view v-for="opt in repairTypeOptions" :key="opt.value" class="hdr-repair-pill"
+									:class="{ 'hdr-repair-pill--active': auditForm.repairType === opt.value }"
+									hover-class="hdr-repair-pill--hover" :hover-stay-time="100" @click="auditForm.repairType = opt.value">
+									<text class="hdr-repair-pill-txt">{{ opt.label }}</text>
+								</view>
+							</view>
+						</view>
+
+						<view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+							@click="openAuditSpecialtyPicker">
+							<view class="hdr-field-label-row">
+								<text class="hdr-field-label">专业</text>
+							</view>
+							<view class="hdr-field-value-row">
+								<text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.specialty }">
+									{{ auditForm.specialty || '请选择' }}
+								</text>
+								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
+
+						<view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+							@click="onSelectFaultInfo">
+							<view class="hdr-field-label-row">
+								<text class="hdr-field-label">故障信息</text>
+							</view>
+							<view class="hdr-field-value-row">
+								<text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.faultInfo }">
+									{{ auditForm.faultInfo || '请选择' }}
+								</text>
+								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
+
+						<view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+							@click="onSelectMaintLeader">
+							<view class="hdr-field-label-row">
+								<text class="hdr-field-label">维修负责人</text>
+							</view>
+							<view class="hdr-field-value-row">
+								<text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.maintLeader }">
+									{{ auditForm.maintLeader || '请选择' }}
+								</text>
+								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
+
+						<view class="hdr-field hdr-field--block">
+							<text class="hdr-field-label">技术建议</text>
+							<textarea v-model="auditForm.techAdvice" class="hdr-textarea" placeholder="请输入"
+								placeholder-class="hdr-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
+						</view>
+					</view>
+				</view>
+
+				<view class="hdr-scroll-bottom" />
+			</view>
+		</scroll-view>
+
+		<scroll-view v-else class="hdr-scroll" scroll-y :show-scrollbar="false">
+			<view class="hdr-progress">
+				<u-empty mode="list" text="执行进度（待接入）" margin-top="120" />
+			</view>
+		</scroll-view>
+
+		<view class="hdr-footer">
+			<view class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
+				@click="onTransfer">
+				<text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">转交</text>
+			</view>
+			<view class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
+				@click="onReturn">
+				<text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">退回</text>
+			</view>
+			<view class="hdr-footer-btn hdr-footer-btn--primary" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
+				@click="onSubmitAudit">
+				<text class="hdr-footer-btn-txt">提交审核</text>
+			</view>
+		</view>
+
+		<!-- 处理方式帮助：居中弹窗 -->
+		<u-popup :show="processMethodTipShow" mode="center" round="16" :safe-area-inset-bottom="false"
+			:close-on-click-overlay="true" @close="onCloseProcessMethodTip">
+			<view class="hdr-method-tip">
+				<view class="hdr-method-tip-head">
+					<text class="hdr-method-tip-title">处理方式帮助提示</text>
+					<view class="hdr-method-tip-close" hover-class="hdr-method-tip-close--hover" :hover-stay-time="100"
+						@click="onCloseProcessMethodTip">
+						<u-icon name="close" size="32rpx" color="#cccccc" />
+					</view>
+				</view>
+				<view class="hdr-method-tip-body">
+					<text v-for="(tip, tipIdx) in processMethodTips" :key="tipIdx" class="hdr-method-tip-item">
+						{{ tipIdx + 1 }}.{{ tip }}
+					</text>
+				</view>
+			</view>
+		</u-popup>
+
+		<u-picker :show="processMethodPickerShow" :columns="processMethodColumns" @confirm="onProcessMethodConfirm"
+			@cancel="processMethodPickerShow = false" @close="processMethodPickerShow = false" />
+
+		<u-picker :show="auditSpecialtyPickerShow" :columns="specialtyColumns" @confirm="onAuditSpecialtyConfirm"
+			@cancel="auditSpecialtyPickerShow = false" @close="auditSpecialtyPickerShow = false" />
+
+		<!-- 提交审核：先选审核人并填写处理意见，确认后再真正提交 -->
+		<u-popup :show="flowAuditPopupShow" mode="bottom" round="24" :close-on-click-overlay="true"
+			@close="onCloseFlowAuditPopup">
+			<view class="hdr-flow-popup">
+				<view class="hdr-flow-popup-head">
+					<text class="hdr-flow-popup-title">流程审核</text>
+					<view class="hdr-flow-popup-close" hover-class="hdr-flow-popup-close--hover" :hover-stay-time="100"
+						@click="onCloseFlowAuditPopup">
+						<u-icon name="close" size="36rpx" color="#999999" />
+					</view>
+				</view>
+
+				<view class="hdr-flow-popup-body">
+					<view class="hdr-flow-audit-bar">
+						<text class="hdr-flow-audit-label">审核人</text>
+						<text class="hdr-flow-audit-add" hover-class="hdr-flow-audit-add--hover" :hover-stay-time="100"
+							@click="onAddFlowAuditor">
+							+ 添加审核人
+						</text>
+					</view>
+
+					<view v-for="item in flowAuditDraft.auditors" :key="item.id" class="hdr-flow-auditor-row"
+						hover-class="hdr-flow-auditor-row--hover" :hover-stay-time="100" @click="toggleFlowAuditor(item.id)">
+						<text class="hdr-flow-auditor-txt">{{ item.name }} 部门：{{ item.dept }}</text>
+						<view class="hdr-flow-check" :class="{ 'hdr-flow-check--on': item.selected }">
+							<u-icon v-if="item.selected" name="checkbox-mark" size="22rpx" color="#ffffff" />
+						</view>
+					</view>
+
+					<text class="hdr-flow-opinion-label">处理意见</text>
+					<textarea v-model="flowAuditDraft.comment" class="hdr-flow-opinion-input" placeholder=""
+						placeholder-class="hdr-flow-opinion-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
+				</view>
+
+				<view class="hdr-flow-popup-foot">
+					<view class="hdr-flow-popup-btn hdr-flow-popup-btn--ghost" hover-class="hdr-flow-popup-btn--active"
+						:hover-stay-time="100" @click="onCloseFlowAuditPopup">
+						<text class="hdr-flow-popup-btn-txt hdr-flow-popup-btn-txt--ghost">取消</text>
+					</view>
+					<view class="hdr-flow-popup-btn hdr-flow-popup-btn--primary" hover-class="hdr-flow-popup-btn--active"
+						:hover-stay-time="100" @click="onConfirmFlowAudit">
+						<text class="hdr-flow-popup-btn-txt">确认</text>
+					</view>
+				</view>
+			</view>
+		</u-popup>
+	</view>
+</template>
+
+<script setup>
+import { computed, reactive, ref } from 'vue';
+import { onLoad } from '@dcloudio/uni-app';
+
+const pageTabs = [
+	{ key: 'detail', label: '隐患详情' },
+	{ key: 'progress', label: '执行进度' }
+];
+
+const activeTabKey = ref('detail');
+const recordId = ref('');
+const isAudioPlaying = ref(false);
+const isSubmitting = ref(false);
+const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
+
+const sectionExpanded = reactive({
+	info: true,
+	audit: true
+});
+
+/** 登记侧只读信息，后续由详情接口填充 */
+const infoData = ref({
+	equipment: '【设备编号】设备名称',
+	faultPart: '',
+	discoverer: '张三',
+	discoverTime: '2026-05-06 12:00:00',
+	discoverPlace: '石灰石破碎',
+	specialty: '机械',
+	expectedTime: '2026-05-07 12:00:00',
+	symptom: '设备轴承出现松动，需要尽快核查',
+	audioDuration: "13'",
+	images: [
+		'https://picsum.photos/seed/hdr1/200/200',
+		'https://picsum.photos/seed/hdr2/200/200'
+	]
+});
+
+const infoPlainRows = computed(() => [
+	{ key: 'discoverer', label: '发现人', value: infoData.value.discoverer },
+	{ key: 'discoverTime', label: '发现时间', value: infoData.value.discoverTime },
+	{ key: 'discoverPlace', label: '发现地点', value: infoData.value.discoverPlace },
+	{ key: 'specialty', label: '专业', value: infoData.value.specialty },
+	{ key: 'expectedTime', label: '期望处理时间', value: infoData.value.expectedTime }
+]);
+
+/** 审核表单：提交前校验处理方式、维修类型 */
+const auditForm = reactive({
+	processMethod: '',
+	repairType: 'maintain',
+	specialty: '机械',
+	faultInfo: 'xxxxxx',
+	maintLeader: '李四',
+	techAdvice: ''
+});
+
+const repairTypeOptions = [
+	{ value: 'repair', label: '维修' },
+	{ value: 'maintain', label: '保养' }
+];
+
+const processMethodPickerShow = ref(false);
+const processMethodTipShow = ref(false);
+const processMethodColumns = [['立即处理', '计划处理', '观察处理']];
+/** 处理方式问号帮助文案，与产品说明一致 */
+const processMethodTips = [
+	'立即处理方式，可生成维修任务；',
+	'列入计划方式，需到检修计划派发检修任务；',
+	'忽略，则该隐患无需处理；',
+	'现场已处理，则隐患单无需后续处理，直接完成。'
+];
+const auditSpecialtyPickerShow = ref(false);
+const specialtyColumns = [['机械', '电气', '仪表', '工艺']];
+
+/** 流程审核弹层：提交前必须选择审核人并可在弹层内填写处理意见 */
+const flowAuditPopupShow = ref(false);
+const DEFAULT_FLOW_AUDITORS = [
+	{ id: '1', name: '用户1', dept: '生产部', selected: true },
+	{ id: '2', name: '用户2', dept: '生产部', selected: false }
+];
+/** 可追加的审核人候选，对接人员选择页后替换 */
+const AUDITOR_CANDIDATE_POOL = [
+	{ id: '3', name: '用户3', dept: '设备部' },
+	{ id: '4', name: '用户4', dept: '安全部' }
+];
+const flowAuditCommitted = ref({
+	auditors: DEFAULT_FLOW_AUDITORS.map((item) => ({ ...item })),
+	comment: ''
+});
+const flowAuditDraft = reactive({
+	auditors: [],
+	comment: ''
+});
+
+const cloneAuditorList = (list) => list.map((item) => ({ ...item }));
+
+const onTabChange = (key) => {
+	activeTabKey.value = key;
+};
+
+const onProcessMethodTip = () => {
+	processMethodTipShow.value = true;
+};
+
+const onCloseProcessMethodTip = () => {
+	processMethodTipShow.value = false;
+};
+
+const openProcessMethodPicker = () => {
+	processMethodPickerShow.value = true;
+};
+
+const onProcessMethodConfirm = (e) => {
+	auditForm.processMethod = e?.value?.[0] || '';
+	processMethodPickerShow.value = false;
+};
+
+const openAuditSpecialtyPicker = () => {
+	auditSpecialtyPickerShow.value = true;
+};
+
+const onAuditSpecialtyConfirm = (e) => {
+	auditForm.specialty = e?.value?.[0] || '';
+	auditSpecialtyPickerShow.value = false;
+};
+
+const onSelectFaultInfo = () => {
+	uni.showToast({ title: '选择故障信息（待接入）', icon: 'none' });
+};
+
+const onSelectMaintLeader = () => {
+	uni.showToast({ title: '选择维修负责人（待接入）', icon: 'none' });
+};
+
+const onAudioTap = () => {
+	isAudioPlaying.value = !isAudioPlaying.value;
+	uni.showToast({
+		title: isAudioPlaying.value ? '语音播放（待接入）' : '已暂停',
+		icon: 'none'
+	});
+};
+
+const onPreviewImage = (urls, index) => {
+	uni.previewImage({ urls, current: index });
+};
+
+/** 提交审核前校验必填，避免接口侧无效请求 */
+const validateAuditForm = () => {
+	if (!auditForm.processMethod) {
+		uni.showToast({ title: '请选择处理方式', icon: 'none' });
+		return false;
+	}
+	if (!auditForm.repairType) {
+		uni.showToast({ title: '请选择维修类型', icon: 'none' });
+		return false;
+	}
+	return true;
+};
+
+const onTransfer = () => {
+	uni.showToast({ title: '转交（待接入）', icon: 'none' });
+};
+
+const onReturn = () => {
+	uni.showModal({
+		title: '提示',
+		content: '确认退回该隐患？',
+		success: (res) => {
+			if (!res.confirm) {
+				return;
+			}
+			uni.showToast({ title: '退回（待接入）', icon: 'none' });
+		}
+	});
+};
+
+/** 打开流程审核弹层：取消时不改动已保存的草稿 */
+const openFlowAuditPopup = () => {
+	flowAuditDraft.auditors = cloneAuditorList(flowAuditCommitted.value.auditors);
+	flowAuditDraft.comment = flowAuditCommitted.value.comment;
+	flowAuditPopupShow.value = true;
+};
+
+const onCloseFlowAuditPopup = () => {
+	flowAuditPopupShow.value = false;
+};
+
+const toggleFlowAuditor = (id) => {
+	const target = flowAuditDraft.auditors.find((item) => item.id === id);
+	if (target) {
+		target.selected = !target.selected;
+	}
+};
+
+const onAddFlowAuditor = () => {
+	const existsIds = flowAuditDraft.auditors.map((item) => item.id);
+	const candidate = AUDITOR_CANDIDATE_POOL.find((item) => !existsIds.includes(item.id));
+	if (!candidate) {
+		uni.showToast({ title: '暂无可添加的审核人', icon: 'none' });
+		return;
+	}
+	flowAuditDraft.auditors.push({
+		...candidate,
+		selected: true
+	});
+};
+
+const validateFlowAuditDraft = () => {
+	const selectedCount = flowAuditDraft.auditors.filter((item) => item.selected).length;
+	if (selectedCount === 0) {
+		uni.showToast({ title: '请选择审核人', icon: 'none' });
+		return false;
+	}
+	return true;
+};
+
+/** 弹层确认后落盘并发起提交（接口待接入） */
+const doSubmitAudit = () => {
+	if (isSubmitting.value) {
+		return;
+	}
+	isSubmitting.value = true;
+	const selectedAuditors = flowAuditCommitted.value.auditors.filter((item) => item.selected);
+	// 后续对接：recordId + auditForm + selectedAuditors + flowAuditCommitted.comment
+	uni.showToast({
+		title: `已提交（${selectedAuditors.length}人审核）`,
+		icon: 'none',
+		complete: () => {
+			isSubmitting.value = false;
+		}
+	});
+};
+
+const onConfirmFlowAudit = () => {
+	if (!validateFlowAuditDraft()) {
+		return;
+	}
+	flowAuditCommitted.value = {
+		auditors: cloneAuditorList(flowAuditDraft.auditors),
+		comment: flowAuditDraft.comment
+	};
+	flowAuditPopupShow.value = false;
+	doSubmitAudit();
+};
+
+const onSubmitAudit = () => {
+	if (isSubmitting.value) {
+		return;
+	}
+	if (!validateAuditForm()) {
+		return;
+	}
+	openFlowAuditPopup();
+};
+
+onLoad((options) => {
+	if (options?.id) {
+		recordId.value = options.id;
+	}
+});
+</script>
+
+<style lang="scss" scoped>
+.hdr-page {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background-color: #f5f5f5;
+	box-sizing: border-box;
+}
+
+.hdr-page--footer {
+	padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.hdr-tabs {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: row;
+	background-color: #ffffff;
+	border-bottom: 1rpx solid $borderLightColor;
+}
+
+.hdr-tab {
+	flex: 1;
+	height: 88rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+}
+
+.hdr-tab-txt {
+	font-size: 30rpx;
+	color: $selectColor;
+	line-height: 42rpx;
+}
+
+.hdr-tab--active .hdr-tab-txt {
+	color: $mainColor;
+	font-weight: 600;
+}
+
+.hdr-tab--active::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	bottom: 0;
+	transform: translateX(-50%);
+	width: 80rpx;
+	height: 6rpx;
+	background-color: $mainColor;
+	border-radius: 6rpx 6rpx 0 0;
+}
+
+.hdr-tab--hover {
+	opacity: 0.88;
+}
+
+.hdr-scroll {
+	flex: 1;
+	height: 0;
+	min-height: 0;
+	box-sizing: border-box;
+}
+
+.hdr-content {
+	padding: 24rpx 24rpx 0;
+	box-sizing: border-box;
+}
+
+.hdr-section {
+	background-color: #ffffff;
+	border-radius: 16rpx;
+	margin-bottom: 24rpx;
+	overflow: hidden;
+}
+
+.hdr-section-head {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	padding: 28rpx 24rpx;
+	box-sizing: border-box;
+}
+
+.hdr-section-head--hover {
+	opacity: 0.92;
+}
+
+.hdr-section-title-wrap {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 12rpx;
+}
+
+.hdr-section-bar {
+	width: 6rpx;
+	height: 28rpx;
+	border-radius: 4rpx;
+	background-color: $mainColor;
+	flex-shrink: 0;
+}
+
+.hdr-section-title {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 44rpx;
+}
+
+.hdr-section-body {
+	padding: 0 24rpx 8rpx;
+	box-sizing: border-box;
+}
+
+.hdr-field {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24rpx;
+	min-height: 96rpx;
+	padding: 24rpx 0;
+	border-top: 1rpx solid $borderLightColor;
+	box-sizing: border-box;
+}
+
+.hdr-field--hover {
+	opacity: 0.92;
+}
+
+.hdr-field--block {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 16rpx;
+}
+
+.hdr-field--select {
+	align-items: center;
+}
+
+.hdr-field--repair {
+	align-items: center;
+}
+
+.hdr-field-label-row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	flex-shrink: 0;
+	max-width: 280rpx;
+}
+
+.hdr-required {
+	font-size: 28rpx;
+	color: $errorColor;
+	line-height: 40rpx;
+	margin-right: 4rpx;
+}
+
+.hdr-field-label {
+	font-size: 28rpx;
+	color: $selectColor;
+	line-height: 40rpx;
+}
+
+.hdr-tip-icon {
+	margin-left: 8rpx;
+	display: flex;
+	align-items: center;
+}
+
+.hdr-tip-icon--hover {
+	opacity: 0.7;
+}
+
+.hdr-field-value {
+	flex: 1;
+	min-width: 0;
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 40rpx;
+	text-align: right;
+	word-break: break-all;
+}
+
+.hdr-field-value--empty {
+	color: $textLighterColor;
+}
+
+.hdr-field-value--multiline {
+	text-align: left;
+	line-height: 44rpx;
+}
+
+.hdr-field-block-value {
+	display: flex;
+	flex-direction: column;
+	gap: 20rpx;
+	width: 100%;
+}
+
+.hdr-field-value-row {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8rpx;
+}
+
+.hdr-field-placeholder {
+	font-size: 28rpx;
+	color: $textLighterColor;
+	line-height: 40rpx;
+	text-align: right;
+	word-break: break-all;
+}
+
+.hdr-field-value--filled {
+	color: $textColor;
+}
+
+.hdr-repair-group {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16rpx;
+}
+
+.hdr-repair-pill {
+	min-width: 120rpx;
+	height: 56rpx;
+	padding: 0 28rpx;
+	border-radius: 28rpx;
+	background-color: #f5f5f5;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+}
+
+.hdr-repair-pill--active {
+	background-color: #e8f3ff;
+
+	.hdr-repair-pill-txt {
+		color: $mainColor;
+		font-weight: 600;
+	}
+}
+
+.hdr-repair-pill--hover {
+	opacity: 0.9;
+}
+
+.hdr-repair-pill-txt {
+	font-size: 28rpx;
+	color: $selectColor;
+	line-height: 40rpx;
+}
+
+.hdr-textarea {
+	width: 100%;
+	min-height: 160rpx;
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 44rpx;
+	box-sizing: border-box;
+}
+
+.hdr-textarea-ph {
+	color: $textLighterColor;
+	font-size: 28rpx;
+}
+
+.hdr-audio {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 72rpx;
+	padding: 0 20rpx 0 24rpx;
+	border-radius: 36rpx;
+	background: linear-gradient(90deg, #e8f3ff 0%, #f0f7ff 100%);
+	box-sizing: border-box;
+}
+
+.hdr-audio-wave {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-end;
+	gap: 6rpx;
+	flex: 1;
+	min-width: 0;
+	height: 36rpx;
+}
+
+.hdr-audio-bar {
+	width: 6rpx;
+	border-radius: 4rpx;
+	background-color: $mainColor;
+	opacity: 0.85;
+}
+
+.hdr-audio-duration {
+	font-size: 26rpx;
+	color: $mainColor;
+	margin: 0 16rpx;
+	flex-shrink: 0;
+}
+
+.hdr-audio-play {
+	width: 48rpx;
+	height: 48rpx;
+	border-radius: 50%;
+	background-color: $mainColor;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.hdr-images {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 16rpx;
+}
+
+.hdr-image {
+	width: 160rpx;
+	height: 160rpx;
+	border-radius: 12rpx;
+	background-color: #f0f0f0;
+}
+
+.hdr-scroll-bottom {
+	height: calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.hdr-progress {
+	min-height: 60vh;
+	padding: 24rpx;
+	box-sizing: border-box;
+}
+
+.hdr-footer {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 100;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 16rpx;
+	padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+	background-color: #ffffff;
+	box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+	box-sizing: border-box;
+}
+
+.hdr-footer-btn {
+	flex: 1;
+	height: 88rpx;
+	border-radius: 8rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+}
+
+.hdr-footer-btn--ghost {
+	background-color: #ffffff;
+	border: 2rpx solid #e0e0e0;
+}
+
+.hdr-footer-btn--primary {
+	background-color: $mainColor;
+	border: 2rpx solid $mainColor;
+}
+
+.hdr-footer-btn--active {
+	opacity: 0.92;
+}
+
+.hdr-footer-btn-txt {
+	font-size: 30rpx;
+	font-weight: 600;
+	color: #ffffff;
+	line-height: 42rpx;
+}
+
+.hdr-footer-btn-txt--ghost {
+	color: $textColor;
+	font-weight: 500;
+}
+
+.hdr-flow-popup {
+	background-color: #ffffff;
+	border-radius: 24rpx 24rpx 0 0;
+	box-sizing: border-box;
+}
+
+.hdr-flow-popup-head {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 96rpx;
+	padding: 0 88rpx;
+	border-bottom: 1rpx solid $borderLightColor;
+	box-sizing: border-box;
+}
+
+.hdr-flow-popup-title {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 44rpx;
+}
+
+.hdr-flow-popup-close {
+	position: absolute;
+	right: 24rpx;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 56rpx;
+	height: 56rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.hdr-flow-popup-close--hover {
+	opacity: 0.75;
+}
+
+.hdr-flow-popup-body {
+	padding: 24rpx 32rpx 8rpx;
+	box-sizing: border-box;
+}
+
+.hdr-flow-audit-bar {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8rpx;
+}
+
+.hdr-flow-audit-label {
+	font-size: 28rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 40rpx;
+}
+
+.hdr-flow-audit-add {
+	font-size: 28rpx;
+	color: $mainColor;
+	line-height: 40rpx;
+}
+
+.hdr-flow-audit-add--hover {
+	opacity: 0.85;
+}
+
+.hdr-flow-auditor-row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 88rpx;
+	padding: 20rpx 0;
+	border-bottom: 1rpx solid $borderLightColor;
+	box-sizing: border-box;
+}
+
+.hdr-flow-auditor-row--hover {
+	opacity: 0.92;
+}
+
+.hdr-flow-auditor-txt {
+	flex: 1;
+	min-width: 0;
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 40rpx;
+}
+
+.hdr-flow-check {
+	width: 40rpx;
+	height: 40rpx;
+	border-radius: 8rpx;
+	border: 2rpx solid #d9d9d9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-sizing: border-box;
+}
+
+.hdr-flow-check--on {
+	background-color: $mainColor;
+	border-color: $mainColor;
+}
+
+.hdr-flow-opinion-label {
+	display: block;
+	margin-top: 24rpx;
+	margin-bottom: 16rpx;
+	font-size: 28rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 40rpx;
+}
+
+.hdr-flow-opinion-input {
+	width: 100%;
+	min-height: 200rpx;
+	padding: 20rpx 24rpx;
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 44rpx;
+	background-color: #f5f5f5;
+	border-radius: 12rpx;
+	box-sizing: border-box;
+}
+
+.hdr-flow-opinion-ph {
+	color: $textLighterColor;
+	font-size: 28rpx;
+}
+
+.hdr-flow-popup-foot {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 24rpx;
+	padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+	box-sizing: border-box;
+}
+
+.hdr-flow-popup-btn {
+	flex: 1;
+	height: 88rpx;
+	border-radius: 8rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+}
+
+.hdr-flow-popup-btn--ghost {
+	background-color: #ffffff;
+	border: 2rpx solid #e0e0e0;
+}
+
+.hdr-flow-popup-btn--primary {
+	background-color: $mainColor;
+	border: 2rpx solid $mainColor;
+}
+
+.hdr-flow-popup-btn--active {
+	opacity: 0.92;
+}
+
+.hdr-flow-popup-btn-txt {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #ffffff;
+	line-height: 44rpx;
+}
+
+.hdr-flow-popup-btn-txt--ghost {
+	color: $textColor;
+	font-weight: 500;
+}
+
+.hdr-method-tip {
+	width: 80vw;
+	max-width: 620rpx;
+	background-color: #ffffff;
+	border-radius: 16rpx;
+	overflow: hidden;
+	box-sizing: border-box;
+}
+
+.hdr-method-tip-head {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 96rpx;
+	padding: 28rpx 72rpx 20rpx;
+	box-sizing: border-box;
+}
+
+.hdr-method-tip-title {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 44rpx;
+	text-align: center;
+}
+
+.hdr-method-tip-close {
+	position: absolute;
+	top: 20rpx;
+	right: 20rpx;
+	width: 48rpx;
+	height: 48rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.hdr-method-tip-close--hover {
+	opacity: 0.75;
+}
+
+.hdr-method-tip-body {
+	padding: 8rpx 40rpx 40rpx;
+	box-sizing: border-box;
+}
+
+.hdr-method-tip-item {
+	display: block;
+	font-size: 28rpx;
+	color: $selectColor;
+	line-height: 48rpx;
+	text-align: left;
+	word-break: break-all;
+}
+</style>

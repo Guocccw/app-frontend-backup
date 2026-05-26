@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="能源概览" @back="goBack">
+  <app-page-shell title="能源概览" @back="goBack">
     <template #header>
       <energy-filter-bar
         :selector-text="currentLineName"
@@ -106,7 +106,7 @@
     <!-- 日期选择器 -->
     <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
       @confirm="onDateConfirm" @cancel="showDatePicker = false" />
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
@@ -114,7 +114,7 @@ import { ref, reactive, computed, nextTick } from 'vue'
 import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
 import EnergyCard from '@/components/energy-card/energy-card.vue'
 import {

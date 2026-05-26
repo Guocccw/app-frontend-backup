@@ -24,8 +24,11 @@
     </view>
 
     <view class="grid-section">
-      <view class="grid-item" v-for="(item, index) in gridList" :key="index" hover-class="grid-item-active">
-        <image class="grid-icon" :src="item.icon"></image>
+      <view class="grid-item" v-for="(item, index) in gridList" :key="index" hover-class="grid-item-active"
+        @click="tabGrid(item)">
+
+
+        <image class="grid-icon" :src="item.icon" mode="aspectFit" />
         <text class="grid-text">{{ item.name }}</text>
       </view>
     </view>
@@ -75,13 +78,27 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { userInfoStore } from '@/stores/user.js';
-import { applyLanguageId, getStoredLanguageId } from '@/locale/index.js';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  ref,
+  computed
+} from 'vue';
+import {
+  useI18n
+} from 'vue-i18n';
+import {
+  userInfoStore
+} from '@/stores/user.js';
+import {
+  applyLanguageId,
+  getStoredLanguageId
+} from '@/locale/index.js';
+import {
+  showConfirmModal
+} from '@/utils/modal.js';
 
-const { t } = useI18n();
+const {
+  t
+} = useI18n();
 const userStore = userInfoStore();
 
 // 语言选择弹出层
@@ -93,23 +110,120 @@ const userName = computed(() => userStore.userInfo?.personName || '未知用户'
 const userRole = computed(() => userStore.userInfo?.jobName || '');
 
 // 宫格数据
-const gridList = ref([
-  { name: '我的考试', icon: '/static/image/mine/my-exam.png' },
-  { name: '历史考试', icon: '/static/image/mine/history-exam.png' },
-  { name: '全部课程', icon: '/static/image/mine/all-courses.png' },
-  { name: '我的课程', icon: '/static/image/mine/my-courses.png' },
-  { name: '我的积分', icon: '/static/image/mine/points.png' },
-  { name: '积分查询', icon: '/static/image/mine/points-query.png' },
-  { name: '我的收藏', icon: '/static/image/mine/favorites.png' }
+const gridList = ref([{
+  name: '我的考试',
+  icon: '/static/image/mine/my-exam.png'
+},
+{
+  name: '历史考试',
+  icon: '/static/image/mine/history-exam.png'
+},
+{
+  name: '全部课程',
+  icon: '/static/image/mine/all-courses.png'
+},
+{
+  name: '我的课程',
+  icon: '/static/image/mine/my-courses.png'
+},
+{
+  name: '我的积分',
+  icon: '/static/image/mine/points.png'
+},
+{
+  name: '积分查询',
+  icon: '/static/image/mine/points-query.png'
+},
+{
+  name: '我的收藏',
+  icon: '/static/image/mine/favorites.png'
+},
+{
+  name: '线上课程',
+  icon: '/static/image/mine/icon-training-onlinecourse.png'
+},
+{
+  name: '学习中心',
+  icon: '/static/image/mine/icon-training-study.png'
+},
+{
+  name: '阅卷任务',
+  icon: '/static/image/mine/grading-task.png'
+},
+{
+  name: '培训档案',
+  icon: '/static/image/mine/icon-training-archives.png'
+},
 ]);
 
 // 列表数据
-const actionList = computed(() => [
-  { name: t('mine.changePassword'), icon: '/static/image/mine/change-password.png' },
-  { name: t('mine.changeLanguage'), icon: '/static/image/mine/change-language.png' },
-  { name: t('mine.deviceCard'), icon: '/static/image/mine/device-card.png' },
-  { name: t('mine.about'), icon: '/static/image/mine/about.png' }
+const actionList = computed(() => [{
+  name: t('mine.changePassword'),
+  icon: '/static/image/mine/change-password.png'
+},
+{
+  name: t('mine.changeLanguage'),
+  icon: '/static/image/mine/change-language.png'
+},
+{
+  name: t('mine.deviceCard'),
+  icon: '/static/image/mine/device-card.png'
+},
+{
+  name: t('mine.about'),
+  icon: '/static/image/mine/about.png'
+}
 ]);
+
+const navigateToScan = () => {
+  uni.navigateTo({
+    url: '/pages/mine/scan/code'
+  });
+};
+
+const tabGrid = (item) => {
+  console.log(item)
+  // debugger
+  if (item.name == '线上课程') {
+    uni.navigateTo({
+      url: '/pages/mine/online-course/online-course'
+    })
+  } else if (item.name == '学习中心') {
+    uni.navigateTo({
+      url: '/pages/mine/learning-center/learning-center'
+    })
+  } else if (item.name == '阅卷任务') {
+    uni.navigateTo({
+      url: '/pages/mine/grading-task/grading-task'
+    })
+  } else if (item.name == '培训档案') {
+    uni.navigateTo({
+      url: '/pages/mine/training-records/training-records'
+    })
+  }
+}
+
+const showScanOptions = () => {
+  // 显示选择菜单，让用户选择扫码或随手拍
+  uni.showActionSheet({
+    itemList: ['扫码', '随手拍'],
+    success: (res) => {
+      if (res.tapIndex === 0) {
+        // 扫码
+        uni.navigateTo({
+          url: '/pages/mine/scan/code'
+        });
+      } else if (res.tapIndex === 1) {
+        // 随手拍
+        uni.navigateTo({
+          url: '/pages/mine/scan/quick-report'
+        });
+      }
+    }
+  });
+};
+
+const navigateToSettings = () => { };
 
 // 处理列表项点击
 const handleActionClick = (item) => {
@@ -157,13 +271,18 @@ const handleLogout = async () => {
 
     if (res.confirm) {
       try {
-        uni.showLoading({ title: t('mine.loggingOut') });
+        uni.showLoading({
+          title: t('mine.loggingOut')
+        });
 
         // 清除用户状态
         userStore.clearUserData();
 
         uni.hideLoading();
-        uni.showToast({ title: t('mine.logoutSuccess'), icon: 'success' });
+        uni.showToast({
+          title: t('mine.logoutSuccess'),
+          icon: 'success'
+        });
 
         // 跳转到登录页
         setTimeout(() => {
@@ -174,7 +293,10 @@ const handleLogout = async () => {
       } catch (error) {
         console.error('[退出] 清除数据或跳转失败:', error);
         uni.hideLoading();
-        uni.showToast({ title: t('mine.logoutFailed'), icon: 'none' });
+        uni.showToast({
+          title: t('mine.logoutFailed'),
+          icon: 'none'
+        });
       }
     }
   } catch (error) {
@@ -346,6 +468,103 @@ const handleLogout = async () => {
         width: 80rpx;
         height: 80rpx;
         margin-bottom: 16rpx;
+      }
+
+      /* 与「全部课程」等 PNG 宫格同尺寸，扁平绿 + 白点缀 */
+      .grid-icon--custom {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ico-online {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 64rpx;
+        height: 48rpx;
+      }
+
+      .ico-online__screen {
+        width: 100%;
+        height: 100%;
+        background: #2fc25b;
+        border-radius: 12rpx;
+        box-shadow: 0 2rpx 8rpx rgba(47, 194, 91, 0.28);
+      }
+
+      .ico-online__play {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-40%, -50%);
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 12rpx 0 12rpx 18rpx;
+        border-color: transparent transparent transparent #ffffff;
+      }
+
+      .ico-learn {
+        position: relative;
+        width: 56rpx;
+        height: 72rpx;
+      }
+
+      .ico-learn__head {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 24rpx;
+        height: 24rpx;
+        background: #2fc25b;
+        border-radius: 50%;
+      }
+
+      .ico-learn__body {
+        position: absolute;
+        top: 26rpx;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36rpx;
+        height: 32rpx;
+        background: #2fc25b;
+        border-radius: 14rpx 14rpx 10rpx 10rpx;
+        z-index: 1;
+      }
+
+      .ico-learn__book {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 3rpx;
+        width: 52rpx;
+        height: 22rpx;
+        z-index: 2;
+      }
+
+      .ico-learn__book-l,
+      .ico-learn__book-r {
+        width: 22rpx;
+        height: 18rpx;
+        background: #2fc25b;
+        border-radius: 4rpx;
+        border: 2rpx solid #ffffff;
+        box-sizing: border-box;
+      }
+
+      .ico-learn__book-r {
+        transform: rotate(6deg);
+      }
+
+      .ico-learn__book-l {
+        transform: rotate(-6deg);
       }
 
       .grid-text {

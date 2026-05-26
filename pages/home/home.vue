@@ -21,8 +21,7 @@
             :work-tabs-bg-style="workTabsBgStyle" :load-more-status="loadMoreStatus"
             :is-first-page-loading="isTaskFirstPageLoading" :show-message-filters="activeWorkTab === 'alarm'"
             :message-filter-tabs="messageFilterTabs" :active-message-filter="activeMessageFilter"
-            :show-task-tag="activeWorkTab === 'urgent'"
-            @tab-click="onWorkTabClick" @load-more="onLoadMoreClick"
+            :show-task-tag="activeWorkTab === 'urgent'" @tab-click="onWorkTabClick" @load-more="onLoadMoreClick"
             @message-filter-click="onMessageFilterClick" />
 
           <view class="page-bottom-space"></view>
@@ -47,11 +46,7 @@ import HomeReportSection from './components/home-report-section.vue';
 import HomeWorkSection from './components/home-work-section.vue';
 import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
 import {
-  authorizedTreeToReportMenuRows,
-  collectAuthorizedLeafMenuDtos,
   deskMenuRowsToFeatures,
-  deskMenuRowsToReportItems,
-  menuRowsToFeatureItems,
   normalizeDeskMenusApiResult,
 } from '../../utils/function-menu.js';
 import {
@@ -60,6 +55,47 @@ import {
 } from '../../config/app-function-menu-registry.js';
 
 const { t, locale } = useI18n();
+
+const FIXED_HOME_REPORT_LIST = [
+  {
+    key: 'production-record-report',
+    label: '生产记录',
+    icon: '/static/image/home-report/report-1.png',
+    reportTitle: '生产记录报表',
+    rootMenuNo: 'productionRecordReport',
+    url: '',
+  },
+  {
+    key: 'electricity-report',
+    label: '电量报表',
+    icon: '/static/image/home-report/report-2.png',
+    reportTitle: '电量报表',
+    rootMenuNo: 'electricityReport',
+    url: '',
+  },
+  {
+    key: 'patrol-report',
+    label: '巡检报表',
+    icon: '/static/image/home-report/report-3.png',
+    reportTitle: '巡检报表',
+    rootMenuNo: 'patrolReport',
+    url: '',
+  },
+  {
+    key: 'quality-report',
+    label: '品质报表',
+    icon: '/static/image/home-report/report-4.png',
+    reportTitle: '品质报表',
+    rootMenuNo: 'qualityReport',
+    url: '',
+  },
+  {
+    key: 'report-query',
+    label: '报表查询',
+    icon: '/static/image/home-report/report-5.png',
+    url: '',
+  },
+];
 
 /** lower 相对默认位置再上移，遮盖 top-hero 底部（rpx） */
 const LOWER_OVERLAP_RPX = 230;
@@ -106,34 +142,92 @@ const onDashboardChange = payload => {
     payload.dashboardName || activeDashboardName.value;
   syncDashboardMetrics(payload);
 };
-/** 常用功能：优先 getDeskMenus；若为空则用授权树叶子兜底（与后端授权一致） */
-const featureList = ref([]);
+/** 常用功能本地 demo：接口失败或无「已上桌面」项时继续展示，便于开发与联调前预览 */
+const createFeatureDemoList = () => [
+  {
+    key: '1',
+    label: t('system.homeFeatureDeviceBoard'),
+    icon: '/static/image/menu/feature-1.png',
+    isDemo: true,
+  },
+  {
+    key: '2',
+    label: t('system.homeFeatureDeviceReport'),
+    icon: '/static/image/menu/feature-2.png',
+    isDemo: true,
+  },
+  {
+    key: '3',
+    label: t('system.homeFeatureDeviceMaintenance'),
+    icon: '/static/image/menu/feature-3.png',
+    isDemo: true,
+  },
+  {
+    key: '4',
+    label: t('system.homeFeatureHazardManagement'),
+    icon: '/static/image/menu/feature-4.png',
+    isDemo: true,
+    appRegistryMatched: true,
+    appNavigateUrl: '/pages/hidden-danger-manage/hidden-danger-manage',
+    url: '/pages/hidden-danger-manage/hidden-danger-manage',
+  },
+  {
+    key: '5',
+    label: t('system.homeFeatureDeviceAlarm'),
+    icon: '/static/image/menu/feature-5.png',
+    isDemo: true,
+  },
+  {
+    key: '6',
+    label: t('system.homeFeatureDeviceRepair'),
+    icon: '/static/image/menu/feature-6.png',
+    isDemo: true,
+  },
+  {
+    key: '7',
+    label: t('system.homeFeatureDeviceReport'),
+    icon: '/static/image/menu/feature-7.png',
+    isDemo: true,
+  },
+  {
+    key: '8',
+    label: t('system.homeFeatureDeviceCockpit'),
+    icon: '/static/image/menu/feature-8.png',
+    isDemo: true,
+  },
+  {
+    key: '9',
+    label: t('system.homeFeatureProductionMonitor'),
+    icon: '/static/image/menu/feature-9.png',
+    isDemo: true,
+  },
+  {
+    key: '10',
+    label: t('system.homeFeatureStatAnalysis'),
+    icon: '/static/image/menu/feature-10.png',
+    isDemo: true,
+  },
+  {
+    key: '11',
+    label: t('system.homeFeatureStatAnalysis'),
+    icon: '/static/image/menu/feature-10.png',
+    isDemo: true,
+  },
+  {
+    key: 'energy',
+    label: t('energy.pageTitle'),
+    icon: '/static/image/menu/feature-1.png',
+    isDemo: true,
+    url: '/pages/energy/energy-overview',
+  },
+];
 
-const appendProductionPanelEntry = items => {
-  const rows = Array.isArray(items) ? [...items] : [];
-  const exists = rows.some(item =>
-    ['appProductionPanel', 'productionPanel'].includes(String(item?.menuNo || ''))
-  );
-  if (exists) {
-    return rows;
-  }
-  return [
-    enrichDeskMenuFeatureItem(
-      {
-        key: 'appProductionPanel',
-        label: t('system.homeFeatureProductionPanel'),
-        menuNo: 'appProductionPanel',
-      },
-      t
-    ),
-    ...rows,
-  ];
-};
+const featureList = ref([]);
 
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
- * - 常用：桌面偏好为主，空时用授权树叶子兜底；
- * - 报表中心：以授权树为准（含「报表中心」目录），与是否加入桌面偏好无关。
+ * - 常用：严格以 getDeskMenus 为准，空列表表示用户未配置或已清空；
+ * - 报表中心：产品固定 5 个前端入口，不由后端菜单动态生成。
  */
 const loadDeskMenus = async () => {
   try {
@@ -143,9 +237,8 @@ const loadDeskMenus = async () => {
     ]);
 
     let reportNoSet = null;
-    let treeRoots = [];
     if (treeResult.status === 'fulfilled') {
-      treeRoots = Array.isArray(treeResult.value?.data)
+      const treeRoots = Array.isArray(treeResult.value?.data)
         ? treeResult.value.data
         : [];
       reportNoSet = collectReportMenuNosFromAuthorizedTree(treeRoots);
@@ -156,22 +249,15 @@ const loadDeskMenus = async () => {
     let deskRows = [];
     if (deskResult.status === 'fulfilled') {
       deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      // 桌面偏好未保存时接口常返回空数组；此时用授权树叶子兜底，保证首页能看到后端授权菜单
-      if (
-        deskRows.length === 0 &&
-        treeResult.status === 'fulfilled' &&
-        treeRoots.length > 0
-      ) {
-        deskRows = collectAuthorizedLeafMenuDtos(treeRoots);
-      }
-      featureList.value = appendProductionPanelEntry(
-        deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-          enrichDeskMenuFeatureItem(item, t)
-        )
-      );
+      featureList.value =
+        deskRows.length > 0
+          ? deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
+              enrichDeskMenuFeatureItem(item, t)
+            )
+          : [];
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      featureList.value = appendProductionPanelEntry([]);
+      featureList.value = createFeatureDemoList();
       const msg =
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
@@ -179,23 +265,11 @@ const loadDeskMenus = async () => {
       uni.showToast({ title: msg, icon: 'none', duration: 3000 });
     }
 
-    // 报表区：必须跟授权树里的「报表中心」一致；树成功则不再只用 getDeskMenus 里出现的报表项
-    if (treeResult.status === 'fulfilled') {
-      const reportRows = authorizedTreeToReportMenuRows(treeRoots, reportNoSet);
-      reportList.value = menuRowsToFeatureItems(reportRows).map(item =>
-        enrichDeskMenuFeatureItem(item, t)
-      );
-    } else if (deskResult.status === 'fulfilled') {
-      reportList.value = deskMenuRowsToReportItems(deskRows, reportNoSet).map(
-        item => enrichDeskMenuFeatureItem(item, t)
-      );
-    } else {
-      reportList.value = [];
-    }
+    reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
-    featureList.value = appendProductionPanelEntry([]);
-    reportList.value = [];
+    featureList.value = createFeatureDemoList();
+    reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   }
 };
 const onCommonFeatureAction = () => {
@@ -228,15 +302,31 @@ const onFeatureItemClick = item => {
 };
 
 const onReportItemClick = item => {
-  navigateHomeMenuItem(item);
+  if (item?.rootMenuNo) {
+    uni.navigateTo({
+      url: `/pages/report/report-menu?key=${encodeURIComponent(item.key || '')}&title=${encodeURIComponent(item.reportTitle || item.label || '报表')}&rootMenuNo=${encodeURIComponent(item.rootMenuNo)}`,
+    });
+    return;
+  }
+  if (item?.url) {
+    uni.navigateTo({
+      url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.label || '报表')}&url=${encodeURIComponent(item.url)}&showBall=false`,
+    });
+    return;
+  }
+  uni.showToast({
+    title: `${item?.label || '报表'}地址未配置`,
+    icon: 'none',
+    duration: 2000,
+  });
 };
 const onHomeSearchClick = () => {
   uni.switchTab({
     url: '/pages/ai/ai',
   });
 };
-/** 报表中心：来自 getAuthorizedMenus4App 树（报表 Tab + 报表类叶子）；树失败时才退回桌面拆分 */
-const reportList = ref([]);
+/** 报表中心：产品固定 5 个前端入口，不再由后端授权树动态生成。 */
+const reportList = ref(FIXED_HOME_REPORT_LIST.map(item => ({ ...item })));
 const workTabs = ref([
   {
     key: 'urgent',

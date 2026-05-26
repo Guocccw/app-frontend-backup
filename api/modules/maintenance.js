@@ -1,0 +1,68 @@
+import { POST, PUT } from '../service.js';
+
+export const getMaintTaskStatNumByCurrentUser = async (data = {}) => {
+  return POST(
+    '/imom-business-equipment/w/operationApp/maintTaskStatNumByCurrentUser',
+    data
+  );
+};
+
+export const getMaintTasks = async data => {
+  return POST('/imom-business-equipment/w/tasks/getMaintTasks', data);
+};
+
+export const getMaintReminder = async data => {
+  return POST('/imom-business-equipment/w/tasks/getMaintReminder', data);
+};
+
+export const getAnalysisTeam = async data => {
+  return POST('/leapower-user/w/teams', data);
+};
+
+export const getChildAccountsByMainAccIdOrOrgUuid = async data => {
+  return POST('/leapower-user/w/accountMains/getChildAccountsByMainAccIdOrOrgUuid', data);
+};
+
+export const getChildEquipmentsOfTreeNode = async data => {
+  return POST('/imom-business-equipment/w/equipments/childEquipmentsOfTreeNode', data);
+};
+
+export const getEquipmentMaintItems = async data => {
+  return POST('/imom-business-equipment/w/equipmentMaintItems', data);
+};
+
+export const getMaintItemCatalog = async data => {
+  return POST('/imom-business-equipment/w/maintItems', data);
+};
+
+export const batchUpdateEquipmentMaintItems = async (equipmentId, data) => {
+  return POST(`/imom-business-equipment/w/equipmentMaintItems/${equipmentId}/batchUpdate`, data);
+};
+
+export const getMaterials = async data => {
+  return POST('/leapower-storage/w/materials', data);
+};
+
+export const getMaterialDocNo = async data => {
+  return PUT('/leapower-storage/w/materials/docNo', data);
+};
+
+export const getMaterialSequenceRules = async data => {
+  return POST('/leapower-user/w/sysSequenceRules', data);
+};
+
+export const getMaterialCategories = async data => {
+  return POST('/leapower-storage/w/materialCategorys', data);
+};
+
+export const getUnits = async data => {
+  return POST('/leapower-user/w/units', data);
+};
+
+export const createMaterial = async data => {
+  return POST('/leapower-storage/w/materials/create', data);
+};
+
+export const submitMaintTask = async data => {
+  return POST('/imom-business-equipment/w/tasks/submitMaintTask', data);
+};

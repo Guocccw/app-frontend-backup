@@ -49,6 +49,7 @@
         "navigationBarTitleText": "更换密码"
       }
     },
+
     {
       "path": "pages/login/server-config",
       "style": {
@@ -90,6 +91,54 @@
     {
       "path": "pages/device-card/rfid-management",
       "style": {}
+    },
+    {
+      "path": "pages/maintenance/maintenance",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-detail",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-dispatch",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-handle",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-create",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-item-selector",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-item-create",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-material-create",
+      "style": {
+        "disableScroll": true
+      }
     },
 
     {
@@ -224,6 +273,30 @@
       }
     },
     {
+      "path": "pages/production/production-monitor",
+      "style": {
+        "navigationBarTitleText": "生产监控",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/report/report-menu",
+      "style": {
+        "navigationBarTitleText": "报表",
+        "disableScroll": true,
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/common/landscapeIframePage",
+      "style": {
+        "navigationBarTitleText": "监控画面",
+        "disableScroll": true,
+        "navigationStyle": "custom",
+        "pageOrientation": "landscape"
+      }
+    },
+    {
       "path": "pages/production/manufacturing-log-create",
       "style": {
         "navigationBarTitleText": "生产记事",
@@ -250,7 +323,161 @@
         "navigationBarTitleText": "选择停机时刻点",
         "disableScroll": true
       }
-    }
+    },
+    {
+      "path": "pages/mine/online-course/online-course",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/online-course/start-learn",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/online-course/courseware-file-preview",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/learning-center/learning-center",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/learning-center/start-exam/start-exam",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/learning-center/pre-exam-signature/pre-exam-signature",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/learning-center/my-exam/my-exam",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/grading-task/grading-task",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/grading-task/marking/marking",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/training-records/training-records",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/training-records/training-details/training-details",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/training-records/exam-details/exam-details",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/mine/training-records/view-details/view-details",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-manage",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationBarBackgroundColor": "transparent",
+        "transparentTitle": "always",
+        "app-plus": {
+          "titleNView": {
+            "type": "transparent"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/hidden-danger-manage/add-hidden-danger",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+	},
+	{
+		"path": "pages/hidden-danger-manage/hidden-danger-processing/hidden-danger-processing",
+		"style": {
+			"navigationBarTitleText": ""
+		}
+	}
   ],
   "tabBar": {
     "color": "#7D8BBB",
@@ -300,3 +527,4 @@
     "navigationStyle": "custom"
   }
 }
+

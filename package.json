@@ -95,8 +95,8 @@
   },
   "dependencies": {
     "@dcloudio/types": "^3.4.31",
-    "@dcloudio/uni-app": "^3.0.0-alpha-1000920260514001",
-    "@dcloudio/uni-h5": "^3.0.0-alpha-1000920260514001",
+    "@dcloudio/uni-app": "3.0.0-alpha-1000920260514001",
+    "@dcloudio/uni-h5": "3.0.0-alpha-1000920260514001",
     "echarts": "^5.4.1",
     "lodash": "^4.17.23",
     "pinia": "^2.1.7",
@@ -106,7 +106,7 @@
     "zrender": "^5.4.4"
   },
   "devDependencies": {
-    "@dcloudio/vite-plugin-uni": "^3.0.0-alpha-1000920260514001",
+    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-1000920260514001",
     "sass": "^1.79.6",
     "vite": "npm:rolldown-vite@^7.3.1"
   }
