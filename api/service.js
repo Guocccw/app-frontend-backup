@@ -1,5 +1,8 @@
 import { useConfigStore } from '@/stores/config';
 
+const LOGIN_PATH = '/pages/login/login';
+let isRedirectingToLogin = false;
+
 function getCodeMessage(code) {
   const codeMessage = {
     200: '服务器成功返回请求的数据。',
@@ -20,6 +23,45 @@ function getCodeMessage(code) {
     614: '远程文件名冲突',
   };
   return codeMessage[code];
+}
+
+function clearAuthStorage() {
+  uni.removeStorageSync('token');
+  uni.removeStorageSync('userInfo');
+  uni.removeStorageSync('menuPermissions');
+  uni.removeStorageSync('tanentId');
+  uni.removeStorageSync('solutionId');
+}
+
+function isLoginPage() {
+  try {
+    const pages = getCurrentPages();
+    const current = pages[pages.length - 1];
+    return current?.route ? `/${current.route}` === LOGIN_PATH : false;
+  } catch (e) {
+    return false;
+  }
+}
+
+function redirectToLoginOnUnauthorized() {
+  clearAuthStorage();
+  if (isRedirectingToLogin || isLoginPage()) return;
+
+  isRedirectingToLogin = true;
+  uni.showToast({ title: getCodeMessage(401), icon: 'none' });
+  uni.reLaunch({
+    url: LOGIN_PATH,
+    complete: () => {
+      setTimeout(() => {
+        isRedirectingToLogin = false;
+      }, 1000);
+    },
+  });
+}
+
+function rejectUnauthorized(reject, payload) {
+  redirectToLoginOnUnauthorized();
+  reject(payload || new Error(getCodeMessage(401)));
 }
 
 /**
@@ -144,9 +186,9 @@ export function fetch(options) {
       data: requestData,
       responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
       header: {
-        // Authentication: token,
         'Terminal-Type': 'APP',
         'Content-Type': ContentType,
+        ...(token ? { Authentication: token } : {}),
         ...(options?.settings?.header || {}),
         // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
         // 'X-Solution-Id': uni.getStorageSync('solutionId')
@@ -163,6 +205,11 @@ export function fetch(options) {
         // console.log('options.url', options.url);
         // console.log('options', JSON.stringify(options));
         // console.log('res', JSON.stringify(res));
+        if (res.statusCode === 401) {
+          rejectUnauthorized(reject, res);
+          return;
+        }
+
         if (res.statusCode === 204) {
           resolve({ status: 'success', data: null });
           return;
@@ -183,6 +230,10 @@ export function fetch(options) {
 
         if (resData.status === 'success') {
           resolve(res.data);
+          return;
+        }
+        if (Number(resData?.code) === 401 || Number(resData?.statusCode) === 401) {
+          rejectUnauthorized(reject, resData);
           return;
         }
         reject(resData);
@@ -243,6 +294,11 @@ export function uploadFile(options) {
         }
       },
       success: res => {
+        if (res?.statusCode === 401) {
+          rejectUnauthorized(reject, res);
+          return;
+        }
+
         if (res?.statusCode === 200) {
           // res.data: 开发者服务器返回的数据
           const resData = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
@@ -255,14 +311,16 @@ export function uploadFile(options) {
             resolve(data);
             return;
           }
-          if ([401, 201, 202].indexOf(code) >= 0) {
+          if (Number(code) === 401) {
+            rejectUnauthorized(reject, resData);
+            return;
+          }
+          if ([201, 202].indexOf(code) >= 0) {
             uni.showToast({ title: getCodeMessage(code), icon: 'none' });
             uni.reLaunch({
-              url: '/pages/login/login',
+              url: LOGIN_PATH,
             });
-            uni.removeStorageSync('token');
-            uni.removeStorageSync('tanentId');
-            uni.removeStorageSync('solutionId');
+            clearAuthStorage();
           } else {
             reject(new Error(message || 'Error'));
           }
