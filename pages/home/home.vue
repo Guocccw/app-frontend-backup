@@ -224,33 +224,6 @@ const createFeatureDemoList = () => [
 
 const featureList = ref([]);
 
-const appendProductionEntries = items => {
-  const rows = Array.isArray(items) ? [...items] : [];
-  const productionEntries = [
-    {
-      key: 'appProductionPanel',
-      label: t('system.homeFeatureProductionPanel'),
-      menuNo: 'appProductionPanel',
-    },
-    {
-      key: 'appProductionMonitor',
-      label: t('system.homeFeatureProductionMonitor'),
-      menuNo: 'appProductionMonitor',
-    },
-  ];
-  for (const entry of [...productionEntries].reverse()) {
-    const aliases =
-      entry.menuNo === 'appProductionPanel'
-        ? ['appProductionPanel', 'productionPanel']
-        : [entry.menuNo];
-    const exists = rows.some(item => aliases.includes(String(item?.menuNo || '')));
-    if (!exists) {
-      rows.unshift(enrichDeskMenuFeatureItem(entry, t));
-    }
-  }
-  return rows;
-};
-
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
  * - 常用：严格以 getDeskMenus 为准，空列表表示用户未配置或已清空；
@@ -278,15 +251,13 @@ const loadDeskMenus = async () => {
       deskRows = normalizeDeskMenusApiResult(deskResult.value);
       featureList.value =
         deskRows.length > 0
-          ? appendProductionEntries(
-              deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-                enrichDeskMenuFeatureItem(item, t)
-              )
+          ? deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
+              enrichDeskMenuFeatureItem(item, t)
             )
           : [];
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      featureList.value = appendProductionEntries(createFeatureDemoList());
+      featureList.value = createFeatureDemoList();
       const msg =
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
@@ -297,7 +268,7 @@ const loadDeskMenus = async () => {
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
-    featureList.value = appendProductionEntries(createFeatureDemoList());
+    featureList.value = createFeatureDemoList();
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   }
 };
