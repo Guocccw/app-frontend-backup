@@ -9,8 +9,9 @@
 </style>
 <script>
 import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js' //引入静默更新
-import { needAuth, hasToken } from './router/permission'
+import { needAuth, hasToken, hasServerConfig } from './router/permission'
 import { useConfigStore } from '@/stores/config'
+import { userInfoStore } from '@/stores/user'
 
 // #ifdef APP-PLUS
 let __nfcAdapter = null
@@ -123,22 +124,41 @@ function syncSelectedServiceToConfigStore() {
   }
 }
 
+/**
+ * 清理半登录态：有 token 但没有服务器地址时，不能进入业务页。
+ * 这种状态常见于同包名覆盖安装、调试包残留数据或历史版本存储结构变化。
+ */
+function clearInvalidSession() {
+  if (!hasToken() || hasServerConfig()) return
+  try {
+    userInfoStore().clearUserData()
+  } catch (e) {
+    uni.removeStorageSync('token')
+    uni.removeStorageSync('userInfo')
+    uni.removeStorageSync('menuPermissions')
+  }
+  uni.removeStorageSync('tanentId')
+  uni.removeStorageSync('solutionId')
+  console.warn('[App] 已清理缺少服务器配置的登录态')
+}
+
 export default {
   onLaunch: function () {
     console.log('App Launch');
     // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
-    // #ifdef APP-PLUS
     syncSelectedServiceToConfigStore()
-    // #endif
+    clearInvalidSession()
   },
   onShow: function () {
     console.log('App Show');
+    syncSelectedServiceToConfigStore()
+    clearInvalidSession()
     // 路由鉴权：若当前页需要登录且无 token，则重定向到登录页
     const pages = getCurrentPages()
     if (pages.length) {
       const cur = pages[pages.length - 1]
       const path = cur.route ? `/${cur.route}` : ''
-      if (path && needAuth(path) && !hasToken()) {
+      if (path && needAuth(path) && (!hasToken() || !hasServerConfig())) {
         uni.reLaunch({ url: '/pages/login/login' })
         // return
       }

@@ -1,6 +1,4 @@
-import { $t } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
-import { userInfoStore } from '@/stores/user';
 
 function getCodeMessage(code) {
   const codeMessage = {
@@ -22,41 +20,6 @@ function getCodeMessage(code) {
     614: '远程文件名冲突',
   };
   return codeMessage[code];
-}
-
-/**
- * 后端 failure + errcode 406 表示登录态失效
- */
-function isLoginExpiredResponse(resData) {
-  if (!resData || resData.status !== 'failure') {
-    return false;
-  }
-  const errors = resData.errors;
-  if (!Array.isArray(errors) || !errors.length) {
-    return false;
-  }
-  return errors.some(err => String(err?.errcode) === '406');
-}
-
-/** 登录失效：提示、清理凭证并跳转登录页 */
-function handleLoginExpired() {
-  uni.showToast({
-    title: $t('system.loginSessionExpired'),
-    icon: 'none',
-    duration: 2000,
-  });
-  try {
-    userInfoStore().clearUserData();
-  } catch (e) {
-    uni.removeStorageSync('token');
-    uni.removeStorageSync('userInfo');
-    uni.removeStorageSync('menuPermissions');
-  }
-  uni.removeStorageSync('tanentId');
-  uni.removeStorageSync('solutionId');
-  uni.reLaunch({
-    url: '/pages/login/login',
-  });
 }
 
 /**
@@ -222,11 +185,6 @@ export function fetch(options) {
           resolve(res.data);
           return;
         }
-        if (isLoginExpiredResponse(resData)) {
-          handleLoginExpired();
-          reject(resData);
-          return;
-        }
         reject(resData);
       },
       fail: err => {
@@ -290,11 +248,6 @@ export function uploadFile(options) {
           const resData = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
           if (resData?.status === 'success') {
             resolve(resData);
-            return;
-          }
-          if (isLoginExpiredResponse(resData)) {
-            handleLoginExpired();
-            reject(resData);
             return;
           }
           const { code, message, data } = resData;

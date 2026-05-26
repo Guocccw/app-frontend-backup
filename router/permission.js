@@ -45,6 +45,35 @@ export function hasToken() {
 }
 
 /**
+ * 是否已有可用于请求的服务器地址。
+ * 兼容历史存储：既支持 SERVER_URL，也支持已选服务器配置项。
+ */
+export function hasServerConfig() {
+  try {
+    const savedUrl = uni.getStorageSync('SERVER_URL');
+    if (savedUrl) return true;
+
+    const savedIp = uni.getStorageSync('SERVER_IP');
+    const savedPort = uni.getStorageSync('SERVER_PORT');
+    if (savedIp && savedPort) return true;
+
+    const raw = uni.getStorageSync('login_selected_service_config_item');
+    if (!raw) return false;
+    const item = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return !!(item?.ip || (item?.serverIp && item?.serverPort));
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * 是否具备可进入业务页的完整登录态。
+ */
+export function hasValidSession() {
+  return hasToken() && hasServerConfig();
+}
+
+/**
  * 需要鉴权的路径：非白名单即需鉴权
  */
 export function needAuth(path) {
@@ -59,7 +88,7 @@ export function needAuth(path) {
 export function checkAuth(url) {
   const path = normalizePath(url);
   if (isWhiteList(path)) return true;
-  if (!hasToken()) {
+  if (!hasValidSession()) {
     uni.reLaunch({ url: LOGIN_PATH });
     return false;
   }
@@ -112,6 +141,8 @@ export function createGuardedNavigator() {
 export default {
   isWhiteList,
   hasToken,
+  hasServerConfig,
+  hasValidSession,
   needAuth,
   checkAuth,
   routeIntercept,
