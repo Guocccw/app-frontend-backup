@@ -4,7 +4,10 @@
       <custom-nav-bar :title="pageTitle" tint-color="#ffffff" :blur="false" />
 
       <view class="line-selector" @tap="openLineSelector">
-        <text v-if="selectedPath.length" class="line-path">{{ selectedPath.join(' › ') }}</text>
+        <text v-if="selectedPath.length" class="line-path">
+          <text v-if="selectedPathPrefix" class="line-path-prefix">{{ selectedPathPrefix }} › </text>
+          <text class="line-path-current">{{ selectedPathCurrent }}</text>
+        </text>
         <text v-else class="line-placeholder">请选择生产线 / 制备名称</text>
         <uni-icons type="bottom" size="12" color="#ffffff"></uni-icons>
       </view>
@@ -31,7 +34,8 @@
 
           <view class="indicator-link" :class="{ disabled: !hasSelectedLine }" @tap="goIndicator">
             <view class="indicator-left">
-              <uni-icons type="smallcircle" size="16" color="#3d4757"></uni-icons>
+              <image class="indicator-time-icon" src="/static/image/production/shift-handover/time.png"
+                mode="aspectFit" />
               <text>近两班生产指标</text>
             </view>
             <view class="indicator-action">
@@ -71,13 +75,8 @@
                 </view>
 
                 <view v-if="record.actions && record.actions.length" class="tag-row">
-                  <view
-                    v-for="action in record.actions"
-                    :key="action"
-                    class="record-tag"
-                    :class="{ disabled: isRecordDeleting(record) }"
-                    @tap.stop="handleRecordAction(record, action)"
-                  >
+                  <view v-for="action in record.actions" :key="action" class="record-tag"
+                    :class="{ disabled: isRecordDeleting(record) }" @tap.stop="handleRecordAction(record, action)">
                     {{ action }}
                   </view>
                 </view>
@@ -95,14 +94,15 @@
 
     <view class="bottom-bar">
       <view class="bottom-item active">
-        <view class="bottom-icon cube-icon"></view>
+        <image class="bottom-icon" src="/static/image/production/shift-handover/workbench-active.png"
+          mode="aspectFit" />
         <text>当班工作台</text>
       </view>
       <view class="bottom-add" @tap="createRecord">
         <uni-icons type="plusempty" size="34" color="#ffffff"></uni-icons>
       </view>
       <view class="bottom-item" @tap="goHistory">
-        <uni-icons type="loop" size="24" color="#5f6673"></uni-icons>
+        <image class="bottom-icon" src="/static/image/production/shift-handover/history.png" mode="aspectFit" />
         <text>统计与历史</text>
       </view>
     </view>
@@ -181,6 +181,8 @@ const activityTabs = [
 ];
 
 const hasSelectedLine = computed(() => Boolean(selectedNodeId.value));
+const selectedPathPrefix = computed(() => selectedPath.value.slice(0, -1).join(' › '));
+const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value.length - 1] || '');
 const currentLineLabel = computed(() => selectedPath.value.join(' / '));
 
 const summaryCards = computed(() => {
@@ -850,7 +852,14 @@ onShow(() => {
   font-size: 28rpx;
   font-weight: 400;
   line-height: 36rpx;
+}
+
+.line-path-prefix {
   opacity: 0.9;
+}
+
+.line-path-current {
+  color: #ffffff;
 }
 
 .line-placeholder {
@@ -984,7 +993,12 @@ onShow(() => {
   padding: 0 24rpx;
   box-sizing: border-box;
   border-radius: 8px;
-  background: linear-gradient(90deg, #1456f008 0%, #1456f005 100%);
+  overflow: hidden;
+  background-color: #f7f9fd;
+  background-image: url('/static/image/todo/fill_bg.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
 }
 
 .indicator-link.disabled {
@@ -998,10 +1012,16 @@ onShow(() => {
 }
 
 .indicator-left {
-  gap: 12rpx;
+  gap: 8px;
   color: #3d4757;
   font-size: 12px;
   line-height: 18px;
+}
+
+.indicator-time-icon {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
 }
 
 .indicator-action {
@@ -1207,7 +1227,7 @@ onShow(() => {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 112rpx;
+  min-height: 122rpx;
   height: var(--shift-bottom-height);
   padding: 0 48rpx env(safe-area-inset-bottom);
   background: rgba(255, 255, 255, 0.96);
@@ -1228,12 +1248,10 @@ onShow(() => {
   color: #1778fd;
 }
 
-.cube-icon {
-  width: 34rpx;
-  height: 34rpx;
+.bottom-icon {
+  width: 24px;
+  height: 24px;
   margin-bottom: 8rpx;
-  border-radius: 6rpx;
-  background: linear-gradient(135deg, #1778fd 0%, #2aa8ff 100%);
 }
 
 .bottom-add {
@@ -1243,7 +1261,6 @@ onShow(() => {
   width: 96rpx;
   height: 96rpx;
   justify-self: center;
-  margin-top: -40rpx;
   border-radius: 50%;
   background: #1778fd;
   box-shadow: 0 8rpx 18rpx rgba(23, 120, 253, 0.34);
