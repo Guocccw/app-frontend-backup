@@ -44,6 +44,7 @@ const props = defineProps({
   tintColor: { type: String, default: '#1a1a1a' },
   bgColor: { type: String, default: 'transparent' },
   blur: { type: Boolean, default: true },
+  blurRadius: { type: [Number, String], default: 10 },
   bodyPaddingLeft: { type: String, default: '30rpx' },
   bodyPaddingRight: { type: String, default: '30rpx' },
   // 是否使用自定义左侧内容（为 true 时不显示默认返回按钮）
@@ -85,10 +86,11 @@ onMounted(() => {
 });
 
 const containerStyle = computed(() => {
+  const blurValue = typeof props.blurRadius === 'number' ? `${props.blurRadius}px` : props.blurRadius;
   return {
     backgroundColor: props.bgColor,
-    backdropFilter: props.blur ? 'blur(10px)' : 'none',
-    '-webkit-backdrop-filter': props.blur ? 'blur(10px)' : 'none',
+    backdropFilter: props.blur ? `blur(${blurValue})` : 'none',
+    '-webkit-backdrop-filter': props.blur ? `blur(${blurValue})` : 'none',
   };
 });
 
