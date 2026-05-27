@@ -55,24 +55,28 @@
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting" :disabled="submitting" @tap="handleSave">保存</button>
     </view>
 
-    <u-popup :show="showTypePicker" mode="bottom" round="20" @close="showTypePicker = false">
-      <view class="type-panel">
-        <view class="type-header">
-          <text class="type-action" @tap="showTypePicker = false">取消</text>
-          <text class="type-title">保养项目类型</text>
-          <text class="type-action"></text>
+    <custom-bottom-popup
+      :show="showTypePicker"
+      title="保养项目类型"
+      :round="20"
+      :show-close="false"
+      header-border
+      body-padding="0"
+      @close="showTypePicker = false"
+    >
+      <template #header-left>
+        <text class="type-action" @tap="showTypePicker = false">取消</text>
+      </template>
+      <view v-if="catalogLoading" class="type-empty">加载中...</view>
+      <view v-else-if="!maintItemCatalog.length" class="type-empty">暂无保养类型</view>
+      <view v-for="item in maintItemCatalog" :key="item.id" class="type-row" @tap="selectMaintItem(item)">
+        <view>
+          <text class="type-name">{{ item.name }}</text>
+          <text class="type-sub">{{ getMaterialLabelFromMaintItem(item) }}</text>
         </view>
-        <view v-if="catalogLoading" class="type-empty">加载中...</view>
-        <view v-else-if="!maintItemCatalog.length" class="type-empty">暂无保养类型</view>
-        <view v-for="item in maintItemCatalog" :key="item.id" class="type-row" @tap="selectMaintItem(item)">
-          <view>
-            <text class="type-name">{{ item.name }}</text>
-            <text class="type-sub">{{ getMaterialLabelFromMaintItem(item) }}</text>
-          </view>
-          <uni-icons v-if="form.maintItem?.id === item.id" type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
-        </view>
+        <uni-icons v-if="form.maintItem?.id === item.id" type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
       </view>
-    </u-popup>
+    </custom-bottom-popup>
   </view>
 </template>
 
@@ -372,26 +376,6 @@ function goBack() {
 .confirm-btn {
   color: #ffffff;
   background: #1778fd;
-}
-
-.type-panel {
-  background: #ffffff;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.type-header {
-  height: 92rpx;
-  padding: 0 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1rpx solid #eef2f7;
-}
-
-.type-title {
-  color: #1f2a3d;
-  font-size: 30rpx;
-  font-weight: 600;
 }
 
 .type-action {

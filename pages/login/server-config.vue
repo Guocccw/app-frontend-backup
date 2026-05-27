@@ -36,55 +36,51 @@
             <up-icon name="arrow-right" size="30rpx"></up-icon>
         </view>
         <!-- 服务器地址设置弹框 -->
-        <up-popup :show="showServerAddressDialog" mode="bottom" @close="closeServerAddressDialog">
-            <view class="popup-content">
-                <view class="popup-header">
-                    <view class="popup-title">{{ $t('system.serviceConfigServerAddressLabel') }}</view>
-                    <up-icon class="close" name="close" size="36rpx" color="#000"
-                        @tap="closeServerAddressDialog"></up-icon>
-                </view>
-                <view class="dialog-content">
-                    <u-form labelPosition="left" :labelStyle="inputLabelStyle" labelWidth="130rpx">
-                        <u-form-item :label="$t('system.serviceConfigAddressLabel')" :borderBottom="true">
-                            <u-input v-model="serverIp" border="none"
-                                :placeholder="$t('system.serviceConfigPleaseEnterAddress')"
-                                :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
-                        </u-form-item>
-                        <u-form-item :label="$t('system.serviceConfigPortLabel')" :borderBottom="true">
-                            <u-input v-model="serverPort" border="none" type="number"
-                                :placeholder="$t('system.serviceConfigPleaseEnterPort')"
-                                :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle"
-                                @blur="validatePort" />
-                        </u-form-item>
-                    </u-form>
-                    <view v-if="portError" class="error-tip">{{ portError }}</view>
-                </view>
-                <view class="popup-footer">
-                    <up-button color="#1456F0" :customStyle="{ height: '88rpx' }" @click="saveServerAddress"
-                        class="footer-btn">{{ $t('system.serviceConfigSave') }}</up-button>
-                </view>
+        <custom-bottom-popup
+            :show="showServerAddressDialog"
+            :title="$t('system.serviceConfigServerAddressLabel')"
+            body-padding="0 32rpx"
+            @close="closeServerAddressDialog"
+        >
+            <view class="dialog-content">
+                <u-form labelPosition="left" :labelStyle="inputLabelStyle" labelWidth="130rpx">
+                    <u-form-item :label="$t('system.serviceConfigAddressLabel')" :borderBottom="true">
+                        <u-input v-model="serverIp" border="none"
+                            :placeholder="$t('system.serviceConfigPleaseEnterAddress')"
+                            :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle" />
+                    </u-form-item>
+                    <u-form-item :label="$t('system.serviceConfigPortLabel')" :borderBottom="true">
+                        <u-input v-model="serverPort" border="none" type="number"
+                            :placeholder="$t('system.serviceConfigPleaseEnterPort')"
+                            :placeholderStyle="inputPlaceHolderStyle" :customStyle="inputCustomStyle"
+                            @blur="validatePort" />
+                    </u-form-item>
+                </u-form>
+                <view v-if="portError" class="error-tip">{{ portError }}</view>
             </view>
-        </up-popup>
+            <template #footer>
+                <up-button color="#1456F0" :customStyle="{ height: '88rpx' }" @click="saveServerAddress"
+                    class="footer-btn">{{ $t('system.serviceConfigSave') }}</up-button>
+            </template>
+        </custom-bottom-popup>
 
         <!-- 设备识别模式选择弹框 -->
-        <up-popup :show="showDeviceModeDialog" mode="bottom" @close="showDeviceModeDialog = false">
-            <view class="popup-content">
-                <view class="popup-header">
-                    <view class="popup-title">{{ $t('system.serviceConfigDeviceModeLabel') }}</view>
-                    <up-icon class="close" name="close" size="36rpx" color="#000"
-                        @click="showDeviceModeDialog = false"></up-icon>
-                </view>
-                <view class="dialog-content">
-                    <view class="mode-wrap">
-                        <up-radio-group v-model="selectedDeviceMode" iconPlacement="right" shape="circle"
-                            labelSize="28rpx" labelColor="#333" placement="column" @change="onModeSelect">
-                            <up-radio v-for="item in deviceModes" :key="item.value" :name="item.value"
-                                :label="item.label" />
-                        </up-radio-group>
-                    </view>
+        <custom-bottom-popup
+            :show="showDeviceModeDialog"
+            :title="$t('system.serviceConfigDeviceModeLabel')"
+            body-padding="0 32rpx"
+            @close="showDeviceModeDialog = false"
+        >
+            <view class="dialog-content">
+                <view class="mode-wrap">
+                    <up-radio-group v-model="selectedDeviceMode" iconPlacement="right" shape="circle"
+                        labelSize="28rpx" labelColor="#333" placement="column" @change="onModeSelect">
+                        <up-radio v-for="item in deviceModes" :key="item.value" :name="item.value"
+                            :label="item.label" />
+                    </up-radio-group>
                 </view>
             </view>
-        </up-popup>
+        </custom-bottom-popup>
         <custom-global-modal />
     </view>
 </template>
@@ -665,42 +661,11 @@ page {
     }
 }
 
-/* 弹出层样式 */
-.popup-content {
-    background-color: #fff;
-    border-radius: 24rpx 24rpx 0 0;
-    padding: 32rpx;
-}
-
-.popup-header {
-    position: relative;
-    margin-bottom: 32rpx;
-
-    .popup-title {
-        font-size: 32rpx;
-        font-weight: bold;
-        color: #000;
-        text-align: center;
-    }
-
-    .close {
-        position: absolute;
-        top: 6rpx;
-        right: 6rpx;
-    }
-}
-
 .checkbox {
     width: 36rpx;
     height: 36rpx;
     border-radius: 36rpx;
     border: 2rpx solid #D7D7D7;
-}
-
-.popup-footer {
-    display: flex;
-    margin-top: 30rpx;
-    padding-top: 20rpx;
 }
 
 .mode-wrap {

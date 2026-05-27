@@ -80,39 +80,37 @@
     </scroll-view>
 
     <!-- 筛选弹出面板 -->
-    <u-popup :show="showFilterPopup" mode="bottom" round="24" @close="showFilterPopup = false">
-      <view class="filter-popup">
-        <view class="popup-header">
-          <text class="popup-title">{{ $t('device.filterTitle') }}</text>
-          <view class="popup-close" hover-class="popup-close-hover" :hover-start-time="0" :hover-stay-time="100"
-            @click="showFilterPopup = false">
-            <u-icon name="close" size="36rpx" color="#999"></u-icon>
+    <custom-bottom-popup
+      :show="showFilterPopup"
+      :title="$t('device.filterTitle')"
+      header-border
+      body-padding="0"
+      close-color="#999"
+      @close="showFilterPopup = false"
+    >
+      <!-- 发卡状态 -->
+      <view class="filter-group">
+        <text class="filter-label">{{ $t('device.cardStatus') }}</text>
+        <view class="filter-options">
+          <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'all' }"
+            hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
+            @click="tempFilters.cardStatus = 'all'">
+            {{ $t('device.all') }}
+          </view>
+          <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'issued' }"
+            hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
+            @click="tempFilters.cardStatus = 'issued'">
+            {{ $t('device.issued') }}
+          </view>
+          <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'notIssued' }"
+            hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
+            @click="tempFilters.cardStatus = 'notIssued'">
+            {{ $t('device.notIssued') }}
           </view>
         </view>
+      </view>
 
-        <!-- 发卡状态 -->
-        <view class="filter-group">
-          <text class="filter-label">{{ $t('device.cardStatus') }}</text>
-          <view class="filter-options">
-            <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'all' }"
-              hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
-              @click="tempFilters.cardStatus = 'all'">
-              {{ $t('device.all') }}
-            </view>
-            <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'issued' }"
-              hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
-              @click="tempFilters.cardStatus = 'issued'">
-              {{ $t('device.issued') }}
-            </view>
-            <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'notIssued' }"
-              hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
-              @click="tempFilters.cardStatus = 'notIssued'">
-              {{ $t('device.notIssued') }}
-            </view>
-          </view>
-        </view>
-
-        <!-- 底部按钮 -->
+      <template #footer>
         <view class="filter-footer">
           <view class="btn-reset" hover-class="btn-hover" :hover-start-time="0" :hover-stay-time="100"
             @click="handleResetFilter">
@@ -123,8 +121,8 @@
             {{ $t('device.confirm') }}
           </view>
         </view>
-      </view>
-    </u-popup>
+      </template>
+    </custom-bottom-popup>
   </view>
 </template>
 
@@ -611,40 +609,6 @@ const onScrollToLower = () => {
   color: $textLighterColor;
 }
 
-/* 筛选弹出面板 */
-.filter-popup {
-  background-color: $appLightBgColor;
-  border-radius: 24rpx 24rpx 0 0;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.popup-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 32rpx;
-  border-bottom: 1rpx solid $borderLightColor;
-}
-
-.popup-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: $textColor;
-}
-
-.popup-close {
-  width: 56rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.popup-close-hover {
-  background-color: #F5F5F5;
-}
-
 .filter-group {
   padding: 24rpx 32rpx;
 }
@@ -686,8 +650,7 @@ const onScrollToLower = () => {
 .filter-footer {
   display: flex;
   gap: 24rpx;
-  padding: 24rpx 32rpx 32rpx;
-  border-top: 1rpx solid $borderLightColor;
+  padding-bottom: 8rpx;
 }
 
 .btn-reset {

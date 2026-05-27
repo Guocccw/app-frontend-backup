@@ -64,68 +64,78 @@
       </button>
     </view>
 
-    <u-popup :show="showCategoryPicker" mode="bottom" round="20" @close="showCategoryPicker = false">
-      <view class="picker-panel">
-        <view class="picker-header">
-          <text class="picker-action" @tap="showCategoryPicker = false">取消</text>
-          <text class="picker-title">料件类别</text>
-          <text class="picker-action"></text>
-        </view>
-        <view v-if="categoryLoading" class="picker-empty">加载中...</view>
-        <view v-else-if="!categories.length" class="picker-empty">暂无料件类别</view>
-        <scroll-view v-else scroll-y class="picker-list">
-          <view
-            v-for="item in categories"
-            :key="item.id"
-            class="picker-row"
-            @tap="selectCategory(item)"
-          >
-            <view>
-              <text class="picker-name">{{ item.name }}</text>
-              <text v-if="item.code" class="picker-sub">{{ item.code }}</text>
-            </view>
-            <uni-icons
-              v-if="form.materialCategory?.id === item.id"
-              type="checkbox-filled"
-              size="18"
-              color="#1778FD"
-            ></uni-icons>
+    <custom-bottom-popup
+      :show="showCategoryPicker"
+      title="料件类别"
+      :round="20"
+      :show-close="false"
+      header-border
+      max-height="68vh"
+      body-padding="0"
+      @close="showCategoryPicker = false"
+    >
+      <template #header-left>
+        <text class="picker-action" @tap="showCategoryPicker = false">取消</text>
+      </template>
+      <view v-if="categoryLoading" class="picker-empty">加载中...</view>
+      <view v-else-if="!categories.length" class="picker-empty">暂无料件类别</view>
+      <scroll-view v-else scroll-y class="picker-list">
+        <view
+          v-for="item in categories"
+          :key="item.id"
+          class="picker-row"
+          @tap="selectCategory(item)"
+        >
+          <view>
+            <text class="picker-name">{{ item.name }}</text>
+            <text v-if="item.code" class="picker-sub">{{ item.code }}</text>
           </view>
-        </scroll-view>
-      </view>
-    </u-popup>
+          <uni-icons
+            v-if="form.materialCategory?.id === item.id"
+            type="checkbox-filled"
+            size="18"
+            color="#1778FD"
+          ></uni-icons>
+        </view>
+      </scroll-view>
+    </custom-bottom-popup>
 
-    <u-popup :show="showUnitPicker" mode="bottom" round="20" @close="showUnitPicker = false">
-      <view class="picker-panel">
-        <view class="picker-header">
-          <text class="picker-action" @tap="showUnitPicker = false">取消</text>
-          <text class="picker-title">单位</text>
-          <text class="picker-action"></text>
-        </view>
-        <view class="picker-search">
-          <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-          <input v-model="unitKeyword" class="picker-search-input" placeholder="搜索单位名称" />
-        </view>
-        <view v-if="unitLoading && !units.length" class="picker-empty">加载中...</view>
-        <view v-else-if="!filteredUnits.length" class="picker-empty">暂无单位</view>
-        <scroll-view v-else scroll-y class="picker-list" lower-threshold="80" @scrolltolower="loadMoreUnits">
-          <view v-for="item in filteredUnits" :key="item.id" class="picker-row" @tap="selectUnit(item)">
-            <view>
-              <text class="picker-name">{{ item.name }}</text>
-              <text v-if="item.code && item.code !== item.name" class="picker-sub">{{ item.code }}</text>
-            </view>
-            <uni-icons
-              v-if="form.unit?.id === item.id"
-              type="checkbox-filled"
-              size="18"
-              color="#1778FD"
-            ></uni-icons>
-          </view>
-          <view v-if="unitLoading && units.length" class="picker-load-more">加载中...</view>
-          <view v-else-if="!unitHasMore && units.length" class="picker-load-more">没有更多了</view>
-        </scroll-view>
+    <custom-bottom-popup
+      :show="showUnitPicker"
+      title="单位"
+      :round="20"
+      :show-close="false"
+      header-border
+      max-height="68vh"
+      body-padding="0"
+      @close="showUnitPicker = false"
+    >
+      <template #header-left>
+        <text class="picker-action" @tap="showUnitPicker = false">取消</text>
+      </template>
+      <view class="picker-search">
+        <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
+        <input v-model="unitKeyword" class="picker-search-input" placeholder="搜索单位名称" />
       </view>
-    </u-popup>
+      <view v-if="unitLoading && !units.length" class="picker-empty">加载中...</view>
+      <view v-else-if="!filteredUnits.length" class="picker-empty">暂无单位</view>
+      <scroll-view v-else scroll-y class="picker-list" lower-threshold="80" @scrolltolower="loadMoreUnits">
+        <view v-for="item in filteredUnits" :key="item.id" class="picker-row" @tap="selectUnit(item)">
+          <view>
+            <text class="picker-name">{{ item.name }}</text>
+            <text v-if="item.code && item.code !== item.name" class="picker-sub">{{ item.code }}</text>
+          </view>
+          <uni-icons
+            v-if="form.unit?.id === item.id"
+            type="checkbox-filled"
+            size="18"
+            color="#1778FD"
+          ></uni-icons>
+        </view>
+        <view v-if="unitLoading && units.length" class="picker-load-more">加载中...</view>
+        <view v-else-if="!unitHasMore && units.length" class="picker-load-more">没有更多了</view>
+      </scroll-view>
+    </custom-bottom-popup>
   </view>
 </template>
 
@@ -437,29 +447,6 @@ function goBack() {
 .confirm-btn {
   color: #ffffff;
   background: #1778fd;
-}
-
-.picker-panel {
-  height: 68vh;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.picker-header {
-  height: 92rpx;
-  padding: 0 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1rpx solid #eef2f7;
-}
-
-.picker-title {
-  color: #1f2a3d;
-  font-size: 30rpx;
-  font-weight: 600;
 }
 
 .picker-action {
