@@ -4,16 +4,21 @@
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
-        <view v-if="!isEditMode" class="mode-row">
-          <view class="mode-option" :class="{ active: form.reportMode === 'new' }" @tap="changeMode('new')">
-            <text>上报新隐患</text>
-          </view>
-          <view class="mode-option" :class="{ active: form.reportMode === 'existing' }" @tap="changeMode('existing')">
-            <text>关联已有隐患</text>
+        <view v-if="!isEditMode" class="form-row">
+          <text class="form-label">填报类型</text>
+          <view class="toggle-group">
+            <view class="toggle-option" :class="{ active: form.reportMode === 'new' }" @tap="changeMode('new')">
+              <text>上报新隐患</text>
+            </view>
+            <view class="toggle-option" :class="{ active: form.reportMode === 'existing' }"
+              @tap="changeMode('existing')">
+              <text>关联已有隐患</text>
+            </view>
           </view>
         </view>
 
-        <view v-if="isEditMode || form.reportMode === 'existing'" class="form-row selectable" @tap="openSelector('hazard')">
+        <view v-if="isEditMode || form.reportMode === 'existing'" class="form-row selectable"
+          @tap="openSelector('hazard')">
           <text class="form-label">隐患单号</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !selectedHazard }">{{ hazardLabel }}</text>
@@ -38,23 +43,20 @@
         </view>
 
         <view class="form-row">
-          <text class="form-label">现场是否处理</text>
+          <text class="form-label">处理结果</text>
           <view class="toggle-group">
-            <view class="toggle-option" :class="{ active: form.sceneHandled }" @tap="form.sceneHandled = true">是</view>
-            <view class="toggle-option" :class="{ active: !form.sceneHandled }" @tap="form.sceneHandled = false">否</view>
-          </view>
-        </view>
-
-        <view class="form-row">
-          <text class="form-label">是否停机</text>
-          <view class="toggle-group">
-            <view class="toggle-option" :class="{ active: form.causeStop }" @tap="form.causeStop = true">已停机</view>
-            <view class="toggle-option" :class="{ active: !form.causeStop }" @tap="form.causeStop = false">未停机</view>
+            <view class="toggle-option" :class="{ active: form.sceneHandled }"
+              @tap="form.sceneHandled = !form.sceneHandled">
+              现场已处理
+            </view>
+            <view class="toggle-option" :class="{ active: form.causeStop }" @tap="form.causeStop = !form.causeStop">
+              已停机
+            </view>
           </view>
         </view>
 
         <view v-if="form.causeStop" class="form-row selectable" @tap="openSelector('stopTime')">
-          <text class="form-label">停机时刻点</text>
+          <text class="form-label">停机时间</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !stopDurationRecord }">{{ stopTimeLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -72,9 +74,9 @@
         <view class="desc-section">
           <text class="desc-title">异常描述/停机说明</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="500" placeholder="请输入异常描述或停机说明"
+            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="200" placeholder="请输入维保建议内容"
               placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
-            <text class="word-count">{{ form.exceptionDesc.length }}/500</text>
+            <text class="word-count">{{ 200 - form.exceptionDesc.length }}字</text>
           </view>
         </view>
       </view>
@@ -508,59 +510,31 @@ onShow(() => {
 .abnormal-page {
   position: relative;
   min-height: 100vh;
-  padding-bottom: calc(126rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background: #f6f7f9;
+  background: #f5f5f5;
   color: #222222;
   font-family: "PingFang SC", sans-serif;
 }
 
 .page-scroll {
-  height: calc(100vh - 126rpx - env(safe-area-inset-bottom));
+  height: calc(100vh - 96px - env(safe-area-inset-bottom));
 }
 
 .form-panel {
-  margin: 20rpx 24rpx 0;
+  margin-top: 12px;
+  padding: 16px 12px 0;
   background: #ffffff;
-  border-radius: 18rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 18rpx rgba(16, 24, 40, 0.04);
-}
-
-.mode-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16rpx;
-  padding: 24rpx 28rpx;
-  border-bottom: 1rpx solid #eeeeee;
-}
-
-.mode-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 72rpx;
-  border: 1rpx solid #d7dce5;
-  border-radius: 6rpx;
-  color: #3d4757;
-  font-size: 28rpx;
-  background: #ffffff;
-}
-
-.mode-option.active {
-  border-color: #1778fd;
-  background: #eef6ff;
-  color: #1778fd;
-  font-weight: 600;
 }
 
 .form-row {
   display: flex;
   align-items: center;
-  min-height: 106rpx;
-  margin-left: 28rpx;
-  padding-right: 28rpx;
-  border-bottom: 1rpx solid #eeeeee;
+  min-height: 50px;
+  padding: 4px 0;
+  gap: 16px;
+  border-bottom: 1px solid #f0f0f0;
   box-sizing: border-box;
 }
 
@@ -569,10 +543,10 @@ onShow(() => {
 }
 
 .form-label {
-  flex: 0 0 214rpx;
+  flex: 0 0 92px;
   color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .form-value-wrap {
@@ -581,14 +555,14 @@ onShow(() => {
   justify-content: flex-end;
   min-width: 0;
   flex: 1;
-  gap: 10rpx;
+  gap: 6px;
 }
 
 .form-value {
   min-width: 0;
   color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .form-value.placeholder {
@@ -605,25 +579,30 @@ onShow(() => {
   display: flex;
   justify-content: flex-end;
   flex: 1;
-  gap: 12rpx;
+  gap: 16px;
+  min-width: 0;
 }
 
 .toggle-option {
-  min-width: 112rpx;
-  height: 58rpx;
-  padding: 0 18rpx;
-  border: 1rpx solid #d7dce5;
-  border-radius: 6rpx;
-  color: #667085;
-  font-size: 26rpx;
-  line-height: 58rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 31px;
+  color: #333333;
+  font-size: 15px;
+  line-height: 32px;
   text-align: center;
+  white-space: nowrap;
+  background: #f5f5f5;
   box-sizing: border-box;
 }
 
 .toggle-option.active {
-  border-color: #1778fd;
-  background: #eef6ff;
+  background: rgba(23, 120, 253, 0.1);
   color: #1778fd;
 }
 
@@ -646,36 +625,42 @@ onShow(() => {
 }
 
 .desc-section {
-  padding: 30rpx 28rpx 28rpx;
+  padding: 15px 0 14px;
+  border-bottom: 1px solid #f0f0f0;
   box-sizing: border-box;
 }
 
 .desc-title {
   display: block;
   color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.desc-title::before {
+  content: '*';
+  color: #ff4d4f;
 }
 
 .desc-input-wrap {
   position: relative;
-  margin-top: 14rpx;
-  padding-bottom: 48rpx;
+  margin-top: 12px;
+  padding-bottom: 24px;
   box-sizing: border-box;
 }
 
 .desc-textarea {
   width: 100%;
-  min-height: 430rpx;
+  min-height: 120px;
   color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
   box-sizing: border-box;
 }
 
 :deep(.desc-placeholder) {
-  color: #b8b8b8;
-  font-size: 26rpx;
+  color: #999999;
+  font-size: 15px;
 }
 
 .word-count {
@@ -683,8 +668,8 @@ onShow(() => {
   right: 0;
   bottom: 0;
   color: #999999;
-  font-size: 26rpx;
-  line-height: 40rpx;
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .bottom-actions {
@@ -695,8 +680,8 @@ onShow(() => {
   z-index: 20;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28rpx;
-  padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  gap: 16px;
+  padding: 24px 12px calc(12px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: #f7f7f7;
 }
@@ -705,11 +690,11 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 88rpx;
+  height: 44px;
   margin: 0;
-  border-radius: 6rpx;
-  font-size: 30rpx;
-  line-height: 88rpx;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 44px;
 }
 
 .action-btn::after {
@@ -717,7 +702,7 @@ onShow(() => {
 }
 
 .cancel-btn {
-  border: 1rpx solid #dddddd;
+  border: 1px solid #dddddd;
   background: #ffffff;
   color: #333333;
 }
@@ -734,5 +719,20 @@ onShow(() => {
 .btn-hover,
 .confirm-hover {
   opacity: 0.86;
+}
+
+@media screen and (max-width: 340px) {
+  .form-label {
+    flex-basis: 72px;
+  }
+
+  .toggle-group {
+    gap: 12px;
+  }
+
+  .toggle-option {
+    padding: 0 6px;
+    font-size: 14px;
+  }
 }
 </style>

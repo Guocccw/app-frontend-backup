@@ -342,32 +342,31 @@ onLoad(options => {
 .manufacturing-log-page {
   position: relative;
   min-height: 100vh;
-  padding-bottom: calc(126rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background: #f6f7f9;
+  background: #f5f5f5;
   color: #222222;
   font-family: "PingFang SC", sans-serif;
 }
 
 .page-body {
-  padding: 20rpx 24rpx 0;
+  margin-top: 12px;
   box-sizing: border-box;
 }
 
 .form-panel {
+  padding: 16px 12px 0;
   background: #ffffff;
-  border-radius: 18rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 18rpx rgba(16, 24, 40, 0.04);
 }
 
 .form-row {
   display: flex;
   align-items: center;
-  min-height: 106rpx;
-  margin-left: 28rpx;
-  padding-right: 28rpx;
-  border-bottom: 1rpx solid #eeeeee;
+  min-height: 50px;
+  padding: 4px 0;
+  gap: 16px;
+  border-bottom: 1px solid #f0f0f0;
   box-sizing: border-box;
 }
 
@@ -376,10 +375,10 @@ onLoad(options => {
 }
 
 .form-label {
-  flex: 0 0 214rpx;
+  flex: 0 0 92px;
   color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .form-value-wrap {
@@ -388,14 +387,14 @@ onLoad(options => {
   justify-content: flex-end;
   min-width: 0;
   flex: 1;
-  gap: 10rpx;
+  gap: 6px;
 }
 
 .form-value {
   min-width: 0;
   color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .path-value {
@@ -405,37 +404,37 @@ onLoad(options => {
 }
 
 .log-section {
-  padding: 30rpx 28rpx 0;
+  padding: 15px 0 0;
   box-sizing: border-box;
 }
 
 .log-title {
   display: block;
   color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .log-textarea {
   width: 100%;
-  min-height: 560rpx;
-  margin-top: 14rpx;
+  min-height: 280px;
+  margin-top: 12px;
   color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
   box-sizing: border-box;
 }
 
 :deep(.log-placeholder) {
-  color: #b8b8b8;
-  font-size: 26rpx;
+  color: #999999;
+  font-size: 15px;
 }
 
 .assist-row {
   position: fixed;
-  left: 52rpx;
-  right: 52rpx;
-  bottom: calc(144rpx + env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
   z-index: 10;
   display: flex;
   align-items: center;
@@ -459,8 +458,8 @@ onLoad(options => {
 
 .word-count {
   color: #999999;
-  font-size: 26rpx;
-  line-height: 40rpx;
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .bottom-actions {
@@ -471,8 +470,8 @@ onLoad(options => {
   z-index: 20;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28rpx;
-  padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  gap: 16px;
+  padding: 24px 12px calc(12px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: #f7f7f7;
 }
@@ -481,11 +480,11 @@ onLoad(options => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 88rpx;
+  height: 44px;
   margin: 0;
-  border-radius: 6rpx;
-  font-size: 30rpx;
-  line-height: 88rpx;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 44px;
 }
 
 .action-btn::after {
@@ -493,7 +492,7 @@ onLoad(options => {
 }
 
 .cancel-btn {
-  border: 1rpx solid #dddddd;
+  border: 1px solid #dddddd;
   background: #ffffff;
   color: #333333;
 }
