@@ -3,6 +3,12 @@ import { POST, UPLOAD, uploadFile, GET } from '../service.js';
 const SYSTEM_SERVICE = '/system-basic';
 const OSS_SERVICE = '/oss';
 const DICT_SERVICE = '/leapower-dict';
+const OPEX_REQUEST_SETTINGS = {
+  header: {
+    'Terminal-Type': 'OPEX',
+    'terminal-type': 'OPEX',
+  },
+};
 
 const BIZ_PATH = {
   sysDictItem: `${SYSTEM_SERVICE}/sysDictItem`,
@@ -10,7 +16,7 @@ const BIZ_PATH = {
 };
 
 export const getDictsAll = async params =>
-  await GET(`${DICT_SERVICE}/w/dicts/dictsAll`, params);
+  await GET(`${DICT_SERVICE}/w/dicts/dictsAll`, params, OPEX_REQUEST_SETTINGS);
 
 // 附件上传
 export const fileUpload = async params =>
