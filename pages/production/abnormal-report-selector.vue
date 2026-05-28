@@ -35,8 +35,8 @@
           <text class="selector-title">{{ item.title }}</text>
           <text v-if="item.subtitle" class="selector-subtitle">{{ item.subtitle }}</text>
         </view>
-        <uni-icons :type="item.hasChildren ? 'right' : 'checkbox-filled'" size="18"
-          :color="item.hasChildren ? '#98a2b3' : '#1778FD'"></uni-icons>
+        <uni-icons :type="item.hasChildren || type === 'hazard' ? 'right' : 'checkbox-filled'" size="18"
+          :color="item.hasChildren || type === 'hazard' ? '#98a2b3' : '#1778FD'"></uni-icons>
       </view>
     </scroll-view>
   </view>
@@ -481,14 +481,14 @@ onLoad(async options => {
 }
 
 .selector-row.hazard-row {
-  align-items: flex-start;
+  align-items: center;
   min-height: 148rpx;
   padding-top: 22rpx;
   padding-bottom: 22rpx;
 }
 
 .selector-row.hazard-row uni-icons {
-  margin-top: 12rpx;
+  margin-top: 0;
 }
 
 .selector-row:first-of-type {

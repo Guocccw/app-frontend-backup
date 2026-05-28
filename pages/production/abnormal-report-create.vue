@@ -34,11 +34,12 @@
           </view>
         </view>
 
-        <view class="form-row selectable" @tap="openSelector('equipment')">
+        <view class="form-row" :class="{ selectable: !isExistingHazardMode, disabled: isExistingHazardMode }"
+          @tap="handleEquipmentTap">
           <text class="form-label">异常设备</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !equipmentNode }">{{ equipmentLabel }}</text>
-            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
+            <uni-icons v-if="!isExistingHazardMode" type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
 
@@ -89,6 +90,73 @@
         确定
       </button>
     </view>
+
+    <custom-selector-popup
+      v-model:show="showHazardPicker"
+      v-model:keyword="hazardKeyword"
+      title="选择隐患单号"
+      searchable
+      search-placeholder="搜索隐患单号或描述"
+      @search="loadHazards"
+    >
+      <view v-if="hazardLoading" class="selector-empty">加载中...</view>
+      <view v-else-if="!filteredHazards.length" class="selector-empty">暂无可选隐患单号</view>
+
+      <view v-for="item in filteredHazards" :key="item.key" class="selector-row hazard-row"
+        @tap="selectHazard(item.raw)">
+        <view class="selector-row-main hazard-main">
+          <text class="hazard-title">{{ item.title }}</text>
+          <text class="hazard-code">{{ item.code }}</text>
+          <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
+          <text v-if="item.spec" class="hazard-spec">{{ item.spec }}</text>
+        </view>
+        <uni-icons type="circle" size="16" color="#98a2b3"></uni-icons>
+      </view>
+    </custom-selector-popup>
+
+    <custom-selector-popup
+      v-model:show="showEquipmentPicker"
+      v-model:keyword="equipmentKeyword"
+      title="选择异常设备"
+      searchable
+      search-placeholder="搜索设备名称或编码"
+      @search="loadEquipments"
+    >
+      <view v-if="equipmentLoading" class="selector-empty">加载中...</view>
+      <view v-else-if="!filteredEquipments.length" class="selector-empty">暂无可选设备</view>
+
+      <view v-for="item in filteredEquipments" :key="item.key" class="selector-row hazard-row"
+        @tap="selectEquipment(item.raw)">
+        <view class="selector-row-main hazard-main">
+          <text class="hazard-title">{{ item.title }}</text>
+          <text v-if="item.code" class="hazard-code">{{ item.code }}</text>
+          <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
+          <text v-if="item.spec" class="hazard-spec">{{ item.spec }}</text>
+        </view>
+        <uni-icons type="circle" size="16" color="#98a2b3"></uni-icons>
+      </view>
+    </custom-selector-popup>
+
+    <custom-selector-popup
+      v-model:show="showStopReasonPicker"
+      v-model:keyword="stopReasonKeyword"
+      title="选择停机原因"
+      searchable
+      search-placeholder="搜索停机原因"
+      @search="loadStopReasons"
+    >
+      <view v-if="stopReasonLoading" class="selector-empty">加载中...</view>
+      <view v-else-if="!filteredStopReasons.length" class="selector-empty">暂无停机原因</view>
+
+      <view v-for="item in filteredStopReasons" :key="item.key" class="selector-row hazard-row"
+        @tap="selectStopReason(item.raw)">
+        <view class="selector-row-main hazard-main">
+          <text class="hazard-title">{{ item.title }}</text>
+          <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
+        </view>
+        <uni-icons type="circle" size="16" color="#98a2b3"></uni-icons>
+      </view>
+    </custom-selector-popup>
   </view>
 </template>
 
@@ -120,8 +188,21 @@ const stopReason = ref(null);
 const stopDurationRecord = ref(null);
 const submitting = ref(false);
 const consumedSelectionTime = ref(0);
+const showHazardPicker = ref(false);
+const hazardLoading = ref(false);
+const hazardKeyword = ref('');
+const hazardList = ref([]);
+const showEquipmentPicker = ref(false);
+const equipmentLoading = ref(false);
+const equipmentKeyword = ref('');
+const equipmentList = ref([]);
+const showStopReasonPicker = ref(false);
+const stopReasonLoading = ref(false);
+const stopReasonKeyword = ref('');
+const stopReasonList = ref([]);
 
 const isEditMode = computed(() => pageMode.value === 'edit');
+const isExistingHazardMode = computed(() => form.reportMode === 'existing');
 const pageTitle = computed(() => (isEditMode.value ? '编辑异常填报' : '异常填报'));
 
 const areaLabel = computed(() => {
@@ -131,7 +212,9 @@ const areaLabel = computed(() => {
 
 const equipmentLabel = computed(() => {
   if (!equipmentNode.value) return '请选择异常设备';
-  return `${equipmentNode.value.code ? `【${equipmentNode.value.code}】` : ''}${equipmentNode.value.name || ''}`;
+  const name = equipmentNode.value.name || equipmentNode.value.equipmentName || '未命名设备';
+  const code = equipmentNode.value.code || equipmentNode.value.equipmentCode || equipmentNode.value.uuid || '';
+  return code ? `[${code}]${name}` : name;
 });
 
 const hazardLabel = computed(() => {
@@ -148,6 +231,17 @@ const stopTimeLabel = computed(() => {
   if (!stopDurationRecord.value) return '请选择停机时刻点';
   return `${formatDateTime(stopDurationRecord.value.start)}${stopDurationRecord.value.duration ? ` · ${formatDuration(stopDurationRecord.value.duration)}` : ''}`;
 });
+
+const formatHazardDate = value => {
+  if (!value && value !== 0) return '';
+  const date = new Date(Number(value));
+  if (Number.isNaN(date.getTime())) return '';
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${month}-${day} ${hour}:${minute}`;
+};
 
 const parseJsonOption = value => {
   if (!value) return null;
@@ -170,6 +264,136 @@ const pickFirst = (source, keys) => {
   }
   return '';
 };
+
+const formatHazardEquipmentTitle = item => {
+  const code = pickFirst(item, [
+    'equipmentDTO.code',
+    'equipment.code',
+    'eqtDTO.code',
+    'eqt.code',
+    'equipmentCode',
+    'eqtCode',
+  ]);
+  const name = pickFirst(item, [
+    'equipmentDTO.name',
+    'equipment.name',
+    'eqtDTO.name',
+    'eqt.name',
+    'equipmentName',
+    'eqtName',
+  ]);
+  return name || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || code || '未命名设备';
+};
+
+const formatHazardSpec = item => {
+  const spec = pickFirst(item, [
+    'equipmentDTO.spec',
+    'equipment.spec',
+    'eqtDTO.spec',
+    'eqt.spec',
+    'spec',
+    'equipmentSpec',
+    'specificationsAndModels',
+  ]);
+  if (!spec) return '';
+  const firstLine = String(spec).split(/\r?\n/).find(line => line.trim()) || '';
+  return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
+};
+
+const pickNestedObject = (source, keys) => {
+  for (const key of keys) {
+    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
+    if (value && typeof value === 'object') return value;
+  }
+  return null;
+};
+
+const normalizeEquipmentFromHazard = source => {
+  if (!source) return null;
+  const equipment = pickNestedObject(source, [
+    'exceptionPositionEqtDTO',
+    'equipmentDTO',
+    'equipment',
+    'eqtDTO',
+    'eqt',
+  ]);
+  if (equipment) return JSON.parse(JSON.stringify(equipment));
+
+  const id = pickFirst(source, ['equipmentId', 'eqtId', 'eqtAreaId', 'equipmentDTO.id', 'eqtDTO.id']);
+  const code = pickFirst(source, ['equipmentCode', 'eqtCode', 'tagCode', 'equipmentDTO.code', 'eqtDTO.code']);
+  const name = pickFirst(source, ['equipmentName', 'eqtName', 'equipmentDTO.name', 'eqtDTO.name']);
+  if (!id && !code && !name) return null;
+  return {
+    id,
+    code,
+    name,
+    uuid: pickFirst(source, ['equipmentUuid', 'eqtUuid', 'uuid']),
+    orgId: pickFirst(source, ['equipmentOrgId', 'orgId']),
+    spec: pickFirst(source, ['equipmentSpec', 'spec', 'specificationsAndModels']),
+  };
+};
+
+const hazardItems = computed(() => hazardList.value.map(item => {
+  const code = item.exceptionFaultCode || item.code || item.id;
+  const desc = item.bugDesc || item.exceptionDesc || item.log || item.stopRemark || item.remark || '';
+  const title = formatHazardEquipmentTitle(item);
+  const spec = formatHazardSpec(item);
+  return {
+    key: item.id || code,
+    raw: item,
+    title,
+    code,
+    spec,
+    subtitle: `${formatHazardDate(item.reportTime || item.insertTime || item.createdDate)} ${desc}`.trim(),
+    searchText: `${title} ${code} ${spec} ${desc}`,
+  };
+}));
+
+const filteredHazards = computed(() => {
+  const text = hazardKeyword.value.trim().toLowerCase();
+  if (!text) return hazardItems.value;
+  return hazardItems.value.filter(item => item.searchText.toLowerCase().includes(text));
+});
+
+const equipmentItems = computed(() => equipmentList.value.map(item => {
+  const code = item.code || item.equipmentCode || item.uuid || '';
+  const title = item.name || item.equipmentName || '未命名设备';
+  const category = item.area?.name || item.equipmentCategory?.name || item.major || '';
+  const spec = formatHazardSpec(item);
+  return {
+    key: item.id || item.uuid || code || title,
+    raw: item,
+    title,
+    code,
+    subtitle: category,
+    spec,
+    searchText: `${code} ${item.name || ''} ${item.equipmentName || ''} ${category} ${spec}`,
+  };
+}));
+
+const filteredEquipments = computed(() => {
+  const text = equipmentKeyword.value.trim().toLowerCase();
+  if (!text) return equipmentItems.value;
+  return equipmentItems.value.filter(item => item.searchText.toLowerCase().includes(text));
+});
+
+const stopReasonItems = computed(() => stopReasonList.value.map(item => {
+  const title = item.stopRemark || item.name || item.stopReasonType || '未命名原因';
+  const subtitle = item.stopReasonType || '';
+  return {
+    key: item.id || item.stopReasonType || item.stopRemark || title,
+    raw: item,
+    title,
+    subtitle,
+    searchText: `${title} ${subtitle}`,
+  };
+}));
+
+const filteredStopReasons = computed(() => {
+  const text = stopReasonKeyword.value.trim().toLowerCase();
+  if (!text) return stopReasonItems.value;
+  return stopReasonItems.value.filter(item => item.searchText.toLowerCase().includes(text));
+});
 
 const resolveInsertMan = () => {
   const info = userStore.userInfo || {};
@@ -234,7 +458,10 @@ const formatDuration = value => {
 const changeMode = mode => {
   if (isEditMode.value) return;
   form.reportMode = mode;
-  if (mode === 'new') selectedHazard.value = null;
+  selectedHazard.value = null;
+  equipmentNode.value = null;
+  stopReason.value = null;
+  stopDurationRecord.value = null;
 };
 
 const buildSelectorUrl = type => {
@@ -258,6 +485,152 @@ const buildSelectorUrl = type => {
     .join('&')}`;
 };
 
+const buildBugReportParams = () => ({
+  page: {
+    orders: [{ property: 'id', direction: 'ASC' }],
+    page: 0,
+    size: 10,
+  },
+  addition: {
+    inspectPlanAreaFilter: areaNode.value?.id,
+  },
+  condition: {
+    property: null,
+    value: null,
+    type: null,
+    operator: null,
+    connect: 'AND',
+    children: [
+      { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'idDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+    ],
+  },
+});
+
+const buildEquipmentParams = () => ({
+  page: {
+    orders: [{ property: 'id', direction: 'ASC' }],
+    page: 0,
+    size: 10,
+  },
+  condition: {
+    property: null,
+    value: null,
+    type: null,
+    operator: null,
+    connect: 'AND',
+    children: [
+      { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'level', value: [1], operator: 'EQ', connect: 'SINGLE', children: null },
+    ],
+  },
+  addition: {
+    id: areaNode.value?.id,
+    type: areaNode.value?.type || 'AREA',
+  },
+});
+
+const loadHazards = async () => {
+  if (!areaNode.value?.id || hazardLoading.value) return;
+  hazardLoading.value = true;
+  try {
+    const res = await uni.$API.shiftHandover.getBugReports(buildBugReportParams());
+    hazardList.value = Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    console.error('[异常填报] 加载隐患单号失败:', error);
+    hazardList.value = [];
+    uni.showToast({ title: '加载隐患失败', icon: 'none' });
+  } finally {
+    hazardLoading.value = false;
+  }
+};
+
+const openHazardPicker = async () => {
+  showHazardPicker.value = true;
+  hazardKeyword.value = '';
+  await loadHazards();
+};
+
+const closeHazardPicker = () => {
+  showHazardPicker.value = false;
+};
+
+const selectHazard = item => {
+  selectedHazard.value = item || null;
+  equipmentNode.value = normalizeEquipmentFromHazard(item);
+  stopReason.value = null;
+  stopDurationRecord.value = null;
+  closeHazardPicker();
+};
+
+const loadEquipments = async () => {
+  if (!areaNode.value?.id || equipmentLoading.value) return;
+  equipmentLoading.value = true;
+  try {
+    const res = await uni.$API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams());
+    equipmentList.value = Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    console.error('[异常填报] 加载异常设备失败:', error);
+    equipmentList.value = [];
+    uni.showToast({ title: '加载设备失败', icon: 'none' });
+  } finally {
+    equipmentLoading.value = false;
+  }
+};
+
+const openEquipmentPicker = async () => {
+  showEquipmentPicker.value = true;
+  equipmentKeyword.value = '';
+  await loadEquipments();
+};
+
+const closeEquipmentPicker = () => {
+  showEquipmentPicker.value = false;
+};
+
+const selectEquipment = item => {
+  equipmentNode.value = item || null;
+  stopReason.value = null;
+  stopDurationRecord.value = null;
+  closeEquipmentPicker();
+};
+
+const loadStopReasons = async () => {
+  if (stopReasonLoading.value) return;
+  stopReasonLoading.value = true;
+  try {
+    const res = await uni.$API.shiftHandover.getExceptionExplains(orgId.value);
+    stopReasonList.value = Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    console.error('[异常填报] 加载停机原因失败:', error);
+    stopReasonList.value = [];
+    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+  } finally {
+    stopReasonLoading.value = false;
+  }
+};
+
+const openStopReasonPicker = async () => {
+  showStopReasonPicker.value = true;
+  stopReasonKeyword.value = '';
+  await loadStopReasons();
+};
+
+const closeStopReasonPicker = () => {
+  showStopReasonPicker.value = false;
+};
+
+const selectStopReason = item => {
+  stopReason.value = item || null;
+  closeStopReasonPicker();
+};
+
+const handleEquipmentTap = () => {
+  if (isExistingHazardMode.value) return;
+  openSelector('equipment');
+};
+
 const openSelector = type => {
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
@@ -269,6 +642,18 @@ const openSelector = type => {
   }
   if (type === 'stopTime' && !equipmentNode.value) {
     uni.showToast({ title: '请先选择异常设备', icon: 'none' });
+    return;
+  }
+  if (type === 'hazard') {
+    openHazardPicker();
+    return;
+  }
+  if (type === 'equipment') {
+    openEquipmentPicker();
+    return;
+  }
+  if (type === 'stopReason') {
+    openStopReasonPicker();
     return;
   }
   uni.navigateTo({ url: buildSelectorUrl(type) });
@@ -291,7 +676,12 @@ const handleSelection = payload => {
     stopReason.value = null;
     stopDurationRecord.value = null;
   }
-  if (payload.type === 'hazard') selectedHazard.value = payload.item || null;
+  if (payload.type === 'hazard') {
+    selectedHazard.value = payload.item || null;
+    equipmentNode.value = normalizeEquipmentFromHazard(payload.item);
+    stopReason.value = null;
+    stopDurationRecord.value = null;
+  }
   if (payload.type === 'stopReason') stopReason.value = payload.item || null;
   if (payload.type === 'stopTime') stopDurationRecord.value = payload.item || null;
 };
@@ -307,6 +697,10 @@ const validateForm = () => {
   }
   if (!areaNode.value) {
     uni.showToast({ title: '请选择异常区域', icon: 'none' });
+    return false;
+  }
+  if (isExistingHazardMode.value && selectedHazard.value && !equipmentNode.value) {
+    uni.showToast({ title: '所选隐患未关联设备', icon: 'none' });
     return false;
   }
   if (!equipmentNode.value) {
@@ -719,6 +1113,70 @@ onShow(() => {
 .btn-hover,
 .confirm-hover {
   opacity: 0.86;
+}
+
+.selector-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240rpx;
+  color: #98a2b3;
+  font-size: 28rpx;
+}
+
+.selector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  min-height: 118rpx;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #eef1f5;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.selector-row:active {
+  background: #f7f9fc;
+}
+
+.selector-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.hazard-row {
+  align-items: center;
+  min-height: 146rpx;
+}
+
+.hazard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.hazard-title {
+  color: #202631;
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 40rpx;
+  word-break: break-all;
+}
+
+.hazard-code {
+  color: #1778fd;
+  font-size: 25rpx;
+  line-height: 34rpx;
+  word-break: break-all;
+}
+
+.hazard-subtitle,
+.hazard-spec {
+  color: #667085;
+  font-size: 24rpx;
+  line-height: 34rpx;
+  word-break: break-all;
 }
 
 @media screen and (max-width: 340px) {
