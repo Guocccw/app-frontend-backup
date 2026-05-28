@@ -34,6 +34,19 @@ const ENERGY_THERMAL_ANALYSIS_MENU = {
   menuNo: 'appletEnergyThermalAnalysis',
 };
 
+/** 与 config/app-function-menu-registry.js 中 appProductionShiftHandover 一致 */
+const PRODUCTION_SHIFT_HANDOVER_MENU = {
+  key: 'appProductionShiftHandover',
+  label: '交接班',
+  icon: resolveMenuIconPath('feature-8'),
+  menuNo: 'appProductionShiftHandover',
+};
+
+const PRODUCTION_STATIC_TAB = {
+  key: 'appProductionManagement',
+  label: '生产管理',
+};
+
 function isEnergyCategoryTab(tab) {
   const text = `${tab?.key || ''}${tab?.label || ''}`.toLowerCase();
   return text.includes('能源') || text.includes('energy');
@@ -62,6 +75,57 @@ function appendEnergyStaticFeatures(tabs) {
     }
   });
   return tabs;
+}
+
+function isProductionCategoryTab(tab) {
+  const text = `${tab?.key || ''}${tab?.label || ''}`.toLowerCase();
+  return (
+    text.includes('生产') ||
+    text.includes('production') ||
+    tab?.key === PRODUCTION_STATIC_TAB.key
+  );
+}
+
+/**
+ * 后端授权树未下发「生产管理/交接班」时，在更多功能页兜底展示（menuNo 须命中注册表）。
+ * 接口就绪且树中已有同 menuNo 时不会重复插入。
+ */
+function appendProductionStaticFeatures(tabs) {
+  let productionTab = tabs.find(isProductionCategoryTab);
+  if (!productionTab) {
+    productionTab = {
+      ...PRODUCTION_STATIC_TAB,
+      features: [],
+    };
+    tabs.push(productionTab);
+  }
+  const exists = productionTab.features.some(
+    item =>
+      item.key === PRODUCTION_SHIFT_HANDOVER_MENU.key ||
+      item.menuNo === PRODUCTION_SHIFT_HANDOVER_MENU.menuNo ||
+      item.label === PRODUCTION_SHIFT_HANDOVER_MENU.label
+  );
+  if (!exists) {
+    productionTab.features.push({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
+  }
+  return tabs;
+}
+
+/**
+ * 首页「常用功能」兜底：后端 getDeskMenus 未含交接班时临时插入（menuNo 对齐注册表）。
+ * @param {Array<Record<string, unknown>>} features deskMenuRowsToFeatures 结果
+ */
+export function mergeStaticHomeCommonFeatures(features) {
+  const list = Array.isArray(features) ? [...features] : [];
+  const exists = list.some(
+    item =>
+      item?.menuNo === PRODUCTION_SHIFT_HANDOVER_MENU.menuNo ||
+      item?.key === PRODUCTION_SHIFT_HANDOVER_MENU.key
+  );
+  if (!exists) {
+    list.unshift({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
+  }
+  return list;
 }
 
 /**
@@ -293,5 +357,5 @@ export function appAuthorizedTreeToCategoryTabs(apiRoots, reportMenuNoSet) {
     }
   }
 
-  return appendEnergyStaticFeatures(tabs);
+  return appendProductionStaticFeatures(appendEnergyStaticFeatures(tabs));
 }

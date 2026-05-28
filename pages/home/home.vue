@@ -47,6 +47,7 @@ import HomeWorkSection from './components/home-work-section.vue';
 import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
 import {
   deskMenuRowsToFeatures,
+  mergeStaticHomeCommonFeatures,
   normalizeDeskMenusApiResult,
 } from '../../utils/function-menu.js';
 import {
@@ -145,9 +146,19 @@ const onDashboardChange = payload => {
 
 const featureList = ref([]);
 
+const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
+  const fromDesk =
+    Array.isArray(deskRows) && deskRows.length > 0
+      ? deskMenuRowsToFeatures(deskRows, reportNoSet)
+      : [];
+  return mergeStaticHomeCommonFeatures(fromDesk).map(item =>
+    enrichDeskMenuFeatureItem(item, t)
+  );
+};
+
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
- * - 常用：严格以 getDeskMenus 为准，空列表表示用户未配置或已清空；
+ * - 常用：以 getDeskMenus 为准，并 mergeStaticHomeCommonFeatures 临时兜底交接班；
  * - 报表中心：产品固定 5 个前端入口，不由后端菜单动态生成。
  */
 const loadDeskMenus = async () => {
@@ -167,18 +178,12 @@ const loadDeskMenus = async () => {
       console.warn('getAuthorizedMenus4App failed (home desk split)', treeResult.reason);
     }
 
-    let deskRows = [];
     if (deskResult.status === 'fulfilled') {
-      deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      featureList.value =
-        deskRows.length > 0
-          ? deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-            enrichDeskMenuFeatureItem(item, t)
-          )
-          : [];
+      const deskRows = normalizeDeskMenusApiResult(deskResult.value);
+      featureList.value = mapHomeCommonFeatures(deskRows, reportNoSet);
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      featureList.value = [];
+      featureList.value = mapHomeCommonFeatures([], reportNoSet);
       const msg =
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
@@ -189,7 +194,7 @@ const loadDeskMenus = async () => {
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
-    featureList.value = [];
+    featureList.value = mapHomeCommonFeatures([], null);
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   }
 };
