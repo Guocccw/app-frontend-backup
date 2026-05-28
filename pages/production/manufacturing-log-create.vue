@@ -43,13 +43,8 @@
       </button>
     </view>
 
-    <view v-if="showAreaPicker" class="selector-mask" @tap="closeAreaSelector">
-      <view class="selector-panel" @tap.stop>
-        <view class="selector-head">
-          <text class="selector-title">选择工艺段</text>
-          <uni-icons type="closeempty" size="22" color="#667085" @tap="closeAreaSelector"></uni-icons>
-        </view>
-
+    <custom-selector-popup v-model:show="showAreaPicker" title="选择工艺段">
+      <template #prefix>
         <view class="selector-breadcrumb">
           <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">
             全部
@@ -58,22 +53,20 @@
             / {{ node.name }}
           </text>
         </view>
+      </template>
 
-        <scroll-view scroll-y class="selector-list">
-          <view v-if="treeLoading" class="selector-empty">加载工艺段中...</view>
-          <view v-else-if="!currentPickerNodes.length" class="selector-empty">暂无可选工艺段</view>
-          <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
-            <view class="selector-row-main">
-              <text class="selector-row-title">{{ node.name }}</text>
-              <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
-              <text v-else class="selector-row-tip">点击选为工艺段</text>
-            </view>
-            <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
-              :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
+      <view v-if="treeLoading" class="selector-empty">加载工艺段中...</view>
+      <view v-else-if="!currentPickerNodes.length" class="selector-empty">暂无可选工艺段</view>
+      <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
+        <view class="selector-row-main">
+          <text class="selector-row-title">{{ node.name }}</text>
+          <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
+          <text v-else class="selector-row-tip">点击选为工艺段</text>
+        </view>
+        <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
+          :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
           </view>
-        </scroll-view>
-      </view>
-    </view>
+    </custom-selector-popup>
   </view>
 </template>
 
@@ -97,19 +90,14 @@ const treeLoading = ref(false);
 const pickerPath = ref([]);
 
 const SHIFT_RECORD_TYPE = {
-  id: '705787006248046596',
-  createdBy: '48e0e0a9-0ed4-4b23-9fa4-03c86c5103d9',
-  createdDate: 1646202335000,
-  lastModifiedBy: '48e0e0a9-0ed4-4b23-9fa4-03c86c5103d9',
-  lastModifiedDate: 1646202335000,
+  id: '1205442033448144897',
+  createdBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
+  createdDate: 1765329377000,
+  lastModifiedBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
+  lastModifiedDate: 1765329377000,
   orgId: '604034056782368769',
-  tenantId: null,
-  remark: null,
-  sequenceTime: null,
-  bizVariable: null,
-  shiftRecordSetId: '705787006243852292',
-  name: '生产记事',
-  status: null,
+  shiftRecordSetId: '1205442033209069568',
+  name: '记事',
 };
 
 const pathLabel = computed(() => {
@@ -329,12 +317,12 @@ const handleSubmit = async () => {
   }
 };
 
-onLoad(options => {
+onLoad(async options => {
   orgId.value = options?.orgId || '';
   areaNode.value = parseJsonOption(options?.area);
   const path = parseJsonOption(options?.path);
   selectedPath.value = Array.isArray(path) ? path : [];
-  loadShiftTree();
+  await loadShiftTree();
 });
 </script>
 
@@ -511,39 +499,6 @@ onLoad(options => {
   opacity: 0.86;
 }
 
-.selector-mask {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1001;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(16, 24, 40, 0.45);
-}
-
-.selector-panel {
-  width: 100%;
-  max-height: 72vh;
-  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
-  border-radius: 24rpx 24rpx 0 0;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.selector-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.selector-title {
-  color: #202631;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
 .selector-breadcrumb {
   display: flex;
   align-items: center;
@@ -556,11 +511,6 @@ onLoad(options => {
 
 .selector-crumb.active {
   color: #1778fd;
-}
-
-.selector-list {
-  max-height: 52vh;
-  margin-top: 18rpx;
 }
 
 .selector-empty {
