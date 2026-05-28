@@ -2,21 +2,18 @@
   <view v-if="show" class="selector-mask" @tap="handleClose">
     <view class="selector-panel" @tap.stop>
       <view class="selector-head">
+        <view class="selector-head-side"></view>
         <text class="selector-title">{{ title }}</text>
-        <uni-icons type="closeempty" size="22" color="#667085" @tap="handleClose"></uni-icons>
+        <view class="selector-close" @tap="handleClose">
+          <uni-icons type="closeempty" size="22" color="#667085"></uni-icons>
+        </view>
       </view>
 
       <view v-if="searchable" class="selector-search">
         <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-        <input
-          :value="keyword"
-          class="selector-search-input"
-          :placeholder="searchPlaceholder"
-          placeholder-class="selector-search-placeholder"
-          confirm-type="search"
-          @input="handleKeywordInput"
-          @confirm="$emit('search')"
-        />
+        <input :value="keyword" class="selector-search-input" :placeholder="searchPlaceholder"
+          placeholder-class="selector-search-placeholder" confirm-type="search" @input="handleKeywordInput"
+          @confirm="$emit('search')" />
       </view>
 
       <slot name="prefix"></slot>
@@ -91,27 +88,47 @@ function handleKeywordInput(event) {
 }
 
 .selector-head {
-  display: flex;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 64rpx minmax(0, 1fr) 64rpx;
   align-items: center;
-  justify-content: space-between;
   height: 96rpx;
-  padding: 0 32rpx;
-  border-bottom: 1rpx solid #eef1f5;
+  min-height: 96rpx;
+  padding: 0 20rpx;
   box-sizing: border-box;
 }
 
+.selector-head-side,
+.selector-close {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.selector-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .selector-title {
+  min-width: 0;
   color: #202631;
   font-size: 31rpx;
   font-weight: 600;
   line-height: 44rpx;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .selector-search {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 12rpx;
   height: 72rpx;
+  min-height: 72rpx;
   margin: 20rpx 24rpx 0;
   padding: 0 22rpx;
   border-radius: 12rpx;
@@ -134,14 +151,17 @@ function handleKeywordInput(event) {
 }
 
 .selector-list {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
+  height: 52vh;
+  max-height: 52vh;
   margin-top: 16rpx;
   padding: 0 24rpx 28rpx;
   box-sizing: border-box;
 }
 
 .selector-footer {
+  flex-shrink: 0;
   padding: 20rpx 24rpx 28rpx;
   box-sizing: border-box;
 }
