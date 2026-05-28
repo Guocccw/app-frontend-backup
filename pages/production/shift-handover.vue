@@ -13,7 +13,7 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="page-scroll">
+    <scroll-view scroll-y class="page-scroll" @scrolltolower="loadMoreActivities">
       <view class="content">
         <view class="overview-card">
           <view class="card-title-row">
@@ -88,6 +88,10 @@
             <uni-icons :type="hasSelectedLine ? 'compose' : 'list'" size="28" color="#b7c2d2"></uni-icons>
             <text>{{ emptyActivityText }}</text>
           </view>
+
+          <view v-if="hasSelectedLine && filteredActivities.length" class="load-more">
+            <text>{{ loadMoreText }}</text>
+          </view>
         </view>
       </view>
     </scroll-view>
@@ -107,13 +111,8 @@
       </view>
     </view>
 
-    <view v-if="showLinePicker" class="selector-mask" @tap="closeLineSelector">
-      <view class="selector-panel" @tap.stop>
-        <view class="selector-head">
-          <text class="selector-title">选择生产线</text>
-          <uni-icons type="closeempty" size="22" color="#667085" @tap="closeLineSelector"></uni-icons>
-        </view>
-
+    <custom-selector-popup v-model:show="showLinePicker" title="选择生产线">
+      <template #prefix>
         <view class="selector-breadcrumb">
           <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">
             全部
@@ -122,20 +121,18 @@
             / {{ node.name }}
           </text>
         </view>
+      </template>
 
-        <scroll-view scroll-y class="selector-list">
-          <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
-            <view class="selector-row-main">
-              <text class="selector-row-title">{{ node.name }}</text>
-              <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
-              <text v-else class="selector-row-tip">点击查询当班数据</text>
-            </view>
-            <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
-              :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
-          </view>
-        </scroll-view>
+      <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
+        <view class="selector-row-main">
+          <text class="selector-row-title">{{ node.name }}</text>
+          <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
+          <text v-else class="selector-row-tip">点击查询当班数据</text>
+        </view>
+        <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
+          :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
       </view>
-    </view>
+    </custom-selector-popup>
 
     <view v-if="treeLoading || recordsLoading" class="loading-mask">
       <view class="loading-panel">
@@ -168,10 +165,26 @@ const pageTitle = ref('交接班');
 const activeTab = ref('all');
 const treeLoading = ref(false);
 const recordsLoading = ref(false);
+const recordsLoadingMore = ref(false);
 const stopRecords = ref([]);
 const abnormalRecords = ref([]); // 异常填报列表接口待确认，先保留占位
 const shiftRecords = ref([]);
 const deletingRecordIds = ref([]);
+const recordPageSize = 10;
+const hasShownOnce = ref(false);
+
+const createPageState = () => ({
+  pageNumber: 1,
+  pageSize: recordPageSize,
+  hasMore: true,
+  total: 0,
+});
+
+const recordPages = ref({
+  stop: createPageState(),
+  abnormal: createPageState(),
+  shift: createPageState(),
+});
 
 const activityTabs = [
   { key: 'all', label: '全部' },
@@ -186,9 +199,9 @@ const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value
 const currentLineLabel = computed(() => selectedPath.value.join(' / '));
 
 const summaryCards = computed(() => {
-  const stopCount = stopRecords.value.length;
-  const abnormalCount = abnormalRecords.value.length;
-  const shiftCount = shiftRecords.value.length;
+  const stopCount = recordPages.value.stop.total || stopRecords.value.length;
+  const abnormalCount = recordPages.value.abnormal.total || abnormalRecords.value.length;
+  const shiftCount = recordPages.value.shift.total || shiftRecords.value.length;
   return [
     { label: '近两班停机记录', value: stopCount },
     { label: '近两班异常填报', value: abnormalCount },
@@ -219,6 +232,20 @@ const emptyActivityText = computed(() => {
   if (!hasSelectedLine.value) return '选择制备名称后显示运行动态';
   const tab = activityTabs.find(item => item.key === activeTab.value);
   return `暂无${(tab && tab.label) || ''}数据`;
+});
+
+const activeRecordTypes = computed(() => {
+  if (activeTab.value === 'all') return ['stop', 'abnormal', 'shift'];
+  return [activeTab.value];
+});
+
+const hasMoreActivities = computed(() =>
+  activeRecordTypes.value.some(type => recordPages.value[type]?.hasMore)
+);
+
+const loadMoreText = computed(() => {
+  if (recordsLoadingMore.value) return '加载中...';
+  return hasMoreActivities.value ? '上拉加载更多' : '没有更多了';
 });
 
 const resolveOrgId = () => {
@@ -289,16 +316,6 @@ const formatMinuteTime = value => {
   const hour = String(date.getHours()).padStart(2, '0');
   const minute = String(date.getMinutes()).padStart(2, '0');
   return `${year}-${month}-${day} ${hour}:${minute}`;
-};
-
-const getDefaultDateRange = () => {
-  const endDate = Date.now();
-  const startDate = new Date(endDate);
-  startDate.setFullYear(startDate.getFullYear() - 1);
-  return {
-    startDate: '1745998440000',
-    endDate: '1777534471858',
-  };
 };
 
 const formatDuration = value => {
@@ -556,36 +573,83 @@ const buildBaseParams = () => ({
   nodeId: selectedNodeId.value,
   nodeType: selectedNodeType.value || 'AREA',
   isTwoShift: true,
-  ...getDefaultDateRange(),
 });
+
+const resetRecordPages = () => {
+  recordPages.value = {
+    stop: createPageState(),
+    abnormal: createPageState(),
+    shift: createPageState(),
+  };
+};
+
+const updatePageState = (type, res, rows) => {
+  const pageable = res?.pageable || {};
+  const current = recordPages.value[type] || createPageState();
+  const total = Number(pageable.totalElements);
+  const last = pageable.last === undefined
+    ? rows.length < current.pageSize
+    : Boolean(pageable.last);
+  recordPages.value[type] = {
+    ...current,
+    total: Number.isFinite(total) ? total : current.total,
+    hasMore: !last,
+    pageNumber: current.pageNumber + 1,
+  };
+};
+
+const setRecordList = (type, rows, append) => {
+  const map = {
+    stop: mapStopRecord,
+    abnormal: mapAbnormalRecord,
+    shift: mapShiftRecord,
+  }[type];
+  const mappedRows = rows.map(map);
+  if (type === 'stop') {
+    stopRecords.value = append ? [...stopRecords.value, ...mappedRows] : mappedRows;
+  } else if (type === 'abnormal') {
+    abnormalRecords.value = append ? [...abnormalRecords.value, ...mappedRows] : mappedRows;
+  } else {
+    shiftRecords.value = append ? [...shiftRecords.value, ...mappedRows] : mappedRows;
+  }
+};
+
+const fetchRecordPage = async (type, { append = false } = {}) => {
+  const page = recordPages.value[type] || createPageState();
+  const params = {
+    ...buildBaseParams(),
+    isPaged: true,
+    pageNumber: page.pageNumber,
+    pageSize: page.pageSize,
+  };
+  const res = type === 'stop'
+    ? await uni.$API.shiftHandover.getStopList(params)
+    : await uni.$API.shiftHandover.getShiftList({
+      ...params,
+      logType: type === 'abnormal' ? '3' : '1',
+    });
+  const rows = Array.isArray(res?.data) ? res.data : [];
+  setRecordList(type, rows, append);
+  updatePageState(type, res, rows);
+};
 
 const loadShiftRecords = async () => {
   if (!selectedNodeId.value) return;
   recordsLoading.value = true;
+  resetRecordPages();
+  stopRecords.value = [];
+  abnormalRecords.value = [];
+  shiftRecords.value = [];
   try {
-    const [stopRes, shiftRes] = await Promise.all([
-      uni.$API.shiftHandover.getStopList({
-        ...buildBaseParams(),
-        isPaged: false,
-      }),
-      uni.$API.shiftHandover.getShiftList({
-        ...buildBaseParams(),
-        logType: '1',
-        isPaged: true,
-        pageNumber: 1,
-        pageSize: 10,
-      }),
+    await Promise.all([
+      fetchRecordPage('stop'),
+      fetchRecordPage('abnormal'),
+      fetchRecordPage('shift'),
     ]);
-
-    stopRecords.value = Array.isArray(stopRes?.data)
-      ? stopRes.data.map(mapStopRecord)
-      : [];
-    shiftRecords.value = Array.isArray(shiftRes?.data)
-      ? shiftRes.data.map(mapShiftRecord)
-      : [];
   } catch (error) {
     console.error('[交接班] 加载班组记录失败:', error);
     stopRecords.value = [];
+    abnormalRecords.value = [];
     shiftRecords.value = [];
     uni.showToast({ title: '加载记录失败', icon: 'none' });
   } finally {
@@ -595,20 +659,26 @@ const loadShiftRecords = async () => {
 
 const loadAbnormalRecords = async () => {
   if (!selectedNodeId.value) return;
+  recordPages.value.abnormal = createPageState();
   try {
-    const res = await uni.$API.shiftHandover.getShiftList({
-      ...buildBaseParams(),
-      logType: '3',
-      isPaged: true,
-      pageNumber: 1,
-      pageSize: 10,
-    });
-    abnormalRecords.value = Array.isArray(res?.data)
-      ? res.data.map(mapAbnormalRecord)
-      : [];
+    await fetchRecordPage('abnormal');
   } catch (error) {
     console.error('[交接班] 加载异常填报失败:', error);
     abnormalRecords.value = [];
+  }
+};
+
+const loadMoreActivities = async () => {
+  if (!selectedNodeId.value || recordsLoading.value || recordsLoadingMore.value || !hasMoreActivities.value) return;
+  recordsLoadingMore.value = true;
+  try {
+    const types = activeRecordTypes.value.filter(type => recordPages.value[type]?.hasMore);
+    await Promise.all(types.map(type => fetchRecordPage(type, { append: true })));
+  } catch (error) {
+    console.error('[交接班] 加载更多记录失败:', error);
+    uni.showToast({ title: '加载更多失败', icon: 'none' });
+  } finally {
+    recordsLoadingMore.value = false;
   }
 };
 
@@ -673,7 +743,7 @@ const selectPickerPath = async (path, updateRecords = true) => {
   activeTab.value = 'all';
 
   if (updateRecords) {
-    await Promise.all([loadShiftRecords(), loadAbnormalRecords()]);
+    await loadShiftRecords();
   }
 };
 
@@ -766,7 +836,19 @@ const createRecord = () => {
 };
 
 const goHistory = () => {
-  uni.showToast({ title: '统计与历史待接入', icon: 'none' });
+  const query = {
+    orgId: resolveOrgId(),
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+  };
+  const queryString = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${value}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/shift-handover-history${queryString ? `?${queryString}` : ''}`,
+  });
 };
 
 const handleRecordAction = async (record, action) => {
@@ -800,12 +882,17 @@ onMounted(async () => {
 });
 
 onShow(() => {
+  if (!hasShownOnce.value) {
+    hasShownOnce.value = true;
+    return;
+  }
+
   const shouldRefresh = uni.getStorageSync('manufacturingLogCreated');
   if (shouldRefresh) {
     uni.removeStorageSync('manufacturingLogCreated');
-    if (selectedNodeId.value) {
-      Promise.all([loadShiftRecords(), loadAbnormalRecords()]);
-    }
+  }
+  if (selectedNodeId.value && !recordsLoading.value) {
+    loadShiftRecords();
   }
 });
 </script>
@@ -1218,6 +1305,16 @@ onShow(() => {
   font-size: 26rpx;
 }
 
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  color: #8b95a5;
+  font-size: 24rpx;
+  line-height: 34rpx;
+}
+
 .bottom-bar {
   position: fixed;
   left: 0;
@@ -1266,39 +1363,6 @@ onShow(() => {
   box-shadow: 0 8rpx 18rpx rgba(23, 120, 253, 0.34);
 }
 
-.selector-mask {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1001;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(16, 24, 40, 0.45);
-}
-
-.selector-panel {
-  width: 100%;
-  max-height: 72vh;
-  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
-  border-radius: 24rpx 24rpx 0 0;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.selector-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.selector-title {
-  color: #202631;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
 .selector-breadcrumb {
   display: flex;
   align-items: center;
@@ -1311,11 +1375,6 @@ onShow(() => {
 
 .selector-crumb.active {
   color: #1778fd;
-}
-
-.selector-list {
-  max-height: 52vh;
-  margin-top: 18rpx;
 }
 
 .selector-row {

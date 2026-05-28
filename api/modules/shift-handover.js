@@ -50,12 +50,53 @@ export const getProductionIndicatorList = async areaId => {
 };
 
 /**
+ * 获取交接班统计数量
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getHandoverCountNum = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/countNum', params);
+};
+
+/**
+ * 获取计划事项指标
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getPlanThingsQuota = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/planThingsQuota', params);
+};
+
+/**
+ * 获取停机统计
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getStopCount = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/stopCount', params);
+};
+
+/**
+ * 获取停机TOP
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getStopTop = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/stopTop', params);
+};
+
+/**
  * 新增生产记事
  * @param {Object} params - 生产记事创建参数
  * @returns {Promise}
  */
 export const createManufacturingLog = async params => {
-  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params);
+  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params, {
+    header: {
+      'Terminal-Type': 'OPEX',
+      'terminal-type': 'OPEX',
+    },
+  });
 };
 
 /**

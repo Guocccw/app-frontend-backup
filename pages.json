@@ -245,6 +245,13 @@
       }
     },
     {
+      "path": "pages/production/shift-handover-history",
+      "style": {
+        "navigationBarTitleText": "统计与历史",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/production/shift-production-indicators",
       "style": {
         "navigationBarTitleText": "近两班生产指标",
@@ -527,4 +534,3 @@
     "navigationStyle": "custom"
   }
 }
-
