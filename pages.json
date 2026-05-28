@@ -450,7 +450,7 @@
       }
     },
     {
-      "path": "pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information",
+      "path": "pages/hidden-danger-manage/hidden-danger-information",
       "style": {
         "navigationBarTitleText": ""
       }
@@ -462,17 +462,59 @@
       }
     },
     {
-      "path": "pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review",
+      "path": "pages/hidden-danger-manage/select-equitment",
       "style": {
         "navigationBarTitleText": ""
       }
-	},
-	{
-		"path": "pages/hidden-danger-manage/hidden-danger-processing/hidden-danger-processing",
-		"style": {
-			"navigationBarTitleText": ""
-		}
-	}
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-review",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-processing",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/add-repair",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/select-bug-repair",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair-info",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair-pending-execution",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/risk-control",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    }
   ],
   "tabBar": {
     "color": "#7D8BBB",
@@ -522,4 +564,3 @@
     "navigationStyle": "custom"
   }
 }
-

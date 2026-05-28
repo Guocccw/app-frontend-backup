@@ -3,15 +3,9 @@
     <custom-nav-bar title="隐患审核" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <view class="hdr-tabs">
-      <view
-        v-for="tab in pageTabs"
-        :key="tab.key"
-        class="hdr-tab"
-        :class="{ 'hdr-tab--active': activeTabKey === tab.key }"
-        hover-class="hdr-tab--hover"
-        :hover-stay-time="100"
-        @click="onTabChange(tab.key)"
-      >
+      <view v-for="tab in pageTabs" :key="tab.key" class="hdr-tab"
+        :class="{ 'hdr-tab--active': activeTabKey === tab.key }" hover-class="hdr-tab--hover" :hover-stay-time="100"
+        @click="onTabChange(tab.key)">
         <text class="hdr-tab-txt">{{ tab.label }}</text>
       </view>
     </view>
@@ -19,12 +13,8 @@
     <scroll-view v-if="activeTabKey === 'detail'" class="hdr-scroll" scroll-y :show-scrollbar="false">
       <view class="hdr-content">
         <view class="hdr-section">
-          <view
-            class="hdr-section-head"
-            hover-class="hdr-section-head--hover"
-            :hover-stay-time="100"
-            @click="sectionExpanded.info = !sectionExpanded.info"
-          >
+          <view class="hdr-section-head" hover-class="hdr-section-head--hover" :hover-stay-time="100"
+            @click="sectionExpanded.info = !sectionExpanded.info">
             <view class="hdr-section-title-wrap">
               <view class="hdr-section-bar" />
               <text class="hdr-section-title">隐患信息</text>
@@ -38,7 +28,7 @@
                 <text class="hdr-required">*</text>
                 <text class="hdr-field-label">设备</text>
               </view>
-              <text class="hdr-field-value">{{ infoData.equipment || '—' }}</text>
+              <text class="hdr-field-value">{{ detailData.equipment || '—' }}</text>
             </view>
 
             <view class="hdr-field">
@@ -67,12 +57,7 @@
 
                 <view v-if="infoData.audioDuration" class="hdr-audio" @click="onAudioTap">
                   <view class="hdr-audio-wave">
-                    <view
-                      v-for="n in 5"
-                      :key="n"
-                      class="hdr-audio-bar"
-                      :style="{ height: audioBarHeights[n - 1] }"
-                    />
+                    <view v-for="n in 5" :key="n" class="hdr-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
                   </view>
                   <text class="hdr-audio-duration">{{ infoData.audioDuration }}</text>
                   <view class="hdr-audio-play">
@@ -81,14 +66,8 @@
                 </view>
 
                 <view v-if="infoData.images.length" class="hdr-images">
-                  <image
-                    v-for="(img, imgIdx) in infoData.images"
-                    :key="imgIdx"
-                    class="hdr-image"
-                    :src="img"
-                    mode="aspectFill"
-                    @click="onPreviewImage(infoData.images, imgIdx)"
-                  />
+                  <image v-for="(img, imgIdx) in infoData.images" :key="imgIdx" class="hdr-image" :src="img"
+                    mode="aspectFill" @click="onPreviewImage(infoData.images, imgIdx)" />
                 </view>
               </view>
             </view>
@@ -96,12 +75,8 @@
         </view>
 
         <view class="hdr-section">
-          <view
-            class="hdr-section-head"
-            hover-class="hdr-section-head--hover"
-            :hover-stay-time="100"
-            @click="sectionExpanded.audit = !sectionExpanded.audit"
-          >
+          <view class="hdr-section-head" hover-class="hdr-section-head--hover" :hover-stay-time="100"
+            @click="sectionExpanded.audit = !sectionExpanded.audit">
             <view class="hdr-section-title-wrap">
               <view class="hdr-section-bar" />
               <text class="hdr-section-title">隐患审核</text>
@@ -110,29 +85,18 @@
           </view>
 
           <view v-if="sectionExpanded.audit" class="hdr-section-body">
-            <view
-              class="hdr-field hdr-field--select"
-              hover-class="hdr-field--hover"
-              :hover-stay-time="100"
-              @click="openProcessMethodPicker"
-            >
+            <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+              @click="openProcessMethodPicker">
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
                 <text class="hdr-field-label">处理方式</text>
-                <view
-                  class="hdr-tip-icon"
-                  hover-class="hdr-tip-icon--hover"
-                  :hover-stay-time="100"
-                  @click.stop="onProcessMethodTip"
-                >
+                <view class="hdr-tip-icon" hover-class="hdr-tip-icon--hover" :hover-stay-time="100"
+                  @click.stop="onProcessMethodTip">
                   <u-icon name="question-circle" size="28rpx" color="#cccccc" />
                 </view>
               </view>
               <view class="hdr-field-value-row">
-                <text
-                  class="hdr-field-placeholder"
-                  :class="{ 'hdr-field-value--filled': auditForm.processMethod }"
-                >
+                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.processMethod }">
                   {{ auditForm.processMethod || '请选择' }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -145,74 +109,47 @@
                 <text class="hdr-field-label">维修类型</text>
               </view>
               <view class="hdr-repair-group">
-                <view
-                  v-for="opt in repairTypeOptions"
-                  :key="opt.value"
-                  class="hdr-repair-pill"
+                <view v-for="opt in repairTypeOptions" :key="opt.value" class="hdr-repair-pill"
                   :class="{ 'hdr-repair-pill--active': auditForm.repairType === opt.value }"
-                  hover-class="hdr-repair-pill--hover"
-                  :hover-stay-time="100"
-                  @click="auditForm.repairType = opt.value"
-                >
+                  hover-class="hdr-repair-pill--hover" :hover-stay-time="100" @click="auditForm.repairType = opt.value">
                   <text class="hdr-repair-pill-txt">{{ opt.label }}</text>
                 </view>
               </view>
             </view>
 
-            <view
-              class="hdr-field hdr-field--select"
-              hover-class="hdr-field--hover"
-              :hover-stay-time="100"
-              @click="openAuditSpecialtyPicker"
-            >
+            <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+              @click="openAuditSpecialtyPicker">
               <view class="hdr-field-label-row">
                 <text class="hdr-field-label">专业</text>
               </view>
               <view class="hdr-field-value-row">
-                <text
-                  class="hdr-field-placeholder"
-                  :class="{ 'hdr-field-value--filled': auditForm.specialty }"
-                >
+                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.specialty }">
                   {{ auditForm.specialty || '请选择' }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
             </view>
 
-            <view
-              class="hdr-field hdr-field--select"
-              hover-class="hdr-field--hover"
-              :hover-stay-time="100"
-              @click="onSelectFaultInfo"
-            >
+            <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+              @click="onSelectFaultInfo">
               <view class="hdr-field-label-row">
                 <text class="hdr-field-label">故障信息</text>
               </view>
               <view class="hdr-field-value-row">
-                <text
-                  class="hdr-field-placeholder"
-                  :class="{ 'hdr-field-value--filled': auditForm.faultInfo }"
-                >
+                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.faultInfo }">
                   {{ auditForm.faultInfo || '请选择' }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
             </view>
 
-            <view
-              class="hdr-field hdr-field--select"
-              hover-class="hdr-field--hover"
-              :hover-stay-time="100"
-              @click="onSelectMaintLeader"
-            >
+            <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
+              @click="onSelectMaintLeader">
               <view class="hdr-field-label-row">
                 <text class="hdr-field-label">维修负责人</text>
               </view>
               <view class="hdr-field-value-row">
-                <text
-                  class="hdr-field-placeholder"
-                  :class="{ 'hdr-field-value--filled': auditForm.maintLeader }"
-                >
+                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.maintLeader }">
                   {{ auditForm.maintLeader || '请选择' }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -221,15 +158,8 @@
 
             <view class="hdr-field hdr-field--block">
               <text class="hdr-field-label">技术建议</text>
-              <textarea
-                v-model="auditForm.techAdvice"
-                class="hdr-textarea"
-                placeholder="请输入"
-                placeholder-class="hdr-textarea-ph"
-                maxlength="500"
-                :show-confirm-bar="false"
-                :auto-height="false"
-              />
+              <textarea v-model="auditForm.techAdvice" class="hdr-textarea" placeholder="请输入"
+                placeholder-class="hdr-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
             </view>
           </view>
         </view>
@@ -245,98 +175,53 @@
     </scroll-view>
 
     <view class="hdr-footer">
-      <view
-        class="hdr-footer-btn hdr-footer-btn--ghost"
-        hover-class="hdr-footer-btn--active"
-        :hover-stay-time="100"
-        @click="onTransfer"
-      >
+      <view class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
+        @click="onTransfer">
         <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">转交</text>
       </view>
-      <view
-        class="hdr-footer-btn hdr-footer-btn--ghost"
-        hover-class="hdr-footer-btn--active"
-        :hover-stay-time="100"
-        @click="onReturn"
-      >
+      <view class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
+        @click="onReturn">
         <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">退回</text>
       </view>
-      <view
-        class="hdr-footer-btn hdr-footer-btn--primary"
-        hover-class="hdr-footer-btn--active"
-        :hover-stay-time="100"
-        @click="onSubmitAudit"
-      >
+      <view class="hdr-footer-btn hdr-footer-btn--primary" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
+        @click="onSubmitAudit">
         <text class="hdr-footer-btn-txt">提交审核</text>
       </view>
     </view>
 
     <!-- 处理方式帮助：居中弹窗 -->
-    <u-popup
-      :show="processMethodTipShow"
-      mode="center"
-      round="16"
-      :safe-area-inset-bottom="false"
-      :close-on-click-overlay="true"
-      @close="onCloseProcessMethodTip"
-    >
+    <u-popup :show="processMethodTipShow" mode="center" round="16" :safe-area-inset-bottom="false"
+      :close-on-click-overlay="true" @close="onCloseProcessMethodTip">
       <view class="hdr-method-tip">
         <view class="hdr-method-tip-head">
           <text class="hdr-method-tip-title">处理方式帮助提示</text>
-          <view
-            class="hdr-method-tip-close"
-            hover-class="hdr-method-tip-close--hover"
-            :hover-stay-time="100"
-            @click="onCloseProcessMethodTip"
-          >
+          <view class="hdr-method-tip-close" hover-class="hdr-method-tip-close--hover" :hover-stay-time="100"
+            @click="onCloseProcessMethodTip">
             <u-icon name="close" size="32rpx" color="#cccccc" />
           </view>
         </view>
         <view class="hdr-method-tip-body">
-          <text
-            v-for="(tip, tipIdx) in processMethodTips"
-            :key="tipIdx"
-            class="hdr-method-tip-item"
-          >
+          <text v-for="(tip, tipIdx) in processMethodTips" :key="tipIdx" class="hdr-method-tip-item">
             {{ tipIdx + 1 }}.{{ tip }}
           </text>
         </view>
       </view>
     </u-popup>
 
-    <u-picker
-      :show="processMethodPickerShow"
-      :columns="processMethodColumns"
-      @confirm="onProcessMethodConfirm"
-      @cancel="processMethodPickerShow = false"
-      @close="processMethodPickerShow = false"
-    />
+    <u-picker :show="processMethodPickerShow" :columns="processMethodColumns" @confirm="onProcessMethodConfirm"
+      @cancel="processMethodPickerShow = false" @close="processMethodPickerShow = false" />
 
-    <u-picker
-      :show="auditSpecialtyPickerShow"
-      :columns="specialtyColumns"
-      @confirm="onAuditSpecialtyConfirm"
-      @cancel="auditSpecialtyPickerShow = false"
-      @close="auditSpecialtyPickerShow = false"
-    />
+    <u-picker :show="auditSpecialtyPickerShow" :columns="specialtyColumns" @confirm="onAuditSpecialtyConfirm"
+      @cancel="auditSpecialtyPickerShow = false" @close="auditSpecialtyPickerShow = false" />
 
     <!-- 提交审核：先选审核人并填写处理意见，确认后再真正提交 -->
-    <u-popup
-      :show="flowAuditPopupShow"
-      mode="bottom"
-      round="24"
-      :close-on-click-overlay="true"
-      @close="onCloseFlowAuditPopup"
-    >
+    <u-popup :show="flowAuditPopupShow" mode="bottom" round="24" :close-on-click-overlay="true"
+      @close="onCloseFlowAuditPopup">
       <view class="hdr-flow-popup">
         <view class="hdr-flow-popup-head">
           <text class="hdr-flow-popup-title">流程审核</text>
-          <view
-            class="hdr-flow-popup-close"
-            hover-class="hdr-flow-popup-close--hover"
-            :hover-stay-time="100"
-            @click="onCloseFlowAuditPopup"
-          >
+          <view class="hdr-flow-popup-close" hover-class="hdr-flow-popup-close--hover" :hover-stay-time="100"
+            @click="onCloseFlowAuditPopup">
             <u-icon name="close" size="36rpx" color="#999999" />
           </view>
         </view>
@@ -344,57 +229,32 @@
         <view class="hdr-flow-popup-body">
           <view class="hdr-flow-audit-bar">
             <text class="hdr-flow-audit-label">审核人</text>
-            <text
-              class="hdr-flow-audit-add"
-              hover-class="hdr-flow-audit-add--hover"
-              :hover-stay-time="100"
-              @click="onAddFlowAuditor"
-            >
+            <text class="hdr-flow-audit-add" hover-class="hdr-flow-audit-add--hover" :hover-stay-time="100"
+              @click="onAddFlowAuditor">
               + 添加审核人
             </text>
           </view>
 
-          <view
-            v-for="item in flowAuditDraft.auditors"
-            :key="item.id"
-            class="hdr-flow-auditor-row"
-            hover-class="hdr-flow-auditor-row--hover"
-            :hover-stay-time="100"
-            @click="toggleFlowAuditor(item.id)"
-          >
-            <text class="hdr-flow-auditor-txt">{{ item.name }}  部门：{{ item.dept }}</text>
+          <view v-for="item in flowAuditDraft.auditors" :key="item.id" class="hdr-flow-auditor-row"
+            hover-class="hdr-flow-auditor-row--hover" :hover-stay-time="100" @click="toggleFlowAuditor(item.id)">
+            <text class="hdr-flow-auditor-txt">{{ item.name }} 部门：{{ item.dept }}</text>
             <view class="hdr-flow-check" :class="{ 'hdr-flow-check--on': item.selected }">
               <u-icon v-if="item.selected" name="checkbox-mark" size="22rpx" color="#ffffff" />
             </view>
           </view>
 
           <text class="hdr-flow-opinion-label">处理意见</text>
-          <textarea
-            v-model="flowAuditDraft.comment"
-            class="hdr-flow-opinion-input"
-            placeholder=""
-            placeholder-class="hdr-flow-opinion-ph"
-            maxlength="500"
-            :show-confirm-bar="false"
-            :auto-height="false"
-          />
+          <textarea v-model="flowAuditDraft.comment" class="hdr-flow-opinion-input" placeholder=""
+            placeholder-class="hdr-flow-opinion-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
         </view>
 
         <view class="hdr-flow-popup-foot">
-          <view
-            class="hdr-flow-popup-btn hdr-flow-popup-btn--ghost"
-            hover-class="hdr-flow-popup-btn--active"
-            :hover-stay-time="100"
-            @click="onCloseFlowAuditPopup"
-          >
+          <view class="hdr-flow-popup-btn hdr-flow-popup-btn--ghost" hover-class="hdr-flow-popup-btn--active"
+            :hover-stay-time="100" @click="onCloseFlowAuditPopup">
             <text class="hdr-flow-popup-btn-txt hdr-flow-popup-btn-txt--ghost">取消</text>
           </view>
-          <view
-            class="hdr-flow-popup-btn hdr-flow-popup-btn--primary"
-            hover-class="hdr-flow-popup-btn--active"
-            :hover-stay-time="100"
-            @click="onConfirmFlowAudit"
-          >
+          <view class="hdr-flow-popup-btn hdr-flow-popup-btn--primary" hover-class="hdr-flow-popup-btn--active"
+            :hover-stay-time="100" @click="onConfirmFlowAudit">
             <text class="hdr-flow-popup-btn-txt">确认</text>
           </view>
         </view>
@@ -406,6 +266,16 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
+
+import { userInfoStore } from '@/stores/user';
+
+const userStore = userInfoStore();
+const userInfo = userStore.userInfo;
+
+const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+
 
 const pageTabs = [
   { key: 'detail', label: '隐患详情' },
@@ -417,6 +287,7 @@ const recordId = ref('');
 const isAudioPlaying = ref(false);
 const isSubmitting = ref(false);
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
+const detailData = ref({});
 
 const sectionExpanded = reactive({
   info: true,
@@ -424,28 +295,14 @@ const sectionExpanded = reactive({
 });
 
 /** 登记侧只读信息，后续由详情接口填充 */
-const infoData = ref({
-  equipment: '【设备编号】设备名称',
-  faultPart: '',
-  discoverer: '张三',
-  discoverTime: '2026-05-06 12:00:00',
-  discoverPlace: '石灰石破碎',
-  specialty: '机械',
-  expectedTime: '2026-05-07 12:00:00',
-  symptom: '设备轴承出现松动，需要尽快核查',
-  audioDuration: "13'",
-  images: [
-    'https://picsum.photos/seed/hdr1/200/200',
-    'https://picsum.photos/seed/hdr2/200/200'
-  ]
-});
+const infoData = ref({});
 
 const infoPlainRows = computed(() => [
-  { key: 'discoverer', label: '发现人', value: infoData.value.discoverer },
-  { key: 'discoverTime', label: '发现时间', value: infoData.value.discoverTime },
-  { key: 'discoverPlace', label: '发现地点', value: infoData.value.discoverPlace },
-  { key: 'specialty', label: '专业', value: infoData.value.specialty },
-  { key: 'expectedTime', label: '期望处理时间', value: infoData.value.expectedTime }
+  { key: 'discoverer', label: '发现人', value: detailData.value.discoverer },
+  { key: 'discoverTime', label: '发现时间', value: detailData.value.discoverTime },
+  { key: 'discoverPlace', label: '发现地点', value: detailData.value.discoverPlace },
+  { key: 'specialty', label: '专业', value: detailData.value.specialty },
+  { key: 'expectedTime', label: '期望处理时间', value: detailData.value.expectedTime }
 ]);
 
 /** 审核表单：提交前校验处理方式、维修类型 */
@@ -495,6 +352,8 @@ const flowAuditDraft = reactive({
   auditors: [],
   comment: ''
 });
+
+
 
 const cloneAuditorList = (list) => list.map((item) => ({ ...item }));
 
@@ -619,20 +478,48 @@ const validateFlowAuditDraft = () => {
 };
 
 /** 弹层确认后落盘并发起提交（接口待接入） */
-const doSubmitAudit = () => {
+const doSubmitAudit = async () => {
   if (isSubmitting.value) {
     return;
   }
   isSubmitting.value = true;
   const selectedAuditors = flowAuditCommitted.value.auditors.filter((item) => item.selected);
   // 后续对接：recordId + auditForm + selectedAuditors + flowAuditCommitted.comment
-  uni.showToast({
-    title: `已提交（${selectedAuditors.length}人审核）`,
-    icon: 'none',
-    complete: () => {
-      isSubmitting.value = false;
+
+  console.log('1111111111111userInfo', userInfo);
+  debugger
+  // return
+
+  const res = await API.hiddenDanger.updateReport({
+    id: recordId.value,
+    orgId: orgId.value,
+    finderAccount: {
+      accountName: userInfo.accountName,
+      id: userInfo.accountId,
+      uuid: userInfo.accountUuid,
+      personName: userInfo.personName,
+      orgUuid: userInfo.orgUuid,
+      orgId: userInfo.currentOrgId,
+
     }
+    // auditForm: auditForm,
+    // selectedAuditors: selectedAuditors,
+    // flowAuditCommitted: flowAuditCommitted.value
   });
+  if (res?.status !== 'success') {
+    uni.showToast({ title: res?.message || '提交审核失败', icon: 'none' });
+    return;
+  }
+  uni.showToast({ title: '提交审核成功', icon: 'none' });
+  isSubmitting.value = false;
+  uni.navigateBack();
+  // uni.showToast({
+  //   title: `已提交（${selectedAuditors.length}人审核）`,
+  //   icon: 'none',
+  //   complete: () => {
+  //     isSubmitting.value = false;
+  //   }
+  // });
 };
 
 const onConfirmFlowAudit = () => {
@@ -654,6 +541,7 @@ const onSubmitAudit = () => {
   if (!validateAuditForm()) {
     return;
   }
+
   openFlowAuditPopup();
 };
 
@@ -661,7 +549,114 @@ onLoad((options) => {
   if (options?.id) {
     recordId.value = options.id;
   }
+  console.log('options', options);
+
+  loadReportsInfo(options?.status);
 });
+
+const loadReportsInfo = async (queryStatus) => {
+  // debugger
+  if (!recordId.value) {
+    uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+    return;
+  }
+  // if (pageLoading.value) return;
+  // pageLoading.value = true;
+  uni.showLoading({ title: '加载中...', mask: true });
+  try {
+    const res = await API.hiddenDanger.getReportsInfo(recordId.value);
+    if (res?.status !== 'success' || !res?.data) {
+      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      return;
+    }
+    detailData.value = mapBugReportToDetail(res.data);
+    console.log('整编后的数据。。。detailData', detailData.value);
+    debugger
+  } catch (err) {
+    console.error('[hidden-danger-review] load detail failed', err);
+  } finally {
+    uni.hideLoading();
+  }
+};
+
+const ENUM_LABEL = {
+  PROCESS_MODE: {
+    LIJICHULI: '立即处理',
+    LIERUJIHUA: '列入计划',
+    HULVE: '忽略',
+    XIANCHANGYICHULI: '现场已处理'
+  },
+  BUG_REPAIR_TYPE: { WEIXIU: '维修', BAOYANG: '保养' },
+  MAJOR: { JIXIE: '机械', DIANQI: '电气', YIBIAO: '仪表', GONGYI: '工艺' }
+};
+
+const enumLabel = (val, map) => {
+  if (val == null || val === '') return '';
+  if (typeof val === 'object') return val.name || val.label || map[val.code] || '';
+  return map[String(val).toUpperCase()] || String(val);
+};
+const personName = (acc) => acc?.personName || acc?.userName || '';
+
+
+const mapBugReportToDetail = (raw) => {
+  if (!raw) return {};
+  const { images, audioUrl, audioDuration } = parseAttachments(raw.attachmentPackage);
+  const eq = raw.equipment || {};
+  const equipment =
+    eq.code && eq.name ? `【${eq.code}】${eq.name}` : eq.code || eq.name || '';
+  const task = raw.task || {};
+  const major = enumLabel(raw.major, ENUM_LABEL.MAJOR);
+
+  return {
+    equipment,
+    faultPart: raw.faultPosition || '',
+    discoverer: personName(raw.finderAccount) || personName(raw.submitAccount),
+    discoverTime: formatDate(raw.findDate),
+    discoverPlace: raw.findAreaName || '',
+    specialty: major,
+    expectedTime: formatDate(raw.expectDate),
+    symptom: raw.description || '',
+    audioDuration,
+    audioUrl,
+    images,
+    processMethod: enumLabel(raw.processMode, ENUM_LABEL.PROCESS_MODE),
+    repairType: enumLabel(raw.bugRepairType, ENUM_LABEL.BUG_REPAIR_TYPE),
+    auditSpecialty: major,
+    faultInfo: raw.faultName || '',
+    approver: personName(raw.approveByAccount) || personName(raw.approveBy),
+    techAdvice: raw.suggestion || '',
+    maintLeader: personName(raw.leadingAccount),
+    maintStaff: task.accountNames || personName(task.actualExecutorAccount),
+    processTime: formatDate(task.maintTaskEndDate || raw.bugProcess?.actualHandleDate),
+    processMeasure: task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || ''
+  };
+}
+const formatDate = (value) => {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+
+const parseAttachments = (pkg) => {
+  const pad = (n) => String(n).padStart(2, '0');
+  const images = [];
+  let audioUrl = '';
+  let audioDuration = '';
+  for (const att of pkg?.attachments || []) {
+    const url = buildOssDownloadUrl(att?.no || att?.url);
+    if (!url) continue;
+    const type = String(att?.type || '').toLowerCase();
+    if (type === 'picture') {
+      images.push(url);
+    } else if (!audioUrl && (type === 'audio' || type === 'video')) {
+      audioUrl = url;
+      audioDuration = att?.duration || '';
+    }
+  }
+  return { images, audioUrl, audioDuration };
+}
 </script>
 
 <style lang="scss" scoped>

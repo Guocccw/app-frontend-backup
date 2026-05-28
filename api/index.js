@@ -23,6 +23,8 @@ import * as gradingTask from './modules/grading-task';
 import * as productionMonitor from './modules/production-monitor';
 import * as report from './modules/report';
 import * as maintenance from './modules/maintenance';
+import * as hiddenDanger from './modules/hidden-danger';
+import * as repair from './modules/repair';
 
 export const API = {
   login,
@@ -42,6 +44,8 @@ export const API = {
   productionMonitor,
   report,
   maintenance,
+  hiddenDanger,
+  repair,
 };
 
 const install = function (app) {

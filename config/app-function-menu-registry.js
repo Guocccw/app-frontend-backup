@@ -130,6 +130,11 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureHazardManagement',
     pagePath: '/pages/hidden-danger-manage/hidden-danger-manage',
   },
+  appEquipmentRepair: {
+    iconFile: 'feature-6',
+    i18nKey: 'system.homeFeatureDeviceRepair',
+    pagePath: '/pages/repair/repair',
+  },
 };
 
 /** 与 `pages.json` tabBar（含 midButton）路径一致，需走 switchTab */

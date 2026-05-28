@@ -23,8 +23,8 @@
               <view class="hda-field-value-wrap">
                 <view class="hda-field-select" hover-class="hda-field--hover" :hover-stay-time="100"
                   @click="onSelectEquipment">
-                  <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.equipment }">
-                    {{ form.equipment || '扫码/选择设备' }}
+                  <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.equipmentLabel }">
+                    {{ form.equipmentLabel || '扫码/选择设备' }}
                   </text>
                 </view>
                 <view class="hda-scan-btn" hover-class="hda-scan-btn--hover" :hover-stay-time="100"
@@ -35,86 +35,93 @@
               </view>
             </view>
 
-            <view class="hda-field">
-              <view class="hda-field-label-row">
-                <text class="hda-field-label">故障部位</text>
+            <view class="hda-fields-after-equipment"
+              :class="{ 'hda-fields-after-equipment--locked': !hasEquipmentSelected }">
+              <view class="hda-field">
+                <view class="hda-field-label-row">
+                  <text class="hda-field-label">故障部位</text>
+                </view>
+                <input v-model="form.faultPosition" class="hda-input" type="text" placeholder="最多输入50个字"
+                  placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
               </view>
-              <input v-model="form.faultPart" class="hda-input" type="text" placeholder="请输入"
-                placeholder-class="hda-input-ph" />
-            </view>
 
-            <view class="hda-field hda-field--select" hover-class="hda-field--hover" :hover-stay-time="100"
-              @click="openDatetimePicker('discoverTime')">
-              <view class="hda-field-label-row">
-                <text class="hda-field-label">发现时间</text>
+              <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
+                :hover-stay-time="100" @click="openDatetimePicker('findDate')">
+                <view class="hda-field-label-row">
+                  <text class="hda-field-label">发现时间</text>
+                </view>
+                <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.findDate }">
+                  {{ form.findDate || '请输入时间' }}
+                </text>
               </view>
-              <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.discoverTime }">
-                {{ form.discoverTime || '请输入时间' }}
-              </text>
-            </view>
 
-            <view class="hda-field">
-              <view class="hda-field-label-row">
-                <text class="hda-field-label">发现地点</text>
-              </view>
-              <input v-model="form.discoverPlace" class="hda-input" type="text" placeholder="请输入"
-                placeholder-class="hda-input-ph" />
-            </view>
-
-            <view class="hda-field hda-field--select" hover-class="hda-field--hover" :hover-stay-time="100"
-              @click="openSpecialtyPicker">
-              <view class="hda-field-label-row">
-                <text class="hda-field-label">专业</text>
-              </view>
-              <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.specialty }">
-                {{ form.specialty || '请选择' }}
-              </text>
-            </view>
-
-            <view class="hda-field hda-field--select" hover-class="hda-field--hover" :hover-stay-time="100"
-              @click="openDatetimePicker('expectedTime')">
-              <view class="hda-field-label-row">
-                <text class="hda-field-label">期望处理时间</text>
-              </view>
-              <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.expectedTime }">
-                {{ form.expectedTime || '请选择' }}
-              </text>
-            </view>
-
-            <view class="hda-field hda-field--block">
-              <text class="hda-field-label hda-field-label--block">症状</text>
-              <view class="hda-symptom-block">
-                <textarea v-model="form.symptom" class="hda-textarea" placeholder="请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报"
-                  placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
-
-                <view class="hda-media-actions">
-                  <view class="hda-media-btn" hover-class="hda-media-btn--hover" :hover-stay-time="100"
-                    @click="onChooseImage">
-                    <u-icon name="camera-fill" size="32rpx" color="#006fff" />
-                    <text class="hda-media-btn-txt">上传照片</text>
-                  </view>
-                  <view class="hda-media-btn" hover-class="hda-media-btn--hover" :hover-stay-time="100"
-                    @click="onRecordVoice">
-                    <u-icon name="mic" size="32rpx" color="#006fff" />
-                    <text class="hda-media-btn-txt">语音录入</text>
-                  </view>
+              <view class="hda-field">
+                <view class="hda-field-label-row">
+                  <text class="hda-field-label">发现地点</text>
                 </view>
 
-                <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
-                  <view class="hda-audio-wave">
-                    <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
-                  </view>
-                  <text class="hda-audio-duration">{{ form.audioDuration }}</text>
-                  <view class="hda-audio-play">
-                    <u-icon name="play-right-fill" size="28rpx" color="#ffffff" />
-                  </view>
-                </view>
+                <input v-model="form.findAreaName" class="hda-input" type="text" placeholder="最多输入50个字"
+                  placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
+              </view>
 
-                <view v-if="form.images.length" class="hda-images">
-                  <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
-                    <image class="hda-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
-                    <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
-                      <u-icon name="close" size="20rpx" color="#ffffff" />
+              <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
+                :hover-stay-time="100" @click="openSpecialtyPicker">
+                <view class="hda-field-label-row">
+                  <text class="hda-field-label">专业</text>
+                </view>
+                <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.specialty }">
+                  {{ form.specialty || '请选择' }}
+                </text>
+              </view>
+
+              <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
+                :hover-stay-time="100" @click="openDatetimePicker('expectDate')">
+                <view class="hda-field-label-row">
+                  <text class="hda-field-label">期望处理时间</text>
+                </view>
+                <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.expectDate }">
+                  {{ form.expectDate || '请选择' }}
+                </text>
+              </view>
+
+              <view class="hda-field hda-field--block">
+                <text class="hda-field-label hda-field-label--block">症状</text>
+                <view class="hda-symptom-block">
+                  <!-- description -->
+                  <textarea v-model="form.description" class="hda-textarea"
+                    :placeholder="hasEquipmentSelected ? '请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报' : '请先选择设备'"
+                    placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false"
+                    :disabled="!hasEquipmentSelected" />
+
+                  <view class="hda-media-actions">
+                    <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
+                      :hover-stay-time="100" @click="onChooseImage">
+                      <u-icon name="camera-fill" size="32rpx" color="#006fff" />
+                      <text class="hda-media-btn-txt">上传照片</text>
+                    </view>
+                    <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
+                      :hover-stay-time="100" @click="onRecordVoice">
+                      <u-icon name="mic" size="32rpx" color="#006fff" />
+                      <text class="hda-media-btn-txt">语音录入</text>
+                    </view>
+                  </view>
+
+                  <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
+                    <view class="hda-audio-wave">
+                      <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+                    </view>
+                    <text class="hda-audio-duration">{{ form.audioDuration }}</text>
+                    <view class="hda-audio-play">
+                      <u-icon name="play-right-fill" size="28rpx" color="#ffffff" />
+                    </view>
+                  </view>
+
+                  <view v-if="form.images.length" class="hda-images">
+                    <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
+                      <image class="hda-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
+                      <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
+                        <u-icon name="close" size="20rpx" color="#ffffff" />
+                      </view>
                     </view>
                   </view>
                 </view>
@@ -128,64 +135,288 @@
     </scroll-view>
 
     <view class="hda-footer">
-      <view class="hda-footer-btn hda-footer-btn--ghost" hover-class="hda-footer-btn--active" :hover-stay-time="100"
-        @click="onDelete">
-        <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">删除</text>
+      <view v-if="showSaveBtn" class="hda-footer-btn hda-footer-btn--primary hda-footer-btn--full"
+        :class="{ 'hda-footer-btn--disabled': !hasEquipmentSelected || isSubmitting }"
+        :hover-class="hasEquipmentSelected && !isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100"
+        @click="onSave">
+        <text class="hda-footer-btn-txt">保存</text>
       </view>
-      <view class="hda-footer-btn hda-footer-btn--primary" hover-class="hda-footer-btn--active" :hover-stay-time="100"
-        @click="onSubmit">
-        <text class="hda-footer-btn-txt">提交上报</text>
-      </view>
+      <template v-else-if="showSubmitDelete">
+        <view class="hda-footer-btn hda-footer-btn--ghost" hover-class="hda-footer-btn--active" :hover-stay-time="100"
+          @click="onDelete">
+          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">删除</text>
+        </view>
+        <view class="hda-footer-btn hda-footer-btn--primary" :class="{ 'hda-footer-btn--disabled': isSubmitting }"
+          :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100" @click="onSubmitReport">
+          <text class="hda-footer-btn-txt">提交上报</text>
+        </view>
+      </template>
     </view>
 
     <u-datetime-picker :show="datetimePickerShow" v-model="datetimePickerValue" mode="datetime"
       @confirm="onDatetimeConfirm" @cancel="datetimePickerShow = false" @close="datetimePickerShow = false" />
 
-    <u-picker :show="specialtyPickerShow" :columns="specialtyColumns" @confirm="onSpecialtyConfirm"
-      @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
+    <u-picker :show="specialtyPickerShow" :columns="specialtyPickerColumns" key-name="label"
+      @confirm="onSpecialtyConfirm" @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
   </view>
 </template>
 
 <script setup>
-import { reactive, ref, computed, onMounted } from 'vue';
+import { reactive, ref, computed } from 'vue';
+import { onShow, onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
+
+const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
 
+const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
 
 const isSectionExpanded = ref(true);
 const maxImageCount = 9;
 const isSubmitting = ref(false);
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
 
+// 保存成功后持有记录 ID 与状态，驱动底部按钮切换
+const recordId = ref('');
+const recordStatus = ref('');
+
+const selectedEquipment = ref(null);
+
+// 与旧版 addrecord mounted 一致：发现时间默认当前时刻，展示 yyyy-MM-dd HH:mm:ss
+const formatDatetime = (timestamp) => {
+  const d = new Date(timestamp);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
+const getNowDatetimeText = () => formatDatetime(Date.now());
+
+// 与旧版 addrecord mounted 一致：在发现时间基础上日期 +1 天（时刻不变）
+const getDefaultExpectDatetimeText = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return formatDatetime(d.getTime());
+};
+
 const form = reactive({
-  equipment: '',
-  faultPart: '',
-  discoverTime: '',
-  discoverPlace: '',
-  specialty: '',
-  expectedTime: '',
-  symptom: '',
+  equipmentLabel: '',
+  equipment: { id: '', name: '' },
+
+  faultPosition: '',
+  findDate: getNowDatetimeText(), // 发现时间，默认当前时间，可点击修改
+  findAreaName: '',
+  specialty: '', // 展示用中文
+  major: null, // 提交接口 MajorEnum，不限为 null
+  expectDate: getDefaultExpectDatetimeText(), // 期望处理时间，默认当前时间+1天，可点击修改
+  description: '', // 症状
   audioPath: '',
   audioDuration: '',
   images: [],
 });
 
+// 已选设备后才允许填写下方字段与提交
+const hasEquipmentSelected = computed(() => !!(selectedEquipment.value?.id || form.equipment.id));
+
+const ensureEquipmentSelected = () => {
+  if (!hasEquipmentSelected.value) {
+    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    return false;
+  }
+  return true;
+};
+
+// u-picker columns 为「列」的二维数组；对象项用 key-name 指定展示字段
+const SPECIALTY_OPTIONS = [
+  { value: '', label: '不限' },
+  { value: 'JIXIE', label: '机械' },
+  { value: 'GONGYI', label: '工艺' },
+  { value: 'DIANQI', label: '电气' },
+  { value: 'OTHER', label: '其他' },
+];
+const specialtyPickerColumns = [SPECIALTY_OPTIONS];
+
+const normalizeStatusCode = (status) => (status ? String(status).toUpperCase() : '');
+
+const formatEquipmentLabel = (eq) => {
+  const code = eq?.code || '';
+  const name = eq?.name || '';
+  if (code && name) {
+    return `【${code}】${name}`;
+  }
+  return code || name || '';
+};
+
+const resolveMajorCode = (major) => {
+  if (major == null || major === '') {
+    return '';
+  }
+  if (typeof major === 'object') {
+    return major.code || major.value || '';
+  }
+  return String(major);
+};
+
+const resolveMajorDisplay = (major) => {
+  const code = resolveMajorCode(major).toUpperCase();
+  if (!code) {
+    return { major: null, specialty: '' };
+  }
+  const opt = SPECIALTY_OPTIONS.find((o) => o.value === code);
+  return { major: code, specialty: opt?.label || code };
+};
+
+/** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
+const parseAttachments = (pkg) => {
+  const pad = (n) => String(n).padStart(2, '0');
+  const images = [];
+  let audioUrl = '';
+  let audioDuration = '';
+  for (const att of pkg?.attachments || []) {
+    const url = buildOssDownloadUrl(att?.no || att?.url);
+    if (!url) {
+      continue;
+    }
+    const type = String(att?.type || '').toLowerCase();
+    if (type === 'picture') {
+      images.push(url);
+    } else if (!audioUrl && (type === 'audio' || type === 'video')) {
+      audioUrl = url;
+      const sec = Number(att?.duration ?? att?.fileDuration);
+      if (sec > 0) {
+        audioDuration = sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
+      }
+    }
+  }
+  return { images, audioUrl, audioDuration };
+};
+
+/** 将详情接口数据回填到登记表单（列表 XINJIAN 点击进入） */
+const detailItem = ref({})
+const applyDetailToForm = (raw) => {
+  detailItem.value = raw;
+  debugger
+
+  // detailId.value = options.id;
+  // loadRecordDetail(options.id);
+
+  const eq = raw?.equipment || {};
+  recordId.value = raw?.id || '';
+  recordStatus.value = normalizeStatusCode(raw?.status);
+  // debugger
+  console.log('raw++++___+++++', raw);
+
+
+  selectedEquipment.value = eq?.id ? eq : null;
+  form.equipmentLabel = formatEquipmentLabel(eq);
+  form.equipment.id = eq.id || '';
+  form.equipment.name = eq.name || '';
+  form.faultPosition = raw.faultPosition || '';
+  form.findDate = raw.findDate ? formatDatetime(raw.findDate) : getNowDatetimeText();
+  form.findAreaName = raw.findAreaName || '';
+  const { major, specialty } = resolveMajorDisplay(raw.major);
+  form.major = major;
+  form.specialty = specialty;
+
+  form.expectDate = raw.expectDate ? formatDatetime(raw.expectDate) : getDefaultExpectDatetimeText();
+  form.description = raw.description || '';
+  const { images, audioUrl, audioDuration } = parseAttachments(raw.attachmentPackage);
+  form.images = images;
+  form.audioPath = audioUrl;
+  form.audioDuration = audioDuration;
+
+  console.log('form.expect++++___+++++', form);
+  debugger
+};
+
+const loadRecordDetail = async (id) => {
+  if (!id) {
+    return;
+  }
+  uni.showLoading({ title: '加载中...', mask: true });
+  try {
+    const res = await API.hiddenDanger.getReportsInfo(id);
+    if (res?.status !== 'success' || !res?.data) {
+      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      return;
+    }
+    applyDetailToForm(res.data);
+  } catch (err) {
+    console.error('[add-hidden-danger] load detail failed', err);
+    uni.showToast({ title: '加载失败', icon: 'none' });
+  } finally {
+    uni.hideLoading();
+  }
+};
+
+// const detailId = ref('');
+onLoad((options) => {
+  if (options?.id) {
+    // detailId.value = options.id;
+    loadRecordDetail(options.id);
+  }
+});
+
+// 新建态仅展示保存；保存成功后 status 为 DAISHENHE 时展示提交上报与删除
+const showSaveBtn = computed(() => recordStatus.value !== 'DAISHENHE' && recordStatus.value !== 'XINJIAN');
+const showSubmitDelete = computed(() => recordStatus.value === 'DAISHENHE' || recordStatus.value === 'XINJIAN');
+
+// getChildEquipmentsOfTreeNode
 const datetimePickerShow = ref(false);
 const datetimePickerValue = ref(Date.now());
 const datetimePickerField = ref('');
 const specialtyPickerShow = ref(false);
-const specialtyColumns = [['机械', '电气', '仪表', '工艺']];
 
 const onSelectEquipment = () => {
+  const selectedId = selectedEquipment.value?.id || '';
   uni.navigateTo({
-    url: `/pages/production/abnormal-report-selector?type=equipment&orgId=${orgId.value}`,
-  })
-  // uni.showToast({ title: '选择设备（待接入）', icon: 'none' });
+    url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
+    fail: () => {
+      uni.showToast({ title: '打开选择设备失败', icon: 'none' });
+    },
+  });
 };
+
+const consumeEquipmentSelection = () => {
+  const selection = uni.getStorageSync(EQUIPMENT_SELECTION_KEY);
+  if (!selection) {
+    return;
+  }
+  uni.removeStorageSync(EQUIPMENT_SELECTION_KEY);
+  const item = selection.item || selection;
+  const label = selection.label || '';
+  if (!item && !label) {
+    return;
+  }
+
+  selectedEquipment.value = item;
+  // console.log('刚刚航航刚好取到了', selectedEquipment.value);
+  // debugger
+  form.equipmentLabel = label;
+  form.equipment.id = item.id;
+  form.equipment.name = item.name;
+
+  fetchProcessSectionById(item.id);
+};
+
+const fetchProcessSectionById = async (id) => {
+  const res = await API.hiddenDanger.getProcessSectionById({ id: id });
+  if (res.status === 'success') {
+    // console.log(res.data);
+    form.findAreaName = res.data.name;
+
+    // debugger
+    // return res.data;
+  }
+  // return null;
+};
+
+onShow(() => {
+  consumeEquipmentSelection();
+});
 
 const onScanEquipment = () => {
   uni.navigateTo({
@@ -196,38 +427,64 @@ const onScanEquipment = () => {
   });
 };
 
-const openDatetimePicker = (field) => {
-  datetimePickerField.value = field;
-  datetimePickerShow.value = true;
+
+
+// 提交接口要求毫秒时间戳，与旧版 addrecord 的 findDate/expectDate 一致
+const parseDatetimeToTimestamp = (value) => {
+  if (value == null || value === '') {
+    return null;
+  }
+  if (typeof value === 'number') {
+    return value;
+  }
+  const normalized = String(value).trim().replace(' ', 'T');
+  const ts = new Date(normalized).getTime();
+  return Number.isNaN(ts) ? null : ts;
 };
 
-const formatDatetime = (timestamp) => {
-  const d = new Date(timestamp);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const openDatetimePicker = (field) => {
+  if (!ensureEquipmentSelected()) {
+    return;
+  }
+  datetimePickerField.value = field;
+  const raw = field === 'findDate' ? form.findDate : form.expectDate;
+  const parsed = parseDatetimeToTimestamp(raw);
+  datetimePickerValue.value = parsed != null ? parsed : Date.now();
+  datetimePickerShow.value = true;
 };
 
 const onDatetimeConfirm = (e) => {
   const ts = e?.value ?? datetimePickerValue.value;
   const text = formatDatetime(ts);
-  if (datetimePickerField.value === 'discoverTime') {
-    form.discoverTime = text;
-  } else if (datetimePickerField.value === 'expectedTime') {
-    form.expectedTime = text;
+  if (datetimePickerField.value === 'findDate') {
+    form.findDate = text;
+  } else if (datetimePickerField.value === 'expectDate') {
+    form.expectDate = text;
   }
   datetimePickerShow.value = false;
 };
 
 const openSpecialtyPicker = () => {
+  if (!ensureEquipmentSelected()) {
+    return;
+  }
   specialtyPickerShow.value = true;
 };
 
 const onSpecialtyConfirm = (e) => {
-  form.specialty = e?.value?.[0] || '';
+  const item = e?.value?.[0];
+  if (item && typeof item === 'object') {
+    form.specialty = item.label;
+    // 与旧版 addrecord 一致：选「不限」时 major 传 null
+    form.major = item.value ? item.value : null;
+  }
   specialtyPickerShow.value = false;
 };
 
 const onRecordVoice = () => {
+  if (!ensureEquipmentSelected()) {
+    return;
+  }
   uni.showToast({ title: '语音录入（待接入）', icon: 'none' });
 };
 
@@ -236,6 +493,9 @@ const onAudioTap = () => {
 };
 
 const onChooseImage = () => {
+  if (!ensureEquipmentSelected()) {
+    return;
+  }
   const remain = maxImageCount - form.images.length;
   if (remain <= 0) {
     uni.showToast({ title: `最多上传 ${maxImageCount} 张`, icon: 'none' });
@@ -261,13 +521,19 @@ const onPreviewImage = (index) => {
 };
 
 const resetForm = () => {
-  form.equipment = '';
-  form.faultPart = '';
-  form.discoverTime = '';
-  form.discoverPlace = '';
+  recordId.value = '';
+  recordStatus.value = '';
+  selectedEquipment.value = null;
+  form.equipmentLabel = '';
+  form.equipment.id = '';
+  form.equipment.name = '';
+  form.faultPosition = '';
+  form.findDate = getNowDatetimeText();
+  form.findAreaName = ''; // 发现地点
   form.specialty = '';
-  form.expectedTime = '';
-  form.symptom = '';
+  form.major = null;
+  form.expectDate = getDefaultExpectDatetimeText();
+  form.description = ''; // 症状
   form.audioPath = '';
   form.audioDuration = '';
   form.images = [];
@@ -278,38 +544,171 @@ const onDelete = () => {
     title: '提示',
     content: '确定删除当前登记内容？',
     confirmColor: '#006fff',
-    success: (res) => {
-      if (res.confirm) {
-        resetForm();
-        uni.navigateBack({
-          fail: () => {
-            uni.showToast({ title: '已清空', icon: 'none' });
-          },
-        });
+    success: async (res) => {
+      if (!res.confirm) {
+        return;
       }
+      if (recordId.value) {
+        uni.showLoading({ title: '删除中...', mask: true });
+        try {
+          const withdrawRes = await API.hiddenDanger.goWithdraw({ id: recordId.value });
+          if (withdrawRes?.status !== 'success') {
+            uni.showToast({ title: withdrawRes?.message || '删除失败', icon: 'none' });
+            return;
+          }
+          uni.showToast({ title: '删除成功', icon: 'success' });
+          resetForm();
+          uni.navigateBack({
+            fail: () => {
+              uni.showToast({ title: '已删除', icon: 'none' });
+            },
+          });
+        } catch (err) {
+          console.error('[add-hidden-danger] delete failed', err);
+          uni.showToast({ title: '删除失败', icon: 'none' });
+        } finally {
+          uni.hideLoading();
+        }
+        return;
+      }
+      resetForm();
+      uni.navigateBack({
+        fail: () => {
+          uni.showToast({ title: '已清空', icon: 'none' });
+        },
+      });
     },
   });
 };
 
-const onSubmit = () => {
+const validateForm = () => {
+  if (!ensureEquipmentSelected()) {
+    return false;
+  }
+  if (form.expectDate && form.findDate) {
+    const expectTs = parseDatetimeToTimestamp(form.expectDate);
+    const findTs = parseDatetimeToTimestamp(form.findDate);
+    if (expectTs != null && findTs != null && expectTs <= findTs) {
+      uni.showToast({ title: '期望处理时间必须大于发现时间', icon: 'none' });
+      return false;
+    }
+  }
+  if (!String(form.description || '').trim()) {
+    uni.showToast({ title: '请填写症状', icon: 'none' });
+    return false;
+  }
+  return true;
+};
+
+const buildFormParams = (status) => ({
+  orgId: orgId.value,
+  equipment: selectedEquipment.value,
+  description: form.description,
+  expectDate: parseDatetimeToTimestamp(form.expectDate),
+  findDate: parseDatetimeToTimestamp(form.findDate),
+  findAreaName: form.findAreaName,
+  faultPosition: form.faultPosition,
+  major: form.major,
+  status,
+  isAuditorCheck: false,
+  attachmentPackage: {
+    id: null,
+    orgId: orgId.value,
+    attachments: [],
+  },
+  finderAccount: {
+    id: userInfo.accountId,
+    name: userInfo.personName,
+  },
+  bugRepairType: null,
+  bugType: null,
+  processMode: null,
+  comment: '',
+});
+
+const applySaveSuccess = (data) => {
+  recordId.value = data?.id || '';
+  loadRecordDetail(recordId.value);
+
+  recordStatus.value = 'DAISHENHE';
+};
+
+const onSave = async () => {
   if (isSubmitting.value) {
     return;
   }
-  if (!form.equipment) {
-    uni.showToast({ title: '请选择设备', icon: 'none' });
+  if (!validateForm()) {
+    return;
+  }
+  isSubmitting.value = true;
+  uni.showLoading({ title: '保存中...', mask: true });
+  try {
+    const params = buildFormParams('XINJIAN');
+    const res = await API.hiddenDanger.createBugReport(params);
+    if (res.status === 'success') {
+      applySaveSuccess(res.data);
+      uni.showToast({ title: '保存成功', icon: 'success' });
+    } else {
+      uni.showToast({ title: res?.message || '保存失败', icon: 'none' });
+    }
+  } catch (err) {
+    console.error('[add-hidden-danger] save failed', err);
+    uni.showToast({ title: '保存失败', icon: 'none' });
+  } finally {
+    uni.hideLoading();
+    isSubmitting.value = false;
+  }
+};
+
+const onSubmitReport = async () => {
+  if (isSubmitting.value) {
+    return;
+  }
+  if (!recordId.value) {
+    uni.showToast({ title: '请先保存', icon: 'none' });
+    return;
+  }
+  if (!validateForm()) {
     return;
   }
   isSubmitting.value = true;
   uni.showLoading({ title: '提交中...', mask: true });
-  // 接口待接入：此处仅模拟提交成功
-  setTimeout(() => {
+  try {
+
+    let params = {
+
+      ...detailItem.value,
+
+      equipment: selectedEquipment.value ? selectedEquipment.value : detailItem.value?.equipment,
+      description: form.description,
+      expectDate: parseDatetimeToTimestamp(form.expectDate),
+      findDate: parseDatetimeToTimestamp(form.findDate),
+      findAreaName: form.findAreaName,
+      faultPosition: form.faultPosition,
+      major: form.major,
+
+
+    };
+
+    // return
+    const res = await API.hiddenDanger.updateReport(params);
+    if (res?.status === 'success') {
+      uni.showToast({ title: '提交成功', icon: 'success' });
+      uni.navigateBack({
+        fail: () => {
+          resetForm();
+        },
+      });
+    } else {
+      uni.showToast({ title: res?.message || '提交失败', icon: 'none' });
+    }
+  } catch (err) {
+    console.error('[add-hidden-danger] submit failed', err);
+    uni.showToast({ title: '提交失败', icon: 'none' });
+  } finally {
     uni.hideLoading();
     isSubmitting.value = false;
-    uni.showToast({ title: '提交成功', icon: 'success' });
-    setTimeout(() => {
-      uni.navigateBack({ fail: () => { } });
-    }, 1200);
-  }, 600);
+  }
 };
 </script>
 
@@ -382,6 +781,10 @@ const onSubmit = () => {
 .hda-section-body {
   padding: 0 24rpx 24rpx;
   box-sizing: border-box;
+}
+
+.hda-fields-after-equipment--locked {
+  opacity: 0.55;
 }
 
 .hda-field {
@@ -657,6 +1060,11 @@ const onSubmit = () => {
 .hda-footer-btn--primary {
   flex: 1;
   background-color: $mainColor;
+}
+
+.hda-footer-btn--disabled {
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .hda-footer-btn--active {

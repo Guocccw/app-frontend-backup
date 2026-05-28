@@ -5,7 +5,7 @@
 		<view class="hdi-tabs">
 			<view v-for="tab in pageTabs" :key="tab.key" class="hdi-tab"
 				:class="{ 'hdi-tab--active': activeTabKey === tab.key }" hover-class="hdi-tab--hover" :hover-stay-time="100"
-				@click="onTabChange(tab.key)">
+				@click="activeTabKey = tab.key">
 				<text class="hdi-tab-txt">{{ tab.label }}</text>
 			</view>
 		</view>
@@ -17,7 +17,7 @@
 						@click="toggleSection(section.key)">
 						<view class="hdi-section-title-wrap">
 							<view class="hdi-section-bar" />
-							<text class="hdi-section-title">{{ section.title }}</text>
+							<text class="hdi-section-title">{{ section.title }} </text>
 						</view>
 						<u-icon :name="section.expanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
 					</view>
@@ -85,6 +85,8 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
 
 const pageTabs = [
 	{ key: 'detail', label: '隐患详情' },
@@ -93,6 +95,9 @@ const pageTabs = [
 
 /** 页面状态：决定水印样式、展示区块与底部操作 */
 const pageStatus = ref('accepted');
+
+/** 接口 status -> 详情页模式（与列表 statusKey 一致） */
+const API_STATUS_TO_PAGE = { DAISHENHE: 'audit', YIYANSHOU: 'accepted' };
 
 const STATUS_META = {
 	audit: {
@@ -109,114 +114,158 @@ const STATUS_META = {
 	}
 };
 
+const ENUM_LABEL = {
+	PROCESS_MODE: {
+		LIJICHULI: '立即处理',
+		LIERUJIHUA: '列入计划',
+		HULVE: '忽略',
+		XIANCHANGYICHULI: '现场已处理'
+	},
+	BUG_REPAIR_TYPE: { WEIXIU: '维修', BAOYANG: '保养' },
+	MAJOR: { JIXIE: '机械', DIANQI: '电气', YIBIAO: '仪表', GONGYI: '工艺' }
+};
+
 const activeTabKey = ref('detail');
 const recordId = ref('');
 const isAudioPlaying = ref(false);
-
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
+const sectionExpanded = ref({ info: true, audit: true, process: true });
+const detailData = ref({});
+// const pageLoading = ref(false);
 
-const sectionExpanded = ref({
-	info: true,
-	audit: true,
-	process: true
-});
+const personName = (acc) => acc?.personName || acc?.userName || '';
 
-const detailData = ref({
-	equipment: '【2111-AF01】板式喂料机',
-	faultPart: '',
-	discoverer: '张三',
-	discoverTime: '2026-05-06 12:00:00',
-	discoverPlace: '石灰石破碎',
-	specialty: '机械',
-	expectedTime: '2026-05-07 12:00:00',
-	symptom: '设备轴承出现松动，需要尽快核查',
-	audioDuration: "13'",
-	images: [
-		'https://picsum.photos/seed/hd1/200/200',
-		'https://picsum.photos/seed/hd2/200/200'
-	],
-	processMethod: '立即处理',
-	repairType: '维修',
-	auditSpecialty: '机械',
-	faultInfo: 'xxxxxx',
-	approver: '李四',
-	techAdvice: '设备轴承出现松动，需要停机处理',
-	maintLeader: 'xxxxxx',
-	maintStaff: '王五',
-	processTime: '2026-05-08 10:30:00',
-	processMeasure: '更换轴承并紧固，试运行正常'
-});
+const enumLabel = (val, map) => {
+	if (val == null || val === '') return '';
+	if (typeof val === 'object') return val.name || val.label || map[val.code] || '';
+	return map[String(val).toUpperCase()] || String(val);
+};
 
-const statusStampText = computed(() => STATUS_META[pageStatus.value]?.stampText || '');
+const formatDate = (value) => {
+	if (!value) return '';
+	const d = new Date(value);
+	if (Number.isNaN(d.getTime())) return String(value);
+	const p = (n) => String(n).padStart(2, '0');
+	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
 
-const showWithdrawBtn = computed(() => STATUS_META[pageStatus.value]?.showWithdraw === true);
-
-const buildInfoFields = (d, equipmentRequired) => [
-	{ label: '设备', value: d.equipment, required: equipmentRequired },
-	{ label: '故障部位', value: d.faultPart },
-	{ label: '发现人', value: d.discoverer },
-	{ label: '发现时间', value: d.discoverTime },
-	{ label: '发现地点', value: d.discoverPlace },
-	{ label: '专业', value: d.specialty },
-	{ label: '期望处理时间', value: d.expectedTime },
-	{
-		label: '症状',
-		value: d.symptom,
-		block: true,
-		audio: { duration: d.audioDuration },
-		images: d.images
+/** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
+const parseAttachments = (pkg) => {
+	const pad = (n) => String(n).padStart(2, '0');
+	const images = [];
+	let audioUrl = '';
+	let audioDuration = '';
+	for (const att of pkg?.attachments || []) {
+		const url = buildOssDownloadUrl(att?.no || att?.url);
+		if (!url) continue;
+		const type = String(att?.type || '').toLowerCase();
+		if (type === 'picture') {
+			images.push(url);
+		} else if (!audioUrl && (type === 'audio' || type === 'video')) {
+			audioUrl = url;
+			const sec = Number(att?.duration ?? att?.fileDuration);
+			if (sec > 0) {
+				audioDuration = sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
+			}
+		}
 	}
-];
+	return { images, audioUrl, audioDuration };
+};
 
-const allSectionsMap = (d, meta) => ({
-	info: {
-		key: 'info',
-		title: '隐患信息',
-		expanded: sectionExpanded.value.info,
-		fields: buildInfoFields(d, meta.equipmentRequired)
-	},
-	audit: {
-		key: 'audit',
-		title: '隐患审核',
-		expanded: sectionExpanded.value.audit,
-		fields: [
-			{ label: '处理方式', value: d.processMethod, required: true, tip: true },
-			{ label: '维修类型', value: d.repairType },
-			{ label: '专业', value: d.auditSpecialty },
-			{ label: '故障信息', value: d.faultInfo },
-			{ label: '审批人', value: d.approver },
-			{ label: '技术建议', value: d.techAdvice, block: true }
-		]
-	},
-	process: {
-		key: 'process',
-		title: '隐患处理',
-		expanded: sectionExpanded.value.process,
-		fields: [
-			{ label: '维修负责人', value: d.maintLeader, required: true },
-			{ label: '维修人员', value: d.maintStaff },
-			{ label: '处理时间', value: d.processTime },
-			{ label: '处理措施', value: d.processMeasure, block: true }
-		]
-	}
-});
+const mapBugReportToDetail = (raw) => {
+	if (!raw) return {};
+	const { images, audioUrl, audioDuration } = parseAttachments(raw.attachmentPackage);
+	const eq = raw.equipment || {};
+	const equipment =
+		eq.code && eq.name ? `【${eq.code}】${eq.name}` : eq.code || eq.name || '';
+	const task = raw.task || {};
+	const major = enumLabel(raw.major, ENUM_LABEL.MAJOR);
 
-const detailSections = computed(() => {
-	const meta = STATUS_META[pageStatus.value] || STATUS_META.accepted;
-	const d = detailData.value;
-	const map = allSectionsMap(d, meta);
-	return meta.sectionKeys.map((key) => map[key]);
-});
-
-const toggleSection = (key) => {
-	sectionExpanded.value = {
-		...sectionExpanded.value,
-		[key]: !sectionExpanded.value[key]
+	return {
+		equipment,
+		faultPart: raw.faultPosition || '',
+		discoverer: personName(raw.finderAccount) || personName(raw.submitAccount),
+		discoverTime: formatDate(raw.findDate),
+		discoverPlace: raw.findAreaName || '',
+		specialty: major,
+		expectedTime: formatDate(raw.expectDate),
+		symptom: raw.description || '',
+		audioDuration,
+		audioUrl,
+		images,
+		processMethod: enumLabel(raw.processMode, ENUM_LABEL.PROCESS_MODE),
+		repairType: enumLabel(raw.bugRepairType, ENUM_LABEL.BUG_REPAIR_TYPE),
+		auditSpecialty: major,
+		faultInfo: raw.faultName || '',
+		approver: personName(raw.approveByAccount) || personName(raw.approveBy),
+		techAdvice: raw.suggestion || '',
+		maintLeader: personName(raw.leadingAccount),
+		maintStaff: task.accountNames || personName(task.actualExecutorAccount),
+		processTime: formatDate(task.maintTaskEndDate || raw.bugProcess?.actualHandleDate),
+		processMeasure: task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || ''
 	};
 };
 
-const onTabChange = (key) => {
-	activeTabKey.value = key;
+const pageMeta = computed(() => STATUS_META[pageStatus.value] || STATUS_META.accepted);
+const statusStampText = computed(() => pageMeta.value.stampText);
+const showWithdrawBtn = computed(() => pageMeta.value.showWithdraw);
+
+const detailSections = computed(() => {
+	const meta = pageMeta.value;
+	const d = detailData.value;
+	const exp = sectionExpanded.value;
+	const defs = {
+		info: {
+			key: 'info',
+			title: '隐患信息',
+			expanded: exp.info,
+			fields: [
+				{ label: '设备', value: d.equipment, required: meta.equipmentRequired },
+				{ label: '故障部位', value: d.faultPart },
+				{ label: '发现人', value: d.discoverer },
+				{ label: '发现时间', value: d.discoverTime },
+				{ label: '发现地点', value: d.discoverPlace },
+				{ label: '专业', value: d.specialty },
+				{ label: '期望处理时间', value: d.expectedTime },
+				{
+					label: '症状',
+					value: d.symptom,
+					block: true,
+					audio: d.audioDuration ? { duration: d.audioDuration, url: d.audioUrl } : null,
+					images: d.images || []
+				}
+			]
+		},
+		audit: {
+			key: 'audit',
+			title: '隐患审核',
+			expanded: exp.audit,
+			fields: [
+				{ label: '处理方式', value: d.processMethod, required: true, tip: true },
+				{ label: '维修类型', value: d.repairType },
+				{ label: '专业', value: d.auditSpecialty },
+				{ label: '故障信息', value: d.faultInfo },
+				{ label: '审批人', value: d.approver },
+				{ label: '技术建议', value: d.techAdvice, block: true }
+			]
+		},
+		process: {
+			key: 'process',
+			title: '隐患处理',
+			expanded: exp.process,
+			fields: [
+				{ label: '维修负责人', value: d.maintLeader, required: true },
+				{ label: '维修人员', value: d.maintStaff },
+				{ label: '处理时间', value: d.processTime },
+				{ label: '处理措施', value: d.processMeasure, block: true }
+			]
+		}
+	};
+	return meta.sectionKeys.map((key) => defs[key]);
+});
+
+const toggleSection = (key) => {
+	sectionExpanded.value[key] = !sectionExpanded.value[key];
 };
 
 const onFieldTip = (field) => {
@@ -239,35 +288,64 @@ const onWithdraw = () => {
 	uni.showModal({
 		title: '提示',
 		content: '确认撤回该隐患记录？',
-		success: (res) => {
+		success: async (res) => {
 			if (!res.confirm) {
 				return;
 			}
-			uni.showToast({ title: '撤回（待接入）', icon: 'none' });
+
+			let params = {
+				id: recordId.value
+			};
+			console.log('params', params);
+			debugger
+			// return;
+			const data = await API.hiddenDanger.goWithdraw(params);
+			// if (res?.status !== 'success') {
+			// 	uni.showToast({ title: res?.message || '撤回隐患记录失败', icon: 'none' });
+			// 	return;
+			// }
+			// uni.showToast({ title: '撤回隐患记录成功', icon: 'none' });
+			// uni.navigateBack();
+			// goWithdraw
+			// uni.showToast({ title: '撤回（待接入）', icon: 'none' });
 		}
 	});
 };
 
-/** 按状态填充演示数据，后续对接详情接口时替换 */
-const applyStatusDemoData = (status) => {
-	if (status === 'audit') {
-		detailData.value = {
-			...detailData.value,
-			equipment: '【设备编号】设备名称'
-		};
+onLoad((options) => {
+	recordId.value = options?.id || '';
+	if (options?.status && STATUS_META[options.status]) {
+		pageStatus.value = options.status;
+	}
+	loadReportsInfo(options?.status);
+});
+
+const loadReportsInfo = async (queryStatus) => {
+	if (!recordId.value) {
+		uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+		return;
+	}
+
+	uni.showLoading({ title: '加载中...', mask: true });
+	try {
+		const res = await API.hiddenDanger.getReportsInfo(recordId.value);
+		if (res?.status !== 'success' || !res?.data) {
+			uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+			return;
+		}
+		if (!queryStatus || !STATUS_META[queryStatus]) {
+			const mapped = API_STATUS_TO_PAGE[String(res.data.status || '').toUpperCase()];
+			if (mapped) pageStatus.value = mapped;
+		}
+		detailData.value = mapBugReportToDetail(res.data);
+	} catch (err) {
+		console.error('[hidden-danger-information] load detail failed', err);
+		uni.showToast({ title: '加载隐患详情失败', icon: 'none' });
+	} finally {
+		// pageLoading.value = false;
+		uni.hideLoading();
 	}
 };
-
-onLoad((options) => {
-	if (options?.id) {
-		recordId.value = options.id;
-	}
-	const status = options?.status;
-	if (status && STATUS_META[status]) {
-		pageStatus.value = status;
-		applyStatusDemoData(status);
-	}
-});
 </script>
 
 <style lang="scss" scoped>
@@ -451,7 +529,7 @@ onLoad((options) => {
 	border-top: none;
 }
 
-.hdi-page--audit .hdi-field + .hdi-field::before {
+.hdi-page--audit .hdi-field+.hdi-field::before {
 	content: '';
 	position: absolute;
 	top: 0;
