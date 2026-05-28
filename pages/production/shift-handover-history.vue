@@ -203,9 +203,11 @@
       :start="dateRange.start"
       :end="dateRange.end"
       min-date="2020-01-01"
-      max-date="2030-12-31"
+      :max-date="datePickerMaxDate"
       @confirm="confirmDateRange"
     />
+
+    <custom-global-modal />
   </view>
 </template>
 
@@ -213,8 +215,10 @@
 import { computed, ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
+import { showConfirmModal } from '@/utils/modal.js';
 import ShiftRecordTimeline from './components/shift-record-timeline.vue';
 import CustomDateRangePicker from '@/components/custom-date-range-picker/custom-date-range-picker.vue';
+import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
 defineOptions({
   inheritAttrs: false,
@@ -245,6 +249,7 @@ const orgId = ref('');
 const stopRecords = ref([]);
 const abnormalRecords = ref([]);
 const shiftRecords = ref([]);
+const deletingRecordIds = ref([]);
 const indicatorGroups = ref([]);
 const countSummary = ref({
   defectNum: 0,
@@ -257,14 +262,29 @@ const stopCountData = ref({});
 const stopTopData = ref({});
 const hasShownOnce = ref(false);
 
-const dateRange = ref({
-  start: '2026-03-16',
-  end: '2026-03-20',
+const DEFAULT_DATE_RANGE_DAYS = 5;
+
+const padDatePart = value => String(value).padStart(2, '0');
+
+const formatDateOnly = date => `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
+
+const addDays = (date, days) => {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
+};
+
+const createDefaultDateRange = (baseDate = new Date()) => ({
+  start: formatDateOnly(addDays(baseDate, 1 - DEFAULT_DATE_RANGE_DAYS)),
+  end: formatDateOnly(baseDate),
 });
+
+const dateRange = ref(createDefaultDateRange());
 
 const activeTabLabel = computed(() => tabs.find(item => item.key === activeTab.value)?.label || '');
 const selectedPathPrefix = computed(() => selectedPath.value.slice(0, -1).join(' › '));
 const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value.length - 1] || '');
+const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
 
 const currentPickerNodes = computed(() => {
   if (!shiftTree.value) return [];
@@ -462,6 +482,9 @@ const mapStopRecord = item => {
   const stopType = stopTypeMap[log.stopType] || valueOrFallback(log.stopType);
   return {
     id: `stop-${item.id || time}`,
+    rawId: item.id || '',
+    type: 'stop',
+    raw: item,
     title: '停机记录',
     time: formatDateLabel(time),
     desc: valueOrFallback(equipment.name, equipment.code, item.tagCode),
@@ -495,6 +518,9 @@ const mapShiftRecord = item => {
   const time = pickTime(item);
   return {
     id: `shift-${item.id || time}`,
+    rawId: item.id || '',
+    type: 'shift',
+    raw: item,
     title: formatRecordType(item.recordType ?? item.logType),
     time: formatDateLabel(time),
     desc: valueOrFallback(item.log, item.remark, item.shiftRemark, item.content, item.description),
@@ -516,6 +542,9 @@ const mapAbnormalRecord = item => {
   const time = pickTime(item);
   return {
     id: `abnormal-${item.id || time}`,
+    rawId: item.id || '',
+    type: 'abnormal',
+    raw: item,
     title: '异常填报',
     time: formatDateLabel(time),
     desc: valueOrFallback(item.exceptionDesc, item.log, item.abnormalDesc, item.description, equipment.name),
@@ -529,6 +558,11 @@ const mapAbnormalRecord = item => {
     ],
     actions: ['删除', '编辑', '查看'],
   };
+};
+
+const getErrorMessage = error => {
+  const payload = error?.data || error?.response?.data || error;
+  return payload?.errors?.[0]?.errmsg || payload?.message || payload?.errMsg || '';
 };
 
 const getNumericValue = value => {
@@ -829,8 +863,246 @@ const confirmDateRange = async range => {
   await loadData();
 };
 
-const handleRecordAction = (record, action) => {
+const removeDeletingRecordId = id => {
+  deletingRecordIds.value = deletingRecordIds.value.filter(item => item !== id);
+};
+
+const deleteManufacturingRecord = async record => {
+  const recordId = String(record.rawId || record.raw?.id || '');
+  if (!recordId) {
+    uni.showToast({ title: '未获取到记录ID', icon: 'none' });
+    return;
+  }
+  if (deletingRecordIds.value.includes(recordId)) return;
+  const recordName = record.type === 'shift' ? '生产记事' : '异常填报';
+
+  const res = await showConfirmModal({
+    title: '确认删除',
+    content: `确定要删除该${recordName}记录吗？`,
+    cancelText: '取消',
+    confirmText: '删除',
+    confirmColor: '#e5484d',
+  });
+  if (!res.confirm) return;
+
+  deletingRecordIds.value = [...deletingRecordIds.value, recordId];
+  uni.showLoading({ title: '删除中', mask: true });
+  try {
+    await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
+    uni.hideLoading();
+    uni.showToast({ title: '删除成功', icon: 'success' });
+    await loadData();
+  } catch (error) {
+    console.error(`[统计与历史] 删除${recordName}失败:`, error);
+    uni.hideLoading();
+    uni.showToast({ title: getErrorMessage(error) || '删除失败', icon: 'none' });
+  } finally {
+    removeDeletingRecordId(recordId);
+  }
+};
+
+const editAbnormalRecord = record => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+  uni.setStorageSync('abnormalReportEditRecord', {
+    record: record.raw || {},
+    path: selectedPath.value,
+  });
+  uni.navigateTo({
+    url: `/pages/production/abnormal-report-create?mode=edit&id=${record.rawId || ''}&orgId=${orgId.value}`,
+  });
+};
+
+const editShiftRecord = record => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+  uni.setStorageSync('manufacturingLogEditRecord', {
+    record: record.raw || {},
+    path: selectedPath.value,
+  });
+  uni.navigateTo({
+    url: `/pages/production/manufacturing-log-create?mode=edit&id=${record.rawId || ''}&orgId=${orgId.value}`,
+  });
+};
+
+const handleRecordAction = async (record, action) => {
+  if (record.type === 'stop' && action === '拆分') {
+    goStopSplitPage(record);
+    return;
+  }
+
+  if (record.type === 'stop' && action === '查看') {
+    goStopViewPage(record);
+    return;
+  }
+
+  if (record.type === 'stop' && (action === '正常' || action === '异常')) {
+    goStopRecordPage(record, action);
+    return;
+  }
+  if ((record.type === 'abnormal' || record.type === 'shift') && action === '删除') {
+    await deleteManufacturingRecord(record);
+    return;
+  }
+  if (record.type === 'abnormal' && action === '编辑') {
+    editAbnormalRecord(record);
+    return;
+  }
+  if (record.type === 'abnormal' && action === '查看') {
+    goAbnormalViewPage(record);
+    return;
+  }
+  if (record.type === 'shift' && action === '编辑') {
+    editShiftRecord(record);
+    return;
+  }
+  if (record.type === 'shift' && action === '查看') {
+    goShiftViewPage(record);
+    return;
+  }
   uni.showToast({ title: `${action}功能待接入`, icon: 'none' });
+};
+
+const goStopRecordPage = (record, action) => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const storageKey = `stopRecordCreate:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    area: selectedAreaNode.value || {},
+    path: selectedPath.value,
+  });
+
+  const query = {
+    type: action === '正常' ? 'normal' : 'exception',
+    orgId: orgId.value,
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+    storageKey,
+  };
+  const queryString = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/stop-record-create?${queryString}`,
+  });
+};
+
+const goStopSplitPage = record => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const storageKey = `stopRecordSplit:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    area: selectedAreaNode.value || {},
+    path: selectedPath.value,
+  });
+
+  const query = {
+    orgId: orgId.value,
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+    storageKey,
+  };
+  const queryString = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/stop-record-split?${queryString}`,
+  });
+};
+
+const goStopViewPage = record => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const storageKey = `stopRecordView:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    area: selectedAreaNode.value || {},
+    path: selectedPath.value,
+  });
+
+  const query = {
+    orgId: orgId.value,
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+    storageKey,
+  };
+  const queryString = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/stop-record-view?${queryString}`,
+  });
+};
+
+const goShiftViewPage = record => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const storageKey = `manufacturingLogView:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    path: selectedPath.value,
+  });
+
+  const queryString = Object.entries({
+    orgId: orgId.value,
+    storageKey,
+  })
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/manufacturing-log-view?${queryString}`,
+  });
+};
+
+const goAbnormalViewPage = record => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const storageKey = `abnormalReportView:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    path: selectedPath.value,
+  });
+
+  const queryString = Object.entries({
+    orgId: orgId.value,
+    storageKey,
+  })
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/abnormal-report-view?${queryString}`,
+  });
 };
 
 const createRecord = () => {
@@ -1187,7 +1459,7 @@ onShow(() => {
 .legend-item text {
   min-width: 0;
   white-space: normal;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .legend-dot {

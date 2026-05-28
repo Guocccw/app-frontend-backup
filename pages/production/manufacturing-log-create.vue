@@ -1,6 +1,6 @@
 <template>
   <view class="manufacturing-log-page">
-    <custom-nav-bar title="生产记事" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="pageTitle" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="page-body">
       <view class="form-panel">
@@ -76,11 +76,15 @@ import { onLoad } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 
 const userStore = userInfoStore();
+const EDIT_RECORD_KEY = 'manufacturingLogEditRecord';
 
 const form = reactive({
   log: '',
 });
 const submitting = ref(false);
+const pageMode = ref('create');
+const editRecordId = ref('');
+const editRecord = ref(null);
 const areaNode = ref(null);
 const selectedPath = ref([]);
 const orgId = ref('');
@@ -99,6 +103,9 @@ const SHIFT_RECORD_TYPE = {
   shiftRecordSetId: '1205442033209069568',
   name: '记事',
 };
+
+const isEditMode = computed(() => pageMode.value === 'edit');
+const pageTitle = computed(() => (isEditMode.value ? '编辑生产记事' : '生产记事'));
 
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' › ');
@@ -137,7 +144,6 @@ const pickFirst = (source, keys) => {
 const resolveInsertMan = () => {
   const info = userStore.userInfo || {};
   const id = pickFirst(info, ['accountId', 'id', 'userId']);
-  console.log('[生产记事] 解析用户信息:', info);
   const personName = pickFirst(info, [
     'personName',
     'name',
@@ -156,16 +162,16 @@ const resolveInsertMan = () => {
   return { id, personName };
 };
 
+const resolvePayloadInsertMan = () => {
+  if (isEditMode.value && editRecord.value?.insertMan) {
+    return JSON.parse(JSON.stringify(editRecord.value.insertMan));
+  }
+  return resolveInsertMan();
+};
+
 const buildAreaDTO = () => {
   if (!areaNode.value) return null;
-  return {
-    id: areaNode.value.id,
-    name: areaNode.value.name,
-    type: areaNode.value.type || 'AREA',
-    children: Array.isArray(areaNode.value.children) ? areaNode.value.children : [],
-    data: areaNode.value.data || {},
-    root: Boolean(areaNode.value.root),
-  };
+  return JSON.parse(JSON.stringify(areaNode.value));
 };
 
 const normalizeTree = node => {
@@ -268,7 +274,7 @@ const validateForm = () => {
     uni.showToast({ title: '未获取到工艺段信息', icon: 'none' });
     return false;
   }
-  if (!resolveInsertMan()) {
+  if (!resolvePayloadInsertMan()) {
     uni.showToast({ title: '未获取到用户信息', icon: 'none' });
     return false;
   }
@@ -279,29 +285,58 @@ const validateForm = () => {
   return true;
 };
 
+const hydrateEditRecord = record => {
+  if (!record) return;
+  editRecord.value = record;
+  editRecordId.value = record.id || editRecordId.value;
+  form.log = pickFirst(record, ['log', 'remark', 'shiftRemark', 'content', 'description']) || '';
+  areaNode.value = record.areaDTO || record.area || areaNode.value;
+};
+
+const buildPayload = () => {
+  const areaDTO = buildAreaDTO();
+  return {
+    ...(isEditMode.value && editRecord.value ? JSON.parse(JSON.stringify(editRecord.value)) : {}),
+    id: isEditMode.value ? editRecordId.value || editRecord.value?.id || null : null,
+    insertMan: resolvePayloadInsertMan(),
+    orgId: orgId.value,
+    areaDTO,
+    insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
+    shiftRecordTypeDTO: isEditMode.value && editRecord.value?.shiftRecordTypeDTO
+      ? JSON.parse(JSON.stringify(editRecord.value.shiftRecordTypeDTO))
+      : {
+        ...SHIFT_RECORD_TYPE,
+        orgId: orgId.value,
+      },
+    logType: '1',
+    log: form.log.trim(),
+    dwhStatDurationDTO: null,
+    exceptionPositionEqtDTO: null,
+    exceptionPositionAreaDTO: null,
+    exceptionDesc: null,
+    exceptionHandleMethod: null,
+    exceptionFaultId: null,
+    exceptionFaultCode: null,
+    exceptionCauseStop: null,
+    exceptionSceneHandled: null,
+    status: null,
+    stopEqtDTO: null,
+  };
+};
+
 const handleSubmit = async () => {
   if (submitting.value || !validateForm()) return;
 
-  const areaDTO = buildAreaDTO();
-  const insertMan = resolveInsertMan();
-  const payload = {
-    id: null,
-    insertMan,
-    orgId: orgId.value,
-    areaDTO,
-    insertTime: Date.now(),
-    shiftRecordTypeDTO: {
-      ...SHIFT_RECORD_TYPE,
-      orgId: orgId.value,
-    },
-    logType: '1',
-    log: form.log.trim(),
-  };
+  const payload = buildPayload();
 
   submitting.value = true;
   uni.showLoading({ title: '提交中', mask: true });
   try {
-    await uni.$API.shiftHandover.createManufacturingLog(payload);
+    if (isEditMode.value) {
+      await uni.$API.shiftHandover.updateManufacturingLog(payload.id, payload);
+    } else {
+      await uni.$API.shiftHandover.createManufacturingLog(payload);
+    }
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
     uni.showToast({ title: '提交成功', icon: 'success' });
@@ -319,9 +354,19 @@ const handleSubmit = async () => {
 
 onLoad(async options => {
   orgId.value = options?.orgId || '';
+  pageMode.value = options?.mode === 'edit' ? 'edit' : 'create';
+  editRecordId.value = options?.id || '';
   areaNode.value = parseJsonOption(options?.area);
   const path = parseJsonOption(options?.path);
   selectedPath.value = Array.isArray(path) ? path : [];
+  if (isEditMode.value) {
+    const editPayload = uni.getStorageSync(EDIT_RECORD_KEY);
+    const parsedPayload = typeof editPayload === 'string' ? parseJsonOption(editPayload) : editPayload;
+    const record = parsedPayload?.record || parsedPayload;
+    hydrateEditRecord(record);
+    const editPath = parsedPayload?.path;
+    if (Array.isArray(editPath) && editPath.length) selectedPath.value = editPath;
+  }
   await loadShiftTree();
 });
 </script>

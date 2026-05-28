@@ -91,14 +91,8 @@
       </button>
     </view>
 
-    <custom-selector-popup
-      v-model:show="showHazardPicker"
-      v-model:keyword="hazardKeyword"
-      title="选择隐患单号"
-      searchable
-      search-placeholder="搜索隐患单号或描述"
-      @search="loadHazards"
-    >
+    <custom-selector-popup v-model:show="showHazardPicker" v-model:keyword="hazardKeyword" title="选择隐患单号" searchable
+      search-placeholder="搜索隐患单号或描述" @search="loadHazards">
       <view v-if="hazardLoading" class="selector-empty">加载中...</view>
       <view v-else-if="!filteredHazards.length" class="selector-empty">暂无可选隐患单号</view>
 
@@ -110,18 +104,12 @@
           <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
           <text v-if="item.spec" class="hazard-spec">{{ item.spec }}</text>
         </view>
-        <uni-icons type="circle" size="16" color="#98a2b3"></uni-icons>
+        <uni-icons type="circle" size="24" color="#98a2b3"></uni-icons>
       </view>
     </custom-selector-popup>
 
-    <custom-selector-popup
-      v-model:show="showEquipmentPicker"
-      v-model:keyword="equipmentKeyword"
-      title="选择异常设备"
-      searchable
-      search-placeholder="搜索设备名称或编码"
-      @search="loadEquipments"
-    >
+    <custom-selector-popup v-model:show="showEquipmentPicker" v-model:keyword="equipmentKeyword" title="选择异常设备"
+      searchable search-placeholder="搜索设备名称或编码" @search="loadEquipments">
       <view v-if="equipmentLoading" class="selector-empty">加载中...</view>
       <view v-else-if="!filteredEquipments.length" class="selector-empty">暂无可选设备</view>
 
@@ -133,18 +121,12 @@
           <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
           <text v-if="item.spec" class="hazard-spec">{{ item.spec }}</text>
         </view>
-        <uni-icons type="circle" size="16" color="#98a2b3"></uni-icons>
+        <uni-icons type="circle" size="24" color="#98a2b3"></uni-icons>
       </view>
     </custom-selector-popup>
 
-    <custom-selector-popup
-      v-model:show="showStopReasonPicker"
-      v-model:keyword="stopReasonKeyword"
-      title="选择停机原因"
-      searchable
-      search-placeholder="搜索停机原因"
-      @search="loadStopReasons"
-    >
+    <custom-selector-popup v-model:show="showStopReasonPicker" v-model:keyword="stopReasonKeyword" title="选择停机原因"
+      searchable search-placeholder="搜索停机原因" @search="loadStopReasons">
       <view v-if="stopReasonLoading" class="selector-empty">加载中...</view>
       <view v-else-if="!filteredStopReasons.length" class="selector-empty">暂无停机原因</view>
 
@@ -154,7 +136,7 @@
           <text class="hazard-title">{{ item.title }}</text>
           <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
         </view>
-        <uni-icons type="circle" size="16" color="#98a2b3"></uni-icons>
+        <uni-icons type="circle" size="24" color="#98a2b3"></uni-icons>
       </view>
     </custom-selector-popup>
   </view>
@@ -413,6 +395,13 @@ const resolveInsertMan = () => {
   ]);
   if (!id || !personName) return null;
   return { id, personName };
+};
+
+const resolvePayloadInsertMan = () => {
+  if (isEditMode.value && editRecord.value?.insertMan) {
+    return JSON.parse(JSON.stringify(editRecord.value.insertMan));
+  }
+  return resolveInsertMan();
 };
 
 const normalizeAreaDTO = node => {
@@ -719,7 +708,7 @@ const validateForm = () => {
     uni.showToast({ title: '请输入异常描述/停机说明', icon: 'none' });
     return false;
   }
-  if (!resolveInsertMan()) {
+  if (!resolvePayloadInsertMan()) {
     uni.showToast({ title: '未获取到用户信息', icon: 'none' });
     return false;
   }
@@ -800,7 +789,7 @@ const buildPayload = () => {
     id: isEditMode.value ? editRecordId.value || editRecord.value?.id || null : null,
     orgId: orgId.value,
     logType: '3',
-    insertMan: resolveInsertMan(),
+    insertMan: resolvePayloadInsertMan(),
     insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
     exceptionDesc: form.exceptionDesc.trim(),
     exceptionCauseStop: Boolean(form.causeStop),
@@ -1161,14 +1150,14 @@ onShow(() => {
   font-size: 30rpx;
   font-weight: 500;
   line-height: 40rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .hazard-code {
   color: #1778fd;
   font-size: 25rpx;
   line-height: 34rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .hazard-subtitle,
@@ -1176,7 +1165,7 @@ onShow(() => {
   color: #667085;
   font-size: 24rpx;
   line-height: 34rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 @media screen and (max-width: 340px) {

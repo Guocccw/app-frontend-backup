@@ -311,9 +311,44 @@
       }
     },
     {
+      "path": "pages/production/manufacturing-log-view",
+      "style": {
+        "navigationBarTitleText": "生产记事",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/production/abnormal-report-create",
       "style": {
         "navigationBarTitleText": "异常填报",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/abnormal-report-view",
+      "style": {
+        "navigationBarTitleText": "异常填报",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/stop-record-create",
+      "style": {
+        "navigationBarTitleText": "停机记录",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/stop-record-view",
+      "style": {
+        "navigationBarTitleText": "停机记录",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/stop-record-split",
+      "style": {
+        "navigationBarTitleText": "停机拆分",
         "disableScroll": true
       }
     },

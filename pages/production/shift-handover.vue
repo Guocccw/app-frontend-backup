@@ -60,7 +60,7 @@
 
           <view v-if="filteredActivities.length" class="timeline">
             <view v-for="record in filteredActivities" :key="record.id" class="timeline-item">
-              <view class="timeline-marker" :class="record.type"></view>
+              <view class="timeline-marker" :class="record.markerType || record.type"></view>
               <view class="timeline-content">
                 <view class="record-head">
                   <text class="record-time">{{ record.dateLabel }}</text>
@@ -68,7 +68,8 @@
                 </view>
 
                 <view class="record-detail">
-                  <view v-for="field in record.fields" :key="field.label" class="detail-row">
+                  <view v-for="field in record.fields" :key="field.label" class="detail-row"
+                    :class="{ 'detail-row-stack': isStackDetailField(field) }">
                     <text class="detail-label">{{ field.label }}</text>
                     <text class="detail-value">{{ field.value }}</text>
                   </view>
@@ -157,6 +158,18 @@ const userStore = userInfoStore();
 const shiftTree = ref(null);
 const showLinePicker = ref(false);
 const pickerPath = ref([]);
+
+const isStackDetailField = field => {
+  const label = `${field?.label || ''}`.trim();
+  if (!label) return false;
+  return (
+    label === '停机持续时间' ||
+    label === '停机时长' ||
+    label === '停机时间' ||
+    label === '停机开始时间' ||
+    label === '停机结束时间'
+  );
+};
 const selectedPath = ref([]);
 const selectedAreaNode = ref(null);
 const selectedNodeId = ref('');
@@ -387,9 +400,13 @@ const mapStopRecord = item => {
   const equipment = item.equipmentDTO || {};
   const log = item.lastBoundManuLog || {};
   const sortTime = Number(item.start || item.createTime || item.updateTime || 0);
+  const stopType = log.stopType === 'normal' ? 'normal' : 'exception';
   return {
     id: `stop-${item.id || sortTime}`,
+    rawId: item.id || '',
     type: 'stop',
+    markerType: `stop-${stopType}`,
+    raw: item,
     sortTime,
     dateLabel: formatDateLabel(sortTime || item.start),
     title: '停机记录',
@@ -526,7 +543,9 @@ const mapShiftRecord = item => {
 
   return {
     id: `shift-${item.id || sortTime}`,
+    rawId: item.id || '',
     type: 'shift',
+    raw: item,
     sortTime,
     dateLabel: formatDateLabel(sortTime || pickTime(item, ['handoverTime', 'createTime'])),
     title: '生产记事',
@@ -688,19 +707,20 @@ const removeDeletingRecordId = id => {
   deletingRecordIds.value = deletingRecordIds.value.filter(item => item !== id);
 };
 
-const deleteAbnormalRecord = async record => {
+const deleteManufacturingRecord = async record => {
   const recordId = String(record.rawId || record.raw?.id || '');
   if (!recordId) {
-    uni.showToast({ title: '未获取到异常记录ID', icon: 'none' });
+    uni.showToast({ title: '未获取到记录ID', icon: 'none' });
     return;
   }
 
   const deletingId = recordId || record.id;
   if (deletingRecordIds.value.includes(deletingId)) return;
+  const recordName = record.type === 'shift' ? '生产记事' : '异常填报';
 
   const res = await showConfirmModal({
     title: '确认删除',
-    content: '确定要删除该异常填报记录吗？',
+    content: `确定要删除该${recordName}记录吗？`,
     cancelText: '取消',
     confirmText: '删除',
     confirmColor: '#e5484d',
@@ -713,12 +733,16 @@ const deleteAbnormalRecord = async record => {
 
   try {
     await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
-    abnormalRecords.value = abnormalRecords.value.filter(item => String(item.rawId) !== recordId);
+    if (record.type === 'shift') {
+      shiftRecords.value = shiftRecords.value.filter(item => String(item.rawId) !== recordId);
+    } else {
+      abnormalRecords.value = abnormalRecords.value.filter(item => String(item.rawId) !== recordId);
+    }
     uni.hideLoading();
     uni.showToast({ title: '删除成功', icon: 'success' });
-    await loadAbnormalRecords();
+    await loadShiftRecords();
   } catch (error) {
-    console.error('[交接班] 删除异常填报失败:', error);
+    console.error(`[交接班] 删除${recordName}失败:`, error);
     uni.hideLoading();
     uni.showToast({
       title: getErrorMessage(error) || '删除失败',
@@ -851,13 +875,85 @@ const goHistory = () => {
   });
 };
 
-const handleRecordAction = async (record, action) => {
-  if (record.type === 'abnormal' && action === '删除') {
-    await deleteAbnormalRecord(record);
+const goStopRecordPage = (record, action) => {
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
     return;
   }
 
-  if (record.type !== 'abnormal' || action !== '编辑') {
+  const stopType = action === '正常' ? 'normal' : 'exception';
+  const storageKey = `stopRecordCreate:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    area: selectedAreaNode.value || {},
+    path: selectedPath.value,
+  });
+
+  const query = {
+    type: stopType,
+    orgId,
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+    storageKey,
+  };
+  const queryString = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/stop-record-create?${queryString}`,
+  });
+};
+
+const goStopSplitPage = record => {
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
+
+  const storageKey = `stopRecordSplit:${Date.now()}`;
+  uni.setStorageSync(storageKey, {
+    record: record.raw || {},
+    area: selectedAreaNode.value || {},
+    path: selectedPath.value,
+  });
+
+  const query = {
+    orgId,
+    nodeId: selectedNodeId.value,
+    nodeType: selectedNodeType.value || 'AREA',
+    storageKey,
+  };
+  const queryString = Object.entries(query)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+
+  uni.navigateTo({
+    url: `/pages/production/stop-record-split?${queryString}`,
+  });
+};
+
+const handleRecordAction = async (record, action) => {
+  if (record.type === 'stop' && action === '拆分') {
+    goStopSplitPage(record);
+    return;
+  }
+
+  if (record.type === 'stop' && (action === '正常' || action === '异常')) {
+    goStopRecordPage(record, action);
+    return;
+  }
+
+  if ((record.type === 'abnormal' || record.type === 'shift') && action === '删除') {
+    await deleteManufacturingRecord(record);
+    return;
+  }
+
+  if ((record.type !== 'abnormal' && record.type !== 'shift') || action !== '编辑') {
     uni.showToast({ title: `${action}功能待接入`, icon: 'none' });
     return;
   }
@@ -868,12 +964,13 @@ const handleRecordAction = async (record, action) => {
     return;
   }
 
-  uni.setStorageSync('abnormalReportEditRecord', {
-    record: record.raw || {},
-    path: selectedPath.value,
-  });
+  const storageKey = record.type === 'shift' ? 'manufacturingLogEditRecord' : 'abnormalReportEditRecord';
+  const targetUrl = record.type === 'shift'
+    ? '/pages/production/manufacturing-log-create'
+    : '/pages/production/abnormal-report-create';
+  uni.setStorageSync(storageKey, { record: record.raw || {}, path: selectedPath.value });
   uni.navigateTo({
-    url: `/pages/production/abnormal-report-create?mode=edit&id=${record.rawId || ''}&orgId=${orgId}`,
+    url: `${targetUrl}?mode=edit&id=${record.rawId || ''}&orgId=${orgId}`,
   });
 };
 
@@ -1187,7 +1284,15 @@ onShow(() => {
 }
 
 .timeline-marker.stop {
-  border-color: #ff8f1f;
+  border-color: #1778fd;
+}
+
+.timeline-marker.stop-normal {
+  border-color: #1778fd;
+}
+
+.timeline-marker.stop-exception {
+  border-color: #1778fd;
 }
 
 .timeline-marker.shift {
@@ -1264,7 +1369,13 @@ onShow(() => {
   font-style: normal;
   font-weight: 400;
   line-height: 22px;
-  word-break: break-all;
+  word-break: break-word;
+}
+
+.detail-value-nowrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tag-row {

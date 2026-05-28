@@ -10,7 +10,8 @@
           </view>
 
           <view class="field-list">
-            <view v-for="field in record.fields" :key="field.label" class="field-row">
+            <view v-for="field in record.fields" :key="field.label" class="field-row"
+              :class="{ stack: isStackField(field) }">
               <text class="field-label">{{ field.label }}</text>
               <text class="field-value">{{ field.value }}</text>
             </view>
@@ -55,6 +56,18 @@ defineProps({
 });
 
 defineEmits(['action']);
+
+const isStackField = field => {
+  const label = `${field?.label || ''}`.trim();
+  if (!label) return false;
+  return (
+    label === '停机持续时间' ||
+    label === '停机时长' ||
+    label === '停机时间' ||
+    label === '停机开始时间' ||
+    label === '停机结束时间'
+  );
+};
 </script>
 
 <style lang="scss" scoped>
@@ -146,6 +159,16 @@ defineEmits(['action']);
   line-height: 38rpx;
 }
 
+.field-row.stack {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8rpx;
+  padding-bottom: 8rpx;
+}
+
+.field-row.stack .field-value {
+  text-align: left;
+}
+
 .field-label {
   color: #7a8494;
 }
@@ -153,7 +176,7 @@ defineEmits(['action']);
 .field-value {
   min-width: 0;
   color: #333946;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .action-row {

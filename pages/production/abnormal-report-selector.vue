@@ -517,7 +517,7 @@ onLoad(async options => {
   font-size: 34rpx;
   font-weight: 600;
   line-height: 40rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .hazard-code {
@@ -526,7 +526,7 @@ onLoad(async options => {
   color: #3d4757;
   font-size: 28rpx;
   line-height: 40rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .hazard-spec {
@@ -535,7 +535,7 @@ onLoad(async options => {
   color: #7a8494;
   font-size: 26rpx;
   line-height: 38rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .selector-title {
