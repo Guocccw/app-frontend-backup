@@ -1,0 +1,148 @@
+<template>
+  <view v-if="show" class="selector-mask" @tap="handleClose">
+    <view class="selector-panel" @tap.stop>
+      <view class="selector-head">
+        <text class="selector-title">{{ title }}</text>
+        <uni-icons type="closeempty" size="22" color="#667085" @tap="handleClose"></uni-icons>
+      </view>
+
+      <view v-if="searchable" class="selector-search">
+        <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
+        <input
+          :value="keyword"
+          class="selector-search-input"
+          :placeholder="searchPlaceholder"
+          placeholder-class="selector-search-placeholder"
+          confirm-type="search"
+          @input="handleKeywordInput"
+          @confirm="$emit('search')"
+        />
+      </view>
+
+      <slot name="prefix"></slot>
+
+      <scroll-view scroll-y class="selector-list">
+        <slot></slot>
+      </scroll-view>
+
+      <view v-if="$slots.footer" class="selector-footer">
+        <slot name="footer"></slot>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+defineProps({
+  show: {
+    type: Boolean,
+    default: false,
+  },
+  title: {
+    type: String,
+    default: '',
+  },
+  searchable: {
+    type: Boolean,
+    default: false,
+  },
+  searchPlaceholder: {
+    type: String,
+    default: '请输入关键字',
+  },
+  keyword: {
+    type: String,
+    default: '',
+  },
+});
+
+const emit = defineEmits(['update:show', 'update:keyword', 'close', 'search']);
+
+function handleClose() {
+  emit('update:show', false);
+  emit('close');
+}
+
+function handleKeywordInput(event) {
+  emit('update:keyword', event.detail?.value || '');
+}
+</script>
+
+<style lang="scss" scoped>
+.selector-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(17, 24, 39, 0.42);
+}
+
+.selector-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 72vh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 20rpx 20rpx 0 0;
+  background: #ffffff;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.selector-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 96rpx;
+  padding: 0 32rpx;
+  border-bottom: 1rpx solid #eef1f5;
+  box-sizing: border-box;
+}
+
+.selector-title {
+  color: #202631;
+  font-size: 31rpx;
+  font-weight: 600;
+  line-height: 44rpx;
+}
+
+.selector-search {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 72rpx;
+  margin: 20rpx 24rpx 0;
+  padding: 0 22rpx;
+  border-radius: 12rpx;
+  background: #f4f6f9;
+  box-sizing: border-box;
+}
+
+.selector-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  color: #202631;
+  font-size: 26rpx;
+  line-height: 72rpx;
+}
+
+:deep(.selector-search-placeholder) {
+  color: #98a2b3;
+  font-size: 26rpx;
+}
+
+.selector-list {
+  flex: 1;
+  min-height: 0;
+  margin-top: 16rpx;
+  padding: 0 24rpx 28rpx;
+  box-sizing: border-box;
+}
+
+.selector-footer {
+  padding: 20rpx 24rpx 28rpx;
+  box-sizing: border-box;
+}
+</style>
