@@ -1,4 +1,4 @@
-import { GET, POST } from '../service.js';
+import { DELETE, GET, POST, PUT } from '../service.js';
 
 // 统计工作流各状态数量
 export const getBugReportWorkFlowCountStateNum = async (params = {}) => {
@@ -57,213 +57,6 @@ export const getReportsInfo = async id => {
 
 // 创建隐患
 export const createBugReport = async (params = {}) => {
-  // const {
-  //   attachmentPackage = {
-  //     attachments: [],
-  //     id: null,
-  //     orgId: null,
-  //   },
-
-  //   bugRepairType = null,
-  //   bugType = null,
-  //   comment = '',
-  //   description = null,
-
-  //   equipment = {
-  //     abcType: null,
-
-  //     area: {
-  //       code: null,
-  //       id: null,
-  //       level: null,
-  //       levelCode: null,
-  //       name: null,
-  //       orgId: null,
-  //       parentId: null,
-  //       sortOrder: null,
-  //       tenantId: null,
-  //       type: null,
-  //     },
-
-  //     becomeDueDate: null,
-  //     bizVariable: null,
-  //     code: null,
-  //     collectionFlag: false,
-  //     createdBy: null,
-  //     createdDate: null,
-  //     department: null,
-
-  //     eqtEquipmentMaintenanceStandards: [],
-  //     eqtEquipmentTroubleshootings: [],
-  //     eqtTpmInspectionStandards: [],
-  //     eqtTpmSparePartsReplacements: [],
-  //     eqtTpmStandardLubrications: [],
-  //     equipmentAttributes: [],
-  //     equipmentCategory: {
-  //       bizVariable: null,
-  //       code: null,
-  //       createdBy: null,
-  //       createdDate: null,
-  //       id: null,
-  //       lastModifiedBy: null,
-  //       lastModifiedDate: null,
-  //       name: null,
-  //       orgId: null,
-  //       parentId: null,
-  //       remark: null,
-  //       sequenceTime: null,
-  //       status: null,
-  //       tenantId: null,
-  //       uuid: null,
-  //     },
-  //     equipmentModel: {
-  //       abcType: null,
-  //       bizVariable: null,
-  //       code: null,
-  //       createdBy: null,
-  //       createdDate: null,
-
-  //       equipmentCategory: {
-  //         bizVariable: null,
-  //         code: null,
-  //         createdBy: null,
-  //         createdDate: null,
-  //         id: null,
-  //         lastModifiedBy: null,
-  //         lastModifiedDate: null,
-  //         name: null,
-  //         orgId: null,
-  //         parentId: null,
-  //         remark: null,
-  //         sequenceTime: null,
-  //         status: null,
-  //         tenantId: null,
-  //         uuid: null,
-  //       },
-
-  //       id: null,
-  //       lastModifiedBy: null,
-  //       lastModifiedDate: null,
-  //       major: null,
-  //       manufacturer: {
-  //         bizVariable: null,
-  //         code: null,
-  //         createdBy: null,
-  //         createdDate: null,
-  //         fullName: null,
-  //         id: null,
-  //         isManufacturer: true,
-  //         lastModifiedBy: null,
-  //         lastModifiedDate: null,
-  //         name: null,
-  //         orgId: null,
-  //         remark: '',
-  //         sequenceTime: null,
-  //         tenantId: null,
-  //       },
-  //       name: null,
-  //       orgId: null,
-  //       remark: null,
-  //       sequenceTime: null,
-  //       serviceLife: null,
-  //       spec: null,
-  //       status: null,
-
-  //       supplier: {
-  //         bizVariable: null,
-  //         code: '',
-  //         createdBy: null,
-  //         createdDate: null,
-  //         fullName: null,
-  //         id: null,
-  //         isManufacturer: null,
-  //         lastModifiedBy: null,
-  //         lastModifiedDate: null,
-  //         name: null,
-  //         orgId: null,
-  //         remark: '',
-  //         sequenceTime: null,
-  //         tenantId: null,
-  //       },
-
-  //       tenantId: null,
-  //       uuid: null,
-  //       warrantyLife: null,
-  //     },
-
-  //     equipmentSpares: [],
-  //     exFactoryDate: null,
-  //     flag: null,
-  //     hasEqtItem: null,
-  //     id: null,
-
-  //     installCheckRecords: [],
-  //     keeper: null,
-  //     lastModifiedBy: '',
-  //     lastModifiedDate: null,
-  //     level: null,
-  //     levelCode: null,
-  //     major: null,
-  //     manufacturer: null,
-  //     name: null,
-  //     nodeType: null,
-  //     orgId: null,
-
-  //     parentId: null,
-  //     photo: null,
-  //     remark: null,
-  //     rfid: null,
-  //     runningStatusEnum: null,
-  //     sequenceTime: null,
-  //     serviceLife: 0,
-  //     sortOrder: null,
-  //     spec: '',
-  //     status: null,
-  //     supplier: null,
-  //     technologyDocs: [],
-
-  //     tenantId: null,
-  //     tpmImportFlag: false,
-  //     uuid: '',
-  //     warrantyLife: 0,
-  //     ziChanType: null,
-  //   },
-
-  //   expectDate = null,
-  //   faultPosition = null,
-  //   findAreaName = null,
-  //   findDate = null,
-
-  //   finderAccount = {
-  //     id: null,
-  //     name: null,
-  //   },
-
-  //   isAuditorCheck = false,
-  //   major = null,
-  //   orgId = null,
-  //   processMode = null,
-  //   status = null,
-  // } = params;
-
-  // const requestData = {
-  //   attachmentPackage,
-  //   bugRepairType,
-  //   bugType,
-  //   comment,
-  //   description,
-  //   equipment,
-  //   expectDate,
-  //   faultPosition,
-  //   findAreaName,
-  //   findDate,
-  //   finderAccount,
-  //   isAuditorCheck,
-  //   major,
-  //   orgId,
-  //   processMode,
-  //   status,
-  // };
   return await POST(`/imom-business-equipment/w/bugReports/create`, params);
 };
 
@@ -278,7 +71,9 @@ export const getProcessSectionById = async (params = {}) => {
 // 撤回缺陷登记
 export const goWithdraw = async (params = {}) => {
   const { id = null } = params;
-  return await POST(
+  console.log('id+++params', params);
+
+  return await PUT(
     `/imom-business-equipment/w/bugReports/${id}/goWithdraw`,
     params
   );
@@ -296,24 +91,29 @@ export const goBackReport = async (params = {}) => {
 // 更新缺陷登记
 export const updateReport = async (params = {}) => {
   const { id = null } = params;
-  return await POST(
+  return await PUT(
     `/imom-business-equipment/w/bugReports/${id}/update`,
     params
   );
 };
 
-// 工作流服务
-// /leapower-workflow/w/wfTask/getWorkflowInsByParams
+// 工作流接口
 export const getWorkflowInsByParams = async (params = {}) => {
+  return await GET(
+    `/leapower-workflow/w/wfTask/getWorkflowInsByParams/${params.pageKey}/${params.procInsId}/${params.orgId}/${params.taskId}/${params.creator}`
+  );
+};
+
+// 执行流程办理
+export const actButtonByBtnID = async (params = {}) => {
   return await POST(
-    `/leapower-workflow/w/wfTask/getWorkflowInsByParams`,
+    `/leapower-workflow/w/wfTask/actButtonByBtnID/${params.id}`,
     params
   );
 };
 
-// /leapower-workflow/w/wfTask/getWorkflowInsByParams
-
-// 执行流程办理
-export const actButtonByBtnID = async (params = {}) => {
-  return await POST(`/leapower-workflow/w/wfTask/actButtonByBtnID`, params);
+// 删除隐患登记（缺陷登记）
+export const deleteReport = async (params = {}) => {
+  const { id = null } = params;
+  return await DELETE(`/imom-business-equipment/w/bugReports/${id}/delete`, {});
 };

@@ -105,7 +105,8 @@
 			<view v-if="filterVisible" class="hd-filter-mask" @click="closeFilter" />
 		</view>
 
-		<view class="hd-fab" hover-class="hd-fab--active" :hover-stay-time="100" @click="onCreateTap">
+		<view class="hd-fab" v-if="activeProcessTodo === '1'" hover-class="hd-fab--active" :hover-stay-time="100"
+			@click="onCreateTap">
 			<u-icon name="plus" color="#ffffff" size="48rpx" />
 		</view>
 	</view>
@@ -113,7 +114,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 const userStore = userInfoStore();
@@ -137,14 +138,14 @@ const TAB_PROCESS_TODO_MAP = {
 };
 
 const tabs = ref([
-	{ key: 'waitForMeNum', label: '待我处理', badge: '' },
 	{ key: 'inewlyCreatedNum', label: '已发起', badge: '' },
+	{ key: 'waitForMeNum', label: '待我处理', badge: '' },
 	{ key: 'ihaveDealtWithNum', label: '已处理', badge: '' },
 	{ key: 'makeACopyForMeNum', label: '抄送', badge: '' }
 ]);
 
 /** 当前列表对应的 processTodo，与 activeTabIndex 同步 */
-const activeProcessTodo = ref('0');
+const activeProcessTodo = ref('1');
 
 
 const recordList = ref([
@@ -169,7 +170,8 @@ const BUG_REPORT_STATUS_LABEL = {
 	XINJIAN: '新建',
 	TUIHUI: '已退回',
 	YICHULI: '已处理',
-	YIYANSHOU: '已验收'
+	YIYANSHOU: '已验收',
+	YISHENHE: '处理中'
 };
 
 /** 隐患单状态码 -> 列表角标样式类 */
@@ -177,8 +179,9 @@ const BUG_REPORT_STATUS_TAG_CLASS = {
 	XINJIAN: 'hd-tag--new',
 	TUIHUI: 'hd-tag--returned',
 	DAISHENHE: 'hd-tag--audit',
-	YICHULI: 'hd-tag--processing',
-	YIYANSHOU: 'hd-tag--accepted'
+	// YICHULI: 'hd-tag--processing',
+	YIYANSHOU: 'hd-tag--accepted',
+	YISHENHE: 'hd-tag--processing'
 };
 
 /** 接口 status 转页面路由用的 statusKey */
@@ -258,7 +261,7 @@ const isRefreshing = ref(false);
 
 // 分页参数
 const currentPage = ref(0);
-const pageSize = 5;
+const pageSize = 15;
 const totalElements = ref(0);
 
 const onTabChange = (tab, index) => {
@@ -567,6 +570,19 @@ const getHiddenDangerList = async (isRefresh = false) => {
 		loadMoreLoading.value = false;
 	}
 };
+
+/** 详情撤回等操作成功后回列表，由子页写入该标记触发刷新 */
+const HIDDEN_DANGER_LIST_REFRESH_KEY = 'hiddenDangerListNeedRefresh';
+
+onShow(() => {
+	const needRefresh = uni.getStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
+	if (!needRefresh) {
+		return;
+	}
+	uni.removeStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
+	fetchBugReportWorkFlowCountStateNum();
+	getHiddenDangerList(true);
+});
 
 onLoad(() => {
 	fetchBugReportWorkFlowCountStateNum();

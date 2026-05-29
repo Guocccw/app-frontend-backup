@@ -87,6 +87,10 @@ import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import { userInfoStore } from '@/stores/user';
+const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+
 
 const pageTabs = [
 	{ key: 'detail', label: '隐患详情' },
@@ -284,7 +288,21 @@ const onPreviewImage = (urls, index) => {
 	uni.previewImage({ urls, current: index });
 };
 
+/** 组装撤回入参：与 wx-test bugdetail.dialogOk 一致，整单提交并改流程字段 */
+const buildWithdrawParams = () => {
+	const params = { ...info.value };
+	params.status = 'XINJIAN';
+	params.bugProcess = params.bugProcess ? { ...params.bugProcess } : {};
+	params.bugProcess.businessOperate = 'CHEHUI';
+	params.bugProcess.businessStatus = 'XINJIAN';
+	return params;
+};
+
 const onWithdraw = () => {
+	if (!info.value?.id) {
+		uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+		return;
+	}
 	uni.showModal({
 		title: '提示',
 		content: '确认撤回该隐患记录？',
@@ -292,22 +310,26 @@ const onWithdraw = () => {
 			if (!res.confirm) {
 				return;
 			}
-
-			let params = {
-				id: recordId.value
-			};
-			console.log('params', params);
-			debugger
-			// return;
-			const data = await API.hiddenDanger.goWithdraw(params);
-			// if (res?.status !== 'success') {
-			// 	uni.showToast({ title: res?.message || '撤回隐患记录失败', icon: 'none' });
-			// 	return;
-			// }
-			// uni.showToast({ title: '撤回隐患记录成功', icon: 'none' });
-			// uni.navigateBack();
-			// goWithdraw
-			// uni.showToast({ title: '撤回（待接入）', icon: 'none' });
+			uni.showLoading({ title: '撤回中...', mask: true });
+			try {
+				const params = buildWithdrawParams();
+				const withdrawRes = await API.hiddenDanger.goWithdraw(params);
+				if (withdrawRes?.status !== 'success') {
+					uni.showToast({ title: withdrawRes?.message || '撤回隐患记录失败', icon: 'none' });
+					return;
+				}
+				uni.showToast({ title: '撤回成功', icon: 'success' });
+				// 回列表后由列表页 onShow 读取并刷新
+				uni.setStorageSync('hiddenDangerListNeedRefresh', true);
+				setTimeout(() => {
+					uni.navigateBack();
+				}, 1500);
+			} catch (err) {
+				console.error('[hidden-danger-information] withdraw failed', err);
+				uni.showToast({ title: '撤回隐患记录失败', icon: 'none' });
+			} finally {
+				uni.hideLoading();
+			}
 		}
 	});
 };
@@ -320,6 +342,7 @@ onLoad((options) => {
 	loadReportsInfo(options?.status);
 });
 
+const info = ref({});
 const loadReportsInfo = async (queryStatus) => {
 	if (!recordId.value) {
 		uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
@@ -337,7 +360,12 @@ const loadReportsInfo = async (queryStatus) => {
 			const mapped = API_STATUS_TO_PAGE[String(res.data.status || '').toUpperCase()];
 			if (mapped) pageStatus.value = mapped;
 		}
+		info.value = res.data;
 		detailData.value = mapBugReportToDetail(res.data);
+		// console.log('res.data++++是的是的是的是的___+++++', res.data);
+		// debugger
+		// console.log('detailData.value++++是的是的是的是的___+++++', detailData.value);
+		// debugger
 	} catch (err) {
 		console.error('[hidden-danger-information] load detail failed', err);
 		uni.showToast({ title: '加载隐患详情失败', icon: 'none' });

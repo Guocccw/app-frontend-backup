@@ -298,7 +298,7 @@ const parseAttachments = (pkg) => {
 const detailItem = ref({})
 const applyDetailToForm = (raw) => {
   detailItem.value = raw;
-  debugger
+  // debugger
 
   // detailId.value = options.id;
   // loadRecordDetail(options.id);
@@ -328,8 +328,7 @@ const applyDetailToForm = (raw) => {
   form.audioPath = audioUrl;
   form.audioDuration = audioDuration;
 
-  console.log('form.expect++++___+++++', form);
-  debugger
+  // debugger
 };
 
 const loadRecordDetail = async (id) => {
@@ -356,7 +355,9 @@ const loadRecordDetail = async (id) => {
 onLoad((options) => {
   if (options?.id) {
     // detailId.value = options.id;
+    // debugger
     loadRecordDetail(options.id);
+    getMenuWorkFlow()
   }
 });
 
@@ -551,13 +552,19 @@ const onDelete = () => {
       if (recordId.value) {
         uni.showLoading({ title: '删除中...', mask: true });
         try {
-          const withdrawRes = await API.hiddenDanger.goWithdraw({ id: recordId.value });
-          if (withdrawRes?.status !== 'success') {
-            uni.showToast({ title: withdrawRes?.message || '删除失败', icon: 'none' });
+          // const withdrawRes = await API.hiddenDanger.goWithdraw({ id: recordId.value });
+          console.log('recordId.value++++是的是的是的是的___+++++', recordId.value);
+
+          //  return
+          const deleteRes = await API.hiddenDanger.deleteReport({ id: recordId.value });
+          if (deleteRes?.status !== 'success') {
+            uni.showToast({ title: deleteRes?.message || '删除失败', icon: 'none' });
             return;
           }
           uni.showToast({ title: '删除成功', icon: 'success' });
           resetForm();
+          // 回列表后由列表页 onShow 读取并刷新
+          uni.setStorageSync('hiddenDangerListNeedRefresh', true);
           uni.navigateBack({
             fail: () => {
               uni.showToast({ title: '已删除', icon: 'none' });
@@ -655,10 +662,36 @@ const onSave = async () => {
     console.error('[add-hidden-danger] save failed', err);
     uni.showToast({ title: '保存失败', icon: 'none' });
   } finally {
+
+    getMenuWorkFlow();
     uni.hideLoading();
     isSubmitting.value = false;
   }
 };
+
+const workflow = ref({})
+const getMenuWorkFlow = async () => {
+  // debugger
+  const res = await API.hiddenDanger.getWorkflowInsByParams({
+    pageKey: 'bugReport',
+    // procInsId: recordId.value,
+    procInsId: null,
+    orgId: orgId.value,
+    taskId: null,
+    creator: null,
+    // creator: userInfo.accountId,
+  });
+
+  if (res.status === 'success') {
+
+    workflow.value = res.data
+    // console.log('res++++是的是的是的是的___+++++', workflow.value);
+    // debugger
+  }
+};
+
+
+
 
 const onSubmitReport = async () => {
   if (isSubmitting.value) {
@@ -692,13 +725,15 @@ const onSubmitReport = async () => {
 
     // return
     const res = await API.hiddenDanger.updateReport(params);
+
     if (res?.status === 'success') {
-      uni.showToast({ title: '提交成功', icon: 'success' });
-      uni.navigateBack({
-        fail: () => {
-          resetForm();
-        },
-      });
+      wfTaskActButtonByBtnID()
+      // uni.showToast({ title: '提交成功', icon: 'success' });
+      // uni.navigateBack({
+      //   fail: () => {
+      //     resetForm();
+      //   },
+      // });
     } else {
       uni.showToast({ title: res?.message || '提交失败', icon: 'none' });
     }
@@ -706,9 +741,44 @@ const onSubmitReport = async () => {
     console.error('[add-hidden-danger] submit failed', err);
     uni.showToast({ title: '提交失败', icon: 'none' });
   } finally {
+
+  }
+};
+
+const wfTaskActButtonByBtnID = async () => {
+
+  try {
+    let params = {
+      id: workflow.value.operateInfoList[0].id,
+      businessKey: "bugReport",
+      comment: null,
+      processDefinitionKey: workflow.value.workflowDefinitionKey,
+      taskId: null,
+      variables: {
+        bugReport: {
+          ...detailItem.value,
+        },
+      }
+    }
+    const res = await API.hiddenDanger.actButtonByBtnID(params);
+    if (res.status === 'success') {
+      uni.showToast({ title: '提交成功', icon: 'success' });
+      // 回列表后由列表页 onShow 读取并刷新
+      uni.setStorageSync('hiddenDangerListNeedRefresh', true);
+      uni.navigateBack({
+        fail: () => {
+          // resetForm();
+        },
+      });
+    }
+
+  } catch (error) {
+
+  } finally {
     uni.hideLoading();
     isSubmitting.value = false;
   }
+
 };
 </script>
 
