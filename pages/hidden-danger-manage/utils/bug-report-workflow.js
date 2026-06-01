@@ -9,10 +9,25 @@ import {
   PROCESS_MODE_CODE_BY_LABEL,
   PROCESS_MODE_LABEL,
   enumLabel,
-  isDealedProcessMode
+  isDealedProcessMode,
 } from './bug-report-enum.js';
 
-const personName = (acc) => acc?.personName || acc?.userName || '';
+const personName = acc => acc?.personName || acc?.userName || '';
+
+/** 工作流按钮 operateVal 分类，与旧版 workflowmix.handleWorkFlowEqt 一致 */
+export const getWorkflowActionKind = operateVal => {
+  const val = String(operateVal || '');
+  if (val === 'tongyi' || val === 'faqi') {
+    return 'approve';
+  }
+  if (val === 'tuihui' || val === 'repeal') {
+    return 'reject';
+  }
+  if (val === 'weipai') {
+    return 'transfer';
+  }
+  return 'other';
+};
 
 /** 拉取当前任务可操作按钮（角色/节点由服务端工作流决定） */
 export const fetchBugReportWorkflow = async ({ report, orgId }) => {
@@ -24,7 +39,25 @@ export const fetchBugReportWorkflow = async ({ report, orgId }) => {
     procInsId: report.wfInstanceId || null,
     orgId,
     taskId: report.taskId || null,
-    creator: report.creator?.id || report.finderAccount?.id || null
+    creator: report.creator?.id || report.finderAccount?.id || null,
+  });
+  if (res?.status === 'success' && res?.data) {
+    return res.data;
+  }
+  return null;
+};
+
+/** 新建/保存后拉取发起节点按钮（procInsId 可能尚未生成） */
+export const fetchBugReportCreateWorkflow = async ({ report, orgId }) => {
+  if (!orgId) {
+    return null;
+  }
+  const res = await API.hiddenDanger.getWorkflowInsByParams({
+    pageKey: BUG_REPORT_PAGE_KEY,
+    procInsId: report?.wfInstanceId || null,
+    orgId,
+    taskId: report?.taskId || null,
+    creator: report?.creator?.id || report?.finderAccount?.id || null,
   });
   if (res?.status === 'success' && res?.data) {
     return res.data;
@@ -35,11 +68,17 @@ export const fetchBugReportWorkflow = async ({ report, orgId }) => {
 /** 组装 actButtonByBtnID 的 variables */
 export const buildWorkflowVariables = (report, extra = {}) => ({
   ...extra,
-  bugReport: report
+  bugReport: report,
 });
 
 /** 提交工作流按钮（确认/退回/转交） */
-export const actWorkflowButton = async ({ button, workFlowDef, report, comment, handlers }) => {
+export const actWorkflowButton = async ({
+  button,
+  workFlowDef,
+  report,
+  comment,
+  handlers,
+}) => {
   const variables = buildWorkflowVariables(report);
   if (handlers) {
     variables.handlers = handlers;
@@ -50,36 +89,66 @@ export const actWorkflowButton = async ({ button, workFlowDef, report, comment, 
     comment: comment || null,
     processDefinitionKey: workFlowDef.workflowDefinitionKey,
     taskId: workFlowDef.taskId,
-    variables
+    variables,
   });
 };
 
 /** 审核表单默认值：待审核节点进入时与 bugverify 一致 */
-export const createDefaultAuditForm = (raw) => {
+export const createDefaultAuditForm = raw => {
   const status = String(raw?.status || '').toUpperCase();
   const processMethod = enumLabel(raw?.processMode, PROCESS_MODE_LABEL);
-  const repairType = enumLabel(raw?.bugRepairType, BUG_REPAIR_TYPE_LABEL) || '维修';
+  const repairType =
+    enumLabel(raw?.bugRepairType, BUG_REPAIR_TYPE_LABEL) || '维修';
   return {
     processMethod: processMethod || '',
-    repairType: BUG_REPAIR_TYPE_CODE_BY_LABEL[repairType] || raw?.bugRepairType || 'WEIXIU',
-    specialty: MAJOR_CODE_BY_LABEL[enumLabel(raw?.major, MAJOR_LABEL)] || raw?.major || 'JIXIE',
-    faultInfo: raw?.faultList?.map((item) => item.name).filter(Boolean).join(',') || raw?.faultName || '',
+    repairType:
+      BUG_REPAIR_TYPE_CODE_BY_LABEL[repairType] ||
+      raw?.bugRepairType ||
+      'WEIXIU',
+    specialty:
+      MAJOR_CODE_BY_LABEL[enumLabel(raw?.major, MAJOR_LABEL)] ||
+      raw?.major ||
+      'JIXIE',
+    faultInfo:
+      raw?.faultList
+        ?.map(item => item.name)
+        .filter(Boolean)
+        .join(',') ||
+      raw?.faultName ||
+      '',
     maintLeader: personName(raw?.leadingAccount),
-    techAdvice: raw?.suggestion || ''
+    techAdvice: raw?.suggestion || '',
   };
 };
 
 /** 审核表单合并回接口数据结构 */
-export const applyAuditFormToReport = (raw, auditForm, leadingAccount, faultList = null) => {
+export const applyAuditFormToReport = (
+  raw,
+  auditForm,
+  leadingAccount,
+  faultList = null
+) => {
   const processMode =
-    PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod] || raw.processMode || null;
+    PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod] ||
+    raw.processMode ||
+    null;
   const bugRepairType =
-    auditForm.repairType || BUG_REPAIR_TYPE_CODE_BY_LABEL[auditForm.repairTypeLabel] || raw.bugRepairType;
-  const major = auditForm.specialty || MAJOR_CODE_BY_LABEL[auditForm.specialtyLabel] || raw.major;
+    auditForm.repairType ||
+    BUG_REPAIR_TYPE_CODE_BY_LABEL[auditForm.repairTypeLabel] ||
+    raw.bugRepairType;
+  const major =
+    auditForm.specialty ||
+    MAJOR_CODE_BY_LABEL[auditForm.specialtyLabel] ||
+    raw.major;
   const dealed = isDealedProcessMode(processMode);
-  const resolvedFaultList = Array.isArray(faultList) ? faultList : raw.faultList || [];
+  const resolvedFaultList = Array.isArray(faultList)
+    ? faultList
+    : raw.faultList || [];
   const faultName =
-    resolvedFaultList.map((item) => item?.name).filter(Boolean).join(',') ||
+    resolvedFaultList
+      .map(item => item?.name)
+      .filter(Boolean)
+      .join(',') ||
     auditForm.faultInfo ||
     raw.faultName ||
     '';
@@ -90,9 +159,11 @@ export const applyAuditFormToReport = (raw, auditForm, leadingAccount, faultList
     bugRepairType: dealed ? null : bugRepairType,
     major,
     suggestion: auditForm.techAdvice || '',
-    leadingAccount: dealed ? null : leadingAccount || raw.leadingAccount || null,
+    leadingAccount: dealed
+      ? null
+      : leadingAccount || raw.leadingAccount || null,
     faultList: resolvedFaultList,
-    faultName
+    faultName,
   };
 };
 
@@ -102,7 +173,11 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   if (!processMode) {
     return { ok: false, message: '请选择处理方式' };
   }
-  if (!isDealedProcessMode(processMode) && !leadingAccount?.id && !auditForm.maintLeader) {
+  if (
+    !isDealedProcessMode(processMode) &&
+    !leadingAccount?.id &&
+    !auditForm.maintLeader
+  ) {
     return { ok: false, message: '请选择维修负责人' };
   }
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
@@ -111,14 +186,91 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   return { ok: true };
 };
 
-export const getWorkflowButtons = (workFlowDef) => {
+/** 从 getWorkflowInsByParams 返回的 operateInfoList 提取可展示按钮 */
+export const getWorkflowButtons = workFlowDef => {
   if (!workFlowDef?.operateInfoList?.length) {
     return [];
   }
-  return workFlowDef.operateInfoList.filter((btn) => btn?.id);
+  return workFlowDef.operateInfoList.filter(
+    btn => btn && (btn.id != null || btn.operateVal)
+  );
 };
 
-export const isPrimaryWorkflowButton = (btn) => {
+/** 当前登录账号 ID（与登记页 creator.id 对齐） */
+export const getCurrentAccountId = userInfo => {
+  if (!userInfo) {
+    return '';
+  }
+  return (
+    userInfo.accountId ||
+    userInfo.id ||
+    userInfo.userId ||
+    userInfo.accountUuid ||
+    ''
+  );
+};
+
+/** 隐患单创建人账号 ID（兼容 creator / submitAccount / createdBy） */
+export const getBugReportCreatorId = report => {
+  if (!report) {
+    return '';
+  }
+  return (
+    report.creator?.id ||
+    report.submitAccount?.id ||
+    report.createdBy ||
+    report.finderAccount?.id ||
+    ''
+  );
+};
+
+/** 当前用户是否为隐患创建人 */
+export const isBugReportCreator = (report, userInfo) => {
+  const creatorId = getBugReportCreatorId(report);
+  const currentId = getCurrentAccountId(userInfo);
+  if (!creatorId || !currentId) {
+    return false;
+  }
+  return String(creatorId) === String(currentId);
+};
+
+/** 隐患单是否处于待审核 */
+export const isBugReportPendingAudit = report => {
+  return String(report?.status || '').toUpperCase() === 'DAISHENHE';
+};
+
+/** 创建人且待审核：可展示撤回 */
+export const canCreatorWithdrawBugReport = (report, userInfo) => {
+  return (
+    isBugReportPendingAudit(report) && isBugReportCreator(report, userInfo)
+  );
+};
+
+/** 工作流按钮是否为撤回（operateVal=repeal 或文案含「撤回」） */
+export const isWithdrawWorkflowButton = btn => {
   const val = String(btn?.operateVal || '');
-  return val === 'tongyi' || val === 'faqi';
+  if (val === 'repeal') {
+    return true;
+  }
+  return String(btn?.operateName || '').includes('撤回');
+};
+
+/** 创建人待审核场景：仅展示撤回类工作流按钮 */
+export const getCreatorWithdrawButtons = workFlowDef => {
+  return getWorkflowButtons(workFlowDef).filter(isWithdrawWorkflowButton);
+};
+
+/** 主按钮样式：同意/发起 */
+export const isPrimaryWorkflowButton = btn => {
+  return getWorkflowActionKind(btn?.operateVal) === 'approve';
+};
+
+/** 是否需弹窗填写处理意见（退回/撤回） */
+export const isRejectWorkflowButton = btn => {
+  return getWorkflowActionKind(btn?.operateVal) === 'reject';
+};
+
+/** 是否需选择转交人 */
+export const isTransferWorkflowButton = btn => {
+  return getWorkflowActionKind(btn?.operateVal) === 'transfer';
 };

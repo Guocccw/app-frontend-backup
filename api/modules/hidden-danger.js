@@ -71,8 +71,6 @@ export const getProcessSectionById = async (params = {}) => {
 // 撤回缺陷登记
 export const goWithdraw = async (params = {}) => {
   const { id = null } = params;
-  console.log('id+++params', params);
-
   return await PUT(
     `/imom-business-equipment/w/bugReports/${id}/goWithdraw`,
     params

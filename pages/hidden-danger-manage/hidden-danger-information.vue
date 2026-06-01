@@ -1,5 +1,5 @@
 <template>
-	<view class="hdi-page" :class="{ 'hdi-page--footer': showWithdrawBtn, 'hdi-page--audit': pageStatus === 'audit' }">
+	<view class="hdi-page" :class="{ 'hdi-page--footer': showFooter, 'hdi-page--audit': pageStatus === 'audit' }">
 		<custom-nav-bar title="隐患信息" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="hdi-tabs">
@@ -74,11 +74,42 @@
 			</view>
 		</scroll-view>
 
-		<view v-if="showWithdrawBtn" class="hdi-footer">
-			<view class="hdi-footer-btn" hover-class="hdi-footer-btn--active" :hover-stay-time="100" @click="onWithdraw">
+		<view v-if="showFooter" class="hdi-footer">
+			<view v-if="showWithdrawBtn" class="hdi-footer-btn hdi-footer-btn--primary" hover-class="hdi-footer-btn--active"
+				:hover-stay-time="100" @click="onWithdraw">
 				<text class="hdi-footer-btn-txt">撤回</text>
 			</view>
+			<view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdi-footer-btn"
+				:class="isPrimaryWorkflowButton(btn) ? 'hdi-footer-btn--primary' : 'hdi-footer-btn--ghost'"
+				hover-class="hdi-footer-btn--active" :hover-stay-time="100" @click="onWorkflowAction(btn)">
+				<text class="hdi-footer-btn-txt" :class="{ 'hdi-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+					{{ btn.operateName }}
+				</text>
+			</view>
 		</view>
+
+		<!-- 工作流退回/撤回：填写处理意见 -->
+		<u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
+			@close="onCloseRejectPopup">
+			<view class="hdi-reject-popup">
+				<text class="hdi-reject-title">{{ pendingAction?.operateName || '退回' }}</text>
+				<textarea v-model="rejectComment" class="hdi-reject-input" placeholder="请输入处理意见"
+					placeholder-class="hdi-reject-ph" maxlength="500" :show-confirm-bar="false" />
+				<view class="hdi-reject-actions">
+					<view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active"
+						:hover-stay-time="100" @click="onCloseRejectPopup">
+						<text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">取消</text>
+					</view>
+					<view class="hdi-reject-btn hdi-reject-btn--primary" hover-class="hdi-reject-btn--active"
+						:hover-stay-time="100" @click="onConfirmReject">
+						<text class="hdi-reject-btn-txt">确认</text>
+					</view>
+				</view>
+			</view>
+		</u-popup>
+
+		<org-account-picker-popup :show="transferPickerShow" title="转交处理人" :default-user="transferDefaultUser"
+			@close="transferPickerShow = false" @confirm="onTransferConfirm" />
 	</view>
 </template>
 
@@ -88,6 +119,16 @@ import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { userInfoStore } from '@/stores/user';
+import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
+import {
+	actWorkflowButton,
+	fetchBugReportWorkflow,
+	getWorkflowActionKind,
+	getWorkflowButtons,
+	isPrimaryWorkflowButton,
+	isWithdrawWorkflowButton
+} from './utils/bug-report-workflow.js';
+
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
@@ -135,7 +176,13 @@ const isAudioPlaying = ref(false);
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
 const sectionExpanded = ref({ info: true, audit: true, process: true });
 const detailData = ref({});
-// const pageLoading = ref(false);
+const workFlowDef = ref(null);
+const isSubmitting = ref(false);
+const pendingAction = ref(null);
+const rejectPopupShow = ref(false);
+const rejectComment = ref('');
+const transferPickerShow = ref(false);
+const transferDefaultUser = ref([]);
 
 const personName = (acc) => acc?.personName || acc?.userName || '';
 
@@ -213,6 +260,17 @@ const mapBugReportToDetail = (raw) => {
 const pageMeta = computed(() => STATUS_META[pageStatus.value] || STATUS_META.accepted);
 const statusStampText = computed(() => pageMeta.value.stampText);
 const showWithdrawBtn = computed(() => pageMeta.value.showWithdraw);
+
+/** 工作流按钮：与底部固定「撤回」去重，避免 repeal 类按钮重复展示 */
+const workflowButtons = computed(() => {
+	const buttons = getWorkflowButtons(workFlowDef.value);
+	if (!showWithdrawBtn.value) {
+		return buttons;
+	}
+	return buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
+});
+
+const showFooter = computed(() => showWithdrawBtn.value || workflowButtons.value.length > 0);
 
 const detailSections = computed(() => {
 	const meta = pageMeta.value;
@@ -298,6 +356,131 @@ const buildWithdrawParams = () => {
 	return params;
 };
 
+const markListNeedRefresh = () => {
+	uni.setStorageSync('hiddenDangerListNeedRefresh', true);
+};
+
+const finishWorkflowSuccess = (message) => {
+	uni.showToast({ title: message || '提交成功', icon: 'success' });
+	markListNeedRefresh();
+	setTimeout(() => {
+		uni.navigateBack();
+	}, 400);
+};
+
+const submitWorkflow = async ({ button, comment, handlers }) => {
+	const res = await actWorkflowButton({
+		button,
+		workFlowDef: workFlowDef.value,
+		report: info.value,
+		comment,
+		handlers
+	});
+	if (res?.status !== 'success') {
+		throw new Error(res?.message || '流程提交失败');
+	}
+	return res;
+};
+
+const onWorkflowAction = async (button) => {
+	if (isSubmitting.value || !button) {
+		return;
+	}
+	const kind = getWorkflowActionKind(button.operateVal);
+
+	if (kind === 'approve' || kind === 'other') {
+		isSubmitting.value = true;
+		uni.showLoading({ title: '提交中...', mask: true });
+		try {
+			await submitWorkflow({ button });
+			finishWorkflowSuccess(button.operateName || '提交成功');
+		} catch (err) {
+			uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+		} finally {
+			uni.hideLoading();
+			isSubmitting.value = false;
+		}
+		return;
+	}
+
+	if (kind === 'reject') {
+		pendingAction.value = button;
+		rejectComment.value = '';
+		rejectPopupShow.value = true;
+		return;
+	}
+
+	if (kind === 'transfer') {
+		pendingAction.value = button;
+		transferDefaultUser.value = [];
+		transferPickerShow.value = true;
+	}
+};
+
+const onCloseRejectPopup = () => {
+	rejectPopupShow.value = false;
+	pendingAction.value = null;
+};
+
+const onConfirmReject = async () => {
+	if (isSubmitting.value || !pendingAction.value) {
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: '提交中...', mask: true });
+	try {
+		await submitWorkflow({
+			button: pendingAction.value,
+			comment: rejectComment.value
+		});
+		rejectPopupShow.value = false;
+		finishWorkflowSuccess(pendingAction.value.operateName || '已退回');
+	} catch (err) {
+		uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+		pendingAction.value = null;
+	}
+};
+
+const onTransferConfirm = async (user) => {
+	transferPickerShow.value = false;
+	if (!pendingAction.value || !user?.id) {
+		pendingAction.value = null;
+		return;
+	}
+	if (isSubmitting.value) {
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: '提交中...', mask: true });
+	try {
+		await submitWorkflow({
+			button: pendingAction.value,
+			handlers: [{ userIds: [user.id] }]
+		});
+		finishWorkflowSuccess(pendingAction.value.operateName || '转交成功');
+	} catch (err) {
+		uni.showToast({ title: err?.message || '转交失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+		pendingAction.value = null;
+	}
+};
+
+const loadWorkflow = async (report) => {
+	if (!orgId.value || !report) {
+		workFlowDef.value = null;
+		return;
+	}
+	workFlowDef.value = await fetchBugReportWorkflow({
+		report,
+		orgId: orgId.value
+	});
+};
+
 const onWithdraw = () => {
 	if (!info.value?.id) {
 		uni.showToast({ title: '缺少隐患记录', icon: 'none' });
@@ -319,8 +502,7 @@ const onWithdraw = () => {
 					return;
 				}
 				uni.showToast({ title: '撤回成功', icon: 'success' });
-				// 回列表后由列表页 onShow 读取并刷新
-				uni.setStorageSync('hiddenDangerListNeedRefresh', true);
+				markListNeedRefresh();
 				setTimeout(() => {
 					uni.navigateBack();
 				}, 1500);
@@ -362,6 +544,7 @@ const loadReportsInfo = async (queryStatus) => {
 		}
 		info.value = res.data;
 		detailData.value = mapBugReportToDetail(res.data);
+		await loadWorkflow(res.data);
 		// console.log('res.data++++是的是的是的是的___+++++', res.data);
 		// debugger
 		// console.log('detailData.value++++是的是的是的是的___+++++', detailData.value);
@@ -709,6 +892,10 @@ const loadReportsInfo = async (queryStatus) => {
 	right: 0;
 	bottom: 0;
 	z-index: 100;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 16rpx;
 	padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
 	background-color: #ffffff;
 	box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.05);
@@ -721,12 +908,23 @@ const loadReportsInfo = async (queryStatus) => {
 }
 
 .hdi-footer-btn {
+	flex: 1;
 	height: 88rpx;
 	border-radius: 16rpx;
-	background-color: $mainColor;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	box-sizing: border-box;
+}
+
+.hdi-footer-btn--primary {
+	background-color: $mainColor;
+	border: 2rpx solid $mainColor;
+}
+
+.hdi-footer-btn--ghost {
+	background-color: #ffffff;
+	border: 2rpx solid #e0e0e0;
 }
 
 .hdi-page--audit .hdi-footer-btn {
@@ -747,5 +945,85 @@ const loadReportsInfo = async (queryStatus) => {
 	font-weight: 600;
 	color: #ffffff;
 	line-height: 44rpx;
+}
+
+.hdi-footer-btn-txt--ghost {
+	color: $textColor;
+	font-weight: 500;
+}
+
+.hdi-reject-popup {
+	width: 620rpx;
+	padding: 32rpx;
+	box-sizing: border-box;
+	background-color: #ffffff;
+}
+
+.hdi-reject-title {
+	display: block;
+	font-size: 32rpx;
+	font-weight: 600;
+	color: $textColor;
+	margin-bottom: 24rpx;
+}
+
+.hdi-reject-input {
+	width: 100%;
+	min-height: 200rpx;
+	padding: 20rpx;
+	border-radius: 12rpx;
+	background-color: #f5f5f5;
+	font-size: 28rpx;
+	color: $textColor;
+	box-sizing: border-box;
+}
+
+.hdi-reject-ph {
+	color: $textLighterColor;
+	font-size: 28rpx;
+}
+
+.hdi-reject-actions {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 24rpx;
+	margin-top: 32rpx;
+}
+
+.hdi-reject-btn {
+	flex: 1;
+	height: 88rpx;
+	border-radius: 12rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+}
+
+.hdi-reject-btn--ghost {
+	background-color: #ffffff;
+	border: 2rpx solid #e0e0e0;
+}
+
+.hdi-reject-btn--primary {
+	background-color: $mainColor;
+	border: 2rpx solid $mainColor;
+}
+
+.hdi-reject-btn--active {
+	opacity: 0.92;
+}
+
+.hdi-reject-btn-txt {
+	font-size: 32rpx;
+	font-weight: 600;
+	color: #ffffff;
+	line-height: 44rpx;
+}
+
+.hdi-reject-btn-txt--ghost {
+	color: $textColor;
+	font-weight: 500;
 }
 </style>
