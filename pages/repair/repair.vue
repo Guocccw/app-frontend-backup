@@ -39,6 +39,31 @@
 
 		</view>
 
+		<view v-if="showBatchToolbar" class="rp-batch-bar">
+			<view v-if="batchFlag" class="rp-batch-check-all" hover-class="rp-batch-action--hover" :hover-stay-time="100"
+				@click="onBatchCheckAll">
+				<view class="rp-check-box" :class="{ 'rp-check-box--on': checkAll }">
+					<u-icon v-if="checkAll" name="checkmark" size="24rpx" color="#ffffff" />
+				</view>
+				<text class="rp-batch-check-all-txt">{{ $t('device.repairBatchSelectAll') }}</text>
+			</view>
+			<view v-else class="rp-batch-spacer" />
+			<view v-if="!batchFlag" class="rp-batch-actions">
+				<text class="rp-batch-action" hover-class="rp-batch-action--hover" :hover-stay-time="100"
+					@click.stop="onBatchEnter('delay')">{{ $t('device.repairBatchDelay') }}</text>
+				<text class="rp-batch-action" hover-class="rp-batch-action--hover" :hover-stay-time="100"
+					@click.stop="onBatchEnter('dispatch')">{{ $t('device.repairBatchDispatch') }}</text>
+				<text class="rp-batch-action" hover-class="rp-batch-action--hover" :hover-stay-time="100"
+					@click.stop="onBatchEnter('finished')">{{ $t('device.repairBatchComplete') }}</text>
+			</view>
+			<view v-else class="rp-batch-actions">
+				<text class="rp-batch-action" hover-class="rp-batch-action--hover" :hover-stay-time="100"
+					@click.stop="onBatchOpenDialog">{{ $t('device.repairConfirm') }}</text>
+				<text class="rp-batch-action" hover-class="rp-batch-action--hover" :hover-stay-time="100"
+					@click.stop="onBatchCancel">{{ $t('common.cancel') }}</text>
+			</view>
+		</view>
+
 		<view class="rp-body">
 			<scroll-view class="rp-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
 				:refresher-triggered="refresherTriggered" @scrolltolower="loadMore" @refresherrefresh="onPullRefresh"
@@ -54,6 +79,11 @@
 					<template v-else>
 						<view v-for="item in recordList" :key="item.id" class="rp-card" hover-class="rp-card--hover"
 							:hover-stay-time="100" @click="onCardClick(item)">
+							<view v-if="batchFlag" class="rp-card-check" @click.stop="toggleItemSelect(item.id)">
+								<view class="rp-check-box" :class="{ 'rp-check-box--on': isItemSelected(item.id) }">
+									<u-icon v-if="isItemSelected(item.id)" name="checkmark" size="24rpx" color="#ffffff" />
+								</view>
+							</view>
 							<view v-if="item.checkLabel" class="rp-stamp">
 								<text class="rp-stamp-txt">{{ item.checkLabel }}</text>
 							</view>
@@ -124,6 +154,110 @@
 			</view>
 		</u-popup>
 
+		<u-popup :show="batchDialogShow" mode="center" round="24" :close-on-click-overlay="false"
+			@close="onBatchDialogClose">
+			<view class="rp-batch-dialog">
+				<text class="rp-batch-dialog-title">{{ batchDialogTitle }}</text>
+
+				<template v-if="batchType === 'dispatch'">
+					<view class="rp-batch-field rp-batch-field--select" hover-class="rp-batch-field--hover" :hover-stay-time="100"
+						@click="onBatchSelectMaintainer">
+						<view class="rp-batch-field-label-row">
+							<text class="rp-batch-required">*</text>
+							<text class="rp-batch-field-label">{{ $t('device.repairTaskMaintainer') }}</text>
+						</view>
+						<view class="rp-batch-field-right">
+							<text class="rp-batch-field-value" :class="{ 'rp-batch-field-value--empty': !batchMaintainerLabel }">
+								{{ batchMaintainerLabel || $t('device.repairTaskPleaseSelect') }}
+							</text>
+							<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+						</view>
+					</view>
+					<view class="rp-batch-field rp-batch-field--select" hover-class="rp-batch-field--hover" :hover-stay-time="100"
+						@click="onBatchSelectSafetyLeader">
+						<text class="rp-batch-field-label">{{ $t('device.repairTaskSafetyLeader') }}</text>
+						<view class="rp-batch-field-right">
+							<text class="rp-batch-field-value" :class="{ 'rp-batch-field-value--empty': !batchSafetyLeaderLabel }">
+								{{ batchSafetyLeaderLabel || $t('device.repairTaskPleaseSelect') }}
+							</text>
+							<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+						</view>
+					</view>
+					<view class="rp-batch-field">
+						<text class="rp-batch-field-label">{{ $t('device.repairTaskCooperateStaff') }}</text>
+						<input v-model="batchData.cooperateWithStaff" class="rp-batch-input" type="text" maxlength="20"
+							:placeholder="$t('device.repairTaskCooperateStaffPh')" placeholder-class="rp-batch-input-ph" />
+					</view>
+				</template>
+
+				<template v-else-if="batchType === 'finished'">
+					<view class="rp-batch-field rp-batch-field--block">
+						<text class="rp-batch-field-label">{{ $t('device.repairBatchCompleteDesc') }}</text>
+						<textarea v-model="batchData.completeDesc" class="rp-batch-textarea"
+							:placeholder="$t('device.repairPendingExecCompletionDescPh')" placeholder-class="rp-batch-textarea-ph"
+							maxlength="512" :show-confirm-bar="false" />
+					</view>
+					<view class="rp-batch-field rp-batch-field--select" hover-class="rp-batch-field--hover" :hover-stay-time="100"
+						@click="openBatchDatetimePicker('maintTaskStartDate')">
+						<view class="rp-batch-field-label-row">
+							<text class="rp-batch-required">*</text>
+							<text class="rp-batch-field-label">{{ $t('device.repairBatchActualStart') }}</text>
+						</view>
+						<view class="rp-batch-field-right">
+							<text class="rp-batch-field-value" :class="{ 'rp-batch-field-value--empty': !batchActualStartText }">
+								{{ batchActualStartText || $t('device.repairTaskPleaseSelect') }}
+							</text>
+							<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+						</view>
+					</view>
+					<view class="rp-batch-field rp-batch-field--select" hover-class="rp-batch-field--hover" :hover-stay-time="100"
+						@click="openBatchDatetimePicker('maintTaskEndDate')">
+						<view class="rp-batch-field-label-row">
+							<text class="rp-batch-required">*</text>
+							<text class="rp-batch-field-label">{{ $t('device.repairBatchActualEnd') }}</text>
+						</view>
+						<view class="rp-batch-field-right">
+							<text class="rp-batch-field-value" :class="{ 'rp-batch-field-value--empty': !batchActualEndText }">
+								{{ batchActualEndText || $t('device.repairTaskPleaseSelect') }}
+							</text>
+							<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+						</view>
+					</view>
+				</template>
+
+				<template v-else-if="batchType === 'delay'">
+					<view class="rp-batch-field rp-batch-field--block">
+						<text class="rp-batch-field-label">{{ $t('device.repairBatchDelayDesc') }}</text>
+						<textarea v-model="batchData.delayDescription" class="rp-batch-textarea"
+							:placeholder="$t('device.repairPendingExecDelayDesc')" placeholder-class="rp-batch-textarea-ph"
+							maxlength="200" :show-confirm-bar="false" />
+					</view>
+				</template>
+
+				<view class="rp-batch-dialog-actions">
+					<view class="rp-batch-dialog-btn rp-batch-dialog-btn--cancel" hover-class="rp-batch-dialog-btn--active"
+						:hover-stay-time="100" @click="onBatchDialogClose">
+						<text class="rp-batch-dialog-btn-txt rp-batch-dialog-btn-txt--cancel">{{ $t('common.cancel') }}</text>
+					</view>
+					<view class="rp-batch-dialog-btn rp-batch-dialog-btn--confirm" hover-class="rp-batch-dialog-btn--active"
+						:hover-stay-time="100" @click="onBatchDialogConfirm">
+						<text class="rp-batch-dialog-btn-txt">{{ $t('device.repairConfirm') }}</text>
+					</view>
+				</view>
+			</view>
+		</u-popup>
+
+		<u-datetime-picker :show="batchDatetimePickerShow" v-model="batchDatetimePickerValue" mode="datetime"
+			@confirm="onBatchDatetimeConfirm" @cancel="batchDatetimePickerShow = false"
+			@close="batchDatetimePickerShow = false" />
+
+		<org-account-picker-popup :show="batchMaintainerPickerShow" :title="$t('device.repairTaskMaintainer')" multiple
+			:default-user="batchData.accountList || []" @close="batchMaintainerPickerShow = false"
+			@confirm="onBatchMaintainerConfirm" />
+		<org-account-picker-popup :show="batchSafetyLeaderPickerShow" :title="$t('device.repairTaskSafetyLeader')"
+			:default-user="batchSafetyLeaderDefaultUser" @close="batchSafetyLeaderPickerShow = false"
+			@confirm="onBatchSafetyLeaderConfirm" />
+
 		<view class="rp-bottom-bar">
 			<view class="rp-create-btn" hover-class="rp-create-btn--active" :hover-stay-time="100" @click="onCreateTap">
 				<text class="rp-create-btn-txt">{{ $t('device.repairCreateOrder') }}</text>
@@ -138,6 +272,7 @@ import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { $t } from '@/locale';
+import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
@@ -173,6 +308,48 @@ const loadMoreLoading = ref(false);
 const noMore = ref(false);
 const currentPage = ref(0);
 const pageSize = 15;
+
+/** 待我处理 Tab 批量操作：与旧版 eqtrepairmain 一致 */
+const batchFlag = ref(false);
+const batchType = ref('');
+const batchStatusFilter = ref([]);
+const selectedIds = ref([]);
+const checkAll = ref(false);
+const batchDialogShow = ref(false);
+const batchSubmitting = ref(false);
+const batchData = ref({});
+const batchMaintainerPickerShow = ref(false);
+const batchSafetyLeaderPickerShow = ref(false);
+const batchDatetimePickerShow = ref(false);
+const batchDatetimePickerValue = ref(Date.now());
+const batchDatetimePickerField = ref('');
+
+const showBatchToolbar = computed(() => activeTabKey.value === 'waitForMeNum');
+
+const batchDialogTitle = computed(() => {
+	const map = {
+		dispatch: $t('device.repairBatchDispatch'),
+		finished: $t('device.repairBatchComplete'),
+		delay: $t('device.repairBatchDelay'),
+	};
+	return map[batchType.value] || '';
+});
+
+const batchMaintainerLabel = computed(() => {
+	const list = batchData.value.accountList || [];
+	return list.map((row) => row.personName || row.name || '').filter(Boolean).join(',');
+});
+
+const batchSafetyLeaderLabel = computed(() => {
+	const user = batchData.value.headOfSecurityAccount;
+	return user?.personName || user?.name || '';
+});
+
+const batchSafetyLeaderDefaultUser = computed(() => batchData.value.headOfSecurityAccount || null);
+
+const batchActualStartText = computed(() => formatDisplayDatetime(batchData.value.maintTaskStartDate));
+
+const batchActualEndText = computed(() => formatDisplayDatetime(batchData.value.maintTaskEndDate));
 
 /** 维修工单状态码 -> 展示文案 */
 const REPAIR_STATUS_LABEL = {
@@ -223,6 +400,28 @@ const formatOrderDate = (value) => {
 	}
 	const pad = (num) => String(num).padStart(2, '0');
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+/** 批量弹窗时间展示：YYYY/MM/DD HH:mm */
+const formatDisplayDatetime = (value) => {
+	if (!value) {
+		return '';
+	}
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		return '';
+	}
+	const pad = (num) => String(num).padStart(2, '0');
+	return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const parseDisplayDatetime = (text) => {
+	if (!text) {
+		return null;
+	}
+	const normalized = String(text).replace(/\//g, '-').replace(' ', 'T');
+	const ts = new Date(normalized).getTime();
+	return Number.isNaN(ts) ? null : ts;
 };
 
 /** 列表项补充展示字段，避免模板内重复查找 */
@@ -278,6 +477,256 @@ const buildListOrders = () => {
 	return [{ property: 'createdDate', direction: 'DESC' }];
 };
 
+/** 批量模式下按操作类型过滤状态：派工=XINJIAN，完工/延期=DAIZHIXING */
+const getEffectiveStatuses = () => {
+	if (batchFlag.value && batchStatusFilter.value.length > 0) {
+		return batchStatusFilter.value;
+	}
+	return appliedStatuses.value;
+};
+
+const resetBatchState = () => {
+	batchFlag.value = false;
+	batchType.value = '';
+	batchStatusFilter.value = [];
+	selectedIds.value = [];
+	checkAll.value = false;
+	batchDialogShow.value = false;
+	batchData.value = {};
+};
+
+const isItemSelected = (id) => selectedIds.value.includes(id);
+
+const syncCheckAllState = () => {
+	if (!recordList.value.length) {
+		checkAll.value = false;
+		return;
+	}
+	checkAll.value = recordList.value.every((item) => selectedIds.value.includes(item.id));
+};
+
+const toggleItemSelect = (id) => {
+	if (!id) {
+		return;
+	}
+	const list = [...selectedIds.value];
+	const index = list.indexOf(id);
+	if (index >= 0) {
+		list.splice(index, 1);
+	} else {
+		list.push(id);
+	}
+	selectedIds.value = list;
+	syncCheckAllState();
+};
+
+const onBatchCheckAll = () => {
+	checkAll.value = !checkAll.value;
+	selectedIds.value = checkAll.value ? recordList.value.map((item) => item.id).filter(Boolean) : [];
+};
+
+/** 进入批量模式并刷新列表，与旧版 handleCheck 一致 */
+const onBatchEnter = (type) => {
+	batchType.value = type;
+	batchFlag.value = true;
+	selectedIds.value = [];
+	checkAll.value = false;
+	batchStatusFilter.value = type === 'dispatch' ? ['XINJIAN'] : ['DAIZHIXING'];
+	getRepairList(true);
+};
+
+const onBatchCancel = () => {
+	resetBatchState();
+	getRepairList(true);
+};
+
+const onBatchOpenDialog = () => {
+	const ids = selectedIds.value.filter(Boolean);
+	if (!ids.length) {
+		uni.showToast({ title: $t('device.repairBatchSelectTask'), icon: 'none' });
+		return;
+	}
+	batchData.value = {};
+	batchDialogShow.value = true;
+};
+
+const onBatchDialogClose = () => {
+	if (batchSubmitting.value) {
+		return;
+	}
+	batchDialogShow.value = false;
+	batchData.value = {};
+};
+
+const onBatchSelectMaintainer = () => {
+	if (!orgId.value) {
+		uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+		return;
+	}
+	batchMaintainerPickerShow.value = true;
+};
+
+const onBatchMaintainerConfirm = (users) => {
+	batchData.value = {
+		...batchData.value,
+		accountList: (users || []).map((user) => ({
+			id: user.id,
+			personName: user.personName || user.name || '',
+			name: user.name || user.personName || '',
+		})),
+	};
+	batchMaintainerPickerShow.value = false;
+};
+
+const onBatchSelectSafetyLeader = () => {
+	if (!orgId.value) {
+		uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+		return;
+	}
+	batchSafetyLeaderPickerShow.value = true;
+};
+
+const onBatchSafetyLeaderConfirm = (users) => {
+	const user = users && users[0];
+	if (user) {
+		batchData.value = {
+			...batchData.value,
+			headOfSecurityAccount: {
+				id: user.id,
+				personName: user.personName || user.name || '',
+				name: user.name || user.personName || '',
+			},
+		};
+	}
+	batchSafetyLeaderPickerShow.value = false;
+};
+
+const openBatchDatetimePicker = (field) => {
+	batchDatetimePickerField.value = field;
+	const currentValue = batchData.value[field];
+	batchDatetimePickerValue.value = currentValue || Date.now();
+	batchDatetimePickerShow.value = true;
+};
+
+const onBatchDatetimeConfirm = (event) => {
+	const ts = event?.value ?? batchDatetimePickerValue.value;
+	batchData.value = {
+		...batchData.value,
+		[batchDatetimePickerField.value]: ts,
+	};
+	batchDatetimePickerShow.value = false;
+};
+
+const validateBatchDispatch = () => {
+	if (!batchData.value.accountList?.length) {
+		uni.showToast({ title: $t('device.repairTaskValidateMaintainer'), icon: 'none' });
+		return false;
+	}
+	return true;
+};
+
+const validateBatchDelay = () => {
+	if (!(batchData.value.delayDescription || '').trim()) {
+		uni.showToast({ title: $t('device.repairBatchValidateDelayDesc'), icon: 'none' });
+		return false;
+	}
+	return true;
+};
+
+const validateBatchFinished = () => {
+	if (!batchData.value.maintTaskStartDate) {
+		uni.showToast({ title: $t('device.repairBatchValidateActualStart'), icon: 'none' });
+		return false;
+	}
+	if (!batchData.value.maintTaskEndDate) {
+		uni.showToast({ title: $t('device.repairBatchValidateActualEnd'), icon: 'none' });
+		return false;
+	}
+	if (batchData.value.maintTaskStartDate >= batchData.value.maintTaskEndDate) {
+		uni.showToast({ title: $t('device.repairBatchValidateTimeOrder'), icon: 'none' });
+		return false;
+	}
+	return true;
+};
+
+const finishBatchOperation = async (message) => {
+	uni.showToast({ title: message, icon: 'none' });
+	batchDialogShow.value = false;
+	resetBatchState();
+	await Promise.all([fetchRepairTaskCount(), getRepairList(true)]);
+};
+
+const onBatchDialogConfirm = async () => {
+	if (batchSubmitting.value) {
+		return;
+	}
+	const ids = selectedIds.value.filter(Boolean);
+	if (!ids.length) {
+		uni.showToast({ title: $t('device.repairBatchSelectTask'), icon: 'none' });
+		return;
+	}
+
+	let payload = null;
+	if (batchType.value === 'dispatch') {
+		if (!validateBatchDispatch()) {
+			return;
+		}
+		payload = {
+			ids,
+			accountList: batchData.value.accountList,
+			headOfSecurityAccount: batchData.value.headOfSecurityAccount || null,
+			cooperateWithStaff: batchData.value.cooperateWithStaff || '',
+		};
+	} else if (batchType.value === 'delay') {
+		if (!validateBatchDelay()) {
+			return;
+		}
+		payload = {
+			ids,
+			delayDescription: (batchData.value.delayDescription || '').trim(),
+		};
+	} else if (batchType.value === 'finished') {
+		if (!validateBatchFinished()) {
+			return;
+		}
+		payload = {
+			ids,
+			completeDesc: batchData.value.completeDesc || '',
+			maintTaskStartDate: batchData.value.maintTaskStartDate,
+			maintTaskEndDate: batchData.value.maintTaskEndDate,
+		};
+	} else {
+		return;
+	}
+
+	batchSubmitting.value = true;
+	try {
+		let res = null;
+		if (batchType.value === 'dispatch') {
+			res = await API.repair.batchDispatchRepairTasks(payload);
+		} else if (batchType.value === 'delay') {
+			res = await API.repair.batchDelayRepairTasks(payload);
+		} else if (batchType.value === 'finished') {
+			res = await API.repair.batchCompleteRepairTasks(payload);
+		}
+		if (res?.status === 'success') {
+			const successMap = {
+				dispatch: $t('device.repairBatchDispatchSuccess'),
+				delay: $t('device.repairBatchDelaySuccess'),
+				finished: $t('device.repairBatchCompleteSuccess'),
+			};
+			await finishBatchOperation(res.data || successMap[batchType.value]);
+			return;
+		}
+		uni.showToast({ title: res?.message || $t('device.repairBatchSubmitFail'), icon: 'none' });
+	} catch (error) {
+		console.error('[设备维修] 批量处理失败:', error);
+		uni.showToast({ title: $t('device.repairBatchSubmitFail'), icon: 'none' });
+	} finally {
+		batchSubmitting.value = false;
+	}
+};
+
 /** 组装列表/统计查询条件（与旧版 eqtrepairmain 一致：taskType=WEIXIU + processTodo + 可选状态/搜索） */
 const buildListConditionChildren = (includeProcessTodo = true) => {
 	const children = [
@@ -322,10 +771,11 @@ const buildListConditionChildren = (includeProcessTodo = true) => {
 		});
 	}
 
-	if (appliedStatuses.value.length > 0) {
+	const effectiveStatuses = getEffectiveStatuses();
+	if (effectiveStatuses.length > 0) {
 		children.push({
 			property: 'status',
-			value: [...appliedStatuses.value],
+			value: [...effectiveStatuses],
 			operator: 'IN',
 			connect: 'SINGLE',
 			children: null,
@@ -474,6 +924,7 @@ const onTabChange = (tab, index) => {
 	if (activeTabIndex.value === index) {
 		return;
 	}
+	resetBatchState();
 	activeTabIndex.value = index;
 	activeTabKey.value = tab.key;
 	getRepairList(true);
@@ -521,10 +972,6 @@ const onFilterConfirm = () => {
 };
 
 const onCardClick = (item) => {
-	console.log('item++++___+++++', item);
-
-	debugger
-
 	if (!item?.id) {
 		return;
 	}
@@ -532,21 +979,21 @@ const onCardClick = (item) => {
 		uni.navigateTo({
 			url: `/pages/repair/repair-pending-execution?id=${item.id}`,
 		});
-		// uni.navigateTo({
-		// 	url: `/pages/repair/repair-info?id=${item.id}`,
-		// 	fail: () => {
-		// 		uni.showToast({ title: $t('device.repairDetailPending'), icon: 'none' });
-		// 	},
-		// });
-	} else {
+		return;
+	}
+	if (item.status === 'YIZHIXING') {
 		uni.navigateTo({
-			url: `/pages/repair/repair-info?id=${item.id}`,
-			fail: () => {
-				uni.showToast({ title: $t('device.repairDetailPending'), icon: 'none' });
-			},
+			url: `/pages/repair/repair-pending-acceptance?id=${item.id}`,
 		});
-	};
-}
+		return;
+	}
+	uni.navigateTo({
+		url: `/pages/repair/repair-info?id=${item.id}`,
+		fail: () => {
+			uni.showToast({ title: $t('device.repairDetailPending'), icon: 'none' });
+		},
+	});
+};
 
 const onCreateTap = () => {
 	uni.navigateTo({
@@ -585,6 +1032,7 @@ onLoad(() => {
 
 <style lang="scss" scoped>
 .rp-page {
+	--rp-bottom-bar-height: calc(120rpx + env(safe-area-inset-bottom));
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
@@ -604,10 +1052,15 @@ onLoad(() => {
 
 .rp-body {
 	flex: 1;
-	min-height: 0;
+	min-height: 1000rpx;
+	height: 0;
 	position: relative;
 	display: flex;
 	flex-direction: column;
+	overflow: hidden;
+	/* 为底部悬浮「创建维修单」预留高度，列表滚动区域止于按钮上方 */
+	padding-bottom: var(--rp-bottom-bar-height);
+	box-sizing: border-box;
 }
 
 .rp-filter-popup {
@@ -962,16 +1415,247 @@ onLoad(() => {
 	opacity: 1;
 }
 
+.rp-batch-bar {
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16rpx 24rpx;
+	background-color: #ffffff;
+	box-sizing: border-box;
+}
+
+.rp-batch-spacer {
+	flex: 1;
+	min-width: 0;
+}
+
+.rp-batch-check-all {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 12rpx;
+}
+
+.rp-batch-check-all-txt {
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 40rpx;
+}
+
+.rp-batch-actions {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 24rpx;
+	flex-shrink: 0;
+}
+
+.rp-batch-action {
+	font-size: 28rpx;
+	color: $mainColor;
+	line-height: 40rpx;
+}
+
+.rp-batch-action--hover {
+	opacity: 0.75;
+}
+
+.rp-check-box {
+	width: 36rpx;
+	height: 36rpx;
+	border-radius: 8rpx;
+	border: 2rpx solid #cccccc;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	background-color: #ffffff;
+}
+
+.rp-check-box--on {
+	border-color: $mainColor;
+	background-color: $mainColor;
+}
+
+.rp-card-check {
+	position: absolute;
+	left: 24rpx;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 2;
+}
+
+.rp-batch-dialog {
+	width: 640rpx;
+	max-width: 92vw;
+	padding: 32rpx;
+	box-sizing: border-box;
+	background-color: #ffffff;
+	border-radius: 24rpx;
+}
+
+.rp-batch-dialog-title {
+	display: block;
+	font-size: 32rpx;
+	font-weight: 600;
+	color: $textColor;
+	line-height: 44rpx;
+	text-align: center;
+	margin-bottom: 24rpx;
+}
+
+.rp-batch-field {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16rpx;
+	padding: 20rpx 0;
+	border-bottom: 1rpx solid #f0f0f0;
+	box-sizing: border-box;
+}
+
+.rp-batch-field--block {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.rp-batch-field--select {
+	cursor: pointer;
+}
+
+.rp-batch-field--hover {
+	opacity: 0.88;
+}
+
+.rp-batch-field-label-row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 4rpx;
+	flex-shrink: 0;
+}
+
+.rp-batch-field-label {
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 40rpx;
+	flex-shrink: 0;
+}
+
+.rp-batch-required {
+	font-size: 28rpx;
+	color: #ff4d4f;
+	line-height: 40rpx;
+}
+
+.rp-batch-field-right {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8rpx;
+}
+
+.rp-batch-field-value {
+	flex: 1;
+	min-width: 0;
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 40rpx;
+	text-align: right;
+}
+
+.rp-batch-field-value--empty {
+	color: #999999;
+}
+
+.rp-batch-input {
+	flex: 1;
+	min-width: 0;
+	height: 40rpx;
+	font-size: 28rpx;
+	color: $textColor;
+	text-align: right;
+}
+
+.rp-batch-input-ph {
+	color: #bbbbbb;
+}
+
+.rp-batch-textarea {
+	width: 100%;
+	min-height: 160rpx;
+	margin-top: 12rpx;
+	padding: 16rpx;
+	font-size: 28rpx;
+	color: $textColor;
+	line-height: 40rpx;
+	background-color: #f7f8fa;
+	border-radius: 12rpx;
+	box-sizing: border-box;
+}
+
+.rp-batch-textarea-ph {
+	color: #bbbbbb;
+}
+
+.rp-batch-dialog-actions {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 24rpx;
+	margin-top: 32rpx;
+}
+
+.rp-batch-dialog-btn {
+	flex: 1;
+	height: 80rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 16rpx;
+	box-sizing: border-box;
+}
+
+.rp-batch-dialog-btn--cancel {
+	border: 2rpx solid $mainColor;
+	background-color: #ffffff;
+}
+
+.rp-batch-dialog-btn--confirm {
+	background-color: $mainColor;
+}
+
+.rp-batch-dialog-btn--active {
+	opacity: 0.88;
+}
+
+.rp-batch-dialog-btn-txt {
+	font-size: 30rpx;
+	color: #ffffff;
+	font-weight: 500;
+}
+
+.rp-batch-dialog-btn-txt--cancel {
+	color: $mainColor;
+}
+
 .rp-list-scroll {
 	flex: 1;
-	height: 0;
+	width: 100%;
+	height: 100%;
 	min-height: 0;
-	overflow: hidden;
 	box-sizing: border-box;
 }
 
 .rp-list-pad {
-	padding: 20rpx 24rpx 200rpx;
+	padding: 20rpx 24rpx 40rpx;
 	box-sizing: border-box;
 }
 
@@ -988,6 +1672,10 @@ onLoad(() => {
 	background-repeat: no-repeat;
 	background-size: 100% 100%;
 	background-position: center 2px;
+}
+
+.rp-card:has(.rp-card-check) {
+	padding-left: 80rpx;
 }
 
 .rp-card--hover {

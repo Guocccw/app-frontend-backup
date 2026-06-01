@@ -23,3 +23,18 @@ export const updateRepairTask = async (id, data = {}) => {
     method: 'PUT',
   });
 };
+
+/** 批量派工 */
+export const batchDispatchRepairTasks = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks/batchDispatch', data);
+};
+
+/** 批量完工 */
+export const batchCompleteRepairTasks = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks/batchComplete', data);
+};
+
+/** 批量延期说明 */
+export const batchDelayRepairTasks = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks/batchDelay', data);
+};

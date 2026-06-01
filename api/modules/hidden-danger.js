@@ -112,8 +112,22 @@ export const actButtonByBtnID = async (params = {}) => {
   );
 };
 
+// 获取下一节点可选处理人
+export const getProcessUser = async (params = {}) => {
+  const { pageKey, orgId, workflowNextProcDTO } = params;
+  return await POST(
+    `/leapower-workflow/w/wfTask/startGetProcessUser/${pageKey}/${orgId}`,
+    workflowNextProcDTO
+  );
+};
+
 // 删除隐患登记（缺陷登记）
 export const deleteReport = async (params = {}) => {
   const { id = null } = params;
   return await DELETE(`/imom-business-equipment/w/bugReports/${id}/delete`, {});
+};
+
+/** 故障信息列表（多选弹框，与旧版 listMulti from=fault 一致） */
+export const getFaults = async (params = {}) => {
+  return await POST('/imom-business-equipment/w/faults', params);
 };

@@ -321,40 +321,61 @@ const onFilterConfirm = () => {
 	getHiddenDangerList(true);
 };
 
-/** 进入隐患审核页（可编辑审核表单）的状态 */
-const REVIEW_NAV_STATUS_KEYS = ['new', 'returned', 'processing'];
+/** 进入隐患审核页（可编辑 + 工作流确认）的状态 */
+const REVIEW_NAV_STATUS_KEYS = [];
 
 /** 进入隐患信息页：待审核可撤回，已验收为只读详情 */
-const INFO_NAV_STATUS_KEYS = ['audit', 'accepted'];
+const INFO_NAV_STATUS_KEYS = ['accepted'];
 
 const onCardClick = (item) => {
-	const statusKey = item?.statusKey;
-	if (!statusKey) {
-		return;
-	}
+	const statusCode = normalizeStatusCode(item.status);
+	const isWaitForMe = activeProcessTodo.value === '0';
+	const isCreatedByMe = activeProcessTodo.value === '1';
 
-	if (normalizeStatusCode(item.status) === 'XINJIAN') {
+	if (statusCode === 'XINJIAN' || statusCode === 'TUIHUI') {
 		uni.navigateTo({
 			url: `/pages/hidden-danger-manage/add-hidden-danger?id=${item.id}`
 		});
 		return;
 	}
 
-	if (REVIEW_NAV_STATUS_KEYS.includes(statusKey)) {
+	// 待审核：待我处理进审核页（工作流按钮）；已发起进详情（可撤回）
+	if (statusCode === 'DAISHENHE') {
+		if (isCreatedByMe) {
+			uni.navigateTo({
+				url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=audit`
+			});
+			return;
+		}
 		uni.navigateTo({
-			url: `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&status=${statusKey}`
+			url: `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`
 		});
 		return;
 	}
 
-	if (INFO_NAV_STATUS_KEYS.includes(statusKey)) {
+	if (statusCode === 'YISHENHE') {
 		uni.navigateTo({
-			url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey}`
+			url: `/pages/hidden-danger-manage/hidden-danger-processing?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`
 		});
 		return;
 	}
 
-	uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+	const statusKey = item?.statusKey;
+	if (!statusKey) {
+		uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+		return;
+	}
+
+	if (INFO_NAV_STATUS_KEYS.includes(statusKey) || statusCode === 'YICHULI') {
+		uni.navigateTo({
+			url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey || 'accepted'}`
+		});
+		return;
+	}
+
+	uni.navigateTo({
+		url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey}`
+	});
 };
 
 const onCreateTap = () => {
@@ -402,10 +423,10 @@ const parseBugReportRows = (res) => {
 
 /** 组装列表/统计查询条件（与旧版 bugmain 一致：processTodo + 可选状态/搜索） */
 const buildListConditionChildren = () => {
-	// {  "condition": 
+	// {  "condition":
 	// { "property": null, "value": null, "type": null, "operator": null, "connect": "OR",
-	//  "children": [{ "property": "equipment.code", "value": ["得到"], 
-	// "operator": "LIKE", "connect": "SINGLE", "children": null }, 
+	//  "children": [{ "property": "equipment.code", "value": ["得到"],
+	// "operator": "LIKE", "connect": "SINGLE", "children": null },
 
 	const children = [
 		{
@@ -585,6 +606,8 @@ onShow(() => {
 });
 
 onLoad(() => {
+	// console.log('哈哈哈', userStore.userInfo)
+	// debugger
 	fetchBugReportWorkFlowCountStateNum();
 	getHiddenDangerList(true);
 });

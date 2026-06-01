@@ -223,6 +223,9 @@
     <org-account-picker-popup :show="safetyLeaderPickerShow" :default-user="safetyLeaderDefaultUser"
       @close="safetyLeaderPickerShow = false" @confirm="onSafetyLeaderConfirm" />
 
+    <org-account-picker-popup :show="maintainerPickerShow" :title="$t('device.repairTaskMaintainer')" multiple
+      :default-user="maintainerDefaultUsers" @close="maintainerPickerShow = false" @confirm="onMaintainerConfirm" />
+
     <service-dept-picker-popup :show="serviceDeptPickerShow" :mode="serviceDeptPickerMode"
       :selected-id="form.serviceDeptId" @close="serviceDeptPickerShow = false" @confirm="onServiceDeptConfirm" />
   </view>
@@ -260,6 +263,8 @@ const maintItemPopupShow = ref(false);
 const editingMaintItem = ref(null);
 
 const selectedEquipment = ref(null);
+/** 维修人多选列表，与后端 accountList 对齐 */
+const maintainerList = ref([]);
 /** 风险控制列表，字段与后端 riskList / dangerWorkRiskList 对齐 */
 const riskList = ref([]);
 
@@ -276,7 +281,6 @@ const form = reactive({
   specialtyLabel: '',
   specialtyValue: null,
   maintainerLabel: '',
-  maintainerId: '',
   safetyLeaderLabel: '',
   safetyLeaderId: '',
   cooperateStaff: '',
@@ -294,6 +298,7 @@ const datetimePickerField = ref('');
 const inOutPickerShow = ref(false);
 const specialtyPickerShow = ref(false);
 const safetyLeaderPickerShow = ref(false);
+const maintainerPickerShow = ref(false);
 const serviceDeptPickerShow = ref(false);
 
 const IN_OUT_OPTIONS = [
@@ -325,6 +330,16 @@ const safetyLeaderDefaultUser = computed(() => {
     name: form.safetyLeaderLabel,
   };
 });
+
+/** 维修人弹框回显：多选传数组 */
+const maintainerDefaultUsers = computed(() => maintainerList.value.slice());
+
+const syncMaintainerLabel = () => {
+  form.maintainerLabel = maintainerList.value
+    .map((row) => row.personName || row.name || '')
+    .filter(Boolean)
+    .join(',');
+};
 
 const onSelectBugReport = () => {
   if (!orgId.value) {
@@ -494,7 +509,23 @@ const onSpecialtyConfirm = (e) => {
 };
 
 const onSelectMaintainer = () => {
-  uni.showToast({ title: $t('device.repairTaskMaintainerPending'), icon: 'none' });
+  if (!orgId.value) {
+    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    return;
+  }
+  maintainerPickerShow.value = true;
+};
+
+const onMaintainerConfirm = (users) => {
+  maintainerList.value = (users || [])
+    .filter((user) => user && user.id)
+    .map((user) => ({
+      id: user.id,
+      personName: user.personName || user.name || '',
+      name: user.personName || user.name || '',
+    }));
+  syncMaintainerLabel();
+  maintainerPickerShow.value = false;
 };
 
 const onSelectSafetyLeader = () => {
@@ -584,7 +615,7 @@ const validateForm = () => {
     uni.showToast({ title: $t('device.repairTaskValidateInOut'), icon: 'none' });
     return false;
   }
-  if (!form.maintainerLabel) {
+  if (!maintainerList.value.length) {
     uni.showToast({ title: $t('device.repairTaskValidateMaintainer'), icon: 'none' });
     return false;
   }
