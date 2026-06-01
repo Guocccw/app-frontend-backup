@@ -65,7 +65,7 @@
         </view>
         <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
           :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
-          </view>
+      </view>
     </custom-selector-popup>
   </view>
 </template>
@@ -232,10 +232,6 @@ const openAreaSelector = async () => {
   }
 };
 
-const closeAreaSelector = () => {
-  showAreaPicker.value = false;
-};
-
 const resetPicker = () => {
   pickerPath.value = [];
 };
@@ -372,6 +368,8 @@ onLoad(async options => {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
+
 .manufacturing-log-page {
   position: relative;
   min-height: 100vh;
@@ -394,13 +392,7 @@ onLoad(async options => {
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  min-height: 50px;
-  padding: 4px 0;
-  gap: 16px;
-  border-bottom: 1px solid #f0f0f0;
-  box-sizing: border-box;
+  @include record-form-row;
 }
 
 .form-row.selectable:active {
@@ -408,26 +400,15 @@ onLoad(async options => {
 }
 
 .form-label {
-  flex: 0 0 92px;
-  color: #666666;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-label;
 }
 
 .form-value-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  flex: 1;
-  gap: 6px;
+  @include record-form-value-wrap;
 }
 
 .form-value {
-  min-width: 0;
-  color: #333333;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-value;
 }
 
 .path-value {

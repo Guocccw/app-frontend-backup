@@ -6,32 +6,43 @@
       <view class="form-panel">
         <view class="form-row">
           <text class="form-label">工艺段</text>
-          <text class="form-value path-value">{{ pathLabel }}</text>
+          <view class="form-value-wrap">
+            <text class="form-value path-value">{{ pathLabel }}</text>
+          </view>
         </view>
+
         <view class="form-row">
           <text class="form-label">停机位置</text>
-          <text class="form-value path-value">{{ equipmentLabel }}</text>
+          <view class="form-value-wrap">
+            <text class="form-value path-value">{{ equipmentLabel }}</text>
+          </view>
         </view>
-        <view class="form-row">
+
+        <view class="form-row-compact">
           <text class="form-label">停机时长</text>
-          <text class="form-value time-value">{{ stopTimeLabel }}</text>
+          <view class="form-value-wrap time-value-wrap">
+            <text v-for="(line, index) in stopTimeLines" :key="index" class="form-value time-value">{{ line }}</text>
+          </view>
         </view>
 
         <view class="form-row">
           <text class="form-label">拆分段数</text>
-          <view class="segment-tabs">
-            <view class="segment-tab" :class="{ active: segmentCount === 2 }" @tap="setSegmentCount(2)">2</view>
-            <view class="segment-tab" :class="{ active: segmentCount === 3 }" @tap="setSegmentCount(3)">3</view>
+          <view class="toggle-group">
+            <view class="toggle-option" :class="{ active: segmentCount === 2 }" @tap="setSegmentCount(2)">2段</view>
+            <view class="toggle-option" :class="{ active: segmentCount === 3 }" @tap="setSegmentCount(3)">3段</view>
           </view>
         </view>
 
-        <view class="split-time-card">
-          <view class="split-time-row">
-            <text class="split-time-label">拆分时刻点 1</text>
+        <view class="form-row datetime-row">
+          <text class="form-label">拆分时刻点1</text>
+          <view class="datetime-wrap">
             <uni-datetime-picker v-model="splitPoint1" type="datetime" :clear-icon="false" return-type="string" />
           </view>
-          <view v-if="segmentCount === 3" class="split-time-row">
-            <text class="split-time-label">拆分时刻点 2</text>
+        </view>
+
+        <view v-if="segmentCount === 3" class="form-row datetime-row">
+          <text class="form-label">拆分时刻点2</text>
+          <view class="datetime-wrap">
             <uni-datetime-picker v-model="splitPoint2" type="datetime" :clear-icon="false" return-type="string" />
           </view>
         </view>
@@ -43,36 +54,41 @@
           <text class="segment-title">段{{ index + 1 }}</text>
         </view>
 
-        <view class="range-row">
-          <text class="range-label">停机开始时间</text>
-          <text class="range-value">{{ formatDateTime(segmentRanges[index]?.start) }}</text>
-        </view>
-        <view class="range-row">
-          <text class="range-label">停机结束时间</text>
-          <text class="range-value">{{ formatDateTime(segmentRanges[index]?.end) }}</text>
+        <view class="form-row">
+          <text class="form-label">停机开始时间</text>
+          <view class="form-value-wrap">
+            <text class="form-value time-value">{{ formatDateTime(segmentRanges[index]?.start) }}</text>
+          </view>
         </view>
 
-        <view class="form-row compact">
+        <view class="form-row">
+          <text class="form-label">停机结束时间</text>
+          <view class="form-value-wrap">
+            <text class="form-value time-value">{{ formatDateTime(segmentRanges[index]?.end) }}</text>
+          </view>
+        </view>
+
+        <view class="form-row">
           <text class="form-label">停机分类</text>
-          <view class="type-tabs">
-            <view class="type-tab is-normal" :class="{ active: segment.stopType === 'normal' }"
+          <view class="toggle-group">
+            <view class="toggle-option" :class="{ active: segment.stopType === 'normal' }"
               @tap="setStopType(index, 'normal')">
               正常停机
             </view>
-            <view class="type-tab is-exception" :class="{ active: segment.stopType === 'exception' }"
+            <view class="toggle-option" :class="{ active: segment.stopType === 'exception' }"
               @tap="setStopType(index, 'exception')">
               异常停机
             </view>
           </view>
         </view>
 
-        <view class="form-row compact selectable">
+        <view class="form-row selectable">
           <text class="form-label">停机原因</text>
           <picker class="reason-picker" mode="selector" :range="getReasonLabels(segment)"
             :value="getReasonIndex(segment)" :disabled="dictStore.loading || !getReasonItems(segment).length"
             @change="handleReasonChange(index, $event)">
-            <view class="picker-value">
-              <text class="picker-text" :class="{ placeholder: !segment.selectedReason }">
+            <view class="form-value-wrap">
+              <text class="form-value path-value" :class="{ placeholder: !segment.selectedReason }">
                 {{ getReasonText(segment) }}
               </text>
               <uni-icons type="bottom" size="16" color="#b8b8b8"></uni-icons>
@@ -80,13 +96,13 @@
           </picker>
         </view>
 
-        <view v-if="segment.stopType === 'exception'" class="form-row compact selectable">
+        <view v-if="segment.stopType === 'exception'" class="form-row selectable">
           <text class="form-label">停机说明</text>
           <picker class="reason-picker" mode="selector" :range="getExplainLabels(segment)"
             :value="getExplainIndex(segment)" :disabled="explainLoading || !getExplainItems(segment).length"
             @change="handleExplainChange(index, $event)">
-            <view class="picker-value">
-              <text class="picker-text" :class="{ placeholder: !segment.selectedExplain }">
+            <view class="form-value-wrap">
+              <text class="form-value path-value" :class="{ placeholder: !segment.selectedExplain }">
                 {{ getExplainText(segment) }}
               </text>
               <uni-icons type="bottom" size="16" color="#b8b8b8"></uni-icons>
@@ -95,6 +111,7 @@
         </view>
 
         <view class="desc-section">
+          <text class="desc-title">停机说明</text>
           <textarea v-model="segment.remark" class="desc-textarea" maxlength="500" placeholder="请输入停机说明..."
             placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
         </view>
@@ -159,12 +176,12 @@ const originalEnd = computed(() => {
   return durationEnd || Date.now();
 });
 
-const stopTimeLabel = computed(() => {
-  if (!originalStart.value) return '未填写';
+const stopTimeLines = computed(() => {
+  if (!originalStart.value) return ['未填写'];
   const endText = pickTime(stopRecord.value, ['end', 'endTime', 'resumeTime', 'finishTime'])
-    ? formatDateTime(originalEnd.value)
-    : `${formatDateTime(originalEnd.value)}（按当前/持续时长）`;
-  return `${formatDateTime(originalStart.value)} ~ ${endText}`;
+    ? formatDateTimeShort(originalEnd.value)
+    : `${formatDateTimeShort(originalEnd.value)}（按当前/持续时长）`;
+  return [`${formatDateTimeShort(originalStart.value)} 至`, endText];
 });
 
 const segmentRanges = computed(() => {
@@ -239,6 +256,18 @@ const formatDateTime = value => {
   const minute = String(date.getMinutes()).padStart(2, '0');
   const second = String(date.getSeconds()).padStart(2, '0');
   return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+};
+
+const formatDateTimeShort = value => {
+  const timestamp = normalizeTimestamp(value);
+  if (timestamp === null) return '未填写';
+  const date = new Date(timestamp);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hour}:${minute}`;
 };
 
 const clone = value => JSON.parse(JSON.stringify(value || {}));
@@ -500,10 +529,12 @@ onLoad(async options => {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
+
 .stop-split-page {
   position: relative;
   min-height: 100vh;
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: #f5f5f5;
   color: #222222;
@@ -511,50 +542,45 @@ onLoad(async options => {
 }
 
 .page-scroll {
-  height: calc(100vh - 88px - env(safe-area-inset-bottom));
+  height: calc(100vh - 96px - env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .form-panel,
 .segment-panel {
   margin-top: 12px;
-  padding: 16px 12px;
+  padding: 16px 12px 0;
   background: #ffffff;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 4px 0;
-  gap: 16px;
-  border-bottom: 1px solid #f0f0f0;
-  box-sizing: border-box;
-}
-
-.form-row.compact {
-  min-height: 44px;
+  @include record-form-row;
 }
 
 .form-row.selectable:active {
   opacity: 0.78;
 }
 
+.form-row-compact {
+  @include record-form-row(67px);
+}
+
 .form-label {
-  flex: 0 0 92px;
-  color: #555555;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-label;
+}
+
+.form-value-wrap {
+  @include record-form-value-wrap;
 }
 
 .form-value {
-  min-width: 0;
-  flex: 1;
-  color: #333333;
-  font-size: 15px;
-  line-height: 22px;
-  text-align: right;
+  @include record-form-value(#757575, 14px);
+}
+
+.form-value.placeholder {
+  color: #b8b8b8;
 }
 
 .path-value {
@@ -563,76 +589,78 @@ onLoad(async options => {
   white-space: nowrap;
 }
 
+.time-value-wrap {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
 .time-value {
+  min-width: 0;
+  text-align: right;
   word-break: break-word;
 }
 
-.segment-count {
-  padding-top: 14px;
-}
-
-.field-title {
-  display: block;
-  color: #555555;
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.segment-tabs,
-.type-tabs {
+.toggle-group {
   display: flex;
-  gap: 8px;
+  justify-content: flex-end;
   flex: 1;
+  gap: 8px;
+  min-width: 0;
 }
 
-.segment-tabs {
-  padding-left: 200rpx;
-}
-
-.segment-tab,
-.type-tab {
+.toggle-option {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
-  flex: 1;
-  border: 1px solid #d7d7d7;
-  border-radius: 6px;
-  color: #555555;
-  font-size: 14px;
-  line-height: 20px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 31px;
+  color: #333333;
+  font-size: 15px;
+  line-height: 32px;
+  text-align: center;
+  white-space: nowrap;
   box-sizing: border-box;
+  background: #f5f5f5;
 }
 
-.segment-tab.active,
-.type-tab.active {
-  border-color: #1778fd;
-  background: #1778fd;
-  color: #ffffff;
-  font-weight: 600;
+.toggle-option.active {
+  background: rgba(23, 120, 253, 0.1);
+  color: #1778fd;
 }
 
-.split-time-card {
-  margin-top: 14px;
+.datetime-row {
+  align-items: center;
 }
 
-.split-time-row {
-  padding: 8px 0;
+.datetime-wrap {
+  flex: 1;
+  min-width: 0;
 }
 
-.split-time-label,
-.range-label {
-  display: block;
-  color: #555555;
-  font-size: 14px;
-  line-height: 20px;
+:deep(.uni-date-x) {
+  width: 100%;
+}
+
+:deep(.uni-date__x-input) {
+  color: #333333;
+  font-size: 28rpx;
+  text-align: right;
+}
+
+:deep(.uni-date__icon-clear) {
+  display: none;
 }
 
 .segment-title-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  min-height: 28px;
+  margin-bottom: 8px;
 }
 
 .segment-dot {
@@ -649,64 +677,37 @@ onLoad(async options => {
   line-height: 22px;
 }
 
-.range-row {
-  margin-bottom: 8px;
-}
-
-.range-value {
-  display: block;
-  margin-top: 2px;
-  color: #333333;
-  font-size: 14px;
-  line-height: 20px;
-}
-
 .reason-picker {
   flex: 1;
   min-width: 0;
 }
 
-.picker-value {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  min-width: 0;
+.desc-section {
+  padding: 15px 0 14px;
+  border-bottom: 1px solid #f0f0f0;
+  box-sizing: border-box;
 }
 
-.picker-text {
-  min-width: 0;
-  color: #333333;
+.desc-title {
+  display: block;
+  color: #666666;
   font-size: 15px;
   line-height: 22px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.picker-text.placeholder {
-  color: #b8b8b8;
-}
-
-.desc-section {
-  padding-top: 12px;
 }
 
 .desc-textarea {
   width: 100%;
-  min-height: 76px;
-  padding: 10px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  min-height: 120px;
+  margin-top: 12px;
   color: #333333;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 15px;
+  line-height: 22px;
   box-sizing: border-box;
-  background: #ffffff;
 }
 
-.desc-placeholder {
-  color: #b8b8b8;
+:deep(.desc-placeholder) {
+  color: #999999;
+  font-size: 15px;
 }
 
 .bottom-actions {
@@ -715,19 +716,21 @@ onLoad(async options => {
   right: 0;
   bottom: 0;
   z-index: 20;
-  display: flex;
-  gap: 12px;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-  background: #ffffff;
-  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.04);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 12px calc(12px + env(safe-area-inset-bottom));
+  background: #f7f7f7;
   box-sizing: border-box;
 }
 
 .action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 44px;
-  flex: 1;
-  border-radius: 6px;
-  border: 0;
+  margin: 0;
+  border-radius: 3px;
   font-size: 15px;
   line-height: 44px;
 }
@@ -737,7 +740,8 @@ onLoad(async options => {
 }
 
 .cancel-btn {
-  background: #f2f2f2;
+  border: 1px solid #dddddd;
+  background: #ffffff;
   color: #333333;
 }
 
@@ -747,11 +751,22 @@ onLoad(async options => {
 }
 
 .confirm-btn.disabled {
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .btn-hover,
 .confirm-hover {
-  opacity: 0.82;
+  opacity: 0.86;
+}
+
+@media screen and (max-width: 340px) {
+  .toggle-group {
+    gap: 6px;
+  }
+
+  .toggle-option {
+    padding: 0 6px;
+    font-size: 14px;
+  }
 }
 </style>

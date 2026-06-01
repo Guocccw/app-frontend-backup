@@ -18,23 +18,17 @@
           </view>
         </view>
 
-        <view class="form-row">
+        <view class="form-row-compact">
           <text class="form-label">停机时长</text>
-          <view class="form-value-wrap">
-            <text class="form-value time-value">{{ stopTimeLabel }}</text>
+          <view class="form-value-wrap time-value-wrap">
+            <text v-for="(line, index) in stopTimeLines" :key="index" class="form-value time-value">{{ line }}</text>
           </view>
         </view>
 
         <view class="form-row selectable">
           <text class="form-label">停机原因</text>
-          <picker
-            class="reason-picker"
-            mode="selector"
-            :range="reasonLabels"
-            :value="reasonIndex"
-            :disabled="dictStore.loading || !reasonItems.length"
-            @change="handleReasonChange"
-          >
+          <picker class="reason-picker" mode="selector" :range="reasonLabels" :value="reasonIndex"
+            :disabled="dictStore.loading || !reasonItems.length" @change="handleReasonChange">
             <view class="form-value-wrap">
               <text class="form-value path-value" :class="{ placeholder: !selectedReason }">{{ reasonText }}</text>
               <uni-icons type="bottom" size="16" color="#b8b8b8"></uni-icons>
@@ -44,14 +38,8 @@
 
         <view v-if="stopType === 'exception'" class="form-row selectable">
           <text class="form-label">停机说明</text>
-          <picker
-            class="reason-picker"
-            mode="selector"
-            :range="explainLabels"
-            :value="explainIndex"
-            :disabled="explainLoading || !explainItems.length"
-            @change="handleExplainChange"
-          >
+          <picker class="reason-picker" mode="selector" :range="explainLabels" :value="explainIndex"
+            :disabled="explainLoading || !explainItems.length" @change="handleExplainChange">
             <view class="form-value-wrap">
               <text class="form-value path-value" :class="{ placeholder: !selectedExplain }">{{ explainText }}</text>
               <uni-icons type="bottom" size="16" color="#b8b8b8"></uni-icons>
@@ -60,30 +48,17 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">停机说明（可编辑）</text>
-          <textarea
-            v-model="form.remark"
-            class="desc-textarea"
-            maxlength="500"
-            placeholder="请输入停机说明..."
-            placeholder-class="desc-placeholder"
-            :cursor-spacing="120"
-            :show-confirm-bar="false"
-          />
+          <text class="desc-title">停机说明</text>
+          <textarea v-model="form.remark" class="desc-textarea" maxlength="500" placeholder="请输入停机说明..."
+            placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
         </view>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
       <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">取消</button>
-      <button
-        class="action-btn confirm-btn"
-        hover-class="confirm-hover"
-        :class="{ disabled: submitting }"
-        :loading="submitting"
-        :disabled="submitting"
-        @tap="handleSubmit"
-      >
+      <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
+        :loading="submitting" :disabled="submitting" @tap="handleSubmit">
         保存
       </button>
     </view>
@@ -162,22 +137,23 @@ const pathLabel = computed(() => {
 const equipmentLabel = computed(() => {
   const equipment = stopRecord.value?.equipmentDTO || {};
   return valueOrFallback(
-    `${equipment.code ? `[${equipment.code}]` : ''}${equipment.name || ''}`.trim(),
+    `${equipment.code ? `[${equipment.code}]` : ''} ${equipment.name || ''}`.trim(),
     equipment.name,
     equipment.code,
     stopRecord.value?.tagCode
   );
 });
 
-const stopTimeLabel = computed(() => {
+// 停机时长展示：起止时间分两行显示（首行带“至”），无法配对时回退为单行
+const stopTimeLines = computed(() => {
   const start = pickFirst(stopRecord.value, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']);
   const end = pickFirst(stopRecord.value, ['end', 'endTime', 'resumeTime', 'finishTime']);
   const duration = pickFirst(stopRecord.value, ['duration', 'stopDuration']);
   const startText = formatDateTimeShort(start);
   const endText = end ? formatDateTimeShort(end) : formatDateTimeShort(calcEndTime(start, duration));
-  if (!start && !end && !duration) return '未填写';
-  if (startText !== '未填写' && endText !== '未填写') return `${startText} ~ ${endText}`;
-  return `${startText} ${formatDuration(duration)}`;
+  if (!start && !end && !duration) return ['未填写'];
+  if (startText !== '未填写' && endText !== '未填写') return [`${startText} 至`, endText];
+  return [`${startText} ${formatDuration(duration)}`];
 });
 
 const valueOrFallback = (...values) => {
@@ -460,6 +436,8 @@ onLoad(async options => {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
+
 .stop-record-page {
   position: relative;
   min-height: 100vh;
@@ -483,13 +461,11 @@ onLoad(async options => {
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  min-height: 50px;
-  padding: 4px 0;
-  gap: 16px;
-  border-bottom: 1px solid #f0f0f0;
-  box-sizing: border-box;
+  @include record-form-row;
+}
+
+.form-row-compact {
+  @include record-form-row(67px);
 }
 
 .form-row.selectable:active {
@@ -497,36 +473,32 @@ onLoad(async options => {
 }
 
 .form-label {
-  flex: 0 0 92px;
-  color: #555555;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-label;
 }
 
 .form-value-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  flex: 1;
-  gap: 6px;
+  @include record-form-value-wrap;
 }
 
 .form-value {
-  min-width: 0;
-  color: #333333;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-value(#757575, 14px);
 }
 
 .form-value.placeholder {
-  color: #b8b8b8;
+  color: #757575;
 }
 
 .path-value {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 起止时间多行展示：纵向排列并右对齐 */
+.time-value-wrap {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
 }
 
 .time-value {

@@ -890,6 +890,7 @@ onShow(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
 .abnormal-page {
   position: relative;
   min-height: 100vh;
@@ -912,13 +913,7 @@ onShow(() => {
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  min-height: 50px;
-  padding: 4px 0;
-  gap: 16px;
-  border-bottom: 1px solid #f0f0f0;
-  box-sizing: border-box;
+  @include record-form-row;
 }
 
 .form-row.selectable:active {
@@ -926,26 +921,15 @@ onShow(() => {
 }
 
 .form-label {
-  flex: 0 0 92px;
-  color: #666666;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-label;
 }
 
 .form-value-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  flex: 1;
-  gap: 6px;
+  @include record-form-value-wrap;
 }
 
 .form-value {
-  min-width: 0;
-  color: #333333;
-  font-size: 15px;
-  line-height: 22px;
+  @include record-form-value;
 }
 
 .form-value.placeholder {
