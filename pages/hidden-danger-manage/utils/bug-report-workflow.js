@@ -216,7 +216,6 @@ export const getBugReportCreatorId = report => {
     return '';
   }
   return (
-    report.creator?.id ||
     report.submitAccount?.id ||
     report.createdBy ||
     report.finderAccount?.id ||

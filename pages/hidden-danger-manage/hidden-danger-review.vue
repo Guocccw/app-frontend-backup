@@ -1,5 +1,5 @@
 <template>
-  <view class="hdr-page" :class="{ 'hdr-page--footer': workflowButtons.length }">
+  <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
     <custom-nav-bar title="隐患审核" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <view class="hdr-tabs">
@@ -175,8 +175,12 @@
       </view>
     </scroll-view>
 
-    <view v-if="workflowButtons.length" class="hdr-footer">
-      <view v-for="btn in workflowButtons" :key="btn.id" class="hdr-footer-btn"
+    <view v-if="showFooter" class="hdr-footer">
+      <view v-if="showWithdrawBtn" class="hdr-footer-btn hdr-footer-btn--primary" hover-class="hdr-footer-btn--active"
+        :hover-stay-time="100" @click="onWithdraw">
+        <text class="hdr-footer-btn-txt">撤回</text>
+      </view>
+      <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdr-footer-btn"
         :class="isPrimaryWorkflowButton(btn) ? 'hdr-footer-btn--primary' : 'hdr-footer-btn--ghost'"
         hover-class="hdr-footer-btn--active" :hover-stay-time="100" @click="onWorkflowAction(btn)">
         <text class="hdr-footer-btn-txt" :class="{ 'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
@@ -260,10 +264,12 @@ import {
 import {
   actWorkflowButton,
   applyAuditFormToReport,
+  canCreatorWithdrawBugReport,
   createDefaultAuditForm,
   fetchBugReportWorkflow,
   getWorkflowButtons,
   isPrimaryWorkflowButton,
+  isWithdrawWorkflowButton,
   validateAuditPayload
 } from './utils/bug-report-workflow.js';
 
@@ -337,12 +343,24 @@ const processMethodTips = [
 const auditSpecialtyPickerShow = ref(false);
 const specialtyColumns = [['机械', '电气', '仪表', '工艺']];
 
+/** 创建人且待审核：展示固定「撤回」按钮 */
+const showWithdrawBtn = computed(() =>
+  canCreatorWithdrawBugReport(rawReportData.value, userInfo)
+);
+
+/** 工作流按钮：与底部固定「撤回」去重，避免 repeal 类按钮重复展示 */
 const workflowButtons = computed(() => {
   if (!needWorkflow.value) {
     return [];
   }
-  return getWorkflowButtons(workFlowDef.value);
+  const buttons = getWorkflowButtons(workFlowDef.value);
+  if (!showWithdrawBtn.value) {
+    return buttons;
+  }
+  return buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
 });
+
+const showFooter = computed(() => showWithdrawBtn.value || workflowButtons.value.length > 0);
 
 /** 有待办工作流按钮时可编辑审核区，与 bugverify.disabled 逻辑一致 */
 const isAuditEditable = computed(() => workflowButtons.value.length > 0);
@@ -435,6 +453,51 @@ const onPreviewImage = (urls, index) => {
 
 const markListNeedRefresh = () => {
   uni.setStorageSync('hiddenDangerListNeedRefresh', true);
+};
+
+/** 组装撤回入参：与 wx-test bugdetail.dialogOk 一致，整单提交并改流程字段 */
+const buildWithdrawParams = () => {
+  const params = { ...rawReportData.value };
+  params.status = 'XINJIAN';
+  params.bugProcess = params.bugProcess ? { ...params.bugProcess } : {};
+  params.bugProcess.businessOperate = 'CHEHUI';
+  params.bugProcess.businessStatus = 'XINJIAN';
+  return params;
+};
+
+const onWithdraw = () => {
+  if (!rawReportData.value?.id) {
+    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    return;
+  }
+  uni.showModal({
+    title: '提示',
+    content: '确认撤回该隐患记录？',
+    success: async (res) => {
+      if (!res.confirm) {
+        return;
+      }
+      uni.showLoading({ title: '撤回中...', mask: true });
+      try {
+        const params = buildWithdrawParams();
+        const withdrawRes = await API.hiddenDanger.goWithdraw(params);
+        if (withdrawRes?.status !== 'success') {
+          uni.showToast({ title: withdrawRes?.message || '撤回隐患记录失败', icon: 'none' });
+          return;
+        }
+        uni.showToast({ title: '撤回成功', icon: 'success' });
+        markListNeedRefresh();
+        setTimeout(() => {
+          uni.navigateBack();
+        }, 1500);
+      } catch (err) {
+        console.error('[hidden-danger-review] withdraw failed', err);
+        uni.showToast({ title: '撤回隐患记录失败', icon: 'none' });
+      } finally {
+        uni.hideLoading();
+      }
+    }
+  });
 };
 
 const finishWorkflowSuccess = (message) => {
@@ -604,6 +667,7 @@ const loadReportsInfo = async () => {
       return;
     }
     rawReportData.value = res.data;
+
     detailData.value = mapBugReportToDetail(res.data);
     infoData.value = {
       faultPart: detailData.value.faultPart,

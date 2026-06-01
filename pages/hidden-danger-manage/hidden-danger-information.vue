@@ -96,8 +96,8 @@
 				<textarea v-model="rejectComment" class="hdi-reject-input" placeholder="请输入处理意见"
 					placeholder-class="hdi-reject-ph" maxlength="500" :show-confirm-bar="false" />
 				<view class="hdi-reject-actions">
-					<view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active"
-						:hover-stay-time="100" @click="onCloseRejectPopup">
+					<view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active" :hover-stay-time="100"
+						@click="onCloseRejectPopup">
 						<text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">取消</text>
 					</view>
 					<view class="hdi-reject-btn hdi-reject-btn--primary" hover-class="hdi-reject-btn--active"
@@ -261,6 +261,8 @@ const pageMeta = computed(() => STATUS_META[pageStatus.value] || STATUS_META.acc
 const statusStampText = computed(() => pageMeta.value.stampText);
 const showWithdrawBtn = computed(() => pageMeta.value.showWithdraw);
 
+console.log('showWithdrawBtn.value++++是的是的是的是的___+++++', showWithdrawBtn.value);
+debugger
 /** 工作流按钮：与底部固定「撤回」去重，避免 repeal 类按钮重复展示 */
 const workflowButtons = computed(() => {
 	const buttons = getWorkflowButtons(workFlowDef.value);
