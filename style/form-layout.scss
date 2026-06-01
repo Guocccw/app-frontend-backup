@@ -1,0 +1,85 @@
+@mixin form-required-mark($color: #e5483f, $margin-right: 2rpx) {
+  content: '*';
+  color: $color;
+  margin-right: $margin-right;
+}
+
+@mixin app-form-row($min-height: 96rpx, $padding: 0 24rpx, $border-color: #eef2f7) {
+  min-height: $min-height;
+  padding: $padding;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1rpx solid $border-color;
+}
+
+@mixin app-form-label($width: 216rpx, $color: #253044, $font-size: 28rpx) {
+  width: $width;
+  flex-shrink: 0;
+  color: $color;
+  font-size: $font-size;
+}
+
+@mixin app-form-value-wrap($gap: 10rpx) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $gap;
+}
+
+@mixin app-form-value(
+  $color: #1f2a3d,
+  $font-size: 27rpx,
+  $max-width: 440rpx,
+  $text-align: right
+) {
+  min-width: 0;
+  max-width: $max-width;
+  color: $color;
+  font-size: $font-size;
+  text-align: $text-align;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin record-form-row($min-height: 50px) {
+  display: flex;
+  align-items: center;
+  min-height: $min-height;
+  padding: 4px 0;
+  gap: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  box-sizing: border-box;
+}
+
+@mixin record-form-label($color: #666666) {
+  flex: 0 0 92px;
+  color: $color;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+@mixin record-form-value-wrap($gap: 6px) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  flex: 1;
+  gap: $gap;
+}
+
+@mixin record-form-value($color: #333333, $font-size: 15px, $flex: null, $text-align: null) {
+  min-width: 0;
+  @if $flex != null {
+    flex: $flex;
+  }
+  color: $color;
+  font-size: $font-size;
+  line-height: 22px;
+  @if $text-align != null {
+    text-align: $text-align;
+  }
+}

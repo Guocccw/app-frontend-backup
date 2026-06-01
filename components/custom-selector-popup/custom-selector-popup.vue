@@ -1,24 +1,34 @@
 <template>
   <view v-if="show" class="selector-mask" @tap="handleClose">
-    <view class="selector-panel" @tap.stop>
+    <view class="selector-panel" :class="{ 'selector-panel--content-fit': contentFit }" @tap.stop>
       <view class="selector-head">
-        <view class="selector-head-side"></view>
+        <view class="selector-head-side">
+          <slot name="head-left"></slot>
+        </view>
         <text class="selector-title">{{ title }}</text>
         <view class="selector-close" @tap="handleClose">
           <uni-icons type="closeempty" size="22" color="#667085"></uni-icons>
         </view>
       </view>
 
-      <view v-if="searchable" class="selector-search">
-        <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-        <input :value="keyword" class="selector-search-input" :placeholder="searchPlaceholder"
-          placeholder-class="selector-search-placeholder" confirm-type="search" @input="handleKeywordInput"
-          @confirm="$emit('search')" />
+      <view v-if="searchable" class="selector-search-line">
+        <view class="selector-search">
+          <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
+          <input :value="keyword" class="selector-search-input" :placeholder="searchPlaceholder"
+            placeholder-class="selector-search-placeholder" confirm-type="search" @input="handleKeywordInput"
+            @confirm="$emit('search')" />
+        </view>
+        <slot name="search-extra"></slot>
       </view>
 
       <slot name="prefix"></slot>
 
-      <scroll-view scroll-y class="selector-list">
+      <scroll-view
+        scroll-y
+        class="selector-list"
+        :lower-threshold="lowerThreshold"
+        @scrolltolower="handleScrollToLower"
+      >
         <slot></slot>
       </scroll-view>
 
@@ -51,9 +61,17 @@ defineProps({
     type: String,
     default: '',
   },
+  contentFit: {
+    type: Boolean,
+    default: false,
+  },
+  lowerThreshold: {
+    type: Number,
+    default: 80,
+  },
 });
 
-const emit = defineEmits(['update:show', 'update:keyword', 'close', 'search']);
+const emit = defineEmits(['update:show', 'update:keyword', 'close', 'search', 'scrolltolower']);
 
 function handleClose() {
   emit('update:show', false);
@@ -62,6 +80,10 @@ function handleClose() {
 
 function handleKeywordInput(event) {
   emit('update:keyword', event.detail?.value || '');
+}
+
+function handleScrollToLower() {
+  emit('scrolltolower');
 }
 </script>
 
@@ -122,14 +144,22 @@ function handleKeywordInput(event) {
   white-space: nowrap;
 }
 
-.selector-search {
+.selector-search-line {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  margin: 20rpx 24rpx 0;
+}
+
+.selector-search {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12rpx;
   height: 72rpx;
   min-height: 72rpx;
-  margin: 20rpx 24rpx 0;
   padding: 0 22rpx;
   border-radius: 12rpx;
   background: #f4f6f9;
@@ -158,6 +188,13 @@ function handleKeywordInput(event) {
   margin-top: 16rpx;
   padding: 0 24rpx 28rpx;
   box-sizing: border-box;
+}
+
+.selector-panel--content-fit .selector-list {
+  flex: 0 1 auto;
+  height: auto;
+  max-height: 52vh;
+  padding-bottom: 0;
 }
 
 .selector-footer {
