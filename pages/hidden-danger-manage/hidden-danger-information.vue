@@ -79,6 +79,10 @@
 				:hover-stay-time="100" @click="onWithdraw">
 				<text class="hdi-footer-btn-txt">撤回</text>
 			</view>
+			<view v-if="showGoBackBtn" class="hdi-footer-btn hdi-footer-btn--ghost" hover-class="hdi-footer-btn--active"
+				:hover-stay-time="100" @click="onGoBack">
+				<text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">退回</text>
+			</view>
 			<view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdi-footer-btn"
 				:class="isPrimaryWorkflowButton(btn) ? 'hdi-footer-btn--primary' : 'hdi-footer-btn--ghost'"
 				hover-class="hdi-footer-btn--active" :hover-stay-time="100" @click="onWorkflowAction(btn)">
@@ -92,8 +96,8 @@
 		<u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
 			@close="onCloseRejectPopup">
 			<view class="hdi-reject-popup">
-				<text class="hdi-reject-title">{{ pendingAction?.operateName || '退回' }}</text>
-				<textarea v-model="rejectComment" class="hdi-reject-input" placeholder="请输入处理意见"
+				<text class="hdi-reject-title">{{ rejectPopupTitle }}</text>
+				<textarea v-model="rejectComment" class="hdi-reject-input" :placeholder="rejectPopupPlaceholder"
 					placeholder-class="hdi-reject-ph" maxlength="500" :show-confirm-bar="false" />
 				<view class="hdi-reject-actions">
 					<view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active" :hover-stay-time="100"
@@ -122,6 +126,9 @@ import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import {
 	actWorkflowButton,
+	buildGoBackParams,
+	canCreatorWithdrawBugReport,
+	canNonCreatorGoBackBugReport,
 	fetchBugReportWorkflow,
 	getWorkflowActionKind,
 	getWorkflowButtons,
@@ -130,7 +137,8 @@ import {
 } from './utils/bug-report-workflow.js';
 
 const userStore = userInfoStore();
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const userInfo = userStore.userInfo;
+const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
 
 
 const pageTabs = [
@@ -179,6 +187,7 @@ const detailData = ref({});
 const workFlowDef = ref(null);
 const isSubmitting = ref(false);
 const pendingAction = ref(null);
+const isGoBackAction = ref(false);
 const rejectPopupShow = ref(false);
 const rejectComment = ref('');
 const transferPickerShow = ref(false);
@@ -259,10 +268,24 @@ const mapBugReportToDetail = (raw) => {
 
 const pageMeta = computed(() => STATUS_META[pageStatus.value] || STATUS_META.accepted);
 const statusStampText = computed(() => pageMeta.value.stampText);
-const showWithdrawBtn = computed(() => pageMeta.value.showWithdraw);
+/** 创建人且待审核：展示撤回 */
+const showWithdrawBtn = computed(() =>
+	canCreatorWithdrawBugReport(info.value, userInfo)
+);
+/** 非创建人且待审核：展示退回 */
+const showGoBackBtn = computed(() =>
+	canNonCreatorGoBackBugReport(info.value, userInfo)
+);
+const rejectPopupTitle = computed(() => {
+	if (isGoBackAction.value) {
+		return '退回';
+	}
+	return pendingAction.value?.operateName || '退回';
+});
+const rejectPopupPlaceholder = computed(() =>
+	isGoBackAction.value ? '请输入退回原因' : '请输入处理意见'
+);
 
-console.log('showWithdrawBtn.value++++是的是的是的是的___+++++', showWithdrawBtn.value);
-debugger
 /** 工作流按钮：与底部固定「撤回」去重，避免 repeal 类按钮重复展示 */
 const workflowButtons = computed(() => {
 	const buttons = getWorkflowButtons(workFlowDef.value);
@@ -272,7 +295,9 @@ const workflowButtons = computed(() => {
 	return buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
 });
 
-const showFooter = computed(() => showWithdrawBtn.value || workflowButtons.value.length > 0);
+const showFooter = computed(
+	() => showWithdrawBtn.value || showGoBackBtn.value || workflowButtons.value.length > 0
+);
 
 const detailSections = computed(() => {
 	const meta = pageMeta.value;
@@ -422,10 +447,54 @@ const onWorkflowAction = async (button) => {
 const onCloseRejectPopup = () => {
 	rejectPopupShow.value = false;
 	pendingAction.value = null;
+	isGoBackAction.value = false;
+};
+
+const onGoBack = () => {
+	if (!info.value?.id) {
+		uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+		return;
+	}
+	isGoBackAction.value = true;
+	pendingAction.value = null;
+	rejectComment.value = '';
+	rejectPopupShow.value = true;
+};
+
+const submitGoBack = async () => {
+	const comment = rejectComment.value.trim();
+	if (!comment) {
+		uni.showToast({ title: '退回原因不能为空', icon: 'none' });
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: '提交中...', mask: true });
+	try {
+		const params = buildGoBackParams(info.value, comment);
+		const res = await API.hiddenDanger.goBackReport(params);
+		if (res?.status !== 'success') {
+			throw new Error(res?.message || '退回失败');
+		}
+		rejectPopupShow.value = false;
+		isGoBackAction.value = false;
+		finishWorkflowSuccess('退回成功');
+	} catch (err) {
+		uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+	}
 };
 
 const onConfirmReject = async () => {
-	if (isSubmitting.value || !pendingAction.value) {
+	if (isSubmitting.value) {
+		return;
+	}
+	if (isGoBackAction.value) {
+		await submitGoBack();
+		return;
+	}
+	if (!pendingAction.value) {
 		return;
 	}
 	isSubmitting.value = true;

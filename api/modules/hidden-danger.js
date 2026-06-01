@@ -80,7 +80,7 @@ export const goWithdraw = async (params = {}) => {
 // 退回缺陷登记
 export const goBackReport = async (params = {}) => {
   const { id = null } = params;
-  return await POST(
+  return await PUT(
     `/imom-business-equipment/w/bugReports/${id}/goBack`,
     params
   );

@@ -245,6 +245,26 @@ export const canCreatorWithdrawBugReport = (report, userInfo) => {
   );
 };
 
+/** 非创建人且待审核：可展示退回 */
+export const canNonCreatorGoBackBugReport = (report, userInfo) => {
+  return (
+    isBugReportPendingAudit(report) && !isBugReportCreator(report, userInfo)
+  );
+};
+
+/** 组装退回入参：与 wx-test verify.returnOk 一致 */
+export const buildGoBackParams = (report, suggestion = '') => {
+  const params = { ...report };
+  params.status = 'TUIHUI';
+  params.bugProcess = params.bugProcess ? { ...params.bugProcess } : {};
+  params.bugProcess.businessOperate = 'TUIHUI';
+  params.bugProcess.businessStatus = 'TUIHUI';
+  if (suggestion) {
+    params.bugProcess.suggestion = suggestion;
+  }
+  return params;
+};
+
 /** 工作流按钮是否为撤回（operateVal=repeal 或文案含「撤回」） */
 export const isWithdrawWorkflowButton = btn => {
   const val = String(btn?.operateVal || '');
