@@ -7,7 +7,8 @@
         <view class="form-row selectable" @tap="openTypePicker">
           <text class="form-label required">保养项目类型</text>
           <view class="form-value-wrap">
-            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || '请选择' }}</text>
+            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || '请选择'
+              }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
@@ -35,15 +36,8 @@
         <view class="desc-section">
           <text class="desc-title required">描述</text>
           <view class="desc-input-wrap">
-            <textarea
-              v-model="form.description"
-              class="desc-textarea"
-              maxlength="300"
-              placeholder="自动生成后可手动修改"
-              placeholder-class="desc-placeholder"
-              :cursor-spacing="120"
-              :show-confirm-bar="false"
-            />
+            <textarea v-model="form.description" class="desc-textarea" maxlength="300" placeholder="自动生成后可手动修改"
+              placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
             <text class="word-count">{{ form.description.length }}/300</text>
           </view>
         </view>
@@ -52,18 +46,12 @@
 
     <view class="bottom-actions">
       <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="goBack">取消</button>
-      <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting" :disabled="submitting" @tap="handleSave">保存</button>
+      <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting" :disabled="submitting"
+        @tap="handleSave">保存</button>
     </view>
 
-    <custom-bottom-popup
-      :show="showTypePicker"
-      title="保养项目类型"
-      :round="20"
-      :show-close="false"
-      header-border
-      body-padding="0"
-      @close="showTypePicker = false"
-    >
+    <custom-bottom-popup :show="showTypePicker" title="保养项目类型" :round="20" :show-close="false" header-border
+      body-padding="0" @close="showTypePicker = false">
       <template #header-left>
         <text class="type-action" @tap="showTypePicker = false">取消</text>
       </template>
@@ -246,6 +234,7 @@ function goBack() {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
 .create-page {
   min-height: 100vh;
   background: #f4f7fb;
@@ -266,38 +255,24 @@ function goBack() {
 }
 
 .form-row {
-  min-height: 96rpx;
-  padding: 0 24rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1rpx solid #eef2f7;
+  @include app-form-row;
 }
 
 .form-label {
-  width: 220rpx;
-  flex-shrink: 0;
-  color: #253044;
-  font-size: 28rpx;
+  @include app-form-label;
 }
 
-.required::after {
-  content: '*';
-  color: #e5483f;
-  margin-left: 4rpx;
+.required::before {
+  @include form-required-mark;
 }
 
 .form-value-wrap {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10rpx;
+  @include app-form-value-wrap;
 }
 
 .form-value,
 .readonly-value {
+  min-width: 0;
   color: #1f2a3d;
   font-size: 27rpx;
 }

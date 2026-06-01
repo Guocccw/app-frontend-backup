@@ -42,6 +42,14 @@ const PRODUCTION_SHIFT_HANDOVER_MENU = {
   menuNo: 'appProductionShiftHandover',
 };
 
+/** 与 config/app-function-menu-registry.js 中 appDeviceMaintenance 一致 */
+const DEVICE_MAINTENANCE_MENU = {
+  key: 'appDeviceMaintenance',
+  label: '设备保养',
+  icon: resolveMenuIconPath('feature-4'),
+  menuNo: 'appDeviceMaintenance',
+};
+
 const PRODUCTION_STATIC_TAB = {
   key: 'appProductionManagement',
   label: '生产管理',
@@ -108,6 +116,16 @@ function appendProductionStaticFeatures(tabs) {
   if (!exists) {
     productionTab.features.push({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
   }
+
+  const maintenanceExists = productionTab.features.some(
+    item =>
+      item.key === DEVICE_MAINTENANCE_MENU.key ||
+      item.menuNo === DEVICE_MAINTENANCE_MENU.menuNo ||
+      item.label === DEVICE_MAINTENANCE_MENU.label
+  );
+  if (!maintenanceExists) {
+    productionTab.features.push({ ...DEVICE_MAINTENANCE_MENU });
+  }
   return tabs;
 }
 
@@ -117,13 +135,22 @@ function appendProductionStaticFeatures(tabs) {
  */
 export function mergeStaticHomeCommonFeatures(features) {
   const list = Array.isArray(features) ? [...features] : [];
-  const exists = list.some(
+  const shiftExists = list.some(
     item =>
       item?.menuNo === PRODUCTION_SHIFT_HANDOVER_MENU.menuNo ||
       item?.key === PRODUCTION_SHIFT_HANDOVER_MENU.key
   );
-  if (!exists) {
+  if (!shiftExists) {
     list.unshift({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
+  }
+
+  const maintenanceExists = list.some(
+    item =>
+      item?.menuNo === DEVICE_MAINTENANCE_MENU.menuNo ||
+      item?.key === DEVICE_MAINTENANCE_MENU.key
+  );
+  if (!maintenanceExists) {
+    list.unshift({ ...DEVICE_MAINTENANCE_MENU });
   }
   return list;
 }

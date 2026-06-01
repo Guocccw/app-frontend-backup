@@ -11,6 +11,10 @@ export const getMaintTasks = async data => {
   return POST('/imom-business-equipment/w/tasks/getMaintTasks', data);
 };
 
+export const getMaintTasksByTimeLimit = async data => {
+  return POST('/imom-business-equipment/w/tasks/getMaintTasksByTimeLimit', data);
+};
+
 export const getMaintReminder = async data => {
   return POST('/imom-business-equipment/w/tasks/getMaintReminder', data);
 };

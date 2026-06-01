@@ -1,36 +1,19 @@
 <template>
-  <app-page-shell
-    title="设备保养"
-    page-class="maintenance-page"
-    header-class="maintenance-page__header"
-    nav-tint-color="#1f1f1f"
-    nav-bg-color="transparent"
-    @back="goBack"
-  >
+  <app-page-shell title="设备保养" page-class="maintenance-page" header-class="maintenance-page__header"
+    nav-tint-color="#1f1f1f" nav-bg-color="transparent" @back="goBack">
     <template #header>
       <view class="top-tabs">
-        <view
-          v-for="tab in pageTabs"
-          :key="tab.key"
-          class="top-tab"
-          :class="{ 'top-tab--active': activeTab === tab.key }"
-          @click="switchTab(tab.key)"
-        >
+        <view v-for="tab in pageTabs" :key="tab.key" class="top-tab"
+          :class="{ 'top-tab--active': activeTab === tab.key }" @click="switchTab(tab.key)">
           <text>{{ tab.label }}</text>
         </view>
       </view>
 
-      <view class="search-row">
+      <view v-if="activeTab === 'task'" class="search-row">
         <view class="search-box">
           <u-icon name="search" size="36rpx" color="#222222"></u-icon>
-          <input
-            v-model="keyword"
-            class="search-input"
-            confirm-type="search"
-            placeholder="请输入设备编码或设备名称"
-            placeholder-class="search-placeholder"
-            @confirm="reload"
-          />
+          <input v-model="keyword" class="search-input" confirm-type="search" placeholder="请输入设备编码或设备名称"
+            placeholder-class="search-placeholder" @confirm="reload" />
           <u-icon v-if="keyword" name="close-circle" size="30rpx" color="#a6b0c0" @click="clearSearch"></u-icon>
         </view>
         <view class="search-scan" @tap="scanByKeyword">
@@ -40,58 +23,29 @@
     </template>
 
     <view class="maintenance-content">
-      <maintenance-report-panel
-        v-if="activeTab === 'report'"
-        :stat="reportStat"
-        :active-status="reportStatus"
-        @status-change="onReportStatusChange"
-      />
+      <maintenance-report-panel v-if="activeTab === 'report'" :stat="reportStat" />
 
       <view class="status-filter-wrap">
-        <maintenance-status-filter
-          v-if="activeTab === 'task'"
-          v-model="taskStatus"
-          :options="taskStatusOptions"
-        />
-        <maintenance-status-filter
-          v-else
-          v-model="reportStatus"
-          :options="reportStatusOptions"
-          @update:model-value="showStatusTip"
-        />
+        <maintenance-status-filter v-if="activeTab === 'task'" v-model="taskStatus" :options="taskStatusOptions" />
+        <maintenance-status-filter v-else v-model="reportStatus" :options="reportStatusOptions"
+          @update:model-value="showStatusTip" />
       </view>
 
-      <scroll-view
-        class="task-scroll"
-        scroll-y
-        lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refreshing"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onRefresh"
-        @refresherrestore="refreshing = false"
-      >
+      <scroll-view class="task-scroll" scroll-y lower-threshold="120" refresher-enabled
+        :refresher-triggered="refreshing" @scrolltolower="loadMore" @refresherrefresh="onRefresh"
+        @refresherrestore="refreshing = false">
         <view v-if="loading && taskList.length === 0" class="loading-wrap">
           <u-loading-icon mode="circle" size="42"></u-loading-icon>
         </view>
 
         <view v-else-if="filteredList.length === 0" class="empty-wrap">
-          <u-empty
-            mode="list"
-            text="暂无保养任务"
-            margin-top="0"
-          ></u-empty>
+          <u-empty mode="list" text="暂无保养任务" margin-top="0"></u-empty>
         </view>
 
         <template v-else>
           <view class="task-list">
-            <maintenance-task-card
-              v-for="task in filteredList"
-              :key="task.id"
-              :task="task"
-              @click="openTask"
-              @scan="scanTask"
-            />
+            <maintenance-task-card v-for="task in filteredList" :key="task.id" :task="task" @click="openTask"
+              @scan="scanTask" />
           </view>
           <view class="load-more">
             <text v-if="loadingMore">加载中...</text>
@@ -124,12 +78,12 @@ const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
   XINJIAN: { text: '待派工', group: 'new' },
   DAIZHIXING: { text: '待完工', group: 'todo' },
-  YIZHIXING: { text: '已完成', group: 'done' },
+  YIZHIXING: { text: '已完工', group: 'done' },
   // 兼容历史或别名状态码
   DAIPAIGONG: { text: '待派工', group: 'new' },
   DAIWANCHENG: { text: '待完工', group: 'todo' },
-  YIWANCHENG: { text: '已完成', group: 'done' },
-  FINISHED: { text: '已完成', group: 'done' },
+  YIWANCHENG: { text: '已完工', group: 'done' },
+  FINISHED: { text: '已完工', group: 'done' },
 };
 
 const userStore = userInfoStore();
@@ -164,7 +118,7 @@ const taskStatusOptions = computed(() => [
   },
   { key: 'XINJIAN', label: '待派工', count: Number(taskStat.value.xinJianNum || 0) },
   { key: 'DAIZHIXING', label: '待完工', count: Number(taskStat.value.daiZhiXingNum || 0) },
-  { key: 'YIZHIXING', label: '已完成', count: Number(taskStat.value.yiZhiXingNum || 0) },
+  { key: 'YIZHIXING', label: '已完工', count: Number(taskStat.value.yiZhiXingNum || 0) },
 ]);
 
 const reportStatusOptions = computed(() => [
@@ -178,7 +132,7 @@ const reportStatusOptions = computed(() => [
   },
   { key: 'EXPIRED', label: '已过期', count: Number(reportStat.value.expiredNum || 0) },
   { key: 'SOON', label: '即将到期', count: Number(reportStat.value.soonExpiredNum || 0) },
-  { key: 'FINISHED', label: '已完成', count: Number(reportStat.value.finishedNum || 0) },
+  { key: 'FINISHED', label: '已完工', count: Number(reportStat.value.finishedNum || 0) },
 ]);
 
 const filteredList = computed(() => {
@@ -276,12 +230,12 @@ function buildCondition() {
 }
 
 function buildTaskRequest() {
-  const status = activeTab.value === 'report' ? reportToTaskStatus(reportStatus.value) : taskStatus.value;
+  const status = taskStatus.value;
   const isDone = status === 'YIZHIXING';
   const orders = [
     {
-      property: activeTab.value === 'task' && isDone ? 'actualFinishDate' : 'scheduleStartDate',
-      direction: activeTab.value === 'task' && isDone ? 'DESC' : 'ASC',
+      property: isDone ? 'actualFinishDate' : 'scheduleStartDate',
+      direction: isDone ? 'DESC' : 'ASC',
     },
   ];
   const data = {
@@ -299,17 +253,54 @@ function buildTaskRequest() {
   return data;
 }
 
-function reportToTaskStatus(status) {
-  if (status === 'FINISHED') return 'YIZHIXING';
-  return 'ALL';
+function buildReportRequest() {
+  const timeLimit = reportToTimeLimit(reportStatus.value);
+  const orders = [
+    {
+      property: reportStatus.value === 'FINISHED' ? 'maintTaskEndDate' : 'scheduleStartDate',
+      direction: 'DESC',
+    },
+  ];
+  const data = {
+    page: {
+      orders,
+      page: currentPage.value,
+      size: PAGE_SIZE,
+    },
+    addition: {},
+    condition: buildCondition(),
+  };
+  if (timeLimit) {
+    data.addition.timeLimit = timeLimit;
+  }
+  return data;
 }
 
-function normalizeTask(item) {
+function reportToTimeLimit(status) {
+  const map = {
+    SOON: 'soonExpired',
+    EXPIRED: 'expired',
+    FINISHED: 'finished',
+  };
+  return map[status] || '';
+}
+
+function timeLimitToReportStatus(timeLimit) {
+  const map = {
+    soonExpired: 'SOON',
+    expired: 'EXPIRED',
+    finished: 'FINISHED',
+  };
+  return map[timeLimit] || '';
+}
+
+function normalizeTask(item, forcedReportStatus = '') {
   const equipment = item.equipment || item.equipmentDTO || item.eqt || {};
   const statusInfo = getStatusInfo(item.status);
   const scheduleTime = getTime(item.scheduleStartDate || item.planStartDate || item.planTime);
-  const finishTime = getTime(item.actualFinishDate || item.finishDate || item.completedTime);
-  const reportStatus = getReportStatus(scheduleTime, finishTime);
+  const scheduleEndTime = getTime(item.scheduleEndDate || item.planEndDate || item.planEndTime);
+  const finishTime = getTime(item.actualFinishDate || item.maintTaskEndDate || item.finishDate || item.completedTime);
+  const reportStatus = forcedReportStatus || getReportStatus(item, scheduleTime, scheduleEndTime, finishTime);
   const overdue = getOverdue(scheduleTime, finishTime);
   const scanMode = String(item.identifyMode || item.recognitionMode || item.scanMode || '').toUpperCase();
 
@@ -318,13 +309,15 @@ function normalizeTask(item) {
     code: item.code,
     status: item.status,
     statusText: activeTab.value === 'report' ? getReportStatusText(reportStatus) : statusInfo.text,
-    statusGroup: activeTab.value === 'report' && reportStatus === 'FINISHED' ? 'done' : statusInfo.group,
+    statusGroup: activeTab.value === 'report' ? getReportStatusGroup(reportStatus) : statusInfo.group,
     equipmentCode: equipment.code || item.equipmentCode || '设备编号',
     equipmentName: equipment.name || item.equipmentName || '设备名称',
     scheduleTime,
     finishTime,
     scheduleTimeText: formatDateTime(scheduleTime),
     finishTimeText: finishTime ? formatDateTime(finishTime) : '',
+    reportFinishTimeText: formatDateTime(finishTime || scheduleTime),
+    showFinishLine: activeTab.value === 'report',
     overdueLevel: item.maintenanceTaskAlarmSeverityCode === 2 ? 'red' : item.maintenanceTaskAlarmSeverityCode === 1 ? 'yellow' : overdue.level,
     overdueText: item.maintenanceTaskAlarmSeverityMsg || overdue.text,
     normalTip: reportStatus === 'SOON' ? '即将到期' : '未超期',
@@ -339,19 +332,85 @@ function getStatusInfo(status) {
   return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || '未知', group: 'todo' };
 }
 
-function getReportStatus(scheduleTime, finishTime) {
+function getReportStatus(item, scheduleTime, scheduleEndTime, finishTime) {
   if (finishTime) return 'FINISHED';
-  if (scheduleTime && scheduleTime < Date.now()) return 'EXPIRED';
+
+  const explicitStatus = getExplicitReportStatus(item);
+  if (explicitStatus) return explicitStatus;
+
+  // “即将到期 / 已过期”按计划结束时间（到期口径）判定；
+  // 若后端未返回结束时间，则降级使用计划开始时间兜底。
+  const now = Date.now();
+  const dueTime = scheduleEndTime || scheduleTime || 0;
+
+  if (dueTime) {
+    if (dueTime < now) return 'EXPIRED';
+    const diffDays = Math.ceil((dueTime - now) / 86400000);
+    // diffDays <= yellowDays 认为“即将到期”，否则归为“即将到期”（提醒列表通常只会返回临期数据）
+    if (diffDays <= Number(overdueConfig.value.yellowDays || 0)) return 'SOON';
+    return 'SOON';
+  }
+
   return 'SOON';
+}
+
+function getExplicitReportStatus(item) {
+  const rawStatus = String(
+    item.timeLimitType ||
+    item.timeLimitStatus ||
+    item.reminderStatus ||
+    item.maintReminderStatus ||
+    item.reportStatus ||
+    item.expireStatus ||
+    ''
+  ).toUpperCase();
+
+  if (['FINISHED', 'YIZHIXING', 'YIWANCHENG', 'DONE', 'COMPLETED'].includes(rawStatus)) {
+    return 'FINISHED';
+  }
+  if (['1', 'SOON', 'SOON_EXPIRED', 'SOONEXPIRED', 'WILL_EXPIRE', 'BECOME_DUE', '即将到期'].includes(rawStatus)) {
+    return 'SOON';
+  }
+  if (['2', 'EXPIRED', 'OVERDUE', 'TIMEOUT', 'PAST_DUE', '已过期', '已到期'].includes(rawStatus)) {
+    return 'EXPIRED';
+  }
+
+  if (item.soonExpiredFlag === true || item.becomeDueFlag === true) return 'SOON';
+  if (item.expiredFlag === true || item.overdueFlag === true) return 'EXPIRED';
+
+  const severityCode = Number(item.maintenanceTaskAlarmSeverityCode);
+  if (severityCode === 2) return 'EXPIRED';
+  if (severityCode === 1) return 'SOON';
+
+  const alarmText = String(
+    item.maintenanceTaskAlarmSeverityMsg ||
+    item.timeLimitMsg ||
+    item.reminderText ||
+    item.alarmText ||
+    ''
+  );
+  if (/即将|临近|将到期/.test(alarmText)) return 'SOON';
+  if (/已过期|过期|逾期|超期|已到期/.test(alarmText)) return 'EXPIRED';
+
+  return '';
 }
 
 function getReportStatusText(status) {
   const map = {
-    FINISHED: '已完成',
+    FINISHED: '已完工',
     EXPIRED: '已过期',
     SOON: '即将到期',
   };
   return map[status] || '未知';
+}
+
+function getReportStatusGroup(status) {
+  const map = {
+    FINISHED: 'done',
+    EXPIRED: 'expired',
+    SOON: 'soon',
+  };
+  return map[status] || 'todo';
 }
 
 function getOverdue(scheduleTime, finishTime) {
@@ -401,8 +460,13 @@ async function fetchTasks(isRefresh = false) {
 
   try {
     await loadStats();
-    const res = await API.maintenance.getMaintTasks(buildTaskRequest());
-    const rows = (res.data || []).map(normalizeTask);
+    const isReport = activeTab.value === 'report';
+    const request = isReport ? buildReportRequest() : buildTaskRequest();
+    const res = isReport
+      ? await API.maintenance.getMaintTasksByTimeLimit(request)
+      : await API.maintenance.getMaintTasks(request);
+    const forcedReportStatus = isReport ? timeLimitToReportStatus(request.addition.timeLimit) : '';
+    const rows = (res.data || []).map(item => normalizeTask(item, forcedReportStatus));
     taskList.value = currentPage.value === 0 ? rows : [...taskList.value, ...rows];
     const pageable = res.pageable || {};
     noMore.value =
@@ -447,11 +511,6 @@ function switchTab(tab) {
   reload();
 }
 
-function onReportStatusChange(status) {
-  reportStatus.value = status;
-  showStatusTip(status);
-}
-
 function showStatusTip(status) {
   const tips = {
     ALL: '显示全部保养任务',
@@ -467,11 +526,12 @@ function showStatusTip(status) {
 function openTask(task) {
   const isDispatch = String(task.status || '').toUpperCase() === 'XINJIAN';
   const isFinished = task.reportStatus === 'FINISHED' || task.statusGroup === 'done';
+  const statusGroup = encodeURIComponent(task.statusGroup || '');
   const url = isDispatch
     ? `/pages/maintenance/maintenance-dispatch?id=${task.id}`
     : isFinished
-      ? `/pages/maintenance/maintenance-detail?id=${task.id}`
-      : `/pages/maintenance/maintenance-handle?id=${task.id}`;
+      ? `/pages/maintenance/maintenance-detail?id=${task.id}&statusGroup=${statusGroup}`
+      : `/pages/maintenance/maintenance-handle?id=${task.id}&statusGroup=${statusGroup}`;
   uni.navigateTo({
     url,
     fail: () => uni.showToast({ title: '详情页暂未接入', icon: 'none' }),
@@ -546,7 +606,6 @@ function goBack() {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0;
-  border-bottom: 1rpx solid #e8e8e8;
   box-sizing: border-box;
 }
 
@@ -577,7 +636,7 @@ function goBack() {
 .maintenance-content {
   flex: 1;
   min-height: 0;
-  padding: 0 20rpx;
+  padding: 0 24rpx;
   background: #f5f5f5;
   display: flex;
   flex-direction: column;
@@ -589,9 +648,9 @@ function goBack() {
   display: flex;
   align-items: center;
   gap: 24rpx;
-  height: 88rpx;
-  padding: 12rpx 24rpx 10rpx;
-  background: #ffffff;
+  height: 106rpx;
+  padding: 20rpx 24rpx 20rpx;
+  background: transparent;
   border-bottom: 1rpx solid #eeeeee;
   box-sizing: border-box;
 }
@@ -634,7 +693,7 @@ function goBack() {
 }
 
 .status-filter-wrap {
-  margin: 0 -20rpx;
+  margin: 0 -24rpx;
   background: #f5f5f5;
 }
 
@@ -642,7 +701,7 @@ function goBack() {
   display: flex;
   flex-direction: column;
   gap: 18rpx;
-  padding: 20rpx 0 8rpx;
+  padding: 10rpx 0 8rpx;
 }
 
 .loading-wrap {

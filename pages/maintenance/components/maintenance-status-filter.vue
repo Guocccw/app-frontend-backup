@@ -34,7 +34,7 @@ defineEmits(['update:modelValue']);
 <style lang="scss" scoped>
 .status-filter {
   width: 100%;
-  padding: 0 24rpx;
+  padding: 12rpx 24rpx 0;
   background: #f5f5f5;
   box-sizing: border-box;
 }
