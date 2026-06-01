@@ -179,7 +179,7 @@ const BUG_REPORT_STATUS_TAG_CLASS = {
 	XINJIAN: 'hd-tag--new',
 	TUIHUI: 'hd-tag--returned',
 	DAISHENHE: 'hd-tag--audit',
-	// YICHULI: 'hd-tag--processing',
+	YICHULI: 'hd-tag--accepted',
 	YIYANSHOU: 'hd-tag--accepted',
 	YISHENHE: 'hd-tag--processing'
 };
