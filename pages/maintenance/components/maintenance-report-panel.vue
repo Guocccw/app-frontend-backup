@@ -41,6 +41,7 @@ const props = defineProps({
 const pieChartRef = ref(null);
 
 const reportCounts = computed(() => ({
+  total: getReportTotal(props.stat),
   finished: Number(props.stat.finishedNum || 0),
   expired: Number(props.stat.expiredNum || 0),
   soon: Number(props.stat.soonExpiredNum || 0),
@@ -53,13 +54,29 @@ const legend = computed(() => [
 ]);
 
 const summaryCards = computed(() => {
-  const { finished, expired, soon } = reportCounts.value;
+  const { total, expired, soon } = reportCounts.value;
   return [
-    { key: 'ALL', label: '全部', value: finished + expired + soon },
+    { key: 'ALL', label: '全部', value: total },
     { key: 'EXPIRED', label: '已过期', value: expired },
     { key: 'SOON', label: '即将到期', value: soon },
   ];
 });
+
+const getReportTotal = (stat = {}) => {
+  const explicitTotal = [
+    stat.totalNum,
+    stat.allNum,
+    stat.totalCount,
+    stat.count,
+    stat.total,
+  ].find(value => value !== undefined && value !== null && value !== '');
+  if (explicitTotal !== undefined) return Number(explicitTotal || 0);
+  return (
+    Number(stat.soonExpiredNum || 0) +
+    Number(stat.expiredNum || 0) +
+    Number(stat.finishedNum || 0)
+  );
+};
 
 const buildOption = () => {
   const data = legend.value.map(item => ({
@@ -84,11 +101,11 @@ const buildOption = () => {
         label: {
           color: '#4b5565',
           formatter: '{d}%',
-          fontSize: 12,
+          fontSize: 13,
         },
         labelLine: {
-          length: 12,
-          length2: 14,
+          length: 14,
+          length2: 16,
           lineStyle: {
             width: 1,
           },
@@ -123,7 +140,7 @@ watch(
 <style lang="scss" scoped>
 .report-panel {
   margin-top: 22rpx;
-  padding: 24rpx 22rpx 20rpx;
+  padding: 24rpx 24rpx 24rpx;
   background: #ffffff;
   border-radius: 12rpx;
   box-sizing: border-box;
@@ -132,16 +149,16 @@ watch(
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12rpx;
+  gap: 16rpx;
 }
 
 .summary-card {
   min-width: 0;
-  height: 112rpx;
+  height: 124rpx;
   background: #f8fbff;
   border: 1rpx solid #e7edf6;
   border-radius: 8rpx;
-  padding: 16rpx 16rpx 14rpx;
+  padding: 20rpx 16rpx 18rpx;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -150,14 +167,14 @@ watch(
 }
 
 .summary-card__label {
-  color: #667085;
+  color: #343943;
   font-size: 24rpx;
   line-height: 1.2;
 }
 
 .summary-card__value {
   color: #1f2a3d;
-  font-size: 30rpx;
+  font-size: 34rpx;
   line-height: 1.1;
 }
 
@@ -170,15 +187,15 @@ watch(
 }
 
 .chart-section {
-  margin-top: 20rpx;
+  margin-top: 28rpx;
   display: flex;
   align-items: center;
-  min-height: 220rpx;
+  min-height: 264rpx;
 }
 
 .chart-wrap {
   width: 390rpx;
-  height: 226rpx;
+  height: 264rpx;
   flex-shrink: 0;
 }
 
@@ -187,28 +204,28 @@ watch(
   flex: 1;
   min-width: 0;
   flex-direction: column;
-  gap: 20rpx;
-  padding-left: 10rpx;
+  gap: 24rpx;
+  padding-left: 14rpx;
   box-sizing: border-box;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 12rpx;
   font-size: 24rpx;
   line-height: 1.2;
 }
 
 .legend-dot {
-  width: 10rpx;
-  height: 10rpx;
+  width: 12rpx;
+  height: 12rpx;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .legend-label {
-  color: #667085;
+  color: #343943;
   min-width: 112rpx;
 }
 

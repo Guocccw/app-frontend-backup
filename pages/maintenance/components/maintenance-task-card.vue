@@ -46,14 +46,14 @@ defineEmits(['click', 'scan']);
 }
 
 .task-card {
-  min-height: 168rpx;
+  min-height: 204rpx;
   border-radius: 12rpx;
   display: flex;
   flex-direction: column;
   justify-content: center;
   background: url('@/static/image/todo/item_bg.png') no-repeat center center;
   background-size: 100% 100%;
-  padding: 26rpx 26rpx 22rpx;
+  padding: 34rpx 32rpx 28rpx;
   box-sizing: border-box;
   border-radius: 8px;
   gap: 12rpx;
@@ -148,10 +148,10 @@ defineEmits(['click', 'scan']);
 }
 
 .task-meta {
-  margin-top: 22rpx;
+  margin-top: 24rpx;
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  gap: 18rpx;
   font-size: 24rpx;
   line-height: 1.2;
 }

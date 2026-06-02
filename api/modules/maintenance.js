@@ -1,4 +1,4 @@
-import { POST, PUT } from '../service.js';
+import { GET, POST, PUT, UPLOAD } from '../service.js';
 
 export const getMaintTaskStatNumByCurrentUser = async (data = {}) => {
   return POST(
@@ -13,6 +13,29 @@ export const getMaintTasks = async data => {
 
 export const getMaintTasksByTimeLimit = async data => {
   return POST('/imom-business-equipment/w/tasks/getMaintTasksByTimeLimit', data);
+};
+
+export const getMaintTaskDetail = async id => {
+  return GET(`/imom-business-equipment/w/tasks/${id}/get`);
+};
+
+export const updateMaintTask = async (id, data) => {
+  return PUT(`/imom-business-equipment/w/tasks/${id}/update`, data, {
+    header: {
+      'terminal-type': 'OPEX',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  });
+};
+
+export const submitMaintanceComplete = async params => {
+  return UPLOAD('/file/leapower-oss/upload/imom-business-equipment/opMaintance?', params, {
+    timeout: 120000,
+    header: {
+      'terminal-type': 'OPEX',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  });
 };
 
 export const getMaintReminder = async data => {

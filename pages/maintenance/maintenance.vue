@@ -25,10 +25,10 @@
     <view class="maintenance-content">
       <maintenance-report-panel v-if="activeTab === 'report'" :stat="reportStat" />
 
-      <view class="status-filter-wrap">
+      <view class="status-filter-wrap" :class="{ 'status-filter-wrap--report': activeTab === 'report' }">
         <maintenance-status-filter v-if="activeTab === 'task'" v-model="taskStatus" :options="taskStatusOptions" />
         <maintenance-status-filter v-else v-model="reportStatus" :options="reportStatusOptions"
-          @update:model-value="showStatusTip" />
+          :show-count="false" @update:model-value="showStatusTip" />
       </view>
 
       <scroll-view class="task-scroll" scroll-y lower-threshold="120" refresher-enabled
@@ -125,10 +125,7 @@ const reportStatusOptions = computed(() => [
   {
     key: 'ALL',
     label: '全部',
-    count:
-      Number(reportStat.value.soonExpiredNum || 0) +
-      Number(reportStat.value.expiredNum || 0) +
-      Number(reportStat.value.finishedNum || 0),
+    count: getReportTotal(reportStat.value),
   },
   { key: 'EXPIRED', label: '已过期', count: Number(reportStat.value.expiredNum || 0) },
   { key: 'SOON', label: '即将到期', count: Number(reportStat.value.soonExpiredNum || 0) },
@@ -204,6 +201,22 @@ function getCurrentOrgId() {
   );
 }
 
+function getReportTotal(stat = {}) {
+  const explicitTotal = [
+    stat.totalNum,
+    stat.allNum,
+    stat.totalCount,
+    stat.count,
+    stat.total,
+  ].find(value => value !== undefined && value !== null && value !== '');
+  if (explicitTotal !== undefined) return Number(explicitTotal || 0);
+  return (
+    Number(stat.soonExpiredNum || 0) +
+    Number(stat.expiredNum || 0) +
+    Number(stat.finishedNum || 0)
+  );
+}
+
 function buildCondition() {
   const children = [
     { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
@@ -234,7 +247,7 @@ function buildTaskRequest() {
   const isDone = status === 'YIZHIXING';
   const orders = [
     {
-      property: isDone ? 'actualFinishDate' : 'scheduleStartDate',
+      property: isDone ? 'maintTaskEndDate' : 'scheduleStartDate',
       direction: isDone ? 'DESC' : 'ASC',
     },
   ];
@@ -697,11 +710,15 @@ function goBack() {
   background: #f5f5f5;
 }
 
+.status-filter-wrap--report {
+  margin-top: 22rpx;
+}
+
 .task-list {
   display: flex;
   flex-direction: column;
-  gap: 18rpx;
-  padding: 10rpx 0 8rpx;
+  gap: 24rpx;
+  padding: 18rpx 0 8rpx;
 }
 
 .loading-wrap {

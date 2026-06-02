@@ -268,17 +268,23 @@ export function uploadFile(options) {
     return Promise.reject(new Error('未配置服务器地址，请先前往配置页设置'));
   }
   return new Promise((resolve, reject) => {
-    if (!options?.data?.filePath) {
+    const uploadFiles = Array.isArray(options?.data?.files) ? options.data.files : [];
+    if (!options?.data?.filePath && !uploadFiles.length) {
       if (!options?.settings?.hideLoading) {
         uni.hideLoading();
       }
       reject();
       return;
     }
+    const fileOptions = uploadFiles.length
+      ? { files: uploadFiles }
+      : {
+          filePath: options.data.filePath,
+          name: options?.data?.name || 'file',
+        };
     uni.uploadFile({
       url: BASE_URL + options.url,
-      filePath: options.data.filePath,
-      name: options?.data?.name || 'file',
+      ...fileOptions,
       formData: options?.data?.formData || {},
       header: {
         Authentication: uni.getStorageSync('token'),

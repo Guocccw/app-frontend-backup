@@ -50,6 +50,27 @@ const DEVICE_MAINTENANCE_MENU = {
   menuNo: 'appDeviceMaintenance',
 };
 
+/** 静态兜底 menuNo：appDeviceAlarm；后端可能为 equipmentAlarm（见 isDeviceAlarmFeature 去重） */
+const DEVICE_ALARM_MENU = {
+  key: 'appDeviceAlarm',
+  label: '设备报警',
+  icon: resolveMenuIconPath('feature-2'),
+  menuNo: 'appDeviceAlarm',
+};
+
+/** 与后端 SysMenuDTO.menuNo 对齐，避免静态兜底与接口项重复 */
+const DEVICE_ALARM_MENU_NOS = new Set([
+  DEVICE_ALARM_MENU.menuNo,
+  DEVICE_ALARM_MENU.key,
+  'equipmentAlarm',
+]);
+
+function isDeviceAlarmFeature(item) {
+  const menuNo = item?.menuNo != null ? String(item.menuNo).trim() : '';
+  const key = item?.key != null ? String(item.key).trim() : '';
+  return DEVICE_ALARM_MENU_NOS.has(menuNo) || DEVICE_ALARM_MENU_NOS.has(key);
+}
+
 const PRODUCTION_STATIC_TAB = {
   key: 'appProductionManagement',
   label: '生产管理',
@@ -126,11 +147,16 @@ function appendProductionStaticFeatures(tabs) {
   if (!maintenanceExists) {
     productionTab.features.push({ ...DEVICE_MAINTENANCE_MENU });
   }
+
+  const alarmExists = productionTab.features.some(isDeviceAlarmFeature);
+  if (!alarmExists) {
+    productionTab.features.push({ ...DEVICE_ALARM_MENU });
+  }
   return tabs;
 }
 
 /**
- * 首页「常用功能」兜底：后端 getDeskMenus 未含交接班时临时插入（menuNo 对齐注册表）。
+ * 首页「常用功能」兜底：后端 getDeskMenus 未含交接班/设备保养/设备报警时临时插入。
  * @param {Array<Record<string, unknown>>} features deskMenuRowsToFeatures 结果
  */
 export function mergeStaticHomeCommonFeatures(features) {
@@ -151,6 +177,11 @@ export function mergeStaticHomeCommonFeatures(features) {
   );
   if (!maintenanceExists) {
     list.unshift({ ...DEVICE_MAINTENANCE_MENU });
+  }
+
+  const alarmExists = list.some(isDeviceAlarmFeature);
+  if (!alarmExists) {
+    list.unshift({ ...DEVICE_ALARM_MENU });
   }
   return list;
 }

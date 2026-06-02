@@ -53,7 +53,7 @@ defineEmits(['update:modelValue']);
   position: relative;
   flex: 1 0 0;
   min-width: 0;
-  height: 52rpx;
+  height: 62rpx;
   padding: 0;
   border-radius: 46rpx;
   display: inline-flex;
