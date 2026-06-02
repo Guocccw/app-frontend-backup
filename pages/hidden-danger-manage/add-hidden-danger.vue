@@ -148,7 +148,7 @@
         </view>
         <view class="hda-footer-btn hda-footer-btn--primary" :class="{ 'hda-footer-btn--disabled': isSubmitting }"
           :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100" @click="onSubmitReport">
-          <text class="hda-footer-btn-txt">提交上报</text>
+          <text class="hda-footer-btn-txt">{{ submitWorkflowButton?.operateName || '提交上报' }}</text>
         </view>
       </template>
     </view>
@@ -167,6 +167,14 @@ import { onShow, onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import {
+  actWorkflowButton,
+  fetchBugReportWorkflow,
+  getCurrentAccountId,
+  getSubmitReportWorkflowButton,
+  shouldShowBugReportSave,
+  shouldShowBugReportSubmit,
+} from './utils/bug-report-workflow.js';
 
 const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
@@ -180,9 +188,10 @@ const maxImageCount = 9;
 const isSubmitting = ref(false);
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
 
-// 保存成功后持有记录 ID 与状态，驱动底部按钮切换
+// 保存成功后持有记录 ID 与状态；工作流定义驱动底部按钮
 const recordId = ref('');
 const recordStatus = ref('');
+const workFlowDef = ref(null);
 
 const selectedEquipment = ref(null);
 
@@ -306,9 +315,6 @@ const applyDetailToForm = (raw) => {
   const eq = raw?.equipment || {};
   recordId.value = raw?.id || '';
   recordStatus.value = normalizeStatusCode(raw?.status);
-  // debugger
-  console.log('raw++++___+++++', raw);
-
 
   selectedEquipment.value = eq?.id ? eq : null;
   form.equipmentLabel = formatEquipmentLabel(eq);
@@ -343,6 +349,7 @@ const loadRecordDetail = async (id) => {
       return;
     }
     applyDetailToForm(res.data);
+    await loadWorkflow();
   } catch (err) {
     console.error('[add-hidden-danger] load detail failed', err);
     uni.showToast({ title: '加载失败', icon: 'none' });
@@ -351,19 +358,52 @@ const loadRecordDetail = async (id) => {
   }
 };
 
-// const detailId = ref('');
+/** 工作流入参：已保存单用详情，新建用当前用户占位 creator/finderAccount */
+const buildWorkflowReport = () => {
+  if (detailItem.value?.id || recordId.value) {
+    return {
+      ...detailItem.value,
+      id: recordId.value || detailItem.value.id,
+    };
+  }
+  const accountId = getCurrentAccountId(userInfo);
+  return {
+    wfInstanceId: null,
+    taskId: null,
+    creator: accountId ? { id: accountId } : null,
+    finderAccount: accountId ? { id: accountId } : null,
+  };
+};
+
+/** 拉取当前节点可操作按钮，驱动保存/提交上报展示 */
+const loadWorkflow = async () => {
+  if (!orgId.value) {
+    workFlowDef.value = null;
+    return;
+  }
+  workFlowDef.value = await fetchBugReportWorkflow({
+    report: buildWorkflowReport(),
+    orgId: orgId.value,
+  });
+};
+
 onLoad((options) => {
   if (options?.id) {
-    // detailId.value = options.id;
-    // debugger
     loadRecordDetail(options.id);
-    getMenuWorkFlow()
+    loadWorkflow();
   }
 });
 
-// 新建态仅展示保存；保存成功后 status 为 DAISHENHE 时展示提交上报与删除
-const showSaveBtn = computed(() => recordStatus.value !== 'DAISHENHE' && recordStatus.value !== 'XINJIAN');
-const showSubmitDelete = computed(() => recordStatus.value === 'DAISHENHE' || recordStatus.value === 'XINJIAN');
+// 底部按钮由工作流 operateInfoList 决定，与旧版登记页 workflowmix 一致
+const submitWorkflowButton = computed(() =>
+  getSubmitReportWorkflowButton(workFlowDef.value)
+);
+
+const showSaveBtn = computed(() => shouldShowBugReportSave(workFlowDef.value));
+
+const showSubmitDelete = computed(() =>
+  shouldShowBugReportSubmit(workFlowDef.value, recordId.value)
+);
 
 // getChildEquipmentsOfTreeNode
 const datetimePickerShow = ref(false);
@@ -524,6 +564,8 @@ const onPreviewImage = (index) => {
 const resetForm = () => {
   recordId.value = '';
   recordStatus.value = '';
+  workFlowDef.value = null;
+  detailItem.value = {};
   selectedEquipment.value = null;
   form.equipmentLabel = '';
   form.equipment.id = '';
@@ -633,11 +675,17 @@ const buildFormParams = (status) => ({
   comment: '',
 });
 
-const applySaveSuccess = (data) => {
+const applySaveSuccess = async (data) => {
   recordId.value = data?.id || '';
-  loadRecordDetail(recordId.value);
-
-  recordStatus.value = 'DAISHENHE';
+  if (data) {
+    detailItem.value = { ...detailItem.value, ...data };
+    recordStatus.value = normalizeStatusCode(data?.status);
+  }
+  if (recordId.value) {
+    await loadRecordDetail(recordId.value);
+  } else {
+    await loadWorkflow();
+  }
 };
 
 const onSave = async () => {
@@ -653,7 +701,7 @@ const onSave = async () => {
     const params = buildFormParams('XINJIAN');
     const res = await API.hiddenDanger.createBugReport(params);
     if (res.status === 'success') {
-      applySaveSuccess(res.data);
+      await applySaveSuccess(res.data);
       uni.showToast({ title: '保存成功', icon: 'success' });
     } else {
       uni.showToast({ title: res?.message || '保存失败', icon: 'none' });
@@ -662,39 +710,18 @@ const onSave = async () => {
     console.error('[add-hidden-danger] save failed', err);
     uni.showToast({ title: '保存失败', icon: 'none' });
   } finally {
-
-    getMenuWorkFlow();
     uni.hideLoading();
     isSubmitting.value = false;
   }
 };
 
-const workflow = ref({})
-const getMenuWorkFlow = async () => {
-  // debugger
-  const res = await API.hiddenDanger.getWorkflowInsByParams({
-    pageKey: 'bugReport',
-    // procInsId: recordId.value,
-    procInsId: null,
-    orgId: orgId.value,
-    taskId: null,
-    creator: null,
-    // creator: userInfo.accountId,
-  });
-
-  if (res.status === 'success') {
-
-    workflow.value = res.data
-    // console.log('res++++是的是的是的是的___+++++', workflow.value);
-    // debugger
-  }
-};
-
-
-
-
 const onSubmitReport = async () => {
   if (isSubmitting.value) {
+    return;
+  }
+  const button = submitWorkflowButton.value;
+  if (!button) {
+    uni.showToast({ title: '当前不可提交上报', icon: 'none' });
     return;
   }
   if (!recordId.value) {
@@ -704,81 +731,56 @@ const onSubmitReport = async () => {
   if (!validateForm()) {
     return;
   }
+  if (!workFlowDef.value) {
+    uni.showToast({ title: '工作流未就绪，请稍后重试', icon: 'none' });
+    return;
+  }
   isSubmitting.value = true;
   uni.showLoading({ title: '提交中...', mask: true });
   try {
-
-    let params = {
-
+    const params = {
       ...detailItem.value,
-
-      equipment: selectedEquipment.value ? selectedEquipment.value : detailItem.value?.equipment,
+      equipment: selectedEquipment.value || detailItem.value?.equipment,
       description: form.description,
       expectDate: parseDatetimeToTimestamp(form.expectDate),
       findDate: parseDatetimeToTimestamp(form.findDate),
       findAreaName: form.findAreaName,
       faultPosition: form.faultPosition,
       major: form.major,
-
-
     };
 
-    // return
     const res = await API.hiddenDanger.updateReport(params);
-
-    if (res?.status === 'success') {
-      wfTaskActButtonByBtnID()
-      // uni.showToast({ title: '提交成功', icon: 'success' });
-      // uni.navigateBack({
-      //   fail: () => {
-      //     resetForm();
-      //   },
-      // });
-    } else {
+    if (res?.status !== 'success') {
       uni.showToast({ title: res?.message || '提交失败', icon: 'none' });
+      return;
     }
-  } catch (err) {
-    console.error('[add-hidden-danger] submit failed', err);
-    uni.showToast({ title: '提交失败', icon: 'none' });
-  } finally {
 
-  }
-};
+    const updated = res.data || params;
+    detailItem.value = { ...detailItem.value, ...updated };
 
-const wfTaskActButtonByBtnID = async () => {
-
-  try {
-    let params = {
-      id: workflow.value.operateInfoList[0].id,
-      businessKey: "bugReport",
-      comment: null,
-      processDefinitionKey: workflow.value.workflowDefinitionKey,
-      taskId: null,
-      variables: {
-        bugReport: {
-          ...detailItem.value,
-        },
-      }
-    }
-    const res = await API.hiddenDanger.actButtonByBtnID(params);
-    if (res.status === 'success') {
-      uni.showToast({ title: '提交成功', icon: 'success' });
-      // 回列表后由列表页 onShow 读取并刷新
+    const wfRes = await actWorkflowButton({
+      button,
+      workFlowDef: workFlowDef.value,
+      report: detailItem.value,
+    });
+    if (wfRes?.status === 'success') {
+      uni.showToast({ title: button.operateName || '提交成功', icon: 'success' });
       uni.setStorageSync('hiddenDangerListNeedRefresh', true);
       uni.navigateBack({
         fail: () => {
-          // resetForm();
+          resetForm();
         },
       });
+    } else {
+      uni.showToast({ title: wfRes?.message || '流程提交失败', icon: 'none' });
     }
-
-  } catch (error) {
-
+  } catch (err) {
+    console.error('[add-hidden-danger] submit failed', err);
+    uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
   }
-
 };
 </script>
 

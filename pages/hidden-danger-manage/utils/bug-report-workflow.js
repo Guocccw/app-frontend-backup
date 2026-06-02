@@ -293,3 +293,20 @@ export const isRejectWorkflowButton = btn => {
 export const isTransferWorkflowButton = btn => {
   return getWorkflowActionKind(btn?.operateVal) === 'transfer';
 };
+
+/** 登记页「提交上报」：发起/同意类工作流按钮 */
+export const getSubmitReportWorkflowButton = workFlowDef => {
+  return getWorkflowButtons(workFlowDef).find(
+    btn => getWorkflowActionKind(btn?.operateVal) === 'approve'
+  );
+};
+
+/** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */
+export const shouldShowBugReportSave = workFlowDef => {
+  return !getSubmitReportWorkflowButton(workFlowDef);
+};
+
+/** 登记页是否展示「提交上报」：以工作流发起按钮为准 */
+export const shouldShowBugReportSubmit = (workFlowDef, recordId) => {
+  return !!recordId && !!getSubmitReportWorkflowButton(workFlowDef);
+};
