@@ -268,8 +268,8 @@
 		</scroll-view>
 
 		<view v-if="!pageLoading" class="rpe-footer">
-			<view class="rpe-footer-btn rpe-footer-btn--ghost" hover-class="rpe-footer-btn--active" :hover-stay-time="100"
-				@click="onTransfer">
+			<view v-if="canShowTransfer" class="rpe-footer-btn rpe-footer-btn--ghost" hover-class="rpe-footer-btn--active"
+				:hover-stay-time="100" @click="onTransfer">
 				<text class="rpe-footer-btn-txt rpe-footer-btn-txt--ghost">{{ $t('device.repairPendingExecTransfer') }}</text>
 			</view>
 			<view class="rpe-footer-btn rpe-footer-btn--primary" hover-class="rpe-footer-btn--active" :hover-stay-time="100"
@@ -284,6 +284,10 @@
 		<org-account-picker-popup :show="safetyLeaderPickerShow" :title="$t('device.repairTaskSafetyLeader')"
 			:default-user="safetyLeaderDefaultUser" @close="safetyLeaderPickerShow = false"
 			@confirm="onSafetyLeaderConfirm" />
+
+		<org-account-picker-popup :show="transferPickerShow" :title="$t('device.repairPendingExecTransferMaintainer')"
+			multiple :default-user="transferDefaultUsers" @close="transferPickerShow = false"
+			@confirm="onTransferConfirm" />
 	</view>
 </template>
 
@@ -296,6 +300,11 @@ import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
 import { mapRiskListFromDetail, openRiskControlShow } from './utils/risk-control-nav.js';
+import {
+	canTransferRepairTask,
+	hasRepairAccountListChanged,
+	mapAccountListToPickerUsers,
+} from './utils/repair-task-transfer.js';
 
 const { t: $t } = useI18n();
 
@@ -360,6 +369,16 @@ const datetimePickerShow = ref(false);
 const datetimePickerValue = ref(Date.now());
 const datetimePickerField = ref('');
 const safetyLeaderPickerShow = ref(false);
+const transferPickerShow = ref(false);
+const isTransferring = ref(false);
+
+const userInfo = computed(() => userStore.userInfo || {});
+
+const canShowTransfer = computed(() => canTransferRepairTask(taskDetail.value, userInfo.value));
+
+const transferDefaultUsers = computed(() =>
+	mapAccountListToPickerUsers(taskDetail.value?.accountList)
+);
 
 const safetyLeaderDefaultUser = computed(() => {
 	if (!form.safetyLeaderId) {
@@ -725,8 +744,56 @@ const buildSubmitPayload = () => {
 	return base;
 };
 
+/** 转交：打开维修人多选，与旧版 eqtrepairdetail clickChange 一致 */
 const onTransfer = () => {
-	uni.showToast({ title: $t('device.repairPendingExecTransferPending'), icon: 'none' });
+	if (!canShowTransfer.value) {
+		return;
+	}
+	if (!orgId.value) {
+		uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+		return;
+	}
+	transferPickerShow.value = true;
+};
+
+const onTransferConfirm = async (users) => {
+	transferPickerShow.value = false;
+	if (!taskId.value || isTransferring.value) {
+		return;
+	}
+	const selectedUsers = (users || []).filter((item) => item?.id);
+	if (!selectedUsers.length) {
+		uni.showToast({ title: $t('device.repairTaskValidateMaintainer'), icon: 'none' });
+		return;
+	}
+	const currentList = taskDetail.value?.accountList || [];
+	if (!hasRepairAccountListChanged(currentList, selectedUsers)) {
+		return;
+	}
+	isTransferring.value = true;
+	uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+	try {
+		const res = await API.repair.changeRepairTaskPersons({
+			id: taskId.value,
+			employeeIds: selectedUsers.map((item) => item.id),
+		});
+		if (res?.status === 'success') {
+			uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
+			uni.showToast({ title: $t('device.repairTransferSuccess'), icon: 'success' });
+			await fetchDetail();
+			return;
+		}
+		throw new Error(res?.message || 'transfer failed');
+	} catch (error) {
+		console.error('[维修任务待执行] 转交失败:', error);
+		uni.showToast({
+			title: error?.message || error?.msg || $t('device.repairTransferFail'),
+			icon: 'none',
+		});
+	} finally {
+		uni.hideLoading();
+		isTransferring.value = false;
+	}
 };
 
 const onSubmitAudit = async () => {

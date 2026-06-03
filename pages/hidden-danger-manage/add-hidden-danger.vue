@@ -87,11 +87,20 @@
               <view class="hda-field hda-field--block">
                 <text class="hda-field-label hda-field-label--block">症状</text>
                 <view class="hda-symptom-block">
-                  <!-- description -->
-                  <textarea v-model="form.description" class="hda-textarea"
-                    :placeholder="hasEquipmentSelected ? '请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报' : '请先选择设备'"
-                    placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false"
-                    :disabled="!hasEquipmentSelected" />
+                  <view class="hda-symptom-input">
+                    <textarea v-model="form.description" class="hda-textarea"
+                      :placeholder="hasEquipmentSelected ? '请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报' : '请先选择设备'"
+                      placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false"
+                      :disabled="!hasEquipmentSelected" />
+                    <view v-if="form.images.length" class="hda-images">
+                      <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
+                        <image class="hda-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
+                        <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
+                          <u-icon name="close" size="20rpx" color="#ffffff" />
+                        </view>
+                      </view>
+                    </view>
+                  </view>
 
                   <view class="hda-media-actions">
                     <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
@@ -113,15 +122,6 @@
                     <text class="hda-audio-duration">{{ form.audioDuration }}</text>
                     <view class="hda-audio-play">
                       <u-icon name="play-right-fill" size="28rpx" color="#ffffff" />
-                    </view>
-                  </view>
-
-                  <view v-if="form.images.length" class="hda-images">
-                    <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
-                      <image class="hda-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
-                      <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
-                        <u-icon name="close" size="20rpx" color="#ffffff" />
-                      </view>
                     </view>
                   </view>
                 </view>
@@ -977,9 +977,18 @@ const onSubmitReport = async () => {
   width: 100%;
 }
 
+.hda-symptom-input {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  background-color: #f6f8fb;
+  box-sizing: border-box;
+}
+
 .hda-textarea {
   width: 100%;
-  min-height: 180rpx;
+  min-height: 160rpx;
   font-size: 28rpx;
   color: $textColor;
   line-height: 44rpx;
@@ -1066,6 +1075,7 @@ const onSubmitReport = async () => {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 16rpx;
+  margin-top: 16rpx;
 }
 
 .hda-image-wrap {
