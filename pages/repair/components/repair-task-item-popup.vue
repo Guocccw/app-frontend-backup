@@ -77,42 +77,71 @@
           />
         </view>
 
-        <view class="rtip-material-head">
-          <text
-            class="rtip-add-material"
-            hover-class="rtip-add-material--hover"
-            :hover-stay-time="100"
-            @click="onAddMaterial"
-          >
-            {{ $t('device.repairTaskMaintItemAddMaterial') }}
-          </text>
-        </view>
+        <!-- 物料：表头 + 动态行 + 添加行（与旧版 eqtrepair 项目物料表一致） -->
+        <view class="rtip-material-block">
+          <view class="rtip-material-table">
+            <view class="rtip-material-thead">
+              <text class="rtip-material-th rtip-material-th--left">{{ $t('device.repairTaskMaintItemMaterialCol') }}</text>
+              <view class="rtip-material-vline" />
+              <text class="rtip-material-th rtip-material-th--right">{{ $t('device.repairTaskMaintItemMaterialQty') }}</text>
+            </view>
 
-        <view v-for="(mat, matIdx) in draft.taskMaterialList" :key="mat.localKey" class="rtip-material-row">
-          <view
-            class="rtip-material-del"
-            hover-class="rtip-material-del--hover"
-            :hover-stay-time="100"
-            @click="onRemoveMaterial(matIdx)"
-          >
-            <u-icon name="close-circle" size="36rpx" color="#cccccc" />
+            <view
+              v-for="(mat, matIdx) in draft.taskMaterialList"
+              :key="mat.localKey"
+              class="rtip-material-tr"
+            >
+              <view class="rtip-material-tr-left">
+                <view
+                  class="rtip-material-icon-btn rtip-material-icon-btn--minus"
+                  hover-class="rtip-material-icon-btn--hover"
+                  :hover-stay-time="100"
+                  @click="onRemoveMaterial(matIdx)"
+                >
+                  <text class="rtip-material-icon-txt">−</text>
+                </view>
+                <view
+                  class="rtip-material-select"
+                  hover-class="rtip-material-select--hover"
+                  :hover-stay-time="100"
+                  @click="onSelectMaterial(matIdx)"
+                >
+                  <text
+                    class="rtip-material-select-txt"
+                    :class="{ 'rtip-material-select-txt--filled': mat.materialName }"
+                  >
+                    {{ mat.materialName || $t('device.repairTaskMaintItemSelectMaterial') }}
+                  </text>
+                </view>
+              </view>
+              <view class="rtip-material-vline" />
+              <view class="rtip-material-tr-right">
+                <input
+                  v-model="mat.realUsage"
+                  class="rtip-material-qty-input"
+                  type="digit"
+                  maxlength="12"
+                  placeholder-class="rtip-input-ph"
+                />
+              </view>
+            </view>
+
+            <view
+              class="rtip-material-tr rtip-material-tr--add"
+              hover-class="rtip-material-tr--hover"
+              :hover-stay-time="100"
+              @click="onAddMaterial"
+            >
+              <view class="rtip-material-tr-left">
+                <view class="rtip-material-icon-btn rtip-material-icon-btn--plus">
+                  <text class="rtip-material-icon-txt">+</text>
+                </view>
+                <text class="rtip-material-add-txt">{{ $t('device.repairTaskMaintItemAddMaterial') }}</text>
+              </view>
+              <view class="rtip-material-vline" />
+              <view class="rtip-material-tr-right" />
+            </view>
           </view>
-          <input
-            v-model="mat.materialName"
-            class="rtip-material-input"
-            type="text"
-            maxlength="100"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
-            placeholder-class="rtip-input-ph"
-          />
-          <input
-            v-model="mat.realUsage"
-            class="rtip-material-qty"
-            type="text"
-            maxlength="30"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
-            placeholder-class="rtip-input-ph"
-          />
         </view>
       </scroll-view>
 
@@ -128,6 +157,9 @@
 <script setup>
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { userInfoStore } from '@/stores/user';
+
+const MATERIAL_SELECTION_KEY = 'repairTaskMaterialSelection';
 
 const props = defineProps({
   show: {
@@ -139,11 +171,17 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  /** 父页 onShow 时递增，用于从选择物料页回传结果 */
+  materialSelectTick: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const emit = defineEmits(['close', 'save', 'delete']);
 
 const { t: $t } = useI18n();
+const userStore = userInfoStore();
 
 const isEditMode = ref(false);
 
@@ -159,8 +197,10 @@ const draft = reactive({
 function createMaterialRow() {
   return {
     localKey: `mat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    materialId: '',
+    materialCode: '',
     materialName: '',
-    realUsage: '',
+    realUsage: '0',
   };
 }
 
@@ -177,10 +217,17 @@ function createEmptyDraft() {
 
 /** 深拷贝物料行，避免编辑时与列表共享引用 */
 function cloneMaterials(list) {
-  return (list || []).map(row => ({
+  return (list || []).map((row) => ({
     localKey: row.localKey || createMaterialRow().localKey,
-    materialName: row.materialName || row.name || '',
-    realUsage: row.realUsage != null && row.realUsage !== '' ? String(row.realUsage) : '',
+    materialId: row.materialId || row.material?.id || '',
+    materialCode: row.materialCode || row.material?.code || row.code || '',
+    materialName: row.materialName || row.name || row.material?.name || '',
+    realUsage:
+      row.realUsage != null && row.realUsage !== ''
+        ? String(row.realUsage)
+        : row.quantity != null && row.quantity !== ''
+          ? String(row.quantity)
+          : '0',
   }));
 }
 
@@ -200,6 +247,23 @@ function resetDraftFromProps() {
   draft.taskMaterialList = cloneMaterials(source.taskMaterialList);
 }
 
+function consumeMaterialSelection() {
+  const selection = uni.getStorageSync(MATERIAL_SELECTION_KEY);
+  if (!selection?.item) {
+    return;
+  }
+  uni.removeStorageSync(MATERIAL_SELECTION_KEY);
+  const idx = Number(selection.matIndex);
+  if (!Number.isFinite(idx) || idx < 0 || idx >= draft.taskMaterialList.length) {
+    return;
+  }
+  const row = draft.taskMaterialList[idx];
+  const item = selection.item;
+  row.materialId = item.id || '';
+  row.materialCode = item.code || '';
+  row.materialName = selection.label || item.name || item.code || '';
+}
+
 watch(
   () => [props.show, props.editItem],
   () => {
@@ -208,6 +272,15 @@ watch(
     }
   },
   { immediate: true }
+);
+
+watch(
+  () => props.materialSelectTick,
+  () => {
+    if (props.show) {
+      consumeMaterialSelection();
+    }
+  }
 );
 
 const onClose = () => {
@@ -222,18 +295,49 @@ const onRemoveMaterial = (index) => {
   draft.taskMaterialList.splice(index, 1);
 };
 
+const onSelectMaterial = (matIdx) => {
+  const info = userStore.userInfo || {};
+  const orgId = info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  if (!orgId) {
+    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    return;
+  }
+  const row = draft.taskMaterialList[matIdx];
+  const selectedId = row?.materialId || '';
+  uni.navigateTo({
+    url: `/pages/repair/select-material?orgId=${orgId}&matIndex=${matIdx}&selectedId=${selectedId}`,
+    fail: () => {
+      uni.showToast({ title: $t('device.repairTaskSelectMaterialOpenFail'), icon: 'none' });
+    },
+  });
+};
+
 const onDeleteItem = () => {
   emit('delete', { localKey: draft.localKey });
 };
 
-/** 保存前去掉名称与用量均为空的物料行 */
+/** 保存前去掉未选物料且用量为空的行 */
 function normalizeMaterials() {
   return draft.taskMaterialList
-    .filter(row => String(row.materialName || '').trim() || String(row.realUsage || '').trim())
-    .map(row => ({
+    .filter(
+      (row) =>
+        String(row.materialId || '').trim() ||
+        String(row.materialName || '').trim() ||
+        (String(row.realUsage || '').trim() && String(row.realUsage).trim() !== '0')
+    )
+    .map((row) => ({
       localKey: row.localKey,
+      materialId: row.materialId || null,
+      materialCode: String(row.materialCode || '').trim(),
       materialName: String(row.materialName || '').trim(),
-      realUsage: String(row.realUsage || '').trim(),
+      realUsage: String(row.realUsage ?? '0').trim() || '0',
+      material: row.materialId
+        ? {
+            id: row.materialId,
+            code: row.materialCode,
+            name: row.materialName,
+          }
+        : undefined,
     }));
 }
 
@@ -377,65 +481,153 @@ const onSave = () => {
   opacity: 0.85;
 }
 
-.rtip-material-head {
-  padding: 24rpx 32rpx 8rpx;
+.rtip-material-block {
+  padding: 8rpx 32rpx 24rpx;
   box-sizing: border-box;
 }
 
-.rtip-add-material {
-  font-size: 28rpx;
-  color: $mainColor;
-  line-height: 40rpx;
+.rtip-material-table {
+  border: 1rpx solid $borderLightColor;
+  border-radius: 8rpx;
+  overflow: hidden;
+  background-color: #ffffff;
+  box-sizing: border-box;
 }
 
-.rtip-add-material--hover {
-  opacity: 0.9;
+.rtip-material-thead,
+.rtip-material-tr {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-height: 88rpx;
+  box-sizing: border-box;
 }
 
-.rtip-material-row {
+.rtip-material-thead {
+  background-color: #fafafa;
+  border-bottom: 1rpx solid $borderLightColor;
+}
+
+.rtip-material-tr {
+  border-bottom: 1rpx solid $borderLightColor;
+}
+
+.rtip-material-tr:last-child {
+  border-bottom: none;
+}
+
+.rtip-material-th,
+.rtip-material-tr-left,
+.rtip-material-tr-right {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16rpx;
-  padding: 16rpx 32rpx;
   box-sizing: border-box;
 }
 
-.rtip-material-del {
+.rtip-material-th--left,
+.rtip-material-tr-left {
+  flex: 1;
+  min-width: 0;
+  padding: 0 16rpx;
+}
+
+.rtip-material-th--right,
+.rtip-material-tr-right {
+  width: 160rpx;
   flex-shrink: 0;
-  width: 40rpx;
-  height: 40rpx;
+  justify-content: center;
+  padding: 0 12rpx;
+}
+
+.rtip-material-th {
+  font-size: 28rpx;
+  color: $selectColor;
+  line-height: 40rpx;
+  min-height: 88rpx;
+}
+
+.rtip-material-vline {
+  width: 1rpx;
+  flex-shrink: 0;
+  align-self: stretch;
+  background-color: $borderLightColor;
+}
+
+.rtip-material-icon-btn {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  margin-right: 12rpx;
+  box-sizing: border-box;
 }
 
-.rtip-material-del--hover {
-  opacity: 0.85;
+.rtip-material-icon-btn--minus {
+  background-color: #e5483f;
 }
 
-.rtip-material-input {
+.rtip-material-icon-btn--plus {
+  background-color: #52c41a;
+}
+
+.rtip-material-icon-btn--hover {
+  opacity: 0.88;
+}
+
+.rtip-material-icon-txt {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.rtip-material-select {
   flex: 1;
   min-width: 0;
-  height: 72rpx;
-  padding: 0 20rpx;
-  font-size: 28rpx;
-  color: $textColor;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
-  box-sizing: border-box;
+  min-height: 72rpx;
+  display: flex;
+  align-items: center;
 }
 
-.rtip-material-qty {
-  width: 180rpx;
-  flex-shrink: 0;
-  height: 72rpx;
-  padding: 0 20rpx;
+.rtip-material-select--hover {
+  opacity: 0.9;
+}
+
+.rtip-material-select-txt {
+  font-size: 28rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+  word-break: break-all;
+}
+
+.rtip-material-select-txt--filled {
+  color: $textColor;
+}
+
+.rtip-material-qty-input {
+  width: 100%;
   font-size: 28rpx;
   color: $textColor;
-  background-color: #f5f5f5;
-  border-radius: 8rpx;
-  box-sizing: border-box;
+  line-height: 40rpx;
+  text-align: center;
+}
+
+.rtip-material-add-txt {
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 40rpx;
+}
+
+.rtip-material-tr--add {
+  min-height: 88rpx;
+}
+
+.rtip-material-tr--hover {
+  background-color: #fafafa;
 }
 
 .rtip-foot {

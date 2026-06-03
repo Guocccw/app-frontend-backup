@@ -217,8 +217,9 @@
     <u-picker :show="specialtyPickerShow" :columns="specialtyPickerColumns" key-name="label"
       @confirm="onSpecialtyConfirm" @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
 
-    <repair-task-item-popup :show="maintItemPopupShow" :edit-item="editingMaintItem" @close="onCloseMaintItemPopup"
-      @save="onSaveMaintItem" @delete="onDeleteMaintItem" />
+    <repair-task-item-popup :show="maintItemPopupShow" :edit-item="editingMaintItem"
+      :material-select-tick="materialSelectTick" @close="onCloseMaintItemPopup" @save="onSaveMaintItem"
+      @delete="onDeleteMaintItem" />
 
     <org-account-picker-popup :show="safetyLeaderPickerShow" :default-user="safetyLeaderDefaultUser"
       @close="safetyLeaderPickerShow = false" @confirm="onSafetyLeaderConfirm" />
@@ -233,8 +234,9 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
+import { onLoad, onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import RepairTaskItemPopup from './components/repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
@@ -261,6 +263,7 @@ const isSubmitting = ref(false);
 const maintItems = ref([]);
 const maintItemPopupShow = ref(false);
 const editingMaintItem = ref(null);
+const materialSelectTick = ref(0);
 
 const selectedEquipment = ref(null);
 /** 维修人多选列表，与后端 accountList 对齐 */
@@ -433,6 +436,9 @@ onShow(() => {
   consumeBugReportSelection();
   consumeEquipmentSelection();
   consumeRiskControlSelection();
+  if (uni.getStorageSync('repairTaskMaterialSelection')) {
+    materialSelectTick.value += 1;
+  }
 });
 
 const onScanEquipment = () => {
@@ -622,7 +628,74 @@ const validateForm = () => {
   return true;
 };
 
-const onSave = () => {
+const parseDisplayDatetime = (text) => {
+  if (!text) {
+    return null;
+  }
+  const normalized = String(text).replace(/\//g, '-').replace(' ', 'T');
+  const ts = new Date(normalized).getTime();
+  return Number.isNaN(ts) ? null : ts;
+};
+
+/** 组装新建维修单 payload，与旧版 eqtrepairdetail submitXinjianTask 一致 */
+const buildCreatePayload = () => {
+  const scheduleStart = parseDisplayDatetime(form.planStartTime);
+  const scheduleEnd = parseDisplayDatetime(form.planEndTime);
+  const payload = {
+    status: 'XINJIAN',
+    taskType: 'WEIXIU',
+    orgId: orgId.value,
+    maintDesc: String(form.maintDesc || '').trim(),
+    entrustType: form.inOutValue,
+    major: form.specialtyValue || null,
+    cooperateWithStaff: form.cooperateStaff || '',
+    accountNames: form.cooperateStaff || '',
+    scheduleStartDate: scheduleStart,
+    scheduleEndDate: scheduleEnd,
+    taskItemList: maintItems.value,
+    riskList: riskList.value,
+    accountList: maintainerList.value.map((row) => ({
+      id: row.id,
+      personName: row.personName || row.name || '',
+    })),
+    leaderAccount: {
+      id: userInfo?.userId || userInfo?.id,
+      personName: userInfo?.userName || userInfo?.name || userInfo?.personName || '',
+    },
+    attachmentPackage: {
+      id: null,
+      orgId: orgId.value,
+      attachments: [],
+    },
+  };
+
+  if (selectedEquipment.value) {
+    payload.equipment = selectedEquipment.value;
+  } else if (form.equipmentId) {
+    payload.equipment = { id: form.equipmentId };
+  }
+
+  if (form.bugReportId) {
+    payload.bugReport = { id: form.bugReportId, code: form.bugReportLabel };
+  }
+
+  if (form.safetyLeaderId) {
+    payload.headOfSecurityAccount = {
+      id: form.safetyLeaderId,
+      personName: form.safetyLeaderLabel,
+    };
+  }
+
+  if (form.inOutValue === 'NEIBU' && form.serviceDeptId) {
+    payload.department = { id: form.serviceDeptId, name: form.serviceDeptLabel };
+  } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
+    payload.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };
+  }
+
+  return payload;
+};
+
+const onSave = async () => {
   if (isSubmitting.value) {
     return;
   }
@@ -631,13 +704,36 @@ const onSave = () => {
   }
   isSubmitting.value = true;
   uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
-  // 保存接口待后端契约对齐后接入
-  setTimeout(() => {
+  try {
+    const payload = buildCreatePayload();
+    const res = await API.repair.createRepairTask(payload);
+    if (res?.status === 'success') {
+      uni.showToast({ title: $t('device.repairTaskSaveSuccess'), icon: 'success' });
+      setTimeout(() => uni.navigateBack(), 800);
+      return;
+    }
+    throw new Error(res?.message || 'create failed');
+  } catch (error) {
+    console.error('[新建维修单] 保存失败:', error);
+    uni.showToast({
+      title: error?.message || error?.msg || $t('device.repairTaskSavePending'),
+      icon: 'none',
+    });
+  } finally {
     uni.hideLoading();
     isSubmitting.value = false;
-    uni.showToast({ title: $t('device.repairTaskSavePending'), icon: 'none' });
-  }, 400);
+  }
 };
+
+onLoad(() => {
+  const today = new Date();
+  form.planStartTime = formatDisplayDatetime(today.getTime());
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  form.planEndTime = formatDisplayDatetime(tomorrow.getTime());
+  form.inOutLabel = '内部';
+  form.inOutValue = 'NEIBU';
+});
 </script>
 
 <style lang="scss" scoped>

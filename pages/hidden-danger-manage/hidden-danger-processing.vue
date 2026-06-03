@@ -169,9 +169,7 @@
 		</scroll-view>
 
 		<scroll-view v-else class="hdr-scroll" scroll-y :show-scrollbar="false">
-			<view class="hdr-progress">
-				<u-empty mode="list" text="执行进度（待接入）" margin-top="120" />
-			</view>
+			<hidden-danger-progress :record-id="recordId" />
 		</scroll-view>
 
 		<view v-if="workflowButtons.length" class="hdr-footer">
@@ -286,6 +284,7 @@ import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
+import HiddenDangerProgress from './components/hidden-danger-progress.vue';
 import {
 	actWorkflowButton,
 	fetchBugReportWorkflow,

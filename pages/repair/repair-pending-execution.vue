@@ -128,6 +128,32 @@
 						<textarea v-model="form.completeDesc" class="rpe-textarea"
 							:placeholder="$t('device.repairPendingExecCompletionDescPh')" placeholder-class="rpe-textarea-ph"
 							maxlength="200" :show-confirm-bar="false" :auto-height="false" />
+						<view class="rpe-field rpe-field--select" hover-class="rpe-field--hover" :hover-stay-time="100"
+							@click="openDatetimePicker('actualStartTime')">
+							<view class="rpe-field-label-row">
+								<text class="rpe-required">*</text>
+								<text class="rpe-field-label">{{ $t('device.repairBatchActualStart') }}</text>
+							</view>
+							<view class="rpe-field-right">
+								<text class="rpe-field-placeholder" :class="{ 'rpe-field-value--filled': form.actualStartTime }">
+									{{ form.actualStartTime || $t('device.repairTaskPleaseSelect') }}
+								</text>
+								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
+						<view class="rpe-field rpe-field--select" hover-class="rpe-field--hover" :hover-stay-time="100"
+							@click="openDatetimePicker('actualEndTime')">
+							<view class="rpe-field-label-row">
+								<text class="rpe-required">*</text>
+								<text class="rpe-field-label">{{ $t('device.repairBatchActualEnd') }}</text>
+							</view>
+							<view class="rpe-field-right">
+								<text class="rpe-field-placeholder" :class="{ 'rpe-field-value--filled': form.actualEndTime }">
+									{{ form.actualEndTime || $t('device.repairTaskPleaseSelect') }}
+								</text>
+								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+							</view>
+						</view>
 						<view class="rpe-media-actions">
 							<view class="rpe-media-btn" hover-class="rpe-media-btn--hover" :hover-stay-time="100"
 								@click="onChooseImage">
@@ -250,6 +276,10 @@
 
 		<u-datetime-picker :show="datetimePickerShow" v-model="datetimePickerValue" mode="datetime"
 			@confirm="onDatetimeConfirm" @cancel="datetimePickerShow = false" @close="datetimePickerShow = false" />
+
+		<org-account-picker-popup :show="safetyLeaderPickerShow" :title="$t('device.repairTaskSafetyLeader')"
+			:default-user="safetyLeaderDefaultUser" @close="safetyLeaderPickerShow = false"
+			@confirm="onSafetyLeaderConfirm" />
 	</view>
 </template>
 
@@ -258,8 +288,12 @@ import { computed, reactive, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 
 const { t: $t } = useI18n();
+const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
 const ENTRUST_TYPE_LABEL = {
 	NEIBU: '内部',
@@ -306,12 +340,26 @@ const form = reactive({
 	planStartTime: '',
 	planEndTime: '',
 	completeDesc: '',
+	actualStartTime: '',
+	actualEndTime: '',
 	images: [],
 });
 
 const datetimePickerShow = ref(false);
 const datetimePickerValue = ref(Date.now());
 const datetimePickerField = ref('');
+const safetyLeaderPickerShow = ref(false);
+
+const safetyLeaderDefaultUser = computed(() => {
+	if (!form.safetyLeaderId) {
+		return null;
+	}
+	return {
+		id: form.safetyLeaderId,
+		personName: form.safetyLeaderLabel,
+		name: form.safetyLeaderLabel,
+	};
+});
 
 const maintItemCountText = computed(() => {
 	return $t('device.repairTaskMaintItemAdded', { count: maintItems.value.length });
@@ -399,6 +447,14 @@ const applyDetailToForm = (data) => {
 	form.planEndTime = formatDisplayDatetime(data.scheduleEndDate);
 	form.completeDesc = data.completeDesc || '';
 
+	const today = new Date();
+	const tomorrow = new Date(today);
+	tomorrow.setDate(tomorrow.getDate() + 1);
+	const defaultStart = data.maintTaskStartDate || today.getTime();
+	const defaultEnd = data.maintTaskEndDate || tomorrow.getTime();
+	form.actualStartTime = formatDisplayDatetime(defaultStart);
+	form.actualEndTime = formatDisplayDatetime(defaultEnd);
+
 	maintItems.value = (data.taskItemList || []).map((row, index) => ({
 		...row,
 		localKey: row.id || `detail-${index}`,
@@ -467,12 +523,34 @@ const onRiskControl = () => {
 };
 
 const onSelectSafetyLeader = () => {
-	uni.showToast({ title: $t('device.repairTaskSafetyLeaderPending'), icon: 'none' });
+	if (!orgId.value) {
+		uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+		return;
+	}
+	safetyLeaderPickerShow.value = true;
+};
+
+const onSafetyLeaderConfirm = (users) => {
+	const user = users && users[0];
+	if (user) {
+		form.safetyLeaderId = user.id || '';
+		form.safetyLeaderLabel = user.personName || user.name || '';
+	}
+	safetyLeaderPickerShow.value = false;
 };
 
 const openDatetimePicker = (field) => {
 	datetimePickerField.value = field;
-	const currentText = field === 'planStartTime' ? form.planStartTime : form.planEndTime;
+	let currentText = '';
+	if (field === 'planStartTime') {
+		currentText = form.planStartTime;
+	} else if (field === 'planEndTime') {
+		currentText = form.planEndTime;
+	} else if (field === 'actualStartTime') {
+		currentText = form.actualStartTime;
+	} else if (field === 'actualEndTime') {
+		currentText = form.actualEndTime;
+	}
 	const parsed = parseDisplayDatetime(currentText);
 	datetimePickerValue.value = parsed || Date.now();
 	datetimePickerShow.value = true;
@@ -485,6 +563,10 @@ const onDatetimeConfirm = (e) => {
 		form.planStartTime = text;
 	} else if (datetimePickerField.value === 'planEndTime') {
 		form.planEndTime = text;
+	} else if (datetimePickerField.value === 'actualStartTime') {
+		form.actualStartTime = text;
+	} else if (datetimePickerField.value === 'actualEndTime') {
+		form.actualEndTime = text;
 	}
 	datetimePickerShow.value = false;
 };
@@ -559,10 +641,24 @@ const onPreviewImage = (index) => {
 	uni.previewImage({ urls: form.images, current: index });
 };
 
-/** 提交审核前校验：完工说明与项目名称必填 */
+/** 提交审核前校验：完工说明、实际时间与项目名称必填 */
 const validateBeforeSubmit = () => {
 	if (!String(form.completeDesc || '').trim()) {
 		uni.showToast({ title: $t('device.repairPendingExecValidateCompleteDesc'), icon: 'none' });
+		return false;
+	}
+	if (!form.actualStartTime) {
+		uni.showToast({ title: $t('device.repairBatchValidateActualStart'), icon: 'none' });
+		return false;
+	}
+	if (!form.actualEndTime) {
+		uni.showToast({ title: $t('device.repairBatchValidateActualEnd'), icon: 'none' });
+		return false;
+	}
+	const startTs = parseDisplayDatetime(form.actualStartTime);
+	const endTs = parseDisplayDatetime(form.actualEndTime);
+	if (startTs && endTs && startTs >= endTs) {
+		uni.showToast({ title: $t('device.repairBatchValidateTimeOrder'), icon: 'none' });
 		return false;
 	}
 	for (let i = 0; i < maintItems.value.length; i += 1) {
@@ -578,9 +674,10 @@ const validateBeforeSubmit = () => {
 	return true;
 };
 
-/** 合并待执行表单到详情实体，供后续工作流/更新接口使用 */
+/** 合并待执行表单到详情实体，提交完工（status=YIZHIXING） */
 const buildSubmitPayload = () => {
 	const base = taskDetail.value ? { ...taskDetail.value } : { id: taskId.value };
+	base.status = 'YIZHIXING';
 	base.completeDesc = String(form.completeDesc || '').trim();
 	base.cooperateWithStaff = form.cooperateStaff;
 	base.headOfSecurityAccount = form.safetyLeaderId
@@ -600,6 +697,14 @@ const buildSubmitPayload = () => {
 	if (scheduleEnd) {
 		base.scheduleEndDate = scheduleEnd;
 	}
+	const maintTaskStartDate = parseDisplayDatetime(form.actualStartTime);
+	const maintTaskEndDate = parseDisplayDatetime(form.actualEndTime);
+	if (maintTaskStartDate) {
+		base.maintTaskStartDate = maintTaskStartDate;
+	}
+	if (maintTaskEndDate) {
+		base.maintTaskEndDate = maintTaskEndDate;
+	}
 	return base;
 };
 
@@ -607,7 +712,7 @@ const onTransfer = () => {
 	uni.showToast({ title: $t('device.repairPendingExecTransferPending'), icon: 'none' });
 };
 
-const onSubmitAudit = () => {
+const onSubmitAudit = async () => {
 	if (isSubmitting.value) {
 		return;
 	}
@@ -615,16 +720,26 @@ const onSubmitAudit = () => {
 		return;
 	}
 	isSubmitting.value = true;
-	const payload = buildSubmitPayload();
-	// 后续对接工作流提交接口：taskId + payload
-	console.log('[维修任务待执行] 提交审核 payload:', payload);
-	uni.showToast({
-		title: $t('device.repairPendingExecSubmitPending'),
-		icon: 'none',
-		complete: () => {
-			isSubmitting.value = false;
-		},
-	});
+	uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+	try {
+		const payload = buildSubmitPayload();
+		const res = await API.repair.updateRepairTask(taskId.value, payload);
+		if (res?.status === 'success') {
+			uni.showToast({ title: $t('device.repairTaskSaveSuccess'), icon: 'success' });
+			setTimeout(() => uni.navigateBack(), 800);
+			return;
+		}
+		throw new Error(res?.message || 'submit failed');
+	} catch (error) {
+		console.error('[维修任务待执行] 提交失败:', error);
+		uni.showToast({
+			title: error?.message || error?.msg || $t('device.repairPendingExecSubmitPending'),
+			icon: 'none',
+		});
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+	}
 };
 </script>
 

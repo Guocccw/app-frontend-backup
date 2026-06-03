@@ -498,6 +498,12 @@
       }
     },
     {
+      "path": "pages/repair/select-material",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
       "path": "pages/repair/repair-info",
       "style": {
         "navigationBarTitleText": ""
@@ -505,6 +511,12 @@
     },
     {
       "path": "pages/repair/repair-pending-execution",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair-pending-acceptance",
       "style": {
         "navigationBarTitleText": ""
       }

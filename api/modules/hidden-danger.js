@@ -68,6 +68,14 @@ export const getProcessSectionById = async (params = {}) => {
   );
 };
 
+/** 隐患/维修等工作流执行进度（与旧版 prohistorywf getAllWorkFlowInfo 一致） */
+export const getAllWorkFlowInfo = async (params = {}) => {
+  return await POST(
+    '/imom-business-equipment/w/operationApp/getAllWorkFlowInfo',
+    params
+  );
+};
+
 // 撤回缺陷登记
 export const goWithdraw = async (params = {}) => {
   const { id = null } = params;

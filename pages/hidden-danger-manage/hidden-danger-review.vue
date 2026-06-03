@@ -170,9 +170,7 @@
     </scroll-view>
 
     <scroll-view v-else class="hdr-scroll" scroll-y :show-scrollbar="false">
-      <view class="hdr-progress">
-        <u-empty mode="list" text="执行进度（待接入）" margin-top="120" />
-      </view>
+      <hidden-danger-progress :record-id="recordId" />
     </scroll-view>
 
     <view v-if="showFooter" class="hdr-footer">
@@ -258,6 +256,7 @@ import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import FaultInfoPickerPopup from './components/fault-info-picker-popup.vue';
 import MaintLeaderPickerPopup from './components/maint-leader-picker-popup.vue';
+import HiddenDangerProgress from './components/hidden-danger-progress.vue';
 import {
   BUG_REPAIR_TYPE_LABEL,
   MAJOR_LABEL,

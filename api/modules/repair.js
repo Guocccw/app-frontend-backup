@@ -10,18 +10,43 @@ export const getRepairTaskWorkFlowCountStateNum = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasksWorkFlow/countStateNum', data);
 };
 
-/** 获取维修任务详情（待派工/编辑） */
+/** 获取维修任务详情 */
 export const getRepairTaskDetail = async (id) => {
   return GET(`/imom-business-equipment/w/tasks/${id}/get`);
 };
 
-/** 更新维修任务（派工保存，与旧版 tasks/{id}/update 一致） */
+/** 更新维修任务（派工/完工保存） */
 export const updateRepairTask = async (id, data = {}) => {
   return fetch({
     url: `/imom-business-equipment/w/tasks/${id}/update`,
     data: { ...data, id },
     method: 'PUT',
   });
+};
+
+/** 新建维修任务（发起 Tab 保存，与旧版 submitXinjianTask 一致） */
+export const createRepairTask = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks/create?menuNo=inspectWork', data);
+};
+
+/** App 新增派工 */
+export const submitRepairTask = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks/submitRepairTask', data);
+};
+
+/** 提交维修验收 */
+export const submitRepairTaskCheck = async (data = {}) => {
+  return POST('/imom-business-equipment/w/taskChecks/create', data);
+};
+
+/** 变更维修人 */
+export const changeRepairTaskPersons = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks/changeTaskRepairList', data);
+};
+
+/** 扫码/RFID 查询设备 */
+export const queryEquipmentByCodeOrRfid = async (data = {}) => {
+  return POST('/imom-business-equipment/w/equipments/queryEquipmentByCodeOrRfid', data);
 };
 
 /** 批量派工 */
@@ -37,4 +62,9 @@ export const batchCompleteRepairTasks = async (data = {}) => {
 /** 批量延期说明 */
 export const batchDelayRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/batchDelay', data);
+};
+
+/** 物料分页搜索（选择维修项目物料，与旧版 leapower-storage materials 列表一致） */
+export const searchMaterials = async (data = {}) => {
+  return POST('/leapower-storage/w/materials', data);
 };

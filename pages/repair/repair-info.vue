@@ -222,14 +222,18 @@
     <u-picker :show="specialtyPickerShow" :columns="specialtyPickerColumns" key-name="label"
       @confirm="onSpecialtyConfirm" @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
 
-    <repair-task-item-popup :show="maintItemPopupShow" :edit-item="editingMaintItem" @close="onCloseMaintItemPopup"
-      @save="onSaveMaintItem" @delete="onDeleteMaintItem" />
+    <repair-task-item-popup :show="maintItemPopupShow" :edit-item="editingMaintItem"
+      :material-select-tick="materialSelectTick" @close="onCloseMaintItemPopup" @save="onSaveMaintItem"
+      @delete="onDeleteMaintItem" />
 
     <org-account-picker-popup :show="safetyLeaderPickerShow" :default-user="safetyLeaderDefaultUser"
       @close="safetyLeaderPickerShow = false" @confirm="onSafetyLeaderConfirm" />
 
     <org-account-picker-popup :show="maintainerPickerShow" :title="$t('device.repairTaskMaintainer')" multiple
       :default-user="maintainerDefaultUsers" @close="maintainerPickerShow = false" @confirm="onMaintainerConfirm" />
+
+    <service-dept-picker-popup :show="serviceDeptPickerShow" :mode="serviceDeptPickerMode"
+      :selected-id="form.serviceDeptId" @close="serviceDeptPickerShow = false" @confirm="onServiceDeptConfirm" />
   </view>
 </template>
 
@@ -241,6 +245,7 @@ import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import RepairTaskItemPopup from './components/repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
+import ServiceDeptPickerPopup from './components/service-dept-picker-popup.vue';
 
 const { t: $t } = useI18n();
 
@@ -274,6 +279,8 @@ const isSubmitting = ref(false);
 const maintItems = ref([]);
 const maintItemPopupShow = ref(false);
 const editingMaintItem = ref(null);
+/** 从选择物料页返回时递增，供维修项目弹框消费缓存 */
+const materialSelectTick = ref(0);
 const selectedEquipment = ref(null);
 /** 维修人多选列表，与后端 accountList 对齐 */
 const maintainerList = ref([]);
@@ -309,6 +316,9 @@ const inOutPickerShow = ref(false);
 const specialtyPickerShow = ref(false);
 const safetyLeaderPickerShow = ref(false);
 const maintainerPickerShow = ref(false);
+const serviceDeptPickerShow = ref(false);
+
+const serviceDeptPickerMode = computed(() => (form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'));
 
 const IN_OUT_OPTIONS = [
   { value: 'NEIBU', label: '内部' },
@@ -445,7 +455,19 @@ const applyDetailToForm = (data) => {
     qaStandard: row.qaStandard || '',
     workerCount: row.workerCount ?? null,
     workHour: row.workHour ?? null,
-    taskMaterialList: row.taskMaterialList || [],
+    taskMaterialList: (row.taskMaterialList || []).map((mat, matIndex) => ({
+      ...mat,
+      localKey: mat.id || mat.localKey || `detail-mat-${index}-${matIndex}`,
+      materialId: mat.materialId || mat.material?.id || '',
+      materialCode: mat.materialCode || mat.material?.code || mat.code || '',
+      materialName: mat.materialName || mat.material?.name || mat.name || '',
+      realUsage:
+        mat.realUsage != null && mat.realUsage !== ''
+          ? String(mat.realUsage)
+          : mat.quantity != null && mat.quantity !== ''
+            ? String(mat.quantity)
+            : '0',
+    })),
   }));
 };
 
@@ -553,6 +575,9 @@ const consumeBugReportSelection = () => {
 onShow(() => {
   consumeBugReportSelection();
   consumeEquipmentSelection();
+  if (uni.getStorageSync('repairTaskMaterialSelection')) {
+    materialSelectTick.value += 1;
+  }
 });
 
 const onScanEquipment = () => {
@@ -575,14 +600,35 @@ const openInOutPicker = () => {
 const onInOutConfirm = (e) => {
   const item = e?.value?.[0];
   if (item && typeof item === 'object') {
+    const prevInOut = form.inOutValue;
     form.inOutLabel = item.label;
     form.inOutValue = item.value;
+    if (prevInOut !== item.value) {
+      form.serviceDeptLabel = '';
+      form.serviceDeptId = '';
+    }
   }
   inOutPickerShow.value = false;
 };
 
 const onSelectDepartment = () => {
-  uni.showToast({ title: $t('device.repairTaskDeptPending'), icon: 'none' });
+  if (!orgId.value) {
+    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    return;
+  }
+  if (!form.inOutValue) {
+    uni.showToast({ title: $t('device.repairTaskSelectInOutFirst'), icon: 'none' });
+    return;
+  }
+  serviceDeptPickerShow.value = true;
+};
+
+const onServiceDeptConfirm = (dept) => {
+  if (dept) {
+    form.serviceDeptId = dept.id || '';
+    form.serviceDeptLabel = dept.name || '';
+  }
+  serviceDeptPickerShow.value = false;
 };
 
 const openSpecialtyPicker = () => {
@@ -740,6 +786,14 @@ const buildSavePayload = () => {
     id: row.id,
     personName: row.personName || row.name || '',
   }));
+
+  if (form.inOutValue === 'NEIBU' && form.serviceDeptId) {
+    base.department = { id: form.serviceDeptId, name: form.serviceDeptLabel };
+    base.supplier = null;
+  } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
+    base.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };
+    base.department = null;
+  }
 
   return base;
 };

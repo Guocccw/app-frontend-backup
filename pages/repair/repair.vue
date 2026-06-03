@@ -1,5 +1,5 @@
 <template>
-	<view class="rp-page">
+	<view class="rp-page" :class="{ 'rp-page--create': showCreateBar }">
 		<view class="rp-header app-gradient-header rp-header--gap">
 			<custom-nav-bar :title="$t('device.repairPageTitle')" :show-back="true" bg-color="transparent"
 				:tint-color="'#ffffff'" :blur="false" />
@@ -111,7 +111,6 @@
 						</view>
 					</template>
 
-					<view v-if="!loading && recordList.length > 0" class="rp-list-footer-space" />
 				</view>
 			</scroll-view>
 		</view>
@@ -258,7 +257,7 @@
 			:default-user="batchSafetyLeaderDefaultUser" @close="batchSafetyLeaderPickerShow = false"
 			@confirm="onBatchSafetyLeaderConfirm" />
 
-		<view class="rp-bottom-bar">
+		<view v-if="showCreateBar" class="rp-bottom-bar">
 			<view class="rp-create-btn" hover-class="rp-create-btn--active" :hover-stay-time="100" @click="onCreateTap">
 				<text class="rp-create-btn-txt">{{ $t('device.repairCreateOrder') }}</text>
 			</view>
@@ -278,7 +277,6 @@ const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
 const searchKeyword = ref('');
-const activeTabIndex = ref(0);
 const refresherTriggered = ref(false);
 const filterVisible = ref(false);
 const draftStatuses = ref([]);
@@ -293,15 +291,17 @@ const TAB_PROCESS_TODO_MAP = {
 	all: null,
 };
 
+/** Tab 顺序与旧版 eqtrepairmain 一致：发起 → 待办 → 已办 → 抄送 → 全部 */
 const tabs = ref([
-	{ key: 'waitForMeNum', label: $t('device.repairTabWaitForMe'), badge: '' },
 	{ key: 'inewlyCreatedNum', label: $t('device.repairTabInitiated'), badge: '' },
+	{ key: 'waitForMeNum', label: $t('device.repairTabWaitForMe'), badge: '' },
 	{ key: 'ihaveDealtWithNum', label: $t('device.repairTabProcessed'), badge: '' },
 	{ key: 'makeACopyForMeNum', label: $t('device.repairTabCc'), badge: '' },
 	{ key: 'all', label: $t('device.repairTabAll'), badge: '' },
 ]);
 
 const activeTabKey = ref('waitForMeNum');
+const activeTabIndex = ref(1);
 const recordList = ref([]);
 const loading = ref(false);
 const loadMoreLoading = ref(false);
@@ -325,6 +325,7 @@ const batchDatetimePickerValue = ref(Date.now());
 const batchDatetimePickerField = ref('');
 
 const showBatchToolbar = computed(() => activeTabKey.value === 'waitForMeNum');
+const showCreateBar = computed(() => activeTabKey.value === 'inewlyCreatedNum');
 
 const batchDialogTitle = computed(() => {
 	const map = {
@@ -975,13 +976,17 @@ const onCardClick = (item) => {
 	if (!item?.id) {
 		return;
 	}
-	if (item.status === 'DAIZHIXING') {
+	if (batchFlag.value) {
+		return;
+	}
+	const status = normalizeStatusCode(item.status);
+	if (status === 'DAIZHIXING') {
 		uni.navigateTo({
 			url: `/pages/repair/repair-pending-execution?id=${item.id}`,
 		});
 		return;
 	}
-	if (item.status === 'YIZHIXING') {
+	if (status === 'YIZHIXING') {
 		uni.navigateTo({
 			url: `/pages/repair/repair-pending-acceptance?id=${item.id}`,
 		});
@@ -1032,13 +1037,20 @@ onLoad(() => {
 
 <style lang="scss" scoped>
 .rp-page {
-	--rp-bottom-bar-height: calc(120rpx + env(safe-area-inset-bottom));
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
 	overflow: hidden;
 	background-color: $appBgColor;
 	box-sizing: border-box;
+}
+
+.rp-page--create {
+	--rp-bottom-bar-height: calc(120rpx + env(safe-area-inset-bottom));
+
+	.rp-body {
+		padding-bottom: var(--rp-bottom-bar-height);
+	}
 }
 
 .rp-header {
@@ -1058,8 +1070,6 @@ onLoad(() => {
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	/* 为底部悬浮「创建维修单」预留高度，列表滚动区域止于按钮上方 */
-	padding-bottom: var(--rp-bottom-bar-height);
 	box-sizing: border-box;
 }
 
@@ -1822,10 +1832,6 @@ onLoad(() => {
 	font-size: 24rpx;
 	color: #999999;
 	line-height: 36rpx;
-}
-
-.rp-list-footer-space {
-	height: 40rpx;
 }
 
 .rp-bottom-bar {
