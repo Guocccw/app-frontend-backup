@@ -93,6 +93,13 @@
       "style": {}
     },
     {
+      "path": "pages/device-alarm/device-alarm",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/maintenance/maintenance",
       "style": {
         "disableScroll": true

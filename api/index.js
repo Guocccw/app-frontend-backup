@@ -23,6 +23,7 @@ import * as gradingTask from './modules/grading-task';
 import * as productionMonitor from './modules/production-monitor';
 import * as report from './modules/report';
 import * as maintenance from './modules/maintenance';
+import * as deviceAlarm from './modules/device-alarm';
 
 export const API = {
   login,
@@ -42,6 +43,7 @@ export const API = {
   productionMonitor,
   report,
   maintenance,
+  deviceAlarm,
 };
 
 const install = function (app) {

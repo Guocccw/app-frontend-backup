@@ -3,6 +3,7 @@
   "name": "imom-app",
   "displayName": "imom-app",
   "version": "1.0.3",
+  "packageManager": "pnpm@10.18.2",
   "description": "imom-app",
   "keywords": [
     "i18n",
