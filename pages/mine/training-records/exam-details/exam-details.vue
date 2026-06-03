@@ -41,8 +41,7 @@
 			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
 			@scrolltolower="loadMore">
 			<view class="list-inner">
-				<view v-for="row in resultList" :key="row.id" class="result-card" hover-class="result-card--active"
-					@tap="openViewDetail(row)">
+				<view v-for="row in resultList" :key="row.id" class="result-card">
 					<view class="card-row card-row--top">
 						<text class="dept">{{ row.deptName || '--' }}</text>
 						<view class="status-tag" :class="'status-tag--' + row.resultStatus">
@@ -87,14 +86,16 @@ import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+	EXAM_DETAIL_STATUS_LABEL,
+	EXAM_DETAIL_TAB_STATUS,
+	fetchArchivePage,
+	mapExamDetailRow,
+} from '@/utils/training-archives.js';
 
 const userStore = userInfoStore();
-const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
-const PAGE_SIZE = 15;
-
-/** 列表页传入的档案卡片整项数据 */
 const archiveItem = ref(null);
 const examTitle = ref('');
 const nameKeyword = ref('');
@@ -107,64 +108,8 @@ const listLoading = ref(false);
 const loadMoreLoading = ref(false);
 const isRefreshing = ref(false);
 
-/**
- * Tab 键 -> 查询 examStatus 列表（与旧版 archivesdetail disTabActive 一致）
- * todo 含未参加、进行中；其余 tab 与字典值一一对应
- */
-const TAB_STATUS_MAP = {
-	qualified: ['qualified'],
-	unqualified: ['unqualified'],
-	to_be_marked: ['to_be_marked'],
-	todo: ['uncommitted', 'in_progress'],
-};
-
-/** 接口 examStatus -> 卡片展示态 */
-const mapExamStatusToResult = (examStatus) => {
-	if (examStatus === 'qualified') return 'passed';
-	if (examStatus === 'to_be_marked') return 'completed';
-	if (examStatus === 'unqualified') return 'failed';
-	if (examStatus === 'uncommitted') return 'not_participated';
-	if (examStatus === 'in_progress') return 'incomplete';
-	return 'incomplete';
-};
-
-/** 用时：起止时间差格式化为 mm:ss'' */
-const formatTimeSpent = (startTime, endTime) => {
-	if (!startTime || !endTime) return "--''";
-	const diffSec = Math.max(0, Math.floor((Number(endTime) - Number(startTime)) / 1000));
-	const m = Math.floor(diffSec / 60);
-	const s = diffSec % 60;
-	const mm = String(m).padStart(2, '0');
-	const ss = String(s).padStart(2, '0');
-	return `${mm}:${ss}''`;
-};
-
-const mapApiRow = (item) => ({
-	id: item.id,
-	deptName: item.deptName || '',
-	userName: item.examAccountName || '',
-	examStatus: item.examStatus,
-	resultStatus: mapExamStatusToResult(item.examStatus),
-	timeSpent: formatTimeSpent(item.examStartTime, item.examEndTime),
-	score: item.myScore,
-});
-
 const buildQueryChildren = () => {
 	const children = [
-		{
-			property: 'orgId',
-			value: [orgId.value],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
-		{
-			property: 'isDelete',
-			value: [false],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
 		{
 			property: 'taskId',
 			value: [archiveItem.value?.id],
@@ -174,7 +119,7 @@ const buildQueryChildren = () => {
 		},
 	];
 
-	const statuses = TAB_STATUS_MAP[filterTab.value];
+	const statuses = EXAM_DETAIL_TAB_STATUS[filterTab.value];
 	if (statuses?.length) {
 		children.push({
 			property: 'examStatus',
@@ -199,70 +144,34 @@ const buildQueryChildren = () => {
 	return children;
 };
 
-const fetchExamAccountViewStatistic = async (isRefresh = false) => {
+const reloadList = async (isRefresh = false) => {
 	if (!archiveItem.value?.id) return;
-	if (isRefresh) {
-		listPage.value = 0;
-		listNoMore.value = false;
-		resultList.value = [];
-	}
-	if (listNoMore.value && !isRefresh) return;
-
 	listLoading.value = listPage.value === 0;
 	try {
-		const params = {
-			page: {
-				orders: [{ property: 'id', direction: 'DESC' }],
-				page: listPage.value,
-				size: PAGE_SIZE,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-				children: buildQueryChildren(),
-			},
-			addition: null,
-		};
-		const res = await API.trainingRecords.examAccountViewStatistic(params);
-		if (res.status !== 'success') {
-			throw new Error('request failed');
-		}
-		const rows = (res.data || []).map(mapApiRow);
-		if (isRefresh || listPage.value === 0) {
-			resultList.value = rows;
-		} else {
-			resultList.value = [...resultList.value, ...rows];
-		}
-		const pageable = res.pageable || {};
-		listNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
-		// 成功后推进页码，供下次上拉加载使用（与培训档案列表一致）
-		if (!listNoMore.value) {
-			listPage.value++;
-		}
-	} catch (error) {
+		await fetchArchivePage({
+			request: API.trainingRecords.examAccountViewStatistic,
+			orgId: orgId.value,
+			pageNo: listPage,
+			extraChildren: buildQueryChildren(),
+			mapRow: mapExamDetailRow,
+			isRefresh,
+			list: resultList,
+			noMore: listNoMore,
+		});
+	} catch (e) {
 		uni.showToast({ title: '获取考试详情失败', icon: 'none' });
 	} finally {
 		listLoading.value = false;
 	}
 };
 
-const reloadList = async (isRefresh = false) => {
-	await fetchExamAccountViewStatistic(isRefresh);
-};
-
 const onFilterTabTap = (tab) => {
-
 	if (filterTab.value === tab) return;
 	filterTab.value = tab;
 	reloadList(true);
 };
 
-const onSearchConfirm = () => {
-	reloadList(true);
-};
+const onSearchConfirm = () => reloadList(true);
 
 const onRefresh = async () => {
 	isRefreshing.value = true;
@@ -288,60 +197,28 @@ const loadMore = async () => {
 };
 
 onLoad((options) => {
-	if (options?.item) {
-		try {
-			archiveItem.value = JSON.parse(decodeURIComponent(options.item));
-			if (archiveItem.value?.title) {
-				examTitle.value = archiveItem.value.title;
-			}
-			reloadList(true);
-		} catch (e) {
-			console.error('解析考试档案项失败', e);
-		}
+	if (!options?.item) return;
+	try {
+		archiveItem.value = JSON.parse(decodeURIComponent(options.item));
+		examTitle.value = archiveItem.value?.title || '';
+		reloadList(true);
+	} catch (e) {
+		console.error('解析考试档案项失败', e);
 	}
 });
 
-const resultLabel = (s) => {
-	const map = {
-		completed: '已完成',
-		passed: '已通过',
-		failed: '未通过',
-		not_participated: '未参加',
-		incomplete: '进行中',
-	};
-	return map[s] || '';
-};
+const resultLabel = (s) => EXAM_DETAIL_STATUS_LABEL[s] || '';
 
-/** 分数主数字：与旧版档案详情一致，无分显示 -- */
 const scoreNumber = (row) => {
-	if (row.score === null || row.score === undefined || row.score === '') return '--';
+	if (row.score == null || row.score === '') return '--';
 	return String(row.score);
 };
 
-/** 仅合格为蓝色，其余（含待阅卷、不合格、未参加）为红色 */
+/** 合格蓝色；待阅卷橙色；其余红色（对齐旧版 tag 色） */
 const scoreClass = (row) => {
 	if (row.examStatus === 'qualified') return 'score--primary';
+	if (row.examStatus === 'to_be_marked') return 'score--warning';
 	return 'score--danger';
-};
-
-const openViewDetail = (row) => {
-	const ok = row.resultStatus === 'completed' || row.resultStatus === 'passed';
-	const qualified = ok ? 1 : 0;
-	let score = row.score;
-	if (score === null || score === undefined || score === '') {
-		score = ok ? 0 : 0;
-	}
-	const qs = [
-		`userName=${encodeURIComponent(row.userName)}`,
-		`subject=${encodeURIComponent(examTitle.value)}`,
-		`score=${score}`,
-		`total=100`,
-		`pass=60`,
-		`qualified=${qualified}`,
-	].join('&');
-	uni.navigateTo({
-		url: `/pages/mine/training-records/view-details/view-details?${qs}`,
-	});
 };
 </script>
 
@@ -529,9 +406,12 @@ const openViewDetail = (row) => {
 	line-height: 1.2;
 }
 
-.status-tag--completed,
 .status-tag--passed {
 	background: #8c8c8c;
+}
+
+.status-tag--to_be_marked {
+	background: #fa8c16;
 }
 
 .status-tag--failed,
@@ -566,6 +446,10 @@ const openViewDetail = (row) => {
 
 .score--danger {
 	color: #ff4d4f;
+}
+
+.score--warning {
+	color: #fa8c16;
 }
 
 .empty-tip,

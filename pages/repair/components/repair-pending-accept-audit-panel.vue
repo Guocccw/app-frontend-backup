@@ -13,10 +13,7 @@
         <view class="rpaa-field rpaa-field--summary rpaa-field--block">
           <view class="rpaa-field-block-head">
             <text class="rpaa-field-label">{{ $t('device.repairTaskMaintDesc') }}</text>
-            <view class="rpaa-risk-tag" hover-class="rpaa-risk-tag--hover" :hover-stay-time="100"
-              @click="onRiskControl">
-              <text class="rpaa-risk-tag-txt">{{ $t('device.repairTaskRiskControl') }}</text>
-            </view>
+            <repair-risk-control-entry @click="onRiskControl" />
           </view>
           <text class="rpaa-field-value rpaa-field-value--multiline">{{ form.maintDesc || '—' }}</text>
         </view>
@@ -163,9 +160,20 @@
         </view>
 
         <view v-if="acceptSectionExpanded" class="rpaa-section-body rpaa-section-body--completion">
-          <textarea v-model="form.acceptDesc" class="rpaa-textarea"
-            :placeholder="$t('device.repairPendingAcceptDescPh')" placeholder-class="rpaa-textarea-ph" maxlength="200"
-            :show-confirm-bar="false" :auto-height="false" />
+          <view class="rpaa-completion-input">
+            <textarea v-model="form.acceptDesc" class="rpaa-textarea"
+              :placeholder="$t('device.repairPendingAcceptDescPh')" placeholder-class="rpaa-textarea-ph" maxlength="200"
+              :show-confirm-bar="false" :auto-height="false" />
+            <view v-if="form.acceptImages.length" class="rpaa-images">
+              <view v-for="(img, imgIdx) in form.acceptImages" :key="imgIdx" class="rpaa-image-wrap">
+                <image class="rpaa-image" :src="img" mode="aspectFill" @click="onPreviewAcceptImage(imgIdx)" />
+                <view class="rpaa-image-del" @click.stop="onRemoveAcceptImage(imgIdx)">
+                  <u-icon name="close" size="20rpx" color="#ffffff" />
+                </view>
+              </view>
+            </view>
+          </view>
+
           <view class="rpaa-media-actions">
             <view class="rpaa-media-btn" hover-class="rpaa-media-btn--hover" :hover-stay-time="100"
               @click="onChooseAcceptImage">
@@ -176,14 +184,6 @@
               @click="onRecordAcceptVoice">
               <u-icon name="mic" size="32rpx" color="#006fff" />
               <text class="rpaa-media-btn-txt">{{ $t('device.repairPendingExecVoiceInput') }}</text>
-            </view>
-          </view>
-          <view v-if="form.acceptImages.length" class="rpaa-images">
-            <view v-for="(img, imgIdx) in form.acceptImages" :key="imgIdx" class="rpaa-image-wrap">
-              <image class="rpaa-image" :src="img" mode="aspectFill" @click="onPreviewAcceptImage(imgIdx)" />
-              <view class="rpaa-image-del" @click.stop="onRemoveAcceptImage(imgIdx)">
-                <u-icon name="close" size="20rpx" color="#ffffff" />
-              </view>
             </view>
           </view>
         </view>
@@ -198,6 +198,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import RepairRiskControlEntry from './repair-risk-control-entry.vue';
+import { mapRiskListFromDetail, openRiskControlShow } from '../utils/risk-control-nav.js';
 
 const props = defineProps({
   /** 详情页传入的维修任务实体，已执行/待验收状态下灌入表单 */
@@ -233,6 +235,7 @@ const completionSectionExpanded = ref(true);
 const acceptSectionExpanded = ref(true);
 const maintItems = ref([]);
 const manHourList = ref([]);
+const riskList = ref([]);
 const completionImages = ref([]);
 const completionAudioUrl = ref('');
 const completionAudioDuration = ref('');
@@ -345,6 +348,7 @@ const applyDetailToForm = (data) => {
   const equipment = data.equipment || null;
   form.equipmentLabel = formatEquipmentLabel(equipment);
   form.maintDesc = data.maintDesc || '';
+  riskList.value = mapRiskListFromDetail(data);
 
   form.inOutLabel = getInOutLabel(data.entrustType);
   if (data.department?.name) {
@@ -417,8 +421,11 @@ const getRepairerLabel = (index) => {
   return $t('device.repairPendingExecRepairerLabel', { index: index + 1 });
 };
 
+/** 待验收（YIZHIXING）：与旧版 eqtrepaircheck 一致，只读查看 riskControlShow */
 const onRiskControl = () => {
-  uni.showToast({ title: $t('device.repairTaskRiskControlPending'), icon: 'none' });
+  openRiskControlShow(riskList.value, {
+    failToast: $t('device.repairTaskRiskOpenFail'),
+  });
 };
 
 const onCompletionAudioTap = () => {
@@ -736,7 +743,7 @@ defineExpose({
   flex-direction: row;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin-top: 20rpx;
+  margin-top: 16rpx;
 }
 
 .rpaa-image-wrap {
@@ -890,6 +897,15 @@ defineExpose({
   font-size: 28rpx;
   color: $textColor;
   line-height: 40rpx;
+}
+
+.rpaa-completion-input {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  background-color: #f6f8fb;
+  box-sizing: border-box;
 }
 
 .rpaa-textarea {

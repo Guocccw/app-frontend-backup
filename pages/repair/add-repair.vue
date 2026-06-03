@@ -52,10 +52,7 @@
                   <text class="ar-required">*</text>
                   <text class="ar-field-label">{{ $t('device.repairTaskMaintDesc') }}</text>
                 </view>
-                <view class="ar-risk-tag" hover-class="ar-risk-tag--hover" :hover-stay-time="100"
-                  @click="onRiskControl">
-                  <text class="ar-risk-tag-txt">{{ $t('device.repairTaskRiskControl') }}</text>
-                </view>
+                <repair-risk-control-entry @click="onRiskControl" />
               </view>
               <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('device.repairTaskMaintDescPh')"
                 placeholder-class="ar-textarea-ph" maxlength="200" :show-confirm-bar="false" :auto-height="false" />
@@ -241,6 +238,8 @@ import { userInfoStore } from '@/stores/user';
 import RepairTaskItemPopup from './components/repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './components/service-dept-picker-popup.vue';
+import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
+import { consumeRiskControlSelection, openRiskControlEdit } from './utils/risk-control-nav.js';
 
 const { t: $t } = useI18n();
 
@@ -248,9 +247,6 @@ const { t: $t } = useI18n();
 const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 // 与 select-bug-report 页写入的 key 一致，回传隐患单号选择结果
 const BUG_REPORT_SELECTION_KEY = 'repairTaskBugReportSelection';
-// 与 risk-control 页读写一致：进入前写入草稿，返回后读取选择结果
-const RISK_CONTROL_DRAFT_KEY = 'repairTaskRiskControlDraft';
-const RISK_CONTROL_SELECTION_KEY = 'repairTaskRiskControlSelection';
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
@@ -418,24 +414,13 @@ const consumeBugReportSelection = () => {
   }
 };
 
-/** 从风险控制页回传：同步列表并更新 sortOrder */
-const consumeRiskControlSelection = () => {
-  const selection = uni.getStorageSync(RISK_CONTROL_SELECTION_KEY);
-  if (!selection) {
-    return;
-  }
-  uni.removeStorageSync(RISK_CONTROL_SELECTION_KEY);
-  const list = selection.list;
-  if (!Array.isArray(list)) {
-    return;
-  }
-  riskList.value = list;
-};
-
 onShow(() => {
   consumeBugReportSelection();
   consumeEquipmentSelection();
-  consumeRiskControlSelection();
+  const riskSelection = consumeRiskControlSelection();
+  if (riskSelection) {
+    riskList.value = riskSelection;
+  }
   if (uni.getStorageSync('repairTaskMaterialSelection')) {
     materialSelectTick.value += 1;
   }
@@ -451,15 +436,8 @@ const onScanEquipment = () => {
 };
 
 const onRiskControl = () => {
-  uni.setStorageSync(RISK_CONTROL_DRAFT_KEY, {
-    list: riskList.value.map((item) => ({ ...item })),
-    time: Date.now(),
-  });
-  uni.navigateTo({
-    url: '/pages/repair/risk-control',
-    fail: () => {
-      uni.showToast({ title: $t('device.repairTaskRiskOpenFail'), icon: 'none' });
-    },
+  openRiskControlEdit(riskList.value, {
+    failToast: $t('device.repairTaskRiskOpenFail'),
   });
 };
 

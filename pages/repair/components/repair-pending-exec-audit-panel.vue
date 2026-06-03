@@ -13,10 +13,7 @@
         <view class="rpea-field rpea-field--summary rpea-field--block">
           <view class="rpea-field-block-head">
             <text class="rpea-field-label">{{ $t('device.repairTaskMaintDesc') }}</text>
-            <view class="rpea-risk-tag" hover-class="rpea-risk-tag--hover" :hover-stay-time="100"
-              @click="onRiskControl">
-              <text class="rpea-risk-tag-txt">{{ $t('device.repairTaskRiskControl') }}</text>
-            </view>
+            <repair-risk-control-entry @click="onRiskControl" />
           </view>
           <text class="rpea-field-value rpea-field-value--multiline">{{ form.maintDesc || '—' }}</text>
         </view>
@@ -110,9 +107,19 @@
         </view>
 
         <view v-if="completionSectionExpanded" class="rpea-section-body rpea-section-body--completion">
-          <textarea v-model="form.completeDesc" class="rpea-textarea"
-            :placeholder="$t('device.repairPendingExecCompletionDescPh')" placeholder-class="rpea-textarea-ph"
-            maxlength="200" :show-confirm-bar="false" :auto-height="false" />
+          <view class="rpea-completion-input">
+            <textarea v-model="form.completeDesc" class="rpea-textarea"
+              :placeholder="$t('device.repairPendingExecCompletionDescPh')" placeholder-class="rpea-textarea-ph"
+              maxlength="200" :show-confirm-bar="false" :auto-height="false" />
+            <view v-if="form.images.length" class="rpea-images">
+              <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="rpea-image-wrap">
+                <image class="rpea-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
+                <view class="rpea-image-del" @click.stop="onRemoveImage(imgIdx)">
+                  <u-icon name="close" size="20rpx" color="#ffffff" />
+                </view>
+              </view>
+            </view>
+          </view>
           <view class="rpea-media-actions">
             <view class="rpea-media-btn" hover-class="rpea-media-btn--hover" :hover-stay-time="100"
               @click="onChooseImage">
@@ -123,14 +130,6 @@
               @click="onRecordVoice">
               <u-icon name="mic" size="32rpx" color="#006fff" />
               <text class="rpea-media-btn-txt">{{ $t('device.repairPendingExecVoiceInput') }}</text>
-            </view>
-          </view>
-          <view v-if="form.images.length" class="rpea-images">
-            <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="rpea-image-wrap">
-              <image class="rpea-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
-              <view class="rpea-image-del" @click.stop="onRemoveImage(imgIdx)">
-                <u-icon name="close" size="20rpx" color="#ffffff" />
-              </view>
             </view>
           </view>
         </view>
@@ -227,6 +226,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
+import RepairRiskControlEntry from './repair-risk-control-entry.vue';
+import { mapRiskListFromDetail, openRiskControlShow } from '../utils/risk-control-nav.js';
 
 const props = defineProps({
   /** 详情页传入的维修任务实体，待执行状态下灌入表单 */
@@ -259,6 +260,7 @@ const repairSectionExpanded = ref(true);
 const completionSectionExpanded = ref(true);
 const maintItems = ref([]);
 const manHourList = ref([]);
+const riskList = ref([]);
 
 const form = reactive({
   equipmentLabel: '',
@@ -359,6 +361,7 @@ const applyDetailToForm = (data) => {
   const equipment = data.equipment || null;
   form.equipmentLabel = formatEquipmentLabel(equipment);
   form.maintDesc = data.maintDesc || '';
+  riskList.value = mapRiskListFromDetail(data);
 
   form.inOutLabel = getInOutLabel(data.entrustType);
   if (data.department?.name) {
@@ -420,7 +423,9 @@ watch(
 );
 
 const onRiskControl = () => {
-  uni.showToast({ title: $t('device.repairTaskRiskControlPending'), icon: 'none' });
+  openRiskControlShow(riskList.value, {
+    failToast: $t('device.repairTaskRiskOpenFail'),
+  });
 };
 
 const onSelectSafetyLeader = () => {
@@ -798,6 +803,15 @@ defineExpose({
   font-size: 28rpx;
 }
 
+.rpea-completion-input {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  background-color: #f6f8fb;
+  box-sizing: border-box;
+}
+
 .rpea-textarea {
   width: 100%;
   min-height: 160rpx;
@@ -847,7 +861,7 @@ defineExpose({
   flex-direction: row;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin-top: 20rpx;
+  margin-top: 16rpx;
 }
 
 .rpea-image-wrap {

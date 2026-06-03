@@ -117,9 +117,14 @@
 import { ref, reactive, onMounted, computed } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
-import { buildOssDownloadUrl } from '@/utils/attachment.js';
-
-const DEFAULT_COURSE_COVER = '/static/image/learning-center/course_def_cover.png';
+import {
+	DEFAULT_COURSE_COVER,
+	resolveCourseCover,
+	buildListQuery,
+	statusBadgeKind,
+	statusLabel,
+	fetchOnlineCoursePage,
+} from '@/utils/online-course.js';
 
 const keyword = ref('');
 const filterVisible = ref(false);
@@ -193,108 +198,67 @@ const confirmFilter = () => {
   applied.favorite = [...draft.favorite];
   applied.learnStatus = [...draft.learnStatus];
   filterVisible.value = false;
-  currentPage.value = 0;
-  noMore.value = false;
   fetchCourseList(true);
 };
 
-const buildListQuery = () => {
-  const isFavor = [];
-  if (applied.favorite.includes('fav')) isFavor.push(true);
-  if (applied.favorite.includes('unfav')) isFavor.push(false);
-  const traineeStatus = [...applied.learnStatus];
-  // 后端字段名 className，语义为课程分类 id 列表
-  const className = [...applied.category];
-  return {
-    courseName: keyword.value.trim(),
-    isFavor,
-    traineeStatus,
-    className,
-  };
-};
-
-/**
- * 拉取当前组织下一级课程分类（parent 为空），用于筛选「课程分类」
- */
 const loadCourseClasses = async () => {
-  // debugger
-  console.log(userStore.userInfo, 'userStore.userInfo');
-
-  if (!orgId) {
+  if (!orgId.value) {
     categoryOptions.value = [];
     return;
   }
-
   try {
-
-    let params = {
+    const res = await API.onlineCourse.getOnlineCourseClassList({
       page: { page: 0, size: 99 },
       condition: {
         connect: 'AND',
         children: [
-          {
-            property: 'orgId',
-            value: [orgId.value],
-            operator: 'EQ',
-            connect: 'SINGLE',
-            children: null,
-          },
-          {
-            property: 'parent',
-            value: [],
-            operator: 'IS_NULL',
-            connect: 'SINGLE',
-            children: null,
-          },
+          { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
+          { property: 'parent', value: [], operator: 'IS_NULL', connect: 'SINGLE', children: null },
         ],
       },
-    }
-
-    const res = await API.onlineCourse.getOnlineCourseClassList(params);
-
-    // console.log(res, 'r22222222222222222222es');
-
-    // debugger
-    if (res.status === "success") {
-      // categoryOptions.value = res.data
-      categoryOptions.value = res.data.map((row) => ({
-        label: row.className || row.name || row.title || '—',
+    });
+    if (res.status === 'success') {
+      categoryOptions.value = (res.data || []).map((row) => ({
+        label: row.className || row.name || '—',
         value: String(row.id),
       }));
     }
-    // const raw = res?.data ?? res?.content ?? res;
-    // const list = Array.isArray(raw) ? raw : raw?.content || raw?.data || [];
-    // categoryOptions.value = list.map((row) => ({
-    //   label: row.className || row.name || row.title || '—',
-    //   value: String(row.id),
-    // }));
-  } catch (e) {
+  } catch {
     categoryOptions.value = [];
   }
 };
 
-const tapClick = (item) => {
-  uni.navigateTo({
-    url: '/pages/mine/online-course/start-learn?info=' + encodeURIComponent(JSON.stringify(item)),
-  });
-};
-
-// 加载状态
 const loading = ref(false);
 const loadMoreLoading = ref(false);
 const noMore = ref(false);
 const isRefreshing = ref(false);
-
-// 分页参数
 const currentPage = ref(0);
-const pageSize = 10;
-const totalElements = ref(0);
 const courseList = ref([]);
+
+const listQuery = () => buildListQuery(keyword.value, applied);
+
+const fetchCourseList = async (isRefresh = false) => {
+  if (loading.value && !isRefresh) return;
+  loading.value = true;
+  try {
+    await fetchOnlineCoursePage({
+      request: (q) => API.onlineCourse.getOnlineCourseList(q),
+      query: listQuery(),
+      pageNo: currentPage,
+      list: courseList,
+      noMore,
+      isRefresh,
+    });
+  } catch {
+    uni.showToast({ title: '加载失败', icon: 'none' });
+  } finally {
+    loading.value = false;
+  }
+};
 
 const loadMore = async () => {
   if (noMore.value || loadMoreLoading.value || loading.value) return;
   loadMoreLoading.value = true;
-  currentPage.value++;
   try {
     await fetchCourseList();
   } finally {
@@ -302,175 +266,56 @@ const loadMore = async () => {
   }
 };
 
-// 下拉刷新
 const onRefresh = async () => {
   isRefreshing.value = true;
-  currentPage.value = 0;
-  noMore.value = false;
   try {
     await fetchCourseList(true);
   } finally {
     isRefreshing.value = false;
   }
 };
-// 下拉刷新复位
+
 const onRefreshRestore = () => {
   isRefreshing.value = false;
 };
 
-// 列表接口附件 no 为 OSS 文件编号，需拼完整地址供 image 等组件使用
-const withAttachmentUrls = (list) =>
-  list.map((item) => {
-    const pkg = item.attachmentPackage;
-    if (!pkg?.attachments?.length) {
+const getCourseCover = (item) => resolveCourseCover(item);
 
-      const cover = buildOssDownloadUrl(item.cover);
-      console.log('获取11111背景地址', cover);
-
-      return { ...item, cover };
-    }
-    const attachments = pkg.attachments.map((att) => {
-      const url = buildOssDownloadUrl(att?.no);
-      return url ? { ...att, no: url } : att;
-    });
-    const cover =
-      buildOssDownloadUrl(attachments[0]?.no) || buildOssDownloadUrl(item.cover);
-
-
-
-    return {
-      ...item,
-      cover,
-      attachmentPackage: { ...pkg, attachments },
-    };
-  });
-
-const getCourseCover = (item) => {
-  const url = item?.cover;
-
-  if (url && String(url).trim()) {
-    console.log('获取内容内容。。。', url);
-
-    return url;
-  }
-  return DEFAULT_COURSE_COVER;
-};
-
-/** 远程封面加载失败时回退本地默认图，避免空白 */
 const onCoverError = (item) => {
-  if (item.cover && item.cover !== DEFAULT_COURSE_COVER) {
-    item.cover = DEFAULT_COURSE_COVER;
-  }
+  if (item.cover !== DEFAULT_COURSE_COVER) item.cover = DEFAULT_COURSE_COVER;
 };
 
-const fetchCourseList = async (isRefresh = false) => {
-  if (isRefresh) {
-    currentPage.value = 0;
-    courseList.value = [];
-    noMore.value = false;
-  }
-  loading.value = true;
-  try {
-    const query = buildListQuery();
-    const res = await API.onlineCourse.getOnlineCourseList({
-      ...query,
-      page: {
-        orders: [{ direction: 'DESC', property: 'createdDate' }],
-        page: currentPage.value,
-        size: pageSize,
-      },
-    });
-
-    const dataList = withAttachmentUrls(res.data || []);
-    const pageable = res.pageable || {};
-    totalElements.value = pageable.totalElements || 0;
-    if (dataList.length < pageSize) {
-      noMore.value = true;
-    }
-
-    if (isRefresh || currentPage.value === 0) {
-      courseList.value = dataList;
-      console.log('获取地址诶爸爸爸爸爸爸', courseList.value);
-    } else {
-      courseList.value = [...courseList.value, ...dataList];
-    }
-  } catch (error) {
-    if (currentPage.value > 0) {
-      currentPage.value--;
-    }
-  } finally {
-    loading.value = false;
-  }
-};
-
-onMounted(async () => {
+onMounted(() => {
   loadCourseClasses();
-  fetchCourseList();
+  fetchCourseList(true);
 });
 
-const statusBadgeKind = (traineeStatus) => {
-  if (traineeStatus === 'unlearned') return 'not_started';
-  if (traineeStatus === 'learning') return 'in_progress';
-  return 'completed';
-};
-
-const statusLabel = (traineeStatus) => {
-  if (traineeStatus === 'unlearned') {
-    return '未学习';
-  } else if (traineeStatus === 'learning') {
-    return '学习中';
-  } else {
-    return '已完成';
-  }
-};
-
 const toggleFavorite = async (item) => {
-  // item.isFavor = !item.isFavor;
-
-  const userInfo = userStore.userInfo;
-
-  if (item.isFavor) {
-    const params = {
-      courseId: item.id,
-      accountId: userInfo.accountId,
-    };
-    const res = await API.onlineCourse.deleteTrainCourseFavors(params);
-    if (res.status === "success") {
-      item.isFavor = !item.isFavor;
+  const { accountId } = userStore.userInfo || {};
+  if (!accountId) return;
+  try {
+    if (item.isFavor) {
+      const res = await API.onlineCourse.deleteTrainCourseFavors({ courseId: item.id, accountId });
+      if (res.status === 'success') item.isFavor = false;
+    } else {
+      const res = await API.onlineCourse.createTrainCourseFavors({
+        courseId: item.id,
+        orgId: item.orgId,
+        accountId,
+      });
+      if (res.status === 'success') item.isFavor = true;
     }
-  } else {
-    const params = {
-      courseId: item.id,
-      orgId: item.orgId,
-      accountId: userInfo.accountId,
-    };
-    const res = await API.onlineCourse.createTrainCourseFavors(params);
-    if (res.status === "success") {
-      item.isFavor = !item.isFavor;
-    }
+  } catch {
+    uni.showToast({ title: '操作失败', icon: 'none' });
   }
-  onRefresh()
-
-
 };
 
-const onFilterTap = () => {
-  openFilter();
-};
+const onFilterTap = () => openFilter();
 
-/** 搜索框键盘「搜索」：按课程名称重新拉取第一页 */
-const onSearchConfirm = () => {
-  currentPage.value = 0;
-  noMore.value = false;
-  fetchCourseList(true);
-};
+const onSearchConfirm = () => fetchCourseList(true);
 
 const onCardTap = (item) => {
-  // console.log('点击了点击了点击了', item);
-
-  uni.navigateTo({
-    url: '/pages/mine/online-course/start-learn?info=' + encodeURIComponent(JSON.stringify(item)),
-  });
+  uni.navigateTo({ url: `/pages/mine/online-course/start-learn?id=${item.id}` });
 };
 </script>
 

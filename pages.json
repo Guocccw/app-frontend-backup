@@ -373,6 +373,15 @@
       }
     },
     {
+      "path": "pages/mine/learning-center/exam-record/exam-record",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
       "path": "pages/mine/learning-center/my-exam/my-exam",
       "style": {
         "navigationStyle": "custom",
@@ -420,15 +429,6 @@
     },
     {
       "path": "pages/mine/training-records/exam-details/exam-details",
-      "style": {
-        "navigationStyle": "custom",
-        "app-plus": {
-          "titleNView": false
-        }
-      }
-    },
-    {
-      "path": "pages/mine/training-records/view-details/view-details",
       "style": {
         "navigationStyle": "custom",
         "app-plus": {
@@ -523,6 +523,12 @@
     },
     {
       "path": "pages/repair/risk-control",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/risk-control-show",
       "style": {
         "navigationBarTitleText": ""
       }

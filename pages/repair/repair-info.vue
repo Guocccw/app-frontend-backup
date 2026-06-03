@@ -57,10 +57,7 @@
                   <text class="ar-required">*</text>
                   <text class="ar-field-label">{{ $t('device.repairTaskMaintDesc') }}</text>
                 </view>
-                <view class="ar-risk-tag" hover-class="ar-risk-tag--hover" :hover-stay-time="100"
-                  @click="onRiskControl">
-                  <text class="ar-risk-tag-txt">{{ $t('device.repairTaskRiskControl') }}</text>
-                </view>
+                <repair-risk-control-entry @click="onRiskControl" />
               </view>
               <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('device.repairTaskMaintDescPh')"
                 placeholder-class="ar-textarea-ph" maxlength="200" :show-confirm-bar="false" :auto-height="false" />
@@ -246,6 +243,12 @@ import { userInfoStore } from '@/stores/user';
 import RepairTaskItemPopup from './components/repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './components/service-dept-picker-popup.vue';
+import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
+import {
+  consumeRiskControlSelection,
+  mapRiskListFromDetail,
+  openRiskControlByStatus,
+} from './utils/risk-control-nav.js';
 
 const { t: $t } = useI18n();
 
@@ -284,6 +287,7 @@ const materialSelectTick = ref(0);
 const selectedEquipment = ref(null);
 /** 维修人多选列表，与后端 accountList 对齐 */
 const maintainerList = ref([]);
+const riskList = ref([]);
 
 const form = reactive({
   bugReportLabel: '',
@@ -417,6 +421,7 @@ const applyDetailToForm = (data) => {
   form.equipmentLabel = formatEquipmentLabel(equipment);
 
   form.maintDesc = data.maintDesc || '';
+  riskList.value = mapRiskListFromDetail(data);
 
   form.inOutValue = data.entrustType || '';
   form.inOutLabel = getInOutLabel(data.entrustType);
@@ -575,6 +580,10 @@ const consumeBugReportSelection = () => {
 onShow(() => {
   consumeBugReportSelection();
   consumeEquipmentSelection();
+  const riskSelection = consumeRiskControlSelection();
+  if (riskSelection) {
+    riskList.value = riskSelection;
+  }
   if (uni.getStorageSync('repairTaskMaterialSelection')) {
     materialSelectTick.value += 1;
   }
@@ -590,7 +599,10 @@ const onScanEquipment = () => {
 };
 
 const onRiskControl = () => {
-  uni.showToast({ title: $t('device.repairTaskRiskControlPending'), icon: 'none' });
+  const status = taskDetail.value?.status || 'XINJIAN';
+  openRiskControlByStatus(status, riskList.value, {
+    failToast: $t('device.repairTaskRiskOpenFail'),
+  });
 };
 
 const openInOutPicker = () => {
@@ -758,6 +770,7 @@ const buildSavePayload = () => {
   base.major = form.specialtyValue || null;
   base.accountNames = form.cooperateStaff;
   base.taskItemList = maintItems.value;
+  base.riskList = riskList.value;
 
   const scheduleStart = parseDisplayDatetime(form.planStartTime);
   const scheduleEnd = parseDisplayDatetime(form.planEndTime);

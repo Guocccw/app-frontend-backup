@@ -28,10 +28,7 @@
 					<view class="rpe-field rpe-field--summary rpe-field--block">
 						<view class="rpe-field-block-head">
 							<text class="rpe-field-label">{{ $t('device.repairTaskMaintDesc') }}</text>
-							<view class="rpe-risk-tag" hover-class="rpe-risk-tag--hover" :hover-stay-time="100"
-								@click="onRiskControl">
-								<text class="rpe-risk-tag-txt">{{ $t('device.repairTaskRiskControl') }}</text>
-							</view>
+							<repair-risk-control-entry @click="onRiskControl" />
 						</view>
 						<text class="rpe-field-value rpe-field-value--multiline">{{ form.maintDesc || '—' }}</text>
 					</view>
@@ -125,11 +122,35 @@
 					</view>
 
 					<view v-if="completionSectionExpanded" class="rpe-section-body rpe-section-body--completion">
-						<textarea v-model="form.completeDesc" class="rpe-textarea"
-							:placeholder="$t('device.repairPendingExecCompletionDescPh')" placeholder-class="rpe-textarea-ph"
-							maxlength="200" :show-confirm-bar="false" :auto-height="false" />
-						<view class="rpe-field rpe-field--select" hover-class="rpe-field--hover" :hover-stay-time="100"
-							@click="openDatetimePicker('actualStartTime')">
+						<view class="rpe-completion-input">
+							<textarea v-model="form.completeDesc" class="rpe-textarea"
+								:placeholder="$t('device.repairPendingExecCompletionDescPh')" placeholder-class="rpe-textarea-ph"
+								maxlength="200" :show-confirm-bar="false" :auto-height="false" />
+							<view v-if="form.images.length" class="rpe-images">
+								<view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="rpe-image-wrap">
+									<image class="rpe-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
+									<view class="rpe-image-del" @click.stop="onRemoveImage(imgIdx)">
+										<u-icon name="close" size="20rpx" color="#ffffff" />
+									</view>
+								</view>
+							</view>
+						</view>
+
+						<view class="rpe-media-actions">
+							<view class="rpe-media-btn" hover-class="rpe-media-btn--hover" :hover-stay-time="100"
+								@click="onChooseImage">
+								<u-icon name="camera-fill" size="32rpx" color="#006fff" />
+								<text class="rpe-media-btn-txt">{{ $t('device.repairPendingExecUploadPhoto') }}</text>
+							</view>
+							<view class="rpe-media-btn" hover-class="rpe-media-btn--hover" :hover-stay-time="100"
+								@click="onRecordVoice">
+								<u-icon name="mic" size="32rpx" color="#006fff" />
+								<text class="rpe-media-btn-txt">{{ $t('device.repairPendingExecVoiceInput') }}</text>
+							</view>
+						</view>
+
+						<view class="rpe-field rpe-field--select" style="margin-top: 20rpx;" hover-class="rpe-field--hover"
+							:hover-stay-time="100" @click="openDatetimePicker('actualStartTime')">
 							<view class="rpe-field-label-row">
 								<text class="rpe-required">*</text>
 								<text class="rpe-field-label">{{ $t('device.repairBatchActualStart') }}</text>
@@ -141,6 +162,8 @@
 								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
 							</view>
 						</view>
+
+
 						<view class="rpe-field rpe-field--select" hover-class="rpe-field--hover" :hover-stay-time="100"
 							@click="openDatetimePicker('actualEndTime')">
 							<view class="rpe-field-label-row">
@@ -154,26 +177,7 @@
 								<u-icon name="arrow-right" size="28rpx" color="#cccccc" />
 							</view>
 						</view>
-						<view class="rpe-media-actions">
-							<view class="rpe-media-btn" hover-class="rpe-media-btn--hover" :hover-stay-time="100"
-								@click="onChooseImage">
-								<u-icon name="camera-fill" size="32rpx" color="#006fff" />
-								<text class="rpe-media-btn-txt">{{ $t('device.repairPendingExecUploadPhoto') }}</text>
-							</view>
-							<view class="rpe-media-btn" hover-class="rpe-media-btn--hover" :hover-stay-time="100"
-								@click="onRecordVoice">
-								<u-icon name="mic" size="32rpx" color="#006fff" />
-								<text class="rpe-media-btn-txt">{{ $t('device.repairPendingExecVoiceInput') }}</text>
-							</view>
-						</view>
-						<view v-if="form.images.length" class="rpe-images">
-							<view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="rpe-image-wrap">
-								<image class="rpe-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
-								<view class="rpe-image-del" @click.stop="onRemoveImage(imgIdx)">
-									<u-icon name="close" size="20rpx" color="#ffffff" />
-								</view>
-							</view>
-						</view>
+
 					</view>
 				</view>
 
@@ -290,8 +294,13 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
+import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
+import { mapRiskListFromDetail, openRiskControlShow } from './utils/risk-control-nav.js';
 
 const { t: $t } = useI18n();
+
+const REPAIR_LIST_REFRESH_KEY = 'repairListNeedRefresh';
+
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
@@ -324,6 +333,8 @@ const repairSectionExpanded = ref(true);
 const completionSectionExpanded = ref(true);
 const maintItems = ref([]);
 const manHourList = ref([]);
+/** 风险控制列表，字段与后端 riskList / dangerWorkRiskList 对齐 */
+const riskList = ref([]);
 
 const form = reactive({
 	equipmentLabel: '',
@@ -427,6 +438,8 @@ const applyDetailToForm = (data) => {
 	form.equipmentLabel = formatEquipmentLabel(equipment);
 	form.maintDesc = data.maintDesc || '';
 
+	riskList.value = mapRiskListFromDetail(data);
+
 	form.inOutLabel = getInOutLabel(data.entrustType);
 	if (data.department?.name) {
 		form.serviceDeptLabel = data.department.name;
@@ -518,8 +531,11 @@ const onTabChange = (key) => {
 	activeTabKey.value = key;
 };
 
+/** 待完工（DAIZHIXING）：与旧版 eqtrepairdetail 非 XINJIAN 一致，只读查看 riskControlShow */
 const onRiskControl = () => {
-	uni.showToast({ title: $t('device.repairTaskRiskControlPending'), icon: 'none' });
+	openRiskControlShow(riskList.value, {
+		failToast: $t('device.repairTaskRiskOpenFail'),
+	});
 };
 
 const onSelectSafetyLeader = () => {
@@ -684,6 +700,7 @@ const buildSubmitPayload = () => {
 		? { ...(base.headOfSecurityAccount || {}), id: form.safetyLeaderId, personName: form.safetyLeaderLabel }
 		: base.headOfSecurityAccount;
 	base.taskItemList = maintItems.value;
+	base.riskList = riskList.value;
 	base.manHourList = manHourList.value.map((row) => ({
 		...row,
 		manHour: row.manHour === '' ? null : Number(row.manHour),
@@ -725,6 +742,7 @@ const onSubmitAudit = async () => {
 		const payload = buildSubmitPayload();
 		const res = await API.repair.updateRepairTask(taskId.value, payload);
 		if (res?.status === 'success') {
+			uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
 			uni.showToast({ title: $t('device.repairTaskSaveSuccess'), icon: 'success' });
 			setTimeout(() => uni.navigateBack(), 800);
 			return;
@@ -1013,6 +1031,15 @@ const onSubmitAudit = async () => {
 	font-size: 28rpx;
 }
 
+.rpe-completion-input {
+	width: 100%;
+	min-height: 200rpx;
+	padding: 20rpx;
+	border-radius: 12rpx;
+	background-color: #f6f8fb;
+	box-sizing: border-box;
+}
+
 .rpe-textarea {
 	width: 100%;
 	min-height: 160rpx;
@@ -1062,7 +1089,7 @@ const onSubmitAudit = async () => {
 	flex-direction: row;
 	flex-wrap: wrap;
 	gap: 16rpx;
-	margin-top: 20rpx;
+	margin-top: 16rpx;
 }
 
 .rpe-image-wrap {

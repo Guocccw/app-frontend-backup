@@ -267,7 +267,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { $t } from '@/locale';
@@ -1028,6 +1028,17 @@ const loadMore = async () => {
 	}
 	await getRepairList(false);
 };
+
+const REPAIR_LIST_REFRESH_KEY = 'repairListNeedRefresh';
+
+onShow(() => {
+	if (!uni.getStorageSync(REPAIR_LIST_REFRESH_KEY)) {
+		return;
+	}
+	uni.removeStorageSync(REPAIR_LIST_REFRESH_KEY);
+	fetchRepairTaskCount();
+	getRepairList(true);
+});
 
 onLoad(() => {
 	fetchRepairTaskCount();

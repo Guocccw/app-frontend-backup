@@ -125,6 +125,7 @@
   "device.repairTaskRiskDeleteConfirm": "确定删除吗？",
   "device.repairTaskRiskDataRequired": "风险分析与控制措施不可为空",
   "device.repairTaskRiskOpenFail": "打开风险控制失败",
+  "device.repairTaskRiskShowEmpty": "暂无风险控制数据",
   "device.repairTaskDeptPending": "选择服务单位部门（待接入）",
   "device.repairTaskSelectInOutFirst": "请先选择内部/外部",
   "device.serviceDeptPickerNextLevel": "下一级",

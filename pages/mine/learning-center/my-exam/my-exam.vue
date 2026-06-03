@@ -4,7 +4,11 @@
       <custom-nav-bar :title="navTitle" :show-back="true" bg-color="#ffffff" :blur="false" @back="onNavBack" />
     </view>
 
-    <view v-if="phase === 'exam'" class="exam-body">
+    <view v-if="paperLoading" class="paper-loading">
+      <text class="paper-loading-text">试卷加载中...</text>
+    </view>
+
+    <view v-else-if="phase === 'exam'" class="exam-body">
       <view class="timer-bar">
         <uni-icons type="clock" size="18" color="#FAAD14" />
         <text class="timer-bar-text">{{ countdownLine }}</text>
@@ -157,12 +161,25 @@
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import {
+  flattenExamPaper,
+  readUiAnswer,
+  syncAnswersToForm,
+  calcExamRemainSec,
+} from '@/utils/learning-center.js';
 
 const phase = ref('exam');
-const examTitle = ref('危险作业考核');
+const examTitle = ref('考试');
 const durationSec = ref(30 * 60);
 const remainSec = ref(30 * 60);
 let timerId = null;
+
+const historyId = ref('');
+const paperDurationMin = ref(30);
+const examForm = ref(null);
+const answerRefs = ref([]);
+const paperLoading = ref(true);
 
 const currentIndex = ref(0);
 /** 交卷确认弹框：unanswered=有漏题 / ready=已全部作答 */
@@ -296,11 +313,21 @@ function setJudge(idx, v) {
 
 function prev() {
   if (currentIndex.value <= 0) return;
+  saveLive();
   currentIndex.value -= 1;
+}
+
+function saveLive() {
+  if (!examForm.value) return;
+  syncAnswersToForm(examForm.value, answerRefs.value, questions.value, userAnswers.value);
+  API.learningCenter.updateLive(examForm.value).then((res) => {
+    if (res.status === 'success' && res.data) examForm.value = res.data;
+  }).catch(() => {});
 }
 
 function next() {
   if (currentIndex.value >= questions.value.length - 1) return;
+  saveLive();
   currentIndex.value += 1;
 }
 
@@ -334,11 +361,18 @@ function onTapSubmit() {
   submitConfirmMode.value = 'ready';
 }
 
-function finishExam() {
-  uni.showToast({ title: '交卷成功', icon: 'success' });
-  setTimeout(() => {
-    uni.navigateBack();
-  }, 1200);
+async function finishExam() {
+  if (!examForm.value) return;
+  syncAnswersToForm(examForm.value, answerRefs.value, questions.value, userAnswers.value);
+  try {
+    const res = await API.learningCenter.submitPaper(examForm.value);
+    if (res.status !== 'success') throw new Error('submit failed');
+    stopTimer();
+    uni.showToast({ title: '交卷成功', icon: 'success' });
+    setTimeout(() => uni.navigateBack({ delta: 2 }), 1200);
+  } catch (e) {
+    uni.showToast({ title: '交卷失败', icon: 'none' });
+  }
 }
 
 function backToExam() {
@@ -392,90 +426,31 @@ function parseIntParam(v, fallback) {
   return Number.isFinite(n) ? n : fallback;
 }
 
-function buildMockQuestions() {
-  return [
-    {
-      type: 'single',
-      score: 5,
-      title: '下面正确的是哪个?',
-      content:
-        '企业文化是企业在长期生产经营实践中，逐步形成的、为全体员工所认同并遵守的、带有本组织特点的使命、愿景、宗旨、精神、价值观和经营理念，以及这些理念在生产经营实践、管理制度、员工行为方式与企业对外形象的体现的总和。技术创新则是企业应用创新的知识和新技术、新工艺，采用新的生产方式和经营管理模式，提高产品质量，开发生产新的产品，提供新的服务，占据市场并实现市场价值。',
-      options: [
-        { key: 'A', text: '456' },
-        { key: 'B', text: '123' },
-        { key: 'C', text: '678' },
-        { key: 'D', text: '567' },
-      ],
-    },
-    {
-      type: 'single',
-      score: 5,
-      title: '下列哪项属于高处作业分级中的一级高处作业？',
-      options: [
-        { key: 'A', text: '作业高度 2m～5m' },
-        { key: 'B', text: '作业高度 5m～15m' },
-        { key: 'C', text: '作业高度 15m～30m' },
-        { key: 'D', text: '作业高度 30m 以上' },
-      ],
-    },
-    {
-      type: 'single',
-      score: 5,
-      title: '观看视频后作答：视频中作业人员安全带使用是否符合规范？',
-      mediaType: 'video',
-      mediaUrl: 'https://qiniu-web-assets.dcloud.net.cn/unidoc/zh/2minute-demo.mp4',
-      options: [
-        { key: 'A', text: '符合规范' },
-        { key: 'B', text: '不符合规范' },
-        { key: 'C', text: '无法判断' },
-      ],
-    },
-    {
-      type: 'multiple',
-      score: 10,
-      title: '动火作业前应对下列哪些项目进行检查？（多选）',
-      options: [
-        { key: 'A', text: '动火点周围易燃物已清除' },
-        { key: 'B', text: '消防器材配备到位' },
-        { key: 'C', text: '监护人在岗' },
-        { key: 'D', text: '无需检查，直接作业' },
-        { key: 'E', text: '气体检测合格' },
-      ],
-    },
-    {
-      type: 'judge',
-      score: 3,
-      title: '受限空间作业时可单人进入，无需监护。',
-    },
-    {
-      type: 'single',
-      score: 5,
-      title: '下列标识表示什么含义？',
-      mediaType: 'image',
-      mediaUrl: '/static/logo.png',
-      options: [
-        { key: 'A', text: '禁止烟火' },
-        { key: 'B', text: '必须戴安全帽' },
-        { key: 'C', text: '当心触电' },
-      ],
-    },
-    {
-      type: 'judge',
-      score: 3,
-      title: '特种作业人员应持证上岗。',
-    },
-    {
-      type: 'multiple',
-      score: 10,
-      title: '下列属于危险化学品储存要求的有？（多选）',
-      options: [
-        { key: 'A', text: '分类存放' },
-        { key: 'B', text: '通风良好' },
-        { key: 'C', text: '与火源保持安全距离' },
-        { key: 'D', text: '随意堆放' },
-      ],
-    },
-  ];
+async function loadExamPaper() {
+  paperLoading.value = true;
+  try {
+    const res = await API.learningCenter.examPaperLoading(historyId.value, null);
+    if (res.status !== 'success' || !res.data) throw new Error('load failed');
+    const form = res.data;
+    examForm.value = form;
+    const { questions: qs, refs } = flattenExamPaper(form);
+    questions.value = qs;
+    answerRefs.value = refs;
+    userAnswers.value = refs.map((ref, i) => {
+      const ans =
+        form.trainExamAccountQuestionClassList[ref.ci].trainExamAccountAnswerList[ref.ai];
+      return readUiAnswer(ans, qs[i].type, qs[i].options);
+    });
+    const dm = paperDurationMin.value || form.paperDuration || 30;
+    durationSec.value = Math.max(60, calcExamRemainSec(form, dm));
+    if (!durationSec.value) durationSec.value = dm * 60;
+    startTimer();
+  } catch (e) {
+    uni.showToast({ title: '试卷加载失败', icon: 'none' });
+    setTimeout(() => uni.navigateBack(), 1500);
+  } finally {
+    paperLoading.value = false;
+  }
 }
 
 onLoad((options) => {
@@ -486,15 +461,20 @@ onLoad((options) => {
       examTitle.value = options.title;
     }
   }
-  const dm = parseIntParam(options?.durationMin, 30);
-  durationSec.value = Math.max(60, dm * 60);
-
-  const qc = parseIntParam(options?.questionCount, 0);
-  const all = buildMockQuestions();
-  questions.value = qc > 0 ? all.slice(0, Math.min(qc, all.length)) : all;
-  userAnswers.value = questions.value.map(() => null);
-
-  startTimer();
+  paperDurationMin.value = parseIntParam(options?.durationMin, 30);
+  historyId.value = options?.historyId || '';
+  if (historyId.value) {
+    try {
+      historyId.value = decodeURIComponent(historyId.value);
+    } catch {
+      /* keep */
+    }
+  }
+  if (!historyId.value) {
+    uni.showToast({ title: '缺少考试参数', icon: 'none' });
+    return;
+  }
+  loadExamPaper();
 });
 </script>
 
@@ -510,6 +490,18 @@ $timer-text: #faad14;
   height: 100vh;
   background: #ffffff;
   box-sizing: border-box;
+}
+
+.paper-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paper-loading-text {
+  font-size: 28rpx;
+  color: #b8c1cc;
 }
 
 .nav-wrap {

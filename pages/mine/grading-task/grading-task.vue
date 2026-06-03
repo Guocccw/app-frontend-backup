@@ -47,6 +47,10 @@
 						<text class="info-label">提交时间</text>
 						<text class="info-value info-value--time">{{ item.submitTime }}</text>
 					</view>
+					<view v-if="activeTab === 'done' && item.judgeTime" class="info-row">
+						<text class="info-label">阅卷时间</text>
+						<text class="info-value info-value--time">{{ item.judgeTime }}</text>
+					</view>
 				</view>
 				<view class="task-aside">
 					<view class="status-pill" :class="item.status === 'pending' ? 'status-pill--pending' : 'status-pill--done'">
@@ -71,12 +75,16 @@
 import { ref, computed, onMounted } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+	buildJudgeListCondition,
+	fetchGradingPage,
+	mapGradedTask,
+	mapPendingTask,
+} from '@/utils/grading-task.js';
 
 const userStore = userInfoStore();
-const userInfo = userStore.userInfo;
-
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
-const judgeId = computed(() => userInfo?.accountId || userInfo?.id || '');
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const judgeId = computed(() => userStore.userInfo?.accountId || userStore.userInfo?.id || '');
 
 const keyword = ref('');
 const activeTab = ref('pending');
@@ -88,7 +96,6 @@ const displayList = computed(() => (activeTab.value === 'pending' ? pendingList.
 const pendingTotal = ref(0);
 const gradedTotal = ref(0);
 
-const PAGE_SIZE = 15;
 const pendingPage = ref(0);
 const gradedPage = ref(0);
 const pendingNoMore = ref(false);
@@ -97,237 +104,54 @@ const listLoading = ref(false);
 const loadMoreLoading = ref(false);
 const isRefreshing = ref(false);
 
+const listCondition = computed(() =>
+	buildJudgeListCondition(orgId.value, judgeId.value, keyword.value)
+);
+
 const emptyHint = computed(() => {
 	if (keyword.value.trim()) return '未找到匹配的姓名';
 	return activeTab.value === 'pending' ? '暂无待阅卷任务' : '暂无已阅卷记录';
 });
 
-/** 接口无数据时的演示数据，对接完成后可删除 */
-const MOCK_PENDING_LIST = [
-	{
-		id: 'mock-pending-1',
-		examName: '安全培训考试',
-		name: '张三',
-		dept: '人事部',
-		submitTime: '2022-09-20 12:00:00',
-		status: 'pending',
-	},
-	{
-		id: 'mock-pending-2',
-		examName: '安全培训考试',
-		name: '李四',
-		dept: '生产一部',
-		submitTime: '2022-09-20 11:30:00',
-		status: 'pending',
-	},
-	{
-		id: 'mock-pending-3',
-		examName: '设备操作规程考核',
-		name: '王五',
-		dept: '设备管理部设备管理室',
-		submitTime: '2022-09-19 16:20:00',
-		status: 'pending',
-	},
-];
-
-const MOCK_GRADED_LIST = [
-	{
-		id: 'mock-graded-1',
-		examName: '消防安全知识测验',
-		name: '赵六',
-		dept: '安环部',
-		submitTime: '2022-09-19 09:15:00',
-		status: 'graded',
-		score: 88,
-	},
-	{
-		id: 'mock-graded-2',
-		examName: '安全培训考试',
-		name: '钱七',
-		dept: '仓储中心',
-		submitTime: '2022-09-18 14:00:00',
-		status: 'graded',
-		score: 92,
-	},
-];
-
-const filterMockList = (list) => {
-	const k = keyword.value.trim();
-	if (!k) return list;
-	return list.filter((t) => t.name.includes(k));
-};
-
-/** 首屏无数据时用假数据填充，便于联调前预览 */
-const fillPendingMockIfNeeded = () => {
-	if (pendingPage.value !== 0 || pendingList.value.length) return;
-	const mock = filterMockList(MOCK_PENDING_LIST);
-	if (!mock.length) return;
-	pendingList.value = mock;
-	pendingTotal.value = mock.length;
-	pendingNoMore.value = true;
-};
-
-const fillGradedMockIfNeeded = () => {
-	if (gradedPage.value !== 0 || gradedList.value.length) return;
-	const mock = filterMockList(MOCK_GRADED_LIST);
-	if (!mock.length) return;
-	gradedList.value = mock;
-	gradedTotal.value = mock.length;
-	gradedNoMore.value = true;
-};
-
-const formatDateTime = (ts) => {
-	if (ts == null || ts === '') return '--';
-	const n = Number(ts);
-	const d = n ? new Date(n) : new Date(ts);
-	if (Number.isNaN(d.getTime())) return '--';
-	const y = d.getFullYear();
-	const m = String(d.getMonth() + 1).padStart(2, '0');
-	const day = String(d.getDate()).padStart(2, '0');
-	const h = String(d.getHours()).padStart(2, '0');
-	const min = String(d.getMinutes()).padStart(2, '0');
-	const s = String(d.getSeconds()).padStart(2, '0');
-	return `${y}-${m}-${day} ${h}:${min}:${s}`;
-};
-
-const mapUnFinishItem = (item) => ({
-	id: item.id,
-	examName: item.examName || '',
-	name: item.personName || '',
-	dept: item.depName || item.suppName || '',
-	submitTime: formatDateTime(item.submitDate),
-	status: 'pending',
-});
-
-const mapFinishItem = (item) => ({
-	id: item.id,
-	examName: item.examName || '',
-	name: item.personName || '',
-	dept: item.depName || item.suppName || '',
-	submitTime: formatDateTime(item.submitDate),
-	status: 'graded',
-	score: item.scoreResult,
-});
-
-/** 组织 + 阅卷人 + 可选姓名模糊查询 */
-const buildCondition = () => {
-	const children = [
-		{
-			property: 'orgId',
-			value: [orgId.value],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
-		{
-			property: 'judgeId',
-			value: judgeId.value ? [judgeId.value] : [],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
-	];
-	const k = keyword.value.trim();
-	if (k) {
-		children.push({
-			property: 'personName',
-			value: [k],
-			operator: 'LIKE',
-			connect: 'SINGLE',
-			children: null,
-		});
-	}
-	return {
-		connect: 'AND',
-		children,
-	};
-};
-
-const fetchTaskList = async (isRefresh = false) => {
-	if (isRefresh) {
-		pendingPage.value = 0;
-		pendingNoMore.value = false;
-		pendingList.value = [];
-	}
-	if (pendingNoMore.value && !isRefresh) return;
-
+const loadPendingList = async (isRefresh) => {
 	listLoading.value = pendingPage.value === 0;
 	try {
-		const params = {
-			page: {
-				page: pendingPage.value,
-				size: PAGE_SIZE,
+		await fetchGradingPage({
+			request: API.gradingTask.searchPostUnFinish,
+			condition: listCondition.value,
+			pageNo: pendingPage,
+			list: pendingList,
+			noMore: pendingNoMore,
+			mapRow: mapPendingTask,
+			isRefresh,
+			onTotal: (n) => {
+				pendingTotal.value = n;
 			},
-			condition: buildCondition(),
-			addition: null,
-		};
-		const res = await API.gradingTask.searchPostUnFinish(params);
-		if (res.status !== 'success') {
-			throw new Error('request failed');
-		}
-		const rows = (res.data || []).map(mapUnFinishItem);
-		if (isRefresh || pendingPage.value === 0) {
-			pendingList.value = rows;
-		} else {
-			pendingList.value = [...pendingList.value, ...rows];
-		}
-		const pageable = res.pageable || {};
-		pendingTotal.value = pageable.totalElements ?? 0;
-		pendingNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
-		fillPendingMockIfNeeded();
-	} catch (error) {
-		if (pendingPage.value > 0) {
-			pendingPage.value--;
-		}
-		fillPendingMockIfNeeded();
-		if (!pendingList.value.length) {
-			uni.showToast({ title: '待阅卷列表加载失败', icon: 'none' });
-		}
+		});
+	} catch (e) {
+		uni.showToast({ title: '待阅卷列表加载失败', icon: 'none' });
 	} finally {
 		listLoading.value = false;
 	}
 };
 
-const searchPostFinish = async (isRefresh = false) => {
-	if (isRefresh) {
-		gradedPage.value = 0;
-		gradedNoMore.value = false;
-		gradedList.value = [];
-	}
-	if (gradedNoMore.value && !isRefresh) return;
-
+const loadGradedList = async (isRefresh) => {
 	listLoading.value = gradedPage.value === 0;
 	try {
-		const params = {
-			page: {
-				page: gradedPage.value,
-				size: PAGE_SIZE,
+		await fetchGradingPage({
+			request: API.gradingTask.searchPostFinish,
+			condition: listCondition.value,
+			pageNo: gradedPage,
+			list: gradedList,
+			noMore: gradedNoMore,
+			mapRow: mapGradedTask,
+			isRefresh,
+			onTotal: (n) => {
+				gradedTotal.value = n;
 			},
-			condition: buildCondition(),
-			addition: null,
-		};
-		const res = await API.gradingTask.searchPostFinish(params);
-		if (res.status !== 'success') {
-			throw new Error('request failed');
-		}
-		const rows = (res.data || []).map(mapFinishItem);
-		if (isRefresh || gradedPage.value === 0) {
-			gradedList.value = rows;
-		} else {
-			gradedList.value = [...gradedList.value, ...rows];
-		}
-		const pageable = res.pageable || {};
-		gradedTotal.value = pageable.totalElements ?? 0;
-		gradedNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
-		fillGradedMockIfNeeded();
-	} catch (error) {
-		if (gradedPage.value > 0) {
-			gradedPage.value--;
-		}
-		fillGradedMockIfNeeded();
-		if (!gradedList.value.length) {
-			uni.showToast({ title: '已阅卷列表加载失败', icon: 'none' });
-		}
+		});
+	} catch (e) {
+		uni.showToast({ title: '已阅卷列表加载失败', icon: 'none' });
 	} finally {
 		listLoading.value = false;
 	}
@@ -335,10 +159,10 @@ const searchPostFinish = async (isRefresh = false) => {
 
 const reloadCurrentList = async (isRefresh = false) => {
 	if (activeTab.value === 'pending') {
-		await fetchTaskList(isRefresh);
+		await loadPendingList(isRefresh);
 		return;
 	}
-	await searchPostFinish(isRefresh);
+	await loadGradedList(isRefresh);
 };
 
 const activeTabClick = (tab) => {
@@ -347,9 +171,7 @@ const activeTabClick = (tab) => {
 	reloadCurrentList(true);
 };
 
-const onSearchConfirm = () => {
-	reloadCurrentList(true);
-};
+const onSearchConfirm = () => reloadCurrentList(true);
 
 const onRefresh = async () => {
 	isRefreshing.value = true;
@@ -367,13 +189,7 @@ const onRefreshRestore = () => {
 const loadMore = async () => {
 	const noMore = activeTab.value === 'pending' ? pendingNoMore.value : gradedNoMore.value;
 	if (noMore || loadMoreLoading.value || listLoading.value) return;
-
 	loadMoreLoading.value = true;
-	if (activeTab.value === 'pending') {
-		pendingPage.value++;
-	} else {
-		gradedPage.value++;
-	}
 	try {
 		await reloadCurrentList(false);
 	} finally {
@@ -381,27 +197,39 @@ const loadMore = async () => {
 	}
 };
 
-onMounted(() => {
-	reloadCurrentList(true);
-});
+onMounted(() => reloadCurrentList(true));
 
-const onPrimaryAction = (item) => {
-	if (item.status === 'graded') {
-		uni.showToast({
-			title: '查看详情（待对接）',
-			icon: 'none',
-		});
-		return;
-	}
+const goMarkingPage = (item, isMark) => {
 	const q = [
 		`taskId=${encodeURIComponent(item.id)}`,
 		`examName=${encodeURIComponent(item.examName)}`,
 		`studentName=${encodeURIComponent(item.name)}`,
 		`dept=${encodeURIComponent(item.dept)}`,
+		`isMark=${isMark ? '1' : '0'}`,
 	].join('&');
-	uni.navigateTo({
-		url: `/pages/mine/grading-task/marking/marking?${q}`,
-	});
+	uni.navigateTo({ url: `/pages/mine/grading-task/marking/marking?${q}` });
+};
+
+const onPrimaryAction = async (item) => {
+	if (item.status === 'graded') {
+		goMarkingPage(item, false);
+		return;
+	}
+	try {
+		const res = await API.gradingTask.checkJudgePaperStatus(item.id);
+		const locked = res.status === 'success' && !!res.data;
+		if (locked) {
+			uni.showModal({
+				title: '阅卷校验',
+				content: '当前试卷已有人正在阅卷，请勿重复阅卷。',
+				showCancel: false,
+			});
+			return;
+		}
+		goMarkingPage(item, true);
+	} catch (e) {
+		uni.showToast({ title: '阅卷校验失败', icon: 'none' });
+	}
 };
 </script>
 

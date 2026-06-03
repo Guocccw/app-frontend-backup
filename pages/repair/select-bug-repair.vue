@@ -91,6 +91,7 @@ const BUG_REPORT_STATUS_LABEL = {
   TUIHUI: '已退回',
   YICHULI: '已处理',
   YIYANSHOU: '已验收',
+  YISHENHE: '处理中'
 };
 
 const resolveOrgId = () => {
@@ -163,6 +164,9 @@ const buildListParams = () => {
   const children = [
     { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
     { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+    { property: 'status', value: ['YISHENHE'], operator: 'EQ', connect: 'SINGLE', children: null },
+    { property: 'processMode', value: ['LIERUJIHUA'], operator: 'EQ', connect: 'SINGLE', children: null },
+    { property: 'inspectPlan', value: [], operator: 'IS_NULL', connect: 'SINGLE', children: null },
   ];
   const kw = keyword.value.trim();
   if (kw) {
@@ -193,7 +197,9 @@ const buildListParams = () => {
       connect: 'AND',
       children,
     },
-    addition: {},
+    addition: {
+
+    },
   };
 };
 
@@ -216,6 +222,7 @@ const fetchList = async (isRefresh = false) => {
   }
 
   try {
+
     const res = await API.shiftHandover.getBugReports(buildListParams());
     const rows = parseBugReportRows(res).map(normalizeItem);
     if (isRefresh || currentPage.value === 0) {

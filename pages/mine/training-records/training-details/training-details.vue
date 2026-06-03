@@ -33,8 +33,7 @@
 			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
 			@scrolltolower="loadMore">
 			<view class="list-inner">
-				<view v-for="row in memberList" :key="row.id" class="record-card" hover-class="record-card--active"
-					@tap="openViewDetail(row)">
+				<view v-for="row in memberList" :key="row.id" class="record-card">
 					<view class="card-row card-row--top">
 						<text class="dept">{{ row.department }}</text>
 						<view class="status-tag" :class="'status-tag--' + row.status">{{ statusLabel(row.status) }}</view>
@@ -71,14 +70,16 @@ import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+	TRAINEE_STATUS_LABEL,
+	TRAINEE_TAB_STATUS,
+	fetchArchivePage,
+	mapTraineeDetailRow,
+} from '@/utils/training-archives.js';
 
 const userStore = userInfoStore();
-const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
-const PAGE_SIZE = 15;
-
-/** 列表页传入的档案卡片整项数据 */
 const archiveItem = ref(null);
 const trainingTitle = ref('');
 const nameKeyword = ref('');
@@ -91,63 +92,8 @@ const listLoading = ref(false);
 const loadMoreLoading = ref(false);
 const isRefreshing = ref(false);
 
-/**
- * Tab -> traineeStatus 查询值（与旧版 archivesdetail getTrainDetail 一致）
- * 未完成含未学习、学习中
- */
-const TAB_STATUS_MAP = {
-	done: ['completed'],
-	undone: ['unlearned', 'learning'],
-};
-
-/** 接口 traineeStatus -> 卡片展示态 */
-const mapTraineeStatusToCard = (traineeStatus) => {
-	if (traineeStatus === 'unlearned') return 'not_started';
-	if (traineeStatus === 'learning') return 'in_progress';
-	return 'completed';
-};
-
-/** 时间戳格式化为 YYYY/MM/DD HH:mm:ss（与设计稿一致） */
-const formatDateTime = (ts) => {
-	if (ts == null || ts === '') return '--';
-	const n = Number(ts);
-	if (!n) return '--';
-	const d = new Date(n);
-	if (Number.isNaN(d.getTime())) return '--';
-	const y = d.getFullYear();
-	const m = String(d.getMonth() + 1).padStart(2, '0');
-	const day = String(d.getDate()).padStart(2, '0');
-	const h = String(d.getHours()).padStart(2, '0');
-	const min = String(d.getMinutes()).padStart(2, '0');
-	const s = String(d.getSeconds()).padStart(2, '0');
-	return `${y}/${m}/${day} ${h}:${min}:${s}`;
-};
-
-const mapApiRow = (item) => ({
-	id: item.id,
-	department: item.deptName || '--',
-	userName: item.traineeName || '--',
-	traineeStatus: item.traineeStatus,
-	status: mapTraineeStatusToCard(item.traineeStatus),
-	timestamp: formatDateTime(item.lastModifiedDate),
-});
-
 const buildQueryChildren = () => {
 	const children = [
-		{
-			property: 'orgId',
-			value: [orgId.value],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
-		{
-			property: 'isDelete',
-			value: [false],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
 		{
 			property: 'taskId',
 			value: [archiveItem.value?.id],
@@ -157,7 +103,7 @@ const buildQueryChildren = () => {
 		},
 	];
 
-	const statuses = TAB_STATUS_MAP[statusTab.value];
+	const statuses = TRAINEE_TAB_STATUS[statusTab.value];
 	if (statuses?.length) {
 		children.push({
 			property: 'traineeStatus',
@@ -182,57 +128,25 @@ const buildQueryChildren = () => {
 	return children;
 };
 
-const fetchSearchTraineeDetailPage = async (isRefresh = false) => {
+const reloadList = async (isRefresh = false) => {
 	if (!archiveItem.value?.id) return;
-	if (isRefresh) {
-		listPage.value = 0;
-		listNoMore.value = false;
-		memberList.value = [];
-	}
-	if (listNoMore.value && !isRefresh) return;
-
 	listLoading.value = listPage.value === 0;
 	try {
-		const params = {
-			page: {
-				orders: [{ property: 'id', direction: 'DESC' }],
-				page: listPage.value,
-				size: PAGE_SIZE,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-				children: buildQueryChildren(),
-			},
-			addition: null,
-		};
-		const res = await API.trainingRecords.searchTraineeDetailPage(params);
-		if (res.status !== 'success') {
-			throw new Error('request failed');
-		}
-		const rows = (res.data || []).map(mapApiRow);
-		if (isRefresh || listPage.value === 0) {
-			memberList.value = rows;
-		} else {
-			memberList.value = [...memberList.value, ...rows];
-		}
-		const pageable = res.pageable || {};
-		listNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
-		if (!listNoMore.value) {
-			listPage.value++;
-		}
-	} catch (error) {
+		await fetchArchivePage({
+			request: API.trainingRecords.searchTraineeDetailPage,
+			orgId: orgId.value,
+			pageNo: listPage,
+			extraChildren: buildQueryChildren(),
+			mapRow: mapTraineeDetailRow,
+			isRefresh,
+			list: memberList,
+			noMore: listNoMore,
+		});
+	} catch (e) {
 		uni.showToast({ title: '获取培训详情失败', icon: 'none' });
 	} finally {
 		listLoading.value = false;
 	}
-};
-
-const reloadList = async (isRefresh = false) => {
-	await fetchSearchTraineeDetailPage(isRefresh);
 };
 
 const onStatusTabTap = (tab) => {
@@ -241,9 +155,7 @@ const onStatusTabTap = (tab) => {
 	reloadList(true);
 };
 
-const onSearchConfirm = () => {
-	reloadList(true);
-};
+const onSearchConfirm = () => reloadList(true);
 
 const onRefresh = async () => {
 	isRefreshing.value = true;
@@ -269,43 +181,17 @@ const loadMore = async () => {
 };
 
 onLoad((options) => {
-	if (options?.item) {
-		try {
-			archiveItem.value = JSON.parse(decodeURIComponent(options.item));
-			if (archiveItem.value?.title) {
-				trainingTitle.value = archiveItem.value.title;
-			}
-			reloadList(true);
-		} catch (e) {
-			console.error('解析培训档案项失败', e);
-		}
+	if (!options?.item) return;
+	try {
+		archiveItem.value = JSON.parse(decodeURIComponent(options.item));
+		trainingTitle.value = archiveItem.value?.title || '';
+		reloadList(true);
+	} catch (e) {
+		console.error('解析培训档案项失败', e);
 	}
 });
 
-const statusLabel = (status) => {
-	const map = {
-		completed: '已完成',
-		in_progress: '进行中',
-		not_started: '未开始',
-	};
-	return map[status] || '';
-};
-
-const openViewDetail = (row) => {
-	const qualified = row.traineeStatus === 'completed' ? 1 : 0;
-	const score = row.traineeStatus === 'completed' ? 88 : row.traineeStatus === 'learning' ? 72 : 0;
-	const qs = [
-		`userName=${encodeURIComponent(row.userName)}`,
-		`subject=${encodeURIComponent(trainingTitle.value)}`,
-		`score=${score}`,
-		`total=100`,
-		`pass=60`,
-		`qualified=${qualified}`,
-	].join('&');
-	uni.navigateTo({
-		url: `/pages/mine/training-records/view-details/view-details?${qs}`,
-	});
-};
+const statusLabel = (status) => TRAINEE_STATUS_LABEL[status] || '';
 </script>
 
 <style lang="scss" scoped>

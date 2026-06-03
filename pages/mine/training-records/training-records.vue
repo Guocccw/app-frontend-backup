@@ -28,7 +28,7 @@
 		<view class="filter-bar">
 			<view class="search-box">
 				<uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
-				<input class="search-input" type="text" confirm-type="search" placeholder="搜索"
+				<input class="search-input" type="text" confirm-type="search" :placeholder="searchPlaceholder"
 					placeholder-class="search-placeholder" v-model="keyword" @confirm="onSearchConfirm" />
 			</view>
 		</view>
@@ -65,7 +65,7 @@
 						</view>
 						<view class="metric-col">
 							<text class="metric-label">完成率</text>
-							<text class="metric-num" :class="{ 'metric-num--rate': item.rate != null }">{{ formatRate(item.rate)
+							<text class="metric-num" :class="{ 'metric-num--rate': item.rate != null }">{{ formatRateText(item.rate)
 							}}</text>
 						</view>
 					</view>
@@ -79,14 +79,18 @@
 							<text class="metric-num metric-num--exam">{{ formatDonePeople(item) }}</text>
 						</view>
 						<view class="metric-col metric-col--exam">
+							<text class="metric-label metric-label--exam-top">平均分</text>
+							<text class="metric-num metric-num--exam">{{ item.avgScore }}</text>
+						</view>
+						<view class="metric-col metric-col--exam">
 							<text class="metric-label metric-label--exam-top">完成率</text>
 							<text class="metric-num metric-num--exam" :class="{ 'metric-num--rate': item.completionRate != null }">{{
-								formatRate(item.completionRate) }}</text>
+								formatRateText(item.completionRate) }}</text>
 						</view>
 						<view class="metric-col metric-col--exam">
 							<text class="metric-label metric-label--exam-top">合格率</text>
 							<text class="metric-num metric-num--exam" :class="{ 'metric-num--rate': item.passRate != null }">{{
-								formatRate(item.passRate) }}</text>
+								formatRateText(item.passRate) }}</text>
 						</view>
 					</view>
 				</view>
@@ -103,10 +107,17 @@
 import { ref, computed, onMounted } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+	ARCHIVE_STATUS_LABEL,
+	fetchArchivePage,
+	formatRateText,
+	mapExamArchiveItem,
+	mapTrainArchiveItem,
+} from '@/utils/training-archives.js';
 
 const userStore = userInfoStore();
-const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+
 const keyword = ref('');
 const activeTab = ref('train');
 const monthlyMode = ref(false);
@@ -116,7 +127,10 @@ const trainList = ref([]);
 const examList = ref([]);
 const displayList = computed(() => (activeTab.value === 'train' ? trainList.value : examList.value));
 
-const PAGE_SIZE = 15;
+const searchPlaceholder = computed(() =>
+	activeTab.value === 'train' ? '请输入培训名称' : '请输入考试名称'
+);
+
 const trainPage = ref(0);
 const examPage = ref(0);
 const trainNoMore = ref(false);
@@ -125,115 +139,11 @@ const listLoading = ref(false);
 const loadMoreLoading = ref(false);
 const isRefreshing = ref(false);
 
-/** 与旧版小程序 listtemplate 一致：基础组织 + 删除条件，再拼搜索项 */
-const buildBaseCondition = (extraChildren = []) => ({
-	property: null,
-	value: null,
-	type: null,
-	operator: null,
-	connect: 'AND',
-	children: [
-		{
-			property: 'orgId',
-			value: [orgId.value],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
-		{
-			property: 'isDelete',
-			value: [false],
-			operator: 'EQ',
-			connect: 'SINGLE',
-			children: null,
-		},
-		...extraChildren,
-	],
-});
-
-const formatDatePart = (ts) => {
-	if (ts == null || ts === '') return '';
-	const n = Number(ts);
-	if (!n) return '';
-	const d = new Date(n);
-	const y = d.getFullYear();
-	const m = String(d.getMonth() + 1).padStart(2, '0');
-	const day = String(d.getDate()).padStart(2, '0');
-	return `${y}/${m}/${day}`;
-};
-
-const formatDateRange = (start, end) => {
-	const s = formatDatePart(start);
-	const e = formatDatePart(end);
-	if (s && e) return `${s} ~ ${e}`;
-	return s || e || '--';
-};
-
-const mapTrainStatus = (taskStatusTemp) => {
-	if (taskStatusTemp === 'not_started') return 'not_started';
-	if (taskStatusTemp === 'under_way') return 'in_progress';
-	return 'ended';
-};
-
-const mapExamStatus = (examStatus) => {
-	if (examStatus === 'not_started') return 'not_started';
-	if (examStatus === 'in_progress') return 'in_progress';
-	return 'ended';
-};
-
-const mapTrainItem = (item) => {
-	const total = item.countTrainee ?? 0;
-	const done = item.completeTrainee ?? 0;
-	return {
-		id: item.id,
-		title: item.taskName || '',
-		status: mapTrainStatus(item.taskStatusTemp),
-		dateRange: formatDateRange(item.courseStartDate, item.courseEndDate),
-		totalPeople: total,
-		donePeople: done,
-		rate: done && total ? Math.round((done / total) * 100) : null,
-	};
-};
-
-const mapExamItem = (item) => {
-	const total = item.totalNum ?? 0;
-	const done = item.completionNum ?? 0;
-	const qualified = item.qualifiedNum ?? 0;
-	return {
-		id: item.id,
-		title: item.examName || '',
-		status: mapExamStatus(item.examStatus),
-		dateRange: formatDateRange(item.startTime, item.endTime),
-		totalPeople: total,
-		donePeople: done,
-		completionRate: done && total ? Math.round((done / total) * 100) : null,
-		passRate: qualified && total ? Math.round((qualified / total) * 100) : null,
-	};
-};
-
 const buildSearchChildren = () => {
 	const k = keyword.value.trim();
 	if (!k) return [];
-	if (activeTab.value === 'train') {
-		return [
-			{
-				property: 'taskName',
-				value: [k],
-				operator: 'LIKE',
-				connect: 'SINGLE',
-				children: null,
-			},
-		];
-	}
-	return [
-		{
-			property: 'examName',
-			value: [k],
-			operator: 'LIKE',
-			connect: 'SINGLE',
-			children: null,
-		},
-	];
+	const property = activeTab.value === 'train' ? 'taskName' : 'examName';
+	return [{ property, value: [k], operator: 'LIKE', connect: 'SINGLE', children: null }];
 };
 
 const fetchArchivesOverView = async () => {
@@ -248,78 +158,40 @@ const fetchArchivesOverView = async () => {
 	}
 };
 
-const fetchArchivesCourseTask = async (isRefresh = false) => {
-	if (isRefresh) {
-		trainPage.value = 0;
-		trainNoMore.value = false;
-		trainList.value = [];
-	}
-	if (trainNoMore.value && !isRefresh) return;
-
+const loadTrainList = async (isRefresh) => {
 	listLoading.value = trainPage.value === 0;
 	try {
-		const params = {
-			page: {
-				orders: [{ property: 'id', direction: 'DESC' }],
-				page: trainPage.value,
-				size: PAGE_SIZE,
-			},
-			condition: buildBaseCondition(buildSearchChildren()),
-			addition: null,
-		};
-		const res = await API.trainingRecords.findArchivesCourseTask(params);
-		if (res.status !== 'success') {
-			throw new Error('request failed');
-		}
-		const rows = (res.data || []).map(mapTrainItem);
-		if (isRefresh || trainPage.value === 0) {
-			trainList.value = rows;
-		} else {
-			trainList.value = [...trainList.value, ...rows];
-		}
-		const pageable = res.pageable || {};
-		trainNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
+		await fetchArchivePage({
+			request: API.trainingRecords.findArchivesCourseTask,
+			orgId: orgId.value,
+			pageNo: trainPage,
+			extraChildren: buildSearchChildren(),
+			mapRow: mapTrainArchiveItem,
+			isRefresh,
+			list: trainList,
+			noMore: trainNoMore,
+		});
 	} catch (e) {
-		if (trainPage.value > 0) trainPage.value--;
 		uni.showToast({ title: '培训列表加载失败', icon: 'none' });
 	} finally {
 		listLoading.value = false;
 	}
 };
 
-const fetchArchivesExamTask = async (isRefresh = false) => {
-	if (isRefresh) {
-		examPage.value = 0;
-		examNoMore.value = false;
-		examList.value = [];
-	}
-	if (examNoMore.value && !isRefresh) return;
-
+const loadExamList = async (isRefresh) => {
 	listLoading.value = examPage.value === 0;
 	try {
-		const params = {
-			page: {
-				orders: [{ property: 'id', direction: 'DESC' }],
-				page: examPage.value,
-				size: PAGE_SIZE,
-			},
-			condition: buildBaseCondition(buildSearchChildren()),
-			addition: null,
-		};
-		const res = await API.trainingRecords.searchPost(params);
-		if (res.status !== 'success') {
-			throw new Error('request failed');
-		}
-		const rows = (res.data || []).map(mapExamItem);
-		if (isRefresh || examPage.value === 0) {
-			examList.value = rows;
-		} else {
-			examList.value = [...examList.value, ...rows];
-		}
-		const pageable = res.pageable || {};
-		examNoMore.value = !!pageable.last || rows.length < PAGE_SIZE;
+		await fetchArchivePage({
+			request: API.trainingRecords.searchPost,
+			orgId: orgId.value,
+			pageNo: examPage,
+			extraChildren: buildSearchChildren(),
+			mapRow: mapExamArchiveItem,
+			isRefresh,
+			list: examList,
+			noMore: examNoMore,
+		});
 	} catch (e) {
-		if (examPage.value > 0) examPage.value--;
 		uni.showToast({ title: '考试列表加载失败', icon: 'none' });
 	} finally {
 		listLoading.value = false;
@@ -328,10 +200,10 @@ const fetchArchivesExamTask = async (isRefresh = false) => {
 
 const reloadCurrentList = async (isRefresh = false) => {
 	if (activeTab.value === 'train') {
-		await fetchArchivesCourseTask(isRefresh);
+		await loadTrainList(isRefresh);
 		return;
 	}
-	await fetchArchivesExamTask(isRefresh);
+	await loadExamList(isRefresh);
 };
 
 const onTabTap = (tab) => {
@@ -340,9 +212,7 @@ const onTabTap = (tab) => {
 	reloadCurrentList(true);
 };
 
-const onSearchConfirm = () => {
-	reloadCurrentList(true);
-};
+const onSearchConfirm = () => reloadCurrentList(true);
 
 const onRefresh = async () => {
 	isRefreshing.value = true;
@@ -360,13 +230,7 @@ const onRefreshRestore = () => {
 const loadMore = async () => {
 	const noMore = activeTab.value === 'train' ? trainNoMore.value : examNoMore.value;
 	if (noMore || loadMoreLoading.value || listLoading.value) return;
-
 	loadMoreLoading.value = true;
-	if (activeTab.value === 'train') {
-		trainPage.value++;
-	} else {
-		examPage.value++;
-	}
 	try {
 		await reloadCurrentList(false);
 	} finally {
@@ -379,43 +243,28 @@ onMounted(() => {
 	reloadCurrentList(true);
 });
 
+/** 与旧版 top.js 一致：仅切换统计总览，不刷新列表 */
 const toggleMonthly = () => {
 	monthlyMode.value = !monthlyMode.value;
 	fetchArchivesOverView();
-	reloadCurrentList(true);
 };
 
-const statusText = (status) => {
-	const map = {
-		not_started: '未开始',
-		in_progress: '进行中',
-		ended: '已结束',
-	};
-	return map[status] || '';
-};
+const statusText = (status) => ARCHIVE_STATUS_LABEL[status] || '';
 
-const formatCount = (v) => (v === null || v === undefined ? '--' : String(v));
+const formatCount = (v) => (v == null ? '--' : String(v));
 
-const formatRate = (v) => (v === null || v === undefined ? '--' : `${v}%`);
-
-/** 未开始任务不展示完成人数，与设计稿「--」一致 */
 const formatDonePeople = (item) => {
 	if (item.status === 'not_started') return '--';
 	return formatCount(item.donePeople);
 };
 
 const onArchiveCardTap = (item) => {
-
 	const itemQuery = encodeURIComponent(JSON.stringify(item));
-	if (activeTab.value === 'train') {
-		uni.navigateTo({
-			url: `/pages/mine/training-records/training-details/training-details?item=${itemQuery}`,
-		});
-		return;
-	}
-	uni.navigateTo({
-		url: `/pages/mine/training-records/exam-details/exam-details?item=${itemQuery}`,
-	});
+	const path =
+		activeTab.value === 'train'
+			? '/pages/mine/training-records/training-details/training-details'
+			: '/pages/mine/training-records/exam-details/exam-details';
+	uni.navigateTo({ url: `${path}?item=${itemQuery}` });
 };
 </script>
 

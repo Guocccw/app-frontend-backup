@@ -2,10 +2,12 @@
 	<view class="page">
 		<custom-nav-bar title="学习中心" :show-back="true" bg-color="#ffffff" :blur="false" />
 
-		<scroll-view class="main-scroll" scroll-y :show-scrollbar="false">
+		<scroll-view class="main-scroll" scroll-y :show-scrollbar="false" refresher-enabled
+			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
+			@scrolltolower="loadMore">
 			<view class="hero">
 				<view class="hero-blue">
-					<text class="hero-name">{{ userInfo.loginName }}</text>
+					<text class="hero-name">{{ userInfo.personName || userInfo.loginName || '' }}</text>
 					<text class="hero-points">当前总积分：{{ materials.score || 0 }}</text>
 				</view>
 				<view class="stats-card">
@@ -42,11 +44,11 @@
 			<view class="tabs">
 				<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'train' }" @tap="activeTabClick('train')">
 					<text class="tab-text">培训</text>
-					<view class="tab-badge" v-if="trainTotalTrainElements">{{ trainTotalTrainElements }}</view>
+					<view class="tab-badge" v-if="trainTabBadge">{{ trainTabBadge > 99 ? '99+' : trainTabBadge }}</view>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'exam' }" @tap="activeTabClick('exam')">
 					<text class="tab-text">考试</text>
-					<view class="tab-badge" v-if="examTotalElements">{{ examTotalElements }}</view>
+					<view class="tab-badge" v-if="examTabBadge">{{ examTabBadge > 99 ? '99+' : examTabBadge }}</view>
 				</view>
 			</view>
 
@@ -55,18 +57,18 @@
 					@tap="onTrainCardTap(item)">
 					<view class="thumb-wrap">
 						<image class="thumb" :src="item.cover" mode="aspectFill" />
-						<view class="status-badge" :class="'status-badge--' + item.status">{{ statusLabel(item.status) }}</view>
+						<view class="status-badge" :class="'status-badge--' + item.status">{{ item.statusLabel }}</view>
 					</view>
 					<view class="course-body">
 						<text class="course-title">{{ item.title }}</text>
 						<text class="course-meta">开始时间：{{ item.startTime }}</text>
 						<text class="course-meta">结束时间：{{ item.endTime }}</text>
 						<view class="course-actions">
-							<text class="action-btn" :class="'action-btn--' + actionKind(item)">{{ actionText(item) }}</text>
+							<text v-if="item.actionText" class="action-btn" :class="'action-btn--' + item.actionKind">{{ item.actionText }}</text>
 						</view>
 					</view>
 				</view>
-				<view v-if="!displayTrainList.length" class="empty-tip">
+				<view v-if="!listLoading && !displayTrainList.length" class="empty-tip">
 					<text class="empty-tip-text">暂无培训</text>
 				</view>
 			</view>
@@ -76,19 +78,23 @@
 					@tap="onExamCardTap(item)">
 					<view class="thumb-wrap">
 						<image class="thumb" :src="item.cover" mode="aspectFill" />
-						<view class="status-badge" :class="'status-badge--' + item.status">{{ statusLabel(item.status) }}</view>
+						<view class="status-badge" :class="'status-badge--' + item.status">{{ item.statusLabel }}</view>
 					</view>
 					<view class="course-body">
-						<text class="course-title">{{ item.title }}</text>
+						<view class="course-title-row">
+							<text class="course-title">{{ item.title }}</text>
+							<text v-if="item.myExamCount > 0" class="exam-record-link" @tap.stop="onExamRecordTap(item)">考试记录</text>
+						</view>
+						<text v-if="item.durationMin" class="course-meta">考试时长：{{ item.durationMin }} 分钟</text>
 						<text class="course-meta">开始时间：{{ item.startTime }}</text>
 						<text class="course-meta">结束时间：{{ item.endTime }}</text>
 						<view class="course-actions">
-							<text class="action-btn" :class="'action-btn--' + actionKind(item)">{{ actionText(item) }}</text>
+							<text v-if="item.actionText" class="action-btn" :class="'action-btn--' + item.actionKind">{{ item.actionText }}</text>
 						</view>
 					</view>
 				</view>
-				<view class="empty-tip">
-					<text class="empty-tip-text">考试列表接入中</text>
+				<view v-if="!listLoading && !displayExamList.length" class="empty-tip">
+					<text class="empty-tip-text">暂无考试</text>
 				</view>
 			</view>
 		</scroll-view>
@@ -176,6 +182,13 @@
 import { ref, computed, reactive, onMounted } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+	buildTrainListCondition,
+	buildExamListCondition,
+	fetchLearningPage,
+	mapTrainListItem,
+	mapExamListItem,
+} from '@/utils/learning-center.js';
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
@@ -184,14 +197,37 @@ const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || 
 const keyword = ref('');
 const activeTab = ref('train');
 const filterVisible = ref(false);
+const listLoading = ref(false);
+const loadMoreLoading = ref(false);
+const isRefreshing = ref(false);
+
+const trainList = ref([]);
+const examList = ref([]);
+const displayTrainList = computed(() => trainList.value);
+const displayExamList = computed(() => examList.value);
+
+const trainPage = ref(0);
+const examPage = ref(0);
+const trainNoMore = ref(false);
+const examNoMore = ref(false);
+
+const materials = ref({
+	examComplete: '0',
+	examQualifiedPercent: '0',
+	finished: '0',
+	incompleteExam: '0',
+	percent: '0',
+	record: '0',
+	score: '0',
+});
+
+const trainTabBadge = computed(() => Number(materials.value.record) || 0);
+const examTabBadge = computed(() => Number(materials.value.incompleteExam) || 0);
 
 const activeTabClick = (tab) => {
+	if (activeTab.value === tab) return;
 	activeTab.value = tab;
-	if (tab === 'train') {
-		fetchMyTrainList(true);
-	} else {
-		fetchMyExamList(true);
-	}
+	reloadCurrentList(true);
 };
 
 // 与后端 train_exam_task_status 字典值一致
@@ -237,326 +273,97 @@ const draft = reactive({
 	examStatus: [],
 });
 
-
-
-const examList = ref([
-
-	{
-		id: '1',
-		title: '生产安全学习',
-		cover: '/static/image/mine/default-avatar.png',
-		examTaskStatus: 'not_started',
-		examStatus: 'uncommitted',
-		status: 'uncommitted',
-		startTime: '2020/05/30 08:00',
-		endTime: '2020/06/30 18:00',
-		ended: false,
-	},
-]);
-const trainList = ref([
-	// {
-	// 	id: '1',
-	// 	title: '生产安全学习',
-	// 	cover: '/static/image/mine/default-avatar.png',
-	// 	category: 'safety',
-	// 	favorited: false,
-	// 	status: 'not_started',
-	// 	startTime: '2020/05/30 08:00',
-	// 	endTime: '2020/06/30 18:00',
-	// 	ended: false,
-	// },
-	// {
-	// 	id: '2',
-	// 	title: '实施培训实施培训实施培…',
-	// 	cover: '/static/image/mine/default-avatar.png',
-	// 	category: 'safety',
-	// 	favorited: true,
-	// 	status: 'not_started',
-	// 	startTime: '2020/05/30 08:00',
-	// 	endTime: '2020/05/30 08:00',
-	// 	ended: false,
-	// },
-	// {
-	// 	id: '3',
-	// 	title: '设备维护基础',
-	// 	cover: '/static/image/mine/default-avatar.png',
-	// 	category: 'equipment',
-	// 	favorited: false,
-	// 	status: 'in_progress',
-	// 	startTime: '2020/04/01 09:00',
-	// 	endTime: '2020/12/31 17:00',
-	// 	ended: false,
-	// },
-	// {
-	// 	id: '4',
-	// 	title: '年度安全复训',
-	// 	cover: '/static/image/mine/default-avatar.png',
-	// 	category: 'safety',
-	// 	favorited: false,
-	// 	status: 'completed',
-	// 	startTime: '2019/01/01 08:00',
-	// 	endTime: '2019/06/01 18:00',
-	// 	ended: true,
-	// },
-]);
-
-
-const currentExamPage = ref(0);
-const examPageSize = 10;
-const examTotalElements = ref(0);
-// const examList = ref([]);
-
-
-/** 考试 Tab 已确认筛选：考试状态 examTaskStatus、考试结果 examStatus，均为 IN */
-const buildExamFilterConditions = () => {
-	const children = [];
-	if (applied.examTaskStatus.length > 0) {
-		children.push({
-			property: 'examTaskStatus',
-			value: [...applied.examTaskStatus],
-			operator: 'IN',
-			connect: 'SINGLE',
-			children: null,
-		});
-	}
-	if (applied.examStatus.length > 0) {
-		children.push({
-			property: 'examStatus',
-			value: [...applied.examStatus],
-			operator: 'IN',
-			connect: 'SINGLE',
-			children: null,
-		});
-	}
-	return children;
-};
-
-const fetchMyExamList = async (isRefresh = false) => {
-	if (isRefresh) {
-		currentExamPage.value = 0;
-		// examList.value = [];
-	}
+const loadTrainList = async (isRefresh) => {
+	listLoading.value = trainPage.value === 0;
 	try {
-		const params = {
-			page: {
-				orders: [{ direction: 'DESC', property: 'id' }],
-				page: currentExamPage.value,
-				size: examPageSize,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-				children: [...buildTrainBaseConditions(), ...buildExamFilterConditions()],
-			},
-			addition: null,
-		};
-		const res = await API.learningCenter.getMyExamList(params);
-		if (isRefresh || currentExamPage.value === 0) {
-			// examList.value = res.data || [];
-		} else {
-			examList.value = [...examList.value, ...(res.data || [])];
-		}
-		examTotalElements.value = res.pageable?.totalElements ?? 0;
-	} catch (error) {
-		if (currentExamPage.value > 0) {
-			currentExamPage.value--;
-		}
+		await fetchLearningPage({
+			request: API.learningCenter.searchMyTrain,
+			condition: buildTrainListCondition(orgId.value, applied, keyword.value),
+			pageNo: trainPage,
+			list: trainList,
+			noMore: trainNoMore,
+			mapRow: mapTrainListItem,
+			isRefresh,
+			onTotal: () => {},
+		});
+	} catch (e) {
+		uni.showToast({ title: '培训列表加载失败', icon: 'none' });
+	} finally {
+		listLoading.value = false;
 	}
 };
 
-
-const currentTrainPage = ref(0);
-const trainPageSize = 10;
-const trainUserInfo = userStore.userInfo;
-const trainTotalTrainElements = ref(0);
-
-/** 培训列表基础查询条件（组织、未删除） */
-const buildTrainBaseConditions = () => [
-	{
-		property: 'orgId',
-		value: [orgId.value],
-		operator: 'EQ',
-		connect: 'SINGLE',
-		children: null,
-	},
-	{
-		property: 'isDelete',
-		value: [false],
-		operator: 'EQ',
-		connect: 'SINGLE',
-		children: null,
-	},
-];
-
-/** 培训 Tab 已确认筛选：计划状态 taskStatusTemp、学习状态 traineeStatus，均为 IN */
-const buildTrainFilterConditions = () => {
-	const children = [];
-	if (applied.planStatus.length > 0) {
-		children.push({
-			property: 'taskStatusTemp',
-			value: [...applied.planStatus],
-			operator: 'IN',
-			connect: 'SINGLE',
-			children: null,
-		});
-	}
-	if (applied.traineeStatus.length > 0) {
-		children.push({
-			property: 'traineeStatus',
-			value: [...applied.traineeStatus],
-			operator: 'IN',
-			connect: 'SINGLE',
-			children: null,
-		});
-	}
-	const k = keyword.value.trim();
-	if (k) {
-		// children.push({
-		// 	property: 'trainCourseTask.taskName',
-		// 	value: [k],
-		// 	operator: 'LIKE',
-		// 	connect: 'SINGLE',
-		// 	children: null,
-		// });
-	}
-	return children;
-};
-
-const fetchMyTrainList = async (isRefresh = false) => {
-	if (isRefresh) {
-		currentTrainPage.value = 0;
-		trainList.value = [];
-	}
+const loadExamList = async (isRefresh) => {
+	listLoading.value = examPage.value === 0;
 	try {
-		const params = {
-			page: {
-				orders: [{ direction: 'DESC', property: 'id' }],
-				page: currentTrainPage.value,
-				size: trainPageSize,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-				children: [...buildTrainBaseConditions(), ...buildTrainFilterConditions()],
-			},
-			addition: null,
-		};
-
-		const res = await API.learningCenter.searchMyTrain(params);
-
-		if (isRefresh || currentTrainPage.value === 0) {
-			trainList.value = res.data || [];
-		} else {
-			trainList.value = [...trainList.value, ...(res.data || [])];
-		}
-		trainTotalTrainElements.value = res.pageable?.totalElements ?? 0;
-	} catch (error) {
-		if (currentTrainPage.value > 0) {
-			currentTrainPage.value--;
-		}
+		await fetchLearningPage({
+			request: API.learningCenter.getMyExamList,
+			condition: buildExamListCondition(orgId.value, applied, keyword.value),
+			pageNo: examPage,
+			list: examList,
+			noMore: examNoMore,
+			mapRow: mapExamListItem,
+			isRefresh,
+			onTotal: () => {},
+		});
+	} catch (e) {
+		uni.showToast({ title: '考试列表加载失败', icon: 'none' });
+	} finally {
+		listLoading.value = false;
 	}
 };
 
-const materials = ref({
-	examComplete: "0",
-	examQualified: "0",
-	examQualifiedPercent: "0",
-	finished: "0",
-	incompleteExam: "0",
-	percent: "0.0",
-	record: "0",
-})
+const reloadCurrentList = async (isRefresh = false) => {
+	if (activeTab.value === 'train') {
+		await loadTrainList(isRefresh);
+		return;
+	}
+	await loadExamList(isRefresh);
+};
 
 const fetchTrainCourseTasksMaterials = async () => {
-
 	try {
-		let params = {
-			page: {
-				orders: [{ direction: 'DESC', property: 'id' }],
-				page: 0,
-				size: 15,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-				children: [
-					{
-						property: 'orgId',
-						value: [orgId.value],
-						operator: 'EQ',
-						connect: 'SINGLE',
-						children: null,
-					},
-					{
-						property: 'isDelete',
-						value: [false],
-						operator: 'EQ',
-						connect: 'SINGLE',
-						children: null,
-					},
-				],
-			},
+		const res = await API.learningCenter.getTrainCourseTasksMaterials({
+			page: { orders: [{ direction: 'DESC', property: 'id' }], page: 0, size: 15 },
+			condition: buildTrainListCondition(orgId.value, { planStatus: [], traineeStatus: [], examTaskStatus: [], examStatus: [] }, ''),
 			addition: null,
-		}
-		const res = await API.learningCenter.getTrainCourseTasksMaterials(params);
-
-		if (res.status === "success") {
+		});
+		if (res.status === 'success' && res.data) {
 			materials.value = res.data;
 		}
-	} catch (error) {
-
+	} catch (e) {
+		/* 统计失败不阻断列表 */
 	}
 };
 
-
-
-onMounted(async () => {
-	// await fetchMyExamList();
-	fetchMyTrainList()
-	fetchTrainCourseTasksMaterials()
+onMounted(() => {
+	fetchTrainCourseTasksMaterials();
+	reloadCurrentList(true);
 });
 
-const statusLabel = (status) => {
-	const map = {
-		not_started: '未学习',
-		in_progress: '学习中',
-		completed: '已完成',
-	};
-	return map[status] || '';
+const onRefresh = async () => {
+	isRefreshing.value = true;
+	try {
+		await Promise.all([fetchTrainCourseTasksMaterials(), reloadCurrentList(true)]);
+	} finally {
+		isRefreshing.value = false;
+	}
 };
 
-const actionText = (item) => {
-	if (item.ended) return '已结束';
-	if (item.status === 'not_started') return '开始培训';
-	if (item.status === 'in_progress') return '继续培训';
-	return '重新培训';
+const onRefreshRestore = () => {
+	isRefreshing.value = false;
 };
 
-const actionKind = (item) => {
-	if (item.ended) return 'ended';
-	if (item.status === 'not_started') return 'start';
-	if (item.status === 'in_progress') return 'continue';
-	return 'retry';
+const loadMore = async () => {
+	const noMore = activeTab.value === 'train' ? trainNoMore.value : examNoMore.value;
+	if (noMore || loadMoreLoading.value || listLoading.value) return;
+	loadMoreLoading.value = true;
+	try {
+		await reloadCurrentList(false);
+	} finally {
+		loadMoreLoading.value = false;
+	}
 };
-
-// 考试列表筛选由接口完成，展示层仅做关键词过滤
-const displayExamList = computed(() => {
-	const k = keyword.value.trim();
-	if (!k) return examList.value;
-	return examList.value.filter((c) => (c.title || c.examName || '').includes(k));
-});
-
-// 培训列表筛选由接口完成，展示层仅透传
-const displayTrainList = computed(() => trainList.value);
 
 const cloneDraftFromApplied = () => {
 	draft.planStatus = [...applied.planStatus];
@@ -603,35 +410,44 @@ const confirmFilter = () => {
 		applied.planStatus = [...draft.planStatus];
 		applied.traineeStatus = [...draft.traineeStatus];
 		filterVisible.value = false;
-		fetchMyTrainList(true);
+		reloadCurrentList(true);
 	} else {
 		applied.examTaskStatus = [...draft.examTaskStatus];
 		applied.examStatus = [...draft.examStatus];
 		filterVisible.value = false;
-		fetchMyExamList(true);
+		reloadCurrentList(true);
 	}
+};
+
+const onSearchConfirm = () => reloadCurrentList(true);
+
+const onTrainCardTap = (item) => {
+	const raw = item.raw || {};
+	const now = Date.now();
+	if (raw.courseStartDate > now) {
+		uni.showToast({ title: '培训未开始', icon: 'none' });
+		return;
+	}
+	if (raw.courseEndDate < now) return;
+	uni.navigateTo({ url: `/pages/mine/online-course/start-learn?from=study&id=${item.id}` });
 };
 
 const onExamCardTap = (item) => {
-	if (item.ended) return;
-	uni.navigateTo({
-		url: '/pages/mine/learning-center/start-exam/start-exam',
-	});
+	if (item.ended || !item.canEnter) return;
+	const q = [
+		`examAccountId=${encodeURIComponent(item.examAccountId || item.id)}`,
+		`taskId=${encodeURIComponent(item.taskId || '')}`,
+		`title=${encodeURIComponent(item.title)}`,
+	].join('&');
+	uni.navigateTo({ url: `/pages/mine/learning-center/start-exam/start-exam?${q}` });
 };
 
-const onSearchConfirm = () => {
-	if (activeTab.value === 'train') {
-		fetchMyTrainList(true);
-	} else {
-		fetchMyExamList(true);
-	}
-};
-
-const onTrainCardTap = (item) => {
-	if (item.ended) return;
-	uni.navigateTo({
-		url: '/pages/mine/online-course/start-learn',
-	});
+const onExamRecordTap = (item) => {
+	const q = [
+		`examAccountId=${encodeURIComponent(item.examAccountId || item.id)}`,
+		`examName=${encodeURIComponent(item.title)}`,
+	].join('&');
+	uni.navigateTo({ url: `/pages/mine/learning-center/exam-record/exam-record?${q}` });
 };
 </script>
 
@@ -873,7 +689,17 @@ const onTrainCardTap = (item) => {
 	flex-direction: column;
 }
 
+.course-title-row {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12rpx;
+}
+
 .course-title {
+	flex: 1;
+	min-width: 0;
 	font-size: 30rpx;
 	font-weight: 600;
 	color: #1a1a1a;
@@ -883,6 +709,12 @@ const onTrainCardTap = (item) => {
 	-webkit-box-orient: vertical;
 	line-clamp: 2;
 	-webkit-line-clamp: 2;
+}
+
+.exam-record-link {
+	flex-shrink: 0;
+	font-size: 24rpx;
+	color: #3278ee;
 }
 
 .course-meta {

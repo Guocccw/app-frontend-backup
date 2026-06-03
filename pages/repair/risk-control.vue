@@ -66,8 +66,7 @@ import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
-const RISK_CONTROL_DRAFT_KEY = 'repairTaskRiskControlDraft';
-const RISK_CONTROL_SELECTION_KEY = 'repairTaskRiskControlSelection';
+import { RISK_CONTROL_DRAFT_KEY, RISK_CONTROL_SELECTION_KEY } from './utils/risk-control-nav.js';
 
 const riskList = ref([]);
 let localKeySeed = 0;
@@ -121,9 +120,10 @@ const validateRiskList = () => {
   return true;
 };
 
-const persistAndBack = () => {
+/** 校验通过后将列表写入 storage，供上一页 onShow 中 consumeRiskControlSelection 消费 */
+const saveRiskSelection = () => {
   if (!validateRiskList()) {
-    return;
+    return false;
   }
   const normalized = riskList.value.map((item, index) => ({
     localKey: item.localKey,
@@ -136,11 +136,15 @@ const persistAndBack = () => {
     list: normalized,
     time: Date.now(),
   });
-  uni.navigateBack();
+  return true;
 };
 
+/** 导航栏返回：可主动 navigateBack */
 const onGoBack = () => {
-  persistAndBack();
+  if (!saveRiskSelection()) {
+    return;
+  }
+  uni.navigateBack();
 };
 
 const onAddItem = () => {
@@ -165,10 +169,12 @@ onLoad(() => {
   loadDraft();
 });
 
-// 物理返回键与导航栏返回走同一套校验逻辑
+// 物理返回键：校验通过后 return false 走系统默认返回，不可在 onBackPress 内调用 navigateBack
 onBackPress(() => {
-  onGoBack();
-  return true;
+  if (!saveRiskSelection()) {
+    return true;
+  }
+  return false;
 });
 </script>
 

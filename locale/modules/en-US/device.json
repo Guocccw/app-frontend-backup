@@ -125,6 +125,7 @@
   "device.repairTaskRiskDeleteConfirm": "Delete this item?",
   "device.repairTaskRiskDataRequired": "Risk analysis and control measures are required",
   "device.repairTaskRiskOpenFail": "Failed to open risk control",
+  "device.repairTaskRiskShowEmpty": "No risk control data",
   "device.repairTaskDeptPending": "Select service dept (coming soon)",
   "device.repairTaskSelectInOutFirst": "Please select internal/external first",
   "device.serviceDeptPickerNextLevel": "Next",

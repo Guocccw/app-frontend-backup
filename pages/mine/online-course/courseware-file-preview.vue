@@ -2,7 +2,7 @@
   <view class="page">
     <custom-nav-bar :title="title" :blur="false" bg-color="#ffffff" :custom-left="true" :show-back="false">
       <template #left>
-        <view class="nav-close" hover-class="nav-close--active">
+        <view class="nav-close" hover-class="nav-close--active" @tap="onClose">
           <uni-icons type="closeempty" size="22" color="#8c8c8c" />
         </view>
       </template>
@@ -35,13 +35,16 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad, onUnload } from '@dcloudio/uni-app';
 
 const PREVIEW_KEY = '__courseware_file_preview__';
+const FILE_DONE_EVENT = 'onlineCourseFileDone';
 
 const title = ref('课件预览');
 const pageImages = ref([]);
 const current = ref(0);
+const wareMeta = ref(null);
+let completeTimer = null;
 
 const pageTotal = computed(() => pageImages.value.length);
 
@@ -52,23 +55,47 @@ const footerLabel = computed(() => {
   return `第${current.value + 1}页`;
 });
 
+function clearCompleteTimer() {
+  if (completeTimer) {
+    clearTimeout(completeTimer);
+    completeTimer = null;
+  }
+}
+
+function scheduleCompleteIfLast() {
+  clearCompleteTimer();
+  if (current.value < pageTotal.value - 1 || wareMeta.value?.wareIndex == null) return;
+  completeTimer = setTimeout(() => {
+    uni.$emit(FILE_DONE_EVENT, { wareIndex: wareMeta.value.wareIndex });
+  }, 3000);
+}
+
 function onSwiperChange(e) {
   current.value = e.detail?.current ?? 0;
+  scheduleCompleteIfLast();
+}
+
+function onClose() {
+  uni.navigateBack();
 }
 
 onLoad(() => {
   try {
     const payload = uni.getStorageSync(PREVIEW_KEY);
     if (payload && typeof payload === 'object') {
+      wareMeta.value = payload;
       if (payload.title) title.value = payload.title;
       if (Array.isArray(payload.pages) && payload.pages.length) {
         pageImages.value = payload.pages.map((p) => (typeof p === 'string' ? p : p?.url || ''));
       }
+      if (pageImages.value.length === 1) scheduleCompleteIfLast();
     }
   } finally {
     uni.removeStorageSync(PREVIEW_KEY);
   }
 });
+
+onUnload(() => clearCompleteTimer());
 </script>
 
 <style lang="scss" scoped>
