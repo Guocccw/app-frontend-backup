@@ -47,7 +47,6 @@ import HomeWorkSection from './components/home-work-section.vue';
 import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
 import {
   deskMenuRowsToFeatures,
-  mergeStaticHomeCommonFeatures,
   normalizeDeskMenusApiResult,
 } from '../../utils/function-menu.js';
 import {
@@ -151,14 +150,12 @@ const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
     Array.isArray(deskRows) && deskRows.length > 0
       ? deskMenuRowsToFeatures(deskRows, reportNoSet)
       : [];
-  return mergeStaticHomeCommonFeatures(fromDesk).map(item =>
-    enrichDeskMenuFeatureItem(item, t)
-  );
+  return fromDesk.map(item => enrichDeskMenuFeatureItem(item, t));
 };
 
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
- * - 常用：以 getDeskMenus 为准，并 mergeStaticHomeCommonFeatures 临时兜底交接班；
+ * - 常用：仅以 getDeskMenus 接口返回为准，不再前端补固定菜单；
  * - 报表中心：产品固定 5 个前端入口，不由后端菜单动态生成。
  */
 const loadDeskMenus = async () => {

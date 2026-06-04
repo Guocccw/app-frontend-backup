@@ -20,19 +20,18 @@
       <view class="common-section" id="common-section">
         <view class="section-header">
           <text class="section-title">{{ t('system.homeFeatureSectionTitle') }}</text>
-          <text v-if="!isEditing" class="section-action" @click="onEnterEdit">{{ t('system.homeFunctionListEdit') }}</text>
+          <text v-if="!isEditing" class="section-action" @click="onEnterEdit">{{ t('system.homeFunctionListEdit')
+            }}</text>
         </view>
         <!-- 编辑模式提示文字 -->
         <text v-if="isEditing" class="edit-hint">{{ t('system.homeFunctionListDragHint') }}</text>
         <view class="common-card">
           <template v-for="(item, index) in commonFeatures" :key="item.key">
-            <view :id="'common-slot-' + item.key" class="feature-item"
-              :class="{
-                'drag-source': isDragging && dragSourceIndex === index,
-                'feature-item--fly-placeholder': item._flyPlaceholder,
-                'feature-item--row-hit': isEditing && !item._flyPlaceholder,
-              }"
-              @click="onCommonItemClick(item, index)" @touchstart="onCommonTouchStart($event, item, index)"
+            <view :id="'common-slot-' + item.key" class="feature-item" :class="{
+              'drag-source': isDragging && dragSourceIndex === index,
+              'feature-item--fly-placeholder': item._flyPlaceholder,
+              'feature-item--row-hit': isEditing && !item._flyPlaceholder,
+            }" @click="onCommonItemClick(item, index)" @touchstart="onCommonTouchStart($event, item, index)"
               @touchmove="onCommonTouchMove" @touchend="onCommonTouchEnd">
               <image class="feature-icon" :src="item.icon" mode="aspectFit" />
               <text class="feature-name app-menu-grid-label">{{ item.label }}</text>
@@ -115,7 +114,6 @@ import { ref, computed, nextTick, onMounted, getCurrentInstance as vueGetCurrent
 import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
-  mergeStaticHomeCommonFeatures,
   appAuthorizedTreeToCategoryTabs,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
@@ -661,9 +659,10 @@ const loadInitialData = async () => {
 
     if (deskResult.status === 'fulfilled') {
       const deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      commonFeatures.value = mergeStaticHomeCommonFeatures(
-        deskMenuRowsToFeatures(deskRows, reportNoSet)
-      ).map(row => enrichDeskMenuFeatureItem(row, t));
+      // 常用菜单以 getDeskMenus 为唯一数据源，避免前端固定项绕过后端授权与排序。
+      commonFeatures.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(
+        row => enrichDeskMenuFeatureItem(row, t)
+      );
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
       uni.showToast({

@@ -90,10 +90,22 @@ export const APP_FUNCTION_MENU_REGISTRY = {
   },
   appDeviceAlarm: {
     iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureDeviceAlarm',
+    pagePath: '/pages/device-alarm/device-alarm',
+  },
+  appEquipmentAlarm: {
+    iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureDeviceAlarm',
     pagePath: '/pages/device-alarm/device-alarm',
   },
   equipmentAlarm: {
     iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureDeviceAlarm',
+    pagePath: '/pages/device-alarm/device-alarm',
+  },
+  deviceAlarm: {
+    iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureDeviceAlarm',
     pagePath: '/pages/device-alarm/device-alarm',
   },
 
