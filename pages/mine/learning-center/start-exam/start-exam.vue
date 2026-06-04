@@ -4,44 +4,65 @@
 			<custom-nav-bar title="开始考试" :show-back="true" bg-color="#ffffff" :blur="false" />
 		</view>
 
-		<scroll-view class="body" scroll-y :show-scrollbar="false">
-			<image class="banner" :src="coverUrl" mode="widthFix" />
+		<view v-if="loading" class="loading-wrap">
+			<text class="loading-text">加载中...</text>
+		</view>
 
-			<view class="content">
-				<text class="exam-name">{{ examTitle }}</text>
+		<template v-else>
+			<scroll-view class="body" scroll-y :show-scrollbar="false">
+				<image class="banner" :src="coverUrl" mode="widthFix" />
 
-				<text class="detail">考试时长：{{ durationMin }}min</text>
-				<text class="detail">考试题数：{{ questionCount }}题</text>
-				<text class="detail">满分：{{ fullScore }}分</text>
-				<text class="detail">合格：{{ passScore }}分</text>
+				<view class="content">
+					<text class="exam-name">{{ examTitle }}</text>
+					<text class="detail">考试时长：{{ durationMin }}min</text>
+					<text class="detail">考试题数：{{ questionCount }}题</text>
+					<text class="detail">满分：{{ fullScore }}分</text>
+					<text class="detail">合格：{{ passScore }}分</text>
+					<view class="desc">
+						<text class="desc-muted">考试说明：本次考试有 </text>
+						<text class="desc-accent-warm">{{ maxAttempts }}</text>
+						<text class="desc-muted"> 次考核机会，已考 </text>
+						<text class="desc-accent-cool">{{ attemptedCount }}</text>
+						<text class="desc-muted"> 次。</text>
+					</view>
+				</view>
+				<view class="scroll-bottom-space" />
+			</scroll-view>
 
-				<view class="desc">
-					<text class="desc-muted">考试说明：本次考试有 </text>
-					<text class="desc-accent-warm">{{ maxAttempts }}</text>
-					<text class="desc-muted"> 次考核机会，已考 </text>
-					<text class="desc-accent-cool">{{ attemptedCount }}</text>
-					<text class="desc-muted"> 次。</text>
+			<view class="footer">
+				<view class="enter-btn" :class="{ 'enter-btn--disabled': !canEnter }" hover-class="enter-btn--active"
+					@tap="enterExam">
+					<text class="enter-btn-text">进入考试</text>
 				</view>
 			</view>
-
-			<view class="scroll-bottom-space" />
-		</scroll-view>
-
-		<view class="footer">
-			<view class="enter-btn" hover-class="enter-btn--active" @tap="enterExam">
-				<text class="enter-btn-text">进入考试</text>
-			</view>
-		</view>
+		</template>
 	</view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
 
 const DEFAULT_COVER = '/static/image/mine/exam-start-banner.png';
-/** 与考前签名页一致，用于判断是否已签过名 */
 const SIGNATURE_STORAGE_KEY = 'learning_center_pre_exam_signature_v1';
+
+const loading = ref(true);
+const examAccountId = ref('');
+const taskId = ref('');
+const examTitle = ref('培训考试名称');
+const coverUrl = ref(DEFAULT_COVER);
+const durationMin = ref(30);
+const questionCount = ref(0);
+const fullScore = ref(100);
+const passScore = ref(60);
+const maxAttempts = ref(0);
+const attemptedCount = ref(0);
+const needSign = ref(false);
+const historyId = ref('');
+
+/** 是否还有考试次数 */
+const canEnter = computed(() => maxAttempts.value > attemptedCount.value);
 
 function hasCachedSignature() {
 	try {
@@ -52,61 +73,101 @@ function hasCachedSignature() {
 	}
 }
 
-const examTitle = ref('培训考试名称');
-const coverUrl = ref(DEFAULT_COVER);
-const durationMin = ref(30);
-const questionCount = ref(20);
-const fullScore = ref(100);
-const passScore = ref(60);
-const maxAttempts = ref(2);
-const attemptedCount = ref(0);
+function decodeParam(v) {
+	if (v == null) return '';
+	try {
+		return decodeURIComponent(String(v));
+	} catch {
+		return String(v);
+	}
+}
 
-function parseIntParam(v, fallback) {
-	if (v === undefined || v === null || v === '') return fallback;
-	const n = Number.parseInt(String(v), 10);
-	return Number.isFinite(n) ? n : fallback;
+async function loadExamInfo() {
+	loading.value = true;
+	try {
+		const res = await API.learningCenter.startExamQuery(examAccountId.value);
+		if (res.status !== 'success' || !res.data) throw new Error('load failed');
+		const data = res.data;
+		examTitle.value = data.taskName || examTitle.value;
+		durationMin.value = data.paperDuration ?? durationMin.value;
+		questionCount.value = data.totalQuestionNum ?? questionCount.value;
+		fullScore.value = data.paperTotalScore ?? fullScore.value;
+		passScore.value = data.paperPassScore ?? passScore.value;
+		maxAttempts.value = data.totalExamNum ?? 0;
+		attemptedCount.value = data.myExamNum ?? 0;
+		needSign.value = !!data.needSign;
+		historyId.value = data.examAccountId || examAccountId.value;
+	} catch (e) {
+		uni.showToast({ title: '考试信息加载失败', icon: 'none' });
+		setTimeout(() => uni.navigateBack(), 1500);
+	} finally {
+		loading.value = false;
+	}
 }
 
 onLoad((options) => {
-	if (options?.title) {
-		try {
-			examTitle.value = decodeURIComponent(options.title);
-		} catch {
-			examTitle.value = options.title;
-		}
-	}
-	if (options?.cover) {
-		try {
-			coverUrl.value = decodeURIComponent(options.cover);
-		} catch {
-			coverUrl.value = options.cover;
-		}
-	} else {
-		coverUrl.value = DEFAULT_COVER;
-	}
-
-	durationMin.value = parseIntParam(options?.durationMin, durationMin.value);
-	questionCount.value = parseIntParam(options?.questionCount, questionCount.value);
-	fullScore.value = parseIntParam(options?.fullScore, fullScore.value);
-	passScore.value = parseIntParam(options?.passScore, passScore.value);
-	maxAttempts.value = parseIntParam(options?.maxAttempts, maxAttempts.value);
-	attemptedCount.value = parseIntParam(options?.attemptedCount, attemptedCount.value);
+	examAccountId.value = decodeParam(options?.examAccountId || options?.id);
+	taskId.value = decodeParam(options?.taskId);
+	if (decodeParam(options?.title)) examTitle.value = decodeParam(options.title);
+	if (examAccountId.value) loadExamInfo();
 });
 
-function enterExam() {
-	const q =
-		`title=${encodeURIComponent(examTitle.value)}` +
-		`&durationMin=${durationMin.value}` +
-		`&questionCount=${questionCount.value}`;
-	if (hasCachedSignature()) {
-		uni.navigateTo({
-			url: `/pages/mine/learning-center/my-exam/my-exam?${q}`,
-		});
-		return;
-	}
+function goExamPaper() {
+	const q = [
+		`historyId=${encodeURIComponent(historyId.value)}`,
+		`title=${encodeURIComponent(examTitle.value)}`,
+		`durationMin=${durationMin.value}`,
+		`questionCount=${questionCount.value}`,
+	].join('&');
+	uni.navigateTo({ url: `/pages/mine/learning-center/my-exam/my-exam?${q}` });
+}
+
+function goSignatureThenExam() {
+	const q = [
+		`title=${encodeURIComponent(examTitle.value)}`,
+		`durationMin=${durationMin.value}`,
+		`questionCount=${questionCount.value}`,
+		`historyId=${encodeURIComponent(historyId.value)}`,
+	].join('&');
 	uni.navigateTo({
 		url: `/pages/mine/learning-center/pre-exam-signature/pre-exam-signature?${q}`,
 	});
+}
+
+async function enterExam() {
+	if (!canEnter.value) {
+		uni.showToast({ title: '考试次数已用完', icon: 'none' });
+		return;
+	}
+	try {
+		const res = await API.learningCenter.checkoutExamTask(taskId.value);
+		if (res.status === 'success' && Array.isArray(res.data) && res.data.length > 0) {
+			const trainTask = res.data[0];
+			uni.showModal({
+				title: '提示',
+				content: `请先完成培训「${trainTask.taskName || ''}」后再参加考试`,
+				confirmText: '去学习',
+				success: (r) => {
+					if (!r.confirm) return;
+					const relId = trainTask.trainCourseTraineeRelList?.[0]?.id;
+					if (relId) {
+						const info = encodeURIComponent(JSON.stringify({ id: relId }));
+						uni.navigateTo({ url: `/pages/mine/online-course/start-learn?info=${info}` });
+					}
+				},
+			});
+			return;
+		}
+	} catch (e) {
+		uni.showToast({ title: '考试校验失败', icon: 'none' });
+		return;
+	}
+
+	if (needSign.value && !hasCachedSignature()) {
+		goSignatureThenExam();
+		return;
+	}
+	goExamPaper();
 }
 </script>
 
@@ -122,6 +183,18 @@ function enterExam() {
 .nav-wrap {
 	flex-shrink: 0;
 	border-bottom: 1rpx solid #f0f0f0;
+}
+
+.loading-wrap {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.loading-text {
+	font-size: 28rpx;
+	color: #b8c1cc;
 }
 
 .body {
@@ -151,58 +224,58 @@ function enterExam() {
 
 .detail {
 	display: block;
-	font-size: 30rpx;
-	color: #8c8c8c;
-	line-height: 1.65;
+	font-size: 28rpx;
+	color: #595959;
+	line-height: 1.55;
+	margin-bottom: 8rpx;
 }
 
 .desc {
-	display: flex;
-	flex-direction: row;
-	flex-wrap: wrap;
-	align-items: center;
-	margin-top: 40rpx;
-	line-height: 1.65;
+	margin-top: 24rpx;
+	font-size: 28rpx;
+	line-height: 1.55;
 }
 
 .desc-muted {
-	font-size: 30rpx;
 	color: #8c8c8c;
 }
 
 .desc-accent-warm {
-	font-size: 30rpx;
+	color: #ff6b35;
 	font-weight: 600;
-	color: #ff7875;
 }
 
 .desc-accent-cool {
-	font-size: 30rpx;
+	color: #3278ee;
 	font-weight: 600;
-	color: #13c2c2;
 }
 
 .scroll-bottom-space {
-	height: 24rpx;
+	height: 32rpx;
 }
 
 .footer {
 	flex-shrink: 0;
-	padding: 16rpx 48rpx calc(24rpx + env(safe-area-inset-bottom));
+	padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
 	background: #ffffff;
+	box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
 }
 
 .enter-btn {
 	height: 88rpx;
-	border-radius: 8rpx;
+	border-radius: 12rpx;
 	background: #3278ee;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 }
 
+.enter-btn--disabled {
+	opacity: 0.45;
+}
+
 .enter-btn--active {
-	opacity: 0.88;
+	opacity: 0.9;
 }
 
 .enter-btn-text {

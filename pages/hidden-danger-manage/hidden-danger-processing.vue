@@ -1,5 +1,5 @@
 <template>
-	<view class="hdr-page hdr-page--footer">
+	<view class="hdr-page" :class="{ 'hdr-page--footer': workflowButtons.length }">
 		<custom-nav-bar title="隐患审核" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="hdr-tabs">
@@ -169,25 +169,40 @@
 		</scroll-view>
 
 		<scroll-view v-else class="hdr-scroll" scroll-y :show-scrollbar="false">
-			<view class="hdr-progress">
-				<u-empty mode="list" text="执行进度（待接入）" margin-top="120" />
-			</view>
+			<hidden-danger-progress :record-id="recordId" />
 		</scroll-view>
 
-		<view class="hdr-footer">
-			<view class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
-				@click="onTransfer">
-				<text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">转交</text>
-			</view>
-			<view class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
-				@click="onReturn">
-				<text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">退回</text>
-			</view>
-			<view class="hdr-footer-btn hdr-footer-btn--primary" hover-class="hdr-footer-btn--active" :hover-stay-time="100"
-				@click="onSubmitAudit">
-				<text class="hdr-footer-btn-txt">提交审核</text>
+		<view v-if="workflowButtons.length" class="hdr-footer">
+			<view v-for="btn in workflowButtons" :key="btn.id" class="hdr-footer-btn"
+				:class="isPrimaryWorkflowButton(btn) ? 'hdr-footer-btn--primary' : 'hdr-footer-btn--ghost'"
+				hover-class="hdr-footer-btn--active" :hover-stay-time="100" @click="onWorkflowAction(btn)">
+				<text class="hdr-footer-btn-txt" :class="{ 'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+					{{ btn.operateName }}
+				</text>
 			</view>
 		</view>
+
+		<u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
+			@close="onCloseRejectPopup">
+			<view class="hdr-reject-popup">
+				<text class="hdr-reject-title">{{ pendingAction?.operateName || '退回' }}</text>
+				<textarea v-model="rejectComment" class="hdr-reject-input" placeholder="请输入处理意见"
+					placeholder-class="hdr-reject-ph" maxlength="500" :show-confirm-bar="false" />
+				<view class="hdr-reject-actions">
+					<view class="hdr-reject-btn hdr-reject-btn--ghost" hover-class="hdr-reject-btn--active" :hover-stay-time="100"
+						@click="onCloseRejectPopup">
+						<text class="hdr-reject-btn-txt hdr-reject-btn-txt--ghost">取消</text>
+					</view>
+					<view class="hdr-reject-btn hdr-reject-btn--primary" hover-class="hdr-reject-btn--active" :hover-stay-time="100"
+						@click="onConfirmReject">
+						<text class="hdr-reject-btn-txt">确认</text>
+					</view>
+				</view>
+			</view>
+		</u-popup>
+
+		<org-account-picker-popup :show="transferPickerShow" title="转交处理人" :default-user="transferDefaultUser"
+			@close="transferPickerShow = false" @confirm="onTransferConfirm" />
 
 		<!-- 处理方式帮助：居中弹窗 -->
 		<u-popup :show="processMethodTipShow" mode="center" round="16" :safe-area-inset-bottom="false"
@@ -266,6 +281,31 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
+import HiddenDangerProgress from './components/hidden-danger-progress.vue';
+import {
+	actWorkflowButton,
+	fetchBugReportWorkflow,
+	getWorkflowButtons,
+	isPrimaryWorkflowButton
+} from './utils/bug-report-workflow.js';
+import { userInfoStore } from '@/stores/user';
+
+const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+
+const ENUM_LABEL = {
+	PROCESS_MODE: {
+		LIJICHULI: '立即处理',
+		LIERUJIHUA: '列入计划',
+		HULVE: '忽略',
+		XIANCHANGYICHULI: '现场已处理'
+	},
+	BUG_REPAIR_TYPE: { WEIXIU: '维修', BAOYANG: '保养' },
+	MAJOR: { JIXIE: '机械', DIANQI: '电气', YIBIAO: '仪表', GONGYI: '工艺' }
+};
 
 const pageTabs = [
 	{ key: 'detail', label: '隐患详情' },
@@ -274,6 +314,14 @@ const pageTabs = [
 
 const activeTabKey = ref('detail');
 const recordId = ref('');
+const needWorkflow = ref(false);
+const rawReportData = ref(null);
+const workFlowDef = ref(null);
+const pendingAction = ref(null);
+const rejectPopupShow = ref(false);
+const rejectComment = ref('');
+const transferPickerShow = ref(false);
+const transferDefaultUser = ref([]);
 const isAudioPlaying = ref(false);
 const isSubmitting = ref(false);
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
@@ -283,21 +331,19 @@ const sectionExpanded = reactive({
 	audit: true
 });
 
-/** 登记侧只读信息，后续由详情接口填充 */
+/** 登记侧只读信息，由 getReportsInfo 接口填充 */
 const infoData = ref({
-	equipment: '【设备编号】设备名称',
+	equipment: '',
 	faultPart: '',
-	discoverer: '张三',
-	discoverTime: '2026-05-06 12:00:00',
-	discoverPlace: '石灰石破碎',
-	specialty: '机械',
-	expectedTime: '2026-05-07 12:00:00',
-	symptom: '设备轴承出现松动，需要尽快核查',
-	audioDuration: "13'",
-	images: [
-		'https://picsum.photos/seed/hdr1/200/200',
-		'https://picsum.photos/seed/hdr2/200/200'
-	]
+	discoverer: '',
+	discoverTime: '',
+	discoverPlace: '',
+	specialty: '',
+	expectedTime: '',
+	symptom: '',
+	audioDuration: '',
+	audioUrl: '',
+	images: []
 });
 
 const infoPlainRows = computed(() => [
@@ -311,10 +357,10 @@ const infoPlainRows = computed(() => [
 /** 审核表单：提交前校验处理方式、维修类型 */
 const auditForm = reactive({
 	processMethod: '',
-	repairType: 'maintain',
-	specialty: '机械',
-	faultInfo: 'xxxxxx',
-	maintLeader: '李四',
+	repairType: 'repair',
+	specialty: '',
+	faultInfo: '',
+	maintLeader: '',
 	techAdvice: ''
 });
 
@@ -325,7 +371,7 @@ const repairTypeOptions = [
 
 const processMethodPickerShow = ref(false);
 const processMethodTipShow = ref(false);
-const processMethodColumns = [['立即处理', '计划处理', '观察处理']];
+const processMethodColumns = [['立即处理', '列入计划', '忽略', '现场已处理']];
 /** 处理方式问号帮助文案，与产品说明一致 */
 const processMethodTips = [
 	'立即处理方式，可生成维修任务；',
@@ -355,6 +401,127 @@ const flowAuditDraft = reactive({
 	auditors: [],
 	comment: ''
 });
+
+const workflowButtons = computed(() => {
+	if (!needWorkflow.value) {
+		return [];
+	}
+	return getWorkflowButtons(workFlowDef.value);
+});
+
+const markListNeedRefresh = () => {
+	uni.setStorageSync('hiddenDangerListNeedRefresh', true);
+};
+
+const finishWorkflowSuccess = (message) => {
+	uni.showToast({ title: message || '提交成功', icon: 'success' });
+	markListNeedRefresh();
+	setTimeout(() => {
+		uni.navigateBack();
+	}, 400);
+};
+
+const submitWorkflow = async ({ button, comment, handlers }) => {
+	const res = await actWorkflowButton({
+		button,
+		workFlowDef: workFlowDef.value,
+		report: rawReportData.value,
+		comment,
+		handlers
+	});
+	if (res?.status !== 'success') {
+		throw new Error(res?.message || '流程提交失败');
+	}
+	return res;
+};
+
+const onWorkflowAction = async (button) => {
+	if (isSubmitting.value || !button) {
+		return;
+	}
+	const operateVal = String(button.operateVal || '');
+
+	if (operateVal === 'tongyi' || operateVal === 'faqi') {
+		isSubmitting.value = true;
+		uni.showLoading({ title: '提交中...', mask: true });
+		try {
+			await submitWorkflow({ button });
+			finishWorkflowSuccess(button.operateName || '提交成功');
+		} catch (err) {
+			uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+		} finally {
+			uni.hideLoading();
+			isSubmitting.value = false;
+		}
+		return;
+	}
+
+	if (operateVal === 'tuihui' || operateVal === 'repeal') {
+		pendingAction.value = button;
+		rejectComment.value = '';
+		rejectPopupShow.value = true;
+		return;
+	}
+
+	if (operateVal === 'weipai') {
+		pendingAction.value = button;
+		transferDefaultUser.value = [];
+		transferPickerShow.value = true;
+	}
+};
+
+const onCloseRejectPopup = () => {
+	rejectPopupShow.value = false;
+	pendingAction.value = null;
+};
+
+const onConfirmReject = async () => {
+	if (isSubmitting.value || !pendingAction.value) {
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: '提交中...', mask: true });
+	try {
+		await submitWorkflow({
+			button: pendingAction.value,
+			comment: rejectComment.value
+		});
+		rejectPopupShow.value = false;
+		finishWorkflowSuccess(pendingAction.value.operateName || '已退回');
+	} catch (err) {
+		uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+		pendingAction.value = null;
+	}
+};
+
+const onTransferConfirm = async (user) => {
+	transferPickerShow.value = false;
+	if (!pendingAction.value || !user?.id) {
+		pendingAction.value = null;
+		return;
+	}
+	if (isSubmitting.value) {
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: '提交中...', mask: true });
+	try {
+		await submitWorkflow({
+			button: pendingAction.value,
+			handlers: [{ userIds: [user.id] }]
+		});
+		finishWorkflowSuccess(pendingAction.value.operateName || '转交成功');
+	} catch (err) {
+		uni.showToast({ title: err?.message || '转交失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+		pendingAction.value = null;
+	}
+};
 
 const cloneAuditorList = (list) => list.map((item) => ({ ...item }));
 
@@ -517,11 +684,150 @@ const onSubmitAudit = () => {
 	openFlowAuditPopup();
 };
 
+const personName = (acc) => acc?.personName || acc?.userName || '';
+
+const enumLabel = (val, map) => {
+	if (val == null || val === '') return '';
+	if (typeof val === 'object') return val.name || val.label || map[val.code] || '';
+	return map[String(val).toUpperCase()] || String(val);
+};
+
+const formatDate = (value) => {
+	if (!value) return '';
+	const d = new Date(value);
+	if (Number.isNaN(d.getTime())) return String(value);
+	const p = (n) => String(n).padStart(2, '0');
+	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+
+/** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
+const parseAttachments = (pkg) => {
+	const pad = (n) => String(n).padStart(2, '0');
+	const images = [];
+	let audioUrl = '';
+	let audioDuration = '';
+	for (const att of pkg?.attachments || []) {
+		const url = buildOssDownloadUrl(att?.no || att?.url);
+		if (!url) continue;
+		const type = String(att?.type || '').toLowerCase();
+		if (type === 'picture') {
+			images.push(url);
+		} else if (!audioUrl && (type === 'audio' || type === 'video')) {
+			audioUrl = url;
+			const sec = Number(att?.duration ?? att?.fileDuration);
+			if (sec > 0) {
+				audioDuration = sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
+			}
+		}
+	}
+	return { images, audioUrl, audioDuration };
+};
+
+const mapBugReportToDetail = (raw) => {
+	if (!raw) return {};
+	const { images, audioUrl, audioDuration } = parseAttachments(raw.attachmentPackage);
+	const eq = raw.equipment || {};
+	const equipment =
+		eq.code && eq.name ? `【${eq.code}】${eq.name}` : eq.code || eq.name || '';
+	const task = raw.task || {};
+	const major = enumLabel(raw.major, ENUM_LABEL.MAJOR);
+
+	return {
+		equipment,
+		faultPart: raw.faultPosition || '',
+		discoverer: personName(raw.finderAccount) || personName(raw.submitAccount),
+		discoverTime: formatDate(raw.findDate),
+		discoverPlace: raw.findAreaName || '',
+		specialty: major,
+		expectedTime: formatDate(raw.expectDate),
+		symptom: raw.description || '',
+		audioDuration,
+		audioUrl,
+		images,
+		processMethod: enumLabel(raw.processMode, ENUM_LABEL.PROCESS_MODE),
+		repairType: enumLabel(raw.bugRepairType, ENUM_LABEL.BUG_REPAIR_TYPE),
+		auditSpecialty: major,
+		faultInfo: raw.faultName || '',
+		approver: personName(raw.approveByAccount) || personName(raw.approveBy),
+		techAdvice: raw.suggestion || '',
+		maintLeader: personName(raw.leadingAccount),
+		maintStaff: task.accountNames || personName(task.actualExecutorAccount),
+		processTime: formatDate(task.maintTaskEndDate || raw.bugProcess?.actualHandleDate),
+		processMeasure: task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || ''
+	};
+};
+
+/** 接口 bugRepairType 枚举 -> 页面 pill 的 value */
+const mapRepairTypeToForm = (val) => {
+	const key = String(val || '').toUpperCase();
+	if (key === 'BAOYANG') return 'maintain';
+	return 'repair';
+};
+
+/** 将接口整编结果写入只读区与可编辑审核表单 */
+const applyPageData = (raw) => {
+	const d = mapBugReportToDetail(raw);
+	infoData.value = {
+		equipment: d.equipment,
+		faultPart: d.faultPart,
+		discoverer: d.discoverer,
+		discoverTime: d.discoverTime,
+		discoverPlace: d.discoverPlace,
+		specialty: d.specialty,
+		expectedTime: d.expectedTime,
+		symptom: d.symptom,
+		audioDuration: d.audioDuration,
+		audioUrl: d.audioUrl,
+		images: d.images || []
+	};
+	auditForm.processMethod = d.processMethod || '';
+	auditForm.repairType = mapRepairTypeToForm(raw.bugRepairType);
+	auditForm.specialty = d.auditSpecialty || d.specialty || '';
+	auditForm.faultInfo = d.faultInfo || '';
+	auditForm.maintLeader = d.maintLeader || '';
+	auditForm.techAdvice = d.techAdvice || '';
+};
+
+const loadReportsInfo = async () => {
+	if (!recordId.value) {
+		uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+		return;
+	}
+
+	uni.showLoading({ title: '加载中...', mask: true });
+	try {
+		const res = await API.hiddenDanger.getReportsInfo(recordId.value);
+		if (res?.status !== 'success' || !res?.data) {
+			uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+			return;
+		}
+		applyPageData(res.data);
+		rawReportData.value = res.data;
+		if (needWorkflow.value) {
+			workFlowDef.value = await fetchBugReportWorkflow({
+				report: res.data,
+				orgId: orgId.value
+			});
+			if (!workflowButtons.value.length) {
+				needWorkflow.value = false;
+			}
+		}
+	} catch (err) {
+		console.error('[hidden-danger-processing] load detail failed', err);
+		uni.showToast({ title: '加载隐患详情失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+	}
+};
+
 onLoad((options) => {
 	if (options?.id) {
 		recordId.value = options.id;
 	}
+	needWorkflow.value = options?.needWf === '1';
+	loadReportsInfo();
 });
+
 </script>
 
 <style lang="scss" scoped>
@@ -924,6 +1230,74 @@ onLoad((options) => {
 .hdr-footer-btn-txt--ghost {
 	color: $textColor;
 	font-weight: 500;
+}
+
+.hdr-reject-popup {
+	width: 620rpx;
+	padding: 32rpx;
+	box-sizing: border-box;
+	background-color: #ffffff;
+}
+
+.hdr-reject-title {
+	display: block;
+	font-size: 32rpx;
+	font-weight: 600;
+	color: $textColor;
+	margin-bottom: 24rpx;
+}
+
+.hdr-reject-input {
+	width: 100%;
+	min-height: 200rpx;
+	padding: 20rpx;
+	border-radius: 12rpx;
+	background-color: #f5f5f5;
+	font-size: 28rpx;
+	color: $textColor;
+	box-sizing: border-box;
+}
+
+.hdr-reject-ph {
+	color: #cccccc;
+}
+
+.hdr-reject-actions {
+	display: flex;
+	flex-direction: row;
+	gap: 16rpx;
+	margin-top: 24rpx;
+}
+
+.hdr-reject-btn {
+	flex: 1;
+	height: 80rpx;
+	border-radius: 12rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.hdr-reject-btn--ghost {
+	border: 2rpx solid #e0e0e0;
+}
+
+.hdr-reject-btn--primary {
+	background-color: $mainColor;
+}
+
+.hdr-reject-btn--active {
+	opacity: 0.92;
+}
+
+.hdr-reject-btn-txt {
+	font-size: 30rpx;
+	color: #ffffff;
+	font-weight: 600;
+}
+
+.hdr-reject-btn-txt--ghost {
+	color: $textColor;
 }
 
 .hdr-flow-popup {

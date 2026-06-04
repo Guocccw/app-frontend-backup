@@ -379,6 +379,15 @@
       }
     },
     {
+      "path": "pages/mine/learning-center/exam-record/exam-record",
+      "style": {
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
       "path": "pages/mine/learning-center/my-exam/my-exam",
       "style": {
         "navigationStyle": "custom",
@@ -409,6 +418,7 @@
       "path": "pages/mine/training-records/training-records",
       "style": {
         "navigationStyle": "custom",
+        "disableScroll": true,
         "app-plus": {
           "titleNView": false
         }
@@ -433,15 +443,6 @@
       }
     },
     {
-      "path": "pages/mine/training-records/view-details/view-details",
-      "style": {
-        "navigationStyle": "custom",
-        "app-plus": {
-          "titleNView": false
-        }
-      }
-    },
-    {
       "path": "pages/hidden-danger-manage/hidden-danger-manage",
       "style": {
         "navigationBarTitleText": "",
@@ -455,7 +456,7 @@
       }
     },
     {
-      "path": "pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information",
+      "path": "pages/hidden-danger-manage/hidden-danger-information",
       "style": {
         "navigationBarTitleText": ""
       }
@@ -467,17 +468,77 @@
       }
     },
     {
-      "path": "pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review",
+      "path": "pages/hidden-danger-manage/select-equitment",
       "style": {
         "navigationBarTitleText": ""
       }
-	},
-	{
-		"path": "pages/hidden-danger-manage/hidden-danger-processing/hidden-danger-processing",
-		"style": {
-			"navigationBarTitleText": ""
-		}
-	}
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-review",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/hidden-danger-manage/hidden-danger-processing",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/add-repair",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/select-bug-repair",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/select-material",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair-info",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair-pending-execution",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/repair-pending-acceptance",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/risk-control",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/risk-control-show",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    }
   ],
   "tabBar": {
     "color": "#7D8BBB",
@@ -527,4 +588,3 @@
     "navigationStyle": "custom"
   }
 }
-

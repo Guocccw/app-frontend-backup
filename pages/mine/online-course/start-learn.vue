@@ -2,13 +2,26 @@
   <view class="page">
     <custom-nav-bar :title="course.title" :show-back="true" bg-color="#ffffff" :blur="false" />
 
-    <scroll-view class="body" scroll-y :show-scrollbar="false">
+    <scroll-view v-if="!pageLoading" class="body" scroll-y :show-scrollbar="false">
       <view class="media-card">
-        <video v-if="currentWare.type === 'video'" id="trainingVideo" :key="currentWare.id" class="media-video"
-          :src="currentWare.videoUrl" :poster="currentWare.poster" :controls="true" :show-center-play-btn="true"
-          :show-fullscreen-btn="true" :enable-progress-gesture="currentWare.completed" :direction="90"
-          object-fit="contain" @ended="onVideoEnded" @loadedmetadata="onVideoLoadedMeta"
-          @timeupdate="onVideoTimeUpdate" />
+        <video
+          v-if="currentWare.type === 'video'"
+          id="trainingVideo"
+          :key="currentWare.id"
+          class="media-video"
+          :src="currentWare.videoUrl"
+          :poster="currentWare.poster"
+          :initial-time="videoInitialTime"
+          :controls="true"
+          :show-center-play-btn="true"
+          :show-fullscreen-btn="true"
+          :enable-progress-gesture="canDragVideo"
+          :direction="90"
+          object-fit="contain"
+          @ended="onVideoEnded"
+          @loadedmetadata="onVideoLoadedMeta"
+          @timeupdate="onVideoTimeUpdate"
+        />
         <view v-if="currentWare.type === 'video'" class="fs-fab" hover-class="fs-fab--active"
           @tap.stop="requestTrainingFullscreen">
           <text class="fs-fab-text">全屏</text>
@@ -23,22 +36,23 @@
       </view>
 
       <view class="info-card">
-        <text class="info-dates">
-          开始时间：{{ course.start }}　结束时间：{{ course.end }}
-        </text>
+        <text v-if="fromTraining" class="info-dates">开始时间：{{ course.start }}　结束时间：{{ course.end }}</text>
         <view class="info-row">
           <text class="info-course">课程：{{ course.courseName }}</text>
           <view class="badge" :class="'badge--' + course.studyStatus">{{ studyStatusLabel }}</view>
         </view>
-        <text class="info-chapter">章节：
-          <!-- {{ completedCount }}/{{ course.courseware.length }} -->
-        </text>
+        <text class="info-chapter">课件进度：{{ completedCount }}/{{ course.courseware.length }}</text>
       </view>
 
       <view class="section-title">课件</view>
       <view class="timeline">
-        <view v-for="(item, index) in course.courseware" :key="item.id" class="tl-item"
-          :class="{ 'tl-item--active': activeIndex === index }" @tap="onPickWare(index)">
+        <view
+          v-for="(item, index) in course.courseware"
+          :key="item.id"
+          class="tl-item"
+          :class="{ 'tl-item--active': activeIndex === index, 'tl-item--locked': !item.activated }"
+          @tap="onPickWare(index)"
+        >
           <view class="tl-rail">
             <view class="tl-dot" :class="dotClass(index)">
               <text class="tl-num">{{ index + 1 }}</text>
@@ -53,7 +67,7 @@
                 <text v-else class="type-p">P</text>
               </view>
               <text class="tl-duration">
-                需要用时：{{ item.durationMin != null && item.durationMin !== '' ? item.durationMin + 'min' : '' }}
+                需要用时：{{ item.durationMin != null && item.durationMin !== '' ? item.durationMin + 'min' : '—' }}
               </text>
             </view>
           </view>
@@ -67,191 +81,337 @@
 
       <view class="bottom-space" />
     </scroll-view>
+
+    <view v-else class="loading-wrap">
+      <text class="loading-text">加载中…</text>
+    </view>
   </view>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { onLoad, onReady } from '@dcloudio/uni-app'
+import { ref, computed, onUnmounted } from 'vue';
+import { onLoad, onShow, onUnload } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+import {
+  mapCourseDetail,
+  isAllCoursewareCompleted,
+} from '@/utils/online-course.js';
 
 const PREVIEW_KEY = '__courseware_file_preview__';
+const FILE_DONE_EVENT = 'onlineCourseFileDone';
 
-/** 示例数据：接入接口后替换为请求结果 */
+const userStore = userInfoStore();
+const courseId = ref('');
+const fromTraining = ref(false);
+const pageLoading = ref(true);
+
 const course = ref({
-  title: '生产安全学习培训',
-  start: '2020/05/30',
-  end: '2020/05/30',
-  courseName: '生产安全学习',
-  studyStatus: 'in_progress',
-  exam: { title: '生产安全学习1', status: 'pending' },
-  courseware: [
-    {
-      id: 'w1',
-      type: 'video',
-      title: '生产安全学习',
-      durationMin: 10,
-      completed: false,
-      poster: '/static/image/mine/default-avatar.png',
-      videoUrl:
-        'https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4',
-    },
-    {
-      id: 'w2',
-      type: 'file',
-      title: '生产安全学习',
-      durationMin: '',
-      completed: false,
-      pages: [
-        '/static/image/mine/default-avatar.png',
-        '/static/image/mine/default-avatar.png',
-      ],
-    },
-  ],
+  title: '线上课程',
+  start: '--',
+  end: '--',
+  courseName: '',
+  studyStatus: 'not_started',
+  isOperate: false,
+  traineeRelId: '',
+  exam: null,
+  courseware: [],
 });
 
 const activeIndex = ref(0);
 const autoPlayNext = ref(false);
-
-/**
- * 当前课件视频「合法观看进度」上限（秒）：仅未完成首遍时用于禁止拖拽/快进快退。
- * 自然播放时单调递增；若检测到 currentTime 异常跳变则 seek 回该值。
- */
 const videoMaxProgressSec = ref(0);
+const videoInitialTime = ref(0);
+let progressTimer = null;
+let lastReportedMs = 0;
 
-const currentWare = computed(() => course.value?.courseware[activeIndex.value] || {});
-
-
+const currentWare = computed(() => course.value.courseware[activeIndex.value] || {});
+const canDragVideo = computed(
+  () => course.value.isOperate || !!currentWare.value.completed
+);
 const studyStatusLabel = computed(() => {
   const m = { not_started: '未学习', in_progress: '学习中', completed: '已完成' };
   return m[course.value.studyStatus] || '';
 });
-
 const examStatusLabel = computed(() => {
   const m = { pending: '待考试', done: '已完成', missed: '缺考' };
   return m[course.value.exam?.status] || '待考试';
 });
-
 const completedCount = computed(() => course.value.courseware.filter((w) => w.completed).length);
-// const completedCount = ref(0);
 
 const fileFirstSrc = computed(() => {
   const w = currentWare.value;
   if (w.type !== 'file') return '';
   const p = w.pages;
-  if (Array.isArray(p) && p.length) return typeof p[0] === 'string' ? p[0] : p[0]?.url || '';
-  return '/static/image/mine/default-avatar.png';
+  if (Array.isArray(p) && p.length) return p[0] || '';
+  return '/static/image/learning-center/course_def_cover.png';
 });
 
-onLoad((options) => {
-  if (options.info) {
-    const info = JSON.parse(options.info);
-    console.log(info, 'info');
-    getCourseInfo(info.id);
-  }
-});
-
-const getCourseInfo = async (id) => {
-  const res = await API.onlineCourse.getOnlineCourseInfo(id);
-  if (res.status === "success") {
-    // course.value = res.data;
-    // console.log(res.data, 'res.data');
-    // debugger
-  }
+function accountId() {
+  return userStore.userInfo?.accountId || userStore.userInfo?.userId || '';
 }
 
 function dotClass(index) {
+  const w = course.value.courseware[index];
+  if (!w?.activated) return 'tl-dot--off';
   if (activeIndex.value === index) return 'tl-dot--on';
-  if (course.value.courseware[index]?.completed) return 'tl-dot--done';
+  if (w.completed) return 'tl-dot--done';
   return 'tl-dot--off';
+}
+
+function clearProgressTimer() {
+  if (progressTimer) {
+    clearInterval(progressTimer);
+    progressTimer = null;
+  }
+}
+
+function startProgressTimer() {
+  clearProgressTimer();
+  if (currentWare.value.type !== 'video' || currentWare.value.completed) return;
+  progressTimer = setInterval(reportVideoProgress, 5000);
+}
+
+async function reportVideoProgress() {
+  const w = currentWare.value;
+  if (w.type !== 'video' || !w.progressId) return;
+  const ms = Math.round(videoMaxProgressSec.value * 1000);
+  if (ms <= lastReportedMs) return;
+  lastReportedMs = ms;
+  try {
+    await API.onlineCourse.timingUpdateStudy({
+      trainCourseInfoId: w.courseId,
+      accountId: accountId(),
+      progressStatus: 'learning',
+      processId: w.progressId,
+      courseCoursewareRelId: w.id,
+      playbackDuration: ms,
+      learnedTime: 5000,
+    });
+  } catch {
+    /* 定时上报失败不打断播放 */
+  }
+}
+
+async function updateWareStatus(status) {
+  const w = currentWare.value;
+  if (!w.progressId) return;
+  const apiStatus = status === 2 ? 'completed' : 'learning';
+  if (w.progressStatus === 'completed' || (w.progressStatus === 'learning' && status === 1)) {
+    if (status === 2) goNextWare();
+    return;
+  }
+  w.progressStatus = apiStatus;
+  try {
+    await API.onlineCourse.updateOnlineCourseState({
+      accountId: accountId(),
+      courseCoursewareRelId: w.id,
+      learnedTime: 1000,
+      progressStatus: apiStatus,
+      trainCourseInfoId: w.courseId,
+      processId: w.progressId,
+      finish: isAllCoursewareCompleted(course.value.courseware),
+    });
+    if (status === 2) {
+      w.completed = true;
+      refreshActivated();
+      goNextWare();
+    } else if (status === 1) {
+      w.progressStatus = 'learning';
+      if (course.value.studyStatus === 'not_started') {
+        course.value.studyStatus = 'in_progress';
+      }
+    }
+  } catch {
+    uni.showToast({ title: '进度保存失败', icon: 'none' });
+  }
+}
+
+function refreshActivated() {
+  const list = course.value.courseware;
+  if (course.value.isOperate) {
+    list.forEach((w) => { w.activated = true; });
+    return;
+  }
+  for (let i = 0; i < list.length; i++) {
+    if (i === 0) list[i].activated = true;
+    else list[i].activated = !!list[i - 1].completed;
+  }
+}
+
+function switchWare(index) {
+  activeIndex.value = index;
+  autoPlayNext.value = false;
+  const w = currentWare.value;
+  videoMaxProgressSec.value = w.playbackSec || 0;
+  videoInitialTime.value = course.value.isOperate || w.completed ? 0 : w.playbackSec || 0;
+  lastReportedMs = (w.playbackSec || 0) * 1000;
+  clearProgressTimer();
+  if (w.type === 'video') {
+    startProgressTimer();
+    if (w.progressStatus !== 'completed') updateWareStatus(1);
+  }
+}
+
+function goNextWare() {
+  const list = course.value.courseware;
+  const next = activeIndex.value + 1;
+  if (next >= list.length) {
+    if (isAllCoursewareCompleted(list)) course.value.studyStatus = 'completed';
+    return;
+  }
+  if (!list[next].activated) return;
+  switchWare(next);
+  const nextWare = list[next];
+  if (nextWare.type === 'video') {
+    autoPlayNext.value = true;
+  } else {
+    openFilePreviewAt(next);
+  }
 }
 
 function markWareCompletedAt(index) {
   const list = course.value.courseware;
-  if (list[index]) list[index].completed = true;
+  if (!list[index] || list[index].completed) return;
+  activeIndex.value = index;
+  updateWareStatus(2);
 }
 
 function onVideoLoadedMeta() {
   const w = currentWare.value;
-  if (w.type === 'video' && !w.completed) {
-    videoMaxProgressSec.value = 0;
+  if (w.type === 'video' && !w.completed && !course.value.isOperate) {
+    videoMaxProgressSec.value = w.playbackSec || 0;
   }
   if (!autoPlayNext.value) return;
   autoPlayNext.value = false;
-  const ctx = uni.createVideoContext('trainingVideo');
-  ctx.play();
+  uni.createVideoContext('trainingVideo').play();
 }
 
 function onVideoTimeUpdate(e) {
   const w = currentWare.value;
-  if (w.type !== 'video' || w.completed) return;
-
+  if (w.type !== 'video' || w.completed || course.value.isOperate) return;
   const t = Number(e?.detail?.currentTime ?? 0);
   if (Number.isNaN(t) || t < 0) return;
-
   const max = videoMaxProgressSec.value;
-  // 略大于单帧间隔，区分自然播放与进度条/手势大幅跳转（各端 timeupdate 粒度不同）
   const forwardJump = 1.25;
   const backwardJump = 0.85;
-
   if (t > max + forwardJump) {
-    const ctx = uni.createVideoContext('trainingVideo');
-    ctx.seek(Math.max(0, max));
+    uni.createVideoContext('trainingVideo').seek(Math.max(0, max));
     return;
   }
   if (max > 0.2 && t < max - backwardJump) {
-    const ctx = uni.createVideoContext('trainingVideo');
-    ctx.seek(max);
+    uni.createVideoContext('trainingVideo').seek(max);
     return;
   }
-
   videoMaxProgressSec.value = Math.max(max, t);
 }
 
-function onVideoEnded() {
+async function onVideoEnded() {
+  await reportVideoProgress();
   markWareCompletedAt(activeIndex.value);
-  const list = course.value.courseware;
-  const next = activeIndex.value + 1;
-  if (next >= list.length) return;
-
-  const nextWare = list[next];
-  activeIndex.value = next;
-
-  if (nextWare.type === 'video') {
-    autoPlayNext.value = true;
-  } else {
-    pushPreviewPayload(nextWare);
-    uni.navigateTo({
-      url: '/pages/mine/online-course/courseware-file-preview',
-    });
-  }
+  clearProgressTimer();
 }
 
-function pushPreviewPayload(ware) {
-  uni.setStorageSync(PREVIEW_KEY, {
+function buildPreviewPayload(ware, index) {
+  return {
     title: ware.title || '课件预览',
     pages: Array.isArray(ware.pages) ? ware.pages : [],
-  });
+    wareIndex: index,
+    processId: ware.progressId,
+    relId: ware.id,
+    courseInfoId: ware.courseId,
+  };
+}
+
+function openFilePreviewAt(index) {
+  const w = course.value.courseware[index];
+  if (!w || w.type !== 'file') return;
+  uni.setStorageSync(PREVIEW_KEY, buildPreviewPayload(w, index));
+  uni.navigateTo({ url: '/pages/mine/online-course/courseware-file-preview' });
 }
 
 function openFilePreview() {
-  const w = currentWare.value;
-  if (w.type !== 'file') return;
-  pushPreviewPayload(w);
-  uni.navigateTo({
-    url: '/pages/mine/online-course/courseware-file-preview',
-  });
+  openFilePreviewAt(activeIndex.value);
 }
 
 function onPickWare(index) {
-  activeIndex.value = index;
-  autoPlayNext.value = false;
+  const w = course.value.courseware[index];
+  if (!w) return;
+  if (!w.activated) {
+    uni.showToast({ title: '请按顺序学习', icon: 'none' });
+    return;
+  }
+  switchWare(index);
 }
 
 function requestTrainingFullscreen() {
-  const ctx = uni.createVideoContext('trainingVideo');
-  ctx.requestFullScreen({ direction: 90 });
+  uni.createVideoContext('trainingVideo').requestFullScreen({ direction: 90 });
 }
+
+async function loadCourseDetail(id, useTrainRel) {
+  pageLoading.value = true;
+  try {
+    const res = useTrainRel
+      ? await API.onlineCourse.getTrainCourseByRelId(id)
+      : await API.onlineCourse.getOnlineCourseInfo(id);
+    if (res.status !== 'success' || !res.data) throw new Error('empty');
+    const mapped = mapCourseDetail(res.data);
+    courseId.value = mapped.id;
+    course.value = {
+      title: mapped.title,
+      start: mapped.start,
+      end: mapped.end,
+      courseName: mapped.courseName,
+      studyStatus: mapped.studyStatus,
+      isOperate: mapped.isOperate,
+      traineeRelId: mapped.traineeRelId,
+      exam: mapped.exam,
+      courseware: mapped.courseware,
+    };
+    switchWare(mapped.startIndex ?? 0);
+  } catch {
+    uni.showToast({ title: '课程加载失败', icon: 'none' });
+    setTimeout(() => uni.navigateBack(), 1500);
+  } finally {
+    pageLoading.value = false;
+  }
+}
+
+function onFilePreviewDone(payload) {
+  const idx = payload?.wareIndex;
+  if (idx == null || idx < 0) return;
+  markWareCompletedAt(idx);
+}
+
+onLoad((options) => {
+  const useTrainRel = options.from === 'study';
+  fromTraining.value = useTrainRel;
+  let id = options.id || '';
+  if (!id && options.info) {
+    try {
+      id = JSON.parse(decodeURIComponent(options.info)).id || '';
+    } catch {
+      id = '';
+    }
+  }
+  if (!id) {
+    uni.showToast({ title: '缺少课程参数', icon: 'none' });
+    return;
+  }
+  courseId.value = id;
+  loadCourseDetail(id, useTrainRel);
+});
+
+onShow(() => {
+  uni.$on(FILE_DONE_EVENT, onFilePreviewDone);
+});
+
+onUnload(() => {
+  clearProgressTimer();
+  uni.$off(FILE_DONE_EVENT, onFilePreviewDone);
+});
+
+onUnmounted(() => clearProgressTimer());
 </script>
 
 <style lang="scss" scoped>
@@ -261,6 +421,18 @@ function requestTrainingFullscreen() {
   height: 100vh;
   background: $appBgColor;
   box-sizing: border-box;
+}
+
+.loading-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #8c8c8c;
 }
 
 .body {
@@ -389,7 +561,6 @@ function requestTrainingFullscreen() {
 
 .badge--muted {
   background: #bfbfbf;
-  color: #ffffff;
 }
 
 .info-chapter {
@@ -407,16 +578,19 @@ function requestTrainingFullscreen() {
 
 .timeline {
   margin: 0 24rpx;
-  padding: 8rpx 0 24rpx;
+  padding: 8rpx 0 24rpx 8rpx;
   background: #ffffff;
   border-radius: 16rpx;
-  padding-left: 8rpx;
 }
 
 .tl-item {
   display: flex;
   flex-direction: row;
   padding: 20rpx 20rpx 20rpx 8rpx;
+}
+
+.tl-item--locked .tl-title {
+  color: #bfbfbf;
 }
 
 .tl-item--active .tl-title {

@@ -2,27 +2,29 @@
 	<view class="page">
 		<custom-nav-bar title="学习中心" :show-back="true" bg-color="#ffffff" :blur="false" />
 
-		<scroll-view class="main-scroll" scroll-y :show-scrollbar="false">
+		<scroll-view class="main-scroll" scroll-y :show-scrollbar="false" refresher-enabled
+			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
+			@scrolltolower="loadMore">
 			<view class="hero">
 				<view class="hero-blue">
-					<text class="hero-name">张三</text>
-					<text class="hero-points">当前总积分：30</text>
+					<text class="hero-name">{{ userInfo.personName || userInfo.loginName || '' }}</text>
+					<text class="hero-points">当前总积分：{{ materials.score || 0 }}</text>
 				</view>
 				<view class="stats-card">
 					<view class="stat-cell">
-						<text class="stat-num">2</text>
+						<text class="stat-num">{{ materials.finished || 0 }}</text>
 						<text class="stat-label">完成培训</text>
 					</view>
 					<view class="stat-cell">
-						<text class="stat-num">60</text>
+						<text class="stat-num">{{ (Number(materials.percent || 0).toFixed(0)) }}</text>
 						<text class="stat-label">完成率(%)</text>
 					</view>
 					<view class="stat-cell">
-						<text class="stat-num">8</text>
+						<text class="stat-num">{{ materials.examComplete || 0 }}</text>
 						<text class="stat-label">完成考试</text>
 					</view>
 					<view class="stat-cell">
-						<text class="stat-num">24</text>
+						<text class="stat-num">{{ (Number(materials.examQualifiedPercent || 0).toFixed(0)) }}</text>
 						<text class="stat-label">合格率(%)</text>
 					</view>
 				</view>
@@ -32,7 +34,7 @@
 				<view class="search-box">
 					<uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
 					<input class="search-input" type="text" confirm-type="search" placeholder="搜索"
-						placeholder-class="search-placeholder" v-model="keyword" />
+						placeholder-class="search-placeholder" v-model="keyword" @confirm="onSearchConfirm" />
 				</view>
 				<view class="filter-btn" hover-class="filter-btn--active" @tap="openFilter">
 					<uni-icons type="tune" size="22" color="#3278EE" />
@@ -40,13 +42,13 @@
 			</view>
 
 			<view class="tabs">
-				<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'train' }" @tap="activeTab = 'train'">
+				<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'train' }" @tap="activeTabClick('train')">
 					<text class="tab-text">培训</text>
-					<view class="tab-badge">19</view>
+					<view class="tab-badge" v-if="trainTabBadge">{{ trainTabBadge > 99 ? '99+' : trainTabBadge }}</view>
 				</view>
-				<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'exam' }" @tap="activeTab = 'exam'">
+				<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'exam' }" @tap="activeTabClick('exam')">
 					<text class="tab-text">考试</text>
-					<view class="tab-badge">19</view>
+					<view class="tab-badge" v-if="examTabBadge">{{ examTabBadge > 99 ? '99+' : examTabBadge }}</view>
 				</view>
 			</view>
 
@@ -55,18 +57,18 @@
 					@tap="onTrainCardTap(item)">
 					<view class="thumb-wrap">
 						<image class="thumb" :src="item.cover" mode="aspectFill" />
-						<view class="status-badge" :class="'status-badge--' + item.status">{{ statusLabel(item.status) }}</view>
+						<view class="status-badge" :class="'status-badge--' + item.status">{{ item.statusLabel }}</view>
 					</view>
 					<view class="course-body">
 						<text class="course-title">{{ item.title }}</text>
 						<text class="course-meta">开始时间：{{ item.startTime }}</text>
 						<text class="course-meta">结束时间：{{ item.endTime }}</text>
 						<view class="course-actions">
-							<text class="action-btn" :class="'action-btn--' + actionKind(item)">{{ actionText(item) }}</text>
+							<text v-if="item.actionText" class="action-btn" :class="'action-btn--' + item.actionKind">{{ item.actionText }}</text>
 						</view>
 					</view>
 				</view>
-				<view v-if="!displayTrainList.length" class="empty-tip">
+				<view v-if="!listLoading && !displayTrainList.length" class="empty-tip">
 					<text class="empty-tip-text">暂无培训</text>
 				</view>
 			</view>
@@ -76,19 +78,23 @@
 					@tap="onExamCardTap(item)">
 					<view class="thumb-wrap">
 						<image class="thumb" :src="item.cover" mode="aspectFill" />
-						<view class="status-badge" :class="'status-badge--' + item.status">{{ statusLabel(item.status) }}</view>
+						<view class="status-badge" :class="'status-badge--' + item.status">{{ item.statusLabel }}</view>
 					</view>
 					<view class="course-body">
-						<text class="course-title">{{ item.title }}</text>
+						<view class="course-title-row">
+							<text class="course-title">{{ item.title }}</text>
+							<text v-if="item.myExamCount > 0" class="exam-record-link" @tap.stop="onExamRecordTap(item)">考试记录</text>
+						</view>
+						<text v-if="item.durationMin" class="course-meta">考试时长：{{ item.durationMin }} 分钟</text>
 						<text class="course-meta">开始时间：{{ item.startTime }}</text>
 						<text class="course-meta">结束时间：{{ item.endTime }}</text>
 						<view class="course-actions">
-							<text class="action-btn" :class="'action-btn--' + actionKind(item)">{{ actionText(item) }}</text>
+							<text v-if="item.actionText" class="action-btn" :class="'action-btn--' + item.actionKind">{{ item.actionText }}</text>
 						</view>
 					</view>
 				</view>
-				<view class="empty-tip">
-					<text class="empty-tip-text">考试列表接入中</text>
+				<view v-if="!listLoading && !displayExamList.length" class="empty-tip">
+					<text class="empty-tip-text">暂无考试</text>
 				</view>
 			</view>
 		</scroll-view>
@@ -103,47 +109,65 @@
 					</view>
 				</view>
 
-				<view class="filter-section">
-					<text class="filter-section-title">课程分类</text>
-					<view class="filter-options">
-						<view v-for="opt in categoryOptions" :key="opt.value" class="filter-chip"
-							:class="{ 'filter-chip--selected': draft.category === opt.value }"
-							@tap="toggleSingle('category', opt.value)">
-							<text class="filter-chip-text">{{ opt.label }}</text>
-							<view v-if="draft.category === opt.value" class="filter-chip-corner" aria-hidden="true">
-								<text class="filter-chip-corner-check">✓</text>
+				<template v-if="activeTab === 'train'">
+					<view class="filter-section">
+						<text class="filter-section-title">计划状态</text>
+						<view class="filter-options filter-options--triple">
+							<view v-for="opt in planStatusOptions" :key="opt.value" class="filter-chip"
+								:class="{ 'filter-chip--selected': isDraftSelected('planStatus', opt.value) }"
+								@tap="toggleMulti('planStatus', opt.value)">
+								<text class="filter-chip-text">{{ opt.label }}</text>
+								<view v-if="isDraftSelected('planStatus', opt.value)" class="filter-chip-corner" aria-hidden="true">
+									<text class="filter-chip-corner-check">✓</text>
+								</view>
 							</view>
 						</view>
 					</view>
-				</view>
 
-				<view class="filter-section">
-					<text class="filter-section-title">是否收藏</text>
-					<view class="filter-options">
-						<view v-for="opt in favoriteOptions" :key="opt.value" class="filter-chip"
-							:class="{ 'filter-chip--selected': draft.favorite === opt.value }"
-							@tap="toggleSingle('favorite', opt.value)">
-							<text class="filter-chip-text">{{ opt.label }}</text>
-							<view v-if="draft.favorite === opt.value" class="filter-chip-corner" aria-hidden="true">
-								<text class="filter-chip-corner-check">✓</text>
+					<view class="filter-section">
+						<text class="filter-section-title">学习状态</text>
+						<view class="filter-options filter-options--triple">
+							<view v-for="opt in learnStatusOptions" :key="opt.value" class="filter-chip"
+								:class="{ 'filter-chip--selected': isDraftSelected('traineeStatus', opt.value) }"
+								@tap="toggleMulti('traineeStatus', opt.value)">
+								<text class="filter-chip-text">{{ opt.label }}</text>
+								<view v-if="isDraftSelected('traineeStatus', opt.value)" class="filter-chip-corner" aria-hidden="true">
+									<text class="filter-chip-corner-check">✓</text>
+								</view>
 							</view>
 						</view>
 					</view>
-				</view>
+				</template>
 
-				<view class="filter-section">
-					<text class="filter-section-title">学习状态</text>
-					<view class="filter-options filter-options--triple">
-						<view v-for="opt in statusOptions" :key="opt.value" class="filter-chip"
-							:class="{ 'filter-chip--selected': draft.learnStatus === opt.value }"
-							@tap="toggleSingle('learnStatus', opt.value)">
-							<text class="filter-chip-text">{{ opt.label }}</text>
-							<view v-if="draft.learnStatus === opt.value" class="filter-chip-corner" aria-hidden="true">
-								<text class="filter-chip-corner-check">✓</text>
+				<template v-else>
+					<view class="filter-section">
+						<text class="filter-section-title">考试状态</text>
+						<view class="filter-options filter-options--triple">
+							<view v-for="opt in examTaskStatusOptions" :key="opt.value" class="filter-chip"
+								:class="{ 'filter-chip--selected': isDraftSelected('examTaskStatus', opt.value) }"
+								@tap="toggleMulti('examTaskStatus', opt.value)">
+								<text class="filter-chip-text">{{ opt.label }}</text>
+								<view v-if="isDraftSelected('examTaskStatus', opt.value)" class="filter-chip-corner" aria-hidden="true">
+									<text class="filter-chip-corner-check">✓</text>
+								</view>
 							</view>
 						</view>
 					</view>
-				</view>
+
+					<view class="filter-section">
+						<text class="filter-section-title">考试结果</text>
+						<view class="filter-options filter-options--triple">
+							<view v-for="opt in examResultStatusOptions" :key="opt.value" class="filter-chip"
+								:class="{ 'filter-chip--selected': isDraftSelected('examStatus', opt.value) }"
+								@tap="toggleMulti('examStatus', opt.value)">
+								<text class="filter-chip-text">{{ opt.label }}</text>
+								<view v-if="isDraftSelected('examStatus', opt.value)" class="filter-chip-corner" aria-hidden="true">
+									<text class="filter-chip-corner-check">✓</text>
+								</view>
+							</view>
+						</view>
+					</view>
+				</template>
 
 				<view class="filter-footer">
 					<button class="filter-btn-reset" hover-class="filter-btn-reset--active" @tap="resetDraft">重置</button>
@@ -158,276 +182,194 @@
 import { ref, computed, reactive, onMounted } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+	buildTrainListCondition,
+	buildExamListCondition,
+	fetchLearningPage,
+	mapTrainListItem,
+	mapExamListItem,
+} from '@/utils/learning-center.js';
 
 const userStore = userInfoStore();
+const userInfo = userStore.userInfo;
+const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
 
 const keyword = ref('');
 const activeTab = ref('train');
 const filterVisible = ref(false);
+const listLoading = ref(false);
+const loadMoreLoading = ref(false);
+const isRefreshing = ref(false);
 
-const categoryOptions = [
-	{ label: '安全', value: 'safety' },
-	{ label: '设备', value: 'equipment' },
+const trainList = ref([]);
+const examList = ref([]);
+const displayTrainList = computed(() => trainList.value);
+const displayExamList = computed(() => examList.value);
+
+const trainPage = ref(0);
+const examPage = ref(0);
+const trainNoMore = ref(false);
+const examNoMore = ref(false);
+
+const materials = ref({
+	examComplete: '0',
+	examQualifiedPercent: '0',
+	finished: '0',
+	incompleteExam: '0',
+	percent: '0',
+	record: '0',
+	score: '0',
+});
+
+const trainTabBadge = computed(() => Number(materials.value.record) || 0);
+const examTabBadge = computed(() => Number(materials.value.incompleteExam) || 0);
+
+const activeTabClick = (tab) => {
+	if (activeTab.value === tab) return;
+	activeTab.value = tab;
+	reloadCurrentList(true);
+};
+
+// 与后端 train_exam_task_status 字典值一致
+const examTaskStatusOptions = [
+	{ label: '未开始', value: 'not_started' },
+	{ label: '进行中', value: 'in_progress' },
+	{ label: '已结束', value: 'complete' },
 ];
 
-const favoriteOptions = [
-	{ label: '我的收藏', value: 'fav' },
-	{ label: '未收藏', value: 'unfav' },
+// 与后端 train_task_examinee_status 字典值一致
+const examResultStatusOptions = [
+	{ label: '未参加', value: 'uncommitted' },
+	{ label: '进行中', value: 'in_progress' },
+	{ label: '合格', value: 'qualified' },
+	{ label: '不合格', value: 'unqualified' },
+	{ label: '待阅卷', value: 'to_be_marked' },
 ];
 
-const statusOptions = [
-	{ label: '未学习', value: 'not_started' },
-	{ label: '学习中', value: 'in_progress' },
+// 与后端 taskStatusTemp / traineeStatus 字典值一致
+const planStatusOptions = [
+	{ label: '未开始', value: 'not_started' },
+	{ label: '进行中', value: 'under_way' },
+	{ label: '已结束', value: 'ended' },
+];
+
+const learnStatusOptions = [
+	{ label: '未学习', value: 'unlearned' },
+	{ label: '学习中', value: 'learning' },
 	{ label: '已完成', value: 'completed' },
 ];
 
 const applied = reactive({
-	category: null,
-	favorite: null,
-	learnStatus: null,
+	planStatus: [],
+	traineeStatus: [],
+	examTaskStatus: [],
+	examStatus: [],
 });
 
 const draft = reactive({
-	category: null,
-	favorite: null,
-	learnStatus: null,
+	planStatus: [],
+	traineeStatus: [],
+	examTaskStatus: [],
+	examStatus: [],
 });
 
-const examList = ref([
-
-	{
-		id: '1',
-		title: '生产安全学习',
-		cover: '/static/image/mine/default-avatar.png',
-		category: 'safety',
-		favorited: false,
-		status: 'not_started',
-		startTime: '2020/05/30 08:00',
-		endTime: '2020/06/30 18:00',
-		ended: false,
-	},
-]);
-const trainList = ref([
-	{
-		id: '1',
-		title: '生产安全学习',
-		cover: '/static/image/mine/default-avatar.png',
-		category: 'safety',
-		favorited: false,
-		status: 'not_started',
-		startTime: '2020/05/30 08:00',
-		endTime: '2020/06/30 18:00',
-		ended: false,
-	},
-	{
-		id: '2',
-		title: '实施培训实施培训实施培…',
-		cover: '/static/image/mine/default-avatar.png',
-		category: 'safety',
-		favorited: true,
-		status: 'not_started',
-		startTime: '2020/05/30 08:00',
-		endTime: '2020/05/30 08:00',
-		ended: false,
-	},
-	{
-		id: '3',
-		title: '设备维护基础',
-		cover: '/static/image/mine/default-avatar.png',
-		category: 'equipment',
-		favorited: false,
-		status: 'in_progress',
-		startTime: '2020/04/01 09:00',
-		endTime: '2020/12/31 17:00',
-		ended: false,
-	},
-	{
-		id: '4',
-		title: '年度安全复训',
-		cover: '/static/image/mine/default-avatar.png',
-		category: 'safety',
-		favorited: false,
-		status: 'completed',
-		startTime: '2019/01/01 08:00',
-		endTime: '2019/06/01 18:00',
-		ended: true,
-	},
-]);
-// export const getMyExamList = async (params = {}) => {
-
-const currentPage = ref(0);
-const pageSize = 10;
-const userInfo = userStore.userInfo;
-// const totalElements = ref(0);
-// const examList = ref([]);
-
-
-const fetchMyExamList = async () => {
-
+const loadTrainList = async (isRefresh) => {
+	listLoading.value = trainPage.value === 0;
 	try {
-		let params = {
-			page: {
-				orders: [{ direction: 'DESC', property: 'id' }],
-				page: currentPage.value,
-				size: pageSize,
-				condition: {
-					property: null,
-					value: null,
-					type: null,
-					operator: null,
-					connect: 'AND',
-					children: [
-						{
-							property: 'orgId',
-							value: [userInfo.accountId],
-							operator: 'EQ',
-							connect: 'SINGLE',
-							children: null,
-						},
-						{
-							property: 'isDelete',
-							value: [false],
-							operator: 'EQ',
-							connect: 'SINGLE',
-							children: null,
-						},
-					],
-				},
-				addition: null,
-			},
-		}
-		const res = await API.learningCenter.getMyExamList(params);
-
-	} catch (error) {
-
+		await fetchLearningPage({
+			request: API.learningCenter.searchMyTrain,
+			condition: buildTrainListCondition(orgId.value, applied, keyword.value),
+			pageNo: trainPage,
+			list: trainList,
+			noMore: trainNoMore,
+			mapRow: mapTrainListItem,
+			isRefresh,
+			onTotal: () => {},
+		});
+	} catch (e) {
+		uni.showToast({ title: '培训列表加载失败', icon: 'none' });
 	} finally {
-		// loading.value = false;
+		listLoading.value = false;
 	}
-	// if (res.status === "success") {
-	// 	examList.value = res.data;
-	// }
 };
 
-
-const currentTrainPage = ref(0);
-const trainPageSize = 10;
-const trainUserInfo = userStore.userInfo;
-
-const fetchMyTrainList = async (isRefresh = false) => {
-	if (isRefresh) {
-		currentTrainPage.value = 0;
-		trainList.value = [];
-	}
+const loadExamList = async (isRefresh) => {
+	listLoading.value = examPage.value === 0;
 	try {
-		let params = {
-			page: {
-				orders: [{ direction: 'DESC', property: 'id' }],
-				page: currentTrainPage.value,
-				size: trainPageSize,
-			},
-		}
-		const res = await API.learningCenter.searchMyTrain(params);
-		if (isRefresh || currentPage.value === 0) {
-			trainList.value = res.data;
-		} else {
-			trainList.value = [...trainList.value, ...res.data];
-		}
-	} catch (error) {
-		// console.error(error);
-		if (currentPage.value > 0) {
-			currentPage.value--;
-		}
+		await fetchLearningPage({
+			request: API.learningCenter.getMyExamList,
+			condition: buildExamListCondition(orgId.value, applied, keyword.value),
+			pageNo: examPage,
+			list: examList,
+			noMore: examNoMore,
+			mapRow: mapExamListItem,
+			isRefresh,
+			onTotal: () => {},
+		});
+	} catch (e) {
+		uni.showToast({ title: '考试列表加载失败', icon: 'none' });
+	} finally {
+		listLoading.value = false;
 	}
+};
+
+const reloadCurrentList = async (isRefresh = false) => {
+	if (activeTab.value === 'train') {
+		await loadTrainList(isRefresh);
+		return;
+	}
+	await loadExamList(isRefresh);
 };
 
 const fetchTrainCourseTasksMaterials = async () => {
-
 	try {
-		let params = {
-			page: {
-				orders: [{ direction: 'DESC', property: 'id' }],
-				page: currentTrainPage.value,
-				size: trainPageSize,
-			},
-			condition: {
-				property: null,
-				value: null,
-				type: null,
-				operator: null,
-				connect: 'AND',
-			},
+		const res = await API.learningCenter.getTrainCourseTasksMaterials({
+			page: { orders: [{ direction: 'DESC', property: 'id' }], page: 0, size: 15 },
+			condition: buildTrainListCondition(orgId.value, { planStatus: [], traineeStatus: [], examTaskStatus: [], examStatus: [] }, ''),
 			addition: null,
+		});
+		if (res.status === 'success' && res.data) {
+			materials.value = res.data;
 		}
-		const res = await API.learningCenter.getTrainCourseTasksMaterials(params);
-		// if (isRefresh || currentTrainPage.value === 0) {
-		// trainList.value = res.data;
-		// } else {
-		// trainList.value = [...trainList.value, ...res.data];
-		// }
-		if (res.status === "success") {
-			// trainList.value = res.data;
-		}
-	} catch (error) {
-		// console.error(error);
+	} catch (e) {
+		/* 统计失败不阻断列表 */
 	}
 };
 
-
-
-onMounted(async () => {
-	await fetchMyExamList();
-	fetchMyTrainList()
-	fetchTrainCourseTasksMaterials()
+onMounted(() => {
+	fetchTrainCourseTasksMaterials();
+	reloadCurrentList(true);
 });
 
-const statusLabel = (status) => {
-	const map = {
-		not_started: '未学习',
-		in_progress: '学习中',
-		completed: '已完成',
-	};
-	return map[status] || '';
+const onRefresh = async () => {
+	isRefreshing.value = true;
+	try {
+		await Promise.all([fetchTrainCourseTasksMaterials(), reloadCurrentList(true)]);
+	} finally {
+		isRefreshing.value = false;
+	}
 };
 
-const actionText = (item) => {
-	if (item.ended) return '已结束';
-	if (item.status === 'not_started') return '开始培训';
-	if (item.status === 'in_progress') return '继续培训';
-	return '重新培训';
+const onRefreshRestore = () => {
+	isRefreshing.value = false;
 };
 
-const actionKind = (item) => {
-	if (item.ended) return 'ended';
-	if (item.status === 'not_started') return 'start';
-	if (item.status === 'in_progress') return 'continue';
-	return 'retry';
+const loadMore = async () => {
+	const noMore = activeTab.value === 'train' ? trainNoMore.value : examNoMore.value;
+	if (noMore || loadMoreLoading.value || listLoading.value) return;
+	loadMoreLoading.value = true;
+	try {
+		await reloadCurrentList(false);
+	} finally {
+		loadMoreLoading.value = false;
+	}
 };
-
-const matchesApplied = (item) => {
-	if (applied.category && item.category !== applied.category) return false;
-	if (applied.favorite === 'fav' && !item.favorited) return false;
-	if (applied.favorite === 'unfav' && item.favorited) return false;
-	if (applied.learnStatus && item.status !== applied.learnStatus) return false;
-	return true;
-};
-const displayExamList = computed(() => {
-	const k = keyword.value.trim();
-	let list = examList.value.filter(matchesApplied);
-	if (k) list = list.filter((c) => c.title.includes(k));
-	return list;
-});
-
-const displayTrainList = computed(() => {
-	const k = keyword.value.trim();
-	let list = trainList.value.filter(matchesApplied);
-	if (k) list = list.filter((c) => c.title.includes(k));
-	return list;
-});
 
 const cloneDraftFromApplied = () => {
-	draft.category = applied.category;
-	draft.favorite = applied.favorite;
-	draft.learnStatus = applied.learnStatus;
+	draft.planStatus = [...applied.planStatus];
+	draft.traineeStatus = [...applied.traineeStatus];
+	draft.examTaskStatus = [...applied.examTaskStatus];
+	draft.examStatus = [...applied.examStatus];
 };
 
 const openFilter = () => {
@@ -439,35 +381,73 @@ const closeFilter = () => {
 	filterVisible.value = false;
 };
 
-const toggleSingle = (key, value) => {
-	draft[key] = draft[key] === value ? null : value;
+const isDraftSelected = (key, value) => Array.isArray(draft[key]) && draft[key].includes(value);
+
+const toggleMulti = (key, value) => {
+	if (!Array.isArray(draft[key])) {
+		draft[key] = [];
+	}
+	const idx = draft[key].indexOf(value);
+	if (idx >= 0) {
+		draft[key].splice(idx, 1);
+	} else {
+		draft[key].push(value);
+	}
 };
 
 const resetDraft = () => {
-	draft.category = null;
-	draft.favorite = null;
-	draft.learnStatus = null;
+	if (activeTab.value === 'train') {
+		draft.planStatus = [];
+		draft.traineeStatus = [];
+	} else {
+		draft.examTaskStatus = [];
+		draft.examStatus = [];
+	}
 };
 
 const confirmFilter = () => {
-	applied.category = draft.category;
-	applied.favorite = draft.favorite;
-	applied.learnStatus = draft.learnStatus;
-	filterVisible.value = false;
+	if (activeTab.value === 'train') {
+		applied.planStatus = [...draft.planStatus];
+		applied.traineeStatus = [...draft.traineeStatus];
+		filterVisible.value = false;
+		reloadCurrentList(true);
+	} else {
+		applied.examTaskStatus = [...draft.examTaskStatus];
+		applied.examStatus = [...draft.examStatus];
+		filterVisible.value = false;
+		reloadCurrentList(true);
+	}
+};
+
+const onSearchConfirm = () => reloadCurrentList(true);
+
+const onTrainCardTap = (item) => {
+	const raw = item.raw || {};
+	const now = Date.now();
+	if (raw.courseStartDate > now) {
+		uni.showToast({ title: '培训未开始', icon: 'none' });
+		return;
+	}
+	if (raw.courseEndDate < now) return;
+	uni.navigateTo({ url: `/pages/mine/online-course/start-learn?from=study&id=${item.id}` });
 };
 
 const onExamCardTap = (item) => {
-	if (item.ended) return;
-	uni.navigateTo({
-		url: '/pages/mine/learning-center/start-exam/start-exam',
-	});
+	if (item.ended || !item.canEnter) return;
+	const q = [
+		`examAccountId=${encodeURIComponent(item.examAccountId || item.id)}`,
+		`taskId=${encodeURIComponent(item.taskId || '')}`,
+		`title=${encodeURIComponent(item.title)}`,
+	].join('&');
+	uni.navigateTo({ url: `/pages/mine/learning-center/start-exam/start-exam?${q}` });
 };
 
-const onTrainCardTap = (item) => {
-	if (item.ended) return;
-	uni.navigateTo({
-		url: '/pages/mine/online-course/start-learn',
-	});
+const onExamRecordTap = (item) => {
+	const q = [
+		`examAccountId=${encodeURIComponent(item.examAccountId || item.id)}`,
+		`examName=${encodeURIComponent(item.title)}`,
+	].join('&');
+	uni.navigateTo({ url: `/pages/mine/learning-center/exam-record/exam-record?${q}` });
 };
 </script>
 
@@ -709,7 +689,17 @@ const onTrainCardTap = (item) => {
 	flex-direction: column;
 }
 
+.course-title-row {
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12rpx;
+}
+
 .course-title {
+	flex: 1;
+	min-width: 0;
 	font-size: 30rpx;
 	font-weight: 600;
 	color: #1a1a1a;
@@ -719,6 +709,12 @@ const onTrainCardTap = (item) => {
 	-webkit-box-orient: vertical;
 	line-clamp: 2;
 	-webkit-line-clamp: 2;
+}
+
+.exam-record-link {
+	flex-shrink: 0;
+	font-size: 24rpx;
+	color: #3278ee;
 }
 
 .course-meta {
@@ -837,12 +833,15 @@ const onTrainCardTap = (item) => {
 	gap: 20rpx;
 }
 
+/* 每行最多 3 个选项，超出自动换行（如考试结果 5 项：3+2） */
 .filter-options--triple {
-	flex-wrap: nowrap;
+	flex-wrap: wrap;
 }
 
 .filter-options--triple .filter-chip {
-	flex: 1 1 0;
+	flex: 0 0 calc((100% - 40rpx) / 3);
+	width: calc((100% - 40rpx) / 3);
+	max-width: calc((100% - 40rpx) / 3);
 	min-width: 0;
 }
 

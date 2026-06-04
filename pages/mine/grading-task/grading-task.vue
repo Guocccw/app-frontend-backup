@@ -1,12 +1,12 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="阅卷任务" back-text="返回" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar title="阅卷任务" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="toolbar">
 			<view class="search-box">
 				<uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
 				<input class="search-input" type="text" confirm-type="search" placeholder="请输入姓名"
-					placeholder-class="search-placeholder" v-model="keyword" />
+					placeholder-class="search-placeholder" v-model="keyword" @confirm="onSearchConfirm" />
 				<view v-if="keyword.trim()" class="search-clear" hover-class="search-clear--active" @tap="keyword = ''">
 					<uni-icons type="clear" size="18" color="#b8c1cc" />
 				</view>
@@ -14,17 +14,21 @@
 		</view>
 
 		<view class="tabs">
-			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'pending' }" @tap="activeTab = 'pending'">
+			<!-- activeTab = 'pending' -->
+			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'pending' }" @tap="activeTabClick('pending')">
 				<text class="tab-text">待阅卷</text>
 				<view v-if="pendingTotal > 0" class="tab-badge">{{ pendingTotal > 99 ? '99+' : pendingTotal }}</view>
 			</view>
-			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'done' }" @tap="activeTab = 'done'">
+			<!-- activeTab = 'done -->
+			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'done' }" @tap="activeTabClick('done')">
 				<text class="tab-text">已阅卷</text>
 				<uni-icons v-if="gradedTotal > 0" class="tab-side-icon" type="checkbox-filled" size="16" color="#3278ee" />
 			</view>
 		</view>
 
-		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false">
+		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
+			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
+			@scrolltolower="loadMore">
 			<view v-for="item in displayList" :key="item.id" class="task-card" hover-class="task-card--active">
 				<view class="task-main">
 					<view class="info-row">
@@ -43,6 +47,10 @@
 						<text class="info-label">提交时间</text>
 						<text class="info-value info-value--time">{{ item.submitTime }}</text>
 					</view>
+					<view v-if="activeTab === 'done' && item.judgeTime" class="info-row">
+						<text class="info-label">阅卷时间</text>
+						<text class="info-value info-value--time">{{ item.judgeTime }}</text>
+					</view>
 				</view>
 				<view class="task-aside">
 					<view class="status-pill" :class="item.status === 'pending' ? 'status-pill--pending' : 'status-pill--done'">
@@ -54,7 +62,7 @@
 				</view>
 			</view>
 
-			<view v-if="!displayList.length" class="empty-tip">
+			<view v-if="!listLoading && !displayList.length" class="empty-tip">
 				<uni-icons type="info" size="40" color="#d9d9d9" />
 				<text class="empty-tip-text">{{ emptyHint }}</text>
 			</view>
@@ -64,91 +72,164 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+import {
+	buildJudgeListCondition,
+	fetchGradingPage,
+	mapGradedTask,
+	mapPendingTask,
+} from '@/utils/grading-task.js';
+
+const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const judgeId = computed(() => userStore.userInfo?.accountId || userStore.userInfo?.id || '');
 
 const keyword = ref('');
 const activeTab = ref('pending');
 
-/** 接入接口后改为请求结果；当前为原型演示数据 */
-const taskList = ref([
-	{
-		id: '1',
-		examName: '安全培训考试',
-		name: '张三',
-		dept: '人事部',
-		submitTime: '2022-09-20 12:00:00',
-		status: 'pending',
-	},
-	{
-		id: '2',
-		examName: '安全培训考试',
-		name: '李四',
-		dept: '生产一部',
-		submitTime: '2022-09-20 11:30:00',
-		status: 'pending',
-	},
-	{
-		id: '3',
-		examName: '设备操作规程考核',
-		name: '王五',
-		dept: '设备管理部设备管理室',
-		submitTime: '2022-09-19 16:20:00',
-		status: 'pending',
-	},
-	{
-		id: '4',
-		examName: '消防安全知识测验',
-		name: '赵六',
-		dept: '安环部',
-		submitTime: '2022-09-19 09:15:00',
-		status: 'graded',
-		score: 88,
-	},
-	{
-		id: '5',
-		examName: '安全培训考试',
-		name: '钱七',
-		dept: '仓储中心',
-		submitTime: '2022-09-18 14:00:00',
-		status: 'graded',
-		score: 92,
-	},
-]);
+const pendingList = ref([]);
+const gradedList = ref([]);
+const displayList = computed(() => (activeTab.value === 'pending' ? pendingList.value : gradedList.value));
 
-const pendingTotal = computed(() => taskList.value.filter((t) => t.status === 'pending').length);
-const gradedTotal = computed(() => taskList.value.filter((t) => t.status === 'graded').length);
+const pendingTotal = ref(0);
+const gradedTotal = ref(0);
 
-const displayList = computed(() => {
-	const k = keyword.value.trim();
-	const byTab = taskList.value.filter((t) =>
-		activeTab.value === 'pending' ? t.status === 'pending' : t.status === 'graded'
-	);
-	if (!k) return byTab;
-	return byTab.filter((t) => t.name.includes(k));
-});
+const pendingPage = ref(0);
+const gradedPage = ref(0);
+const pendingNoMore = ref(false);
+const gradedNoMore = ref(false);
+const listLoading = ref(false);
+const loadMoreLoading = ref(false);
+const isRefreshing = ref(false);
+
+const listCondition = computed(() =>
+	buildJudgeListCondition(orgId.value, judgeId.value, keyword.value)
+);
 
 const emptyHint = computed(() => {
 	if (keyword.value.trim()) return '未找到匹配的姓名';
 	return activeTab.value === 'pending' ? '暂无待阅卷任务' : '暂无已阅卷记录';
 });
 
-const onPrimaryAction = (item) => {
-	if (item.status === 'graded') {
-		uni.showToast({
-			title: '查看详情（待对接）',
-			icon: 'none',
+const loadPendingList = async (isRefresh) => {
+	listLoading.value = pendingPage.value === 0;
+	try {
+		await fetchGradingPage({
+			request: API.gradingTask.searchPostUnFinish,
+			condition: listCondition.value,
+			pageNo: pendingPage,
+			list: pendingList,
+			noMore: pendingNoMore,
+			mapRow: mapPendingTask,
+			isRefresh,
+			onTotal: (n) => {
+				pendingTotal.value = n;
+			},
 		});
+	} catch (e) {
+		uni.showToast({ title: '待阅卷列表加载失败', icon: 'none' });
+	} finally {
+		listLoading.value = false;
+	}
+};
+
+const loadGradedList = async (isRefresh) => {
+	listLoading.value = gradedPage.value === 0;
+	try {
+		await fetchGradingPage({
+			request: API.gradingTask.searchPostFinish,
+			condition: listCondition.value,
+			pageNo: gradedPage,
+			list: gradedList,
+			noMore: gradedNoMore,
+			mapRow: mapGradedTask,
+			isRefresh,
+			onTotal: (n) => {
+				gradedTotal.value = n;
+			},
+		});
+	} catch (e) {
+		uni.showToast({ title: '已阅卷列表加载失败', icon: 'none' });
+	} finally {
+		listLoading.value = false;
+	}
+};
+
+const reloadCurrentList = async (isRefresh = false) => {
+	if (activeTab.value === 'pending') {
+		await loadPendingList(isRefresh);
 		return;
 	}
+	await loadGradedList(isRefresh);
+};
+
+const activeTabClick = (tab) => {
+	if (activeTab.value === tab) return;
+	activeTab.value = tab;
+	reloadCurrentList(true);
+};
+
+const onSearchConfirm = () => reloadCurrentList(true);
+
+const onRefresh = async () => {
+	isRefreshing.value = true;
+	try {
+		await reloadCurrentList(true);
+	} finally {
+		isRefreshing.value = false;
+	}
+};
+
+const onRefreshRestore = () => {
+	isRefreshing.value = false;
+};
+
+const loadMore = async () => {
+	const noMore = activeTab.value === 'pending' ? pendingNoMore.value : gradedNoMore.value;
+	if (noMore || loadMoreLoading.value || listLoading.value) return;
+	loadMoreLoading.value = true;
+	try {
+		await reloadCurrentList(false);
+	} finally {
+		loadMoreLoading.value = false;
+	}
+};
+
+onMounted(() => reloadCurrentList(true));
+
+const goMarkingPage = (item, isMark) => {
 	const q = [
 		`taskId=${encodeURIComponent(item.id)}`,
 		`examName=${encodeURIComponent(item.examName)}`,
 		`studentName=${encodeURIComponent(item.name)}`,
 		`dept=${encodeURIComponent(item.dept)}`,
+		`isMark=${isMark ? '1' : '0'}`,
 	].join('&');
-	uni.navigateTo({
-		url: `/pages/mine/grading-task/marking/marking?${q}`,
-	});
+	uni.navigateTo({ url: `/pages/mine/grading-task/marking/marking?${q}` });
+};
+
+const onPrimaryAction = async (item) => {
+	if (item.status === 'graded') {
+		goMarkingPage(item, false);
+		return;
+	}
+	try {
+		const res = await API.gradingTask.checkJudgePaperStatus(item.id);
+		const locked = res.status === 'success' && !!res.data;
+		if (locked) {
+			uni.showModal({
+				title: '阅卷校验',
+				content: '当前试卷已有人正在阅卷，请勿重复阅卷。',
+				showCancel: false,
+			});
+			return;
+		}
+		goMarkingPage(item, true);
+	} catch (e) {
+		uni.showToast({ title: '阅卷校验失败', icon: 'none' });
+	}
 };
 </script>
 
@@ -163,6 +244,7 @@ const onPrimaryAction = (item) => {
 
 .toolbar {
 	padding: 16rpx 24rpx 8rpx;
+	background: #ffffff;
 }
 
 .search-box {
@@ -170,7 +252,7 @@ const onPrimaryAction = (item) => {
 	align-items: center;
 	height: 72rpx;
 	padding: 0 24rpx;
-	background: #ffffff;
+	background: #f2f4f7;
 	border-radius: 36rpx;
 	box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
 }
@@ -212,7 +294,7 @@ const onPrimaryAction = (item) => {
 	align-items: center;
 	padding: 12rpx 24rpx 20rpx;
 	gap: 100rpx;
-	background: transparent;
+	background: #ffffff;
 }
 
 .tab-item {
@@ -266,7 +348,7 @@ const onPrimaryAction = (item) => {
 	flex: 1;
 	height: 0;
 	box-sizing: border-box;
-	padding: 0 24rpx;
+	padding: 10rpx 24rpx;
 }
 
 .task-card {

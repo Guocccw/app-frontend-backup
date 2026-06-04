@@ -1,85 +1,92 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="阅卷" back-text="返回" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar :title="navTitle" :show-back="true" bg-color="#ffffff" :blur="false" />
 
-		<scroll-view class="body" scroll-y :show-scrollbar="false">
-			<view class="exam-banner">
-				<text class="exam-title">{{ examName }}</text>
-				<view class="exam-meta">
-					<text class="meta-line">姓名：{{ studentName }}</text>
-					<text class="meta-line">部门/供应商：{{ studentDept }}</text>
-				</view>
-			</view>
-
-			<view v-if="currentQuestion" class="card">
-				<text class="q-title">{{ questionTitleLine }}</text>
-
-				<view class="score-block">
-					<text class="score-label"><text class="req-star">*</text>得分：</text>
-					<input class="score-input" type="digit" :placeholder="`0～${currentQuestion.maxScore}`"
-						placeholder-class="score-placeholder" v-model="scoreDraft" @blur="normalizeScoreInput" />
-					<text class="score-suffix">/ {{ currentQuestion.maxScore }} 分</text>
-				</view>
-
-				<view class="answer-block">
-					<text class="answer-caption">【员工答案】</text>
-					<text class="answer-text">{{ currentQuestion.studentAnswer || '—' }}</text>
-				</view>
-				<view class="answer-block answer-block--ref">
-					<text class="answer-caption">【正确答案】</text>
-					<text class="answer-text">{{ currentQuestion.standardAnswer || '—' }}</text>
-				</view>
-			</view>
-
-			<view class="scroll-bottom-space" />
-		</scroll-view>
-
-		<view class="footer safe-bottom">
-			<view class="btn btn-prev" :class="{ 'btn-prev--on': canPrev, 'btn--disabled': !canPrev }"
-				:hover-class="canPrev ? 'btn--active' : ''" @tap="goPrev">
-				<text class="btn-text" :class="{ 'btn-text--muted': !canPrev, 'btn-text--outline': canPrev }">上一题</text>
-			</view>
-			<view class="btn" :class="isLast ? 'btn-submit' : 'btn-next'" hover-class="btn--active" @tap="goNextOrSubmit">
-				<text class="btn-text btn-text--on-primary">{{ isLast ? '阅卷提交' : '下一题' }}</text>
-			</view>
+		<view v-if="pageLoading" class="loading-wrap">
+			<text class="loading-text">加载中...</text>
 		</view>
+
+		<template v-else>
+			<scroll-view class="body" scroll-y :show-scrollbar="false">
+				<view class="exam-banner">
+					<text class="exam-title">{{ examName }}</text>
+					<view class="exam-meta">
+						<text class="meta-line">姓名：{{ studentName }}</text>
+						<text class="meta-line">部门/供应商：{{ studentDept }}</text>
+					</view>
+				</view>
+
+				<view v-if="currentQuestion" class="card">
+					<text class="q-title">{{ questionTitleLine }}</text>
+
+					<view class="score-block">
+						<text class="score-label"><text class="req-star">*</text>得分：</text>
+						<input class="score-input" type="digit" :disabled="!isMarkMode"
+							:placeholder="`0～${currentQuestion.maxScore}`" placeholder-class="score-placeholder"
+							v-model="scoreDraft" @blur="normalizeScoreInput" />
+						<text class="score-suffix">/ {{ currentQuestion.maxScore }} 分</text>
+					</view>
+
+					<view class="answer-block">
+						<text class="answer-caption">【员工答案】</text>
+						<text class="answer-text">{{ currentQuestion.studentAnswer || '—' }}</text>
+					</view>
+					<view class="answer-block answer-block--ref">
+						<text class="answer-caption">【正确答案】</text>
+						<text class="answer-text">{{ currentQuestion.standardAnswer || '—' }}</text>
+					</view>
+				</view>
+
+				<view v-else class="empty-tip">
+					<text class="empty-tip-text">暂无题目</text>
+				</view>
+
+				<view class="scroll-bottom-space" />
+			</scroll-view>
+
+			<view class="footer safe-bottom">
+				<view class="btn btn-prev" :class="{ 'btn-prev--on': canPrev, 'btn--disabled': !canPrev }"
+					:hover-class="canPrev ? 'btn--active' : ''" @tap="goPrev">
+					<text class="btn-text" :class="{ 'btn-text--muted': !canPrev, 'btn-text--outline': canPrev }">上一题</text>
+				</view>
+				<view v-if="isMarkMode" class="btn" :class="isLast ? 'btn-submit' : 'btn-next'" hover-class="btn--active"
+					@tap="goNextOrSubmit">
+					<text class="btn-text btn-text--on-primary">{{ isLast ? '阅卷提交' : '下一题' }}</text>
+				</view>
+				<view v-else class="btn" :class="isLast ? 'btn-close' : 'btn-next'" hover-class="btn--active"
+					@tap="goNextOrClose">
+					<text class="btn-text btn-text--on-primary">{{ isLast ? '关闭' : '下一题' }}</text>
+				</view>
+			</view>
+		</template>
 	</view>
 </template>
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { onLoad, onUnload } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import {
+	applyScoresToForm,
+	mapPaperQuestions,
+	validateQuestionScore,
+} from '@/utils/grading-task.js';
 
-const taskId = ref('');
-const examName = ref('考试名称');
+const paperId = ref('');
+const isMarkMode = ref(false);
+const needCloseLock = ref(true);
+
+const examName = ref('—');
 const studentName = ref('—');
 const studentDept = ref('—');
 
-/** 接入接口后由接口填充；当前与原型一致的演示数据 */
-const questions = ref([
-	{
-		id: 'q1',
-		order: 1,
-		typeLabel: '问答题',
-		content: '用户考试所用试卷完全相同是哪种类型的试卷',
-		maxScore: 5,
-		studentAnswer: '212233',
-		standardAnswer: '多种类型满足。',
-	},
-	{
-		id: 'q2',
-		order: 2,
-		typeLabel: '问答题',
-		content: '请简述本岗位安全操作的第一条要点。',
-		maxScore: 10,
-		studentAnswer: '佩戴防护用品。',
-		standardAnswer: '作业前检查设备与环境，确认无异常后再操作。',
-	},
-]);
-
+const pageLoading = ref(true);
+const submitting = ref(false);
+const paperForm = ref(null);
+const questions = ref([]);
 const currentIndex = ref(0);
-/** 每题得分字符串，与 questions 下标对齐 */
-const scores = ref(questions.value.map(() => ''));
+
+const navTitle = computed(() => (isMarkMode.value ? '阅卷' : '查看阅卷'));
 
 const currentQuestion = computed(() => questions.value[currentIndex.value] ?? null);
 
@@ -91,12 +98,16 @@ const questionTitleLine = computed(() => {
 
 const scoreDraft = computed({
 	get() {
-		return scores.value[currentIndex.value] ?? '';
+		return questions.value[currentIndex.value]?.myScore ?? '';
 	},
 	set(v) {
-		const next = [...scores.value];
-		next[currentIndex.value] = typeof v === 'string' ? v : '';
-		scores.value = next;
+		const list = [...questions.value];
+		if (!list[currentIndex.value]) return;
+		list[currentIndex.value] = {
+			...list[currentIndex.value],
+			myScore: typeof v === 'string' ? v : '',
+		};
+		questions.value = list;
 	},
 });
 
@@ -104,7 +115,7 @@ const canPrev = computed(() => currentIndex.value > 0);
 const isLast = computed(() => currentIndex.value >= questions.value.length - 1);
 
 function decodeParam(v) {
-	if (v === undefined || v === null) return '';
+	if (v == null) return '';
 	try {
 		return decodeURIComponent(String(v));
 	} catch {
@@ -112,58 +123,80 @@ function decodeParam(v) {
 	}
 }
 
+function syncQuestionsFromForm(form) {
+	paperForm.value = form;
+	questions.value = mapPaperQuestions(form);
+	currentIndex.value = 0;
+}
+
+async function loadPaper() {
+	pageLoading.value = true;
+	try {
+		const res = isMarkMode.value
+			? await API.gradingTask.judgeOpt(paperId.value)
+			: await API.gradingTask.getPaperDetail(paperId.value);
+		if (res.status !== 'success' || !res.data) {
+			throw new Error('load failed');
+		}
+		syncQuestionsFromForm(res.data);
+	} catch (e) {
+		uni.showToast({ title: '试卷加载失败', icon: 'none' });
+		setTimeout(() => uni.navigateBack(), 1500);
+	} finally {
+		pageLoading.value = false;
+	}
+}
+
 onLoad((options) => {
-	taskId.value = decodeParam(options?.taskId);
-	const en = decodeParam(options?.examName);
-	const sn = decodeParam(options?.studentName);
-	const dp = decodeParam(options?.dept);
-	if (en) examName.value = en;
-	if (sn) studentName.value = sn;
-	if (dp) studentDept.value = dp;
+	paperId.value = decodeParam(options?.taskId || options?.id);
+	isMarkMode.value = options?.isMark === '1' || options?.isMark === 'true';
+	if (decodeParam(options?.examName)) examName.value = decodeParam(options.examName);
+	if (decodeParam(options?.studentName)) studentName.value = decodeParam(options.studentName);
+	if (decodeParam(options?.dept)) studentDept.value = decodeParam(options.dept);
+	if (paperId.value) loadPaper();
 });
 
-function parseScoreNum(raw) {
-	const t = String(raw ?? '').trim();
-	if (!t) return null;
-	const n = Number.parseFloat(t);
-	if (!Number.isFinite(n)) return null;
-	return n;
-}
+onUnload(() => {
+	if (!needCloseLock.value || !isMarkMode.value || !paperId.value) return;
+	API.gradingTask.closeJudgeOpt(paperId.value).catch(() => {});
+});
 
 function normalizeScoreInput() {
 	const q = currentQuestion.value;
-	if (!q) return;
-	const n = parseScoreNum(scoreDraft.value);
-	if (n === null) return;
-	const clamped = Math.min(Math.max(n, 0), q.maxScore);
-	const next = [...scores.value];
-	next[currentIndex.value] = String(clamped);
-	scores.value = next;
+	if (!q || !isMarkMode.value) return;
+	const check = validateQuestionScore(scoreDraft.value, q.maxScore);
+	if (!check.ok) return;
+	const list = [...questions.value];
+	list[currentIndex.value] = { ...list[currentIndex.value], myScore: String(check.value) };
+	questions.value = list;
 }
 
 function validateCurrentScore() {
 	const q = currentQuestion.value;
 	if (!q) return false;
-	const raw = String(scores.value[currentIndex.value] ?? '').trim();
-	if (!raw) {
-		uni.showToast({ title: '请填写本题得分', icon: 'none' });
+	const check = validateQuestionScore(q.myScore, q.maxScore);
+	if (!check.ok) {
+		uni.showToast({ title: check.message, icon: 'none' });
 		return false;
 	}
-	const n = parseScoreNum(raw);
-	if (n === null) {
-		uni.showToast({ title: '得分格式不正确', icon: 'none' });
-		return false;
-	}
-	if (n < 0 || n > q.maxScore) {
-		uni.showToast({ title: `得分需在 0～${q.maxScore} 之间`, icon: 'none' });
-		return false;
-	}
+	const list = [...questions.value];
+	list[currentIndex.value] = { ...list[currentIndex.value], myScore: String(check.value) };
+	questions.value = list;
 	return true;
 }
 
 function goPrev() {
 	if (!canPrev.value) return;
 	currentIndex.value -= 1;
+}
+
+function goNextOrClose() {
+	if (!isLast.value) {
+		currentIndex.value += 1;
+		return;
+	}
+	needCloseLock.value = false;
+	uni.navigateBack();
 }
 
 function goNextOrSubmit() {
@@ -173,22 +206,37 @@ function goNextOrSubmit() {
 		return;
 	}
 	uni.showModal({
-		title: '提交阅卷',
-		content: '确定提交本次阅卷结果吗？',
+		title: '确认是否提交？',
+		content: '提交后将完成本次阅卷',
+		cancelText: '继续阅卷',
+		confirmText: '提交',
 		success: (res) => {
 			if (!res.confirm) return;
-			// TODO: 调用提交接口 taskId + scores + question ids
-			const payload = questions.value.map((q, i) => ({
-				questionId: q.id,
-				score: parseScoreNum(scores.value[i]),
-			}));
-			console.log('[marking] submit', { taskId: taskId.value, payload });
-			uni.showToast({ title: '提交成功', icon: 'success' });
-			setTimeout(() => {
-				uni.navigateBack();
-			}, 1200);
+			doSubmit();
 		},
 	});
+}
+
+async function doSubmit() {
+	if (submitting.value || !paperForm.value) return;
+	submitting.value = true;
+	try {
+		const payload = applyScoresToForm(
+			JSON.parse(JSON.stringify(paperForm.value)),
+			questions.value
+		);
+		const res = await API.gradingTask.submitJudge(payload);
+		if (res.status !== 'success') {
+			throw new Error('submit failed');
+		}
+		needCloseLock.value = false;
+		uni.showToast({ title: '提交成功', icon: 'success' });
+		setTimeout(() => uni.navigateBack(), 1200);
+	} catch (e) {
+		uni.showToast({ title: '提交失败', icon: 'none' });
+	} finally {
+		submitting.value = false;
+	}
 }
 </script>
 
@@ -199,6 +247,18 @@ function goNextOrSubmit() {
 	height: 100vh;
 	background: $appBgColor;
 	box-sizing: border-box;
+}
+
+.loading-wrap {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.loading-text {
+	font-size: 28rpx;
+	color: #b8c1cc;
 }
 
 .body {
@@ -326,6 +386,16 @@ function goNextOrSubmit() {
 	color: #3278ee;
 }
 
+.empty-tip {
+	padding: 48rpx 0;
+	text-align: center;
+}
+
+.empty-tip-text {
+	font-size: 28rpx;
+	color: #b8c1cc;
+}
+
 .scroll-bottom-space {
 	height: 32rpx;
 }
@@ -340,10 +410,6 @@ function goNextOrSubmit() {
 	padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
 	background: #ffffff;
 	box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
-}
-
-.safe-bottom {
-	box-sizing: border-box;
 }
 
 .btn {
@@ -372,6 +438,10 @@ function goNextOrSubmit() {
 
 .btn-submit {
 	background: linear-gradient(180deg, #ff8c42 0%, #ff6b35 100%);
+}
+
+.btn-close {
+	background: #8c8c8c;
 }
 
 .btn--disabled {

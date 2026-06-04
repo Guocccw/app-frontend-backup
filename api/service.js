@@ -301,7 +301,8 @@ export function uploadFile(options) {
 
         if (res?.statusCode === 200) {
           // res.data: 开发者服务器返回的数据
-          const resData = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+          const resData =
+            typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
           if (resData?.status === 'success') {
             resolve(resData);
             return;
@@ -381,6 +382,15 @@ export const UPLOAD = async (url, data, settings) => {
   return await uploadFile({
     url,
     data,
+    settings,
+  });
+};
+
+export const PUT = async (url, data, settings) => {
+  return await fetch({
+    url,
+    data,
+    method: 'PUT',
     settings,
   });
 };

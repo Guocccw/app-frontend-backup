@@ -55,6 +55,7 @@ const hasDrawn = ref(false);
 let examTitle = '';
 let durationMin = 30;
 let questionCount = 20;
+let historyId = '';
 
 function parseIntParam(v, fallback) {
   if (v === undefined || v === null || v === '') return fallback;
@@ -120,13 +121,21 @@ onLoad((options) => {
   }
   durationMin = parseIntParam(options?.durationMin, durationMin);
   questionCount = parseIntParam(options?.questionCount, questionCount);
+  if (options?.historyId) {
+    try {
+      historyId = decodeURIComponent(options.historyId);
+    } catch {
+      historyId = options.historyId;
+    }
+  }
 
   const cached = readCachedSignature();
   if (cached) {
     const q =
       `title=${encodeURIComponent(examTitle)}` +
       `&durationMin=${durationMin}` +
-      `&questionCount=${questionCount}`;
+      `&questionCount=${questionCount}` +
+      `&historyId=${encodeURIComponent(historyId)}`;
     uni.redirectTo({
       url: `/pages/mine/learning-center/my-exam/my-exam?${q}`,
     });
@@ -184,7 +193,8 @@ function goExam() {
   const q =
     `title=${encodeURIComponent(examTitle)}` +
     `&durationMin=${durationMin}` +
-    `&questionCount=${questionCount}`;
+    `&questionCount=${questionCount}` +
+    `&historyId=${encodeURIComponent(historyId)}`;
   uni.redirectTo({
     url: `/pages/mine/learning-center/my-exam/my-exam?${q}`,
   });

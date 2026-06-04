@@ -167,9 +167,6 @@ const createFeatureDemoList = () => [
     label: t('system.homeFeatureHazardManagement'),
     icon: '/static/image/menu/feature-4.png',
     isDemo: true,
-    appRegistryMatched: true,
-    appNavigateUrl: '/pages/hidden-danger-manage/hidden-danger-manage',
-    url: '/pages/hidden-danger-manage/hidden-danger-manage',
   },
   {
     key: '5',

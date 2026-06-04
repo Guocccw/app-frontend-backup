@@ -1,9 +1,7 @@
 <template>
 	<view class="hd-page">
 		<view class="hd-header app-gradient-header" :class="{ 'hd-header--gap': !filterVisible }">
-			<custom-nav-bar :title="isPageTitleHidden ? '' : '隐患记录'" :show-back="true"
-				:bg-color="isPageTitleHidden ? '#ffffff' : 'transparent'"
-				:tint-color="isPageTitleHidden ? '#333333' : '#ffffff'" :blur="false" />
+			<custom-nav-bar title="隐患记录" :showBack="true" bgColor="transparent" :tint-color="'#ffffff'" :blur="false" />
 
 			<view class="hd-search-row">
 				<view class="hd-search-box">
@@ -25,7 +23,7 @@
 					<view class="hd-tabs-inner">
 						<view v-for="(tab, index) in tabs" :key="tab.key" class="hd-tab"
 							:class="{ 'hd-tab--active': activeTabIndex === index }" hover-class="hd-tab--hover" :hover-stay-time="100"
-							@click="onTabChange(index)">
+							@click="onTabChange(tab, index)">
 							<text class="hd-tab-txt">{{ tab.label }}</text>
 							<view v-if="tab.badge" class="hd-tab-badge">{{ tab.badge }}</view>
 						</view>
@@ -42,7 +40,7 @@
 					<text class="hd-filter-section-title">状态</text>
 					<view class="hd-filter-tags">
 						<view v-for="opt in statusOptions" :key="opt.value" class="hd-filter-tag"
-							:class="{ 'hd-filter-tag--active': draftStatus === opt.value }" hover-class="hd-filter-tag--hover"
+							:class="{ 'hd-filter-tag--active': isDraftStatusActive(opt.value) }" hover-class="hd-filter-tag--hover"
 							:hover-stay-time="100" @click="onSelectStatus(opt.value)">
 							<text class="hd-filter-tag-txt">{{ opt.label }}</text>
 						</view>
@@ -62,24 +60,24 @@
 		</view>
 
 		<view class="hd-body">
-			<scroll-view class="hd-list-scroll" scroll-y :show-scrollbar="false" refresher-enabled
-				:refresher-triggered="refresherTriggered" @scroll="onListScroll" @refresherrefresh="onPullRefresh"
-				@refresherrestore="onRefreshRestore">
+			<scroll-view class="hd-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
+				:refresher-triggered="refresherTriggered" @scroll="onListScroll" @scrolltolower="loadMore"
+				@refresherrefresh="onPullRefresh" @refresherrestore="onRefreshRestore">
 				<view class="hd-list-pad">
 					<view v-if="loading" class="loading-wrap">
 						<u-loading-icon mode="circle" size="40"></u-loading-icon>
 					</view>
-					<view v-else-if="displayList.length === 0" class="hd-empty">
+					<view v-else-if="recordList.length === 0" class="hd-empty">
 						<u-empty mode="list" text="暂无隐患记录" margin-top="80" />
 					</view>
 
 					<template v-else>
-						<view v-for="item in displayList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
+						<view v-for="item in recordList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
 							:hover-stay-time="100" @click="onCardClick(item)">
 							<view class="hd-card-head">
-								<text class="hd-card-title">{{ item.title }}</text>
+								<text class="hd-card-title">{{ item.equipmentTitle }}</text>
 								<view class="hd-tag" :class="item.tagClass">
-									<text class="hd-tag-txt">{{ item.statusLabel }}</text>
+									<text class="hd-tag-txt">{{ getStatusLabel(item.status) }}</text>
 								</view>
 							</view>
 							<view class="hd-card-meta">
@@ -90,28 +88,37 @@
 							<view class="hd-card-foot">
 								<view class="hd-time-wrap">
 									<u-icon name="clock" size="24rpx" color="#999999" />
-									<text class="hd-time-txt">{{ item.timeText }}</text>
+									<text class="hd-time-txt">{{ formatFindDate(item.findDate) }}</text>
 								</view>
 								<u-icon v-if="item.showArrow" name="arrow-right" size="28rpx" color="#cccccc" />
 							</view>
 						</view>
+						<view v-if="recordList.length" class="hd-load-more">
+							<text v-if="noMore" class="hd-load-more-txt">没有更多了</text>
+							<text v-else-if="loadMoreLoading" class="hd-load-more-txt">加载中...</text>
+						</view>
 					</template>
 
-
-					<view v-if="!loading && displayList.length > 0" class="hd-list-footer-space" />
+					<view v-if="!loading && recordList.length > 0" class="hd-list-footer-space" />
 				</view>
 			</scroll-view>
 			<view v-if="filterVisible" class="hd-filter-mask" @click="closeFilter" />
 		</view>
 
-		<view class="hd-fab" hover-class="hd-fab--active" :hover-stay-time="100" @click="onCreateTap">
+		<view class="hd-fab" v-if="activeProcessTodo === '1'" hover-class="hd-fab--active" :hover-stay-time="100"
+			@click="onCreateTap">
 			<u-icon name="plus" color="#ffffff" size="48rpx" />
 		</view>
 	</view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed } from 'vue';
+import { onLoad, onShow } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
 /** 搜索关键词：后续对接列表接口时作为 query 参数 */
 const searchKeyword = ref('');
@@ -122,105 +129,129 @@ const refresherTriggered = ref(false);
 const NAV_ELEVATE_SCROLL_TOP = 20;
 const isPageTitleHidden = ref(false);
 
-const tabs = [
-	{ key: 'pending', label: '待我处理', badge: '99+' },
-	{ key: 'created', label: '已发起' },
-	{ key: 'done', label: '已处理' },
-	{ key: 'cc', label: '抄送我' },
-	{ key: 'all', label: '全部' }
-];
+/** tab.key -> processTodo：0 待我处理 / 1 已发起 / 2 已处理 / 3 抄送 */
+const TAB_PROCESS_TODO_MAP = {
+	waitForMeNum: '0',
+	inewlyCreatedNum: '1',
+	ihaveDealtWithNum: '2',
+	makeACopyForMeNum: '3'
+};
+
+const tabs = ref([
+	{ key: 'inewlyCreatedNum', label: '已发起', badge: '' },
+	{ key: 'waitForMeNum', label: '待我处理', badge: '' },
+	{ key: 'ihaveDealtWithNum', label: '已处理', badge: '' },
+	{ key: 'makeACopyForMeNum', label: '抄送', badge: '' }
+]);
+
+/** 当前列表对应的 processTodo，与 activeTabIndex 同步 */
+const activeProcessTodo = ref('1');
 
 
 const recordList = ref([
-	{
-		id: '1',
-		title: '[2111-AF01] 板式喂料机',
-		statusKey: 'new',
-		statusLabel: '新建',
-		tagClass: 'hd-tag--new',
-		nodeName: '初审',
-		initiatorName: '徐三三',
-		timeText: '2026.3.12 12:30:00',
-		showArrow: true
-	},
-	{
-		id: '2',
-		title: '[2111-AF01] 板式喂料机',
-		statusKey: 'returned',
-		statusLabel: '已退回',
-		tagClass: 'hd-tag--returned',
-		nodeName: '初审',
-		initiatorName: '徐三三',
-		timeText: '2026.3.12 12:30:00',
-		showArrow: true
-	},
-	{
-		id: '3',
-		title: '[2111-AF01] 板式喂料机',
-		statusKey: 'audit',
-		statusLabel: '待审核',
-		tagClass: 'hd-tag--audit',
-		nodeName: '初审',
-		initiatorName: '徐三三',
-		timeText: '2026.3.12 12:30:00',
-		showArrow: true
-	},
-	{
-		id: '4',
-		title: '[2111-AF01] 板式喂料机',
-		statusKey: 'processing',
-		statusLabel: '处理中',
-		tagClass: 'hd-tag--processing',
-		nodeName: '初审',
-		initiatorName: '徐三三',
-		timeText: '2026.3.12 12:30:00',
-		showArrow: true
-	},
-	{
-		id: '5',
-		title: '[2111-AF01] 板式喂料机',
-		statusKey: 'accepted',
-		statusLabel: '已验收',
-		tagClass: 'hd-tag--accepted',
-		nodeName: '初审',
-		initiatorName: '徐三三',
-		timeText: '2026.3.12 12:30:00',
-		showArrow: true
-	}
+
+
 ]);
 
 
 /** 状态筛选项：综合表示不过滤 */
 const statusOptions = [
 	{ value: 'all', label: '综合' },
-	{ value: 'new', label: '新建' },
-	{ value: 'returned', label: '已退回' },
-	{ value: 'audit', label: '待审核' },
-	{ value: 'processing', label: '处理中' },
-	{ value: 'done', label: '已处理' },
-	{ value: 'accepted', label: '已验收' }
+	{ value: 'XINJIAN', label: '新建' },
+	{ value: 'TUIHUI', label: '已退回' },
+	{ value: 'DAISHENHE', label: '待审核' },
+	{ value: 'YICHULI', label: '已处理' },
+	{ value: 'YIYANSHOU', label: '已验收' }
 ];
 
-const STATUS_LABEL_MAP = {
-	new: '新建',
-	returned: '已退回',
-	audit: '待审核',
-	processing: '处理中',
-	done: '已处理',
-	accepted: '已验收'
+/** 隐患单状态码 -> 展示文案（与后端 BugReportStatus 一致） */
+const BUG_REPORT_STATUS_LABEL = {
+	DAISHENHE: '待审核',
+	XINJIAN: '新建',
+	TUIHUI: '已退回',
+	YICHULI: '已处理',
+	YIYANSHOU: '已验收',
+	YISHENHE: '处理中'
+};
+
+/** 隐患单状态码 -> 列表角标样式类 */
+const BUG_REPORT_STATUS_TAG_CLASS = {
+	XINJIAN: 'hd-tag--new',
+	TUIHUI: 'hd-tag--returned',
+	DAISHENHE: 'hd-tag--audit',
+	YICHULI: 'hd-tag--accepted',
+	YIYANSHOU: 'hd-tag--accepted',
+	YISHENHE: 'hd-tag--processing'
+};
+
+/** 接口 status 转页面路由用的 statusKey */
+const BUG_REPORT_STATUS_KEY = {
+	XINJIAN: 'new',
+	TUIHUI: 'returned',
+	DAISHENHE: 'audit',
+	YICHULI: 'processing',
+	YIYANSHOU: 'accepted'
+};
+
+const normalizeStatusCode = (status) => (status ? String(status).toUpperCase() : '');
+
+const getStatusLabel = (status) => {
+	const code = normalizeStatusCode(status);
+	return BUG_REPORT_STATUS_LABEL[code] || status || '';
+};
+
+const getStatusTagClass = (status) => {
+	const code = normalizeStatusCode(status);
+	return BUG_REPORT_STATUS_TAG_CLASS[code] || '';
+};
+
+/** 列表项补充展示字段，避免模板内重复查找 */
+const normalizeBugReportItem = (item) => {
+	const code = normalizeStatusCode(item?.status);
+	const equipment = item?.equipment || {};
+	const equipmentCode = equipment.code || '';
+	const equipmentName = equipment.name || '';
+	const equipmentTitle = [equipmentCode, equipmentName].filter(Boolean).join(' ') || '--';
+	const finderName = item?.finderAccount?.personName || item?.submitAccount?.personName || '--';
+	const nodeName = item?.bugProcess?.businessStatus || item?.nodeName || '--';
+	return {
+		...item,
+		equipmentTitle,
+		initiatorName: finderName,
+		nodeName,
+		showArrow: true,
+		tagClass: getStatusTagClass(item?.status),
+		statusLabel: getStatusLabel(item?.status),
+		statusKey: BUG_REPORT_STATUS_KEY[code] || ''
+	};
+};
+
+/** 发现时间：接口为时间戳或 ISO 字符串，展示为 yyyy.MM.dd HH:mm:ss */
+const formatFindDate = (value) => {
+	if (!value) {
+		return '';
+	}
+	const date = new Date(value);
+	if (Number.isNaN(date.getTime())) {
+		return `${value}`;
+	}
+	const pad = (num) => String(num).padStart(2, '0');
+	return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
 const filterVisible = ref(false);
-const draftStatus = ref('all');
-const appliedStatus = ref('all');
 
-const displayList = computed(() => {
-	if (appliedStatus.value === 'all') {
-		return recordList.value;
+const draftStatuses = ref([]);
+const appliedStatuses = ref([]);
+
+const isDraftStatusActive = (value) => {
+	if (value === 'all') {
+		return draftStatuses.value.length === 0;
 	}
-	const label = STATUS_LABEL_MAP[appliedStatus.value];
-	return recordList.value.filter((item) => item.statusLabel === label);
-});
+	return draftStatuses.value.includes(value);
+};
+
+
 
 // 加载状态
 const loading = ref(false);
@@ -230,49 +261,20 @@ const isRefreshing = ref(false);
 
 // 分页参数
 const currentPage = ref(0);
-const pageSize = 10;
+const pageSize = 15;
 const totalElements = ref(0);
 
-const onTabChange = (index) => {
+const onTabChange = (tab, index) => {
 	if (activeTabIndex.value === index) {
 		return;
 	}
-	// debugger
 	activeTabIndex.value = index;
-	fetchHiddenDangerList(true)
+	activeProcessTodo.value = TAB_PROCESS_TODO_MAP[tab.key] || '0';
+	getHiddenDangerList(true);
 };
 
-const fetchHiddenDangerList = async (isRefresh = false) => {
-	if (isRefresh) {
-		currentPage.value = 0;
-		// recordList.value = [];
-		noMore.value = false;
-	}
-
-	loading.value = true;
-
-	try {
-
-	} catch (error) {
-		if (currentPage.value == 0) {
-			recordList.value = [];
-		}
-		noMore.value = true;
-	} finally {
-		setTimeout(() => {
-			loading.value = false;
-			loadMoreLoading.value = false;
-		}, 3000)
-
-	}
-}
-
 const onSearchConfirm = () => {
-	const kw = (searchKeyword.value || '').trim();
-	uni.showToast({
-		title: kw ? `搜索：${kw}` : '请输入查询条件',
-		icon: 'none'
-	});
+	getHiddenDangerList(true);
 };
 
 const onScanTap = () => {
@@ -286,7 +288,7 @@ const onFilterTap = () => {
 		closeFilter();
 		return;
 	}
-	draftStatus.value = appliedStatus.value;
+	draftStatuses.value = [...appliedStatuses.value];
 	filterVisible.value = true;
 };
 
@@ -295,45 +297,85 @@ const closeFilter = () => {
 };
 
 const onSelectStatus = (value) => {
-	draftStatus.value = value;
+	if (value === 'all') {
+		draftStatuses.value = [];
+		return;
+	}
+	const list = [...draftStatuses.value];
+	const index = list.indexOf(value);
+	if (index >= 0) {
+		list.splice(index, 1);
+	} else {
+		list.push(value);
+	}
+	draftStatuses.value = list;
 };
 
 const onFilterReset = () => {
-	draftStatus.value = 'all';
+	draftStatuses.value = [];
 };
 
 const onFilterConfirm = () => {
-	appliedStatus.value = draftStatus.value;
+	appliedStatuses.value = [...draftStatuses.value];
 	filterVisible.value = false;
+	getHiddenDangerList(true);
 };
 
-/** 进入隐患审核页（可编辑审核表单）的状态 */
-const REVIEW_NAV_STATUS_KEYS = ['new', 'returned', 'processing'];
+/** 进入隐患审核页（可编辑 + 工作流确认）的状态 */
+const REVIEW_NAV_STATUS_KEYS = [];
 
 /** 进入隐患信息页：待审核可撤回，已验收为只读详情 */
-const INFO_NAV_STATUS_KEYS = ['audit', 'accepted'];
+const INFO_NAV_STATUS_KEYS = ['accepted'];
 
 const onCardClick = (item) => {
+	const statusCode = normalizeStatusCode(item.status);
+	const isWaitForMe = activeProcessTodo.value === '0';
+	const isCreatedByMe = activeProcessTodo.value === '1';
+
+	if (statusCode === 'XINJIAN' || statusCode === 'TUIHUI') {
+		uni.navigateTo({
+			url: `/pages/hidden-danger-manage/add-hidden-danger?id=${item.id}`
+		});
+		return;
+	}
+
+	// 待审核：待我处理进审核页（工作流按钮）；已发起进详情（可撤回）
+	if (statusCode === 'DAISHENHE') {
+		if (isCreatedByMe) {
+			uni.navigateTo({
+				url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=audit`
+			});
+			return;
+		}
+		uni.navigateTo({
+			url: `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`
+		});
+		return;
+	}
+
+	if (statusCode === 'YISHENHE') {
+		uni.navigateTo({
+			url: `/pages/hidden-danger-manage/hidden-danger-processing?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`
+		});
+		return;
+	}
+
 	const statusKey = item?.statusKey;
 	if (!statusKey) {
+		uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
 		return;
 	}
 
-	if (REVIEW_NAV_STATUS_KEYS.includes(statusKey)) {
+	if (INFO_NAV_STATUS_KEYS.includes(statusKey) || statusCode === 'YICHULI') {
 		uni.navigateTo({
-			url: `/pages/hidden-danger-manage/hidden-danger-review/hidden-danger-review?id=${item.id}&status=${statusKey}`
+			url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey || 'accepted'}`
 		});
 		return;
 	}
 
-	if (INFO_NAV_STATUS_KEYS.includes(statusKey)) {
-		uni.navigateTo({
-			url: `/pages/hidden-danger-manage/hidden-danger-information/hidden-danger-information?id=${item.id}&status=${statusKey}`
-		});
-		return;
-	}
-
-	uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+	uni.navigateTo({
+		url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey}`
+	});
 };
 
 const onCreateTap = () => {
@@ -346,8 +388,7 @@ const onCreateTap = () => {
 const onPullRefresh = async () => {
 	refresherTriggered.value = true;
 	try {
-		await new Promise((r) => setTimeout(r, 600));
-		uni.showToast({ title: '已刷新', icon: 'none' });
+		await Promise.all([fetchBugReportWorkFlowCountStateNum(), getHiddenDangerList(true)]);
 	} finally {
 		refresherTriggered.value = false;
 	}
@@ -357,13 +398,218 @@ const onRefreshRestore = () => {
 	refresherTriggered.value = false;
 };
 
+/** 列表触底：加载下一页（与选择设备页一致，由 fetch 成功后推进 currentPage） */
+const loadMore = async () => {
+	if (noMore.value || loadMoreLoading.value || loading.value) {
+		return;
+	}
+	await getHiddenDangerList(false);
+};
+
 const onListScroll = (event) => {
 	const top = event?.detail?.scrollTop || 0;
 	isPageTitleHidden.value = top > NAV_ELEVATE_SCROLL_TOP;
 };
+/** 解析分页列表：兼容 data 为数组或 Page.content */
+const parseBugReportRows = (res) => {
+	if (Array.isArray(res?.data)) {
+		return res.data;
+	}
+	if (Array.isArray(res?.data?.content)) {
+		return res.data.content;
+	}
+	return [];
+};
 
-onMounted(() => {
-	// 预留：进入页拉取列表；当前使用静态演示数据还原 UI
+/** 组装列表/统计查询条件（与旧版 bugmain 一致：processTodo + 可选状态/搜索） */
+const buildListConditionChildren = () => {
+	// {  "condition":
+	// { "property": null, "value": null, "type": null, "operator": null, "connect": "OR",
+	//  "children": [{ "property": "equipment.code", "value": ["得到"],
+	// "operator": "LIKE", "connect": "SINGLE", "children": null },
+
+	const children = [
+		{
+			property: 'orgId',
+			value: [orgId.value],
+			operator: 'EQ',
+			connect: 'SINGLE',
+			children: null
+		},
+		{
+			property: 'isDelete',
+			value: [false],
+			operator: 'EQ',
+			connect: 'SINGLE',
+			children: null
+		},
+		{
+			property: 'processTodo',
+			value: [activeProcessTodo.value],
+			operator: 'IN',
+			connect: 'SINGLE',
+			children: null
+		}
+	];
+	if (appliedStatuses.value.length > 0) {
+
+		children.push({
+			property: 'status',
+			value: [...appliedStatuses.value],
+			operator: 'IN',
+			connect: 'SINGLE',
+			children: null
+		});
+	}
+	const kw = (searchKeyword.value || '').trim();
+	if (kw) {
+		children.push({
+			property: null,
+			value: null,
+			type: null,
+			operator: null,
+			connect: 'OR',
+			children: [
+				{
+					property: 'equipment.code',
+					value: [kw],
+					operator: 'LIKE',
+					connect: 'SINGLE',
+					children: null
+				},
+				{
+					property: 'equipment.name',
+					value: [kw],
+					operator: 'LIKE',
+					connect: 'SINGLE',
+					children: null
+				}
+			]
+		});
+	}
+	return children;
+};
+
+const fetchBugReportWorkFlowCountStateNum = async () => {
+	if (!orgId.value) {
+		return;
+	}
+	try {
+		const params = {
+			page: {
+				orders: [{ property: 'code', direction: 'DESC' }],
+				page: 0,
+				size: 15
+			},
+			condition: {
+				property: null,
+				value: null,
+				type: null,
+				operator: null,
+				connect: 'AND',
+				children: buildListConditionChildren().filter((node) => node.property !== 'processTodo')
+			},
+			addition: {}
+		};
+		const res = await API.hiddenDanger.getBugReportWorkFlowCountStateNum(params);
+		if (res.status === 'success' && res.data) {
+			tabs.value.forEach((tab) => {
+				const num = res.data[tab.key];
+				tab.badge = num > 0 ? String(num) : '';
+			});
+		}
+	} catch (error) {
+		console.error('[隐患记录] 统计数量失败:', error);
+	}
+};
+
+const getHiddenDangerList = async (isRefresh = false) => {
+	if (!orgId.value) {
+		recordList.value = [];
+		return;
+	}
+	if (isRefresh) {
+		currentPage.value = 0;
+		noMore.value = false;
+	} else if (loading.value || loadMoreLoading.value || noMore.value) {
+		return;
+	}
+	if (currentPage.value === 0) {
+		loading.value = true;
+	} else {
+		loadMoreLoading.value = true;
+	}
+	try {
+		const params = {
+			page: {
+				orders: [{ property: 'code', direction: 'DESC' }],
+				page: currentPage.value,
+				size: pageSize
+			},
+			condition: {
+				property: null,
+				value: null,
+				type: null,
+				operator: null,
+				connect: 'AND',
+				children: buildListConditionChildren()
+			},
+			addition: {}
+		};
+		const res = await API.shiftHandover.getBugReports(params);
+		const rawList = parseBugReportRows(res);
+		const list = rawList.map(normalizeBugReportItem);
+		if (isRefresh || currentPage.value === 0) {
+			recordList.value = list;
+		} else {
+			recordList.value = [...recordList.value, ...list];
+		}
+		const pageable = res.pageable || {};
+		totalElements.value = pageable.totalElements ?? 0;
+		const totalPages = pageable.totalPages ?? 0;
+		noMore.value =
+			pageable.last === true ||
+			list.length < pageSize ||
+			(totalPages > 0 && currentPage.value >= totalPages - 1);
+		// 用接口返回的当前页同步下一页，避免触底重复请求同一页
+		if (Number.isFinite(Number(pageable.number))) {
+			currentPage.value = Number(pageable.number) + 1;
+		} else if (list.length >= pageSize) {
+			currentPage.value += 1;
+		}
+	} catch (error) {
+		console.error('[隐患记录] 列表加载失败:', error);
+		uni.showToast({ title: '加载隐患记录失败', icon: 'none' });
+		if (currentPage.value === 0) {
+			recordList.value = [];
+		}
+		if (isRefresh) {
+			noMore.value = true;
+		}
+	} finally {
+		loading.value = false;
+		loadMoreLoading.value = false;
+	}
+};
+
+/** 详情撤回等操作成功后回列表，由子页写入该标记触发刷新 */
+const HIDDEN_DANGER_LIST_REFRESH_KEY = 'hiddenDangerListNeedRefresh';
+
+onShow(() => {
+	const needRefresh = uni.getStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
+	if (!needRefresh) {
+		return;
+	}
+	uni.removeStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
+	fetchBugReportWorkFlowCountStateNum();
+	getHiddenDangerList(true);
+});
+
+onLoad(() => {
+	// console.log('哈哈哈', userStore.userInfo)
+	// debugger
+	fetchBugReportWorkFlowCountStateNum();
+	getHiddenDangerList(true);
 });
 </script>
 
@@ -371,7 +617,8 @@ onMounted(() => {
 .hd-page {
 	display: flex;
 	flex-direction: column;
-	min-height: 100vh;
+	height: 100vh;
+	overflow: hidden;
 	background-color: $appBgColor;
 	box-sizing: border-box;
 }
@@ -695,6 +942,7 @@ onMounted(() => {
 	flex: 1;
 	height: 0;
 	min-height: 0;
+	overflow: hidden;
 	box-sizing: border-box;
 }
 
@@ -710,6 +958,11 @@ onMounted(() => {
 	margin-bottom: 24rpx;
 	box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
 	box-sizing: border-box;
+
+	background-image: url(/static/image/todo/item_bg.png);
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	background-position: center 2px;
 }
 
 .hd-card--hover {
@@ -827,6 +1080,19 @@ onMounted(() => {
 
 .hd-empty {
 	padding-top: 40rpx;
+}
+
+.hd-load-more {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24rpx 0 8rpx;
+}
+
+.hd-load-more-txt {
+	font-size: 24rpx;
+	color: #999999;
+	line-height: 36rpx;
 }
 
 .hd-list-footer-space {

@@ -6,30 +6,34 @@
 			<text class="title-bar-text">{{ trainingTitle }}</text>
 		</view>
 
-		<scroll-view class="main-scroll" scroll-y :show-scrollbar="false">
+		<view class="header-panel">
 			<view class="toolbar">
 				<view class="search-box">
 					<uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
 					<input class="search-input" type="text" confirm-type="search" placeholder="请输入姓名"
-						placeholder-class="search-placeholder" v-model="nameKeyword" />
+						placeholder-class="search-placeholder" v-model="nameKeyword" @confirm="onSearchConfirm" />
 				</view>
 			</view>
 
 			<view class="tabs">
-				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'all' }" @tap="statusTab = 'all'">
+				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'all' }" @tap="onStatusTabTap('all')">
 					<text class="tab-text">全部</text>
 				</view>
-				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'done' }" @tap="statusTab = 'done'">
+				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'done' }" @tap="onStatusTabTap('done')">
 					<text class="tab-text">已完成</text>
 				</view>
-				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'undone' }" @tap="statusTab = 'undone'">
+				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'undone' }"
+					@tap="onStatusTabTap('undone')">
 					<text class="tab-text">未完成</text>
 				</view>
 			</view>
+		</view>
 
-			<view class="list-wrap">
-				<view v-for="row in displayList" :key="row.id" class="record-card" hover-class="record-card--active"
-					@tap="openViewDetail(row)">
+		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
+			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
+			@scrolltolower="loadMore">
+			<view class="list-inner">
+				<view v-for="row in memberList" :key="row.id" class="record-card">
 					<view class="card-row card-row--top">
 						<text class="dept">{{ row.department }}</text>
 						<view class="status-tag" :class="'status-tag--' + row.status">{{ statusLabel(row.status) }}</view>
@@ -42,10 +46,21 @@
 						<text class="user-name">{{ row.userName }}</text>
 					</view>
 				</view>
-				<view v-if="!displayList.length" class="empty-tip">
+
+				<view v-if="listLoading && !memberList.length" class="state-tip">
+					<text class="state-tip-text">加载中...</text>
+				</view>
+				<view v-else-if="!memberList.length" class="empty-tip">
 					<text class="empty-tip-text">暂无人员</text>
 				</view>
+				<view v-else-if="loadMoreLoading" class="state-tip">
+					<text class="state-tip-text">加载中...</text>
+				</view>
+				<view v-else-if="listNoMore" class="state-tip">
+					<text class="state-tip-text state-tip-text--muted">没有更多了</text>
+				</view>
 			</view>
+			<view class="scroll-bottom-space" />
 		</scroll-view>
 	</view>
 </template>
@@ -53,89 +68,130 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
+import {
+	TRAINEE_STATUS_LABEL,
+	TRAINEE_TAB_STATUS,
+	fetchArchivePage,
+	mapTraineeDetailRow,
+} from '@/utils/training-archives.js';
 
-const trainingTitle = ref('冀东铜川水泥2022年终安全考核培训学习');
+const userStore = userInfoStore();
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+
+const archiveItem = ref(null);
+const trainingTitle = ref('');
 const nameKeyword = ref('');
 const statusTab = ref('all');
 
-const memberList = ref([
-	{
-		id: '1',
-		department: '人事部',
-		status: 'completed',
-		timestamp: '2020/05/30 08:00:00',
-		userName: '张三',
-	},
-	{
-		id: '2',
-		department: '人事部',
-		status: 'in_progress',
-		timestamp: '2020/05/30 08:00:00',
-		userName: '李四',
-	},
-	{
-		id: '3',
-		department: '生产部',
-		status: 'not_started',
-		timestamp: '2020/05/30 08:00:00',
-		userName: '王五',
-	},
-	{
-		id: '4',
-		department: '安全部',
-		status: 'completed',
-		timestamp: '2020/05/31 09:30:00',
-		userName: '赵六',
-	},
-]);
+const memberList = ref([]);
+const listPage = ref(0);
+const listNoMore = ref(false);
+const listLoading = ref(false);
+const loadMoreLoading = ref(false);
+const isRefreshing = ref(false);
 
-onLoad((options) => {
-	if (options?.title) {
-		trainingTitle.value = decodeURIComponent(options.title);
-	}
-});
+const buildQueryChildren = () => {
+	const children = [
+		{
+			property: 'taskId',
+			value: [archiveItem.value?.id],
+			operator: 'EQ',
+			connect: 'SINGLE',
+			children: null,
+		},
+	];
 
-const statusLabel = (status) => {
-	const map = {
-		completed: '已完成',
-		in_progress: '进行中',
-		not_started: '未开始',
-	};
-	return map[status] || '';
-};
-
-const displayList = computed(() => {
-	let list = memberList.value;
-
-	if (statusTab.value === 'done') {
-		list = list.filter((r) => r.status === 'completed');
-	} else if (statusTab.value === 'undone') {
-		list = list.filter((r) => r.status === 'in_progress' || r.status === 'not_started');
+	const statuses = TRAINEE_TAB_STATUS[statusTab.value];
+	if (statuses?.length) {
+		children.push({
+			property: 'traineeStatus',
+			value: statuses,
+			operator: 'IN',
+			connect: 'SINGLE',
+			children: null,
+		});
 	}
 
 	const k = nameKeyword.value.trim();
 	if (k) {
-		list = list.filter((r) => r.userName.includes(k));
+		children.push({
+			property: 'traineeName',
+			value: [k],
+			operator: 'LIKE',
+			connect: 'SINGLE',
+			children: null,
+		});
 	}
 
-	return list;
+	return children;
+};
+
+const reloadList = async (isRefresh = false) => {
+	if (!archiveItem.value?.id) return;
+	listLoading.value = listPage.value === 0;
+	try {
+		await fetchArchivePage({
+			request: API.trainingRecords.searchTraineeDetailPage,
+			orgId: orgId.value,
+			pageNo: listPage,
+			extraChildren: buildQueryChildren(),
+			mapRow: mapTraineeDetailRow,
+			isRefresh,
+			list: memberList,
+			noMore: listNoMore,
+		});
+	} catch (e) {
+		uni.showToast({ title: '获取培训详情失败', icon: 'none' });
+	} finally {
+		listLoading.value = false;
+	}
+};
+
+const onStatusTabTap = (tab) => {
+	if (statusTab.value === tab) return;
+	statusTab.value = tab;
+	reloadList(true);
+};
+
+const onSearchConfirm = () => reloadList(true);
+
+const onRefresh = async () => {
+	isRefreshing.value = true;
+	try {
+		await reloadList(true);
+	} finally {
+		isRefreshing.value = false;
+	}
+};
+
+const onRefreshRestore = () => {
+	isRefreshing.value = false;
+};
+
+const loadMore = async () => {
+	if (listNoMore.value || loadMoreLoading.value || listLoading.value || isRefreshing.value) return;
+	loadMoreLoading.value = true;
+	try {
+		await reloadList(false);
+	} finally {
+		loadMoreLoading.value = false;
+	}
+};
+
+onLoad((options) => {
+	if (!options?.item) return;
+	try {
+		archiveItem.value = JSON.parse(decodeURIComponent(options.item));
+		trainingTitle.value = archiveItem.value?.title || '';
+		reloadList(true);
+	} catch (e) {
+		console.error('解析培训档案项失败', e);
+	}
 });
 
-const openViewDetail = (row) => {
-	const qualified = row.status === 'completed' ? 1 : 0;
-	const score = row.status === 'completed' ? 88 : row.status === 'in_progress' ? 72 : 0;
-	const qs = [
-		`userName=${encodeURIComponent(row.userName)}`,
-		`subject=${encodeURIComponent(trainingTitle.value)}`,
-		`score=${score}`,
-		`total=100`,
-		`pass=60`,
-		`qualified=${qualified}`,
-	].join('&');
-	uni.navigateTo({
-		url: `/pages/mine/training-records/view-details/view-details?${qs}`,
-	});
-};
+const statusLabel = (status) => TRAINEE_STATUS_LABEL[status] || '';
 </script>
 
 <style lang="scss" scoped>
@@ -143,7 +199,7 @@ const openViewDetail = (row) => {
 	display: flex;
 	flex-direction: column;
 	height: 100vh;
-	background: $appBgColor;
+	background: #f5f5f5;
 	box-sizing: border-box;
 }
 
@@ -159,10 +215,8 @@ const openViewDetail = (row) => {
 	font-weight: 500;
 }
 
-.main-scroll {
-	flex: 1;
-	height: 0;
-	box-sizing: border-box;
+.header-panel {
+	background: #ffffff;
 }
 
 .toolbar {
@@ -229,8 +283,15 @@ const openViewDetail = (row) => {
 	border-radius: 3rpx;
 }
 
-.list-wrap {
-	padding: 0 24rpx calc(32rpx + env(safe-area-inset-bottom));
+.list-scroll {
+	flex: 1;
+	height: 0;
+	box-sizing: border-box;
+	background: #f5f5f5;
+}
+
+.list-inner {
+	padding: 16rpx 24rpx 0;
 }
 
 .record-card {
@@ -262,6 +323,7 @@ const openViewDetail = (row) => {
 	font-size: 30rpx;
 	font-weight: 600;
 	color: #1a1a1a;
+	line-height: 1.35;
 }
 
 .status-tag {
@@ -317,14 +379,24 @@ const openViewDetail = (row) => {
 	font-weight: 500;
 }
 
-.empty-tip {
-	padding: 48rpx 0 80rpx;
+.empty-tip,
+.state-tip {
+	padding: 48rpx 0 32rpx;
 	display: flex;
 	justify-content: center;
 }
 
-.empty-tip-text {
+.empty-tip-text,
+.state-tip-text {
 	font-size: 28rpx;
 	color: #b8c1cc;
+}
+
+.state-tip-text--muted {
+	color: #d9d9d9;
+}
+
+.scroll-bottom-space {
+	height: calc(32rpx + env(safe-area-inset-bottom));
 }
 </style>

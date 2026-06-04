@@ -1,179 +1,48 @@
 import { POST, GET } from '../service.js';
 
-// 我的考试分页查询
-export const getMyExamList = async (params = {}) => {
-  const {
-    page = {
-      orders: [{ direction: 'DESC', property: 'id' }],
-      page: 0,
-      size: 10,
-    },
-    condition = {
-      property: null,
-      value: null,
-      type: null,
-      operator: null,
-      connect: 'AND',
-      children: [
-        {
-          property: 'orgId',
-          value: [],
-          operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'isDelete',
-          value: [false],
-          operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-      ],
-    },
-    addition = null,
-  } = params;
+const TRAIN_REL = '/leapower-learning/w/trainCourseTraineeRels';
+const EXAM_ACCOUNT = '/leapower-learning/w/trainExamAccounts';
+const EXAM_HISTORY = '/leapower-learning/w/trainExamAccountHistorys';
+const COURSE_TASK = '/leapower-learning/w/trainCourseTasks';
 
-  const requestData = {
-    page,
-    condition,
-    addition,
-  };
-  return await POST(
-    '/leapower-learning/w/trainExamAccounts/searchMyExam',
-    params
-  );
-};
-
-// /leapower-learning/w/trainCourseTraineeRels/searchMyTrain
-// 当前培训 / 历史培训（我的培训分页）
-export const searchMyTrain = async (params = {}) => {
-  // const {
-  //   courseName = '',
-  //   isFavor = [],
-  //   traineeStatus = [],
-  //   className = [],
-  //   page = {
-  //     orders: [{ direction: 'DESC' }],
-  //     page: 0,
-  //     size: 10,
-  //   },
-  // } = params;
-  // debugger;
-  // const requestData = {
-  //   courseName,
-  //   isFavor,
-  //   traineeStatus,
-  //   className,
-  //   page,
-  // };
-
-  // {"page":{"orders":[{"property":"id","direction":"DESC"}],"page":0,"size":15},
-  // "condition":{"property":null,"value":null,"type":null,"operator":null,"connect":"AND",
-  // "children":[{"property":"orgId","value":["604034056782368769"],"operator":"EQ","connect":"SINGLE","children":null},{"property":"isDelete","value":[false],"operator":"EQ","connect":"SINGLE","children":null},{"property":"taskStatusTemp","value":["not_started"],"operator":"IN","connect":"SINGLE"},{"property":"traineeStatus","value":["completed"],"operator":"IN","connect":"SINGLE"}]},"addition":null}
-
-  const {
-    // courseName = '',
-    // isFavor = [],
-    // traineeStatus = [],
-    // className = [],
-    page = {
-      orders: [{ direction: 'DESC', property: 'id' }],
-      page: 0,
-      size: 10,
-    },
-    condition = {
-      property: null,
-      value: null,
-      type: null,
-      operator: null,
-      connect: 'AND',
-      children: [
-        {
-          property: 'orgId',
-          value: [],
-          operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'isDelete',
-          value: [false],
-          operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'taskStatusTemp',
-          value: ['not_started'],
-          operator: 'IN',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'traineeStatus',
-          value: ['completed'],
-          operator: 'IN',
-          connect: 'SINGLE',
-          children: null,
-        },
-      ],
-    },
-    addition = null,
-  } = params;
-  const requestData = {
-    page,
-    condition,
-    addition,
-  };
-  return await POST(
-    '/leapower-learning/w/trainCourseTraineeRels/searchMyTrain',
-    requestData
-  );
-};
-
-// 获取培训数据（统计看板）
+// 学习统计看板
 export const getTrainCourseTasksMaterials = async (params = {}) => {
-  const {
-    page = {
-      orders: [{ direction: 'DESC', property: 'id' }],
-      page: 0,
-      size: 15,
-    },
-    condition = {
-      property: null,
-      value: null,
-      type: null,
-      operator: null,
-      connect: 'AND',
-      children: [
-        {
-          property: 'orgId',
-          value: [],
-          operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-        {
-          property: 'isDelete',
-          value: [false],
-          operator: 'EQ',
-          connect: 'SINGLE',
-          children: null,
-        },
-      ],
-    },
-    addition = null,
-  } = params;
-  const requestData = {
-    page,
-    condition,
-    addition,
-  };
-  return await POST(
-    '/leapower-learning/w/trainCourseTasks/materials',
-    requestData
-  );
+	const { page = { page: 0, size: 15 }, condition = { connect: 'AND', children: [] }, addition = null } = params;
+	return await POST(`${COURSE_TASK}/materials`, { page, condition, addition });
 };
 
-// 获取培训数据（统计看板）
+// 我的培训
+export const searchMyTrain = async (params = {}) => {
+	const { page = { page: 0, size: 10 }, condition = { connect: 'AND', children: [] }, addition = null } = params;
+	return await POST(`${TRAIN_REL}/searchMyTrain`, { page, condition, addition });
+};
+
+// 我的考试
+export const getMyExamList = async (params = {}) => {
+	const { page = { page: 0, size: 10 }, condition = { connect: 'AND', children: [] }, addition = null } = params;
+	return await POST(`${EXAM_ACCOUNT}/searchMyExam`, { page, condition, addition });
+};
+
+// 开始考试页信息
+export const startExamQuery = async (examAccountId) =>
+	await GET(`${EXAM_ACCOUNT}/${examAccountId}/startExamQuery`);
+
+// 考前校验：未完成培训则返回培训任务
+export const checkoutExamTask = async (taskId) =>
+	await GET(`/leapower-learning/w/trainCourseTasks/${taskId}/checkoutExamTask`);
+
+// 加载试卷（含签名附件）
+export const examPaperLoading = async (historyId, signatureAtt = null) =>
+	await POST(`${EXAM_HISTORY}/${historyId}/examPaperLoading`, signatureAtt);
+
+// 考试过程自动保存
+export const updateLive = async (form) =>
+	await POST(`${EXAM_HISTORY}/${form.id}/updateLive`, form);
+
+// 交卷
+export const submitPaper = async (form) =>
+	await POST(`${EXAM_HISTORY}/${form.id}/submitPaper`, form);
+
+// 考试记录详情
+export const getExamDetail = async (examAccountId) =>
+	await GET(`${EXAM_ACCOUNT}/${examAccountId}/get`);
