@@ -391,12 +391,3 @@ export const UPLOAD = async (url, data, settings) => {
     settings,
   });
 };
-
-export const PUT = async (url, data, settings) => {
-  return await fetch({
-    url,
-    data,
-    method: 'PUT',
-    settings,
-  });
-};
