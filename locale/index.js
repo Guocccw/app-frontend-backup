@@ -47,6 +47,14 @@ const messages = {
   'en-US': enUS,
 };
 
+const TAB_BAR_LABELS = [
+  'common.home',
+  'common.todo',
+  'common.ai',
+  'common.cockpit',
+  'common.my',
+];
+
 const i18n = createI18n({
   legacy: false,
   locale: languageIdToLocale[getStoredLanguageId()] || 'zh-CN',
@@ -58,6 +66,20 @@ const i18n = createI18n({
 export const $t = (key, values) => {
   return i18n.global.t(key, values);
 };
+
+export function syncTabBarLocale() {
+  if (typeof uni === 'undefined' || typeof uni.setTabBarItem !== 'function') {
+    return;
+  }
+  TAB_BAR_LABELS.forEach((key, index) => {
+    const text = $t(key);
+    if (!text || text === key) return;
+    uni.setTabBarItem({
+      index,
+      text,
+    });
+  });
+}
 
 /**
  * 根据语言选项 value（如 zh_CN / en）切换界面语言并写入本地缓存
@@ -73,6 +95,7 @@ export function applyLanguageId(languageId) {
   } catch (e) {
     console.log(e);
   }
+  syncTabBarLocale();
 }
 
 /** 读取缓存的语言选项 value，供登录页等初始化 v-model */

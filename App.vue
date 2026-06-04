@@ -12,6 +12,7 @@ import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js'
 import { needAuth, hasToken, hasServerConfig } from './router/permission'
 import { useConfigStore } from '@/stores/config'
 import { userInfoStore } from '@/stores/user'
+import { syncTabBarLocale } from '@/locale'
 
 // #ifdef APP-PLUS
 let __nfcAdapter = null
@@ -145,12 +146,14 @@ function clearInvalidSession() {
 export default {
   onLaunch: function () {
     console.log('App Launch');
+    syncTabBarLocale()
     // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
     syncSelectedServiceToConfigStore()
     clearInvalidSession()
   },
   onShow: function () {
     console.log('App Show');
+    syncTabBarLocale()
     syncSelectedServiceToConfigStore()
     clearInvalidSession()
     // 路由鉴权：若当前页需要登录且无 token，则重定向到登录页
