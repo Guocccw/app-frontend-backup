@@ -14,7 +14,7 @@
         <view class='tab-icon' :class="`tab-icon-${index}`">
           <image v-if='index === 0' class='icon-image' src='/static/image/tabbar/home-active.svg' mode='aspectFit'></image>
           <image v-if='index === 1' class='icon-image' src='/static/image/tabbar/todo.svg' mode='aspectFit'></image>
-          <image v-if='index === 2' class='icon-ai' src='/static/image/tabbar/ai-center.gif' mode='aspectFit'></image>
+          <image v-if='index === 2' class='icon-ai' src='/static/image/tabbar/ai-center.png' mode='aspectFit'></image>
           <view v-if='index === 3' class='cockpit-combo'>
             <image class='icon-image' src='/static/image/tabbar/cockpit-ring.svg' mode='aspectFit'></image>
             <image class='icon-dot' src='/static/image/tabbar/cockpit-dot.svg' mode='aspectFit'></image>

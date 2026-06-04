@@ -144,11 +144,32 @@ function clearInvalidSession() {
   console.warn('[App] 已清理缺少服务器配置的登录态')
 }
 
+const AI_MID_BUTTON_URL = '/pages/ai/ai'
+
+function openAiMidButtonPage() {
+  uni.switchTab({
+    url: AI_MID_BUTTON_URL,
+    fail: () => {
+      uni.navigateTo({ url: AI_MID_BUTTON_URL })
+    }
+  })
+}
+
+function registerTabBarMidButtonTap() {
+  if (typeof uni.onTabBarMidButtonTap !== 'function') return
+  try {
+    uni.onTabBarMidButtonTap(openAiMidButtonPage)
+  } catch (e) {
+    console.warn('[App] 注册 tabBar midButton 点击事件失败:', e)
+  }
+}
+
 export default {
   onLaunch: function () {
     console.log('App Launch');
     syncStatusBarHeightCssVar()
     scheduleTabBarLocaleSync()
+    registerTabBarMidButtonTap()
     // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
     syncSelectedServiceToConfigStore()
     clearInvalidSession()

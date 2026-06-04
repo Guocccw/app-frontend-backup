@@ -249,6 +249,11 @@ const onReportItemClick = item => {
 const onHomeSearchClick = () => {
   uni.switchTab({
     url: '/pages/ai/ai',
+    fail: () => {
+      uni.navigateTo({
+        url: '/pages/ai/ai',
+      });
+    },
   });
 };
 /** 报表中心：产品固定 5 个前端入口，不再由后端授权树动态生成。 */

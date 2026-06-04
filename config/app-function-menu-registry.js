@@ -145,12 +145,16 @@ export const APP_FUNCTION_MENU_REGISTRY = {
   },
 };
 
-/** 与 `pages.json` tabBar（含 midButton）路径一致，需走 switchTab */
+/** 与 `pages.json` tabBar list 路径一致，需走 switchTab */
 const TAB_BAR_PAGE_PATHS = new Set([
   '/pages/home/home',
   '/pages/todo/todo',
   '/pages/cockpit/cockpit',
   '/pages/mine/mine',
+]);
+
+/** 与 `pages.json` tabBar.midButton 路径一致，优先走 switchTab，失败后按普通页面打开 */
+const TAB_BAR_MID_BUTTON_PAGE_PATHS = new Set([
   '/pages/ai/ai',
 ]);
 
@@ -171,6 +175,18 @@ export function navigateAppFeaturePage(url, onFail) {
     uni.switchTab({
       url: pathOnly,
       fail: () => onFail?.(),
+    });
+    return;
+  }
+  if (TAB_BAR_MID_BUTTON_PAGE_PATHS.has(pathOnly)) {
+    uni.switchTab({
+      url: pathOnly,
+      fail: () => {
+        uni.navigateTo({
+          url: full,
+          fail: () => onFail?.(),
+        });
+      },
     });
     return;
   }
