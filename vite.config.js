@@ -2,7 +2,45 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const HBUILDERX_UNI_PLUGIN = '/Applications/HBuilderX.app/Contents/HBuilderX/plugins/uniapp-cli-vite/node_modules/@dcloudio/vite-plugin-uni/dist/index.js';
+const HBUILDERX_UNI_PLUGIN_REL = path.join(
+  'plugins',
+  'uniapp-cli-vite',
+  'node_modules',
+  '@dcloudio',
+  'vite-plugin-uni',
+  'dist',
+  'index.js',
+);
+
+const HBUILDERX_UNI_PLUGIN_MAC_FALLBACK = path.join(
+  '/Applications/HBuilderX.app/Contents/HBuilderX',
+  HBUILDERX_UNI_PLUGIN_REL,
+);
+
+/**
+ * 从进程参数解析 HBuilderX 内置 @dcloudio/vite-plugin-uni 路径。
+ * HBuilderX 使用 CJS + 自带 vite；若误加载项目 node_modules 中的插件，会 require 到 rolldown-vite（ESM）导致 ERR_REQUIRE_ESM。
+ */
+function resolveHBuilderXUniPluginPath() {
+  for (const arg of process.argv) {
+    const normalized = arg.replace(/\\/g, '/');
+    const match = normalized.match(/^(.*)\/plugins\/uniapp-cli-vite(?:\/|$)/i);
+    if (!match) {
+      continue;
+    }
+
+    const candidate = path.join(match[1], HBUILDERX_UNI_PLUGIN_REL);
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+
+  if (fs.existsSync(HBUILDERX_UNI_PLUGIN_MAC_FALLBACK)) {
+    return HBUILDERX_UNI_PLUGIN_MAC_FALLBACK;
+  }
+
+  return null;
+}
 
 function loadViteEnv(mode, root) {
   const env = {};
@@ -53,21 +91,17 @@ function stripUnsupportedRolldownOutputOptions() {
   };
 }
 
-function isHBuilderXRuntime() {
-  return process.argv.some(item => item.includes('HBuilderX.app') || item.includes('uniapp-cli-vite'));
-}
-
-async function loadUniPlugin() {
-  const shouldUseBundledPlugin = isHBuilderXRuntime() && fs.existsSync(HBUILDERX_UNI_PLUGIN);
-  const pluginModule = shouldUseBundledPlugin
-    ? await import(pathToFileURL(HBUILDERX_UNI_PLUGIN).href)
+async function loadUniPlugin(bundledPluginPath) {
+  const pluginModule = bundledPluginPath
+    ? await import(pathToFileURL(bundledPluginPath).href)
     : await import('@dcloudio/vite-plugin-uni');
 
   return pluginModule.default?.default || pluginModule.default || pluginModule;
 }
 
 export default async ({ mode }) => {
-  const uni = await loadUniPlugin();
+  const hbuilderxUniPluginPath = resolveHBuilderXUniPluginPath();
+  const uni = await loadUniPlugin(hbuilderxUniPluginPath);
   const projectRoot = process.env.VITE_ROOT_DIR || process.cwd();
   const env = loadViteEnv(mode, projectRoot);
 
@@ -75,7 +109,11 @@ export default async ({ mode }) => {
   const proxyTarget = env.VITE_PROXY_URL;
 
   return {
-    plugins: [uni(), stripUnsupportedRolldownOutputOptions()],
+    plugins: [
+      uni(),
+      // 仅 CLI + rolldown-vite 需要；HBuilderX 自带 vite 无此选项
+      ...(hbuilderxUniPluginPath ? [] : [stripUnsupportedRolldownOutputOptions()]),
+    ],
     server: {
       proxy: {
         [proxyBase]: {
