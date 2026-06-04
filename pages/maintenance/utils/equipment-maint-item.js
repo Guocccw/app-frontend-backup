@@ -1,11 +1,25 @@
 import { userInfoStore } from '@/stores/user.js';
 
+const MAX_INT_32 = 2147483647;
+
 function pickFirst(source, paths) {
   for (const path of paths) {
     const value = path.split('.').reduce((acc, key) => acc?.[key], source);
     if (value !== null && value !== undefined && value !== '') return value;
   }
   return '';
+}
+
+function toSafeIntegerOrNull(value, { max = MAX_INT_32 } = {}) {
+  if (value === '' || value === null || value === undefined) return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  if (!/^\d+$/.test(raw)) return null;
+  const num = Number(raw);
+  if (!Number.isSafeInteger(num)) return null;
+  if (num < 0) return null;
+  if (num > max) return null;
+  return num;
 }
 
 export function readLoginUserInfo() {
@@ -201,7 +215,8 @@ export function buildBatchNewMaintItem({
     maintItem,
     lubriPosition: part,
     lubriType: method || null,
-    lubriPoint: pointCount === '' || pointCount === null || pointCount === undefined ? null : Number(pointCount),
+    // 保养点数后端通常为整数（且可能是 int），这里做一次兜底，避免超大/小数导致保存失败
+    lubriPoint: toSafeIntegerOrNull(pointCount),
     firstMaintDate,
     remark: description,
     orgId: String(orgId || ''),
@@ -241,8 +256,8 @@ export function buildTaskItemPayload(item, orgId) {
     maintItem: item.maintItem || raw.maintItem,
     remark: item.description || item.remark || raw.remark || '',
     lubriPoint: item.pointCount === '' || item.pointCount === null || item.pointCount === undefined
-      ? raw.lubriPoint ?? null
-      : Number(item.pointCount),
+      ? toSafeIntegerOrNull(raw.lubriPoint)
+      : toSafeIntegerOrNull(item.pointCount),
     lubriPosition: item.part || raw.lubriPosition || '',
     lubriType: item.method || raw.lubriType || null,
     cycleNumber: raw.cycleNumber ?? null,

@@ -115,6 +115,7 @@ import { ref, computed, nextTick, onMounted, getCurrentInstance as vueGetCurrent
 import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
+  mergeStaticHomeCommonFeatures,
   appAuthorizedTreeToCategoryTabs,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
@@ -660,9 +661,9 @@ const loadInitialData = async () => {
 
     if (deskResult.status === 'fulfilled') {
       const deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      commonFeatures.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(
-        row => enrichDeskMenuFeatureItem(row, t)
-      );
+      commonFeatures.value = mergeStaticHomeCommonFeatures(
+        deskMenuRowsToFeatures(deskRows, reportNoSet)
+      ).map(row => enrichDeskMenuFeatureItem(row, t));
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
       uni.showToast({

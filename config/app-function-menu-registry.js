@@ -88,6 +88,14 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureDeviceMaintenance',
     pagePath: '/pages/maintenance/maintenance',
   },
+  appDeviceAlarm: {
+    iconFile: 'feature-2',
+    pagePath: '/pages/device-alarm/device-alarm',
+  },
+  equipmentAlarm: {
+    iconFile: 'feature-2',
+    pagePath: '/pages/device-alarm/device-alarm',
+  },
 
   // 兼容旧/示例 menuNo。后端统一后可以逐步删除这些别名。
   productionPanel: {

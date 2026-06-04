@@ -1,4 +1,11 @@
-import { DELETE, GET, POST } from '../service.js';
+import { DELETE, GET, POST, PUT } from '../service.js';
+
+const OPEX_REQUEST_SETTINGS = {
+  header: {
+    'Terminal-Type': 'OPEX',
+    'terminal-type': 'OPEX',
+  },
+};
 
 /**
  * 获取班组排班树
@@ -50,12 +57,71 @@ export const getProductionIndicatorList = async areaId => {
 };
 
 /**
+ * 获取交接班统计数量
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getHandoverCountNum = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/countNum', params);
+};
+
+/**
+ * 获取计划事项指标
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getPlanThingsQuota = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/planThingsQuota', params);
+};
+
+/**
+ * 获取停机统计
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getStopCount = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/stopCount', params);
+};
+
+/**
+ * 获取停机TOP
+ * @param {Object} params - 查询参数
+ * @returns {Promise}
+ */
+export const getStopTop = async params => {
+  return await POST('/leapower-business-manufacturing/w/shiftHandover/stopTop', params);
+};
+
+/**
  * 新增生产记事
  * @param {Object} params - 生产记事创建参数
  * @returns {Promise}
  */
 export const createManufacturingLog = async params => {
-  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params);
+  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params, OPEX_REQUEST_SETTINGS);
+};
+
+/**
+ * 保存停机记录
+ * @param {Object} params - 停机记录保存参数
+ * @returns {Promise}
+ */
+export const saveStopLog = async params => {
+  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params, OPEX_REQUEST_SETTINGS);
+};
+
+/**
+ * 更新生产记事
+ * @param {string|number} id - 日志ID
+ * @param {Object} params - 生产记事更新参数
+ * @returns {Promise}
+ */
+export const updateManufacturingLog = async (id, params) => {
+  return await PUT(
+    `/leapower-business-manufacturing/w/manufacturingLogs/${encodeURIComponent(id)}/update`,
+    params,
+    OPEX_REQUEST_SETTINGS
+  );
 };
 
 /**
@@ -94,7 +160,11 @@ export const getBugReports = async params => {
  * @returns {Promise}
  */
 export const saveExceptionLog = async params => {
-  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/exceptionSave', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/manufacturingLogs/exceptionSave',
+    params,
+    OPEX_REQUEST_SETTINGS
+  );
 };
 
 /**
@@ -105,7 +175,8 @@ export const saveExceptionLog = async params => {
 export const deleteManufacturingLog = async id => {
   return await DELETE(
     `/leapower-business-manufacturing/w/manufacturingLogs/${encodeURIComponent(id)}/delete`,
-    {}
+    {},
+    OPEX_REQUEST_SETTINGS
   );
 };
 
@@ -116,4 +187,24 @@ export const deleteManufacturingLog = async id => {
  */
 export const getStopDurationList = async params => {
   return await POST('/leapower-business-manufacturing/w/dwhStatDurations/stop/list', params);
+};
+
+/**
+ * 批量更新停机时长记录（绑定/确认停机说明、原因等）
+ * 说明：交接班“停机说明确认”应更新 dwhStatDurations 的 lastBoundManuLog，
+ *      不走制造日志的异常/正常保存链路。
+ * @param {Array<Object>} data - 停机时长记录数组
+ * @returns {Promise}
+ */
+export const batchUpdateStopDurations = async data => {
+  return await POST('/leapower-business-manufacturing/w/dwhStatDurations/batchUpdate', data);
+};
+
+/**
+ * 拆分停机时长记录
+ * @param {Array<Object>} data - 拆分后的停机时长记录数组
+ * @returns {Promise}
+ */
+export const splitStopDurations = async data => {
+  return await POST('/leapower-business-manufacturing/w/dwhStatDurations/stopSplitOpt', data, OPEX_REQUEST_SETTINGS);
 };

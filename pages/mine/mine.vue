@@ -51,28 +51,27 @@
     </view>
 
     <!-- 语言选择弹出层 -->
-    <u-popup :show="showLanguagePopup" mode="bottom" round="24" @close="showLanguagePopup = false">
-      <view class="language-popup">
-        <view class="popup-header">
-          <text class="popup-title">{{ $t('mine.changeLanguage') }}</text>
-          <view class="popup-close" @click="showLanguagePopup = false">
-            <text class="close-text">✕</text>
-          </view>
+    <custom-bottom-popup
+      :show="showLanguagePopup"
+      :title="$t('mine.changeLanguage')"
+      header-border
+      body-padding="16rpx 0"
+      close-color="#999999"
+      @close="showLanguagePopup = false"
+    >
+      <view class="language-options">
+        <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'zh_CN' }"
+          @click="selectLanguage('zh_CN')">
+          <text class="language-text">简体中文</text>
+          <uni-icons v-if="currentLanguageId === 'zh_CN'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
         </view>
-        <view class="language-options">
-          <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'zh_CN' }"
-            @click="selectLanguage('zh_CN')">
-            <text class="language-text">简体中文</text>
-            <uni-icons v-if="currentLanguageId === 'zh_CN'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
-          </view>
-          <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'en_US' }"
-            @click="selectLanguage('en_US')">
-            <text class="language-text">English</text>
-            <uni-icons v-if="currentLanguageId === 'en_US'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
-          </view>
+        <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'en_US' }"
+          @click="selectLanguage('en_US')">
+          <text class="language-text">English</text>
+          <uni-icons v-if="currentLanguageId === 'en_US'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
         </view>
       </view>
-    </u-popup>
+    </custom-bottom-popup>
     <custom-global-modal />
   </view>
 </template>
@@ -632,65 +631,27 @@ const handleLogout = async () => {
     }
   }
 
-  /* 语言选择弹出层 */
-  .language-popup {
-    background-color: #FFFFFF;
-    border-radius: 24rpx 24rpx 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
+  .language-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28rpx 40rpx;
+    transition: background-color 0.2s ease;
 
-    .popup-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 32rpx 40rpx;
-      border-bottom: 1rpx solid #F0F0F0;
+    &:active {
+      background-color: #F5F5F5;
+    }
 
-      .popup-title {
-        font-size: 32rpx;
-        font-weight: 600;
-        color: #333333;
-      }
-
-      .popup-close {
-        width: 48rpx;
-        height: 48rpx;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        .close-text {
-          font-size: 32rpx;
-          color: #999999;
-        }
+    &.language-item-active {
+      .language-text {
+        color: #3278EE;
+        font-weight: 500;
       }
     }
 
-    .language-options {
-      padding: 16rpx 0;
-
-      .language-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 28rpx 40rpx;
-        transition: background-color 0.2s ease;
-
-        &:active {
-          background-color: #F5F5F5;
-        }
-
-        &.language-item-active {
-          .language-text {
-            color: #3278EE;
-            font-weight: 500;
-          }
-        }
-
-        .language-text {
-          font-size: 30rpx;
-          color: #333333;
-        }
-      }
+    .language-text {
+      font-size: 30rpx;
+      color: #333333;
     }
   }
 

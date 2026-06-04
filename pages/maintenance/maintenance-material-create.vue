@@ -6,12 +6,8 @@
       <view class="form-panel">
         <view class="form-row input-row">
           <text class="form-label required">料件编号</text>
-          <input
-            v-model="form.code"
-            class="form-input"
-            :disabled="!codeEditable"
-            :placeholder="codeEditable ? '请输入料件编号' : '自动生成'"
-          />
+          <input v-model="form.code" class="form-input" :disabled="!codeEditable"
+            :placeholder="codeEditable ? '请输入料件编号' : '自动生成'" />
         </view>
 
         <view class="form-row input-row">
@@ -51,81 +47,56 @@
       </view>
     </scroll-view>
 
-    <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="goBack">取消</button>
-      <button
-        class="action-btn confirm-btn"
-        hover-class="confirm-hover"
-        :loading="submitting"
-        :disabled="submitting || initLoading"
-        @tap="handleSave"
-      >
+    <view class="sheet-actions">
+      <button class="action-btn reset-btn" hover-class="btn-hover" @tap="goBack">取消</button>
+      <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting"
+        :disabled="submitting || initLoading" @tap="handleSave">
         保存
       </button>
     </view>
 
-    <u-popup :show="showCategoryPicker" mode="bottom" round="20" @close="showCategoryPicker = false">
-      <view class="picker-panel">
-        <view class="picker-header">
-          <text class="picker-action" @tap="showCategoryPicker = false">取消</text>
-          <text class="picker-title">料件类别</text>
-          <text class="picker-action"></text>
-        </view>
-        <view v-if="categoryLoading" class="picker-empty">加载中...</view>
-        <view v-else-if="!categories.length" class="picker-empty">暂无料件类别</view>
-        <scroll-view v-else scroll-y class="picker-list">
-          <view
-            v-for="item in categories"
-            :key="item.id"
-            class="picker-row"
-            @tap="selectCategory(item)"
-          >
-            <view>
-              <text class="picker-name">{{ item.name }}</text>
-              <text v-if="item.code" class="picker-sub">{{ item.code }}</text>
-            </view>
-            <uni-icons
-              v-if="form.materialCategory?.id === item.id"
-              type="checkbox-filled"
-              size="18"
-              color="#1778FD"
-            ></uni-icons>
+    <custom-bottom-popup :show="showCategoryPicker" title="料件类别" :round="20" :show-close="false" header-border
+      max-height="68vh" body-padding="0" @close="showCategoryPicker = false">
+      <template #header-left>
+        <text class="picker-action" @tap="showCategoryPicker = false">取消</text>
+      </template>
+      <view v-if="categoryLoading" class="picker-empty">加载中...</view>
+      <view v-else-if="!categories.length" class="picker-empty">暂无料件类别</view>
+      <scroll-view v-else scroll-y class="picker-list">
+        <view v-for="item in categories" :key="item.id" class="picker-row" @tap="selectCategory(item)">
+          <view>
+            <text class="picker-name">{{ item.name }}</text>
+            <text v-if="item.code" class="picker-sub">{{ item.code }}</text>
           </view>
-        </scroll-view>
-      </view>
-    </u-popup>
+          <uni-icons v-if="form.materialCategory?.id === item.id" type="checkbox-filled" size="18"
+            color="#1778FD"></uni-icons>
+        </view>
+      </scroll-view>
+    </custom-bottom-popup>
 
-    <u-popup :show="showUnitPicker" mode="bottom" round="20" @close="showUnitPicker = false">
-      <view class="picker-panel">
-        <view class="picker-header">
-          <text class="picker-action" @tap="showUnitPicker = false">取消</text>
-          <text class="picker-title">单位</text>
-          <text class="picker-action"></text>
-        </view>
-        <view class="picker-search">
-          <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-          <input v-model="unitKeyword" class="picker-search-input" placeholder="搜索单位名称" />
-        </view>
-        <view v-if="unitLoading && !units.length" class="picker-empty">加载中...</view>
-        <view v-else-if="!filteredUnits.length" class="picker-empty">暂无单位</view>
-        <scroll-view v-else scroll-y class="picker-list" lower-threshold="80" @scrolltolower="loadMoreUnits">
-          <view v-for="item in filteredUnits" :key="item.id" class="picker-row" @tap="selectUnit(item)">
-            <view>
-              <text class="picker-name">{{ item.name }}</text>
-              <text v-if="item.code && item.code !== item.name" class="picker-sub">{{ item.code }}</text>
-            </view>
-            <uni-icons
-              v-if="form.unit?.id === item.id"
-              type="checkbox-filled"
-              size="18"
-              color="#1778FD"
-            ></uni-icons>
-          </view>
-          <view v-if="unitLoading && units.length" class="picker-load-more">加载中...</view>
-          <view v-else-if="!unitHasMore && units.length" class="picker-load-more">没有更多了</view>
-        </scroll-view>
+    <custom-bottom-popup :show="showUnitPicker" title="单位" :round="20" :show-close="false" header-border
+      max-height="68vh" body-padding="0" @close="showUnitPicker = false">
+      <template #header-left>
+        <text class="picker-action" @tap="showUnitPicker = false">取消</text>
+      </template>
+      <view class="picker-search">
+        <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
+        <input v-model="unitKeyword" class="picker-search-input" placeholder="搜索单位名称" />
       </view>
-    </u-popup>
+      <view v-if="unitLoading && !units.length" class="picker-empty">加载中...</view>
+      <view v-else-if="!filteredUnits.length" class="picker-empty">暂无单位</view>
+      <scroll-view v-else scroll-y class="picker-list" lower-threshold="80" @scrolltolower="loadMoreUnits">
+        <view v-for="item in filteredUnits" :key="item.id" class="picker-row" @tap="selectUnit(item)">
+          <view>
+            <text class="picker-name">{{ item.name }}</text>
+            <text v-if="item.code && item.code !== item.name" class="picker-sub">{{ item.code }}</text>
+          </view>
+          <uni-icons v-if="form.unit?.id === item.id" type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
+        </view>
+        <view v-if="unitLoading && units.length" class="picker-load-more">加载中...</view>
+        <view v-else-if="!unitHasMore && units.length" class="picker-load-more">没有更多了</view>
+      </scroll-view>
+    </custom-bottom-popup>
   </view>
 </template>
 
@@ -346,6 +317,7 @@ function goBack() {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
 .create-page {
   min-height: 100vh;
   background: #f4f7fb;
@@ -366,39 +338,23 @@ function goBack() {
 }
 
 .form-row {
-  min-height: 96rpx;
-  padding: 0 24rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1rpx solid #eef2f7;
+  @include app-form-row;
 }
 
 .form-label {
-  width: 220rpx;
-  flex-shrink: 0;
-  color: #253044;
-  font-size: 28rpx;
+  @include app-form-label;
 }
 
-.required::after {
-  content: '*';
-  color: #e5483f;
-  margin-left: 4rpx;
+.required::before {
+  @include form-required-mark;
 }
 
 .form-value-wrap {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10rpx;
+  @include app-form-value-wrap;
 }
 
 .form-value {
-  color: #1f2a3d;
-  font-size: 27rpx;
+  @include app-form-value;
 }
 
 .form-value.placeholder {
@@ -413,53 +369,36 @@ function goBack() {
   text-align: right;
 }
 
-.bottom-actions {
-  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+.sheet-actions {
+  padding: 20rpx 24rpx 22rpx;
   background: #ffffff;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20rpx;
+  gap: 16rpx;
   box-shadow: 0 -8rpx 24rpx rgba(31, 42, 61, 0.06);
 }
 
 .action-btn {
+  width: 100%;
+  margin: 0;
   height: 82rpx;
   border-radius: 8rpx;
   font-size: 30rpx;
   border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.cancel-btn {
-  color: #354052;
-  background: #f1f4f8;
+.reset-btn {
+  color: #333333;
+  background: #ffffff;
+  border: 1rpx solid #dddddd;
 }
 
 .confirm-btn {
   color: #ffffff;
   background: #1778fd;
-}
-
-.picker-panel {
-  height: 68vh;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.picker-header {
-  height: 92rpx;
-  padding: 0 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1rpx solid #eef2f7;
-}
-
-.picker-title {
-  color: #1f2a3d;
-  font-size: 30rpx;
-  font-weight: 600;
 }
 
 .picker-action {

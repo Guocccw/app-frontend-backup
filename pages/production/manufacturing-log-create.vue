@@ -1,6 +1,6 @@
 <template>
   <view class="manufacturing-log-page">
-    <custom-nav-bar title="生产记事" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="pageTitle" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="page-body">
       <view class="form-panel">
@@ -43,13 +43,8 @@
       </button>
     </view>
 
-    <view v-if="showAreaPicker" class="selector-mask" @tap="closeAreaSelector">
-      <view class="selector-panel" @tap.stop>
-        <view class="selector-head">
-          <text class="selector-title">选择工艺段</text>
-          <uni-icons type="closeempty" size="22" color="#667085" @tap="closeAreaSelector"></uni-icons>
-        </view>
-
+    <custom-selector-popup v-model:show="showAreaPicker" title="选择工艺段">
+      <template #prefix>
         <view class="selector-breadcrumb">
           <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">
             全部
@@ -58,22 +53,20 @@
             / {{ node.name }}
           </text>
         </view>
+      </template>
 
-        <scroll-view scroll-y class="selector-list">
-          <view v-if="treeLoading" class="selector-empty">加载工艺段中...</view>
-          <view v-else-if="!currentPickerNodes.length" class="selector-empty">暂无可选工艺段</view>
-          <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
-            <view class="selector-row-main">
-              <text class="selector-row-title">{{ node.name }}</text>
-              <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
-              <text v-else class="selector-row-tip">点击选为工艺段</text>
-            </view>
-            <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
-              :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
-          </view>
-        </scroll-view>
+      <view v-if="treeLoading" class="selector-empty">加载工艺段中...</view>
+      <view v-else-if="!currentPickerNodes.length" class="selector-empty">暂无可选工艺段</view>
+      <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
+        <view class="selector-row-main">
+          <text class="selector-row-title">{{ node.name }}</text>
+          <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
+          <text v-else class="selector-row-tip">点击选为工艺段</text>
+        </view>
+        <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
+          :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
       </view>
-    </view>
+    </custom-selector-popup>
   </view>
 </template>
 
@@ -83,11 +76,15 @@ import { onLoad } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 
 const userStore = userInfoStore();
+const EDIT_RECORD_KEY = 'manufacturingLogEditRecord';
 
 const form = reactive({
   log: '',
 });
 const submitting = ref(false);
+const pageMode = ref('create');
+const editRecordId = ref('');
+const editRecord = ref(null);
 const areaNode = ref(null);
 const selectedPath = ref([]);
 const orgId = ref('');
@@ -97,20 +94,18 @@ const treeLoading = ref(false);
 const pickerPath = ref([]);
 
 const SHIFT_RECORD_TYPE = {
-  id: '705787006248046596',
-  createdBy: '48e0e0a9-0ed4-4b23-9fa4-03c86c5103d9',
-  createdDate: 1646202335000,
-  lastModifiedBy: '48e0e0a9-0ed4-4b23-9fa4-03c86c5103d9',
-  lastModifiedDate: 1646202335000,
+  id: '1205442033448144897',
+  createdBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
+  createdDate: 1765329377000,
+  lastModifiedBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
+  lastModifiedDate: 1765329377000,
   orgId: '604034056782368769',
-  tenantId: null,
-  remark: null,
-  sequenceTime: null,
-  bizVariable: null,
-  shiftRecordSetId: '705787006243852292',
-  name: '生产记事',
-  status: null,
+  shiftRecordSetId: '1205442033209069568',
+  name: '记事',
 };
+
+const isEditMode = computed(() => pageMode.value === 'edit');
+const pageTitle = computed(() => (isEditMode.value ? '编辑生产记事' : '生产记事'));
 
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' › ');
@@ -149,7 +144,6 @@ const pickFirst = (source, keys) => {
 const resolveInsertMan = () => {
   const info = userStore.userInfo || {};
   const id = pickFirst(info, ['accountId', 'id', 'userId']);
-  console.log('[生产记事] 解析用户信息:', info);
   const personName = pickFirst(info, [
     'personName',
     'name',
@@ -168,16 +162,16 @@ const resolveInsertMan = () => {
   return { id, personName };
 };
 
+const resolvePayloadInsertMan = () => {
+  if (isEditMode.value && editRecord.value?.insertMan) {
+    return JSON.parse(JSON.stringify(editRecord.value.insertMan));
+  }
+  return resolveInsertMan();
+};
+
 const buildAreaDTO = () => {
   if (!areaNode.value) return null;
-  return {
-    id: areaNode.value.id,
-    name: areaNode.value.name,
-    type: areaNode.value.type || 'AREA',
-    children: Array.isArray(areaNode.value.children) ? areaNode.value.children : [],
-    data: areaNode.value.data || {},
-    root: Boolean(areaNode.value.root),
-  };
+  return JSON.parse(JSON.stringify(areaNode.value));
 };
 
 const normalizeTree = node => {
@@ -238,10 +232,6 @@ const openAreaSelector = async () => {
   }
 };
 
-const closeAreaSelector = () => {
-  showAreaPicker.value = false;
-};
-
 const resetPicker = () => {
   pickerPath.value = [];
 };
@@ -280,7 +270,7 @@ const validateForm = () => {
     uni.showToast({ title: '未获取到工艺段信息', icon: 'none' });
     return false;
   }
-  if (!resolveInsertMan()) {
+  if (!resolvePayloadInsertMan()) {
     uni.showToast({ title: '未获取到用户信息', icon: 'none' });
     return false;
   }
@@ -291,29 +281,58 @@ const validateForm = () => {
   return true;
 };
 
+const hydrateEditRecord = record => {
+  if (!record) return;
+  editRecord.value = record;
+  editRecordId.value = record.id || editRecordId.value;
+  form.log = pickFirst(record, ['log', 'remark', 'shiftRemark', 'content', 'description']) || '';
+  areaNode.value = record.areaDTO || record.area || areaNode.value;
+};
+
+const buildPayload = () => {
+  const areaDTO = buildAreaDTO();
+  return {
+    ...(isEditMode.value && editRecord.value ? JSON.parse(JSON.stringify(editRecord.value)) : {}),
+    id: isEditMode.value ? editRecordId.value || editRecord.value?.id || null : null,
+    insertMan: resolvePayloadInsertMan(),
+    orgId: orgId.value,
+    areaDTO,
+    insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
+    shiftRecordTypeDTO: isEditMode.value && editRecord.value?.shiftRecordTypeDTO
+      ? JSON.parse(JSON.stringify(editRecord.value.shiftRecordTypeDTO))
+      : {
+        ...SHIFT_RECORD_TYPE,
+        orgId: orgId.value,
+      },
+    logType: '1',
+    log: form.log.trim(),
+    dwhStatDurationDTO: null,
+    exceptionPositionEqtDTO: null,
+    exceptionPositionAreaDTO: null,
+    exceptionDesc: null,
+    exceptionHandleMethod: null,
+    exceptionFaultId: null,
+    exceptionFaultCode: null,
+    exceptionCauseStop: null,
+    exceptionSceneHandled: null,
+    status: null,
+    stopEqtDTO: null,
+  };
+};
+
 const handleSubmit = async () => {
   if (submitting.value || !validateForm()) return;
 
-  const areaDTO = buildAreaDTO();
-  const insertMan = resolveInsertMan();
-  const payload = {
-    id: null,
-    insertMan,
-    orgId: orgId.value,
-    areaDTO,
-    insertTime: Date.now(),
-    shiftRecordTypeDTO: {
-      ...SHIFT_RECORD_TYPE,
-      orgId: orgId.value,
-    },
-    logType: '1',
-    log: form.log.trim(),
-  };
+  const payload = buildPayload();
 
   submitting.value = true;
   uni.showLoading({ title: '提交中', mask: true });
   try {
-    await uni.$API.shiftHandover.createManufacturingLog(payload);
+    if (isEditMode.value) {
+      await uni.$API.shiftHandover.updateManufacturingLog(payload.id, payload);
+    } else {
+      await uni.$API.shiftHandover.createManufacturingLog(payload);
+    }
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
     uni.showToast({ title: '提交成功', icon: 'success' });
@@ -329,46 +348,51 @@ const handleSubmit = async () => {
   }
 };
 
-onLoad(options => {
+onLoad(async options => {
   orgId.value = options?.orgId || '';
+  pageMode.value = options?.mode === 'edit' ? 'edit' : 'create';
+  editRecordId.value = options?.id || '';
   areaNode.value = parseJsonOption(options?.area);
   const path = parseJsonOption(options?.path);
   selectedPath.value = Array.isArray(path) ? path : [];
-  loadShiftTree();
+  if (isEditMode.value) {
+    const editPayload = uni.getStorageSync(EDIT_RECORD_KEY);
+    const parsedPayload = typeof editPayload === 'string' ? parseJsonOption(editPayload) : editPayload;
+    const record = parsedPayload?.record || parsedPayload;
+    hydrateEditRecord(record);
+    const editPath = parsedPayload?.path;
+    if (Array.isArray(editPath) && editPath.length) selectedPath.value = editPath;
+  }
+  await loadShiftTree();
 });
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
+
 .manufacturing-log-page {
   position: relative;
   min-height: 100vh;
-  padding-bottom: calc(126rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background: #f6f7f9;
+  background: #f5f5f5;
   color: #222222;
   font-family: "PingFang SC", sans-serif;
 }
 
 .page-body {
-  padding: 20rpx 24rpx 0;
+  margin-top: 12px;
   box-sizing: border-box;
 }
 
 .form-panel {
+  padding: 16px 12px 0;
   background: #ffffff;
-  border-radius: 18rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 18rpx rgba(16, 24, 40, 0.04);
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  min-height: 106rpx;
-  margin-left: 28rpx;
-  padding-right: 28rpx;
-  border-bottom: 1rpx solid #eeeeee;
-  box-sizing: border-box;
+  @include record-form-row;
 }
 
 .form-row.selectable:active {
@@ -376,26 +400,15 @@ onLoad(options => {
 }
 
 .form-label {
-  flex: 0 0 214rpx;
-  color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  @include record-form-label;
 }
 
 .form-value-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  flex: 1;
-  gap: 10rpx;
+  @include record-form-value-wrap;
 }
 
 .form-value {
-  min-width: 0;
-  color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  @include record-form-value;
 }
 
 .path-value {
@@ -405,37 +418,37 @@ onLoad(options => {
 }
 
 .log-section {
-  padding: 30rpx 28rpx 0;
+  padding: 15px 0 0;
   box-sizing: border-box;
 }
 
 .log-title {
   display: block;
   color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .log-textarea {
   width: 100%;
-  min-height: 560rpx;
-  margin-top: 14rpx;
+  min-height: 280px;
+  margin-top: 12px;
   color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
   box-sizing: border-box;
 }
 
 :deep(.log-placeholder) {
-  color: #b8b8b8;
-  font-size: 26rpx;
+  color: #999999;
+  font-size: 15px;
 }
 
 .assist-row {
   position: fixed;
-  left: 52rpx;
-  right: 52rpx;
-  bottom: calc(144rpx + env(safe-area-inset-bottom));
+  left: 12px;
+  right: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
   z-index: 10;
   display: flex;
   align-items: center;
@@ -459,8 +472,8 @@ onLoad(options => {
 
 .word-count {
   color: #999999;
-  font-size: 26rpx;
-  line-height: 40rpx;
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .bottom-actions {
@@ -471,8 +484,8 @@ onLoad(options => {
   z-index: 20;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28rpx;
-  padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  gap: 16px;
+  padding: 24px 12px calc(12px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: #f7f7f7;
 }
@@ -481,11 +494,11 @@ onLoad(options => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 88rpx;
+  height: 44px;
   margin: 0;
-  border-radius: 6rpx;
-  font-size: 30rpx;
-  line-height: 88rpx;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 44px;
 }
 
 .action-btn::after {
@@ -493,7 +506,7 @@ onLoad(options => {
 }
 
 .cancel-btn {
-  border: 1rpx solid #dddddd;
+  border: 1px solid #dddddd;
   background: #ffffff;
   color: #333333;
 }
@@ -512,39 +525,6 @@ onLoad(options => {
   opacity: 0.86;
 }
 
-.selector-mask {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1001;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(16, 24, 40, 0.45);
-}
-
-.selector-panel {
-  width: 100%;
-  max-height: 72vh;
-  padding: 28rpx 28rpx calc(28rpx + env(safe-area-inset-bottom));
-  border-radius: 24rpx 24rpx 0 0;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.selector-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.selector-title {
-  color: #202631;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
 .selector-breadcrumb {
   display: flex;
   align-items: center;
@@ -557,11 +537,6 @@ onLoad(options => {
 
 .selector-crumb.active {
   color: #1778fd;
-}
-
-.selector-list {
-  max-height: 52vh;
-  margin-top: 18rpx;
 }
 
 .selector-empty {
