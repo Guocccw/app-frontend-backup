@@ -1,9 +1,6 @@
 <template>
   <view class="cockpit-page">
-    <view class="cockpit-header">
-      <text class="cockpit-title">驾驶舱</text>
-    </view>
-
+    <custom-nav-bar title="驾驶舱" :show-back="false" bg-color="transparent" tint-color="#111111" :blur="false" />
     <scroll-view class="cockpit-scroll" scroll-y>
       <view class="cockpit-list">
         <view v-for="(item, index) in cockpitList" :key="item.id" class="cockpit-card" hover-class="cockpit-card--hover"

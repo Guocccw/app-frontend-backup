@@ -1,15 +1,10 @@
 <template>
   <view class="cockpit-frame-page">
     <!-- #ifdef H5 -->
-    <view class="cockpit-frame-header">
-      <view class="cockpit-frame-back" @click="goBack">
-        <u-icon name="arrow-left" color="#1f2d4d" size="20"></u-icon>
-      </view>
-      <text class="cockpit-frame-title">{{ pageTitle }}</text>
-    </view>
+    <custom-nav-bar :title="pageTitle" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
     <iframe class="cockpit-iframe" :src="frameUrl"></iframe>
     <!-- #endif -->
-
+    驾驶舱
     <!-- #ifndef H5 -->
     <web-view :src="frameUrl"></web-view>
     <!-- #endif -->
@@ -21,7 +16,7 @@ import { ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 
 const pageTitle = ref('驾驶舱');
-const frameUrl = ref('https://www.example.com');
+const frameUrl = ref('');
 
 const safeDecode = value => {
   if (!value) return '';
@@ -40,7 +35,7 @@ onLoad(options => {
   const title = safeDecode(options?.title);
   const url = safeDecode(options?.url);
   pageTitle.value = title || '驾驶舱';
-  frameUrl.value = url || 'https://www.example.com';
+  frameUrl.value = url || '';
 });
 </script>
 
