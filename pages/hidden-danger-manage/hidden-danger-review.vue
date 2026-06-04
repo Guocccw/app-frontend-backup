@@ -274,6 +274,7 @@ import {
   fetchBugReportWorkflow,
   getWorkflowButtons,
   isPrimaryWorkflowButton,
+  isRejectWorkflowButton,
   isWithdrawWorkflowButton,
   validateAuditPayload
 } from './utils/bug-report-workflow.js';
@@ -369,16 +370,19 @@ const rejectPopupPlaceholder = computed(() =>
   isGoBackAction.value ? '请输入退回原因' : '请输入处理意见'
 );
 
-/** 工作流按钮：与底部固定「撤回」去重，避免 repeal 类按钮重复展示 */
+/** 工作流按钮：与底部固定「撤回/退回」去重，避免 repeal/tuihui 类按钮重复展示 */
 const workflowButtons = computed(() => {
   if (!needWorkflow.value) {
     return [];
   }
-  const buttons = getWorkflowButtons(workFlowDef.value);
-  if (!showWithdrawBtn.value) {
-    return buttons;
+  let buttons = getWorkflowButtons(workFlowDef.value);
+  if (showWithdrawBtn.value) {
+    buttons = buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
   }
-  return buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
+  if (showGoBackBtn.value) {
+    buttons = buttons.filter((btn) => !isRejectWorkflowButton(btn));
+  }
+  return buttons;
 });
 
 const showFooter = computed(
@@ -749,7 +753,7 @@ const loadReportsInfo = async () => {
         report: res.data,
         orgId: orgId.value
       });
-      if (!workflowButtons.value.length) {
+      if (!getWorkflowButtons(workFlowDef.value).length) {
         needWorkflow.value = false;
       }
     }
