@@ -11,8 +11,8 @@
     "多语言"
   ],
   "scripts": {
-    "dev:h5": "UNI_INPUT_DIR=$PWD uni -p h5",
-    "build:h5": "UNI_INPUT_DIR=$PWD uni build -p h5"
+    "dev:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni -p h5",
+    "build:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni build -p h5"
   },
   "dcloudext": {
     "sale": {
@@ -107,6 +107,7 @@
     "zrender": "^5.4.4"
   },
   "devDependencies": {
+    "cross-env": "^7.0.3",
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-1000920260514001",
     "sass": "^1.79.6",
     "vite": "^8.0.16"
