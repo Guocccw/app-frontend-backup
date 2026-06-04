@@ -1,6 +1,6 @@
 <template>
-  <view class="energy-page-shell app-page" :class="pageClass">
-    <view class="energy-page-shell__header app-gradient-header" :class="headerClass">
+  <view class="app-page-shell app-page" :class="pageClass">
+    <view class="app-page-shell__header app-gradient-header" :class="headerClass">
       <custom-nav-bar
         :title="title"
         :showBack="showBack"
@@ -51,14 +51,14 @@ const onBack = () => {
 </script>
 
 <style scoped lang="scss">
-.energy-page-shell {
+.app-page-shell {
   min-height: 100vh;
   background-color: var(--app-page-bg, #F5F5F5);
   font-family: "PingFang SC", sans-serif;
   padding-bottom: 40rpx;
 }
 
-.energy-page-shell__header {
+.app-page-shell__header {
   padding-top: var(--status-bar-height, 88rpx);
   padding-bottom: 40rpx;
 }

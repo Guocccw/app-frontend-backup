@@ -46,8 +46,8 @@ import HomeReportSection from './components/home-report-section.vue';
 import HomeWorkSection from './components/home-work-section.vue';
 import { collectReportMenuNosFromAuthorizedTree } from '../../utils/desk-menu-split.js';
 import {
-  collectAuthorizedLeafMenuDtos,
   deskMenuRowsToFeatures,
+  mergeStaticHomeCommonFeatures,
   normalizeDeskMenusApiResult,
 } from '../../utils/function-menu.js';
 import {
@@ -143,115 +143,22 @@ const onDashboardChange = payload => {
     payload.dashboardName || activeDashboardName.value;
   syncDashboardMetrics(payload);
 };
-/** 常用功能本地 demo：接口失败或无「已上桌面」项时继续展示，便于开发与联调前预览 */
-const createFeatureDemoList = () => [
-  {
-    key: '1',
-    label: t('system.homeFeatureDeviceBoard'),
-    icon: '/static/image/menu/feature-1.png',
-    isDemo: true,
-  },
-  {
-    key: '2',
-    label: t('system.homeFeatureDeviceReport'),
-    icon: '/static/image/menu/feature-2.png',
-    isDemo: true,
-  },
-  {
-    key: '3',
-    label: t('system.homeFeatureDeviceMaintenance'),
-    icon: '/static/image/menu/feature-3.png',
-    isDemo: true,
-  },
-  {
-    key: '4',
-    label: t('system.homeFeatureHazardManagement'),
-    icon: '/static/image/menu/feature-4.png',
-    isDemo: true,
-  },
-  {
-    key: '5',
-    label: t('system.homeFeatureDeviceAlarm'),
-    icon: '/static/image/menu/feature-5.png',
-    isDemo: true,
-  },
-  {
-    key: '6',
-    label: t('system.homeFeatureDeviceRepair'),
-    icon: '/static/image/menu/feature-6.png',
-    isDemo: true,
-  },
-  {
-    key: '7',
-    label: t('system.homeFeatureDeviceReport'),
-    icon: '/static/image/menu/feature-7.png',
-    isDemo: true,
-  },
-  {
-    key: '8',
-    label: t('system.homeFeatureDeviceCockpit'),
-    icon: '/static/image/menu/feature-8.png',
-    isDemo: true,
-  },
-  {
-    key: '9',
-    label: t('system.homeFeatureProductionMonitor'),
-    icon: '/static/image/menu/feature-9.png',
-    isDemo: true,
-  },
-  {
-    key: '10',
-    label: t('system.homeFeatureStatAnalysis'),
-    icon: '/static/image/menu/feature-10.png',
-    isDemo: true,
-  },
-  {
-    key: '11',
-    label: t('system.homeFeatureStatAnalysis'),
-    icon: '/static/image/menu/feature-10.png',
-    isDemo: true,
-  },
-  {
-    key: 'energy',
-    label: t('energy.pageTitle'),
-    icon: '/static/image/menu/feature-1.png',
-    isDemo: true,
-    url: '/pages/energy/energy-overview',
-  },
-];
 
-const featureList = ref(createFeatureDemoList().map(item => ({ ...item })));
+const featureList = ref([]);
 
-const appendProductionEntries = items => {
-  const rows = Array.isArray(items) ? [...items] : [];
-  const productionEntries = [
-    {
-      key: 'appProductionPanel',
-      label: t('system.homeFeatureProductionPanel'),
-      menuNo: 'appProductionPanel',
-    },
-    {
-      key: 'appProductionMonitor',
-      label: t('system.homeFeatureProductionMonitor'),
-      menuNo: 'appProductionMonitor',
-    },
-  ];
-  for (const entry of [...productionEntries].reverse()) {
-    const aliases =
-      entry.menuNo === 'appProductionPanel'
-        ? ['appProductionPanel', 'productionPanel']
-        : [entry.menuNo];
-    const exists = rows.some(item => aliases.includes(String(item?.menuNo || '')));
-    if (!exists) {
-      rows.unshift(enrichDeskMenuFeatureItem(entry, t));
-    }
-  }
-  return rows;
+const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
+  const fromDesk =
+    Array.isArray(deskRows) && deskRows.length > 0
+      ? deskMenuRowsToFeatures(deskRows, reportNoSet)
+      : [];
+  return mergeStaticHomeCommonFeatures(fromDesk).map(item =>
+    enrichDeskMenuFeatureItem(item, t)
+  );
 };
 
 /**
  * 拉取 getDeskMenus + getAuthorizedMenus4App：
- * - 常用：桌面偏好为主，空时用授权树叶子兜底；
+ * - 常用：以 getDeskMenus 为准，并 mergeStaticHomeCommonFeatures 临时兜底交接班；
  * - 报表中心：产品固定 5 个前端入口，不由后端菜单动态生成。
  */
 const loadDeskMenus = async () => {
@@ -262,9 +169,8 @@ const loadDeskMenus = async () => {
     ]);
 
     let reportNoSet = null;
-    let treeRoots = [];
     if (treeResult.status === 'fulfilled') {
-      treeRoots = Array.isArray(treeResult.value?.data)
+      const treeRoots = Array.isArray(treeResult.value?.data)
         ? treeResult.value.data
         : [];
       reportNoSet = collectReportMenuNosFromAuthorizedTree(treeRoots);
@@ -272,27 +178,12 @@ const loadDeskMenus = async () => {
       console.warn('getAuthorizedMenus4App failed (home desk split)', treeResult.reason);
     }
 
-    let deskRows = [];
     if (deskResult.status === 'fulfilled') {
-      deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      // 桌面偏好未保存时接口常返回空数组；此时用授权树叶子兜底，保证首页能看到后端授权菜单
-      if (
-        deskRows.length === 0 &&
-        treeResult.status === 'fulfilled' &&
-        treeRoots.length > 0
-      ) {
-        deskRows = collectAuthorizedLeafMenuDtos(treeRoots);
-      }
-      featureList.value = appendProductionEntries(
-        deskRows.length > 0
-          ? deskMenuRowsToFeatures(deskRows, reportNoSet).map(item =>
-            enrichDeskMenuFeatureItem(item, t)
-          )
-          : createFeatureDemoList()
-      );
+      const deskRows = normalizeDeskMenusApiResult(deskResult.value);
+      featureList.value = mapHomeCommonFeatures(deskRows, reportNoSet);
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      featureList.value = appendProductionEntries(createFeatureDemoList());
+      featureList.value = mapHomeCommonFeatures([], reportNoSet);
       const msg =
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
@@ -303,7 +194,7 @@ const loadDeskMenus = async () => {
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
-    featureList.value = appendProductionEntries(createFeatureDemoList());
+    featureList.value = mapHomeCommonFeatures([], null);
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   }
 };

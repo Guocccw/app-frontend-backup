@@ -4,6 +4,7 @@
   "common.loading": "Loading",
   "common.saveSuccess": "Saved successfully",
   "common.home": "Home",
+  "common.todo": "Todo",
   "common.ai": "AI",
   "common.cockpit": "Cockpit",
   "common.my": "Mine",
@@ -17,4 +18,3 @@
   "mine.logoutSuccess": "Logged out",
   "mine.logoutFailed": "Logout failed"
 }
-

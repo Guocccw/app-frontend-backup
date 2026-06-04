@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="热工明细" page-class="thermal-detail-page" header-class="thermal-detail-header" @back="goBack">
+  <app-page-shell title="热工明细" page-class="thermal-detail-page" header-class="thermal-detail-header" @back="goBack">
     <view class="detail-content">
       <view class="top-card">
         <view class="info-row">
@@ -49,13 +49,13 @@
       </view>
       <view v-if="!segments.length" class="empty-state">暂无热工段数据</view>
     </view>
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 
 const routeTime = ref('')
 const clinker = ref('--')

@@ -1,18 +1,15 @@
 <template>
-  <scroll-view scroll-x class="status-scroll" show-scrollbar="false">
+  <view class="status-filter">
     <view class="status-row">
-      <view
-        v-for="option in options"
-        :key="option.key"
-        class="status-chip"
-        :class="{ 'status-chip--active': modelValue === option.key }"
-        @click="$emit('update:modelValue', option.key)"
-      >
+      <view v-for="option in options" :key="option.key" class="status-chip"
+        :class="{ 'status-chip--active': modelValue === option.key }" @click="$emit('update:modelValue', option.key)">
         <text>{{ option.label }}</text>
-        <text v-if="showCount" class="status-chip__count">{{ option.count || 0 }}</text>
+        <text v-if="showCount && option.key !== 'ALL' && Number(option.count || 0) > 0" class="status-chip__count">
+          {{ option.count }}
+        </text>
       </view>
     </view>
-  </scroll-view>
+  </view>
 </template>
 
 <script setup>
@@ -35,38 +32,59 @@ defineEmits(['update:modelValue']);
 </script>
 
 <style lang="scss" scoped>
-.status-scroll {
+.status-filter {
   width: 100%;
-  white-space: nowrap;
+  padding: 12rpx 24rpx 0;
+  background: #f5f5f5;
+  box-sizing: border-box;
 }
 
 .status-row {
-  display: inline-flex;
-  gap: 16rpx;
-  padding: 4rpx 0;
+  width: 100%;
+  height: 78rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14rpx;
+  box-sizing: border-box;
 }
 
 .status-chip {
-  height: 60rpx;
-  padding: 0 24rpx;
-  border-radius: 30rpx;
+  position: relative;
+  flex: 1 0 0;
+  min-width: 0;
+  height: 62rpx;
+  padding: 0;
+  border-radius: 46rpx;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8rpx;
-  color: #59657d;
-  font-size: 26rpx;
-  background: #ffffff;
-  border: 1rpx solid #dde5f2;
+  color: #5f5f5f;
+  font-size: 28rpx;
+  background: transparent;
+  border: 0;
+  box-sizing: border-box;
 }
 
 .status-chip--active {
-  color: #ffffff;
-  background: #1677ff;
-  border-color: #1677ff;
-  font-weight: 600;
+  color: #1778fd;
+  background: rgba(38, 58, 95, 0.05);
 }
 
 .status-chip__count {
-  font-size: 24rpx;
+  position: absolute;
+  top: -8rpx;
+  right: 2rpx;
+  min-width: 36rpx;
+  height: 28rpx;
+  padding: 0 8rpx;
+  border-radius: 16rpx;
+  background: #ff5252;
+  color: #ffffff;
+  font-size: 20rpx;
+  line-height: 28rpx;
+  text-align: center;
+  font-weight: 500;
 }
 </style>

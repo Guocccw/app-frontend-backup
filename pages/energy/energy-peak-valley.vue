@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="峰尖谷平" @back="goBack">
+  <app-page-shell title="峰尖谷平" @back="goBack">
     <template #header>
       <energy-filter-bar :selector-text="currentLineName" selector-placeholder="请选择产线" :date-text="currentDate"
         :tabs="timeTabs" :active-tab="activeTab" @selector-click="showLinePicker = true"
@@ -80,7 +80,7 @@
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
@@ -89,7 +89,7 @@ import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 import FloatImage from '@/components/float-image/float-image.vue'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
 import EnergyCard from '@/components/energy-card/energy-card.vue'
 import EnergyStatGrid from '@/components/energy-stat-grid/energy-stat-grid.vue'

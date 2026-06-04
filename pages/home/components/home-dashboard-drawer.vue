@@ -1,25 +1,27 @@
 <template>
-  <u-popup :show="showDrawer" mode="bottom" :round="16" :z-index="12090" :closeable="false" @close="onCancel">
-    <view class="dashboard-drawer">
-      <view class="dashboard-drawer-header">
-        <text class="dashboard-drawer-title">
-          {{ $t('system.homeDashboardDrawerTitle') }}
+  <custom-bottom-popup
+    :show="showDrawer"
+    :title="$t('system.homeDashboardDrawerTitle')"
+    :round="16"
+    :z-index="12090"
+    header-border
+    body-padding="0 24rpx"
+    @close="onCancel"
+  >
+    <scroll-view class="dashboard-drawer-list" scroll-y>
+      <view v-for="item in dashboardOptions" :key="item.id" class="dashboard-option"
+        @click="onPendingChange(item.id)">
+        <text class="dashboard-option-name"
+          :class="{ 'dashboard-option-name--active': pendingDashboardId === item.id }">
+          {{ item.name }}
         </text>
-        <u-icon name="close" size="20" color="#333333" @click="onCancel"></u-icon>
-      </view>
-      <scroll-view class="dashboard-drawer-list" scroll-y>
-        <view v-for="item in dashboardOptions" :key="item.id" class="dashboard-option"
-          @click="onPendingChange(item.id)">
-          <text class="dashboard-option-name"
-            :class="{ 'dashboard-option-name--active': pendingDashboardId === item.id }">
-            {{ item.name }}
-          </text>
-          <view class="dashboard-option-check"
-            :class="{ 'dashboard-option-check--active': pendingDashboardId === item.id }">
-            <u-icon v-if="pendingDashboardId === item.id" name="checkmark" color="#ffffff" size="14"></u-icon>
-          </view>
+        <view class="dashboard-option-check"
+          :class="{ 'dashboard-option-check--active': pendingDashboardId === item.id }">
+          <u-icon v-if="pendingDashboardId === item.id" name="checkmark" color="#ffffff" size="14"></u-icon>
         </view>
-      </scroll-view>
+      </view>
+    </scroll-view>
+    <template #footer>
       <view class="dashboard-drawer-footer">
         <button class="drawer-btn drawer-btn--cancel" @click="onCancel">
           {{ $t('common.cancel') }}
@@ -32,8 +34,8 @@
           }}
         </button>
       </view>
-    </view>
-  </u-popup>
+    </template>
+  </custom-bottom-popup>
 </template>
 
 <script setup>
@@ -153,34 +155,6 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.dashboard-drawer {
-  background: #ffffff;
-  border-radius: 32rpx 32rpx 0 0;
-  padding: 16rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
-}
-
-.dashboard-drawer-header {
-  height: 96rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  border-bottom: 1rpx solid #eceef1;
-}
-
-.dashboard-drawer-title {
-  font-size: 36rpx;
-  color: #333333;
-  font-weight: 600;
-}
-
-.dashboard-drawer-header :deep(.u-icon) {
-  position: absolute;
-  right: 8rpx;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
 .dashboard-drawer-list {
   max-height: 560rpx;
 }
@@ -219,7 +193,7 @@ onMounted(() => {
 }
 
 .dashboard-drawer-footer {
-  margin-top: 28rpx;
+  padding-bottom: 8rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;

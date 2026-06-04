@@ -4,6 +4,7 @@
   "common.loading": "加载中",
   "common.saveSuccess": "保存成功",
   "common.home": "首页",
+  "common.todo": "待办",
   "common.ai": "AI",
   "common.cockpit": "驾驶舱",
   "common.my": "我的",
@@ -17,4 +18,3 @@
   "mine.logoutSuccess": "已退出登录",
   "mine.logoutFailed": "退出失败"
 }
-

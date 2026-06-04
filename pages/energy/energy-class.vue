@@ -1,5 +1,5 @@
 <template>
-  <energy-page-shell title="班组绩效" page-class="energy-class-page" header-class="energy-class-page__header"
+  <app-page-shell title="班组绩效" page-class="energy-class-page" header-class="energy-class-page__header"
     @back="goBack">
     <template #header>
       <energy-filter-bar :selector-text="currentDeptName" selector-placeholder="原料制备" :date-text="currentDate"
@@ -87,7 +87,7 @@
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
-  </energy-page-shell>
+  </app-page-shell>
 </template>
 
 <script setup>
@@ -96,7 +96,7 @@ import * as echarts from 'echarts'
 import { getAreaTree, getTeamPerformance } from '@/api/modules/energy.js'
 import { userInfoStore } from '@/stores/user.js'
 import FloatImage from '@/components/float-image/float-image.vue'
-import EnergyPageShell from '@/components/energy-page-shell/energy-page-shell.vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
 import EnergyCard from '@/components/energy-card/energy-card.vue'
 import { buildEnergyDatePickerState } from '@/utils/energy-date-picker.js'

@@ -115,8 +115,8 @@ import { ref, computed, nextTick, onMounted, getCurrentInstance as vueGetCurrent
 import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
+  mergeStaticHomeCommonFeatures,
   appAuthorizedTreeToCategoryTabs,
-  collectAuthorizedLeafMenuDtos,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
 import { collectReportMenuNosFromAuthorizedTree } from '@/utils/desk-menu-split.js';
@@ -660,17 +660,10 @@ const loadInitialData = async () => {
     }
 
     if (deskResult.status === 'fulfilled') {
-      let deskRows = normalizeDeskMenusApiResult(deskResult.value);
-      if (
-        deskRows.length === 0 &&
-        treeResult.status === 'fulfilled' &&
-        Array.isArray(treeResult.value?.data)
-      ) {
-        deskRows = collectAuthorizedLeafMenuDtos(treeResult.value.data);
-      }
-      commonFeatures.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(
-        row => enrichDeskMenuFeatureItem(row, t)
-      );
+      const deskRows = normalizeDeskMenusApiResult(deskResult.value);
+      commonFeatures.value = mergeStaticHomeCommonFeatures(
+        deskMenuRowsToFeatures(deskRows, reportNoSet)
+      ).map(row => enrichDeskMenuFeatureItem(row, t));
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
       uni.showToast({

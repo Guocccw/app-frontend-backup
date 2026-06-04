@@ -73,55 +73,57 @@
       </view>
     </energy-card>
 
-    <u-popup :show="showNodeSelector" mode="bottom" round="20" @close="showNodeSelector = false">
-      <view class="node-popup">
-        <view class="node-popup__header">
-          <text class="node-popup__title">选择范围</text>
-          <uni-icons type="closeempty" size="22" color="#333333" @tap="showNodeSelector = false" />
-        </view>
-
-        <view class="node-breadcrumb">
-          <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">全部</text>
-          <text
-            v-for="(item, index) in nodePath"
-            :key="item.id"
-            class="node-crumb"
-            @tap="backToNodeLevel(index)"
-          >
-            / {{ item.name }}
-          </text>
-        </view>
-
-        <view v-if="currentPickerNode" class="node-current">
-          <view class="node-current__main">
-            <text class="node-current__name">{{ currentPickerNode.name }}</text>
-            <text class="node-current__type">{{ formatNodeType(currentPickerNode.type) }}</text>
-          </view>
-          <view class="node-select-btn" @tap="selectNode(currentPickerNode)">选择</view>
-        </view>
-
-        <scroll-view scroll-y class="node-list">
-          <view v-if="treeLoading" class="node-empty">加载中...</view>
-          <view v-else-if="!currentPickerChildren.length" class="node-empty">暂无下级节点</view>
-          <view v-for="node in currentPickerChildren" :key="node.id" class="node-row">
-            <view class="node-row__main" @tap="enterNode(node)">
-              <text class="node-row__name">{{ node.name }}</text>
-              <text class="node-row__meta">{{ formatNodeType(node.type) }}</text>
-            </view>
-            <view class="node-row__actions">
-              <view class="node-select-btn small" @tap.stop="selectNode(node)">选择</view>
-              <uni-icons
-                v-if="node.children.length"
-                type="right"
-                size="18"
-                color="#98a2b3"
-                @tap="enterNode(node)"
-              />
-            </view>
-          </view>
-        </scroll-view>
+    <custom-bottom-popup
+      :show="showNodeSelector"
+      title="选择范围"
+      :round="20"
+      header-border
+      max-height="74vh"
+      body-padding="0"
+      background="#f6f7f9"
+      @close="showNodeSelector = false"
+    >
+      <view class="node-breadcrumb">
+        <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">全部</text>
+        <text
+          v-for="(item, index) in nodePath"
+          :key="item.id"
+          class="node-crumb"
+          @tap="backToNodeLevel(index)"
+        >
+          / {{ item.name }}
+        </text>
       </view>
-    </u-popup>
+
+      <view v-if="currentPickerNode" class="node-current">
+        <view class="node-current__main">
+          <text class="node-current__name">{{ currentPickerNode.name }}</text>
+          <text class="node-current__type">{{ formatNodeType(currentPickerNode.type) }}</text>
+        </view>
+        <view class="node-select-btn" @tap="selectNode(currentPickerNode)">选择</view>
+      </view>
+
+      <scroll-view scroll-y class="node-list">
+        <view v-if="treeLoading" class="node-empty">加载中...</view>
+        <view v-else-if="!currentPickerChildren.length" class="node-empty">暂无下级节点</view>
+        <view v-for="node in currentPickerChildren" :key="node.id" class="node-row">
+          <view class="node-row__main" @tap="enterNode(node)">
+            <text class="node-row__name">{{ node.name }}</text>
+            <text class="node-row__meta">{{ formatNodeType(node.type) }}</text>
+          </view>
+          <view class="node-row__actions">
+            <view class="node-select-btn small" @tap.stop="selectNode(node)">选择</view>
+            <uni-icons
+              v-if="node.children.length"
+              type="right"
+              size="18"
+              color="#98a2b3"
+              @tap="enterNode(node)"
+            />
+          </view>
+        </view>
+      </scroll-view>
+    </custom-bottom-popup>
   </view>
 </template>
 
@@ -782,29 +784,6 @@ onShow(() => {
   justify-content: center;
   color: #98a2b3;
   font-size: 26rpx;
-}
-
-.node-popup {
-  height: 74vh;
-  background: #f6f7f9;
-  border-radius: 20rpx 20rpx 0 0;
-  overflow: hidden;
-}
-
-.node-popup__header {
-  height: 104rpx;
-  padding: 0 28rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.node-popup__title {
-  color: #202733;
-  font-size: 32rpx;
-  font-weight: 600;
 }
 
 .node-breadcrumb {

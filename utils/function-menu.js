@@ -34,6 +34,48 @@ const ENERGY_THERMAL_ANALYSIS_MENU = {
   menuNo: 'appletEnergyThermalAnalysis',
 };
 
+/** 与 config/app-function-menu-registry.js 中 appProductionShiftHandover 一致 */
+const PRODUCTION_SHIFT_HANDOVER_MENU = {
+  key: 'appProductionShiftHandover',
+  label: '交接班',
+  icon: resolveMenuIconPath('feature-8'),
+  menuNo: 'appProductionShiftHandover',
+};
+
+/** 与 config/app-function-menu-registry.js 中 appDeviceMaintenance 一致 */
+const DEVICE_MAINTENANCE_MENU = {
+  key: 'appDeviceMaintenance',
+  label: '设备保养',
+  icon: resolveMenuIconPath('feature-4'),
+  menuNo: 'appDeviceMaintenance',
+};
+
+/** 静态兜底 menuNo：appDeviceAlarm；后端可能为 equipmentAlarm（见 isDeviceAlarmFeature 去重） */
+const DEVICE_ALARM_MENU = {
+  key: 'appDeviceAlarm',
+  label: '设备报警',
+  icon: resolveMenuIconPath('feature-2'),
+  menuNo: 'appDeviceAlarm',
+};
+
+/** 与后端 SysMenuDTO.menuNo 对齐，避免静态兜底与接口项重复 */
+const DEVICE_ALARM_MENU_NOS = new Set([
+  DEVICE_ALARM_MENU.menuNo,
+  DEVICE_ALARM_MENU.key,
+  'equipmentAlarm',
+]);
+
+function isDeviceAlarmFeature(item) {
+  const menuNo = item?.menuNo != null ? String(item.menuNo).trim() : '';
+  const key = item?.key != null ? String(item.key).trim() : '';
+  return DEVICE_ALARM_MENU_NOS.has(menuNo) || DEVICE_ALARM_MENU_NOS.has(key);
+}
+
+const PRODUCTION_STATIC_TAB = {
+  key: 'appProductionManagement',
+  label: '生产管理',
+};
+
 function isEnergyCategoryTab(tab) {
   const text = `${tab?.key || ''}${tab?.label || ''}`.toLowerCase();
   return text.includes('能源') || text.includes('energy');
@@ -62,6 +104,86 @@ function appendEnergyStaticFeatures(tabs) {
     }
   });
   return tabs;
+}
+
+function isProductionCategoryTab(tab) {
+  const text = `${tab?.key || ''}${tab?.label || ''}`.toLowerCase();
+  return (
+    text.includes('生产') ||
+    text.includes('production') ||
+    tab?.key === PRODUCTION_STATIC_TAB.key
+  );
+}
+
+/**
+ * 后端授权树未下发「生产管理/交接班」时，在更多功能页兜底展示（menuNo 须命中注册表）。
+ * 接口就绪且树中已有同 menuNo 时不会重复插入。
+ */
+function appendProductionStaticFeatures(tabs) {
+  let productionTab = tabs.find(isProductionCategoryTab);
+  if (!productionTab) {
+    productionTab = {
+      ...PRODUCTION_STATIC_TAB,
+      features: [],
+    };
+    tabs.push(productionTab);
+  }
+  const exists = productionTab.features.some(
+    item =>
+      item.key === PRODUCTION_SHIFT_HANDOVER_MENU.key ||
+      item.menuNo === PRODUCTION_SHIFT_HANDOVER_MENU.menuNo ||
+      item.label === PRODUCTION_SHIFT_HANDOVER_MENU.label
+  );
+  if (!exists) {
+    productionTab.features.push({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
+  }
+
+  const maintenanceExists = productionTab.features.some(
+    item =>
+      item.key === DEVICE_MAINTENANCE_MENU.key ||
+      item.menuNo === DEVICE_MAINTENANCE_MENU.menuNo ||
+      item.label === DEVICE_MAINTENANCE_MENU.label
+  );
+  if (!maintenanceExists) {
+    productionTab.features.push({ ...DEVICE_MAINTENANCE_MENU });
+  }
+
+  const alarmExists = productionTab.features.some(isDeviceAlarmFeature);
+  if (!alarmExists) {
+    productionTab.features.push({ ...DEVICE_ALARM_MENU });
+  }
+  return tabs;
+}
+
+/**
+ * 首页「常用功能」兜底：后端 getDeskMenus 未含交接班/设备保养/设备报警时临时插入。
+ * @param {Array<Record<string, unknown>>} features deskMenuRowsToFeatures 结果
+ */
+export function mergeStaticHomeCommonFeatures(features) {
+  const list = Array.isArray(features) ? [...features] : [];
+  const shiftExists = list.some(
+    item =>
+      item?.menuNo === PRODUCTION_SHIFT_HANDOVER_MENU.menuNo ||
+      item?.key === PRODUCTION_SHIFT_HANDOVER_MENU.key
+  );
+  if (!shiftExists) {
+    list.unshift({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
+  }
+
+  const maintenanceExists = list.some(
+    item =>
+      item?.menuNo === DEVICE_MAINTENANCE_MENU.menuNo ||
+      item?.key === DEVICE_MAINTENANCE_MENU.key
+  );
+  if (!maintenanceExists) {
+    list.unshift({ ...DEVICE_MAINTENANCE_MENU });
+  }
+
+  const alarmExists = list.some(isDeviceAlarmFeature);
+  if (!alarmExists) {
+    list.unshift({ ...DEVICE_ALARM_MENU });
+  }
+  return list;
 }
 
 /**
@@ -195,7 +317,7 @@ function collectLeafMenuDtos(treeNodes, acc) {
 
 /**
  * getAuthorizedMenus4App 整棵树 → 扁平 SysMenuDTO[]（仅叶子）。
- * 当 getDeskMenus 仍为空（从未保存桌面偏好）时，用于首页/常用区展示兜底，与后端授权一致。
+ * 供报表拆分、授权树解析等内部逻辑使用，不用于常用菜单空列表兜底。
  */
 export function collectAuthorizedLeafMenuDtos(apiRoots) {
   const roots = Array.isArray(apiRoots) ? apiRoots : [];
@@ -293,5 +415,5 @@ export function appAuthorizedTreeToCategoryTabs(apiRoots, reportMenuNoSet) {
     }
   }
 
-  return appendEnergyStaticFeatures(tabs);
+  return appendProductionStaticFeatures(appendEnergyStaticFeatures(tabs));
 }

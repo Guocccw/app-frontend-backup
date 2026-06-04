@@ -4,16 +4,21 @@
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
-        <view v-if="!isEditMode" class="mode-row">
-          <view class="mode-option" :class="{ active: form.reportMode === 'new' }" @tap="changeMode('new')">
-            <text>上报新隐患</text>
-          </view>
-          <view class="mode-option" :class="{ active: form.reportMode === 'existing' }" @tap="changeMode('existing')">
-            <text>关联已有隐患</text>
+        <view v-if="!isEditMode" class="form-row">
+          <text class="form-label">填报类型</text>
+          <view class="toggle-group">
+            <view class="toggle-option" :class="{ active: form.reportMode === 'new' }" @tap="changeMode('new')">
+              <text>上报新隐患</text>
+            </view>
+            <view class="toggle-option" :class="{ active: form.reportMode === 'existing' }"
+              @tap="changeMode('existing')">
+              <text>关联已有隐患</text>
+            </view>
           </view>
         </view>
 
-        <view v-if="isEditMode || form.reportMode === 'existing'" class="form-row selectable" @tap="openSelector('hazard')">
+        <view v-if="isEditMode || form.reportMode === 'existing'" class="form-row selectable"
+          @tap="openSelector('hazard')">
           <text class="form-label">隐患单号</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !selectedHazard }">{{ hazardLabel }}</text>
@@ -29,32 +34,30 @@
           </view>
         </view>
 
-        <view class="form-row selectable" @tap="openSelector('equipment')">
+        <view class="form-row" :class="{ selectable: !isExistingHazardMode, disabled: isExistingHazardMode }"
+          @tap="handleEquipmentTap">
           <text class="form-label">异常设备</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !equipmentNode }">{{ equipmentLabel }}</text>
-            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
+            <uni-icons v-if="!isExistingHazardMode" type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
 
         <view class="form-row">
-          <text class="form-label">现场是否处理</text>
+          <text class="form-label">处理结果</text>
           <view class="toggle-group">
-            <view class="toggle-option" :class="{ active: form.sceneHandled }" @tap="form.sceneHandled = true">是</view>
-            <view class="toggle-option" :class="{ active: !form.sceneHandled }" @tap="form.sceneHandled = false">否</view>
-          </view>
-        </view>
-
-        <view class="form-row">
-          <text class="form-label">是否停机</text>
-          <view class="toggle-group">
-            <view class="toggle-option" :class="{ active: form.causeStop }" @tap="form.causeStop = true">已停机</view>
-            <view class="toggle-option" :class="{ active: !form.causeStop }" @tap="form.causeStop = false">未停机</view>
+            <view class="toggle-option" :class="{ active: form.sceneHandled }"
+              @tap="form.sceneHandled = !form.sceneHandled">
+              现场已处理
+            </view>
+            <view class="toggle-option" :class="{ active: form.causeStop }" @tap="form.causeStop = !form.causeStop">
+              已停机
+            </view>
           </view>
         </view>
 
         <view v-if="form.causeStop" class="form-row selectable" @tap="openSelector('stopTime')">
-          <text class="form-label">停机时刻点</text>
+          <text class="form-label">停机时间</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !stopDurationRecord }">{{ stopTimeLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -72,9 +75,9 @@
         <view class="desc-section">
           <text class="desc-title">异常描述/停机说明</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="500" placeholder="请输入异常描述或停机说明"
+            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="200" placeholder="请输入维保建议内容"
               placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
-            <text class="word-count">{{ form.exceptionDesc.length }}/500</text>
+            <text class="word-count">{{ 200 - form.exceptionDesc.length }}字</text>
           </view>
         </view>
       </view>
@@ -87,6 +90,55 @@
         确定
       </button>
     </view>
+
+    <custom-selector-popup v-model:show="showHazardPicker" v-model:keyword="hazardKeyword" title="选择隐患单号" searchable
+      search-placeholder="搜索隐患单号或描述" @search="loadHazards">
+      <view v-if="hazardLoading" class="selector-empty">加载中...</view>
+      <view v-else-if="!filteredHazards.length" class="selector-empty">暂无可选隐患单号</view>
+
+      <view v-for="item in filteredHazards" :key="item.key" class="selector-row hazard-row"
+        @tap="selectHazard(item.raw)">
+        <view class="selector-row-main hazard-main">
+          <text class="hazard-title">{{ item.title }}</text>
+          <text class="hazard-code">{{ item.code }}</text>
+          <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
+          <text v-if="item.spec" class="hazard-spec">{{ item.spec }}</text>
+        </view>
+        <uni-icons type="circle" size="24" color="#98a2b3"></uni-icons>
+      </view>
+    </custom-selector-popup>
+
+    <custom-selector-popup v-model:show="showEquipmentPicker" v-model:keyword="equipmentKeyword" title="选择异常设备"
+      searchable search-placeholder="搜索设备名称或编码" @search="loadEquipments">
+      <view v-if="equipmentLoading" class="selector-empty">加载中...</view>
+      <view v-else-if="!filteredEquipments.length" class="selector-empty">暂无可选设备</view>
+
+      <view v-for="item in filteredEquipments" :key="item.key" class="selector-row hazard-row"
+        @tap="selectEquipment(item.raw)">
+        <view class="selector-row-main hazard-main">
+          <text class="hazard-title">{{ item.title }}</text>
+          <text v-if="item.code" class="hazard-code">{{ item.code }}</text>
+          <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
+          <text v-if="item.spec" class="hazard-spec">{{ item.spec }}</text>
+        </view>
+        <uni-icons type="circle" size="24" color="#98a2b3"></uni-icons>
+      </view>
+    </custom-selector-popup>
+
+    <custom-selector-popup v-model:show="showStopReasonPicker" v-model:keyword="stopReasonKeyword" title="选择停机原因"
+      searchable search-placeholder="搜索停机原因" @search="loadStopReasons">
+      <view v-if="stopReasonLoading" class="selector-empty">加载中...</view>
+      <view v-else-if="!filteredStopReasons.length" class="selector-empty">暂无停机原因</view>
+
+      <view v-for="item in filteredStopReasons" :key="item.key" class="selector-row hazard-row"
+        @tap="selectStopReason(item.raw)">
+        <view class="selector-row-main hazard-main">
+          <text class="hazard-title">{{ item.title }}</text>
+          <text v-if="item.subtitle" class="hazard-subtitle">{{ item.subtitle }}</text>
+        </view>
+        <uni-icons type="circle" size="24" color="#98a2b3"></uni-icons>
+      </view>
+    </custom-selector-popup>
   </view>
 </template>
 
@@ -118,8 +170,21 @@ const stopReason = ref(null);
 const stopDurationRecord = ref(null);
 const submitting = ref(false);
 const consumedSelectionTime = ref(0);
+const showHazardPicker = ref(false);
+const hazardLoading = ref(false);
+const hazardKeyword = ref('');
+const hazardList = ref([]);
+const showEquipmentPicker = ref(false);
+const equipmentLoading = ref(false);
+const equipmentKeyword = ref('');
+const equipmentList = ref([]);
+const showStopReasonPicker = ref(false);
+const stopReasonLoading = ref(false);
+const stopReasonKeyword = ref('');
+const stopReasonList = ref([]);
 
 const isEditMode = computed(() => pageMode.value === 'edit');
+const isExistingHazardMode = computed(() => form.reportMode === 'existing');
 const pageTitle = computed(() => (isEditMode.value ? '编辑异常填报' : '异常填报'));
 
 const areaLabel = computed(() => {
@@ -129,7 +194,9 @@ const areaLabel = computed(() => {
 
 const equipmentLabel = computed(() => {
   if (!equipmentNode.value) return '请选择异常设备';
-  return `${equipmentNode.value.code ? `【${equipmentNode.value.code}】` : ''}${equipmentNode.value.name || ''}`;
+  const name = equipmentNode.value.name || equipmentNode.value.equipmentName || '未命名设备';
+  const code = equipmentNode.value.code || equipmentNode.value.equipmentCode || equipmentNode.value.uuid || '';
+  return code ? `[${code}]${name}` : name;
 });
 
 const hazardLabel = computed(() => {
@@ -146,6 +213,17 @@ const stopTimeLabel = computed(() => {
   if (!stopDurationRecord.value) return '请选择停机时刻点';
   return `${formatDateTime(stopDurationRecord.value.start)}${stopDurationRecord.value.duration ? ` · ${formatDuration(stopDurationRecord.value.duration)}` : ''}`;
 });
+
+const formatHazardDate = value => {
+  if (!value && value !== 0) return '';
+  const date = new Date(Number(value));
+  if (Number.isNaN(date.getTime())) return '';
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${month}-${day} ${hour}:${minute}`;
+};
 
 const parseJsonOption = value => {
   if (!value) return null;
@@ -169,6 +247,136 @@ const pickFirst = (source, keys) => {
   return '';
 };
 
+const formatHazardEquipmentTitle = item => {
+  const code = pickFirst(item, [
+    'equipmentDTO.code',
+    'equipment.code',
+    'eqtDTO.code',
+    'eqt.code',
+    'equipmentCode',
+    'eqtCode',
+  ]);
+  const name = pickFirst(item, [
+    'equipmentDTO.name',
+    'equipment.name',
+    'eqtDTO.name',
+    'eqt.name',
+    'equipmentName',
+    'eqtName',
+  ]);
+  return name || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || code || '未命名设备';
+};
+
+const formatHazardSpec = item => {
+  const spec = pickFirst(item, [
+    'equipmentDTO.spec',
+    'equipment.spec',
+    'eqtDTO.spec',
+    'eqt.spec',
+    'spec',
+    'equipmentSpec',
+    'specificationsAndModels',
+  ]);
+  if (!spec) return '';
+  const firstLine = String(spec).split(/\r?\n/).find(line => line.trim()) || '';
+  return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
+};
+
+const pickNestedObject = (source, keys) => {
+  for (const key of keys) {
+    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
+    if (value && typeof value === 'object') return value;
+  }
+  return null;
+};
+
+const normalizeEquipmentFromHazard = source => {
+  if (!source) return null;
+  const equipment = pickNestedObject(source, [
+    'exceptionPositionEqtDTO',
+    'equipmentDTO',
+    'equipment',
+    'eqtDTO',
+    'eqt',
+  ]);
+  if (equipment) return JSON.parse(JSON.stringify(equipment));
+
+  const id = pickFirst(source, ['equipmentId', 'eqtId', 'eqtAreaId', 'equipmentDTO.id', 'eqtDTO.id']);
+  const code = pickFirst(source, ['equipmentCode', 'eqtCode', 'tagCode', 'equipmentDTO.code', 'eqtDTO.code']);
+  const name = pickFirst(source, ['equipmentName', 'eqtName', 'equipmentDTO.name', 'eqtDTO.name']);
+  if (!id && !code && !name) return null;
+  return {
+    id,
+    code,
+    name,
+    uuid: pickFirst(source, ['equipmentUuid', 'eqtUuid', 'uuid']),
+    orgId: pickFirst(source, ['equipmentOrgId', 'orgId']),
+    spec: pickFirst(source, ['equipmentSpec', 'spec', 'specificationsAndModels']),
+  };
+};
+
+const hazardItems = computed(() => hazardList.value.map(item => {
+  const code = item.exceptionFaultCode || item.code || item.id;
+  const desc = item.bugDesc || item.exceptionDesc || item.log || item.stopRemark || item.remark || '';
+  const title = formatHazardEquipmentTitle(item);
+  const spec = formatHazardSpec(item);
+  return {
+    key: item.id || code,
+    raw: item,
+    title,
+    code,
+    spec,
+    subtitle: `${formatHazardDate(item.reportTime || item.insertTime || item.createdDate)} ${desc}`.trim(),
+    searchText: `${title} ${code} ${spec} ${desc}`,
+  };
+}));
+
+const filteredHazards = computed(() => {
+  const text = hazardKeyword.value.trim().toLowerCase();
+  if (!text) return hazardItems.value;
+  return hazardItems.value.filter(item => item.searchText.toLowerCase().includes(text));
+});
+
+const equipmentItems = computed(() => equipmentList.value.map(item => {
+  const code = item.code || item.equipmentCode || item.uuid || '';
+  const title = item.name || item.equipmentName || '未命名设备';
+  const category = item.area?.name || item.equipmentCategory?.name || item.major || '';
+  const spec = formatHazardSpec(item);
+  return {
+    key: item.id || item.uuid || code || title,
+    raw: item,
+    title,
+    code,
+    subtitle: category,
+    spec,
+    searchText: `${code} ${item.name || ''} ${item.equipmentName || ''} ${category} ${spec}`,
+  };
+}));
+
+const filteredEquipments = computed(() => {
+  const text = equipmentKeyword.value.trim().toLowerCase();
+  if (!text) return equipmentItems.value;
+  return equipmentItems.value.filter(item => item.searchText.toLowerCase().includes(text));
+});
+
+const stopReasonItems = computed(() => stopReasonList.value.map(item => {
+  const title = item.stopRemark || item.name || item.stopReasonType || '未命名原因';
+  const subtitle = item.stopReasonType || '';
+  return {
+    key: item.id || item.stopReasonType || item.stopRemark || title,
+    raw: item,
+    title,
+    subtitle,
+    searchText: `${title} ${subtitle}`,
+  };
+}));
+
+const filteredStopReasons = computed(() => {
+  const text = stopReasonKeyword.value.trim().toLowerCase();
+  if (!text) return stopReasonItems.value;
+  return stopReasonItems.value.filter(item => item.searchText.toLowerCase().includes(text));
+});
+
 const resolveInsertMan = () => {
   const info = userStore.userInfo || {};
   const id = pickFirst(info, ['accountId', 'id', 'userId']);
@@ -187,6 +395,13 @@ const resolveInsertMan = () => {
   ]);
   if (!id || !personName) return null;
   return { id, personName };
+};
+
+const resolvePayloadInsertMan = () => {
+  if (isEditMode.value && editRecord.value?.insertMan) {
+    return JSON.parse(JSON.stringify(editRecord.value.insertMan));
+  }
+  return resolveInsertMan();
 };
 
 const normalizeAreaDTO = node => {
@@ -232,7 +447,10 @@ const formatDuration = value => {
 const changeMode = mode => {
   if (isEditMode.value) return;
   form.reportMode = mode;
-  if (mode === 'new') selectedHazard.value = null;
+  selectedHazard.value = null;
+  equipmentNode.value = null;
+  stopReason.value = null;
+  stopDurationRecord.value = null;
 };
 
 const buildSelectorUrl = type => {
@@ -256,6 +474,152 @@ const buildSelectorUrl = type => {
     .join('&')}`;
 };
 
+const buildBugReportParams = () => ({
+  page: {
+    orders: [{ property: 'id', direction: 'ASC' }],
+    page: 0,
+    size: 10,
+  },
+  addition: {
+    inspectPlanAreaFilter: areaNode.value?.id,
+  },
+  condition: {
+    property: null,
+    value: null,
+    type: null,
+    operator: null,
+    connect: 'AND',
+    children: [
+      { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'idDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+    ],
+  },
+});
+
+const buildEquipmentParams = () => ({
+  page: {
+    orders: [{ property: 'id', direction: 'ASC' }],
+    page: 0,
+    size: 10,
+  },
+  condition: {
+    property: null,
+    value: null,
+    type: null,
+    operator: null,
+    connect: 'AND',
+    children: [
+      { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'level', value: [1], operator: 'EQ', connect: 'SINGLE', children: null },
+    ],
+  },
+  addition: {
+    id: areaNode.value?.id,
+    type: areaNode.value?.type || 'AREA',
+  },
+});
+
+const loadHazards = async () => {
+  if (!areaNode.value?.id || hazardLoading.value) return;
+  hazardLoading.value = true;
+  try {
+    const res = await uni.$API.shiftHandover.getBugReports(buildBugReportParams());
+    hazardList.value = Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    console.error('[异常填报] 加载隐患单号失败:', error);
+    hazardList.value = [];
+    uni.showToast({ title: '加载隐患失败', icon: 'none' });
+  } finally {
+    hazardLoading.value = false;
+  }
+};
+
+const openHazardPicker = async () => {
+  showHazardPicker.value = true;
+  hazardKeyword.value = '';
+  await loadHazards();
+};
+
+const closeHazardPicker = () => {
+  showHazardPicker.value = false;
+};
+
+const selectHazard = item => {
+  selectedHazard.value = item || null;
+  equipmentNode.value = normalizeEquipmentFromHazard(item);
+  stopReason.value = null;
+  stopDurationRecord.value = null;
+  closeHazardPicker();
+};
+
+const loadEquipments = async () => {
+  if (!areaNode.value?.id || equipmentLoading.value) return;
+  equipmentLoading.value = true;
+  try {
+    const res = await uni.$API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams());
+    equipmentList.value = Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    console.error('[异常填报] 加载异常设备失败:', error);
+    equipmentList.value = [];
+    uni.showToast({ title: '加载设备失败', icon: 'none' });
+  } finally {
+    equipmentLoading.value = false;
+  }
+};
+
+const openEquipmentPicker = async () => {
+  showEquipmentPicker.value = true;
+  equipmentKeyword.value = '';
+  await loadEquipments();
+};
+
+const closeEquipmentPicker = () => {
+  showEquipmentPicker.value = false;
+};
+
+const selectEquipment = item => {
+  equipmentNode.value = item || null;
+  stopReason.value = null;
+  stopDurationRecord.value = null;
+  closeEquipmentPicker();
+};
+
+const loadStopReasons = async () => {
+  if (stopReasonLoading.value) return;
+  stopReasonLoading.value = true;
+  try {
+    const res = await uni.$API.shiftHandover.getExceptionExplains(orgId.value);
+    stopReasonList.value = Array.isArray(res?.data) ? res.data : [];
+  } catch (error) {
+    console.error('[异常填报] 加载停机原因失败:', error);
+    stopReasonList.value = [];
+    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+  } finally {
+    stopReasonLoading.value = false;
+  }
+};
+
+const openStopReasonPicker = async () => {
+  showStopReasonPicker.value = true;
+  stopReasonKeyword.value = '';
+  await loadStopReasons();
+};
+
+const closeStopReasonPicker = () => {
+  showStopReasonPicker.value = false;
+};
+
+const selectStopReason = item => {
+  stopReason.value = item || null;
+  closeStopReasonPicker();
+};
+
+const handleEquipmentTap = () => {
+  if (isExistingHazardMode.value) return;
+  openSelector('equipment');
+};
+
 const openSelector = type => {
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
@@ -267,6 +631,18 @@ const openSelector = type => {
   }
   if (type === 'stopTime' && !equipmentNode.value) {
     uni.showToast({ title: '请先选择异常设备', icon: 'none' });
+    return;
+  }
+  if (type === 'hazard') {
+    openHazardPicker();
+    return;
+  }
+  if (type === 'equipment') {
+    openEquipmentPicker();
+    return;
+  }
+  if (type === 'stopReason') {
+    openStopReasonPicker();
     return;
   }
   uni.navigateTo({ url: buildSelectorUrl(type) });
@@ -289,7 +665,12 @@ const handleSelection = payload => {
     stopReason.value = null;
     stopDurationRecord.value = null;
   }
-  if (payload.type === 'hazard') selectedHazard.value = payload.item || null;
+  if (payload.type === 'hazard') {
+    selectedHazard.value = payload.item || null;
+    equipmentNode.value = normalizeEquipmentFromHazard(payload.item);
+    stopReason.value = null;
+    stopDurationRecord.value = null;
+  }
   if (payload.type === 'stopReason') stopReason.value = payload.item || null;
   if (payload.type === 'stopTime') stopDurationRecord.value = payload.item || null;
 };
@@ -305,6 +686,10 @@ const validateForm = () => {
   }
   if (!areaNode.value) {
     uni.showToast({ title: '请选择异常区域', icon: 'none' });
+    return false;
+  }
+  if (isExistingHazardMode.value && selectedHazard.value && !equipmentNode.value) {
+    uni.showToast({ title: '所选隐患未关联设备', icon: 'none' });
     return false;
   }
   if (!equipmentNode.value) {
@@ -323,7 +708,7 @@ const validateForm = () => {
     uni.showToast({ title: '请输入异常描述/停机说明', icon: 'none' });
     return false;
   }
-  if (!resolveInsertMan()) {
+  if (!resolvePayloadInsertMan()) {
     uni.showToast({ title: '未获取到用户信息', icon: 'none' });
     return false;
   }
@@ -404,7 +789,7 @@ const buildPayload = () => {
     id: isEditMode.value ? editRecordId.value || editRecord.value?.id || null : null,
     orgId: orgId.value,
     logType: '3',
-    insertMan: resolveInsertMan(),
+    insertMan: resolvePayloadInsertMan(),
     insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
     exceptionDesc: form.exceptionDesc.trim(),
     exceptionCauseStop: Boolean(form.causeStop),
@@ -505,63 +890,30 @@ onShow(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@/style/form-layout.scss";
 .abnormal-page {
   position: relative;
   min-height: 100vh;
-  padding-bottom: calc(126rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background: #f6f7f9;
+  background: #f5f5f5;
   color: #222222;
   font-family: "PingFang SC", sans-serif;
 }
 
 .page-scroll {
-  height: calc(100vh - 126rpx - env(safe-area-inset-bottom));
+  height: calc(100vh - 96px - env(safe-area-inset-bottom));
 }
 
 .form-panel {
-  margin: 20rpx 24rpx 0;
+  margin-top: 12px;
+  padding: 16px 12px 0;
   background: #ffffff;
-  border-radius: 18rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 18rpx rgba(16, 24, 40, 0.04);
-}
-
-.mode-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16rpx;
-  padding: 24rpx 28rpx;
-  border-bottom: 1rpx solid #eeeeee;
-}
-
-.mode-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 72rpx;
-  border: 1rpx solid #d7dce5;
-  border-radius: 6rpx;
-  color: #3d4757;
-  font-size: 28rpx;
-  background: #ffffff;
-}
-
-.mode-option.active {
-  border-color: #1778fd;
-  background: #eef6ff;
-  color: #1778fd;
-  font-weight: 600;
 }
 
 .form-row {
-  display: flex;
-  align-items: center;
-  min-height: 106rpx;
-  margin-left: 28rpx;
-  padding-right: 28rpx;
-  border-bottom: 1rpx solid #eeeeee;
-  box-sizing: border-box;
+  @include record-form-row;
 }
 
 .form-row.selectable:active {
@@ -569,26 +921,15 @@ onShow(() => {
 }
 
 .form-label {
-  flex: 0 0 214rpx;
-  color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  @include record-form-label;
 }
 
 .form-value-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  flex: 1;
-  gap: 10rpx;
+  @include record-form-value-wrap;
 }
 
 .form-value {
-  min-width: 0;
-  color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  @include record-form-value;
 }
 
 .form-value.placeholder {
@@ -605,25 +946,30 @@ onShow(() => {
   display: flex;
   justify-content: flex-end;
   flex: 1;
-  gap: 12rpx;
+  gap: 16px;
+  min-width: 0;
 }
 
 .toggle-option {
-  min-width: 112rpx;
-  height: 58rpx;
-  padding: 0 18rpx;
-  border: 1rpx solid #d7dce5;
-  border-radius: 6rpx;
-  color: #667085;
-  font-size: 26rpx;
-  line-height: 58rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 31px;
+  color: #333333;
+  font-size: 15px;
+  line-height: 32px;
   text-align: center;
+  white-space: nowrap;
+  background: #f5f5f5;
   box-sizing: border-box;
 }
 
 .toggle-option.active {
-  border-color: #1778fd;
-  background: #eef6ff;
+  background: rgba(23, 120, 253, 0.1);
   color: #1778fd;
 }
 
@@ -646,36 +992,42 @@ onShow(() => {
 }
 
 .desc-section {
-  padding: 30rpx 28rpx 28rpx;
+  padding: 15px 0 14px;
+  border-bottom: 1px solid #f0f0f0;
   box-sizing: border-box;
 }
 
 .desc-title {
   display: block;
   color: #666666;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.desc-title::before {
+  content: '*';
+  color: #ff4d4f;
 }
 
 .desc-input-wrap {
   position: relative;
-  margin-top: 14rpx;
-  padding-bottom: 48rpx;
+  margin-top: 12px;
+  padding-bottom: 24px;
   box-sizing: border-box;
 }
 
 .desc-textarea {
   width: 100%;
-  min-height: 430rpx;
+  min-height: 120px;
   color: #333333;
-  font-size: 28rpx;
-  line-height: 44rpx;
+  font-size: 15px;
+  line-height: 22px;
   box-sizing: border-box;
 }
 
 :deep(.desc-placeholder) {
-  color: #b8b8b8;
-  font-size: 26rpx;
+  color: #999999;
+  font-size: 15px;
 }
 
 .word-count {
@@ -683,8 +1035,8 @@ onShow(() => {
   right: 0;
   bottom: 0;
   color: #999999;
-  font-size: 26rpx;
-  line-height: 40rpx;
+  font-size: 15px;
+  line-height: 20px;
 }
 
 .bottom-actions {
@@ -695,8 +1047,8 @@ onShow(() => {
   z-index: 20;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28rpx;
-  padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  gap: 16px;
+  padding: 24px 12px calc(12px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: #f7f7f7;
 }
@@ -705,11 +1057,11 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 88rpx;
+  height: 44px;
   margin: 0;
-  border-radius: 6rpx;
-  font-size: 30rpx;
-  line-height: 88rpx;
+  border-radius: 3px;
+  font-size: 15px;
+  line-height: 44px;
 }
 
 .action-btn::after {
@@ -717,7 +1069,7 @@ onShow(() => {
 }
 
 .cancel-btn {
-  border: 1rpx solid #dddddd;
+  border: 1px solid #dddddd;
   background: #ffffff;
   color: #333333;
 }
@@ -734,5 +1086,84 @@ onShow(() => {
 .btn-hover,
 .confirm-hover {
   opacity: 0.86;
+}
+
+.selector-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240rpx;
+  color: #98a2b3;
+  font-size: 28rpx;
+}
+
+.selector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  min-height: 118rpx;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #eef1f5;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+.selector-row:active {
+  background: #f7f9fc;
+}
+
+.selector-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.hazard-row {
+  align-items: center;
+  min-height: 146rpx;
+}
+
+.hazard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.hazard-title {
+  color: #202631;
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 40rpx;
+  word-break: break-word;
+}
+
+.hazard-code {
+  color: #1778fd;
+  font-size: 25rpx;
+  line-height: 34rpx;
+  word-break: break-word;
+}
+
+.hazard-subtitle,
+.hazard-spec {
+  color: #667085;
+  font-size: 24rpx;
+  line-height: 34rpx;
+  word-break: break-word;
+}
+
+@media screen and (max-width: 340px) {
+  .form-label {
+    flex-basis: 72px;
+  }
+
+  .toggle-group {
+    gap: 12px;
+  }
+
+  .toggle-option {
+    padding: 0 6px;
+    font-size: 14px;
+  }
 }
 </style>

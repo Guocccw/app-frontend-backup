@@ -93,6 +93,13 @@
       "style": {}
     },
     {
+      "path": "pages/device-alarm/device-alarm",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/maintenance/maintenance",
       "style": {
         "disableScroll": true
@@ -130,6 +137,12 @@
     },
     {
       "path": "pages/maintenance/maintenance-item-create",
+      "style": {
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/maintenance/maintenance-material-create",
       "style": {
         "disableScroll": true
       }
@@ -239,6 +252,13 @@
       }
     },
     {
+      "path": "pages/production/shift-handover-history",
+      "style": {
+        "navigationBarTitleText": "统计与历史",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/production/shift-production-indicators",
       "style": {
         "navigationBarTitleText": "近两班生产指标",
@@ -298,9 +318,44 @@
       }
     },
     {
+      "path": "pages/production/manufacturing-log-view",
+      "style": {
+        "navigationBarTitleText": "生产记事",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/production/abnormal-report-create",
       "style": {
         "navigationBarTitleText": "异常填报",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/abnormal-report-view",
+      "style": {
+        "navigationBarTitleText": "异常填报",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/stop-record-create",
+      "style": {
+        "navigationBarTitleText": "停机记录",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/stop-record-view",
+      "style": {
+        "navigationBarTitleText": "停机记录",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/production/stop-record-split",
+      "style": {
+        "navigationBarTitleText": "停机拆分",
         "disableScroll": true
       }
     },

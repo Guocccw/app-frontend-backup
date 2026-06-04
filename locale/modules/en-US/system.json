@@ -33,6 +33,7 @@
   "system.loginRegisterAndLogin": "Register and login",
   "system.loginBindAndLogin": "Bind and login",
   "system.loginAutoLoginFailed": "Auto login failed, please login again",
+  "system.loginSessionExpired": "Session expired, please login again",
   "system.loginPleaseSelectServerConfig": "Please select a server config",
   "system.loginNoAvailableTenant": "No available tenant",
   "system.message": "Message",

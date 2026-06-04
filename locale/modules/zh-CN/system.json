@@ -33,6 +33,7 @@
   "system.loginRegisterAndLogin": "注册并登录",
   "system.loginBindAndLogin": "绑定并登录",
   "system.loginAutoLoginFailed": "自动登录失败，请重新登录",
+  "system.loginSessionExpired": "登录失效",
   "system.loginPleaseSelectServerConfig": "请选择服务器配置",
   "system.loginNoAvailableTenant": "暂无可用租户",
   "system.message": "提示",

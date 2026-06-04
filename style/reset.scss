@@ -8,9 +8,17 @@
 }
 /* #endif */
 
-body {
+body,
+page {
     font-size: 12px;
-    font-family: PingFangSC-Regular, sans-serif;
+    font-family: "PingFang SC", sans-serif;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
 }
 h1,
 h2,

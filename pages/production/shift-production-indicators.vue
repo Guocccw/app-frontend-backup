@@ -36,7 +36,11 @@
                 <view class="metric-head">
                   <text class="metric-title">{{ card.title }}</text>
                   <view class="chart-expand" @tap.stop="openPreview(section, card)">
-                    <uni-icons type="phone-filled" size="16" color="#1778FD"></uni-icons>
+                    <image
+                      class="chart-expand-icon"
+                      src="/static/image/production/chart-rotate.png"
+                      mode="aspectFit"
+                    />
                   </view>
                 </view>
 
@@ -60,12 +64,9 @@
       </view>
     </scroll-view>
 
-    <view class="float-add" @tap="handleAdd">
-      <uni-icons type="plusempty" size="34" color="#ffffff"></uni-icons>
-    </view>
-
+    <!-- 横屏预览：整层旋转 90°，在竖屏持握下模拟横向手机排版 -->
     <view v-if="showPreview" class="chart-preview-mask" @tap="closePreview">
-      <view class="chart-preview-panel" @tap.stop>
+      <view class="chart-preview-landscape" @tap.stop>
         <view class="chart-preview-header">
           <text class="chart-preview-title">{{ previewCard?.title || '指标详情' }}</text>
           <view class="chart-preview-close" @tap="closePreview">
@@ -216,9 +217,17 @@ const normalizeIndicatorResponse = data => {
   return normalizeSections(data ? [data] : []);
 };
 
-const createTrendOption = (values, xAxisLabels = []) => ({
+const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false) => {
+  const numericValues = (Array.isArray(values) ? values : [])
+    .map(item => normalizeMetricValue(item))
+    .filter(item => typeof item === 'number' && Number.isFinite(item));
+  const yMax = numericValues.length ? Math.max(...numericValues, 0) : 100;
+
+  return {
   animation: false,
-  grid: { top: 8, right: 0, bottom: 18, left: 0 },
+  grid: isLandscapePreview
+    ? { top: 24, right: 24, bottom: 36, left: 48 }
+    : { top: 8, right: 0, bottom: 18, left: 0 },
   tooltip: {
     trigger: 'axis',
     confine: true,
@@ -228,16 +237,25 @@ const createTrendOption = (values, xAxisLabels = []) => ({
     data: xAxisLabels.length ? xAxisLabels : values.map((_, index) => index + 1),
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: { show: true, color: '#9aa5b1', fontSize: 9, interval: 'auto' },
+    axisLabel: {
+      show: true,
+      color: '#9aa5b1',
+      fontSize: isLandscapePreview ? 11 : 9,
+      interval: 'auto',
+    },
     splitLine: { show: false },
   },
   yAxis: {
     type: 'value',
     min: 0,
-    max: Math.max(...values, 100),
+    max: Math.max(yMax, 100),
     axisLine: { show: false },
     axisTick: { show: false },
-    axisLabel: { show: true, color: '#9aa5b1', fontSize: 9 },
+    axisLabel: {
+      show: true,
+      color: '#9aa5b1',
+      fontSize: isLandscapePreview ? 11 : 9,
+    },
     splitLine: { show: false },
   },
   series: [
@@ -262,7 +280,8 @@ const createTrendOption = (values, xAxisLabels = []) => ({
       },
     },
   ],
-});
+  };
+};
 
 const setChartRef = (el, sectionIndex, cardIndex) => {
   if (!el) return;
@@ -296,13 +315,24 @@ const renderPreviewChart = async () => {
   if (!pageReady.value || !showPreview.value || !previewCard.value) return;
 
   await nextTick();
+  // 横屏层旋转后需等待布局稳定再 init，否则画布尺寸易偏小
   setTimeout(() => {
     if (!previewChartRef.value || typeof previewChartRef.value.init !== 'function') return;
 
+    const xAxisLabels = previewSection.value?.xAxisLabels || [];
+    const option = createTrendOption(previewCard.value.trend, xAxisLabels, true);
+
     previewChartRef.value.init(echarts, chart => {
-      chart.setOption(createTrendOption(previewCard.value.trend, previewSection.value?.xAxisLabels || []), true);
+      chart.setOption(option, true);
+      setTimeout(() => {
+        if (typeof previewChartRef.value?.resize === 'function') {
+          previewChartRef.value.resize();
+        } else if (typeof chart.resize === 'function') {
+          chart.resize();
+        }
+      }, 80);
     });
-  }, 0);
+  }, 120);
 };
 
 const loadIndicators = async () => {
@@ -340,10 +370,6 @@ const closePreview = () => {
   previewSection.value = null;
   previewCard.value = null;
   previewChartRef.value = null;
-};
-
-const handleAdd = () => {
-  uni.showToast({ title: '新增指标待接入', icon: 'none' });
 };
 
 onLoad(options => {
@@ -433,15 +459,19 @@ onReady(() => {
 }
 
 .chart-expand {
-  position: relative;
   flex: 0 0 auto;
-  width: 42rpx;
-  height: 42rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 42rpx;
+  height: 42rpx;
   border-radius: 999rpx;
   background: rgba(23, 120, 253, 0.08);
+}
+
+.chart-expand-icon {
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .metric-value {
@@ -481,21 +511,6 @@ onReady(() => {
   height: 206rpx;
 }
 
-.float-add {
-  position: fixed;
-  right: 64rpx;
-  bottom: calc(64rpx + env(safe-area-inset-bottom));
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96rpx;
-  height: 96rpx;
-  border-radius: 50%;
-  background: #1778fd;
-  box-shadow: 0 8rpx 18rpx rgba(23, 120, 253, 0.34);
-}
-
 .state-panel {
   display: flex;
   flex-direction: column;
@@ -511,20 +526,21 @@ onReady(() => {
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24rpx;
-  background: rgba(15, 23, 42, 0.62);
+  background: #f5f5f5;
 }
 
-.chart-preview-panel {
-  width: 100%;
-  max-width: 690rpx;
-  padding: 24rpx;
-  border-radius: 20rpx;
-  background: #ffffff;
+.chart-preview-landscape {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: 100vh;
+  height: 100vw;
+  padding: calc(24rpx + env(safe-area-inset-top)) 32rpx calc(24rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
+  background: #ffffff;
+  transform: translate(-50%, -50%) rotate(90deg);
 }
 
 .chart-preview-header {
@@ -563,8 +579,9 @@ onReady(() => {
 }
 
 .chart-preview-chart {
+  flex: 1;
   width: 100%;
-  height: 560rpx;
+  min-height: 0;
   margin-top: 18rpx;
 }
 

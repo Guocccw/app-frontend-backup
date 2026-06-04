@@ -43,12 +43,19 @@
 import { computed, ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
+import {
+  buildEquipmentMaintItemsQuery,
+  buildMaintItemDescription,
+  getCurrentOrgId,
+  normalizeEquipmentMaintItem,
+} from './utils/equipment-maint-item.js';
 
 const ITEM_DRAFT_KEY = 'maintenanceItemDraft';
 const ITEM_SELECTION_KEY = 'maintenanceDispatchItemSelection';
 const CREATED_ITEM_KEY = 'maintenanceCreatedItem';
 
 const equipment = ref(null);
+const major = ref('JIXIE');
 const keyword = ref('');
 const items = ref([]);
 const selectedItems = ref([]);
@@ -71,6 +78,7 @@ const filteredItems = computed(() => {
 onLoad(() => {
   const draft = uni.getStorageSync(ITEM_DRAFT_KEY) || {};
   equipment.value = draft.equipment || null;
+  major.value = draft.major || draft.specialty?.id || 'JIXIE';
   selectedItems.value = (draft.selectedItems || []).map(normalizeItem);
   loadItems();
 });
@@ -81,12 +89,20 @@ onShow(() => {
 
 async function loadItems() {
   if (!equipment.value) return;
+  const orgId = getCurrentOrgId();
+  if (!orgId) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    return;
+  }
   loading.value = true;
   try {
-    const res = await API.maintenance.getMaintItems({
-      equipmentId: equipment.value.id,
-      equipmentCode: equipment.value.code,
-    });
+    const res = await API.maintenance.getEquipmentMaintItems(
+      buildEquipmentMaintItemsQuery({
+        orgId,
+        equipmentId: equipment.value.id,
+        major: major.value,
+      })
+    );
     const rows = Array.isArray(res.data) ? res.data : [];
     const remoteItems = rows.map(normalizeItem);
     const merged = [...remoteItems];
@@ -118,42 +134,24 @@ function consumeCreatedItem() {
 }
 
 function normalizeItem(item) {
-  const type = item.type || item.itemType || item.maintenanceType || 'LUBRICATE';
-  const typeLabel = item.typeLabel || getTypeLabel(type);
+  if (item.maintItem || item.lubriPosition !== undefined || item.raw) {
+    return normalizeEquipmentMaintItem(item.raw || item);
+  }
   return {
     ...item,
     id: item.id,
-    localKey: item.localKey || item.id || `${type}-${item.part || item.position}-${Date.now()}-${Math.random()}`,
-    type,
-    typeLabel,
+    localKey: item.localKey || item.id || `${item.type || 'item'}-${item.part || ''}-${Date.now()}`,
+    typeLabel: item.typeLabel || item.maintItem?.name || '',
     part: item.part || item.position || '',
     method: item.method || item.maintenanceMethod || '',
     pointCount: item.pointCount || item.maintenancePointCount || 0,
     description: item.description || item.desc || '',
-    materialLabel: item.materialLabel || getMaterialLabel(typeLabel),
+    materialLabel: item.materialLabel || '',
   };
-}
-
-function getTypeLabel(type) {
-  const map = {
-    CLEAN: '清洗',
-    REPLACE: '更换',
-    LUBRICATE: '润滑',
-    清洗: '清洗',
-    更换: '更换',
-    润滑: '润滑',
-  };
-  return map[type] || type || '润滑';
-}
-
-function getMaterialLabel(typeLabel) {
-  if (typeLabel === '更换') return '备件';
-  if (typeLabel === '清洗') return '保养用料+备件';
-  return '保养用料';
 }
 
 function buildItemDescription(item) {
-  return `${equipment.value?.code || ''}${equipment.value?.name || ''}${item.part || ''}${item.typeLabel || ''}`;
+  return buildMaintItemDescription(equipment.value || {}, item);
 }
 
 function isChecked(item) {
@@ -185,6 +183,11 @@ function openCreate() {
     uni.showToast({ title: '请先选择设备', icon: 'none' });
     return;
   }
+  uni.setStorageSync(ITEM_DRAFT_KEY, {
+    equipment: equipment.value,
+    major: major.value,
+    selectedItems: selectedItems.value,
+  });
   uni.navigateTo({
     url: '/pages/maintenance/maintenance-item-create',
   });

@@ -35,8 +35,8 @@
           <text class="selector-title">{{ item.title }}</text>
           <text v-if="item.subtitle" class="selector-subtitle">{{ item.subtitle }}</text>
         </view>
-        <uni-icons :type="item.hasChildren ? 'right' : 'checkbox-filled'" size="18"
-          :color="item.hasChildren ? '#98a2b3' : '#1778FD'"></uni-icons>
+        <uni-icons :type="item.hasChildren || type === 'hazard' ? 'right' : 'checkbox-filled'" size="18"
+          :color="item.hasChildren || type === 'hazard' ? '#98a2b3' : '#1778FD'"></uni-icons>
       </view>
     </scroll-view>
   </view>
@@ -481,14 +481,14 @@ onLoad(async options => {
 }
 
 .selector-row.hazard-row {
-  align-items: flex-start;
+  align-items: center;
   min-height: 148rpx;
   padding-top: 22rpx;
   padding-bottom: 22rpx;
 }
 
 .selector-row.hazard-row uni-icons {
-  margin-top: 12rpx;
+  margin-top: 0;
 }
 
 .selector-row:first-of-type {
@@ -517,7 +517,7 @@ onLoad(async options => {
   font-size: 34rpx;
   font-weight: 600;
   line-height: 40rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .hazard-code {
@@ -526,7 +526,7 @@ onLoad(async options => {
   color: #3d4757;
   font-size: 28rpx;
   line-height: 40rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .hazard-spec {
@@ -535,7 +535,7 @@ onLoad(async options => {
   color: #7a8494;
   font-size: 26rpx;
   line-height: 38rpx;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .selector-title {
