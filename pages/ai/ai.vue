@@ -1,16 +1,13 @@
 <template>
   <view class="ai-page" :class="{ 'qa-mode': activeTab === 'qa' }">
-    <view class="nav-bar">
-      <view class="back-btn" @click="onBackClick"></view>
-      <text class="nav-title">{{ $t('system.aiSearchTitle') }}</text>
-      <view class="nav-right">
-        <view class="nav-pill">
-          <view class="nav-dot"></view>
-          <view class="nav-dot"></view>
-          <view class="nav-dot"></view>
-        </view>
-      </view>
-    </view>
+    <custom-nav-bar
+      :title="$t('system.aiSearchTitle')"
+      :show-back="true"
+      bg-color="transparent"
+      tint-color="#171b22"
+      :blur="false"
+      @back="onNavBack"
+    />
 
     <view class="search-shell">
       <view class="search-panel">
@@ -89,7 +86,8 @@ const qaList = ref([]);
 const loading = ref(false);
 const errorText = ref('');
 
-const onBackClick = () => {
+/** Tab 根页无栈时 switchTab 回首页，避免 custom-nav-bar 默认 reLaunch */
+const onNavBack = () => {
   const pages = getCurrentPages();
   if (pages.length > 1) {
     uni.navigateBack();
@@ -149,7 +147,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .ai-page {
-  padding: calc(var(--status-bar-height) + 16rpx) 32rpx calc(156rpx + env(safe-area-inset-bottom));
+  padding: 0 32rpx calc(156rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background:
     radial-gradient(circle at 8% -2%, rgba(171, 211, 255, 0.9) 0, rgba(171, 211, 255, 0) 338rpx),
@@ -162,72 +160,6 @@ onMounted(() => {
     radial-gradient(circle at 10% -2%, rgba(181, 215, 255, 0.92) 0, rgba(181, 215, 255, 0) 440rpx),
     radial-gradient(circle at 90% 8%, rgba(245, 222, 239, 0.72) 0, rgba(245, 222, 239, 0) 380rpx),
     linear-gradient(180deg, #f6fbff 0%, #ebf5ff 42%, #e9f3ff 100%);
-}
-
-.nav-bar {
-  height: 88rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
-}
-
-.back-btn {
-  width: 56rpx;
-  height: 56rpx;
-  position: relative;
-  border-radius: 28rpx;
-}
-
-.back-btn::before {
-  content: '';
-  position: absolute;
-  top: 16rpx;
-  left: 17rpx;
-  width: 20rpx;
-  height: 20rpx;
-  border-left: 5rpx solid #0b0d12;
-  border-bottom: 5rpx solid #0b0d12;
-  transform: rotate(45deg);
-  border-radius: 2rpx;
-}
-
-.nav-title {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #171b22;
-  font-size: 36rpx;
-  font-weight: 700;
-  line-height: 48rpx;
-  white-space: nowrap;
-}
-
-.nav-right {
-  width: 84rpx;
-  height: 56rpx;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.nav-pill {
-  width: 74rpx;
-  height: 40rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.85);
-  border-radius: 22rpx;
-  background: rgba(255, 255, 255, 0.64);
-  box-shadow: 0 8rpx 24rpx rgba(49, 84, 128, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6rpx;
-}
-
-.nav-dot {
-  width: 7rpx;
-  height: 7rpx;
-  border-radius: 50%;
-  background: #111827;
 }
 
 .search-shell {
