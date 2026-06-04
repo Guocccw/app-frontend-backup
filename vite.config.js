@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
 
 const HBUILDERX_UNI_PLUGIN_REL = path.join(
@@ -91,6 +92,48 @@ function stripUnsupportedRolldownOutputOptions() {
   };
 }
 
+const I18N_JSON_MODULE_RE = /(?:^|[\\/])(?:locale[\\/]modules[\\/].+|uni_modules[\\/]uview-plus[\\/]libs[\\/]i18n[\\/]locales[\\/].+|uni_modules[\\/]uni-table[\\/]i18n[\\/].+|uni_modules[\\/]uni-datetime-picker[\\/]components[\\/]uni-datetime-picker[\\/]i18n[\\/].+)\.json$/;
+
+function transformI18nJsonModules(root) {
+  const virtualPrefix = '\0i18n-json:';
+
+  function resolveJsonPath(source, importer) {
+    const cleanSource = source.split('?')[0];
+    if (cleanSource.startsWith('/')) {
+      return path.resolve(root, cleanSource.slice(1));
+    }
+    if (importer) {
+      const importerPath = importer.startsWith(virtualPrefix)
+        ? importer.slice(virtualPrefix.length)
+        : importer.split('?')[0];
+      return path.resolve(path.dirname(importerPath), cleanSource);
+    }
+    return path.resolve(root, cleanSource);
+  }
+
+  return {
+    name: 'transform-i18n-json-modules',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      const filePath = resolveJsonPath(source, importer);
+      if (!I18N_JSON_MODULE_RE.test(filePath)) {
+        return null;
+      }
+
+      return `${virtualPrefix}${Buffer.from(filePath).toString('base64url')}`;
+    },
+    load(id) {
+      if (!id.startsWith(virtualPrefix)) {
+        return null;
+      }
+
+      const filePath = Buffer.from(id.slice(virtualPrefix.length), 'base64url').toString('utf8');
+      const code = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+      return `export default ${JSON.stringify(JSON.parse(code))};`;
+    },
+  };
+}
+
 async function loadUniPlugin(bundledPluginPath) {
   const pluginModule = bundledPluginPath
     ? await import(pathToFileURL(bundledPluginPath).href)
@@ -110,6 +153,7 @@ export default async ({ mode }) => {
 
   return {
     plugins: [
+      transformI18nJsonModules(projectRoot),
       uni(),
       // 仅 CLI + rolldown-vite 需要；HBuilderX 自带 vite 无此选项
       ...(hbuilderxUniPluginPath ? [] : [stripUnsupportedRolldownOutputOptions()]),
