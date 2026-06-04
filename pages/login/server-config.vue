@@ -36,12 +36,8 @@
             <up-icon name="arrow-right" size="30rpx"></up-icon>
         </view>
         <!-- 服务器地址设置弹框 -->
-        <custom-bottom-popup
-            :show="showServerAddressDialog"
-            :title="$t('system.serviceConfigServerAddressLabel')"
-            body-padding="0 32rpx"
-            @close="closeServerAddressDialog"
-        >
+        <custom-bottom-popup :show="showServerAddressDialog" :title="$t('system.serviceConfigServerAddressLabel')"
+            body-padding="0 32rpx" @close="closeServerAddressDialog">
             <view class="dialog-content">
                 <u-form labelPosition="left" :labelStyle="inputLabelStyle" labelWidth="130rpx">
                     <u-form-item :label="$t('system.serviceConfigAddressLabel')" :borderBottom="true">
@@ -65,16 +61,12 @@
         </custom-bottom-popup>
 
         <!-- 设备识别模式选择弹框 -->
-        <custom-bottom-popup
-            :show="showDeviceModeDialog"
-            :title="$t('system.serviceConfigDeviceModeLabel')"
-            body-padding="0 32rpx"
-            @close="showDeviceModeDialog = false"
-        >
+        <custom-bottom-popup :show="showDeviceModeDialog" :title="$t('system.serviceConfigDeviceModeLabel')"
+            body-padding="0 32rpx" @close="showDeviceModeDialog = false">
             <view class="dialog-content">
                 <view class="mode-wrap">
-                    <up-radio-group v-model="selectedDeviceMode" iconPlacement="right" shape="circle"
-                        labelSize="28rpx" labelColor="#333" placement="column" @change="onModeSelect">
+                    <up-radio-group v-model="selectedDeviceMode" iconPlacement="right" shape="circle" labelSize="28rpx"
+                        labelColor="#333" placement="column" @change="onModeSelect">
                         <up-radio v-for="item in deviceModes" :key="item.value" :name="item.value"
                             :label="item.label" />
                     </up-radio-group>
@@ -222,9 +214,9 @@ const loadServiceConfigList = () => {
             serviceConfigList.value = [{
                 id: generateUUID(),
                 name: '', // 企业名称，连接成功后更新
-                serverIp: '192.168.13.110',
-                serverPort: '32228',
-                ip: '192.168.13.110:32228',
+                serverIp: '192.168.13.103',
+                serverPort: '30091',
+                ip: '192.168.13.103:30091',
             }];
             persistServiceConfigList();
             return;
@@ -237,9 +229,9 @@ const loadServiceConfigList = () => {
             serviceConfigList.value = [{
                 id: generateUUID(),
                 name: '', // 企业名称，连接成功后更新
-                serverIp: '192.168.13.110',
-                serverPort: '32228',
-                ip: '192.168.13.110:32228',
+                serverIp: '192.168.13.103',
+                serverPort: '30091',
+                ip: '192.168.13.103:30091',
             }];
             persistServiceConfigList();
         }

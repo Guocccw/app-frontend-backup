@@ -168,16 +168,17 @@ watch(
   margin-top: 18rpx;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 148rpx;
   row-gap: 22rpx;
 }
 .feature-swiper {
   width: 100%;
 }
 .feature-swiper-one-row {
-  height: 150rpx;
+  height: 168rpx;
 }
 .feature-swiper-two-rows {
-  height: 300rpx;
+  height: 338rpx;
 }
 /* 无常用项时：整行占位，引导去「更多功能」配置 */
 .feature-add-placeholder {
@@ -239,6 +240,7 @@ watch(
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 148rpx;
 }
 .feature-icon {
   width: 80rpx;
