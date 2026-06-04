@@ -1680,7 +1680,7 @@ onLoad(() => {
 }
 
 .rp-list-pad {
-	padding: 20rpx 24rpx 40rpx;
+	padding: 20rpx 24rpx 180rpx;
 	box-sizing: border-box;
 }
 

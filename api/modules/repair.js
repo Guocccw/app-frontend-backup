@@ -80,3 +80,8 @@ export const batchDelayRepairTasks = async (data = {}) => {
 export const searchMaterials = async (data = {}) => {
   return POST('/leapower-storage/w/materials', data);
 };
+
+/** 维修/隐患等工作流执行进度（与旧版 prohistorywf getAllWorkFlowInfo 一致） */
+export const getAllWorkFlowInfo = async (params = {}) => {
+  return POST('/imom-business-equipment/w/operationApp/getAllWorkFlowInfo', params);
+};

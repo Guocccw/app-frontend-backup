@@ -261,11 +261,7 @@
 			</view>
 		</scroll-view>
 
-		<scroll-view v-else class="rpe-scroll" scroll-y :show-scrollbar="false">
-			<view class="rpe-flow-empty">
-				<u-empty mode="list" :text="$t('device.repairPendingExecFlowEmpty')" margin-top="120" />
-			</view>
-		</scroll-view>
+		<repair-pending-exec-flow-panel v-else :task-id="taskId" />
 
 		<repair-workflow-footer v-if="!pageLoading" :workflow-buttons="workflowButtons"
 			:show-transfer="canShowTransfer" :transfer-label="$t('device.repairPendingExecTransfer')" @transfer="onTransfer"
@@ -294,6 +290,7 @@ import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
+import RepairPendingExecFlowPanel from './components/repair-pending-exec-flow-panel.vue';
 import { mapRiskListFromDetail, openRiskControlShow } from './utils/risk-control-nav.js';
 import {
 	canTransferRepairTask,
@@ -1485,12 +1482,6 @@ const onWorkflowTransferConfirm = async ({ button, user }) => {
 
 .rpe-manhour-body {
 	padding: 0 24rpx 8rpx;
-	box-sizing: border-box;
-}
-
-.rpe-flow-empty {
-	min-height: 60vh;
-	padding: 24rpx;
 	box-sizing: border-box;
 }
 
