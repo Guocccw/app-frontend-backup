@@ -1,15 +1,18 @@
 <template>
   <scroll-view class="rpef-scroll" scroll-y :show-scrollbar="false">
-    <view class="rpef-flow-empty">
-      <u-empty mode="list" :text="$t('device.repairPendingExecFlowEmpty')" margin-top="120" />
-    </view>
+    <repair-workflow-progress :task-id="taskId" />
   </scroll-view>
 </template>
 
 <script setup>
-import { useI18n } from 'vue-i18n';
+import RepairWorkflowProgress from './repair-workflow-progress.vue';
 
-const { t: $t } = useI18n();
+defineProps({
+  taskId: {
+    type: [String, Number],
+    default: '',
+  },
+});
 </script>
 
 <style lang="scss" scoped>
@@ -17,12 +20,6 @@ const { t: $t } = useI18n();
   flex: 1;
   height: 0;
   min-height: 0;
-  box-sizing: border-box;
-}
-
-.rpef-flow-empty {
-  min-height: 60vh;
-  padding: 24rpx;
   box-sizing: border-box;
 }
 </style>

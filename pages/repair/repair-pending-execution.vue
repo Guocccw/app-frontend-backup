@@ -1,5 +1,5 @@
 <template>
-	<view class="rpe-page rpe-page--footer">
+	<view class="rpe-page" :class="{ 'rpe-page--footer': showWorkflowFooter }">
 		<custom-nav-bar :title="$t('device.repairTaskAddTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="rpe-tabs">
@@ -261,22 +261,12 @@
 			</view>
 		</scroll-view>
 
-		<scroll-view v-else class="rpe-scroll" scroll-y :show-scrollbar="false">
-			<view class="rpe-flow-empty">
-				<u-empty mode="list" :text="$t('device.repairPendingExecFlowEmpty')" margin-top="120" />
-			</view>
-		</scroll-view>
+		<repair-pending-exec-flow-panel v-else :task-id="taskId" />
 
-		<view v-if="!pageLoading" class="rpe-footer">
-			<view v-if="canShowTransfer" class="rpe-footer-btn rpe-footer-btn--ghost" hover-class="rpe-footer-btn--active"
-				:hover-stay-time="100" @click="onTransfer">
-				<text class="rpe-footer-btn-txt rpe-footer-btn-txt--ghost">{{ $t('device.repairPendingExecTransfer') }}</text>
-			</view>
-			<view class="rpe-footer-btn rpe-footer-btn--primary" hover-class="rpe-footer-btn--active" :hover-stay-time="100"
-				@click="onSubmitAudit">
-				<text class="rpe-footer-btn-txt">{{ $t('device.repairPendingExecSubmitAudit') }}</text>
-			</view>
-		</view>
+		<repair-workflow-footer v-if="!pageLoading" :workflow-buttons="workflowButtons"
+			:show-transfer="canShowTransfer" :transfer-label="$t('device.repairPendingExecTransfer')" @transfer="onTransfer"
+			@workflow-click="onWorkflowApprove" @reject-confirm="onWorkflowRejectConfirm"
+			@transfer-confirm="onWorkflowTransferConfirm" />
 
 		<u-datetime-picker :show="datetimePickerShow" v-model="datetimePickerValue" mode="datetime"
 			@confirm="onDatetimeConfirm" @cancel="datetimePickerShow = false" @close="datetimePickerShow = false" />
@@ -299,12 +289,21 @@ import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
+import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
+import RepairPendingExecFlowPanel from './components/repair-pending-exec-flow-panel.vue';
 import { mapRiskListFromDetail, openRiskControlShow } from './utils/risk-control-nav.js';
 import {
 	canTransferRepairTask,
 	hasRepairAccountListChanged,
 	mapAccountListToPickerUsers,
 } from './utils/repair-task-transfer.js';
+import {
+	actRepairWorkflowButton,
+	getWorkflowActionKind,
+	getWorkflowButtons,
+	loadRepairTaskWorkflowDef,
+	shouldShowRepairWorkflowFooter,
+} from './utils/repair-workflow.js';
 
 const { t: $t } = useI18n();
 
@@ -332,6 +331,9 @@ const pageTabs = computed(() => [
 
 const activeTabKey = ref('audit');
 const taskId = ref('');
+const listTabKey = ref('');
+const needWfFromRoute = ref(false);
+const workFlowDef = ref(null);
 /** 详情原始数据，提交时与表单合并回传 */
 const taskDetail = ref(null);
 const pageLoading = ref(true);
@@ -375,6 +377,13 @@ const isTransferring = ref(false);
 const userInfo = computed(() => userStore.userInfo || {});
 
 const canShowTransfer = computed(() => canTransferRepairTask(taskDetail.value, userInfo.value));
+
+/** 工作流返回的可操作按钮（完工/退回等由服务端节点决定） */
+const workflowButtons = computed(() => getWorkflowButtons(workFlowDef.value));
+
+const showWorkflowFooter = computed(
+	() => canShowTransfer.value || shouldShowRepairWorkflowFooter(workFlowDef.value)
+);
 
 const transferDefaultUsers = computed(() =>
 	mapAccountListToPickerUsers(taskDetail.value?.accountList)
@@ -532,6 +541,16 @@ const fetchDetail = async () => {
 			throw new Error('empty detail');
 		}
 		applyDetailToForm(data);
+		if (orgId.value) {
+			workFlowDef.value = await loadRepairTaskWorkflowDef({
+				task: data,
+				orgId: orgId.value,
+				listTabKey: listTabKey.value,
+				needWfFromRoute: needWfFromRoute.value,
+			});
+		} else {
+			workFlowDef.value = null;
+		}
 	} catch (error) {
 		console.error('[维修任务待执行] 加载失败:', error);
 		uni.showToast({ title: $t('device.repairTaskLoadDetailFail'), icon: 'none' });
@@ -543,6 +562,8 @@ const fetchDetail = async () => {
 
 onLoad((options) => {
 	taskId.value = options?.id || '';
+	listTabKey.value = options?.tab ? decodeURIComponent(options.tab) : '';
+	needWfFromRoute.value = options?.needWf === '1';
 	fetchDetail();
 });
 
@@ -796,8 +817,43 @@ const onTransferConfirm = async (users) => {
 	}
 };
 
-const onSubmitAudit = async () => {
-	if (isSubmitting.value) {
+const finishWorkflowSuccess = (message) => {
+	uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
+	uni.showToast({ title: message || $t('device.repairTaskSaveSuccess'), icon: 'success' });
+	setTimeout(() => uni.navigateBack(), 800);
+};
+
+/** 同意/发起：先保存业务数据再 actButtonByBtnID */
+const persistTaskBeforeWorkflow = async () => {
+	const payload = buildSubmitPayload();
+	const res = await API.repair.updateRepairTask(taskId.value, payload);
+	if (res?.status !== 'success') {
+		throw new Error(res?.message || 'save failed');
+	}
+	taskDetail.value = { ...taskDetail.value, ...payload };
+	return payload;
+};
+
+const submitRepairWorkflow = async ({ button, comment, handlers }) => {
+	const task = buildSubmitPayload();
+	const res = await actRepairWorkflowButton({
+		button,
+		workFlowDef: workFlowDef.value,
+		task,
+		comment,
+		handlers,
+	});
+	if (res?.status !== 'success') {
+		throw new Error(res?.message || 'workflow failed');
+	}
+	return res;
+};
+
+const onWorkflowApprove = async (button) => {
+	if (isSubmitting.value || !button || !workFlowDef.value) {
+		return;
+	}
+	if (getWorkflowActionKind(button.operateVal) !== 'approve') {
 		return;
 	}
 	if (!validateBeforeSubmit()) {
@@ -806,19 +862,55 @@ const onSubmitAudit = async () => {
 	isSubmitting.value = true;
 	uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
 	try {
-		const payload = buildSubmitPayload();
-		const res = await API.repair.updateRepairTask(taskId.value, payload);
-		if (res?.status === 'success') {
-			uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
-			uni.showToast({ title: $t('device.repairTaskSaveSuccess'), icon: 'success' });
-			setTimeout(() => uni.navigateBack(), 800);
-			return;
-		}
-		throw new Error(res?.message || 'submit failed');
+		await persistTaskBeforeWorkflow();
+		await submitRepairWorkflow({ button });
+		finishWorkflowSuccess(button.operateName || $t('device.repairTaskSaveSuccess'));
 	} catch (error) {
-		console.error('[维修任务待执行] 提交失败:', error);
+		console.error('[维修任务待执行] 工作流提交失败:', error);
 		uni.showToast({
 			title: error?.message || error?.msg || $t('device.repairPendingExecSubmitPending'),
+			icon: 'none',
+		});
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+	}
+};
+
+const onWorkflowRejectConfirm = async ({ button, comment }) => {
+	if (isSubmitting.value || !button) {
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+	try {
+		await submitRepairWorkflow({ button, comment });
+		finishWorkflowSuccess(button.operateName || $t('device.repairTaskSaveSuccess'));
+	} catch (error) {
+		console.error('[维修任务待执行] 退回失败:', error);
+		uni.showToast({ title: error?.message || '提交失败', icon: 'none' });
+	} finally {
+		uni.hideLoading();
+		isSubmitting.value = false;
+	}
+};
+
+const onWorkflowTransferConfirm = async ({ button, user }) => {
+	if (isSubmitting.value || !button || !user?.id) {
+		return;
+	}
+	isSubmitting.value = true;
+	uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+	try {
+		await submitRepairWorkflow({
+			button,
+			handlers: [{ userIds: [user.id] }],
+		});
+		finishWorkflowSuccess(button.operateName || $t('device.repairTransferSuccess'));
+	} catch (error) {
+		console.error('[维修任务待执行] 转交失败:', error);
+		uni.showToast({
+			title: error?.message || $t('device.repairTransferFail'),
 			icon: 'none',
 		});
 	} finally {
@@ -1390,12 +1482,6 @@ const onSubmitAudit = async () => {
 
 .rpe-manhour-body {
 	padding: 0 24rpx 8rpx;
-	box-sizing: border-box;
-}
-
-.rpe-flow-empty {
-	min-height: 60vh;
-	padding: 24rpx;
 	box-sizing: border-box;
 }
 

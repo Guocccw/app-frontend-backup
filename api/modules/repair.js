@@ -1,5 +1,17 @@
 import { GET, POST, fetch } from '../service.js';
 
+/** 工作流：获取当前节点可操作按钮 */
+export const getWorkflowInsByParams = async (params = {}) => {
+  return GET(
+    `/leapower-workflow/w/wfTask/getWorkflowInsByParams/${params.pageKey}/${params.procInsId}/${params.orgId}/${params.taskId}/${params.creator}`
+  );
+};
+
+/** 工作流：执行流程办理 */
+export const actButtonByBtnID = async (params = {}) => {
+  return POST(`/leapower-workflow/w/wfTask/actButtonByBtnID/${params.id}`, params);
+};
+
 /** 获取维修任务分页列表 */
 export const getRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/getRepairTasks', data);
@@ -67,4 +79,9 @@ export const batchDelayRepairTasks = async (data = {}) => {
 /** 物料分页搜索（选择维修项目物料，与旧版 leapower-storage materials 列表一致） */
 export const searchMaterials = async (data = {}) => {
   return POST('/leapower-storage/w/materials', data);
+};
+
+/** 维修/隐患等工作流执行进度（与旧版 prohistorywf getAllWorkFlowInfo 一致） */
+export const getAllWorkFlowInfo = async (params = {}) => {
+  return POST('/imom-business-equipment/w/operationApp/getAllWorkFlowInfo', params);
 };
