@@ -80,14 +80,8 @@
     </scroll-view>
 
     <!-- 筛选弹出面板 -->
-    <custom-bottom-popup
-      :show="showFilterPopup"
-      :title="$t('device.filterTitle')"
-      header-border
-      body-padding="0"
-      close-color="#999"
-      @close="showFilterPopup = false"
-    >
+    <custom-bottom-popup :show="showFilterPopup" :title="$t('device.filterTitle')" header-border body-padding="0"
+      close-color="#999" @close="showFilterPopup = false">
       <!-- 发卡状态 -->
       <view class="filter-group">
         <text class="filter-label">{{ $t('device.cardStatus') }}</text>
@@ -407,7 +401,7 @@ const onScrollToLower = () => {
 
 <style lang="scss" scoped>
 .device-card-page {
-  min-height: 100vh;
+  height: 100vh;
   background-color: $appBgColor;
   display: flex;
   flex-direction: column;
