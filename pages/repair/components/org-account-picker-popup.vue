@@ -28,6 +28,7 @@
           placeholder-class="oap-search-ph"
           confirm-type="search"
           @input="onSearchInput"
+          @confirm="searchAccounts"
         />
       </view>
 
@@ -154,7 +155,24 @@ let loadToken = 0;
 
 const userInfo = computed(() => userStore.userInfo || {});
 const orgId = computed(() => userInfo.value.currentOrgId || userInfo.value.orgUnit?.id || userInfo.value.orgId || '');
-const orgUuid = computed(() => userInfo.value.orgUuid || userInfo.value.orgUnit?.orgUuid || '');
+/** 组织 UUID，与 maintenance-dispatch / 旧版 listmulti 取值路径对齐 */
+const orgUuid = computed(() => {
+  const info = userInfo.value || {};
+  const units = Array.isArray(info.orgUnits) ? info.orgUnits : [];
+  const matched = units.find(
+    (item) => String(item.id) === String(orgId.value) || String(item.orgId) === String(orgId.value)
+  );
+  return (
+    info.currentOrgUuid ||
+    info.orgUuid ||
+    info.orgUnit?.uuid ||
+    info.orgUnit?.orgUuid ||
+    info.org?.uuid ||
+    info.org?.orgUuid ||
+    matched?.uuid ||
+    ''
+  );
+});
 const orgName = computed(() =>
   userInfo.value.currentOrgName || userInfo.value.orgUnit?.name || userInfo.value.orgUnit?.orgName || ''
 );
@@ -222,6 +240,51 @@ const normalizeAccount = (item) => ({
   name: getUserLabel(item),
   personName: item.personName || item.name,
 });
+
+const parseAccountRows = (res) => {
+  if (Array.isArray(res)) {
+    return res;
+  }
+  if (Array.isArray(res?.data)) {
+    return res.data;
+  }
+  if (Array.isArray(res?.content)) {
+    return res.content;
+  }
+  if (Array.isArray(res?.data?.content)) {
+    return res.data.content;
+  }
+  return [];
+};
+
+/** 模糊搜索条件：与旧版 listmulti / maintenance-dispatch 一致，使用 personName LIKE */
+const buildSearchCondition = (keyword) => {
+  const children = [...buildAccountCondition().children];
+  if (orgId.value) {
+    children.unshift({
+      property: 'orgId',
+      value: [orgId.value],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
+  children.push({
+    property: 'personName',
+    value: [keyword],
+    operator: 'LIKE',
+    connect: 'SINGLE',
+    children: null,
+  });
+  return {
+    property: null,
+    value: null,
+    type: null,
+    operator: null,
+    connect: 'AND',
+    children,
+  };
+};
 
 const syncDefaultSelection = () => {
   if (!props.defaultUser) {
@@ -374,7 +437,7 @@ const searchAccounts = async () => {
     onDepChange(activeDepIndex.value);
     return;
   }
-  if (!orgId.value) {
+  if (!orgUuid.value && !orgId.value) {
     return;
   }
   const token = ++loadToken;
@@ -383,26 +446,20 @@ const searchAccounts = async () => {
   try {
     const payload = {
       addition: {
-        mainAccId: null,
         orgUuid: orgUuid.value,
-        orgId: orgId.value,
-        positionsKey: [],
-        areaId: null,
-        name: keyword,
-        departId: null,
       },
       page: {
         orders: [{ property: 'id', direction: 'ASC' }],
         page: 0,
-        size: 20,
+        size: 50,
       },
-      condition: buildAccountCondition(),
+      condition: buildSearchCondition(keyword),
     };
     const res = await API.common.getChildAccountsByMainAccIdOrOrgUuid(payload);
     if (token !== loadToken) {
       return;
     }
-    const list = (res?.data || res || []).map(normalizeAccount);
+    const list = parseAccountRows(res).map(normalizeAccount);
     searchResult.value = list;
     displaySections.value = list.length
       ? [{ key: 'search', label: '#', users: list }]
@@ -432,7 +489,8 @@ const onDepChange = (index) => {
   loadDepUsers(dep?.id);
 };
 
-const onSearchInput = () => {
+const onSearchInput = (event) => {
+  searchValue.value = event?.detail?.value ?? searchValue.value;
   if (searchTimer) {
     clearTimeout(searchTimer);
   }
