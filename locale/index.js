@@ -47,7 +47,7 @@ const messages = {
   'en-US': enUS,
 };
 
-const TAB_BAR_LABELS = [
+const TAB_BAR_LABEL_KEYS = [
   'common.home',
   'common.todo',
   'common.ai',
@@ -71,7 +71,7 @@ export function syncTabBarLocale() {
   if (typeof uni === 'undefined' || typeof uni.setTabBarItem !== 'function') {
     return;
   }
-  TAB_BAR_LABELS.forEach((key, index) => {
+  TAB_BAR_LABEL_KEYS.forEach((key, index) => {
     const text = $t(key);
     if (!text || text === key) return;
     try {
@@ -81,6 +81,13 @@ export function syncTabBarLocale() {
         fail: () => {},
       });
     } catch (e) {}
+  });
+}
+
+export function scheduleTabBarLocaleSync() {
+  syncTabBarLocale();
+  [50, 200].forEach(delay => {
+    setTimeout(syncTabBarLocale, delay);
   });
 }
 
@@ -98,7 +105,7 @@ export function applyLanguageId(languageId) {
   } catch (e) {
     console.log(e);
   }
-  syncTabBarLocale();
+  scheduleTabBarLocaleSync();
 }
 
 /** 读取缓存的语言选项 value，供登录页等初始化 v-model */
