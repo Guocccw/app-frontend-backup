@@ -74,10 +74,13 @@ export function syncTabBarLocale() {
   TAB_BAR_LABELS.forEach((key, index) => {
     const text = $t(key);
     if (!text || text === key) return;
-    uni.setTabBarItem({
-      index,
-      text,
-    });
+    try {
+      uni.setTabBarItem({
+        index,
+        text,
+        fail: () => {},
+      });
+    } catch (e) {}
   });
 }
 
