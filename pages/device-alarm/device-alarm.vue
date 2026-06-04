@@ -1,116 +1,121 @@
 <template>
   <view class="device-alarm-page">
-    <view class="alarm-header">
-      <custom-nav-bar title="设备报警" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
-
-      <view class="stat-card">
-        <view class="stat-card__head">
-          <text class="stat-card__title">设备状态统计</text>
-          <text class="stat-card__link" hover-class="link-hover" :hover-stay-time="100" @tap="openMonitorObjects">
-            监测对象{{ mockStats.monitorCount }}
-          </text>
+    <view class="alarm-header" />
+    <custom-nav-bar title="设备报警" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <view class="alarm-statistics-card">
+      <view class="alarm-statistics-card__header">
+        <text class="alarm-statistics-card__title">设备状态统计</text>
+        <view class="alarm-statistics-card__monitor" hover-class="alarm-statistics-card__monitor--hover"
+          :hover-stay-time="100" @click="openMonitorObjects">
+          <text class="alarm-statistics-card__monitor-text">监测对象{{ mockStats.monitorCount }}</text>
         </view>
-        <view class="stat-card__grid">
-          <view v-for="item in mockStats.items" :key="item.key" class="stat-card__item">
-            <text class="stat-card__num" :style="{ color: item.color }">{{ item.value }}</text>
-            <text class="stat-card__label">{{ item.label }}</text>
-          </view>
+      </view>
+      <view class="alarm-statistics-card__body">
+        <view v-for="item in mockStats.items" :key="item.key" class="alarm-statistics-card__item">
+          <text class="alarm-statistics-card__value" :style="{ color: item.color }">{{ item.value }}</text>
+          <text class="alarm-statistics-card__label">{{ item.label }}</text>
         </view>
       </view>
     </view>
 
-    <view class="alarm-sheet">
-      <view class="search-box">
-        <image class="search-box__icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
-        <input v-model="query.keyword" class="search-box__input" type="text" confirm-type="search"
-          placeholder="请选择工厂对象" placeholder-class="search-box__placeholder" @confirm="handleSearch" />
-        <view class="search-box__button" hover-class="search-box__button--active" :hover-stay-time="100" @tap="handleSearch">
-          <text class="search-box__button-text">搜索</text>
+    <view class="alarm-content">
+      <view class="alarm-content__header">
+        <view class="alarm-content__search">
+          <image class="alarm-content__search-icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
+          <input v-model="query.keyword" class="alarm-content__search-input" type="text" confirm-type="search"
+            placeholder="请选择工厂对象" placeholder-class="alarm-content__search-ph" @confirm="handleSearch" />
+          <view class="alarm-content__search-btn" hover-class="alarm-content__search-btn--hover" :hover-stay-time="100"
+            @click="handleSearch">
+            <text class="alarm-content__search-btn-text">搜索</text>
+          </view>
+        </view>
+
+        <view class="alarm-content__filters">
+          <view class="alarm-content__filter-item" hover-class="alarm-content__filter-item--hover"
+            :hover-stay-time="100" @click="openPicker('month')">
+            <text class="alarm-content__filter-text">{{ query.month }}</text>
+            <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
+          </view>
+          <view class="alarm-content__filter-item" hover-class="alarm-content__filter-item--hover"
+            :hover-stay-time="100" @click="openPicker('level')">
+            <text class="alarm-content__filter-text">{{ levelText }}</text>
+            <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
+          </view>
+          <view class="alarm-content__include" hover-class="alarm-content__include--hover" :hover-stay-time="100"
+            @click="toggleIncludeChildren">
+            <view class="alarm-content__checkbox" :class="{ 'alarm-content__checkbox--on': query.includeChildren }">
+              <u-icon v-if="query.includeChildren" name="checkmark" size="20rpx" color="#ffffff" />
+            </view>
+            <text class="alarm-content__include-text">包含下级</text>
+          </view>
+        </view>
+
+        <view class="alarm-content__tabs-row">
+          <view class="alarm-content__tabs">
+            <view v-for="tab in statusTabs" :key="tab.key" class="alarm-content__tab"
+              :class="{ 'alarm-content__tab--active': query.status === tab.key }"
+              hover-class="alarm-content__tab--hover" :hover-stay-time="100" @click="query.status = tab.key">
+              <text class="alarm-content__tab-text">{{ tab.label }}</text>
+            </view>
+          </view>
+          <text class="alarm-content__batch" hover-class="alarm-content__batch--hover" :hover-stay-time="100"
+            @click="batchProcess">
+            批量处理
+          </text>
         </view>
       </view>
 
-      <view class="filter-row">
-        <view class="filter-cell" hover-class="filter-cell--hover" :hover-stay-time="100" @tap="openPicker('month')">
-          <text class="filter-cell__text">{{ query.month }}</text>
-          <u-icon name="arrow-down-fill" size="22rpx" color="#707070" />
+      <view class="alarm-content__body">
+        <view v-if="displayGroups.length === 0" class="alarm-content__empty">
+          <u-empty mode="list" text="暂无报警数据" margin-top="40" />
         </view>
-        <view class="filter-cell filter-cell--level" hover-class="filter-cell--hover" :hover-stay-time="100"
-          @tap="openPicker('level')">
-          <text class="filter-cell__text">{{ levelText }}</text>
-          <u-icon name="arrow-down-fill" size="22rpx" color="#707070" />
-        </view>
-        <view class="filter-cell filter-cell--children" hover-class="filter-cell--hover" :hover-stay-time="100"
-          @tap="query.includeChildren = !query.includeChildren">
-          <text class="filter-cell__text">包含下级</text>
-          <view class="check-box" :class="{ 'check-box--checked': query.includeChildren }">
-            <u-icon v-if="query.includeChildren" name="checkbox-mark" size="24rpx" color="#ffffff" />
+
+        <view v-for="group in displayGroups" :key="group.id" class="alarm-content__group">
+          <view class="alarm-content__group-head" hover-class="alarm-content__group-head--hover" :hover-stay-time="100"
+            @click="toggleGroup(group.id)">
+            <text class="alarm-content__group-name">{{ group.name }}</text>
+            <view class="alarm-content__group-toggle"
+              :class="{ 'alarm-content__group-toggle--collapsed': !group.expanded }">
+              <u-icon name="arrow-down" size="28rpx" color="#8c8c8c" />
+            </view>
+          </view>
+
+          <view v-if="group.expanded" class="alarm-content__group-list">
+            <view v-for="item in group.alarms" :key="item.id" class="alarm-card">
+              <view class="alarm-card__head">
+                <view class="alarm-card__level">
+                  <image class="alarm-card__level-icon" :src="item.levelIcon" mode="aspectFit" />
+                  <text class="alarm-card__level-text" :style="{ color: item.levelColor }">{{ item.level }}</text>
+                </view>
+                <text class="alarm-card__time">{{ item.time }}</text>
+                <view class="alarm-card__status">
+                  <text class="alarm-card__status-text">{{ item.statusLabel }}</text>
+                </view>
+              </view>
+
+              <view class="alarm-card__divider" />
+
+              <view class="alarm-card__body">
+                <view class="alarm-card__row">
+                  <text class="alarm-card__label">持续时长</text>
+                  <text class="alarm-card__value">{{ item.duration }}</text>
+                </view>
+                <view class="alarm-card__row alarm-card__row--desc">
+                  <text class="alarm-card__label">报警描述</text>
+                  <text class="alarm-card__value alarm-card__value--desc">{{ item.description }}</text>
+                </view>
+              </view>
+
+              <view class="alarm-card__foot">
+                <text class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100"
+                  @click="processAlarm(item)">
+                  处理 →
+                </text>
+              </view>
+            </view>
           </view>
         </view>
       </view>
-
-      <view class="status-row">
-        <view v-for="tab in statusTabs" :key="tab.key" class="status-tab"
-          :class="{ 'status-tab--active': query.status === tab.key }" hover-class="status-tab--hover" :hover-stay-time="100"
-          @tap="query.status = tab.key">
-          <text class="status-tab__text">{{ tab.label }}</text>
-        </view>
-        <view class="batch-action" hover-class="batch-action--hover" :hover-stay-time="100" @tap="batchProcess">
-          <text class="batch-action__text">批量处理</text>
-        </view>
-      </view>
-
-      <scroll-view class="alarm-scroll" scroll-y :show-scrollbar="false">
-        <view v-if="displayGroups.length === 0" class="empty-wrap">
-          <u-empty mode="list" text="暂无报警信息" margin-top="60" />
-        </view>
-
-        <template v-else>
-          <view v-for="group in displayGroups" :key="group.id" class="alarm-group">
-            <view class="alarm-group__head" hover-class="alarm-group__head--hover" :hover-stay-time="100"
-              @tap="toggleGroup(group.id)">
-              <text class="alarm-group__title">{{ group.name }}</text>
-              <view class="alarm-group__switch">
-                <u-icon :name="group.expanded ? 'arrow-up' : 'arrow-down'" size="30rpx" color="#707070" />
-              </view>
-            </view>
-
-            <view v-if="group.expanded" class="alarm-list">
-              <view v-for="item in group.alarms" :key="item.id" class="alarm-card">
-                <view class="alarm-card__top">
-                  <view class="alarm-level" :style="{ color: item.levelColor }">
-                    <image class="alarm-level__icon" :src="item.levelIcon" mode="aspectFit" />
-                    <text class="alarm-level__text">{{ item.level }}</text>
-                  </view>
-                  <text class="alarm-card__time">{{ item.time }}</text>
-                  <view class="alarm-card__status">
-                    <text class="alarm-card__status-text">{{ item.statusLabel }}</text>
-                  </view>
-                </view>
-
-                <view class="alarm-card__divider" />
-
-                <view class="alarm-card__body">
-                  <view class="alarm-info">
-                    <text class="alarm-info__label">持续时长</text>
-                    <text class="alarm-info__value">{{ item.duration }}</text>
-                  </view>
-                  <view class="alarm-info alarm-info--desc">
-                    <text class="alarm-info__label">报警描述</text>
-                    <text class="alarm-info__value alarm-info__value--desc">{{ item.description }}</text>
-                  </view>
-                </view>
-
-                <view class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100"
-                  @tap="processAlarm(item)">
-                  <text class="alarm-card__action-text">处理</text>
-                  <u-icon name="arrow-right" size="26rpx" color="#1677ff" />
-                </view>
-              </view>
-            </view>
-          </view>
-        </template>
-        <view class="safe-bottom" />
-      </scroll-view>
     </view>
   </view>
 </template>
@@ -233,6 +238,10 @@ function openPicker(type) {
   uni.showToast({ title, icon: 'none' });
 }
 
+function toggleIncludeChildren() {
+  query.includeChildren = !query.includeChildren;
+}
+
 function toggleGroup(groupId) {
   alarmGroups.value = alarmGroups.value.map(group => (
     group.id === groupId ? { ...group, expanded: !group.expanded } : group
@@ -256,410 +265,466 @@ function processAlarm(item) {
   background-color: #ffffff;
   font-family: "PingFang SC", sans-serif;
   box-sizing: border-box;
-}
 
-.alarm-header {
-  flex-shrink: 0;
-  padding-bottom: 92rpx;
-  background: linear-gradient(180deg, #35a5ff 0%, #7ac9ff 70%, #cbeeff 100%);
-  box-sizing: border-box;
-}
+  .alarm-header {
+    width: 100%;
+    height: calc(var(--status-bar-height) + 404rpx);
+    flex-shrink: 0;
+    background: linear-gradient(188deg, #1DA2FF -2.12%, #a4deff99 43.58%, #ffffff00 83.03%);
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+  }
 
-.stat-card {
-  height: 230rpx;
-  margin: 38rpx 24rpx 0;
-  padding: 26rpx 32rpx 28rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.92);
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.34);
-  box-sizing: border-box;
-}
+  .alarm-statistics-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    padding: 24rpx 32rpx;
+    flex-direction: column;
+    border-radius: 24rpx;
+    border: 1px solid #FFF;
+    background: linear-gradient(95deg, #ffffff99 31.53%, #ebf1ff99 88.27%);
+    box-shadow: 0 4rpx 20rpx 0 #00000014;
+    height: 232rpx;
+    flex-shrink: 0;
+    margin: 12rpx 24rpx;
 
-.stat-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28rpx;
+    }
 
-.stat-card__title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #333333;
-  line-height: 42rpx;
-}
+    &__title {
+      font-size: 32rpx;
+      font-weight: 600;
+      color: #111111;
+      line-height: 44rpx;
+    }
 
-.stat-card__link {
-  font-size: 24rpx;
-  color: #1677ff;
-  line-height: 34rpx;
-}
+    &__monitor {
+      padding: 4rpx 0;
+    }
 
-.link-hover {
-  opacity: 0.78;
-}
+    &__monitor--hover {
+      opacity: 0.72;
+    }
 
-.stat-card__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin-top: 28rpx;
-}
+    &__monitor-text {
+      font-size: 26rpx;
+      font-weight: 500;
+      color: #1da2ff;
+      line-height: 36rpx;
+    }
 
-.stat-card__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+    &__body {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
 
-.stat-card__num {
-  font-size: 46rpx;
-  font-weight: 700;
-  line-height: 56rpx;
-}
+    &__item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+    }
 
-.stat-card__label {
-  margin-top: 10rpx;
-  font-size: 26rpx;
-  color: #666666;
-  line-height: 36rpx;
-}
+    &__value {
+      font-size: 48rpx;
+      font-weight: 600;
+      line-height: 56rpx;
+    }
 
-.alarm-sheet {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  margin-top: -56rpx;
-  padding: 28rpx 24rpx 0;
-  border-radius: 30rpx 30rpx 0 0;
-  background-color: #ffffff;
-  box-sizing: border-box;
-}
+    &__label {
+      margin-top: 8rpx;
+      font-size: 24rpx;
+      color: #8c8c8c;
+      line-height: 34rpx;
+    }
+  }
 
-.search-box {
-  height: 68rpx;
-  display: flex;
-  align-items: center;
-  padding: 0 14rpx 0 24rpx;
-  border: 2rpx solid #eeeeee;
-  border-radius: 40rpx;
-  background-color: #ffffff;
-  box-shadow: inset 0 0 0 1rpx rgba(0, 0, 0, 0.015);
-  box-sizing: border-box;
-}
+  .alarm-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    top: -64rpx;
+    padding: 14px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    border-radius: 16px 16px 0 0;
+    background: #FFF;
+    /* 卡片上移叠在统计区下方，阴影只投向上方，避免压住列表区域 */
+    box-shadow: 0 -4rpx 20rpx 0 #00000014;
 
-.search-box__input {
-  flex: 1;
-  min-width: 0;
-  height: 64rpx;
-  margin-left: 12rpx;
-  font-size: 28rpx;
-  color: #333333;
-}
+    &__header,
+    &__body {
+      width: 100%;
+      box-sizing: border-box;
+    }
 
-.search-box__icon {
-  width: 32rpx;
-  height: 32rpx;
-  flex-shrink: 0;
-}
+    &__header {
+      display: flex;
+      flex-direction: column;
+      gap: 24rpx;
+    }
 
-.search-box__placeholder {
-  color: #999999;
-}
+    &__search {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      padding: 8rpx 8rpx 8rpx 24rpx;
+      border-radius: 999rpx;
+      background: #f5f7fa;
+      box-sizing: border-box;
+    }
 
-.search-box__button {
-  width: 108rpx;
-  height: 50rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border-radius: 28rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #1d9cff 89.84%);
-}
+    &__search-icon {
+      width: 32rpx;
+      height: 32rpx;
+      flex-shrink: 0;
+      margin-right: 12rpx;
+    }
 
-.search-box__button--active {
-  opacity: 0.88;
-}
+    &__search-input {
+      flex: 1;
+      min-width: 0;
+      height: 56rpx;
+      font-size: 28rpx;
+      color: #111111;
+    }
 
-.search-box__button-text {
-  font-size: 26rpx;
-  color: #ffffff;
-  line-height: 36rpx;
-}
+    &__search-ph {
+      color: #bbbbbb;
+    }
 
-.filter-row {
-  height: 102rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18rpx;
-}
+    &__search-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      height: 56rpx;
+      padding: 0 28rpx;
+      border-radius: 999rpx;
+      background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+    }
 
-.filter-cell {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 12rpx;
-  min-width: 176rpx;
-}
+    &__search-btn--hover {
+      opacity: 0.88;
+    }
 
-.filter-cell--level {
-  min-width: 198rpx;
-  justify-content: center;
-}
+    &__search-btn-text {
+      font-size: 26rpx;
+      font-weight: 500;
+      color: #ffffff;
+      line-height: 36rpx;
+    }
 
-.filter-cell--children {
-  min-width: 190rpx;
-  justify-content: flex-end;
-}
+    &__filters {
+      display: flex;
+      align-items: center;
+      gap: 16rpx;
+      width: 100%;
+    }
 
-.filter-cell--hover {
-  opacity: 0.78;
-}
+    &__filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8rpx;
+      min-width: 0;
+      padding: 8rpx 16rpx;
+      border-radius: 12rpx;
+      background: #f5f7fa;
+      box-sizing: border-box;
+    }
 
-.filter-cell__text {
-  font-size: 30rpx;
-  color: #666666;
-  line-height: 42rpx;
-  white-space: nowrap;
-}
+    &__filter-item--hover {
+      opacity: 0.82;
+    }
 
-.check-box {
-  width: 32rpx;
-  height: 32rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2rpx solid #c9d2dc;
-  border-radius: 8rpx;
-  box-sizing: border-box;
-}
+    &__filter-text {
+      font-size: 26rpx;
+      color: #333333;
+      line-height: 36rpx;
+      white-space: nowrap;
+    }
 
-.check-box--checked {
-  border-color: #1677ff;
-  background-color: #1677ff;
-}
+    &__include {
+      display: flex;
+      align-items: center;
+      gap: 8rpx;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
 
-.status-row {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-  padding-bottom: 26rpx;
-}
+    &__include--hover {
+      opacity: 0.82;
+    }
 
-.status-tab {
-  width: 130rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border-radius: 8rpx;
-  background-color: #f5f6f8;
-  box-sizing: border-box;
-}
+    &__checkbox {
+      width: 32rpx;
+      height: 32rpx;
+      border-radius: 8rpx;
+      border: 2rpx solid #c8c8c8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      background: #ffffff;
+    }
 
-.status-tab--active {
-  background-color: #f2f6ff;
-}
+    &__checkbox--on {
+      border-color: #1da2ff;
+      background: #1da2ff;
+    }
 
-.status-tab--active .status-tab__text {
-  color: #1677ff;
-  font-weight: 600;
-}
+    &__include-text {
+      font-size: 26rpx;
+      color: #333333;
+      line-height: 36rpx;
+      white-space: nowrap;
+    }
 
-.status-tab--hover {
-  opacity: 0.86;
-}
+    &__tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 16rpx;
+    }
 
-.status-tab__text {
-  font-size: 28rpx;
-  color: #999999;
-  line-height: 38rpx;
-}
+    &__tabs {
+      display: flex;
+      align-items: center;
+      gap: 12rpx;
+      flex: 1;
+      min-width: 0;
+    }
 
-.batch-action {
-  flex: 1;
-  min-width: 110rpx;
-  height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
+    &__tab {
+      flex-shrink: 0;
+      padding: 10rpx 24rpx;
+      border-radius: 999rpx;
+      background: transparent;
+    }
 
-.batch-action--hover {
-  opacity: 0.78;
-}
+    &__tab--active {
+      background: #e8f4ff;
+    }
 
-.batch-action__text {
-  font-size: 26rpx;
-  color: #1677ff;
-  font-weight: 600;
-  line-height: 36rpx;
-  white-space: nowrap;
-}
+    &__tab--hover {
+      opacity: 0.82;
+    }
 
-.alarm-scroll {
-  flex: 1;
-  min-height: 0;
-  height: 0;
-}
+    &__tab-text {
+      font-size: 28rpx;
+      color: #666666;
+      line-height: 40rpx;
+      white-space: nowrap;
+    }
 
-.empty-wrap {
-  padding-top: 40rpx;
-}
+    &__tab--active &__tab-text {
+      color: #1da2ff;
+      font-weight: 600;
+    }
 
-.alarm-group {
-  margin-bottom: 16rpx;
-}
+    &__batch {
+      flex-shrink: 0;
+      font-size: 28rpx;
+      color: #1da2ff;
+      line-height: 40rpx;
+      white-space: nowrap;
+    }
 
-.alarm-group__head {
-  height: 62rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+    &__batch--hover {
+      opacity: 0.82;
+    }
 
-.alarm-group__head--hover {
-  opacity: 0.88;
-}
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: 24rpx;
+      padding-bottom: 32rpx;
+    }
 
-.alarm-group__title {
-  font-size: 30rpx;
-  font-weight: 600;
-  color: #333333;
-  line-height: 42rpx;
-}
+    &__empty {
+      padding: 40rpx 0;
+    }
 
-.alarm-group__switch {
-  width: 36rpx;
-  height: 36rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 4rpx solid #707070;
-  border-radius: 50%;
-  box-sizing: border-box;
-}
+    &__group {
+      display: flex;
+      flex-direction: column;
+      gap: 16rpx;
+    }
 
-.alarm-card {
-  margin-bottom: 16rpx;
-  padding: 16rpx 24rpx 18rpx;
-  border-radius: 14rpx;
-  background-color: #f5f8fc;
-  box-sizing: border-box;
-}
+    &__group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16rpx;
+    }
 
-.alarm-card__top {
-  height: 64rpx;
-  display: flex;
-  align-items: center;
-}
+    &__group-head--hover {
+      opacity: 0.82;
+    }
 
-.alarm-level {
-  width: 118rpx;
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
+    &__group-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 30rpx;
+      font-weight: 600;
+      color: #111111;
+      line-height: 42rpx;
+    }
 
-.alarm-level__icon {
-  width: 36rpx;
-  height: 36rpx;
-  flex-shrink: 0;
-}
+    &__group-toggle {
+      width: 48rpx;
+      height: 48rpx;
+      border-radius: 50%;
+      background: #f5f7fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
 
-.alarm-level__text {
-  margin-left: 6rpx;
-  font-size: 26rpx;
-  line-height: 36rpx;
-}
+    &__group-toggle--collapsed {
+      transform: rotate(-90deg);
+    }
 
-.alarm-card__time {
-  flex: 1;
-  min-width: 0;
-  font-size: 26rpx;
-  color: #666666;
-  line-height: 36rpx;
-}
+    &__group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16rpx;
+    }
+  }
 
-.alarm-card__status {
-  width: 104rpx;
-  height: 48rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border-radius: 4rpx;
-  background-color: #d8f4ff;
-}
+  .alarm-card {
+    padding: 24rpx;
+    border-radius: 16rpx;
+    background: #f7f8fa;
+    box-sizing: border-box;
 
-.alarm-card__status-text {
-  font-size: 26rpx;
-  color: #00b9f2;
-  line-height: 36rpx;
-}
+    &__head {
+      display: flex;
+      align-items: center;
+      gap: 12rpx;
+    }
 
-.alarm-card__divider {
-  height: 1rpx;
-  background-color: #e5e7eb;
-}
+    &__level {
+      display: flex;
+      align-items: center;
+      gap: 8rpx;
+      flex-shrink: 0;
+    }
 
-.alarm-card__body {
-  padding-top: 18rpx;
-}
+    &__level-icon {
+      width: 36rpx;
+      height: 36rpx;
+      flex-shrink: 0;
+      display: block;
+      /* 与 28rpx 加粗字对齐：图标略上移，抵消素材/字形的视觉下沉 */
+      transform: translateY(-3rpx);
+    }
 
-.alarm-info {
-  display: flex;
-  align-items: center;
-  margin-bottom: 12rpx;
-}
+    &__level-text {
+      font-size: 28rpx;
+      font-weight: 600;
+      line-height: 36rpx;
+      height: 36rpx;
+      white-space: nowrap;
+    }
 
-.alarm-info--desc {
-  align-items: flex-start;
-  margin-bottom: 0;
-}
+    &__time {
+      flex: 1;
+      min-width: 0;
+      font-size: 24rpx;
+      color: #8c8c8c;
+      line-height: 34rpx;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-.alarm-info__label {
-  width: 132rpx;
-  flex-shrink: 0;
-  font-size: 28rpx;
-  color: #666666;
-  line-height: 40rpx;
-}
+    &__status {
+      flex-shrink: 0;
+      padding: 4rpx 12rpx;
+      border-radius: 8rpx;
+      background: #e8f4ff;
+    }
 
-.alarm-info__value {
-  flex: 1;
-  min-width: 0;
-  font-size: 28rpx;
-  color: #333333;
-  line-height: 40rpx;
-}
+    &__status-text {
+      font-size: 24rpx;
+      color: #1da2ff;
+      line-height: 34rpx;
+      white-space: nowrap;
+    }
 
-.alarm-info__value--desc {
-  word-break: break-all;
-}
+    &__divider {
+      height: 1rpx;
+      margin: 20rpx 0;
+      background: #e8e8e8;
+    }
 
-.alarm-card__action {
-  height: 48rpx;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
+    &__body {
+      display: flex;
+      flex-direction: column;
+      gap: 16rpx;
+    }
 
-.alarm-card__action--hover {
-  opacity: 0.78;
-}
+    &__row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16rpx;
+      font-size: 26rpx;
+      line-height: 36rpx;
+    }
 
-.alarm-card__action-text {
-  font-size: 26rpx;
-  color: #1677ff;
-  line-height: 36rpx;
-}
+    &__row--desc {
+      align-items: flex-start;
+    }
 
-.safe-bottom {
-  height: calc(34rpx + env(safe-area-inset-bottom));
+    &__label {
+      flex-shrink: 0;
+      color: #8c8c8c;
+      white-space: nowrap;
+    }
+
+    &__value {
+      flex: 1;
+      min-width: 0;
+      color: #333333;
+      word-break: break-all;
+    }
+
+    &__value--desc {
+      line-height: 38rpx;
+    }
+
+    &__foot {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 20rpx;
+    }
+
+    &__action {
+      font-size: 28rpx;
+      color: #1da2ff;
+      line-height: 40rpx;
+    }
+
+    &__action--hover {
+      opacity: 0.82;
+    }
+  }
 }
 </style>
