@@ -59,7 +59,6 @@ const onBack = () => {
 }
 
 .app-page-shell__header {
-  padding-top: var(--status-bar-height, 88rpx);
   padding-bottom: 40rpx;
 }
 </style>
