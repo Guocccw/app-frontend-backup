@@ -1,5 +1,17 @@
 import { GET, POST, fetch } from '../service.js';
 
+/** 工作流：获取当前节点可操作按钮 */
+export const getWorkflowInsByParams = async (params = {}) => {
+  return GET(
+    `/leapower-workflow/w/wfTask/getWorkflowInsByParams/${params.pageKey}/${params.procInsId}/${params.orgId}/${params.taskId}/${params.creator}`
+  );
+};
+
+/** 工作流：执行流程办理 */
+export const actButtonByBtnID = async (params = {}) => {
+  return POST(`/leapower-workflow/w/wfTask/actButtonByBtnID/${params.id}`, params);
+};
+
 /** 获取维修任务分页列表 */
 export const getRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/getRepairTasks', data);

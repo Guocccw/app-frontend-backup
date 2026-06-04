@@ -381,6 +381,7 @@ const loadWorkflow = async () => {
     workFlowDef.value = null;
     return;
   }
+
   workFlowDef.value = await fetchBugReportWorkflow({
     report: buildWorkflowReport(),
     orgId: orgId.value,

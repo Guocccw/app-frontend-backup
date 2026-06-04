@@ -506,17 +506,12 @@ const handleTransfer = () => {
   emit('transfer');
 };
 
+/** 校验并返回提交 payload；校验失败返回 false */
 const handleSubmitAudit = () => {
-  if (isSubmitting.value) {
-    return;
-  }
   if (!validateBeforeSubmit()) {
-    return;
+    return false;
   }
-  isSubmitting.value = true;
-  const payload = buildSubmitPayload();
-  emit('submit', payload);
-  isSubmitting.value = false;
+  return buildSubmitPayload();
 };
 
 defineExpose({

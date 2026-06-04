@@ -84,9 +84,9 @@
 									<u-icon v-if="isItemSelected(item.id)" name="checkmark" size="24rpx" color="#ffffff" />
 								</view>
 							</view>
-							<view v-if="item.checkLabel" class="rp-stamp">
+							<!-- <view v-if="item.checkLabel" class="rp-stamp">
 								<text class="rp-stamp-txt">{{ item.checkLabel }}</text>
-							</view>
+							</view> -->
 							<view class="rp-card-head">
 								<text class="rp-card-title">{{ item.equipmentTitle }}</text>
 								<view class="rp-tag" :class="item.tagClass">
@@ -979,21 +979,25 @@ const onCardClick = (item) => {
 	if (batchFlag.value) {
 		return;
 	}
+	/** 与旧版 eqtrepairmain：仅「待我处理」Tab 传 needWf，并带上 tab 供 afterWorkflow 判断 */
+	const needWf = activeTabKey.value === 'waitForMeNum' ? '1' : '0';
+	const tab = encodeURIComponent(activeTabKey.value);
+	const query = `id=${item.id}&needWf=${needWf}&tab=${tab}`;
 	const status = normalizeStatusCode(item.status);
 	if (status === 'DAIZHIXING') {
 		uni.navigateTo({
-			url: `/pages/repair/repair-pending-execution?id=${item.id}`,
+			url: `/pages/repair/repair-pending-execution?${query}`,
 		});
 		return;
 	}
 	if (status === 'YIZHIXING') {
 		uni.navigateTo({
-			url: `/pages/repair/repair-pending-acceptance?id=${item.id}`,
+			url: `/pages/repair/repair-pending-acceptance?${query}`,
 		});
 		return;
 	}
 	uni.navigateTo({
-		url: `/pages/repair/repair-info?id=${item.id}`,
+		url: `/pages/repair/repair-info?${query}`,
 		fail: () => {
 			uni.showToast({ title: $t('device.repairDetailPending'), icon: 'none' });
 		},
