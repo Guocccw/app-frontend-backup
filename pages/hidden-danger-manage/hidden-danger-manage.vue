@@ -278,8 +278,17 @@ const onSearchConfirm = () => {
 };
 
 const onScanTap = () => {
-	uni.navigateTo({
-		url: '/pages/mine/scan/code'
+
+	uni.scanCode({
+		scanType: ['qrCode'],
+		success: (res) => {
+			console.log(res.result);
+			searchKeyword.value = res.result;
+			getHiddenDangerList(true);
+		},
+		fail: (error) => {
+			uni.showToast({ title: error.errMsg, icon: 'none' });
+		},
 	});
 };
 

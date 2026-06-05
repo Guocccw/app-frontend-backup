@@ -936,8 +936,17 @@ const onSearchConfirm = () => {
 };
 
 const onScanTap = () => {
-	uni.navigateTo({
-		url: '/pages/mine/scan/code',
+	uni.scanCode({
+		scanType: ['qrCode'],
+		success: (res) => {
+			console.log(res.result);
+			// debugger
+			searchKeyword.value = res.result;
+			getRepairList(true);
+		},
+		fail: (error) => {
+			uni.showToast({ title: error.errMsg, icon: 'none' });
+		},
 	});
 };
 

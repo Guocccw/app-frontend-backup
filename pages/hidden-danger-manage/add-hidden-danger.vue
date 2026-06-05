@@ -461,12 +461,33 @@ onShow(() => {
 });
 
 const onScanEquipment = () => {
-  uni.navigateTo({
-    url: '/pages/mine/scan/code',
-    fail: () => {
-      uni.showToast({ title: '扫码（待接入）', icon: 'none' });
+  // uni.navigateTo({
+  //   url: '/pages/mine/scan/code',
+  //   fail: () => {
+  //     uni.showToast({ title: '扫码（待接入）', icon: 'none' });
+  //   },
+  // });
+
+  uni.scanCode({
+    scanType: ['qrCode'],
+    success: async (res) => {
+      console.log(res.result);
+
+      const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams(res.result));
+      const rows = Array.isArray(data?.data) ? data.data : [];
+      if (rows.length > 0) {
+
+        selectedEquipment.value = rows[0];
+        form.equipmentLabel = rows[0].name;
+        form.equipment.id = rows[0].id;
+        form.equipment.name = rows[0].name;
+      }
+    },
+    fail: (error) => {
+      uni.showToast({ title: error.errMsg, icon: 'none' });
     },
   });
+
 };
 
 

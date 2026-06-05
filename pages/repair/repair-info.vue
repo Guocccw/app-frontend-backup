@@ -204,8 +204,8 @@
       </view>
     </scroll-view>
 
-    <repair-workflow-footer v-if="!pageLoading && showWorkflowFooter"
-      :workflow-buttons="workflowButtons" @workflow-click="onWorkflowApprove" @reject-confirm="onWorkflowRejectConfirm"
+    <repair-workflow-footer v-if="!pageLoading && showWorkflowFooter" :workflow-buttons="workflowButtons"
+      @workflow-click="onWorkflowApprove" @reject-confirm="onWorkflowRejectConfirm"
       @transfer-confirm="onWorkflowTransferConfirm" />
     <view v-else-if="!pageLoading && showLegacySave" class="ar-footer">
       <view class="ar-footer-btn" hover-class="ar-footer-btn--active" :hover-stay-time="100" @click="onSave">
@@ -576,6 +576,7 @@ const consumeEquipmentSelection = () => {
   if (!selection) {
     return;
   }
+
   uni.removeStorageSync(EQUIPMENT_SELECTION_KEY);
   const item = selection.item || selection;
   const label = selection.label || '';
@@ -601,6 +602,7 @@ const consumeBugReportSelection = () => {
   if (!selection) {
     return;
   }
+
   uni.removeStorageSync(BUG_REPORT_SELECTION_KEY);
   const item = selection.item;
   if (!item) {
@@ -630,13 +632,68 @@ onShow(() => {
   if (uni.getStorageSync('repairTaskMaterialSelection')) {
     materialSelectTick.value += 1;
   }
+
 });
 
+const buildEquipmentParams = (keyword) => {
+  const children = [
+    { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
+    { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+  ];
+  const kw = keyword.trim();
+  if (kw) {
+    children.push({
+      property: null,
+      value: null,
+      operator: 'LIKE',
+      connect: 'SINGLE',
+      children: [
+        { property: 'name', value: kw, operator: 'LIKE', connect: 'SINGLE', children: null },
+        { property: 'code', value: kw, operator: 'LIKE', connect: 'SINGLE', children: null },
+      ]
+    });
+  }
+  return {
+    page: {
+      orders: [{ property: 'id', direction: 'ASC' }],
+      page: 0,
+      size: 10,
+    },
+    condition: {
+      property: null,
+      value: null,
+      type: null,
+      operator: null,
+      connect: 'AND',
+      children,
+    },
+    addition: {
+      id: orgId.value,
+      type: 'ORG',
+    },
+  }
+
+
+};
+
 const onScanEquipment = () => {
-  uni.navigateTo({
-    url: '/pages/mine/scan/code',
-    fail: () => {
-      uni.showToast({ title: $t('device.repairTaskScanPending'), icon: 'none' });
+
+  uni.scanCode({
+    scanType: ['qrCode'],
+    success: async (res) => {
+      console.log(res.result);
+
+      // if (res.result)
+      const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams(res.result));
+      const rows = Array.isArray(data?.data) ? data.data : [];
+      if (rows.length > 0) {
+        selectedEquipment.value = rows[0];
+        form.equipmentLabel = rows[0].name;
+        form.equipmentId = rows[0].id;
+      }
+    },
+    fail: (error) => {
+      uni.showToast({ title: error.errMsg, icon: 'none' });
     },
   });
 };

@@ -427,10 +427,28 @@ onShow(() => {
 });
 
 const onScanEquipment = () => {
-  uni.navigateTo({
-    url: '/pages/mine/scan/code',
-    fail: () => {
-      uni.showToast({ title: $t('device.repairTaskScanPending'), icon: 'none' });
+  // uni.navigateTo({
+  //   url: '/pages/mine/scan/code',
+  //   fail: () => {
+  //     uni.showToast({ title: $t('device.repairTaskScanPending'), icon: 'none' });
+  //   },
+  // });
+
+  uni.scanCode({
+    scanType: ['qrCode'],
+    success: async (res) => {
+      console.log(res.result);
+      const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams(res.result));
+      const rows = Array.isArray(data?.data) ? data.data : [];
+
+      if (rows.length > 0) {
+        selectedEquipment.value = rows[0];
+        form.equipmentLabel = rows[0].name;
+        form.equipmentId = rows[0].id;
+      }
+    },
+    fail: (error) => {
+      uni.showToast({ title: error.errMsg, icon: 'none' });
     },
   });
 };
