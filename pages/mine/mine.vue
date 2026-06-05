@@ -1,5 +1,11 @@
 <template>
   <view class="page-container">
+    <!-- #ifdef H5 -->
+    <view class="mine-dev-status-bar-mock">
+      <dev-status-bar-mock />
+    </view>
+    <!-- #endif -->
+
     <view class="header-bg"></view>
 
     <view class="header-section">
@@ -51,14 +57,8 @@
     </view>
 
     <!-- 语言选择弹出层 -->
-    <custom-bottom-popup
-      :show="showLanguagePopup"
-      :title="$t('mine.changeLanguage')"
-      header-border
-      body-padding="16rpx 0"
-      close-color="#999999"
-      @close="showLanguagePopup = false"
-    >
+    <custom-bottom-popup :show="showLanguagePopup" :title="$t('mine.changeLanguage')" header-border
+      body-padding="16rpx 0" close-color="#999999" @close="showLanguagePopup = false">
       <view class="language-options">
         <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'zh_CN' }"
           @click="selectLanguage('zh_CN')">
@@ -313,6 +313,17 @@ const handleLogout = async () => {
   // font-family: "PingFang SC", sans-serif;
   padding: 0 40rpx;
 
+  .mine-dev-status-bar-mock {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: var(--status-bar-height, 0px);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
   /* 顶部渐变背景 */
   .header-bg {
     position: absolute;
@@ -332,7 +343,8 @@ const handleLogout = async () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 100rpx 40rpx 40rpx;
+    padding: 40rpx;
+    padding-top: calc(var(--status-bar-height) + 40rpx);
 
     /* 上边距预留状态栏高度 */
 

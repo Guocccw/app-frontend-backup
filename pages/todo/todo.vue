@@ -1,7 +1,17 @@
 <template>
   <view class="todo-page">
-    <view class="header-bg">
-      <view class="header-title">{{ $t('system.todoTitle') }}</view>
+    <view class="todo-header">
+      <view class="header-bg"></view>
+
+      <!-- #ifdef H5 -->
+      <view class="todo-dev-status-bar-mock">
+        <dev-status-bar-mock />
+      </view>
+      <!-- #endif -->
+
+      <view class="todo-title-row">
+        <view class="header-title">{{ $t('system.todoTitle') }}</view>
+      </view>
 
       <view class="tabs">
         <view class="tab-item" v-for="(tab, index) in tabs" :key="tab.key" :class="{ active: currentTab === index }"
@@ -212,6 +222,7 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .todo-page {
+  position: relative;
   min-height: 100vh;
   background-color: $appBgColor;
   display: flex;
@@ -219,19 +230,61 @@ onMounted(() => {
 }
 
 /* 顶部区域 */
-.header-bg {
-  background: linear-gradient(180deg, #E6F0FF 0%, $appBgColor 100%);
+.todo-header {
+  position: relative;
   padding-bottom: 8rpx;
   flex-shrink: 0;
   height: 128px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  overflow: hidden;
+}
+
+.header-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #E6F0FF 0%, $appBgColor 100%);
   background: url("/static/image/todo/title_bg.png") no-repeat center center;
   background-size: cover;
 }
 
+/* #ifdef H5 */
+.todo-header {
+  height: calc(var(--status-bar-height, 0px) + 88px);
+  padding-bottom: 0;
+  justify-content: flex-start;
+}
+/* #endif */
+
+.todo-dev-status-bar-mock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: var(--status-bar-height, 0px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* #ifdef H5 */
+.todo-title-row {
+  position: relative;
+  z-index: 1;
+  height: 44px;
+  margin-top: var(--status-bar-height, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* #endif */
+
 .header-title {
+  position: relative;
+  z-index: 1;
   text-align: center;
   color: $textColor;
   font-size: 36rpx;
@@ -240,12 +293,20 @@ onMounted(() => {
   letter-spacing: 2rpx;
 }
 
+/* #ifdef H5 */
+.header-title {
+  margin-bottom: 0;
+  line-height: 44px;
+}
+/* #endif */
+
 /* Tab 栏 */
 .tabs {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   padding: 0 32rpx;
-  position: relative;
 
   &::after {
     content: '';
@@ -257,6 +318,13 @@ onMounted(() => {
     background-color: rgba(0, 0, 0, 0.06);
   }
 }
+
+/* #ifdef H5 */
+.tabs {
+  height: 44px;
+  align-items: center;
+}
+/* #endif */
 
 .tab-item {
   position: relative;
@@ -286,6 +354,14 @@ onMounted(() => {
     }
   }
 }
+
+/* #ifdef H5 */
+.tab-item {
+  height: 44px;
+  padding: 0 16rpx;
+  box-sizing: border-box;
+}
+/* #endif */
 
 .tab-item-hover {
   opacity: 0.7;

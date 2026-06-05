@@ -1,5 +1,11 @@
 <template>
   <view class="home-page">
+    <!-- #ifdef H5 -->
+    <view class="home-dev-status-bar-mock">
+      <dev-status-bar-mock />
+    </view>
+    <!-- #endif -->
+
     <home-top-bar @search-click="onHomeSearchClick" />
 
     <scroll-view class="page-scroll" scroll-y :scroll-into-view="scrollIntoViewId" @scroll="onPageScroll"
@@ -787,11 +793,23 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 .home-page {
+  position: relative;
   height: calc(100vh - var(--window-bottom));
   background: linear-gradient(180deg, #1f86f4 0%, #2f7ff7 18%, #eef3f7 34%, #eef3f7 100%);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.home-dev-status-bar-mock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: var(--status-bar-height, 0px);
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .page-scroll {

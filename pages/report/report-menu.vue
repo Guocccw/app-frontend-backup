@@ -1,6 +1,12 @@
 <template>
   <view class="report-page">
     <view class="report-header">
+      <!-- #ifdef H5 -->
+      <view class="report-dev-status-bar-mock">
+        <dev-status-bar-mock />
+      </view>
+      <!-- #endif -->
+
       <view class="report-back" @click="goBack">
         <u-icon name="arrow-left" color="#1f2d4d" size="20"></u-icon>
       </view>
@@ -324,6 +330,7 @@ onLoad(options => {
 }
 
 .report-header {
+  position: relative;
   height: calc(104rpx + var(--status-bar-height));
   box-sizing: border-box;
   padding: var(--status-bar-height) 28rpx 0;
@@ -331,6 +338,16 @@ onLoad(options => {
   align-items: center;
   background: #ffffff;
   border-bottom: 1rpx solid #edf0f5;
+}
+
+.report-dev-status-bar-mock {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--status-bar-height, 0px);
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .report-back,
