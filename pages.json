@@ -100,6 +100,20 @@
       }
     },
     {
+      "path": "pages/device-alarm/alarm-process",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/device-alarm/device-status-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/maintenance/maintenance",
       "style": {
         "disableScroll": true
