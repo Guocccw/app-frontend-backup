@@ -390,17 +390,63 @@ const setDefaultDate = () => {
   currentDate.value = formatEnergyDisplayDate(now.getTime(), activePickerType.value)
 }
 
+// 将 getPowerTree 树结构拍平成 AREA 列表，避免后端返回结构差异直接影响页面选择器
+const extractAreaListFromPowerTree = treeData => {
+  const rootNodes = Array.isArray(treeData) ? treeData : (treeData ? [treeData] : [])
+  const areaList = []
+  const fallbackList = []
+
+  const walk = node => {
+    if (!node) return
+    const id = String(node.id ?? node.data?.id ?? '')
+    const name = node.name || node.data?.name || ''
+    const type = String(node.type || node.data?.type || '').toUpperCase()
+
+    if (id && name) {
+      fallbackList.push({ id, name })
+      if (type === 'AREA') {
+        areaList.push({ id, name })
+      }
+    }
+
+    const children = Array.isArray(node.children) ? node.children : []
+    children.forEach(walk)
+  }
+
+  rootNodes.forEach(walk)
+  const rawList = areaList.length ? areaList : fallbackList
+
+  const uniqueMap = new Map()
+  rawList.forEach(item => {
+    if (!uniqueMap.has(item.id)) {
+      uniqueMap.set(item.id, item)
+    }
+  })
+
+  return Array.from(uniqueMap.values())
+}
+
 // 加载产线列表
 const loadLineList = async () => {
+  if (!orgId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    return
+  }
+
   try {
-    const res = await uni.$API.energy.getAllLineAndGyd(orgId.value)
-    lineList.value = res.data || []
+    const res = await uni.$API.energy.getPowerTree(orgId.value)
+    lineList.value = extractAreaListFromPowerTree(res?.data)
     if (lineList.value.length > 0) {
       currentLineName.value = lineList.value[0].name
       currentObjId.value = lineList.value[0].id
+    } else {
+      currentLineName.value = ''
+      currentObjId.value = ''
+      uni.showToast({ title: '未查询到可选产线', icon: 'none' })
     }
   } catch (error) {
     console.error('加载产线列表失败:', error)
+    uni.showToast({ title: '加载产线失败', icon: 'none' })
   }
 }
 

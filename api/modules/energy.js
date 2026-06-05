@@ -150,7 +150,7 @@ export const getElectricDetail = async params => {
  * @returns {Promise} 电力树形结构数据
  */
 export const getPowerTree = async orgId => {
-  return await GET('/leapower-business-manufacturing/w/electric/powerTree', {
+  return await GET('/leapower-business-manufacturing/w/powerSets/getPowerTree', {
     orgId,
   });
 };
