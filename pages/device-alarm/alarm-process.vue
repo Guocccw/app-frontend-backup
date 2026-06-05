@@ -2,17 +2,11 @@
   <view class="alarm-process-page">
     <custom-nav-bar title="报警处理" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
-    <scroll-view class="alarm-process-scroll" scroll-y :show-scrollbar="false">
+    <view class="alarm-process-scroll">
       <view class="alarm-process-form">
-        <view
-          v-for="row in visibleRows"
-          :key="row.key"
-          class="form-row"
-          :class="{ 'form-row--readonly': !row.clickable }"
-          hover-class="form-row--hover"
-          :hover-stay-time="100"
-          @click="openField(row)"
-        >
+        <view v-for="row in visibleRows" :key="row.key" class="form-row"
+          :class="{ 'form-row--readonly': !row.clickable }" hover-class="form-row--hover" :hover-stay-time="100"
+          @click="openField(row)">
           <view class="form-label">
             <text v-if="row.required" class="required-star">*</text>
             <text>{{ row.label }}</text>
@@ -27,87 +21,48 @@
 
         <view class="textarea-block">
           <text class="textarea-title">说明</text>
-          <textarea
-            v-model="form.processContent"
-            class="textarea-input"
-            placeholder="请输入说明"
-            placeholder-class="textarea-placeholder"
-            :maxlength="500"
-            :cursor-spacing="140"
-          />
+          <textarea v-model="form.processContent" class="textarea-input" placeholder="请输入说明"
+            placeholder-class="textarea-placeholder" :maxlength="500" :cursor-spacing="140" />
         </view>
 
         <view v-if="!isFalseAlarm" class="textarea-block textarea-block--last">
           <text class="textarea-title">技术建议</text>
-          <textarea
-            v-model="form.suggestion"
-            class="textarea-input"
-            placeholder="请输入技术建议"
-            placeholder-class="textarea-placeholder"
-            :maxlength="500"
-            :cursor-spacing="140"
-          />
+          <textarea v-model="form.suggestion" class="textarea-input" placeholder="请输入技术建议"
+            placeholder-class="textarea-placeholder" :maxlength="500" :cursor-spacing="140" />
         </view>
       </view>
-    </scroll-view>
+    </view>
 
     <view class="alarm-process-footer">
-      <view class="footer-btn footer-btn--cancel" hover-class="footer-btn--hover" :hover-stay-time="100" @click="handleCancel">
+      <view class="footer-btn footer-btn--cancel" hover-class="footer-btn--hover" :hover-stay-time="100"
+        @click="handleCancel">
         <text class="footer-btn-text footer-btn-text--cancel">取消</text>
       </view>
-      <view
-        class="footer-btn footer-btn--confirm"
-        :class="{ 'footer-btn--disabled': submitting }"
-        hover-class="footer-btn--hover"
-        :hover-stay-time="100"
-        @click="handleSubmit"
-      >
+      <view class="footer-btn footer-btn--confirm" :class="{ 'footer-btn--disabled': submitting }"
+        hover-class="footer-btn--hover" :hover-stay-time="100" @click="handleSubmit">
         <text class="footer-btn-text footer-btn-text--confirm">{{ submitting ? '提交中' : '确认' }}</text>
       </view>
     </view>
 
-    <custom-bottom-popup
-      v-model:show="optionPopupShow"
-      :title="activeOptionTitle"
-      :scroll="false"
-      max-height="70vh"
-      body-padding="0 24rpx 24rpx"
-    >
+    <custom-bottom-popup v-model:show="optionPopupShow" :title="activeOptionTitle" :scroll="false" max-height="70vh"
+      body-padding="0 24rpx 24rpx">
       <view class="option-list">
-        <view
-          v-for="item in activeOptions"
-          :key="item.value"
-          class="option-row"
-          :class="{ 'option-row--active': isOptionActive(item) }"
-          hover-class="option-row--hover"
-          :hover-stay-time="100"
-          @click="selectOption(item)"
-        >
+        <view v-for="item in activeOptions" :key="item.value" class="option-row"
+          :class="{ 'option-row--active': isOptionActive(item) }" hover-class="option-row--hover" :hover-stay-time="100"
+          @click="selectOption(item)">
           <text class="option-text">{{ item.label }}</text>
           <u-icon v-if="isOptionActive(item)" name="checkmark" size="34rpx" color="#1478ff" />
         </view>
       </view>
     </custom-bottom-popup>
 
-    <custom-bottom-popup
-      v-model:show="faultPopupShow"
-      title="选择故障信息"
-      :scroll="false"
-      max-height="86vh"
-      body-padding="0"
-    >
+    <custom-bottom-popup v-model:show="faultPopupShow" title="选择故障信息" :scroll="false" max-height="86vh"
+      body-padding="0">
       <view class="popup-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
-        <input
-          v-model="faultKeyword"
-          class="popup-search-input"
-          type="text"
-          confirm-type="search"
-          placeholder="请输入故障编号或故障名称"
-          placeholder-class="popup-search-placeholder"
-          @input="onFaultKeywordInput"
-          @confirm="loadFaultList"
-        />
+        <input v-model="faultKeyword" class="popup-search-input" type="text" confirm-type="search"
+          placeholder="请输入故障编号或故障名称" placeholder-class="popup-search-placeholder" @input="onFaultKeywordInput"
+          @confirm="loadFaultList" />
       </view>
 
       <scroll-view class="popup-list popup-list--with-footer" scroll-y :show-scrollbar="false">
@@ -118,14 +73,8 @@
           <u-empty mode="list" text="暂无故障信息" margin-top="80" />
         </view>
         <template v-else>
-          <view
-            v-for="item in faultList"
-            :key="item.id"
-            class="list-row"
-            hover-class="list-row--hover"
-            :hover-stay-time="100"
-            @click="toggleFault(item)"
-          >
+          <view v-for="item in faultList" :key="item.id" class="list-row" hover-class="list-row--hover"
+            :hover-stay-time="100" @click="toggleFault(item)">
             <view class="list-main">
               <text class="list-title">{{ item.name || '—' }}</text>
               <text class="list-sub">{{ item.code || '—' }}</text>
@@ -138,34 +87,24 @@
       </scroll-view>
 
       <template #footer>
-        <view class="popup-footer-btn" hover-class="popup-footer-btn--hover" :hover-stay-time="100" @click="confirmFaults">
+        <view class="popup-footer-btn" hover-class="popup-footer-btn--hover" :hover-stay-time="100"
+          @click="confirmFaults">
           <text class="popup-footer-btn-text">确认</text>
         </view>
       </template>
     </custom-bottom-popup>
 
-    <custom-bottom-popup
-      v-model:show="accountPopupShow"
-      title="选择维修负责人"
-      :scroll="false"
-      max-height="86vh"
-      body-padding="0"
-    >
+    <custom-bottom-popup v-model:show="accountPopupShow" title="选择维修负责人" :scroll="false" max-height="86vh"
+      body-padding="0">
       <view class="popup-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
-        <input
-          v-model="accountKeyword"
-          class="popup-search-input"
-          type="text"
-          confirm-type="search"
-          placeholder="请输入维修负责人姓名"
-          placeholder-class="popup-search-placeholder"
-          @input="onAccountKeywordInput"
-          @confirm="loadAccountFirstPage"
-        />
+        <input v-model="accountKeyword" class="popup-search-input" type="text" confirm-type="search"
+          placeholder="请输入维修负责人姓名" placeholder-class="popup-search-placeholder" @input="onAccountKeywordInput"
+          @confirm="loadAccountFirstPage" />
       </view>
 
-      <scroll-view class="popup-list" scroll-y :show-scrollbar="false" :lower-threshold="120" @scrolltolower="loadMoreAccounts">
+      <scroll-view class="popup-list" scroll-y :show-scrollbar="false" :lower-threshold="120"
+        @scrolltolower="loadMoreAccounts">
         <view v-if="accountLoading && !accountList.length" class="popup-empty">
           <u-loading-icon mode="circle" size="40" />
         </view>
@@ -173,17 +112,12 @@
           <u-empty mode="list" text="暂无维修负责人" margin-top="80" />
         </view>
         <template v-else>
-          <view
-            v-for="item in accountList"
-            :key="item.id"
-            class="list-row"
-            hover-class="list-row--hover"
-            :hover-stay-time="100"
-            @click="selectAccount(item)"
-          >
+          <view v-for="item in accountList" :key="item.id" class="list-row" hover-class="list-row--hover"
+            :hover-stay-time="100" @click="selectAccount(item)">
             <view class="list-main">
               <text class="list-title">{{ item.personName || item.accountName || '—' }}</text>
-              <text v-if="item.accountName && item.personName !== item.accountName" class="list-sub">{{ item.accountName }}</text>
+              <text v-if="item.accountName && item.personName !== item.accountName" class="list-sub">{{ item.accountName
+              }}</text>
             </view>
             <u-icon v-if="isCurrentAccount(item)" name="checkmark" size="34rpx" color="#1478ff" />
           </view>
@@ -736,10 +670,10 @@ function normalizeFault(row) {
     name: String(pickFirst(row, ['name']) || ''),
     faultCategory: category?.id
       ? {
-          id: String(category.id || ''),
-          code: String(category.code || ''),
-          name: String(category.name || ''),
-        }
+        id: String(category.id || ''),
+        code: String(category.code || ''),
+        name: String(category.name || ''),
+      }
       : null,
   };
 }
@@ -760,11 +694,11 @@ function buildEquipmentPayload(equipment) {
   const normalized = normalizeEquipment(equipment);
   return normalized
     ? {
-        id: normalized.id,
-        uuid: normalized.uuid,
-        code: normalized.code,
-        name: normalized.name,
-      }
+      id: normalized.id,
+      uuid: normalized.uuid,
+      code: normalized.code,
+      name: normalized.name,
+    }
     : null;
 }
 
@@ -775,10 +709,10 @@ function buildFaultPayload(fault) {
     name: fault.name,
     faultCategory: fault.faultCategory
       ? {
-          id: fault.faultCategory.id,
-          code: fault.faultCategory.code,
-          name: fault.faultCategory.name,
-        }
+        id: fault.faultCategory.id,
+        code: fault.faultCategory.code,
+        name: fault.faultCategory.name,
+      }
       : null,
   };
 }
@@ -926,15 +860,15 @@ onLoad(() => {
 
 .alarm-process-scroll {
   flex: 1;
-  height: 0;
   min-height: 0;
   padding-bottom: calc(128rpx + env(safe-area-inset-bottom));
   background-color: #f5f5f5;
+  -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
 }
 
 .alarm-process-form {
-  padding: 72rpx 24rpx 44rpx;
+  padding: 24rpx 44rpx;
   background-color: #ffffff;
   box-sizing: border-box;
 }

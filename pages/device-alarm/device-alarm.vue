@@ -1,28 +1,18 @@
 <template>
-  <view class="device-alarm-page">
+  <view class="device-alarm-page" :class="{ 'device-alarm-page--batch': isEditMode }">
     <view class="alarm-header" />
     <custom-nav-bar title="设备报警" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
     <view class="alarm-statistics-card">
       <view class="alarm-statistics-card__header">
         <text class="alarm-statistics-card__title">设备状态统计</text>
-        <view
-          class="alarm-statistics-card__monitor"
-          hover-class="alarm-statistics-card__monitor--hover"
-          :hover-stay-time="100"
-          @click="openMonitorObjects"
-        >
-          <text class="alarm-statistics-card__monitor-text">监测对象{{ stats.monitorCount }}</text>
+        <view class="alarm-statistics-card__monitor" hover-class="alarm-statistics-card__monitor--hover"
+          :hover-stay-time="100">
+          <text class="alarm-statistics-card__monitor-text">监测对象 {{ stats.monitorCount }}</text>
         </view>
       </view>
       <view class="alarm-statistics-card__body">
-        <view
-          v-for="item in stats.items"
-          :key="item.key"
-          class="alarm-statistics-card__item"
-          hover-class="alarm-statistics-card__item--hover"
-          :hover-stay-time="100"
-          @click="openHealthStatusDetail(item)"
-        >
+        <view v-for="item in stats.items" :key="item.key" class="alarm-statistics-card__item"
+          hover-class="alarm-statistics-card__item--hover" :hover-stay-time="100" @click="openHealthStatusDetail(item)">
           <text class="alarm-statistics-card__value" :style="{ color: item.color }">{{ item.value }}</text>
           <text class="alarm-statistics-card__label">{{ item.label }}</text>
         </view>
@@ -31,56 +21,33 @@
 
     <view class="alarm-content">
       <view class="alarm-content__header">
-        <view
-          class="alarm-content__search"
-          :class="{ 'alarm-content__search--disabled': isEditMode }"
-          hover-class="alarm-content__search--hover"
-          :hover-stay-time="100"
-          @click="openObjectSelector"
-        >
+        <view class="alarm-content__search" :class="{ 'alarm-content__search--disabled': isEditMode }"
+          hover-class="alarm-content__search--hover" :hover-stay-time="100" @click="openObjectSelector">
           <view class="alarm-content__search-main">
             <image class="alarm-content__search-icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
-            <text class="alarm-content__search-text" :class="{ 'alarm-content__search-text--placeholder': !query.search_value }">
+            <text class="alarm-content__search-text"
+              :class="{ 'alarm-content__search-text--placeholder': !query.search_value }">
               {{ query.search_value || '请选择工厂对象' }}
             </text>
           </view>
-          <view
-            class="alarm-content__search-btn"
-            hover-class="alarm-content__search-btn--hover"
-            :hover-stay-time="100"
-          >
+          <view class="alarm-content__search-btn" hover-class="alarm-content__search-btn--hover" :hover-stay-time="100">
             <text class="alarm-content__search-btn-text">搜索</text>
           </view>
         </view>
 
         <view class="alarm-content__filters">
-          <view
-            class="alarm-content__filter-item"
-            :class="{ 'alarm-content__filter-item--disabled': isEditMode }"
-            hover-class="alarm-content__filter-item--hover"
-            :hover-stay-time="100"
-            @click="openDateRangePicker"
-          >
+          <view class="alarm-content__filter-item" :class="{ 'alarm-content__filter-item--disabled': isEditMode }"
+            hover-class="alarm-content__filter-item--hover" :hover-stay-time="100" @click="openDateRangePicker">
             <text class="alarm-content__filter-text">{{ dateSelectionText }}</text>
             <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
           </view>
-          <view
-            class="alarm-content__filter-item"
-            :class="{ 'alarm-content__filter-item--disabled': isEditMode }"
-            hover-class="alarm-content__filter-item--hover"
-            :hover-stay-time="100"
-            @click="openLevelPicker"
-          >
+          <view class="alarm-content__filter-item" :class="{ 'alarm-content__filter-item--disabled': isEditMode }"
+            hover-class="alarm-content__filter-item--hover" :hover-stay-time="100" @click="openLevelPicker">
             <text class="alarm-content__filter-text">{{ levelText }}</text>
             <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
           </view>
-          <view
-            class="alarm-content__include"
-            :class="{ 'alarm-content__include--disabled': isEditMode }"
-            hover-class="alarm-content__include--hover"
-            :hover-stay-time="100"
-            @click="toggleIncludeChildren"
-          >
+          <view class="alarm-content__include" :class="{ 'alarm-content__include--disabled': isEditMode }"
+            hover-class="alarm-content__include--hover" :hover-stay-time="100" @click="toggleIncludeChildren">
             <view class="alarm-content__checkbox" :class="{ 'alarm-content__checkbox--on': query.includeChildren }">
               <u-icon v-if="query.includeChildren" name="checkmark" size="20rpx" color="#ffffff" />
             </view>
@@ -90,54 +57,26 @@
 
         <view class="alarm-content__tabs-row">
           <view class="alarm-content__tabs">
-            <view
-              v-for="tab in statusTabs"
-              :key="tab.key"
-              class="alarm-content__tab"
-              :class="{
-                'alarm-content__tab--active': query.status === tab.key,
-                'alarm-content__tab--disabled': isEditMode
-              }"
-              hover-class="alarm-content__tab--hover"
-              :hover-stay-time="100"
-              @click="handleStatusChange(tab.key)"
-            >
+            <view v-for="tab in statusTabs" :key="tab.key" class="alarm-content__tab" :class="{
+              'alarm-content__tab--active': query.status === tab.key,
+              'alarm-content__tab--disabled': isEditMode
+            }" hover-class="alarm-content__tab--hover" :hover-stay-time="100" @click="handleStatusChange(tab.key)">
               <text class="alarm-content__tab-text">{{ tab.label }}</text>
             </view>
           </view>
-          <view class="alarm-content__actions">
-            <text
-              class="alarm-content__batch"
-              hover-class="alarm-content__batch--hover"
-              :hover-stay-time="100"
-              @click="toggleEditMode"
-            >
-              {{ isEditMode ? '取消编辑' : '批量处理' }}
-            </text>
-            <text
-              v-if="isEditMode"
-              class="alarm-content__batch alarm-content__batch--submit"
-              hover-class="alarm-content__batch--hover"
-              :hover-stay-time="100"
-              @click="batchProcess"
-            >
-              确认({{ selectedCount }})
+          <view v-if="!isEditMode" class="alarm-content__actions">
+            <text class="alarm-content__batch" hover-class="alarm-content__batch--hover" :hover-stay-time="100"
+              @click="toggleEditMode">
+              批量处理
             </text>
           </view>
         </view>
       </view>
 
       <view class="alarm-content__body">
-        <scroll-view
-          class="alarm-content__scroll"
-          scroll-y
-          :lower-threshold="120"
-          refresher-enabled
-          :refresher-triggered="isRefreshing"
-          @refresherrefresh="onRefresh"
-          @refresherrestore="onRefreshRestore"
-          @scrolltolower="loadMore"
-        >
+        <scroll-view class="alarm-content__scroll" scroll-y :lower-threshold="120" refresher-enabled
+          :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
+          @scrolltolower="loadMore">
           <view v-if="pageState.loadError && !displayRows.length" class="alarm-content__empty">
             <text class="alarm-content__error-text">{{ pageState.errorMessage || '报警数据加载失败' }}</text>
             <text class="alarm-content__retry" @click="reloadList">点击重试</text>
@@ -150,19 +89,13 @@
             <view v-if="item.showObjectTitle" class="alarm-content__object-title">
               <text class="alarm-content__object-name">{{ item.objectTitle }}</text>
             </view>
-            <view
-              class="alarm-card"
-              :class="{
-                'alarm-card--editable': isEditMode,
-                'alarm-card--selected': isSelected(item.id)
-              }"
-              @click="handleAlarmItemClick(item)"
-            >
+            <view class="alarm-card" :class="{
+              'alarm-card--editable': isEditMode,
+              'alarm-card--selected': isSelected(item.id)
+            }" @click="handleAlarmItemClick(item)">
               <view v-if="isEditMode" class="alarm-card__selector">
-                <view
-                  class="alarm-card__selector-checkbox"
-                  :class="{ 'alarm-card__selector-checkbox--on': isSelected(item.id) }"
-                >
+                <view class="alarm-card__selector-checkbox"
+                  :class="{ 'alarm-card__selector-checkbox--on': isSelected(item.id) }">
                   <u-icon v-if="isSelected(item.id)" name="checkmark" size="20rpx" color="#ffffff" />
                 </view>
               </view>
@@ -197,12 +130,8 @@
                 </view>
 
                 <view v-if="!isEditMode" class="alarm-card__foot">
-                  <text
-                    class="alarm-card__action"
-                    hover-class="alarm-card__action--hover"
-                    :hover-stay-time="100"
-                    @click.stop="processAlarm(item)"
-                  >
+                  <text class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100"
+                    @click.stop="processAlarm(item)">
                     处理 →
                   </text>
                 </view>
@@ -213,11 +142,8 @@
           <view v-if="displayRows.length" class="alarm-content__load-more">
             <text v-if="pageState.loadingMore" class="alarm-content__load-more-text">加载中...</text>
             <text v-else-if="!pageState.hasMore" class="alarm-content__load-more-text">没有更多了</text>
-            <text
-              v-else-if="pageState.loadError"
-              class="alarm-content__load-more-text alarm-content__load-more-text--retry"
-              @click="loadMore"
-            >
+            <text v-else-if="pageState.loadError"
+              class="alarm-content__load-more-text alarm-content__load-more-text--retry" @click="loadMore">
               加载失败，点击重试
             </text>
           </view>
@@ -225,15 +151,27 @@
       </view>
     </view>
 
-    <custom-date-single-picker
-      v-model:show="showDatePicker"
-      title="选择日期"
-      :type="dateSelection.type"
-      :date="dateSelection.date"
-      min-date="2020-01-01"
-      :max-date="datePickerMaxDate"
-      @confirm="confirmDateSelection"
-    />
+    <view v-if="isEditMode" class="alarm-batch-footer">
+      <view class="alarm-batch-footer__info">
+        <text class="alarm-batch-footer__count">已选 {{ selectedCount }} 条</text>
+        <text class="alarm-batch-footer__tip">同对象同来源</text>
+      </view>
+      <view class="alarm-batch-footer__actions">
+        <view class="alarm-batch-footer__btn alarm-batch-footer__btn--cancel"
+          hover-class="alarm-batch-footer__btn--hover" :hover-stay-time="100" @click="toggleEditMode">
+          <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--cancel">取消</text>
+        </view>
+        <view class="alarm-batch-footer__btn alarm-batch-footer__btn--confirm"
+          :class="{ 'alarm-batch-footer__btn--disabled': !selectedCount }" hover-class="alarm-batch-footer__btn--hover"
+          :hover-stay-time="100" @click="batchProcess">
+          <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--confirm">确认({{ selectedCount
+            }})</text>
+        </view>
+      </view>
+    </view>
+
+    <custom-date-single-picker v-model:show="showDatePicker" title="选择日期" :type="dateSelection.type"
+      :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate" @confirm="confirmDateSelection" />
   </view>
 </template>
 
@@ -390,11 +328,6 @@ function formatDateByType(dateText, type) {
   if (type === 'month') return `${year}-${padDatePart(month || 1)}`;
   return `${year}-${padDatePart(month || 1)}-${padDatePart(day || 1)}`;
 }
-
-function openMonitorObjects() {
-  uni.showToast({ title: `监测对象${stats.value.monitorCount}个`, icon: 'none' });
-}
-
 function openHealthStatusDetail(item) {
   if (!item?.status) return;
   const orgNode = resolveOrgNode();
@@ -1014,6 +947,10 @@ onLoad(() => {
   font-family: "PingFang SC", sans-serif;
   box-sizing: border-box;
 
+  &.device-alarm-page--batch {
+    padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
+  }
+
   .alarm-header {
     width: 100%;
     height: calc(var(--status-bar-height) + 404rpx);
@@ -1334,10 +1271,37 @@ onLoad(() => {
       padding: 40rpx 0;
     }
 
+    &__load-more {
+      min-height: 64rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__load-more-text {
+      color: #98a2b3;
+      font-size: 24rpx;
+      line-height: 34rpx;
+    }
+
+    &__load-more-text--retry {
+      color: #1677ff;
+    }
+
     &__group {
       display: flex;
       flex-direction: column;
       gap: 16rpx;
+      margin-bottom: 16rpx;
+    }
+
+    &__object-name {
+      color: #2f2f2f;
+      font-family: "PingFang SC", sans-serif;
+      font-size: 28rpx;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 44rpx;
     }
 
     &__group-head {
@@ -1385,9 +1349,52 @@ onLoad(() => {
 
   .alarm-card {
     padding: 24rpx;
+    border: 1rpx solid transparent;
     border-radius: 16rpx;
     background: #f7f8fa;
     box-sizing: border-box;
+
+    &--editable {
+      display: flex;
+      align-items: flex-start;
+      gap: 20rpx;
+    }
+
+    &--selected {
+      border-color: #b8ddff;
+      background: #eef7ff;
+    }
+
+    &__selector {
+      flex-shrink: 0;
+      width: 40rpx;
+      padding-top: 2rpx;
+      display: flex;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    &__selector-checkbox {
+      width: 36rpx;
+      height: 36rpx;
+      border: 2rpx solid #c8d0da;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+
+    &__selector-checkbox--on {
+      border-color: #1da2ff;
+      background: #1da2ff;
+    }
+
+    &__content {
+      flex: 1;
+      min-width: 0;
+    }
 
     &__head {
       display: flex;
@@ -1518,6 +1525,99 @@ onLoad(() => {
 
     &__action--hover {
       opacity: 0.82;
+    }
+  }
+
+  .alarm-batch-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 20rpx;
+    min-height: 120rpx;
+    padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+    background: #ffffff;
+    box-shadow: 0 -4rpx 24rpx #00000014;
+    box-sizing: border-box;
+
+    &__info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4rpx;
+    }
+
+    &__count {
+      font-size: 30rpx;
+      font-weight: 600;
+      color: #111111;
+      line-height: 42rpx;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &__tip {
+      font-size: 24rpx;
+      color: #8c8c8c;
+      line-height: 34rpx;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &__actions {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 16rpx;
+    }
+
+    &__btn {
+      min-width: 132rpx;
+      height: 72rpx;
+      padding: 0 24rpx;
+      border-radius: 16rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
+    &__btn--cancel {
+      background: #f5f7fa;
+    }
+
+    &__btn--confirm {
+      min-width: 164rpx;
+      background: #1da2ff;
+    }
+
+    &__btn--disabled {
+      opacity: 0.45;
+    }
+
+    &__btn--hover {
+      opacity: 0.82;
+    }
+
+    &__btn-text {
+      font-size: 28rpx;
+      font-weight: 500;
+      line-height: 40rpx;
+      white-space: nowrap;
+    }
+
+    &__btn-text--cancel {
+      color: #333333;
+    }
+
+    &__btn-text--confirm {
+      color: #ffffff;
     }
   }
 }
