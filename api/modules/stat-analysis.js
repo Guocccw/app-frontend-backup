@@ -64,3 +64,8 @@ export const getAlarmEventDurationStatisTopN = async (data = {}) => {
 export const searchTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks', data);
 };
+
+/** 查询巡检任务列表 */
+export const searchPatrolTasks = async (data = {}) => {
+  return POST('/imom-business-patrol/w/patrolTasks/searchPost', data);
+};

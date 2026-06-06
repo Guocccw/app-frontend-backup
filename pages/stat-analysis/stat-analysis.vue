@@ -39,7 +39,8 @@
             <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ inspectionStat.total }}</text>
           </view>
           <view class="stat-row">
-            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col">
+            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col"
+              hover-class="stat-col--hover" :hover-stay-time="100" @click="onInspectionStatClick(item.key)">
               <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
@@ -52,7 +53,8 @@
             <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ hazardStat.total }}</text>
           </view>
           <view class="stat-row">
-            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col">
+            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col"
+              hover-class="stat-col--hover" :hover-stay-time="100" @click="onHazardStatClick(item.key)">
               <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
@@ -111,7 +113,7 @@ import AlarmAnalysis from './components/alarm-analysis.vue';
 import StatContentScroll from './components/stat-content-scroll.vue';
 import StatDateSpanPopup from './components/stat-date-span-popup.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
-import { useStatQuery, STAT_QUERY_KEY } from './composables/use-stat-query.js';
+import { useStatQuery, STAT_QUERY_KEY, STAT_INSPECTION_LIST_CONTEXT_KEY, STAT_HAZARD_LIST_CONTEXT_KEY } from './composables/use-stat-query.js';
 import { useStatLegendToggle } from './composables/use-stat-legend-toggle.js';
 import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
 import { isSameStatTaskSelection } from './utils/task-search.js';
@@ -120,6 +122,7 @@ const { t } = useI18n();
 
 const statQuery = useStatQuery();
 const {
+  selectedObject,
   curSpan,
   currentDate,
   loading,
@@ -404,6 +407,50 @@ function onSelectObject() {
   });
 }
 
+const INSPECTION_LIST_TAB_MAP = {
+  pending: 'pending',
+  missed: 'missed',
+  done: 'done',
+};
+
+function onInspectionStatClick(statusKey) {
+  const tab = INSPECTION_LIST_TAB_MAP[statusKey];
+  if (!tab) return;
+
+  uni.setStorageSync(STAT_INSPECTION_LIST_CONTEXT_KEY, {
+    selectedObject: selectedObject.value,
+    curSpan: curSpan.value,
+    currentDate: currentDate.value,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: `/pages/stat-analysis/inspection-list?tab=${tab}`,
+  });
+}
+
+const HAZARD_LIST_TAB_MAP = {
+  processed: 'processed',
+  audited: 'audited',
+  accepted: 'accepted',
+};
+
+function onHazardStatClick(statusKey) {
+  const tab = HAZARD_LIST_TAB_MAP[statusKey];
+  if (!tab) return;
+
+  uni.setStorageSync(STAT_HAZARD_LIST_CONTEXT_KEY, {
+    selectedObject: selectedObject.value,
+    curSpan: curSpan.value,
+    currentDate: currentDate.value,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: `/pages/stat-analysis/hidden-danger-list?tab=${tab}`,
+  });
+}
+
 function clearObject() {
   clearObjectSelection();
 }
@@ -624,6 +671,10 @@ onShow(() => {
   &+& {
     border-left: 1rpx solid #eef1f6;
   }
+}
+
+.stat-col--hover {
+  opacity: 0.88;
 }
 
 .stat-percent {

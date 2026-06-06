@@ -293,6 +293,21 @@
   "device.alarmStatIncludeChildren": "Include subordinates",
   "device.alarmStatCountLegend": "Count",
   "device.alarmStatPercentLegend": "Percentage",
-  "device.alarmStatDurationTitle": "Top 10 alarm duration"
+  "device.alarmStatDurationTitle": "Top 10 alarm duration",
+  "device.inspectionListTitle": "Inspection list",
+  "device.inspectionSearchPlaceholder": "Search",
+  "device.inspectionPlannedInspector": "Planned inspector",
+  "device.inspectionActualInspector": "Actual inspector",
+  "device.inspectionPlannedTime": "Planned time",
+  "device.inspectionFinishTime": "Completion time",
+  "device.inspectionOverdueTag": "Overdue",
+  "device.inspectionEmptyList": "No inspection tasks",
+  "device.inspectionLoadListFailed": "Failed to load inspection list",
+  "device.hazardListTitle": "Hazard list",
+  "device.hazardDiscoverer": "Discoverer",
+  "device.hazardDiscoverTime": "Discovery time",
+  "device.hazardSymptomTime": "Symptom time",
+  "device.hazardEmptyList": "No hazard records",
+  "device.hazardLoadListFailed": "Failed to load hazard list"
 }
 

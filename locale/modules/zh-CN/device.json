@@ -293,6 +293,21 @@
   "device.alarmStatIncludeChildren": "包含下级",
   "device.alarmStatCountLegend": "次数",
   "device.alarmStatPercentLegend": "百分比",
-  "device.alarmStatDurationTitle": "Top10报警时长统计"
+  "device.alarmStatDurationTitle": "Top10报警时长统计",
+  "device.inspectionListTitle": "巡检列表",
+  "device.inspectionSearchPlaceholder": "查询",
+  "device.inspectionPlannedInspector": "计划巡检人",
+  "device.inspectionActualInspector": "实际巡检人",
+  "device.inspectionPlannedTime": "计划时间",
+  "device.inspectionFinishTime": "完工时间",
+  "device.inspectionOverdueTag": "超期",
+  "device.inspectionEmptyList": "暂无巡检任务",
+  "device.inspectionLoadListFailed": "加载巡检列表失败",
+  "device.hazardListTitle": "隐患列表",
+  "device.hazardDiscoverer": "发现人",
+  "device.hazardDiscoverTime": "发现时间",
+  "device.hazardSymptomTime": "症状时间",
+  "device.hazardEmptyList": "暂无隐患记录",
+  "device.hazardLoadListFailed": "加载隐患列表失败"
 }
 

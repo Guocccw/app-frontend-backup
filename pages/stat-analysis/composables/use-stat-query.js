@@ -5,6 +5,8 @@ import { buildStatDateRange, formatStatDateText } from '@/utils/stat-date.js';
 
 export const STAT_QUERY_KEY = 'statQuery';
 export const STAT_OBJECT_SELECTION_KEY = 'statAnalysisObjectSelection';
+export const STAT_INSPECTION_LIST_CONTEXT_KEY = 'statInspectionListContext';
+export const STAT_HAZARD_LIST_CONTEXT_KEY = 'statHazardListContext';
 
 export function useStatQuery() {
   const { t, locale } = useI18n();
