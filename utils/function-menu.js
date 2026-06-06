@@ -50,6 +50,30 @@ const DEVICE_MAINTENANCE_MENU = {
   menuNo: 'appDeviceMaintenance',
 };
 
+/** 与 config/app-function-menu-registry.js 中 appEquipmentRepair 一致 */
+const DEVICE_REPAIR_MENU = {
+  key: 'appEquipmentRepair',
+  label: '设备维修',
+  icon: resolveMenuIconPath('feature-6'),
+  menuNo: 'appEquipmentRepair',
+};
+
+/** 与 config/app-function-menu-registry.js 中 appEquipmentStatAnalysis 一致 */
+const DEVICE_STAT_ANALYSIS_MENU = {
+  key: 'appEquipmentStatAnalysis',
+  label: '设备统计分析',
+  icon: resolveMenuIconPath('feature-10'),
+  menuNo: 'appEquipmentStatAnalysis',
+};
+
+/** 与 config/app-function-menu-registry.js 中 appEquipmentHazard 一致 */
+const DEVICE_HAZARD_MENU = {
+  key: 'appEquipmentHazard',
+  label: '设备隐患',
+  icon: resolveMenuIconPath('feature-4'),
+  menuNo: 'appEquipmentHazard',
+};
+
 /** 静态兜底 menuNo：appDeviceAlarm；后端可能为 equipmentAlarm（见 isDeviceAlarmFeature 去重） */
 const DEVICE_ALARM_MENU = {
   key: 'appDeviceAlarm',
@@ -65,10 +89,52 @@ const DEVICE_ALARM_MENU_NOS = new Set([
   'equipmentAlarm',
 ]);
 
+const DEVICE_REPAIR_MENU_NOS = new Set([
+  DEVICE_REPAIR_MENU.menuNo,
+  DEVICE_REPAIR_MENU.key,
+  'appDeviceRepair',
+  'equipmentRepair',
+]);
+
+const DEVICE_HAZARD_MENU_NOS = new Set([
+  DEVICE_HAZARD_MENU.menuNo,
+  DEVICE_HAZARD_MENU.key,
+  'appDeviceHazard',
+  'equipmentHazard',
+]);
+
+const DEVICE_STAT_ANALYSIS_MENU_NOS = new Set([
+  DEVICE_STAT_ANALYSIS_MENU.menuNo,
+  DEVICE_STAT_ANALYSIS_MENU.key,
+  'appEquipmentStatAnalysis',
+  'equipmentStatAnalysis',
+]);
+
 function isDeviceAlarmFeature(item) {
   const menuNo = item?.menuNo != null ? String(item.menuNo).trim() : '';
   const key = item?.key != null ? String(item.key).trim() : '';
   return DEVICE_ALARM_MENU_NOS.has(menuNo) || DEVICE_ALARM_MENU_NOS.has(key);
+}
+
+function isDeviceRepairFeature(item) {
+  const menuNo = item?.menuNo != null ? String(item.menuNo).trim() : '';
+  const key = item?.key != null ? String(item.key).trim() : '';
+  return DEVICE_REPAIR_MENU_NOS.has(menuNo) || DEVICE_REPAIR_MENU_NOS.has(key);
+}
+
+function isDeviceHazardFeature(item) {
+  const menuNo = item?.menuNo != null ? String(item.menuNo).trim() : '';
+  const key = item?.key != null ? String(item.key).trim() : '';
+  return DEVICE_HAZARD_MENU_NOS.has(menuNo) || DEVICE_HAZARD_MENU_NOS.has(key);
+}
+
+function isDeviceStatAnalysisFeature(item) {
+  const menuNo = item?.menuNo != null ? String(item.menuNo).trim() : '';
+  const key = item?.key != null ? String(item.key).trim() : '';
+  return (
+    DEVICE_STAT_ANALYSIS_MENU_NOS.has(menuNo) ||
+    DEVICE_STAT_ANALYSIS_MENU_NOS.has(key)
+  );
 }
 
 const PRODUCTION_STATIC_TAB = {
@@ -121,6 +187,7 @@ function isProductionCategoryTab(tab) {
  */
 function appendProductionStaticFeatures(tabs) {
   let productionTab = tabs.find(isProductionCategoryTab);
+
   if (!productionTab) {
     productionTab = {
       ...PRODUCTION_STATIC_TAB,
@@ -147,7 +214,6 @@ function appendProductionStaticFeatures(tabs) {
   if (!maintenanceExists) {
     productionTab.features.push({ ...DEVICE_MAINTENANCE_MENU });
   }
-
   const alarmExists = productionTab.features.some(isDeviceAlarmFeature);
   if (!alarmExists) {
     productionTab.features.push({ ...DEVICE_ALARM_MENU });
@@ -156,11 +222,13 @@ function appendProductionStaticFeatures(tabs) {
 }
 
 /**
- * 首页「常用功能」兜底：后端 getDeskMenus 未含交接班/设备保养/设备报警时临时插入。
+ * 首页「常用功能」兜底：后端 getDeskMenus 未含下列项时临时插入。
+ * 展示顺序（左→右）：设备报警、设备保养、设备维修、设备隐患、交接班。
  * @param {Array<Record<string, unknown>>} features deskMenuRowsToFeatures 结果
  */
 export function mergeStaticHomeCommonFeatures(features) {
   const list = Array.isArray(features) ? [...features] : [];
+
   const shiftExists = list.some(
     item =>
       item?.menuNo === PRODUCTION_SHIFT_HANDOVER_MENU.menuNo ||
@@ -170,10 +238,26 @@ export function mergeStaticHomeCommonFeatures(features) {
     list.unshift({ ...PRODUCTION_SHIFT_HANDOVER_MENU });
   }
 
+  const hazardExists = list.some(isDeviceHazardFeature);
+  if (!hazardExists) {
+    list.unshift({ ...DEVICE_HAZARD_MENU });
+  }
+
+  const repairExists = list.some(isDeviceRepairFeature);
+  if (!repairExists) {
+    list.unshift({ ...DEVICE_REPAIR_MENU });
+  }
+
+  const statAnalysisExists = list.some(isDeviceStatAnalysisFeature);
+  if (!statAnalysisExists) {
+    list.unshift({ ...DEVICE_STAT_ANALYSIS_MENU });
+  }
+
   const maintenanceExists = list.some(
     item =>
       item?.menuNo === DEVICE_MAINTENANCE_MENU.menuNo ||
-      item?.key === DEVICE_MAINTENANCE_MENU.key
+      item?.key === DEVICE_MAINTENANCE_MENU.key ||
+      item?.menuNo === 'appEquipmentMaintenance'
   );
   if (!maintenanceExists) {
     list.unshift({ ...DEVICE_MAINTENANCE_MENU });

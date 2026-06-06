@@ -1,87 +1,119 @@
 <template>
-  <scroll-view class="content-scroll" scroll-y :show-scrollbar="false">
-    <view class="card">
-      <text class="card-title">
-        {{ $t('device.alarmStatFrequencyTitle') }} {{ $t('device.alarmStatTopN') }}
-      </text>
-      <view class="card-toolbar">
-        <view class="include-row">
-          <text class="include-row__text">{{ $t('device.alarmStatIncludeChildren') }}</text>
-          <u-switch
-            v-model="includeChildren"
-            size="20"
-            active-color="#1677ff"
-            inactive-color="#dcdfe6"
-            @change="refreshFrequencyChart"
-          />
-        </view>
-        <view class="chart-legend">
-          <view class="chart-legend__item">
-            <view class="chart-legend__rect chart-legend__rect--count" />
-            <text class="chart-legend__text">{{ $t('device.alarmStatCountLegend') }}</text>
-          </view>
-          <view class="chart-legend__item">
-            <view class="chart-legend__line" />
-            <text class="chart-legend__text">{{ $t('device.alarmStatPercentLegend') }}</text>
-          </view>
-        </view>
-      </view>
-      <view class="combo-chart">
-        <l-echart ref="frequencyChartRef" />
-      </view>
+  <StatContentScroll>
+    <view v-if="loading" class="loading-wrap">
+      <u-loading-icon mode="circle" size="42" />
     </view>
 
-    <view class="card card--last">
-      <text class="card-title">{{ $t('device.alarmStatDurationTitle') }}</text>
-      <view class="duration-list">
-        <view v-for="(item, index) in durationStat.items" :key="index" class="duration-item">
-          <text class="duration-item__label">[{{ item.code }}]{{ item.name }}</text>
-          <view class="duration-item__bar-row">
-            <view class="duration-item__bar" :style="buildDurationBarStyle(item.value)" />
+    <template v-else>
+      <view class="card">
+        <text class="card-title">
+          {{ $t('device.alarmStatFrequencyTitle') }} {{ $t('device.alarmStatTopN') }}
+        </text>
+        <view class="card-toolbar">
+          <view class="include-row">
+            <text class="include-row__text">{{ $t('device.alarmStatIncludeChildren') }}</text>
+            <u-switch
+              v-model="includeChildren"
+              size="20"
+              active-color="#1677ff"
+              inactive-color="#dcdfe6"
+              @change="loadData"
+            />
+          </view>
+          <view class="chart-legend">
+            <view class="chart-legend__item">
+              <view class="chart-legend__rect chart-legend__rect--count" />
+              <text class="chart-legend__text">{{ $t('device.alarmStatCountLegend') }}</text>
+            </view>
+            <view class="chart-legend__item">
+              <view class="chart-legend__line" />
+              <text class="chart-legend__text">{{ $t('device.alarmStatPercentLegend') }}</text>
+            </view>
           </view>
         </view>
+        <view class="combo-chart">
+          <l-echart ref="frequencyChartRef" />
+        </view>
       </view>
-      <view class="duration-axis">
-        <text v-for="tick in durationStat.axisTicks" :key="tick" class="duration-axis__tick">{{ tick }}</text>
-      </view>
-    </view>
 
-    <view class="safe-bottom" />
-  </scroll-view>
+      <view class="card card--last">
+        <text class="card-title">{{ $t('device.alarmStatDurationTitle') }}</text>
+        <view v-if="!durationStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <template v-else>
+          <view class="duration-list">
+            <view v-for="(item, index) in durationStat.items" :key="index" class="duration-item">
+              <text class="duration-item__label">{{ item.name }}</text>
+              <view class="duration-item__bar-row">
+                <view class="duration-item__bar" :style="buildDurationBarStyle(item.value)" />
+              </view>
+            </view>
+          </view>
+          <view class="duration-axis">
+            <text v-for="tick in durationStat.axisTicks" :key="tick" class="duration-axis__tick">{{ tick }}</text>
+          </view>
+        </template>
+      </view>
+    </template>
+
+  </StatContentScroll>
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { inject, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
+import { API } from '@/api/index.js';
+import StatContentScroll from './stat-content-scroll.vue';
+import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
 
 const { t } = useI18n();
+const statQuery = inject(STAT_QUERY_KEY);
 
+const loading = ref(false);
 const includeChildren = ref(true);
 const frequencyChartRef = ref(null);
+const frequencyStat = ref({ categories: [], counts: [], percents: [] });
+const durationStat = ref({ maxValue: 1, axisTicks: [0], items: [] });
 
-const frequencyCategories = ['烧成...', '取料...', '斗式...', '...', '其他...', '其他...', '其他...'];
+function formatDurationHours(seconds) {
+  return Math.max(Math.round(Number(seconds || 0) / 3600), 0);
+}
 
-const frequencyStat = computed(() => {
-  const factor = includeChildren.value ? 1 : 0.72;
-  return {
-    counts: [58, 48, 42, 35, 28, 22, 18].map(value => Math.round(value * factor)),
-    percents: [42, 68, 82, 88, 92, 96, 100],
+function buildAxisTicks(maxValue) {
+  const maxHour = Math.max(formatDurationHours(maxValue), 1);
+  const step = maxHour <= 7 ? 1 : Math.ceil(maxHour / 7);
+  const ticks = [];
+  for (let value = 0; value <= maxHour; value += step) {
+    ticks.push(value);
+  }
+  if (ticks[ticks.length - 1] !== maxHour) {
+    ticks.push(maxHour);
+  }
+  return ticks;
+}
+
+function mapFrequencyStat(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  frequencyStat.value = {
+    categories: list.map(item => item.objName || ''),
+    counts: list.map(item => Number(item.alarmNum || 0)),
+    percents: list.map(item => Number(((item.cumulativePercentage || 0) * 100).toFixed(2))),
   };
-});
+}
 
-const durationStat = computed(() => ({
-  maxValue: 70,
-  axisTicks: [0, 10, 20, 30, 40, 50, 60, 70],
-  items: [
-    { code: '2111-AF01', name: '板式喂料机', value: 55 },
-    { code: '2111-AF02', name: '斗式提升机', value: 42 },
-    { code: '2111-AF03', name: '回转窑', value: 65 },
-    { code: '2111-AF04', name: '篦冷机', value: 14 },
-    { code: '2111-AF05', name: '水泥磨', value: 32 },
-    { code: '2111-AF06', name: '包装机', value: 28 },
-  ],
-}));
+function mapDurationStat(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  const items = list.map(item => ({
+    name: item.objName || '',
+    value: Number(item.duration || 0),
+  }));
+  const maxValue = Math.max(...items.map(item => item.value), 0);
+  durationStat.value = {
+    maxValue: maxValue || 1,
+    axisTicks: buildAxisTicks(maxValue),
+    items,
+  };
+}
 
 function buildFrequencyOption() {
   return {
@@ -94,18 +126,21 @@ function buildFrequencyOption() {
       containLabel: true,
     },
     tooltip: {
+      show: true,
       trigger: 'axis',
+      confine: true,
       axisPointer: { type: 'shadow' },
     },
     xAxis: {
       type: 'category',
-      data: frequencyCategories,
+      data: frequencyStat.value.categories,
       axisTick: { show: false },
       axisLine: { lineStyle: { color: '#e8edf3' } },
       axisLabel: {
         color: '#999999',
         fontSize: 10,
         interval: 0,
+        formatter: value => (String(value).length > 6 ? `${String(value).slice(0, 6)}...` : value),
       },
     },
     yAxis: [
@@ -173,22 +208,50 @@ function buildDurationBarStyle(value) {
   return { width: `${width}%` };
 }
 
-onMounted(() => {
-  refreshFrequencyChart();
-});
+async function loadData() {
+  if (!statQuery) return;
+  loading.value = true;
+  try {
+    const params = statQuery.buildAlarmParams({ hasChild: includeChildren.value });
+    const [frequencyRes, durationRes] = await Promise.all([
+      API.statAnalysis.getAlarmEventNumStatisTopN(params),
+      API.statAnalysis.getAlarmEventDurationStatisTopN(params),
+    ]);
+    mapFrequencyStat(frequencyRes?.data);
+    mapDurationStat(durationRes?.data);
+    refreshFrequencyChart();
+  } catch (error) {
+    console.error('[报警统计] 加载失败:', error);
+    frequencyStat.value = { categories: [], counts: [], percents: [] };
+    durationStat.value = { maxValue: 1, axisTicks: [0], items: [] };
+    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+  } finally {
+    loading.value = false;
+  }
+}
+
+watch(
+  () => statQuery?.refreshToken.value,
+  () => {
+    loadData();
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
-.content-scroll {
-  flex: 1;
-  min-height: 0;
-  height: 0;
-  padding: 24rpx 24rpx 0;
-  box-sizing: border-box;
-  margin-top: -120rpx;
+.empty-text {
+  display: flex;
+  justify-content: center;
+  padding: 80rpx 0;
+  font-size: 26rpx;
+  color: #999999;
 }
 
 .card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
@@ -267,12 +330,14 @@ onMounted(() => {
 }
 
 .combo-chart {
+  flex: 1;
   width: 100%;
-  height: 360rpx;
+  min-height: 360rpx;
   margin-top: 16rpx;
 }
 
 .duration-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 28rpx;
@@ -313,7 +378,4 @@ onMounted(() => {
   line-height: 28rpx;
 }
 
-.safe-bottom {
-  height: calc(32rpx + env(safe-area-inset-bottom));
-}
 </style>

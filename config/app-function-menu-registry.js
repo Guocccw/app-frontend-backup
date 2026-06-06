@@ -143,6 +143,11 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureDeviceRepair',
     pagePath: '/pages/repair/repair',
   },
+  appEquipmentStatAnalysis: {
+    iconFile: 'feature-10',
+    i18nKey: 'system.homeFeatureStatAnalysis',
+    pagePath: '/pages/stat-analysis/stat-analysis',
+  },
 };
 
 /** 与 `pages.json` tabBar list 路径一致，需走 switchTab */
@@ -154,9 +159,7 @@ const TAB_BAR_PAGE_PATHS = new Set([
 ]);
 
 /** 与 `pages.json` tabBar.midButton 路径一致，优先走 switchTab，失败后按普通页面打开 */
-const TAB_BAR_MID_BUTTON_PAGE_PATHS = new Set([
-  '/pages/ai/ai',
-]);
+const TAB_BAR_MID_BUTTON_PAGE_PATHS = new Set(['/pages/ai/ai']);
 
 /**
  * 按注册表路由跳转：tab 页用 switchTab，其余 navigateTo。

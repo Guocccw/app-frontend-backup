@@ -42,6 +42,16 @@ export const getMaintReminder = async data => {
   return POST('/imom-business-equipment/w/tasks/getMaintReminder', data);
 };
 
+/** 保养分析 - 保养提醒（环形图） */
+export const getMaintReminderAndHistory = async data => {
+  return POST('/imom-business-equipment/w/tasks/getMaintReminderAndHistory', data);
+};
+
+/** 保养分析 - 保养油耗统计 TopN */
+export const getMaintMaterialConsume = async data => {
+  return POST('/imom-business-equipment/w/tasks/getMaintMaterialConsume', data);
+};
+
 export const getAnalysisTeam = async data => {
   return POST('/leapower-user/w/teams', data);
 };

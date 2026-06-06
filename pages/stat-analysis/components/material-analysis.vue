@@ -1,87 +1,118 @@
 <template>
-  <scroll-view class="content-scroll" scroll-y :show-scrollbar="false">
-    <view class="card">
-      <text class="card-title">
-        {{ $t('device.materialStatLubricantTitle') }} {{ $t('device.materialStatTopN') }}
-      </text>
-      <view class="bar-list">
-        <view v-for="(item, index) in lubricantStat.items" :key="index" class="bar-item">
-          <text class="bar-item__name">{{ item.name }}</text>
-          <view class="bar-item__row">
-            <view class="bar-track">
-              <view class="bar-fill" :style="buildBarStyle(item.count, lubricantStat.maxValue)" />
+  <StatContentScroll>
+    <view v-if="loading" class="loading-wrap">
+      <u-loading-icon mode="circle" size="42" />
+    </view>
+
+    <template v-else>
+      <view class="card">
+        <text class="card-title">
+          {{ $t('device.materialStatLubricantTitle') }} {{ $t('device.materialStatTopN') }}
+        </text>
+        <view v-if="!lubricantStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-else class="bar-list">
+          <view v-for="(item, index) in lubricantStat.items" :key="index" class="bar-item">
+            <text class="bar-item__name">{{ item.name }}</text>
+            <view class="bar-item__row">
+              <view class="bar-track">
+                <view class="bar-fill" :style="buildBarStyle(item.count, lubricantStat.maxValue)" />
+              </view>
+              <text class="bar-item__value">{{ item.count }}</text>
             </view>
-            <text class="bar-item__value">{{ item.count }}</text>
           </view>
         </view>
       </view>
-    </view>
 
-    <view class="card card--last">
-      <text class="card-title">
-        {{ $t('device.materialStatSpareTitle') }} {{ $t('device.materialStatTopN') }}
-      </text>
-      <view class="bar-list">
-        <view v-for="(item, index) in spareStat.items" :key="index" class="bar-item">
-          <text class="bar-item__name">{{ item.name }}</text>
-          <view class="bar-item__row">
-            <view class="bar-track">
-              <view class="bar-fill" :style="buildBarStyle(item.count, spareStat.maxValue)" />
+      <view class="card card--last">
+        <text class="card-title">
+          {{ $t('device.materialStatSpareTitle') }} {{ $t('device.materialStatTopN') }}
+        </text>
+        <view v-if="!spareStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-else class="bar-list">
+          <view v-for="(item, index) in spareStat.items" :key="index" class="bar-item">
+            <text class="bar-item__name">{{ item.name }}</text>
+            <view class="bar-item__row">
+              <view class="bar-track">
+                <view class="bar-fill" :style="buildBarStyle(item.count, spareStat.maxValue)" />
+              </view>
+              <text class="bar-item__value">{{ item.count }}</text>
             </view>
-            <text class="bar-item__value">{{ item.count }}</text>
           </view>
         </view>
       </view>
-    </view>
+    </template>
 
-    <view class="safe-bottom" />
-  </scroll-view>
+  </StatContentScroll>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { inject, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import StatContentScroll from './stat-content-scroll.vue';
+import { buildBarStyle } from '../utils/chart.js';
 
-const lubricantStat = computed(() => {
-  const items = [
-    { name: '润滑油1', count: 18 },
-    { name: '润滑油2', count: 24 },
-    { name: '润滑油3', count: 13 },
-    { name: '润滑油4', count: 18 },
-    { name: '润滑油15', count: 22 },
-  ];
-  const maxValue = Math.max(...items.map(item => item.count), 1);
-  return { items, maxValue };
-});
+const { t } = useI18n();
+const statQuery = inject(STAT_QUERY_KEY);
 
-const spareStat = computed(() => {
-  const items = [
-    { name: '备件1', count: 18 },
-    { name: '备件2', count: 24 },
-    { name: '备件3', count: 13 },
-    { name: '备件4', count: 18 },
-    { name: '备件5', count: 22 },
-  ];
-  const maxValue = Math.max(...items.map(item => item.count), 1);
-  return { items, maxValue };
-});
+const loading = ref(false);
+const lubricantStat = ref({ items: [], maxValue: 1 });
+const spareStat = ref({ items: [], maxValue: 1 });
 
-function buildBarStyle(value, maxValue) {
-  const width = maxValue ? Math.max((value / maxValue) * 100, 8) : 0;
-  return { width: `${width}%` };
+function mapMaterialList(rows) {
+  const items = (Array.isArray(rows) ? rows : []).map(item => ({
+    name: item.materialName || '',
+    count: Number(item.sumRealUsage || 0),
+  }));
+  return {
+    items,
+    maxValue: Math.max(...items.map(item => item.count), 1),
+  };
 }
+
+async function loadData() {
+  if (!statQuery) return;
+  loading.value = true;
+  try {
+    const [maintRes, spareRes] = await Promise.all([
+      API.statAnalysis.getTaskMaterialForStatisTopN(statQuery.buildMaterialParams('MAINT')),
+      API.statAnalysis.getTaskMaterialForStatisTopN(statQuery.buildMaterialParams('EQUIPMENT')),
+    ]);
+    lubricantStat.value = mapMaterialList(maintRes?.data);
+    spareStat.value = mapMaterialList(spareRes?.data);
+  } catch (error) {
+    console.error('[用料统计] 加载失败:', error);
+    lubricantStat.value = { items: [], maxValue: 1 };
+    spareStat.value = { items: [], maxValue: 1 };
+    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+  } finally {
+    loading.value = false;
+  }
+}
+
+watch(
+  () => statQuery?.refreshToken.value,
+  () => {
+    loadData();
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
-.content-scroll {
-  flex: 1;
-  min-height: 0;
-  height: 0;
-  padding: 24rpx 24rpx 0;
-  box-sizing: border-box;
-  margin-top: -120rpx;
+.empty-text {
+  display: flex;
+  justify-content: center;
+  padding: 80rpx 0;
+  font-size: 26rpx;
+  color: #999999;
 }
 
 .card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
@@ -101,6 +132,7 @@ function buildBarStyle(value, maxValue) {
 }
 
 .bar-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 32rpx;
@@ -143,7 +175,4 @@ function buildBarStyle(value, maxValue) {
   text-align: right;
 }
 
-.safe-bottom {
-  height: calc(32rpx + env(safe-area-inset-bottom));
-}
 </style>

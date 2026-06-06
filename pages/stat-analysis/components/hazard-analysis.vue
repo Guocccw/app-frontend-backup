@@ -1,158 +1,192 @@
 <template>
-  <scroll-view class="content-scroll" scroll-y :show-scrollbar="false">
-    <view class="card">
-      <text class="card-title">{{ $t('device.hazardStatDistributionTitle') }}</text>
-      <view class="distribution-body">
-        <view class="donut-wrap">
-          <view class="donut" :style="buildRingStyle(distributionStat.items)">
-            <view class="donut-hole" />
+  <StatContentScroll>
+    <view v-if="loading" class="loading-wrap">
+      <u-loading-icon mode="circle" size="42" />
+    </view>
+
+    <template v-else>
+      <view class="card">
+        <text class="card-title">{{ $t('device.hazardStatDistributionTitle') }}</text>
+        <view class="distribution-panel">
+          <StatDonutChart
+            variant="hazard-distribution"
+            :segments="distributionStat.items"
+            height="380rpx"
+          />
+          <view class="distribution-legend">
             <view
               v-for="item in distributionStat.items"
               :key="item.key"
-              class="donut-label"
-              :style="buildDonutLabelStyle(item)"
+              class="distribution-legend__item"
             >
-              <text class="donut-label__text">{{ item.percent }}%</text>
+              <view class="distribution-legend__dot" :style="{ backgroundColor: item.color }" />
+              <view class="distribution-legend__content">
+                <text class="distribution-legend__label">{{ item.label }}</text>
+                <text class="distribution-legend__value">{{ item.count }}</text>
+              </view>
             </view>
           </view>
         </view>
-        <view class="distribution-legend">
-          <view
-            v-for="item in distributionStat.items"
-            :key="item.key"
-            class="distribution-legend__item"
-          >
-            <view class="distribution-legend__dot" :style="{ backgroundColor: item.color }" />
-            <text class="distribution-legend__text">{{ $t(item.labelKey) }} {{ item.count }}</text>
-          </view>
-        </view>
       </view>
-    </view>
 
-    <view class="card card--last">
-      <text class="card-title">
-        {{ $t('device.hazardStatDeviceTitle') }} {{ $t('device.hazardStatDeviceTopN') }}
-      </text>
-      <view class="device-list">
-        <view v-for="(item, index) in deviceStat.items" :key="index" class="device-item">
-          <text class="device-item__name">{{ item.name }}</text>
-          <view class="device-item__row">
-            <view class="device-bar-track">
-              <view class="device-bar" :style="buildBarStyle(item.count, deviceStat.maxValue)" />
+      <view class="card card--last">
+        <text class="card-title">
+          {{ $t('device.hazardStatDeviceTitle') }} {{ $t('device.hazardStatDeviceTopN') }}
+        </text>
+        <view v-if="!deviceStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-else class="device-list">
+          <view v-for="(item, index) in deviceStat.items" :key="index" class="device-item">
+            <text class="device-item__name">{{ item.name }}</text>
+            <view class="device-item__row">
+              <view class="device-bar-track">
+                <view class="device-bar" :style="buildBarStyle(item.count, deviceStat.maxValue)" />
+              </view>
+              <text class="device-item__value">{{ item.count }}</text>
             </view>
-            <text class="device-item__value">{{ item.count }}</text>
           </view>
         </view>
       </view>
-    </view>
+    </template>
 
-    <view class="safe-bottom" />
-  </scroll-view>
+  </StatContentScroll>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { inject, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { calcPercent } from '@/utils/stat-date.js';
+import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import StatContentScroll from './stat-content-scroll.vue';
+import StatDonutChart from './stat-donut-chart.vue';
+import { STAT_HAZARD_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
 
-const distributionStat = computed(() => ({
-  items: [
-    {
-      key: 'mechanical',
-      labelKey: 'device.hazardStatMechanical',
-      count: 6,
-      percent: 24,
-      value: 24,
-      color: '#1ec7c3',
-    },
-    {
-      key: 'process',
-      labelKey: 'device.hazardStatProcess',
-      count: 6,
-      percent: 24,
-      value: 24,
-      color: '#7d6df2',
-    },
-    {
-      key: 'electrical',
-      labelKey: 'device.hazardStatElectrical',
-      count: 6,
-      percent: 43,
-      value: 43,
-      color: '#1677ff',
-    },
-    {
-      key: 'other',
-      labelKey: 'device.hazardStatOther',
-      count: 6,
-      percent: 24,
-      value: 24,
-      color: '#ff8a00',
-    },
-  ],
-}));
+const { t } = useI18n();
+const statQuery = inject(STAT_QUERY_KEY);
 
-const deviceStat = computed(() => {
-  const items = [
-    { name: '[2111-AF01]板式喂料机', count: 18 },
-    { name: '[2111-AF01]板式喂料机', count: 24 },
-    { name: '[2111-AF01]板式喂料机', count: 13 },
-    { name: '[2111-AF01]板式喂料机', count: 18 },
-    { name: '[2111-AF01]板式喂料机', count: 22 },
-  ];
-  const maxValue = Math.max(...items.map(item => item.count), 1);
-  return { items, maxValue };
-});
+const loading = ref(false);
+const distributionStat = ref(createEmptyDistributionStat());
+const deviceStat = ref({ items: [], maxValue: 1 });
 
-function buildRingStyle(segments) {
-  const total = segments.reduce((sum, item) => sum + Number(item.value || 0), 0);
-  if (!total) {
-    return { background: '#eef1f6' };
-  }
-  let start = 0;
-  const stops = segments.map(item => {
-    const end = start + (Number(item.value) / total) * 100;
-    const stop = `${item.color} ${start}% ${end}%`;
-    start = end;
-    return stop;
-  });
-  return { background: `conic-gradient(${stops.join(', ')})` };
-}
-
-function buildDonutLabelStyle(item) {
-  const segments = distributionStat.value.items;
-  let startPercent = 0;
-  for (const seg of segments) {
-    if (seg.key === item.key) break;
-    startPercent += seg.value;
-  }
-  const total = segments.reduce((sum, seg) => sum + seg.value, 0);
-  const midPercent = startPercent + item.value / 2;
-  const angle = (midPercent / total) * 360 - 90;
-  const rad = (angle * Math.PI) / 180;
-  const radius = 92;
-  const x = Math.cos(rad) * radius;
-  const y = Math.sin(rad) * radius;
+function createEmptyDistributionStat() {
   return {
-    transform: `translate(calc(-50% + ${x}rpx), calc(-50% + ${y}rpx))`,
+    items: [
+      {
+        key: '0',
+        label: t('device.hazardStatMechanical'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_HAZARD_DIST_COLORS[0],
+      },
+      {
+        key: '1',
+        label: t('device.hazardStatProcess'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_HAZARD_DIST_COLORS[1],
+      },
+      {
+        key: '2',
+        label: t('device.hazardStatElectrical'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_HAZARD_DIST_COLORS[2],
+      },
+      {
+        key: '3',
+        label: t('device.hazardStatOther'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_HAZARD_DIST_COLORS[3],
+      },
+    ],
   };
 }
 
-function buildBarStyle(value, maxValue) {
-  const width = maxValue ? Math.max((value / maxValue) * 100, 8) : 0;
-  return { width: `${width}%` };
+function mapDistributionStat(data) {
+  const bugType = data?.bugType;
+  if (!bugType?.dimensions?.length) {
+    distributionStat.value = createEmptyDistributionStat();
+    return;
+  }
+  const items = bugType.dimensions.map((label, index) => {
+    const count = Number(bugType.source?.[index] || 0);
+    return {
+      key: `${index}`,
+      label,
+      count,
+      percent: 0,
+      value: count,
+      color: STAT_HAZARD_DIST_COLORS[index % STAT_HAZARD_DIST_COLORS.length],
+    };
+  });
+  const total = items.reduce((sum, item) => sum + item.count, 0);
+  items.forEach(item => {
+    item.percent = calcPercent(item.count, total);
+    item.value = item.count;
+  });
+  distributionStat.value = { items };
 }
+
+function mapDeviceStat(data) {
+  const top = data?.bugCountTop5;
+  if (!top?.dimensions?.length) {
+    deviceStat.value = { items: [], maxValue: 1 };
+    return;
+  }
+  const items = top.dimensions.map((name, index) => ({
+    name,
+    count: Number(top.source?.[index] || 0),
+  }));
+  deviceStat.value = {
+    items,
+    maxValue: Math.max(...items.map(item => item.count), 1),
+  };
+}
+
+async function loadData() {
+  if (!statQuery) return;
+  loading.value = true;
+  try {
+    const res = await API.statAnalysis.getBugAnalysis(statQuery.buildTypeLevelParams());
+    mapDistributionStat(res?.data);
+    mapDeviceStat(res?.data);
+  } catch (error) {
+    console.error('[隐患分析] 加载失败:', error);
+    distributionStat.value = createEmptyDistributionStat();
+    deviceStat.value = { items: [], maxValue: 1 };
+    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+  } finally {
+    loading.value = false;
+  }
+}
+
+watch(
+  () => statQuery?.refreshToken.value,
+  () => {
+    loadData();
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
-.content-scroll {
-  flex: 1;
-  min-height: 0;
-  height: 0;
-  padding: 24rpx 24rpx 0;
-  box-sizing: border-box;
-  margin-top: -120rpx;
+.empty-text {
+  display: flex;
+  justify-content: center;
+  padding: 120rpx 0;
+  font-size: 26rpx;
+  color: #999999;
 }
 
 .card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
@@ -171,77 +205,64 @@ function buildBarStyle(value, maxValue) {
   line-height: 42rpx;
 }
 
-.distribution-body {
+.distribution-panel {
   display: flex;
   align-items: center;
-  gap: 24rpx;
-  margin-top: 24rpx;
-}
-
-.donut-wrap {
-  flex-shrink: 0;
-  width: 280rpx;
-  height: 280rpx;
-}
-
-.donut {
-  position: relative;
-  width: 280rpx;
-  height: 280rpx;
-  border-radius: 50%;
-}
-
-.donut-hole {
-  position: absolute;
-  inset: 28%;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-.donut-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-}
-
-.donut-label__text {
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #ffffff;
-  line-height: 34rpx;
-  white-space: nowrap;
+  gap: 8rpx;
+  margin-top: 28rpx;
+  min-height: 380rpx;
 }
 
 .distribution-legend {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 28rpx;
-  padding-left: 8rpx;
+  flex-shrink: 0;
+  width: 216rpx;
+  padding: 8rpx 0 8rpx 4rpx;
 }
 
 .distribution-legend__item {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 14rpx;
 }
 
 .distribution-legend__dot {
-  flex-shrink: 0;
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.distribution-legend__text {
+.distribution-legend__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.distribution-legend__label {
+  font-size: 24rpx;
+  color: #999999;
+  line-height: 34rpx;
+  white-space: nowrap;
+}
+
+.distribution-legend__value {
+  flex-shrink: 0;
   font-size: 26rpx;
-  color: #666666;
+  font-weight: 500;
+  color: #333333;
   line-height: 36rpx;
+  text-align: right;
 }
 
 .device-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 32rpx;
@@ -285,7 +306,4 @@ function buildBarStyle(value, maxValue) {
   text-align: right;
 }
 
-.safe-bottom {
-  height: calc(32rpx + env(safe-area-inset-bottom));
-}
 </style>

@@ -1,161 +1,216 @@
 <template>
-  <scroll-view class="content-scroll" scroll-y :show-scrollbar="false">
-    <view class="card">
-      <text class="card-title">{{ $t('device.maintStatReminderTitle') }}</text>
-      <view class="reminder-body">
-        <view class="donut-wrap">
-          <view class="donut" :style="buildRingStyle(reminderStat.items)">
-            <view class="donut-hole" />
-            <view v-for="item in reminderStat.items" :key="item.key" class="donut-label"
-              :style="buildDonutLabelStyle(item)">
-              <text class="donut-label__text">{{ item.percent }}%</text>
-            </view>
-          </view>
-        </view>
-        <view class="reminder-legend">
-          <view v-for="item in reminderStat.items" :key="item.key" class="reminder-legend__item">
-            <view class="reminder-legend__dot" :style="{ backgroundColor: item.color }" />
-            <text class="reminder-legend__text">{{ item.label }} {{ item.count }}</text>
-          </view>
-        </view>
-      </view>
+  <StatContentScroll>
+    <view v-if="loading" class="loading-wrap">
+      <u-loading-icon mode="circle" size="42" />
     </view>
 
-    <view class="card card--last">
-      <view class="card-head">
-        <text class="card-title">{{ $t('device.maintStatOilTitle') }} {{ $t('device.maintStatOilTopN') }}</text>
-        <view class="oil-legend">
-          <view v-for="item in oilStat.legend" :key="item.key" class="oil-legend__item">
-            <view class="oil-legend__rect" :style="{ backgroundColor: item.color }" />
-            <text class="oil-legend__text">{{ item.label }}</text>
-          </view>
-        </view>
-      </view>
-
-      <view class="oil-list">
-        <view v-for="(item, index) in oilStat.items" :key="index" class="oil-item">
-          <text class="oil-item__name">{{ item.name }}</text>
-          <view class="oil-bars">
-            <view class="oil-bar-row">
-              <view class="oil-bar oil-bar--standard" :style="buildBarStyle(item.standard, oilStat.maxValue)" />
-            </view>
-            <view class="oil-bar-row">
-              <view class="oil-bar oil-bar--actual" :style="buildBarStyle(item.actual, oilStat.maxValue)" />
+    <template v-else>
+      <view class="card">
+        <text class="card-title">{{ $t('device.maintStatReminderTitle') }}</text>
+        <view class="reminder-panel">
+          <StatDonutChart variant="maint-reminder" :segments="reminderStat.items" height="360rpx" />
+          <view class="reminder-legend">
+            <view
+              v-for="item in reminderStat.items"
+              :key="item.key"
+              class="reminder-legend__item"
+            >
+              <view class="reminder-legend__dot" :style="{ backgroundColor: item.color }" />
+              <view class="reminder-legend__content">
+                <text class="reminder-legend__label">{{ item.label }}</text>
+                <text class="reminder-legend__value">{{ item.count }}</text>
+              </view>
             </view>
           </view>
         </view>
       </view>
-    </view>
 
-    <view class="safe-bottom" />
-  </scroll-view>
+      <view class="card card--last">
+        <view class="card-head">
+          <text class="card-title">{{ $t('device.maintStatOilTitle') }} {{ $t('device.maintStatOilTopN') }}</text>
+          <view class="oil-legend">
+            <view v-for="item in oilStat.legend" :key="item.key" class="oil-legend__item">
+              <view class="oil-legend__rect" :style="{ backgroundColor: item.color }" />
+              <text class="oil-legend__text">{{ item.label }}</text>
+            </view>
+          </view>
+        </view>
+
+        <view v-if="!oilStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-else class="oil-list">
+          <view v-for="(item, index) in oilStat.items" :key="index" class="oil-item">
+            <text class="oil-item__name">{{ item.name }}</text>
+            <view class="oil-bars">
+              <view class="oil-bar-row">
+                <view class="oil-bar oil-bar--standard" :style="buildBarStyle(item.standard, oilStat.maxValue)" />
+              </view>
+              <view class="oil-bar-row">
+                <view class="oil-bar oil-bar--actual" :style="buildBarStyle(item.actual, oilStat.maxValue)" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </template>
+
+  </StatContentScroll>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { calcPercent } from '@/utils/stat-date.js';
+import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import StatContentScroll from './stat-content-scroll.vue';
+import StatDonutChart from './stat-donut-chart.vue';
+import { buildBarStyle, STAT_MAINT_REMINDER_COLORS } from '../utils/chart.js';
 
 const { t } = useI18n();
+const statQuery = inject(STAT_QUERY_KEY);
 
-const reminderStat = computed(() => ({
-  items: [
-    {
-      key: 'soon',
-      label: t('device.maintStatSoonExpired'),
-      count: 6,
-      percent: 24,
-      value: 24,
-      color: '#1ec7c3',
-    },
-    {
-      key: 'finished',
-      label: t('device.maintStatFinished'),
-      count: 6,
-      percent: 43,
-      value: 43,
-      color: '#1677ff',
-    },
-    {
-      key: 'expired',
-      label: t('device.maintStatExpired'),
-      count: 6,
-      percent: 24,
-      value: 24,
-      color: '#7d6df2',
-    },
-  ],
-}));
+const loading = ref(false);
+const reminderStat = ref(createEmptyReminderStat());
+const oilStat = ref(createEmptyOilStat());
 
-const oilStat = computed(() => {
-  const items = [
-    { name: '工业齿轮油', standard: 62, actual: 88 },
-    { name: '开式齿轮润滑', standard: 70, actual: 92 },
-    { name: '开式齿轮润滑', standard: 78, actual: 48 },
-    { name: '开式齿轮润滑', standard: 42, actual: 76 },
-    { name: '开式齿轮润滑', standard: 86, actual: 58 },
-  ];
-  const maxValue = Math.max(...items.flatMap(item => [item.standard, item.actual]));
+function createEmptyReminderStat() {
   return {
-    maxValue,
+    items: [
+      {
+        key: 'soon',
+        label: t('device.maintStatSoonExpired'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_MAINT_REMINDER_COLORS.soon,
+      },
+      {
+        key: 'expired',
+        label: t('device.maintStatExpired'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_MAINT_REMINDER_COLORS.expired,
+      },
+      {
+        key: 'finished',
+        label: t('device.maintStatFinished'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_MAINT_REMINDER_COLORS.finished,
+      },
+    ],
+  };
+}
+
+function createEmptyOilStat() {
+  return {
+    maxValue: 1,
     legend: [
       { key: 'standard', label: t('device.maintStatStandardUsage'), color: '#1ec7c3' },
       { key: 'actual', label: t('device.maintStatActualUsage'), color: '#1677ff' },
     ],
+    items: [],
+  };
+}
+
+function mapReminderStat(data) {
+  const remind = data?.remind || {};
+  const soon = Number(remind.soonExpiredNum || 0);
+  const expired = Number(remind.expiredNum || 0);
+  const finished = Number(remind.finishedNum || 0);
+  const total = soon + expired + finished;
+  reminderStat.value = {
+    items: [
+      {
+        key: 'soon',
+        label: t('device.maintStatSoonExpired'),
+        count: soon,
+        percent: calcPercent(soon, total),
+        value: soon,
+        color: STAT_MAINT_REMINDER_COLORS.soon,
+      },
+      {
+        key: 'expired',
+        label: t('device.maintStatExpired'),
+        count: expired,
+        percent: calcPercent(expired, total),
+        value: expired,
+        color: STAT_MAINT_REMINDER_COLORS.expired,
+      },
+      {
+        key: 'finished',
+        label: t('device.maintStatFinished'),
+        count: finished,
+        percent: calcPercent(finished, total),
+        value: finished,
+        color: STAT_MAINT_REMINDER_COLORS.finished,
+      },
+    ],
+  };
+}
+
+function mapOilStat(data) {
+  const consume = data?.consume;
+  if (!consume?.source?.length || !consume?.dimensions?.length) {
+    oilStat.value = createEmptyOilStat();
+    return;
+  }
+  const nameKey = consume.dimensions[0];
+  const standardKey = consume.dimensions[1];
+  const actualKey = consume.dimensions[2];
+  const items = consume.source.map(row => ({
+    name: row[nameKey] || '',
+    standard: Number(row[standardKey] || 0),
+    actual: Number(row[actualKey] || 0),
+  }));
+  const maxValue = Math.max(...items.flatMap(item => [item.standard, item.actual]), 1);
+  oilStat.value = {
+    maxValue,
+    legend: [
+      { key: 'standard', label: standardKey || t('device.maintStatStandardUsage'), color: '#1ec7c3' },
+      { key: 'actual', label: actualKey || t('device.maintStatActualUsage'), color: '#1677ff' },
+    ],
     items,
   };
-});
+}
 
-function buildRingStyle(segments) {
-  const total = segments.reduce((sum, item) => sum + Number(item.value || 0), 0);
-  if (!total) {
-    return { background: '#eef1f6' };
+async function loadData() {
+  if (!statQuery) return;
+  loading.value = true;
+  try {
+    const params = statQuery.buildTypeLevelParams({ hasChild: true });
+    const [reminderRes, oilRes] = await Promise.all([
+      API.statAnalysis.getMaintReminderAndHistory(params),
+      API.statAnalysis.getMaintMaterialConsume(params),
+    ]);
+    mapReminderStat(reminderRes?.data);
+    mapOilStat(oilRes?.data);
+  } catch (error) {
+    console.error('[保养分析] 加载失败:', error);
+    reminderStat.value = createEmptyReminderStat();
+    oilStat.value = createEmptyOilStat();
+    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+  } finally {
+    loading.value = false;
   }
-  let start = 0;
-  const stops = segments.map(item => {
-    const end = start + (Number(item.value) / total) * 100;
-    const stop = `${item.color} ${start}% ${end}%`;
-    start = end;
-    return stop;
-  });
-  return { background: `conic-gradient(${stops.join(', ')})` };
 }
 
-function buildDonutLabelStyle(item) {
-  const segments = reminderStat.value.items;
-  let startPercent = 0;
-  for (const seg of segments) {
-    if (seg.key === item.key) break;
-    startPercent += seg.value;
-  }
-  const total = segments.reduce((sum, seg) => sum + seg.value, 0);
-  const midPercent = startPercent + item.value / 2;
-  const angle = (midPercent / total) * 360 - 90;
-  const rad = (angle * Math.PI) / 180;
-  const radius = 92;
-  const x = Math.cos(rad) * radius;
-  const y = Math.sin(rad) * radius;
-  return {
-    transform: `translate(calc(-50% + ${x}rpx), calc(-50% + ${y}rpx))`,
-  };
-}
-
-function buildBarStyle(value, maxValue) {
-  const width = maxValue ? Math.max((value / maxValue) * 100, 8) : 0;
-  return { width: `${width}%` };
-}
+watch(
+  () => statQuery?.refreshToken.value,
+  () => {
+    loadData();
+  },
+  { immediate: true }
+);
 </script>
 
 <style lang="scss" scoped>
-.content-scroll {
-  flex: 1;
-  min-height: 0;
-  height: 0;
-  padding: 24rpx 24rpx 0;
-  box-sizing: border-box;
-  margin-top: -120rpx;
-}
-
 .card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
@@ -182,74 +237,67 @@ function buildBarStyle(value, maxValue) {
   line-height: 42rpx;
 }
 
-.reminder-body {
+.empty-text {
+  padding: 40rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #999999;
+}
+
+.reminder-panel {
   display: flex;
   align-items: center;
-  gap: 24rpx;
-  margin-top: 24rpx;
-}
-
-.donut-wrap {
-  flex-shrink: 0;
-  width: 280rpx;
-  height: 280rpx;
-}
-
-.donut {
-  position: relative;
-  width: 280rpx;
-  height: 280rpx;
-  border-radius: 50%;
-}
-
-.donut-hole {
-  position: absolute;
-  inset: 28%;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-.donut-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 1;
-}
-
-.donut-label__text {
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #ffffff;
-  line-height: 34rpx;
-  white-space: nowrap;
+  gap: 8rpx;
+  margin-top: 28rpx;
+  min-height: 360rpx;
 }
 
 .reminder-legend {
-  flex: 1;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
-  padding-left: 8rpx;
+  justify-content: center;
+  gap: 36rpx;
+  flex-shrink: 0;
+  width: 216rpx;
+  padding: 8rpx 0 8rpx 4rpx;
 }
 
 .reminder-legend__item {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 14rpx;
 }
 
 .reminder-legend__dot {
-  flex-shrink: 0;
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
-.reminder-legend__text {
+.reminder-legend__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.reminder-legend__label {
+  font-size: 24rpx;
+  color: #999999;
+  line-height: 34rpx;
+  white-space: nowrap;
+}
+
+.reminder-legend__value {
+  flex-shrink: 0;
   font-size: 26rpx;
-  color: #666666;
+  font-weight: 500;
+  color: #333333;
   line-height: 36rpx;
+  text-align: right;
 }
 
 .oil-legend {
@@ -279,6 +327,7 @@ function buildBarStyle(value, maxValue) {
 }
 
 .oil-list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 32rpx;
@@ -317,7 +366,4 @@ function buildBarStyle(value, maxValue) {
   background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
 }
 
-.safe-bottom {
-  height: calc(32rpx + env(safe-area-inset-bottom));
-}
 </style>

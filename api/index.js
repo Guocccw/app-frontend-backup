@@ -26,6 +26,7 @@ import * as maintenance from './modules/maintenance';
 import * as hiddenDanger from './modules/hidden-danger';
 import * as repair from './modules/repair';
 import * as deviceAlarm from './modules/device-alarm';
+import * as statAnalysis from './modules/stat-analysis';
 
 export const API = {
   login,
@@ -48,6 +49,7 @@ export const API = {
   hiddenDanger,
   repair,
   deviceAlarm,
+  statAnalysis,
 };
 
 const install = function (app) {

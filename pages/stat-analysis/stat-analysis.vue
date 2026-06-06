@@ -8,9 +8,9 @@
         <view class="search-box" hover-class="search-box--hover" :hover-stay-time="100" @click="onSelectObject">
           <u-icon name="search" size="32rpx" color="#bbbbbb" />
           <text class="search-placeholder">{{ objectName || $t('device.taskStatSelectObject') }}</text>
+          <u-icon v-if="objectName" name="close-circle" size="28rpx" color="#cccccc" @click.stop="clearObject" />
         </view>
-        <view class="date-picker" hover-class="date-picker--hover" :hover-stay-time="100"
-          @click="showDatePicker = true">
+        <view class="date-picker" hover-class="date-picker--hover" :hover-stay-time="100" @click="showDatePopup = true">
           <text class="date-text">{{ dateText }}</text>
           <u-icon name="arrow-down-fill" size="18rpx" color="#ffffff" />
         </view>
@@ -27,68 +27,60 @@
       </scroll-view>
     </view>
 
-    <scroll-view v-if="activeTab === 'task'" class="content-scroll" scroll-y :show-scrollbar="false">
-      <view class="card">
-        <view class="card-head">
-          <text class="card-title">{{ $t('device.taskStatInspectionTitle') }}</text>
-          <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ inspectionStat.total }}</text>
-        </view>
-        <view class="stat-row">
-          <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col">
-            <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
-            <text class="stat-label">{{ item.label }} {{ item.count }}</text>
-          </view>
-        </view>
+    <StatContentScroll v-if="activeTab === 'task'">
+      <view v-if="loading" class="loading-wrap">
+        <u-loading-icon mode="circle" size="42" />
       </view>
 
-      <view class="card">
-        <view class="card-head">
-          <text class="card-title">{{ $t('device.taskStatHazardTitle') }}</text>
-          <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ hazardStat.total }}</text>
-        </view>
-        <view class="stat-row">
-          <view v-for="item in hazardStat.items" :key="item.key" class="stat-col">
-            <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
-            <text class="stat-label">{{ item.label }} {{ item.count }}</text>
+      <template v-else>
+        <view class="card">
+          <view class="card-head">
+            <text class="card-title">{{ $t('device.taskStatInspectionTitle') }}</text>
+            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ inspectionStat.total }}</text>
           </view>
-        </view>
-      </view>
-
-      <view class="card card--last">
-        <view class="card-head">
-          <text class="card-title">{{ $t('device.taskStatMaintRepairTitle') }}</text>
-          <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ maintRepairStat.total }}</text>
-        </view>
-
-        <view class="mini-cards">
-          <view v-for="item in maintRepairStat.summary" :key="item.key" class="mini-card"
-            :style="{ backgroundColor: item.bg }">
-            <text class="mini-card__label">{{ item.label }} {{ item.count }}</text>
-            <text class="mini-card__percent" :style="{ color: item.color }">{{ item.percent }}%</text>
-          </view>
-        </view>
-
-        <view class="legend-row">
-          <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item">
-            <view class="legend-dot" :style="{ backgroundColor: item.color }" />
-            <text class="legend-text">{{ item.label }}</text>
-          </view>
-        </view>
-
-        <view class="chart-row">
-          <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box">
-            <view class="donut" :style="buildRingStyle(chart.segments)">
-              <view class="donut-hole">
-                <text class="donut-title">{{ chart.title }}</text>
-                <text class="donut-value">{{ chart.total }}</text>
-              </view>
+          <view class="stat-row">
+            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col">
+              <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
+              <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
           </view>
         </view>
-      </view>
 
-      <view class="safe-bottom" />
-    </scroll-view>
+        <view class="card">
+          <view class="card-head">
+            <text class="card-title">{{ $t('device.taskStatHazardTitle') }}</text>
+            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ hazardStat.total }}</text>
+          </view>
+          <view class="stat-row">
+            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col">
+              <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
+              <text class="stat-label">{{ item.label }} {{ item.count }}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="card card--last">
+          <view class="card-head">
+            <text class="card-title">{{ $t('device.taskStatMaintRepairTitle') }}</text>
+            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ maintRepairStat.total }}</text>
+          </view>
+
+          <view class="legend-row">
+            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item">
+              <view class="legend-dot" :style="{ backgroundColor: item.color }" />
+              <text class="legend-text">{{ item.label }}</text>
+            </view>
+          </view>
+
+          <view class="chart-row">
+            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box">
+              <StatDonutChart :segments="chart.segments" :center-title="chart.title" :center-value="chart.total"
+                @segment-click="payload => onMaintChartClick(chart.key, payload)" />
+            </view>
+          </view>
+        </view>
+      </template>
+    </StatContentScroll>
 
     <MaintenanceAnalysis v-if="activeTab === 'maintenance'" />
     <HazardAnalysis v-if="activeTab === 'hazard'" />
@@ -96,28 +88,63 @@
     <MaterialAnalysis v-if="activeTab === 'material'" />
     <AlarmAnalysis v-if="activeTab === 'alarm'" />
 
-    <view class="datetime-picker-host">
-      <u-datetime-picker :show="showDatePicker" v-model="dateValue" mode="date" @confirm="onDateConfirm"
-        @cancel="showDatePicker = false" @close="showDatePicker = false" />
-    </view>
+    <StatDateSpanPopup :show="showDatePopup" :current-date="currentDate" :cur-span-id="curSpan.id"
+      :span-options="spanOptions" @close="showDatePopup = false" @confirm="onDateConfirm" />
+
+    <StatTaskListPopup :show="showTaskPopup" :title="taskPopupTitle" :query-context="taskPopupQuery"
+      @close="closeTaskPopup" />
   </view>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, provide, ref, watch } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { calcPercent } from '@/utils/stat-date.js';
 import MaintenanceAnalysis from './components/maintenance-analysis.vue';
 import HazardAnalysis from './components/hazard-analysis.vue';
 import FaultAnalysis from './components/fault-analysis.vue';
 import MaterialAnalysis from './components/material-analysis.vue';
 import AlarmAnalysis from './components/alarm-analysis.vue';
+import StatContentScroll from './components/stat-content-scroll.vue';
+import StatDateSpanPopup from './components/stat-date-span-popup.vue';
+import StatDonutChart from './components/stat-donut-chart.vue';
+import StatTaskListPopup from './components/stat-task-list-popup.vue';
+import { useStatQuery, STAT_QUERY_KEY } from './composables/use-stat-query.js';
+import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
+import { isSameStatTaskSelection } from './utils/task-search.js';
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
+
+const statQuery = useStatQuery();
+const {
+  curSpan,
+  currentDate,
+  loading,
+  refreshToken,
+  dateText,
+  objectName,
+  spanOptions,
+  buildNodeParams,
+  readObjectSelection,
+  clearObjectSelection,
+  applyDateSelection,
+  triggerRefresh,
+} = statQuery;
+
+provide(STAT_QUERY_KEY, statQuery);
 
 const activeTab = ref('task');
-const objectName = ref('');
-const showDatePicker = ref(false);
-const dateValue = ref(new Date(2026, 4, 9).getTime());
+const showDatePopup = ref(false);
+const showTaskPopup = ref(false);
+const taskPopupTitle = ref('');
+const taskPopupQuery = ref(null);
+const activeChartSelection = ref(null);
+
+const inspectionStat = ref(createEmptyInspectionStat());
+const hazardStat = ref(createEmptyHazardStat());
+const maintRepairStat = ref(createEmptyMaintRepairStat());
 
 const tabs = computed(() => [
   { key: 'task', label: t('device.taskStatTabTask') },
@@ -128,121 +155,299 @@ const tabs = computed(() => [
   { key: 'alarm', label: t('device.taskStatTabAlarm') },
 ]);
 
-const dateText = computed(() => {
-  const date = new Date(dateValue.value);
-  if (Number.isNaN(date.getTime())) return '';
-  const y = date.getFullYear();
-  const m = date.getMonth() + 1;
-  const d = date.getDate();
-  if (String(locale.value).startsWith('en')) {
-    return `${y}/${m}/${d}`;
+function createEmptyInspectionStat() {
+  return {
+    total: 0,
+    items: [
+      { key: 'pending', percent: 0, count: 0, color: '#f5a623', label: t('device.taskStatPendingInspection') },
+      { key: 'missed', percent: 0, count: 0, color: '#ff4d4f', label: t('device.taskStatMissedInspection') },
+      { key: 'done', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatInspected') },
+    ],
+  };
+}
+
+function createEmptyHazardStat() {
+  return {
+    total: 0,
+    items: [
+      { key: 'audited', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAudited') },
+      { key: 'processed', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatProcessed') },
+      { key: 'accepted', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAccepted') },
+    ],
+  };
+}
+
+function createEmptyMaintRepairStat() {
+  return {
+    total: 0,
+    summary: [
+      {
+        key: 'pending',
+        label: t('device.taskStatPendingExecute'),
+        count: 0,
+        percent: 0,
+        color: '#ff8a00',
+        bg: '#fff6ec',
+      },
+      {
+        key: 'executed',
+        label: t('device.taskStatExecuted'),
+        count: 0,
+        percent: 0,
+        color: '#1677ff',
+        bg: '#edf4ff',
+      },
+    ],
+    legend: [
+      { key: 'pending', label: t('device.taskStatPendingExecute'), color: STAT_TASK_PIE_COLORS.pending },
+      { key: 'executed', label: t('device.taskStatExecuted'), color: STAT_TASK_PIE_COLORS.executed },
+      { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: STAT_TASK_PIE_COLORS.acceptance },
+    ],
+    charts: [
+      {
+        key: 'repair',
+        title: t('device.taskStatRepair'),
+        total: 0,
+        segments: [],
+      },
+      {
+        key: 'maintenance',
+        title: t('device.taskStatMaintenance'),
+        total: 0,
+        segments: [],
+      },
+    ],
+  };
+}
+
+function mapInspectionStat(data) {
+  const nums = data?.taskNums || {};
+  const pending = Number(nums.toPatrolNum || 0);
+  const missed = Number(nums.lossNum || 0);
+  const done = Number(nums.patroledNum || 0);
+  const total = pending + missed + done;
+  inspectionStat.value = {
+    total,
+    items: [
+      {
+        key: 'pending',
+        count: pending,
+        percent: calcPercent(pending, total),
+        color: '#f5a623',
+        label: t('device.taskStatPendingInspection'),
+      },
+      {
+        key: 'missed',
+        count: missed,
+        percent: calcPercent(missed, total),
+        color: '#ff4d4f',
+        label: t('device.taskStatMissedInspection'),
+      },
+      {
+        key: 'done',
+        count: done,
+        percent: calcPercent(done, total),
+        color: '#1677ff',
+        label: t('device.taskStatInspected'),
+      },
+    ],
+  };
+}
+
+function mapHazardStat(data) {
+  const nums = data?.bugReportNums || {};
+  const processed = Number(nums.yiChuLi || 0);
+  const audited = Number(nums.yiShenHe || 0);
+  const accepted = Number(nums.yiYanShou || 0);
+  const total = processed + audited + accepted;
+  hazardStat.value = {
+    total,
+    items: [
+      {
+        key: 'audited',
+        count: audited,
+        percent: calcPercent(audited, total),
+        color: '#1677ff',
+        label: t('device.taskStatAudited'),
+      },
+      {
+        key: 'processed',
+        count: processed,
+        percent: calcPercent(processed, total),
+        color: '#1677ff',
+        label: t('device.taskStatProcessed'),
+      },
+      {
+        key: 'accepted',
+        count: accepted,
+        percent: calcPercent(accepted, total),
+        color: '#1677ff',
+        label: t('device.taskStatAccepted'),
+      },
+    ],
+  };
+}
+
+function mapMaintRepairStat(data) {
+  const nums = data?.taskNums || {};
+  const pending = Number(nums.daiZhiXing || 0);
+  const executed = Number(nums.yiZhiXing || 0);
+  const accepted = Number(nums.yiYanShou || 0);
+  const repairPending = Number(nums.weiXiuDaiZhiXing || pending);
+  const repairExecuted = Number(nums.weiXiuYiZhiXing || executed);
+  const repairAccepted = Number(nums.weiXiuYiYanShou || accepted);
+  const maintPending = Number(nums.baoYangDaiZhiXing || pending);
+  const maintExecuted = Number(nums.baoYangYiZhiXing || executed);
+  const maintAccepted = Number(nums.baoYangYiYanShou || accepted);
+  const total = pending + executed + accepted;
+
+  const buildSegments = (p, e, a) => {
+    const sum = p + e + a;
+    if (!sum) return [];
+    return [
+      {
+        key: 'pending',
+        label: t('device.taskStatPendingExecute'),
+        color: STAT_TASK_PIE_COLORS.pending,
+        value: p,
+      },
+      {
+        key: 'executed',
+        label: t('device.taskStatExecuted'),
+        color: STAT_TASK_PIE_COLORS.executed,
+        value: e,
+      },
+      {
+        key: 'acceptance',
+        label: t('device.taskStatPendingAcceptance'),
+        color: STAT_TASK_PIE_COLORS.acceptance,
+        value: a,
+      },
+    ].filter(item => item.value > 0);
+  };
+
+  maintRepairStat.value = {
+    total,
+    summary: [
+      {
+        key: 'pending',
+        label: t('device.taskStatPendingExecute'),
+        count: pending,
+        percent: calcPercent(pending, total),
+        color: '#ff8a00',
+        bg: '#fff6ec',
+      },
+      {
+        key: 'executed',
+        label: t('device.taskStatExecuted'),
+        count: executed + accepted,
+        percent: calcPercent(executed + accepted, total),
+        color: '#1677ff',
+        bg: '#edf4ff',
+      },
+    ],
+    legend: [
+      { key: 'pending', label: t('device.taskStatPendingExecute'), color: STAT_TASK_PIE_COLORS.pending },
+      { key: 'executed', label: t('device.taskStatExecuted'), color: STAT_TASK_PIE_COLORS.executed },
+      { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: STAT_TASK_PIE_COLORS.acceptance },
+    ],
+    charts: [
+      {
+        key: 'repair',
+        title: t('device.taskStatRepair'),
+        total: repairPending + repairExecuted + repairAccepted,
+        segments: buildSegments(repairPending, repairExecuted, repairAccepted),
+      },
+      {
+        key: 'maintenance',
+        title: t('device.taskStatMaintenance'),
+        total: maintPending + maintExecuted + maintAccepted,
+        segments: buildSegments(maintPending, maintExecuted, maintAccepted),
+      },
+    ],
+  };
+}
+
+async function loadTaskStats() {
+  loading.value = true;
+  try {
+    const params = buildNodeParams();
+    const [patrolRes, hazardRes, maintRes] = await Promise.all([
+      API.statAnalysis.getEqtPatrolState(params),
+      API.statAnalysis.getBugReportStatusStatis(params),
+      API.statAnalysis.getTaskStatusStatis(params),
+    ]);
+    mapInspectionStat(patrolRes?.data);
+    mapHazardStat(hazardRes?.data);
+    mapMaintRepairStat(maintRes?.data);
+  } catch (error) {
+    console.error('[统计分析] 任务统计加载失败:', error);
+    inspectionStat.value = createEmptyInspectionStat();
+    hazardStat.value = createEmptyHazardStat();
+    maintRepairStat.value = createEmptyMaintRepairStat();
+    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+  } finally {
+    loading.value = false;
   }
-  return `${y}${t('device.taskStatDateYear')}${m}${t('device.taskStatDateMonth')}${d}${t('device.taskStatDateDay')}`;
-});
+}
 
-const inspectionStat = computed(() => ({
-  total: 17,
-  items: [
-    { key: 'pending', percent: 80, count: 15, color: '#f5a623', label: t('device.taskStatPendingInspection') },
-    { key: 'missed', percent: 20, count: 2, color: '#ff4d4f', label: t('device.taskStatMissedInspection') },
-    { key: 'done', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatInspected') },
-  ],
-}));
+function onMaintChartClick(chartKey, payload) {
+  // const statusKey = payload?.key;
+  // if (!statusKey || !payload?.value) return;
 
-const hazardStat = computed(() => ({
-  total: 17,
-  items: [
-    { key: 'audited', percent: 20, count: 0, color: '#1677ff', label: t('device.taskStatAudited') },
-    { key: 'processed', percent: 80, count: 0, color: '#1677ff', label: t('device.taskStatProcessed') },
-    { key: 'accepted', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAccepted') },
-  ],
-}));
+  // if (
+  //   showTaskPopup.value &&
+  //   isSameStatTaskSelection(activeChartSelection.value, chartKey, statusKey)
+  // ) {
+  //   closeTaskPopup();
+  //   return;
+  // }
 
-const maintRepairStat = computed(() => ({
-  total: 34,
-  summary: [
-    {
-      key: 'left',
-      label: t('device.taskStatPendingExecute'),
-      count: 24,
-      percent: 20,
-      color: '#ff8a00',
-      bg: '#fff6ec',
-    },
-    {
-      key: 'right',
-      label: t('device.taskStatPendingExecute'),
-      count: 24,
-      percent: 80,
-      color: '#1677ff',
-      bg: '#edf4ff',
-    },
-  ],
-  legend: [
-    { key: 'pending', label: t('device.taskStatPendingExecute'), color: '#1677ff' },
-    { key: 'executed', label: t('device.taskStatExecuted'), color: '#7d6df2' },
-    { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: '#1ec7c3' },
-  ],
-  charts: [
-    {
-      key: 'repair',
-      title: t('device.taskStatRepair'),
-      total: 20,
-      segments: [
-        { color: '#1ec7c3', value: 8 },
-        { color: '#1677ff', value: 8 },
-        { color: '#7d6df2', value: 4 },
-      ],
-    },
-    {
-      key: 'maintenance',
-      title: t('device.taskStatMaintenance'),
-      total: 20,
-      segments: [
-        { color: '#1677ff', value: 12 },
-        { color: '#7d6df2', value: 8 },
-      ],
-    },
-  ],
-}));
+  // const chartTitleMap = {
+  //   repair: t('device.taskStatRepair'),
+  //   maintenance: t('device.taskStatMaintenance'),
+  // };
+  // const statusLabelMap = {
+  //   pending: t('device.taskStatPendingExecute'),
+  //   executed: t('device.taskStatExecuted'),
+  //   acceptance: t('device.taskStatPendingAcceptance'),
+  // };
 
-function buildRingStyle(segments) {
-  const total = segments.reduce((sum, item) => sum + Number(item.value || 0), 0);
-  if (!total) {
-    return { background: '#eef1f6' };
-  }
-  let start = 0;
-  const stops = segments.map(item => {
-    const end = start + (Number(item.value) / total) * 100;
-    const stop = `${item.color} ${start}% ${end}%`;
-    start = end;
-    return stop;
-  });
-  return { background: `conic-gradient(${stops.join(', ')})` };
+  // activeChartSelection.value = { chartKey, statusKey };
+  // taskPopupTitle.value = `${chartTitleMap[chartKey] || ''} · ${statusLabelMap[statusKey] || ''}`;
+  // taskPopupQuery.value = {
+  //   orgId: statQuery.orgId.value,
+  //   selectedObject: statQuery.selectedObject.value,
+  //   dateRange: statQuery.dateRange.value,
+  //   chartKey,
+  //   statusKey,
+  // };
+  // showTaskPopup.value = true;
+}
+
+function closeTaskPopup() {
+  showTaskPopup.value = false;
+  activeChartSelection.value = null;
 }
 
 function onSelectObject() {
-  uni.showToast({
-    title: t('device.taskStatSelectObject'),
-    icon: 'none',
+  uni.navigateTo({
+    url: '/pages/stat-analysis/stat-object-selector',
   });
+}
+
+function clearObject() {
+  clearObjectSelection();
+}
+
+function onDateConfirm(payload) {
+  showDatePopup.value = false;
+  applyDateSelection(payload);
 }
 
 function onTabChange(key) {
   if (key === activeTab.value) return;
-  if (key !== 'task' && key !== 'maintenance' && key !== 'hazard' && key !== 'fault' && key !== 'material' && key !== 'alarm') {
-    const tab = tabs.value.find(item => item.key === key);
-    uni.showToast({
-      title: t('system.homeFunctionListDeveloping', { name: tab?.label || '' }),
-      icon: 'none',
-    });
-    return;
-  }
   activeTab.value = key;
-}
-
-function onDateConfirm() {
-  showDatePicker.value = false;
 }
 
 function goBack() {
@@ -250,10 +455,36 @@ function goBack() {
     fail: () => uni.switchTab({ url: '/pages/home/home' }),
   });
 }
+
+watch(refreshToken, () => {
+  if (activeTab.value === 'task') {
+    loadTaskStats();
+  }
+});
+
+watch(activeTab, value => {
+  if (value === 'task') {
+    loadTaskStats();
+  }
+});
+
+onShow(() => {
+  if (readObjectSelection()) return;
+  if (activeTab.value === 'task') {
+    loadTaskStats();
+  } else {
+    triggerRefresh();
+  }
+});
 </script>
 
 <style lang="scss" scoped>
-// flex: 1;
+.u-popup {
+  flex: none !important;
+  height: 0;
+  overflow: visible;
+}
+
 .task-stat-page {
   display: flex;
   flex-direction: column;
@@ -264,14 +495,7 @@ function goBack() {
 }
 
 .task-stat-header {
-  // flex-shrink: 0;
   padding-bottom: 120rpx;
-
-
-  // width: 375px;
-  // height: 304px;
-  // background: linear-gradient(180deg, #1494F9 0.12%, #066BF9 50.59%, #ffffff00 99.88%);
-  // --app-page-header-gradient: linear-gradient(180deg, #178fff 0%, #3da3ff 58%, #6db8ff 100%);
 }
 
 .filter-row {
@@ -369,8 +593,8 @@ function goBack() {
   left: 50%;
   bottom: 8rpx;
   transform: translateX(-50%);
-  width: 48rpx;
-  height: 6rpx;
+  width: 62rpx;
+  height: 5rpx;
   border-radius: 6rpx;
   background: #ffffff;
 }
@@ -379,16 +603,10 @@ function goBack() {
   opacity: 0.88;
 }
 
-.content-scroll {
-  flex: 1;
-  min-height: 0;
-  height: 0;
-  padding: 24rpx 24rpx 0;
-  box-sizing: border-box;
-  margin-top: -120rpx;
-}
-
 .card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
@@ -421,8 +639,9 @@ function goBack() {
 }
 
 .stat-row {
+  flex: 1;
   display: flex;
-  align-items: stretch;
+  align-items: center;
   padding: 4rpx 0;
 }
 
@@ -453,34 +672,6 @@ function goBack() {
   text-align: center;
 }
 
-.mini-cards {
-  display: flex;
-  gap: 16rpx;
-  margin-bottom: 24rpx;
-}
-
-.mini-card {
-  flex: 1;
-  min-width: 0;
-  padding: 20rpx 24rpx 24rpx;
-  border-radius: 12rpx;
-}
-
-.mini-card__label {
-  display: block;
-  font-size: 26rpx;
-  color: #333333;
-  line-height: 36rpx;
-}
-
-.mini-card__percent {
-  display: block;
-  margin-top: 12rpx;
-  font-size: 48rpx;
-  font-weight: 700;
-  line-height: 56rpx;
-}
-
 .legend-row {
   display: flex;
   align-items: center;
@@ -509,7 +700,9 @@ function goBack() {
 }
 
 .chart-row {
+  flex: 1;
   display: flex;
+  align-items: center;
   gap: 12rpx;
 }
 
@@ -518,51 +711,5 @@ function goBack() {
   min-width: 0;
   display: flex;
   justify-content: center;
-}
-
-.donut {
-  position: relative;
-  width: 280rpx;
-  height: 280rpx;
-  border-radius: 50%;
-}
-
-.donut-hole {
-  position: absolute;
-  inset: 22%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: #ffffff;
-}
-
-.donut-title {
-  font-size: 26rpx;
-  color: #666666;
-  line-height: 36rpx;
-}
-
-.donut-value {
-  margin-top: 2rpx;
-  font-size: 40rpx;
-  font-weight: 700;
-  color: #333333;
-  line-height: 48rpx;
-}
-
-.safe-bottom {
-  height: calc(32rpx + env(safe-area-inset-bottom));
-}
-
-.datetime-picker-host {
-  flex: 0 0 0;
-  height: 0;
-  overflow: visible;
-
-  :deep(.u-datetime-picker) {
-    flex: none;
-  }
 }
 </style>
