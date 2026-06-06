@@ -8,17 +8,12 @@
       <view class="card">
         <text class="card-title">{{ $t('device.hazardStatDistributionTitle') }}</text>
         <view class="distribution-panel">
-          <StatDonutChart
-            variant="hazard-distribution"
-            :segments="distributionStat.items"
-            height="380rpx"
-          />
+          <StatDonutChart variant="hazard-distribution" :segments="filterVisibleSegments(distributionStat.items)"
+            height="380rpx" />
           <view class="distribution-legend">
-            <view
-              v-for="item in distributionStat.items"
-              :key="item.key"
-              class="distribution-legend__item"
-            >
+            <view v-for="item in distributionStat.items" :key="item.key" class="distribution-legend__item"
+              :class="{ 'distribution-legend__item--inactive': isLegendHidden(item.key) }"
+              hover-class="distribution-legend__item--hover" :hover-stay-time="100" @click="toggleLegend(item.key)">
               <view class="distribution-legend__dot" :style="{ backgroundColor: item.color }" />
               <view class="distribution-legend__content">
                 <text class="distribution-legend__label">{{ item.label }}</text>
@@ -57,6 +52,7 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { calcPercent } from '@/utils/stat-date.js';
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
 import { STAT_HAZARD_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
@@ -67,6 +63,12 @@ const statQuery = inject(STAT_QUERY_KEY);
 const loading = ref(false);
 const distributionStat = ref(createEmptyDistributionStat());
 const deviceStat = ref({ items: [], maxValue: 1 });
+const {
+  isLegendHidden,
+  toggleLegend,
+  filterVisibleSegments,
+  resetLegendToggle,
+} = useStatLegendToggle();
 
 function createEmptyDistributionStat() {
   return {
@@ -151,6 +153,7 @@ function mapDeviceStat(data) {
 async function loadData() {
   if (!statQuery) return;
   loading.value = true;
+  resetLegendToggle();
   try {
     const res = await API.statAnalysis.getBugAnalysis(statQuery.buildTypeLevelParams());
     mapDistributionStat(res?.data);
@@ -229,6 +232,23 @@ watch(
   gap: 14rpx;
 }
 
+.distribution-legend__item--hover {
+  opacity: 0.88;
+}
+
+.distribution-legend__item--inactive {
+  opacity: 0.45;
+
+  .distribution-legend__dot {
+    background-color: #cccccc !important;
+  }
+
+  .distribution-legend__label,
+  .distribution-legend__value {
+    color: #cccccc;
+  }
+}
+
 .distribution-legend__dot {
   width: 12rpx;
   height: 12rpx;
@@ -237,7 +257,8 @@ watch(
 }
 
 .distribution-legend__content {
-  flex: 1;
+  // flex: 1;
+  width: 140rpx;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -305,5 +326,4 @@ watch(
   line-height: 36rpx;
   text-align: right;
 }
-
 </style>

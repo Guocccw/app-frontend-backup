@@ -66,7 +66,9 @@
           </view>
 
           <view class="legend-row">
-            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item">
+            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item"
+              :class="{ 'legend-item--inactive': isLegendHidden(item.key) }" hover-class="legend-item--hover"
+              :hover-stay-time="100" @click="toggleLegend(item.key)">
               <view class="legend-dot" :style="{ backgroundColor: item.color }" />
               <text class="legend-text">{{ item.label }}</text>
             </view>
@@ -74,8 +76,8 @@
 
           <view class="chart-row">
             <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box">
-              <StatDonutChart :segments="chart.segments" :center-title="chart.title" :center-value="chart.total"
-                @segment-click="payload => onMaintChartClick(chart.key, payload)" />
+              <StatDonutChart :segments="filterVisibleSegments(chart.segments)" :center-title="chart.title"
+                :center-value="sumVisibleSegments(chart.segments)" />
             </view>
           </view>
         </view>
@@ -91,8 +93,7 @@
     <StatDateSpanPopup :show="showDatePopup" :current-date="currentDate" :cur-span-id="curSpan.id"
       :span-options="spanOptions" @close="showDatePopup = false" @confirm="onDateConfirm" />
 
-    <StatTaskListPopup :show="showTaskPopup" :title="taskPopupTitle" :query-context="taskPopupQuery"
-      @close="closeTaskPopup" />
+
   </view>
 </template>
 
@@ -110,8 +111,8 @@ import AlarmAnalysis from './components/alarm-analysis.vue';
 import StatContentScroll from './components/stat-content-scroll.vue';
 import StatDateSpanPopup from './components/stat-date-span-popup.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
-import StatTaskListPopup from './components/stat-task-list-popup.vue';
 import { useStatQuery, STAT_QUERY_KEY } from './composables/use-stat-query.js';
+import { useStatLegendToggle } from './composables/use-stat-legend-toggle.js';
 import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
 import { isSameStatTaskSelection } from './utils/task-search.js';
 
@@ -137,14 +138,17 @@ provide(STAT_QUERY_KEY, statQuery);
 
 const activeTab = ref('task');
 const showDatePopup = ref(false);
-const showTaskPopup = ref(false);
-const taskPopupTitle = ref('');
-const taskPopupQuery = ref(null);
-const activeChartSelection = ref(null);
 
 const inspectionStat = ref(createEmptyInspectionStat());
 const hazardStat = ref(createEmptyHazardStat());
 const maintRepairStat = ref(createEmptyMaintRepairStat());
+const {
+  isLegendHidden,
+  toggleLegend,
+  filterVisibleSegments,
+  sumVisibleSegments,
+  resetLegendToggle,
+} = useStatLegendToggle();
 
 const tabs = computed(() => [
   { key: 'task', label: t('device.taskStatTabTask') },
@@ -370,6 +374,7 @@ function mapMaintRepairStat(data) {
 
 async function loadTaskStats() {
   loading.value = true;
+  resetLegendToggle();
   try {
     const params = buildNodeParams();
     const [patrolRes, hazardRes, maintRes] = await Promise.all([
@@ -391,44 +396,7 @@ async function loadTaskStats() {
   }
 }
 
-function onMaintChartClick(chartKey, payload) {
-  // const statusKey = payload?.key;
-  // if (!statusKey || !payload?.value) return;
 
-  // if (
-  //   showTaskPopup.value &&
-  //   isSameStatTaskSelection(activeChartSelection.value, chartKey, statusKey)
-  // ) {
-  //   closeTaskPopup();
-  //   return;
-  // }
-
-  // const chartTitleMap = {
-  //   repair: t('device.taskStatRepair'),
-  //   maintenance: t('device.taskStatMaintenance'),
-  // };
-  // const statusLabelMap = {
-  //   pending: t('device.taskStatPendingExecute'),
-  //   executed: t('device.taskStatExecuted'),
-  //   acceptance: t('device.taskStatPendingAcceptance'),
-  // };
-
-  // activeChartSelection.value = { chartKey, statusKey };
-  // taskPopupTitle.value = `${chartTitleMap[chartKey] || ''} · ${statusLabelMap[statusKey] || ''}`;
-  // taskPopupQuery.value = {
-  //   orgId: statQuery.orgId.value,
-  //   selectedObject: statQuery.selectedObject.value,
-  //   dateRange: statQuery.dateRange.value,
-  //   chartKey,
-  //   statusKey,
-  // };
-  // showTaskPopup.value = true;
-}
-
-function closeTaskPopup() {
-  showTaskPopup.value = false;
-  activeChartSelection.value = null;
-}
 
 function onSelectObject() {
   uni.navigateTo({
@@ -685,6 +653,22 @@ onShow(() => {
   display: flex;
   align-items: center;
   gap: 8rpx;
+}
+
+.legend-item--hover {
+  opacity: 0.88;
+}
+
+.legend-item--inactive {
+  opacity: 0.45;
+
+  .legend-dot {
+    background-color: #cccccc !important;
+  }
+
+  .legend-text {
+    color: #cccccc;
+  }
 }
 
 .legend-dot {

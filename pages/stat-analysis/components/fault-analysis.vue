@@ -22,20 +22,20 @@
 
         <view class="distribution-panel">
 
-          <StatDonutChart variant="fault-distribution" :segments="distributionStat.items" height="380rpx" />
+          <StatDonutChart variant="fault-distribution" :segments="filterVisibleSegments(distributionStat.items)"
+            height="380rpx" />
 
           <view class="distribution-legend">
 
-            <view v-for="item in distributionStat.items" :key="item.key" class="distribution-legend__item">
+            <view v-for="item in distributionStat.items" :key="item.key" class="distribution-legend__item"
+              :class="{ 'distribution-legend__item--inactive': isLegendHidden(item.key) }"
+              hover-class="distribution-legend__item--hover" :hover-stay-time="100" @click="toggleLegend(item.key)">
 
               <view class="distribution-legend__dot" :style="{ backgroundColor: item.color }" />
 
               <view class="distribution-legend__content">
-
                 <text class="distribution-legend__label">{{ item.label }}</text>
-
                 <text class="distribution-legend__value">{{ item.count }}</text>
-
               </view>
 
             </view>
@@ -104,6 +104,8 @@ import { calcPercent } from '@/utils/stat-date.js';
 
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
 
+import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
+
 import StatContentScroll from './stat-content-scroll.vue';
 
 import StatDonutChart from './stat-donut-chart.vue';
@@ -123,6 +125,13 @@ const loading = ref(false);
 const distributionStat = ref({ items: [] });
 
 const rankStat = ref({ items: [], maxValue: 1 });
+
+const {
+  isLegendHidden,
+  toggleLegend,
+  filterVisibleSegments,
+  resetLegendToggle,
+} = useStatLegendToggle();
 
 
 
@@ -197,6 +206,8 @@ async function loadData() {
   if (!statQuery) return;
 
   loading.value = true;
+
+  resetLegendToggle();
 
   try {
 
@@ -320,15 +331,11 @@ watch(
 
 
 .distribution-legend {
-
+  // background: red;
   display: flex;
-
   flex-direction: column;
-
   justify-content: center;
-
   gap: 28rpx;
-
   flex-shrink: 0;
 
   width: 216rpx;
@@ -340,12 +347,44 @@ watch(
 
 
 .distribution-legend__item {
-
   display: flex;
-
   align-items: center;
-
   gap: 14rpx;
+  // background: blue;
+
+}
+
+
+
+.distribution-legend__item--hover {
+
+  opacity: 0.88;
+
+}
+
+
+
+.distribution-legend__item--inactive {
+
+  opacity: 0.45;
+
+
+
+  .distribution-legend__dot {
+
+    background-color: #cccccc !important;
+
+  }
+
+
+
+  .distribution-legend__label,
+
+  .distribution-legend__value {
+
+    color: #cccccc;
+
+  }
 
 }
 
@@ -367,18 +406,13 @@ watch(
 
 .distribution-legend__content {
 
-  flex: 1;
-
+  // flex: 1;
+  width: 140rpx;
   min-width: 0;
-
   display: flex;
-
   align-items: center;
-
   justify-content: space-between;
-
   gap: 12rpx;
-
 }
 
 
