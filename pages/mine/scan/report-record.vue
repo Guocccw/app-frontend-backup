@@ -1,6 +1,6 @@
 <template>
   <view class="record-page">
-    <custom-nav-bar title="上报记录" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('mine.scanReportRecord')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view
       scroll-y
@@ -15,13 +15,13 @@
         <u-loading-icon mode="circle" size="40"></u-loading-icon>
       </view>
 
-      <u-empty v-else-if="!records.length" mode="list" text="暂无上报记录" margin-top="160"></u-empty>
+      <u-empty v-else-if="!records.length" mode="list" :text="t('mine.scanNoReportRecord')" margin-top="160"></u-empty>
 
       <view v-else class="record-list">
         <view v-for="item in records" :key="item.id" class="record-card">
           <view class="card-top">
             <view class="title-group">
-              <text class="type-label">上报类型</text>
+              <text class="type-label">{{ t('mine.scanReportType') }}</text>
               <text class="card-title">{{ item.reportTypeName }}</text>
               <text class="status-tag" :class="item.statusClass">{{ item.statusLabel }}</text>
             </view>
@@ -32,8 +32,8 @@
           </view>
 
           <view class="description-box">
-            <text class="description-label">问题描述</text>
-            <text class="description-text">{{ item.description || '未填写' }}</text>
+            <text class="description-label">{{ t('mine.scanIssueDescription') }}</text>
+            <text class="description-text">{{ item.description || t('mine.scanNotFilled') }}</text>
           </view>
 
           <view class="card-bottom">
@@ -42,8 +42,8 @@
                 <uni-icons type="location-filled" color="#1778fd" size="16" />
               </view>
               <view class="area-copy">
-                <text class="area-label">发现区域</text>
-                <text class="area-text">{{ item.areaText || '未填写' }}</text>
+                <text class="area-label">{{ t('mine.scanDiscoveryArea') }}</text>
+                <text class="area-text">{{ item.areaText || t('mine.scanNotFilled') }}</text>
               </view>
             </view>
 
@@ -64,8 +64,8 @@
         </view>
 
         <view class="load-more-wrap">
-          <text v-if="loadingMore" class="load-more-text">加载中...</text>
-          <text v-else-if="noMore" class="load-more-text">没有更多了</text>
+          <text v-if="loadingMore" class="load-more-text">{{ t('mine.scanLoadingMore') }}</text>
+          <text v-else-if="noMore" class="load-more-text">{{ t('mine.scanNoMore') }}</text>
         </view>
       </view>
     </scroll-view>
@@ -74,12 +74,14 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { API } from '@/api'
 import { userInfoStore } from '@/stores/user.js'
 import { useConfigStore } from '@/stores/config'
 
 const userStore = userInfoStore()
 const configStore = useConfigStore()
+const { t } = useI18n()
 
 const records = ref([])
 const loading = ref(false)
@@ -90,16 +92,16 @@ const page = ref(0)
 const pageSize = 10
 
 const reportTypeMap = {
-  pitfall: '隐患',
-  violation: '违章',
+  pitfall: 'mine.scanReportTypePitfall',
+  violation: 'mine.scanReportTypeViolation',
 }
 
 const wfStatusMap = {
-  0: { label: '待处理', className: 'status-pending' },
-  1: { label: '处理中', className: 'status-running' },
-  2: { label: '已处理', className: 'status-done' },
-  3: { label: '已关闭', className: 'status-closed' },
-  4: { label: '已驳回', className: 'status-rejected' },
+  0: { labelKey: 'mine.scanStatusPending', className: 'status-pending' },
+  1: { labelKey: 'mine.scanStatusRunning', className: 'status-running' },
+  2: { labelKey: 'mine.scanStatusDone', className: 'status-done' },
+  3: { labelKey: 'mine.scanStatusClosed', className: 'status-closed' },
+  4: { labelKey: 'mine.scanStatusRejected', className: 'status-rejected' },
 }
 
 const pickFirst = (source, keys) => {
@@ -155,16 +157,17 @@ const formatDateTime = value => {
 const normalizeRecord = item => {
   const attachments = Array.isArray(item.images?.attachments) ? item.images.attachments : []
   const imageCandidates = buildImageCandidates(attachments[0])
-  const reportTypeName = reportTypeMap[item.reportType] || item.reportType || '上报'
+  const reportTypeName = reportTypeMap[item.reportType] ? t(reportTypeMap[item.reportType]) : item.reportType || t('mine.scanReportFallback')
   const status = wfStatusMap[String(item.wfStatus)] || {
-    label: item.nodeName || '待处理',
+    labelKey: '',
+    label: item.nodeName || t('mine.scanStatusPending'),
     className: 'status-pending',
   }
 
   return {
     id: item.id,
     reportTypeName,
-    statusLabel: status.label,
+    statusLabel: status.labelKey ? t(status.labelKey) : status.label,
     statusClass: status.className,
     reportTimeLabel: formatDateTime(item.reportTime || item.createdDate),
     description: item.description || '',
@@ -180,7 +183,7 @@ const fetchRecords = async (reset = false) => {
   const orgId = resolveOrgId()
   const reporterAccountId = resolveReporterAccountId()
   if (!orgId || !reporterAccountId) {
-    uni.showToast({ title: !orgId ? '未获取到组织信息' : '未获取到用户信息', icon: 'none' })
+    uni.showToast({ title: !orgId ? t('mine.scanOrgMissing') : t('mine.scanUserMissing'), icon: 'none' })
     records.value = []
     noMore.value = true
     loading.value = false
@@ -210,7 +213,7 @@ const fetchRecords = async (reset = false) => {
     noMore.value = totalPages ? page.value >= totalPages - 1 : list.length < pageSize
   } catch (error) {
     console.error('获取上报记录失败', error)
-    uni.showToast({ title: error?.message || '加载上报记录失败', icon: 'none' })
+    uni.showToast({ title: error?.message || t('mine.scanLoadReportRecordFail'), icon: 'none' })
     if (page.value === 0) records.value = []
     noMore.value = true
   } finally {

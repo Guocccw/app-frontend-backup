@@ -1,6 +1,6 @@
 <template>
   <view class="scan-page">
-    <custom-nav-bar title="扫码" :tintColor="'#fff'" class="nav-bar" />
+    <custom-nav-bar :title="$t('mine.scan')" :tintColor="'#fff'" class="nav-bar" />
 
     <view class="overlay-container">
       <view class="scan-window">
@@ -13,18 +13,19 @@
     </view>
 
     <view class="footer-safe-area">
-      <text class="hint-text">将二维码放入框内，即可自动扫描</text>
+      <text class="hint-text">{{ $t('mine.scanHint') }}</text>
     </view>
 
     <view class="bottom-nav">
-      <view class="nav-item active">扫码</view>
-      <view class="nav-item" @tap="goQuickReport">随手拍</view>
+      <view class="nav-item active">{{ $t('mine.scan') }}</view>
+      <view class="nav-item" @tap="goQuickReport">{{ $t('mine.quickReport') }}</view>
     </view>
   </view>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { $t } from '@/locale/index.js'
 
 let barcode = null
 const isReady = ref(false)
@@ -62,7 +63,7 @@ const createBarcode = (top, height) => {
 
     barcode.onmarked = (type, result) => {
       uni.vibrateShort()
-      uni.showToast({ title: '扫码成功' })
+      uni.showToast({ title: $t('mine.scanSuccess') })
       setTimeout(() => closeScan(), 800)
     }
 
