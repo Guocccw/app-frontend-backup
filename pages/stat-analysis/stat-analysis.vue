@@ -39,7 +39,8 @@
             <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ inspectionStat.total }}</text>
           </view>
           <view class="stat-row">
-            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col">
+            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col"
+              hover-class="stat-col--hover" :hover-stay-time="100" @click="onInspectionStatClick(item.key)">
               <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
@@ -52,7 +53,8 @@
             <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ hazardStat.total }}</text>
           </view>
           <view class="stat-row">
-            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col">
+            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col"
+              hover-class="stat-col--hover" :hover-stay-time="100" @click="onHazardStatClick(item.key)">
               <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
@@ -60,22 +62,26 @@
         </view>
 
         <view class="card card--last">
-          <view class="card-head">
+          <view class="card-head card-head--clickable" hover-class="card-head--hover" :hover-stay-time="100"
+            @click="onMaintRepairClick()">
             <text class="card-title">{{ $t('device.taskStatMaintRepairTitle') }}</text>
             <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ maintRepairStat.total }}</text>
           </view>
 
           <view class="legend-row">
-            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item">
+            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item"
+              :class="{ 'legend-item--inactive': isLegendHidden(item.key) }" hover-class="legend-item--hover"
+              :hover-stay-time="100" @click.stop="toggleLegend(item.key)">
               <view class="legend-dot" :style="{ backgroundColor: item.color }" />
               <text class="legend-text">{{ item.label }}</text>
             </view>
           </view>
 
           <view class="chart-row">
-            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box">
-              <StatDonutChart :segments="chart.segments" :center-title="chart.title" :center-value="chart.total"
-                @segment-click="payload => onMaintChartClick(chart.key, payload)" />
+            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box"
+              hover-class="chart-box--hover" :hover-stay-time="100" @click="onMaintRepairClick(chart.key)">
+              <StatDonutChart :segments="filterVisibleSegments(chart.segments)" :center-title="chart.title"
+                :center-value="sumVisibleSegments(chart.segments)" />
             </view>
           </view>
         </view>
@@ -91,8 +97,7 @@
     <StatDateSpanPopup :show="showDatePopup" :current-date="currentDate" :cur-span-id="curSpan.id"
       :span-options="spanOptions" @close="showDatePopup = false" @confirm="onDateConfirm" />
 
-    <StatTaskListPopup :show="showTaskPopup" :title="taskPopupTitle" :query-context="taskPopupQuery"
-      @close="closeTaskPopup" />
+
   </view>
 </template>
 
@@ -110,15 +115,21 @@ import AlarmAnalysis from './components/alarm-analysis.vue';
 import StatContentScroll from './components/stat-content-scroll.vue';
 import StatDateSpanPopup from './components/stat-date-span-popup.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
-import StatTaskListPopup from './components/stat-task-list-popup.vue';
-import { useStatQuery, STAT_QUERY_KEY } from './composables/use-stat-query.js';
+import {
+  useStatQuery,
+  STAT_QUERY_KEY,
+  STAT_INSPECTION_LIST_CONTEXT_KEY,
+  STAT_HAZARD_LIST_CONTEXT_KEY,
+  STAT_WORK_ORDER_LIST_CONTEXT_KEY,
+} from './composables/use-stat-query.js';
+import { useStatLegendToggle } from './composables/use-stat-legend-toggle.js';
 import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
-import { isSameStatTaskSelection } from './utils/task-search.js';
 
 const { t } = useI18n();
 
 const statQuery = useStatQuery();
 const {
+  selectedObject,
   curSpan,
   currentDate,
   loading,
@@ -137,14 +148,17 @@ provide(STAT_QUERY_KEY, statQuery);
 
 const activeTab = ref('task');
 const showDatePopup = ref(false);
-const showTaskPopup = ref(false);
-const taskPopupTitle = ref('');
-const taskPopupQuery = ref(null);
-const activeChartSelection = ref(null);
 
 const inspectionStat = ref(createEmptyInspectionStat());
 const hazardStat = ref(createEmptyHazardStat());
 const maintRepairStat = ref(createEmptyMaintRepairStat());
+const {
+  isLegendHidden,
+  toggleLegend,
+  filterVisibleSegments,
+  sumVisibleSegments,
+  resetLegendToggle,
+} = useStatLegendToggle();
 
 const tabs = computed(() => [
   { key: 'task', label: t('device.taskStatTabTask') },
@@ -370,6 +384,7 @@ function mapMaintRepairStat(data) {
 
 async function loadTaskStats() {
   loading.value = true;
+  resetLegendToggle();
   try {
     const params = buildNodeParams();
     const [patrolRes, hazardRes, maintRes] = await Promise.all([
@@ -391,48 +406,77 @@ async function loadTaskStats() {
   }
 }
 
-function onMaintChartClick(chartKey, payload) {
-  // const statusKey = payload?.key;
-  // if (!statusKey || !payload?.value) return;
 
-  // if (
-  //   showTaskPopup.value &&
-  //   isSameStatTaskSelection(activeChartSelection.value, chartKey, statusKey)
-  // ) {
-  //   closeTaskPopup();
-  //   return;
-  // }
-
-  // const chartTitleMap = {
-  //   repair: t('device.taskStatRepair'),
-  //   maintenance: t('device.taskStatMaintenance'),
-  // };
-  // const statusLabelMap = {
-  //   pending: t('device.taskStatPendingExecute'),
-  //   executed: t('device.taskStatExecuted'),
-  //   acceptance: t('device.taskStatPendingAcceptance'),
-  // };
-
-  // activeChartSelection.value = { chartKey, statusKey };
-  // taskPopupTitle.value = `${chartTitleMap[chartKey] || ''} · ${statusLabelMap[statusKey] || ''}`;
-  // taskPopupQuery.value = {
-  //   orgId: statQuery.orgId.value,
-  //   selectedObject: statQuery.selectedObject.value,
-  //   dateRange: statQuery.dateRange.value,
-  //   chartKey,
-  //   statusKey,
-  // };
-  // showTaskPopup.value = true;
-}
-
-function closeTaskPopup() {
-  showTaskPopup.value = false;
-  activeChartSelection.value = null;
-}
 
 function onSelectObject() {
   uni.navigateTo({
     url: '/pages/stat-analysis/stat-object-selector',
+  });
+}
+
+const INSPECTION_LIST_TAB_MAP = {
+  pending: 'pending',
+  missed: 'missed',
+  done: 'done',
+};
+
+function onInspectionStatClick(statusKey) {
+  const tab = INSPECTION_LIST_TAB_MAP[statusKey];
+  if (!tab) return;
+
+  uni.setStorageSync(STAT_INSPECTION_LIST_CONTEXT_KEY, {
+    selectedObject: selectedObject.value,
+    curSpan: curSpan.value,
+    currentDate: currentDate.value,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: `/pages/stat-analysis/inspection-list?tab=${tab}`,
+  });
+}
+
+const HAZARD_LIST_TAB_MAP = {
+  processed: 'processed',
+  audited: 'audited',
+  accepted: 'accepted',
+};
+
+function onHazardStatClick(statusKey) {
+  const tab = HAZARD_LIST_TAB_MAP[statusKey];
+  if (!tab) return;
+
+  uni.setStorageSync(STAT_HAZARD_LIST_CONTEXT_KEY, {
+    selectedObject: selectedObject.value,
+    curSpan: curSpan.value,
+    currentDate: currentDate.value,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: `/pages/stat-analysis/hidden-danger-list?tab=${tab}`,
+  });
+}
+
+const WORK_ORDER_TYPE_TAB_MAP = {
+  repair: 'repair',
+  maintenance: 'maintenance',
+};
+
+function onMaintRepairClick(chartKey) {
+  const typeTab = chartKey ? WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all' : 'all';
+
+  uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
+    selectedObject: selectedObject.value,
+    curSpan: curSpan.value,
+    currentDate: currentDate.value,
+    typeTab,
+    time: Date.now(),
+  });
+
+  const query = typeTab === 'all' ? '' : `?tab=${typeTab}`;
+  uni.navigateTo({
+    url: `/pages/stat-analysis/work-order-list/work-order-list${query}`,
   });
 }
 
@@ -623,6 +667,14 @@ onShow(() => {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24rpx;
+
+  &--clickable {
+    cursor: pointer;
+  }
+
+  &--hover {
+    opacity: 0.88;
+  }
 }
 
 .card-title {
@@ -658,6 +710,10 @@ onShow(() => {
   }
 }
 
+.stat-col--hover {
+  opacity: 0.88;
+}
+
 .stat-percent {
   font-size: 52rpx;
   font-weight: 700;
@@ -687,6 +743,22 @@ onShow(() => {
   gap: 8rpx;
 }
 
+.legend-item--hover {
+  opacity: 0.88;
+}
+
+.legend-item--inactive {
+  opacity: 0.45;
+
+  .legend-dot {
+    background-color: #cccccc !important;
+  }
+
+  .legend-text {
+    color: #cccccc;
+  }
+}
+
 .legend-dot {
   width: 12rpx;
   height: 12rpx;
@@ -711,5 +783,9 @@ onShow(() => {
   min-width: 0;
   display: flex;
   justify-content: center;
+}
+
+.chart-box--hover {
+  opacity: 0.88;
 }
 </style>

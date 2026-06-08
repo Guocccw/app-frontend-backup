@@ -119,6 +119,7 @@
 import { ref, computed } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
+import { buildBugReportOssDownloadUrl } from './utils/bug-report-attachment.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
@@ -215,7 +216,7 @@ const parseAttachments = (pkg) => {
 	let audioUrl = '';
 	let audioDuration = '';
 	for (const att of pkg?.attachments || []) {
-		const url = buildOssDownloadUrl(att?.no || att?.url);
+		const url = buildBugReportOssDownloadUrl(att?.no) || buildOssDownloadUrl(att?.no || att?.url);
 		if (!url) continue;
 		const type = String(att?.type || '').toLowerCase();
 		if (type === 'picture') {

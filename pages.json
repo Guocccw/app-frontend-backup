@@ -620,7 +620,28 @@
       "style": {
         "navigationBarTitleText": ""
       }
-    }
+    },
+    {
+      "path": "pages/stat-analysis/inspection-list",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/stat-analysis/hidden-danger-list",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+	},
+	{
+		"path": "pages/stat-analysis/work-order-list/work-order-list",
+		"style": {
+			"navigationBarTitleText": "",
+			"disableScroll": true
+		}
+	}
   ],
   "tabBar": {
     "color": "#7D8BBB",

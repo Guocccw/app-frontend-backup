@@ -12,20 +12,17 @@
         <view class="card-toolbar">
           <view class="include-row">
             <text class="include-row__text">{{ $t('device.alarmStatIncludeChildren') }}</text>
-            <u-switch
-              v-model="includeChildren"
-              size="20"
-              active-color="#1677ff"
-              inactive-color="#dcdfe6"
-              @change="loadData"
-            />
+            <u-switch v-model="includeChildren" size="20" active-color="#1677ff" inactive-color="#dcdfe6"
+              @change="loadData" />
           </view>
           <view class="chart-legend">
-            <view class="chart-legend__item">
+            <view class="chart-legend__item" :class="{ 'chart-legend__item--inactive': isLegendHidden('count') }"
+              hover-class="chart-legend__item--hover" :hover-stay-time="100" @click="toggleLegend('count')">
               <view class="chart-legend__rect chart-legend__rect--count" />
               <text class="chart-legend__text">{{ $t('device.alarmStatCountLegend') }}</text>
             </view>
-            <view class="chart-legend__item">
+            <view class="chart-legend__item" :class="{ 'chart-legend__item--inactive': isLegendHidden('percent') }"
+              hover-class="chart-legend__item--hover" :hover-stay-time="100" @click="toggleLegend('percent')">
               <view class="chart-legend__line" />
               <text class="chart-legend__text">{{ $t('device.alarmStatPercentLegend') }}</text>
             </view>
@@ -65,6 +62,7 @@ import * as echarts from 'echarts';
 import { API } from '@/api/index.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
@@ -74,6 +72,12 @@ const includeChildren = ref(true);
 const frequencyChartRef = ref(null);
 const frequencyStat = ref({ categories: [], counts: [], percents: [] });
 const durationStat = ref({ maxValue: 1, axisTicks: [0], items: [] });
+const {
+  hiddenKeys,
+  isLegendHidden,
+  toggleLegend,
+  resetLegendToggle,
+} = useStatLegendToggle();
 
 function formatDurationHours(seconds) {
   return Math.max(Math.round(Number(seconds || 0) / 3600), 0);
@@ -116,6 +120,36 @@ function mapDurationStat(rows) {
 }
 
 function buildFrequencyOption() {
+  const series = [];
+  if (!isLegendHidden('count')) {
+    series.push({
+      name: t('device.alarmStatCountLegend'),
+      type: 'bar',
+      barWidth: 18,
+      itemStyle: {
+        color: '#1677ff',
+        borderRadius: [2, 2, 0, 0],
+      },
+      data: frequencyStat.value.counts,
+    });
+  }
+  if (!isLegendHidden('percent')) {
+    series.push({
+      name: t('device.alarmStatPercentLegend'),
+      type: 'line',
+      yAxisIndex: 1,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 5,
+      lineStyle: {
+        color: '#ff8a00',
+        width: 2,
+      },
+      itemStyle: { color: '#ff8a00' },
+      data: frequencyStat.value.percents,
+    });
+  }
+
   return {
     animation: false,
     grid: {
@@ -162,32 +196,7 @@ function buildFrequencyOption() {
         splitLine: { show: false },
       },
     ],
-    series: [
-      {
-        name: t('device.alarmStatCountLegend'),
-        type: 'bar',
-        barWidth: 18,
-        itemStyle: {
-          color: '#1677ff',
-          borderRadius: [2, 2, 0, 0],
-        },
-        data: frequencyStat.value.counts,
-      },
-      {
-        name: t('device.alarmStatPercentLegend'),
-        type: 'line',
-        yAxisIndex: 1,
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 5,
-        lineStyle: {
-          color: '#ff8a00',
-          width: 2,
-        },
-        itemStyle: { color: '#ff8a00' },
-        data: frequencyStat.value.percents,
-      },
-    ],
+    series,
   };
 }
 
@@ -211,6 +220,7 @@ function buildDurationBarStyle(value) {
 async function loadData() {
   if (!statQuery) return;
   loading.value = true;
+  resetLegendToggle();
   try {
     const params = statQuery.buildAlarmParams({ hasChild: includeChildren.value });
     const [frequencyRes, durationRes] = await Promise.all([
@@ -237,6 +247,10 @@ watch(
   },
   { immediate: true }
 );
+
+watch(hiddenKeys, () => {
+  refreshFrequencyChart();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -303,6 +317,23 @@ watch(
   display: flex;
   align-items: center;
   gap: 8rpx;
+}
+
+.chart-legend__item--hover {
+  opacity: 0.88;
+}
+
+.chart-legend__item--inactive {
+  opacity: 0.45;
+
+  .chart-legend__rect,
+  .chart-legend__line {
+    background: #cccccc !important;
+  }
+
+  .chart-legend__text {
+    color: #cccccc;
+  }
 }
 
 .chart-legend__rect {
@@ -377,5 +408,4 @@ watch(
   color: #999999;
   line-height: 28rpx;
 }
-
 </style>

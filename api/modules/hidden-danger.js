@@ -1,4 +1,4 @@
-import { DELETE, GET, POST, PUT } from '../service.js';
+import { DELETE, GET, POST, PUT, UPLOAD } from '../service.js';
 
 // 统计工作流各状态数量
 export const getBugReportWorkFlowCountStateNum = async (params = {}) => {
@@ -132,6 +132,20 @@ export const deleteReport = async (params = {}) => {
   const { id = null } = params;
   return await DELETE(`/imom-business-equipment/w/bugReports/${id}/delete`, {});
 };
+
+const BUG_REPORT_UPLOAD_PATH =
+  '/file/leapower-oss/upload/imom-business-equipment/opBugManage?';
+
+/** 隐患登记附件上传（与旧版 attadd + opBugManage 一致） */
+export const uploadBugReportAttachments = async (params = {}) =>
+  UPLOAD(BUG_REPORT_UPLOAD_PATH, params, {
+    timeout: 120000,
+    hideLoading: true,
+    header: {
+      'terminal-type': 'OPEX',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  });
 
 /** 故障信息列表（多选弹框，与旧版 listMulti from=fault 一致） */
 export const getFaults = async (params = {}) => {

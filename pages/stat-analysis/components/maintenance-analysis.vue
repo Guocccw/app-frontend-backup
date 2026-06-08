@@ -8,13 +8,12 @@
       <view class="card">
         <text class="card-title">{{ $t('device.maintStatReminderTitle') }}</text>
         <view class="reminder-panel">
-          <StatDonutChart variant="maint-reminder" :segments="reminderStat.items" height="360rpx" />
+          <StatDonutChart variant="maint-reminder" :segments="filterVisibleSegments(reminderStat.items)"
+            height="360rpx" />
           <view class="reminder-legend">
-            <view
-              v-for="item in reminderStat.items"
-              :key="item.key"
-              class="reminder-legend__item"
-            >
+            <view v-for="item in reminderStat.items" :key="item.key" class="reminder-legend__item"
+              :class="{ 'reminder-legend__item--inactive': isLegendHidden(item.key) }"
+              hover-class="reminder-legend__item--hover" :hover-stay-time="100" @click="toggleLegend(item.key)">
               <view class="reminder-legend__dot" :style="{ backgroundColor: item.color }" />
               <view class="reminder-legend__content">
                 <text class="reminder-legend__label">{{ item.label }}</text>
@@ -29,7 +28,9 @@
         <view class="card-head">
           <text class="card-title">{{ $t('device.maintStatOilTitle') }} {{ $t('device.maintStatOilTopN') }}</text>
           <view class="oil-legend">
-            <view v-for="item in oilStat.legend" :key="item.key" class="oil-legend__item">
+            <view v-for="item in oilStat.legend" :key="item.key" class="oil-legend__item"
+              :class="{ 'oil-legend__item--inactive': isLegendHidden(item.key) }" hover-class="oil-legend__item--hover"
+              :hover-stay-time="100" @click="toggleLegend(item.key)">
               <view class="oil-legend__rect" :style="{ backgroundColor: item.color }" />
               <text class="oil-legend__text">{{ item.label }}</text>
             </view>
@@ -41,11 +42,11 @@
           <view v-for="(item, index) in oilStat.items" :key="index" class="oil-item">
             <text class="oil-item__name">{{ item.name }}</text>
             <view class="oil-bars">
-              <view class="oil-bar-row">
-                <view class="oil-bar oil-bar--standard" :style="buildBarStyle(item.standard, oilStat.maxValue)" />
+              <view v-if="!isLegendHidden('standard')" class="oil-bar-row">
+                <view class="oil-bar oil-bar--standard" :style="buildBarStyle(item.standard, visibleOilMaxValue)" />
               </view>
-              <view class="oil-bar-row">
-                <view class="oil-bar oil-bar--actual" :style="buildBarStyle(item.actual, oilStat.maxValue)" />
+              <view v-if="!isLegendHidden('actual')" class="oil-bar-row">
+                <view class="oil-bar oil-bar--actual" :style="buildBarStyle(item.actual, visibleOilMaxValue)" />
               </view>
             </view>
           </view>
@@ -57,21 +58,40 @@
 </template>
 
 <script setup>
-import { inject, ref, watch } from 'vue';
+import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { calcPercent } from '@/utils/stat-date.js';
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
 import { buildBarStyle, STAT_MAINT_REMINDER_COLORS } from '../utils/chart.js';
 
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
+const {
+  isLegendHidden,
+  toggleLegend,
+  filterVisibleSegments,
+  resetLegendToggle,
+} = useStatLegendToggle();
 
 const loading = ref(false);
 const reminderStat = ref(createEmptyReminderStat());
 const oilStat = ref(createEmptyOilStat());
+
+const visibleOilMaxValue = computed(() => {
+  const showStandard = !isLegendHidden('standard');
+  const showActual = !isLegendHidden('actual');
+  const values = oilStat.value.items.flatMap(item => {
+    const list = [];
+    if (showStandard) list.push(item.standard);
+    if (showActual) list.push(item.actual);
+    return list;
+  });
+  return Math.max(...values, 1);
+});
 
 function createEmptyReminderStat() {
   return {
@@ -179,6 +199,7 @@ function mapOilStat(data) {
 async function loadData() {
   if (!statQuery) return;
   loading.value = true;
+  resetLegendToggle();
   try {
     const params = statQuery.buildTypeLevelParams({ hasChild: true });
     const [reminderRes, oilRes] = await Promise.all([
@@ -268,6 +289,23 @@ watch(
   gap: 14rpx;
 }
 
+.reminder-legend__item--hover {
+  opacity: 0.88;
+}
+
+.reminder-legend__item--inactive {
+  opacity: 0.45;
+
+  .reminder-legend__dot {
+    background-color: #cccccc !important;
+  }
+
+  .reminder-legend__label,
+  .reminder-legend__value {
+    color: #cccccc;
+  }
+}
+
 .reminder-legend__dot {
   width: 12rpx;
   height: 12rpx;
@@ -276,7 +314,8 @@ watch(
 }
 
 .reminder-legend__content {
-  flex: 1;
+  // flex: 1;
+  width: 140rpx;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -311,6 +350,22 @@ watch(
   display: flex;
   align-items: center;
   gap: 8rpx;
+}
+
+.oil-legend__item--hover {
+  opacity: 0.88;
+}
+
+.oil-legend__item--inactive {
+  opacity: 0.45;
+
+  .oil-legend__rect {
+    background-color: #cccccc !important;
+  }
+
+  .oil-legend__text {
+    color: #cccccc;
+  }
 }
 
 .oil-legend__rect {
@@ -365,5 +420,4 @@ watch(
 .oil-bar--actual {
   background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
 }
-
 </style>

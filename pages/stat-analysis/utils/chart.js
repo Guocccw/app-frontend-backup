@@ -131,8 +131,7 @@ function sortFaultDistSegments(segments) {
 function buildDistributionDonutOption(segments, options = {}) {
   const {
     emptyColor = '#eef1f6',
-    sortSegments = segs =>
-      (segs || []).filter(item => Number(item.value) > 0),
+    sortSegments = segs => (segs || []).filter(item => Number(item.value) > 0),
     center = ['40%', '50%'],
     radius = ['48%', '68%'],
   } = options;
@@ -424,4 +423,3 @@ export function buildBarStyle(value, maxValue) {
   const width = maxValue ? Math.max((value / maxValue) * 100, 8) : 0;
   return { width: `${width}%` };
 }
-
