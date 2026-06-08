@@ -20,7 +20,8 @@
       <view v-for="item in list" :key="item.id" class="selector-row" @tap="selectItem(item)">
         <view class="selector-main">
           <text class="selector-title">{{ formatDateTime(item.start) }}</text>
-          <text class="selector-subtitle">持续 {{ formatDuration(item.duration) }} · {{ item.status === 0 ? '进行中' : '已结束' }}</text>
+          <text class="selector-subtitle">持续 {{ formatDuration(item.duration) }} · {{ item.status === 0 ? '进行中' : '已结束'
+            }}</text>
         </view>
         <uni-icons type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
       </view>
@@ -32,11 +33,15 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 
+
+// 存储与上下文常量
 const SELECTION_KEY = 'abnormalReportSelection';
 
+// 页面状态
 const orgId = ref('');
 const areaNode = ref(null);
 const equipmentNode = ref(null);
@@ -46,12 +51,14 @@ const pageNo = ref(0);
 const pageSize = ref(10);
 const hasMore = ref(true);
 
+// 派生状态
 const areaLabel = computed(() => areaNode.value?.name || '请选择异常区域');
 const equipmentLabel = computed(() => {
   if (!equipmentNode.value) return '请选择异常设备';
   return `${equipmentNode.value.code ? `【${equipmentNode.value.code}】` : ''}${equipmentNode.value.name || ''}`;
 });
 
+// 工具函数
 const parseJsonOption = value => {
   if (!value) return null;
   try {
@@ -102,6 +109,7 @@ const buildParams = () => ({
   pageSize: pageSize.value,
 });
 
+// 业务函数
 const loadData = async ({ reset = false } = {}) => {
   if (!orgId.value || !areaNode.value?.id || !equipmentNode.value?.id || loading.value) return;
   if (reset) {
@@ -142,6 +150,7 @@ const selectItem = item => {
   uni.navigateBack();
 };
 
+// 生命周期
 onLoad(async options => {
   orgId.value = options?.orgId || '';
   areaNode.value = parseJsonOption(options?.area);
@@ -173,7 +182,7 @@ onLoad(async options => {
   gap: 20rpx;
 }
 
-.info-row + .info-row {
+.info-row+.info-row {
   margin-top: 12rpx;
 }
 

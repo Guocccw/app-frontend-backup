@@ -23,8 +23,11 @@
 import { computed, ref } from 'vue';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 
+// Mose 开发
+// 存储与上下文常量
 const STOP_VIEW_STORAGE_PREFIX = 'stopRecordView:';
 
+// 页面状态
 const storageKey = ref('');
 const orgId = ref('');
 const nodeId = ref('');
@@ -33,6 +36,7 @@ const stopRecord = ref({});
 const areaNode = ref({});
 const selectedPath = ref([]);
 
+// 字典映射
 const stopTypeMap = {
   exception: '异常停机',
   normal: '正常停机',
@@ -45,6 +49,7 @@ const stopReasonTypeMap = {
   TECHNOLOGY: '工艺',
 };
 
+// 工具函数
 const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
@@ -103,6 +108,7 @@ const formatDuration = value => {
   return parts.join('');
 };
 
+// 派生状态
 const equipmentLabel = computed(() => {
   const equipment = stopRecord.value?.equipmentDTO || {};
   return valueOrFallback(
@@ -154,6 +160,7 @@ const detailItems = computed(() => [
   { key: 'operator', label: '操作员', value: operatorLabel.value },
 ]);
 
+// 业务函数
 const parseJsonOption = value => {
   if (!value) return null;
   try {
@@ -225,6 +232,7 @@ const goSplit = () => {
   });
 };
 
+// 生命周期
 onLoad(options => {
   orgId.value = options?.orgId || '';
   nodeId.value = options?.nodeId || '';

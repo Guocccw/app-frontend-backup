@@ -71,16 +71,20 @@ import { onLoad } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
 
+// Mose 开发
+// 存储与上下文常量
 const STOP_RECORD_STORAGE_PREFIX = 'stopRecordCreate:';
 const STOP_LOG_TYPE = '2';
 
 const userStore = userInfoStore();
 const dictStore = useDictStore();
 
+// 表单数据模型
 const form = reactive({
   remark: '',
 });
 
+// 页面状态
 const submitting = ref(false);
 const orgId = ref('');
 const nodeId = ref('');
@@ -95,6 +99,7 @@ const explainLoading = ref(false);
 const explainList = ref([]);
 const selectedExplain = ref(null);
 
+// 派生状态
 const dictCategory = computed(() => (stopType.value === 'normal' ? 'StopReason' : 'ExceptionStopReason'));
 const reasonItems = computed(() => dictStore.getItems(dictCategory.value));
 const reasonLabels = computed(() => reasonItems.value.map(getReasonLabel));
@@ -156,6 +161,7 @@ const stopTimeLines = computed(() => {
   return [`${startText} ${formatDuration(duration)}`];
 });
 
+// 工具函数
 const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
@@ -319,6 +325,7 @@ const buildPayload = () => {
   };
 };
 
+// 业务函数
 const validateForm = () => {
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
@@ -416,6 +423,7 @@ const hydrateReason = () => {
   form.remark = log.stopRemark || '';
 };
 
+// 生命周期
 onLoad(async options => {
   orgId.value = options?.orgId || '';
   nodeId.value = options?.nodeId || '';

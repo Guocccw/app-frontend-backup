@@ -134,11 +134,14 @@ import { onLoad } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
 
+// Mose 开发
+// 存储与上下文常量
 const STOP_RECORD_STORAGE_PREFIX = 'stopRecordSplit:';
 
 const userStore = userInfoStore();
 const dictStore = useDictStore();
 
+// 页面状态
 const submitting = ref(false);
 const orgId = ref('');
 const storageKey = ref('');
@@ -153,6 +156,7 @@ const explainList = ref([]);
 
 const segments = reactive([]);
 
+// 派生状态
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' > ');
   return areaNode.value?.name || '未填写';
@@ -202,6 +206,7 @@ const segmentRanges = computed(() => {
   ];
 });
 
+// 工具函数
 const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
@@ -319,6 +324,7 @@ const createSegment = index => {
   };
 };
 
+// 业务函数
 const syncSegments = () => {
   while (segments.length < segmentCount.value) segments.push(createSegment(segments.length));
   while (segments.length > segmentCount.value) segments.pop();
@@ -511,6 +517,7 @@ const handleSubmit = async () => {
   }
 };
 
+// 生命周期
 onLoad(async options => {
   orgId.value = options?.orgId || '';
   storageKey.value = options?.storageKey ? decodeURIComponent(options.storageKey) : '';

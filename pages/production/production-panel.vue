@@ -28,12 +28,16 @@
 import { onMounted, ref } from 'vue';
 import ProductionPanelMenuNode from './components/production-panel-menu-node.vue';
 
+// Mose 开发
+// 存储与上下文常量
 const ROOT_PARENT_NOS = ['appProductionPanel', 'productionPanel'];
 const BLOCKED_MENU_NO = 'opknowledgeMain';
 
+// 页面状态
 const pageLoading = ref(false);
 const treeMenus = ref([]);
 
+// 工具函数
 const normalizeAuthorizedMenus = apiResult => {
   if (Array.isArray(apiResult)) {
     return apiResult;
@@ -123,6 +127,7 @@ const buildProductionPanelTree = rows => {
   return [];
 };
 
+// 业务函数
 const loadMenus = async () => {
   pageLoading.value = true;
   try {
@@ -160,6 +165,7 @@ const onLeafClick = node => {
   });
 };
 
+// 生命周期
 onMounted(() => {
   loadMenus();
 });

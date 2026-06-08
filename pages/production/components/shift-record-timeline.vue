@@ -36,6 +36,8 @@
 </template>
 
 <script setup>
+// mose 开发
+// 组件入参
 defineProps({
   records: {
     type: Array,
@@ -55,8 +57,10 @@ defineProps({
   },
 });
 
+// 组件事件
 defineEmits(['action']);
 
+/** 判断字段是否需要上下堆叠展示，兼容停机时长相关多种后端字段名称。 */
 const isStackField = field => {
   const label = `${field?.label || ''}`.trim();
   if (!label) return false;

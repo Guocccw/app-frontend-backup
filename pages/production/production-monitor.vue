@@ -46,12 +46,13 @@
         <view v-for="item in list" :key="item.key" class="monitor-row" hover-class="monitor-row--hover"
           @click="clickNext(item)">
           <view class="monitor-row-icon" :class="{ 'monitor-row-icon--leaf': !hasChildren(item) }">
-            <u-icon :name="hasChildren(item) ? 'folder' : 'play-circle'" :color="hasChildren(item) ? '#1677ff' : '#00a37a'"
-              size="22"></u-icon>
+            <u-icon :name="hasChildren(item) ? 'folder' : 'play-circle'"
+              :color="hasChildren(item) ? '#1677ff' : '#00a37a'" size="22"></u-icon>
           </view>
           <view class="monitor-row-body">
             <text class="monitor-row-title">{{ item.name }}</text>
-            <text class="monitor-row-subtitle">{{ hasChildren(item) ? `${item.children.length} 个子项` : '点击打开监控画面' }}</text>
+            <text class="monitor-row-subtitle">{{ hasChildren(item) ? `${item.children.length} 个子项` : '点击打开监控画面'
+              }}</text>
           </view>
           <u-icon name="arrow-right" color="#9aa8c7" size="18"></u-icon>
         </view>
@@ -61,24 +62,29 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { useConfigStore } from '@/stores/config';
 import { userInfoStore } from '@/stores/user';
 
+// 存储与上下文常量
 const { t, te } = useI18n();
 const configStore = useConfigStore();
 const userStore = userInfoStore();
 
+// 页面状态
 const originalList = ref([]);
 const list = ref([]);
 const navList = ref([]);
 const loading = ref(false);
 const disFrom = ref('opMonitor');
 
+// 派生状态
 const userInfo = computed(() => userStore.userInfo || {});
 
+// 工具函数
 const pickFirst = (source, paths) => {
   for (const path of paths) {
     const value = path.split('.').reduce((acc, key) => acc?.[key], source);
@@ -150,6 +156,7 @@ const buildMonitorTree = rows => findDataByParent(sortAllAuthorizedMenus(rows), 
 
 const hasChildren = item => Array.isArray(item?.children) && item.children.length > 0;
 
+// 业务函数
 const backToRoot = () => {
   navList.value = [];
   list.value = originalList.value;
@@ -240,6 +247,7 @@ const goBack = () => {
   uni.navigateBack();
 };
 
+// 生命周期
 onLoad(options => {
   disFrom.value = options?.disFrom || 'opMonitor';
   loadMenus();
@@ -349,7 +357,7 @@ onLoad(options => {
   height: calc(100vh - 104rpx - var(--status-bar-height));
 }
 
-.breadcrumb-wrap + .monitor-scroll {
+.breadcrumb-wrap+.monitor-scroll {
   height: calc(100vh - 180rpx - var(--status-bar-height));
 }
 

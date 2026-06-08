@@ -143,14 +143,17 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, reactive, ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 
+// 存储与上下文常量
 const userStore = userInfoStore();
 const SELECTION_KEY = 'abnormalReportSelection';
 const EDIT_RECORD_KEY = 'abnormalReportEditRecord';
 
+// 表单数据模型
 const form = reactive({
   reportMode: 'new',
   sceneHandled: false,
@@ -158,10 +161,13 @@ const form = reactive({
   exceptionDesc: '',
 });
 
+// 页面上下文
 const orgId = ref('');
 const pageMode = ref('create');
 const editRecordId = ref('');
 const editRecord = ref(null);
+
+// 表单选择状态
 const areaNode = ref(null);
 const selectedPath = ref([]);
 const equipmentNode = ref(null);
@@ -170,6 +176,8 @@ const stopReason = ref(null);
 const stopDurationRecord = ref(null);
 const submitting = ref(false);
 const consumedSelectionTime = ref(0);
+
+// 弹层与搜索状态
 const showHazardPicker = ref(false);
 const hazardLoading = ref(false);
 const hazardKeyword = ref('');
@@ -183,10 +191,12 @@ const stopReasonLoading = ref(false);
 const stopReasonKeyword = ref('');
 const stopReasonList = ref([]);
 
+// 页面模式与标题
 const isEditMode = computed(() => pageMode.value === 'edit');
 const isExistingHazardMode = computed(() => form.reportMode === 'existing');
 const pageTitle = computed(() => (isEditMode.value ? '编辑异常填报' : '异常填报'));
 
+// 选择结果展示文案
 const areaLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' › ');
   return areaNode.value?.name || '请选择异常区域';
@@ -214,6 +224,7 @@ const stopTimeLabel = computed(() => {
   return `${formatDateTime(stopDurationRecord.value.start)}${stopDurationRecord.value.duration ? ` · ${formatDuration(stopDurationRecord.value.duration)}` : ''}`;
 });
 
+/** 将隐患时间戳格式化为列表展示的月日时分格式。 */
 const formatHazardDate = value => {
   if (!value && value !== 0) return '';
   const date = new Date(Number(value));
@@ -225,6 +236,7 @@ const formatHazardDate = value => {
   return `${month}-${day} ${hour}:${minute}`;
 };
 
+/** 兼容 URI 编码场景，安全解析路由参数里的 JSON 字符串。 */
 const parseJsonOption = value => {
   if (!value) return null;
   try {
@@ -239,6 +251,7 @@ const parseJsonOption = value => {
   }
 };
 
+/** 按候选字段顺序提取首个有效值，屏蔽后端字段命名差异。 */
 const pickFirst = (source, keys) => {
   for (const key of keys) {
     const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
@@ -247,6 +260,7 @@ const pickFirst = (source, keys) => {
   return '';
 };
 
+/** 生成隐患条目的设备标题，优先展示设备名，其次回退到描述或编码。 */
 const formatHazardEquipmentTitle = item => {
   const code = pickFirst(item, [
     'equipmentDTO.code',
@@ -267,6 +281,7 @@ const formatHazardEquipmentTitle = item => {
   return name || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || code || '未命名设备';
 };
 
+/** 标准化规格展示文案，统一补齐“规格：”前缀并仅取首行有效信息。 */
 const formatHazardSpec = item => {
   const spec = pickFirst(item, [
     'equipmentDTO.spec',
@@ -282,6 +297,7 @@ const formatHazardSpec = item => {
   return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
 };
 
+/** 从多个候选路径中提取首个对象类型字段，用于 DTO 兼容解析。 */
 const pickNestedObject = (source, keys) => {
   for (const key of keys) {
     const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
@@ -290,6 +306,7 @@ const pickNestedObject = (source, keys) => {
   return null;
 };
 
+/** 从隐患记录中归一化设备信息，保证后续提交和展示使用统一结构。 */
 const normalizeEquipmentFromHazard = source => {
   if (!source) return null;
   const equipment = pickNestedObject(source, [
@@ -315,6 +332,7 @@ const normalizeEquipmentFromHazard = source => {
   };
 };
 
+// 弹层候选项派生
 const hazardItems = computed(() => hazardList.value.map(item => {
   const code = item.exceptionFaultCode || item.code || item.id;
   const desc = item.bugDesc || item.exceptionDesc || item.log || item.stopRemark || item.remark || '';
@@ -337,6 +355,7 @@ const filteredHazards = computed(() => {
   return hazardItems.value.filter(item => item.searchText.toLowerCase().includes(text));
 });
 
+// 设备候选项派生
 const equipmentItems = computed(() => equipmentList.value.map(item => {
   const code = item.code || item.equipmentCode || item.uuid || '';
   const title = item.name || item.equipmentName || '未命名设备';
@@ -359,6 +378,7 @@ const filteredEquipments = computed(() => {
   return equipmentItems.value.filter(item => item.searchText.toLowerCase().includes(text));
 });
 
+// 停机原因候选项派生
 const stopReasonItems = computed(() => stopReasonList.value.map(item => {
   const title = item.stopRemark || item.name || item.stopReasonType || '未命名原因';
   const subtitle = item.stopReasonType || '';
@@ -377,6 +397,7 @@ const filteredStopReasons = computed(() => {
   return stopReasonItems.value.filter(item => item.searchText.toLowerCase().includes(text));
 });
 
+/** 从用户信息中提取提交人字段，兼容不同登录态数据结构。 */
 const resolveInsertMan = () => {
   const info = userStore.userInfo || {};
   const id = pickFirst(info, ['accountId', 'id', 'userId']);
@@ -397,6 +418,7 @@ const resolveInsertMan = () => {
   return { id, personName };
 };
 
+/** 编辑态优先沿用原记录提交人，创建态回退到当前登录人。 */
 const resolvePayloadInsertMan = () => {
   if (isEditMode.value && editRecord.value?.insertMan) {
     return JSON.parse(JSON.stringify(editRecord.value.insertMan));
@@ -404,21 +426,25 @@ const resolvePayloadInsertMan = () => {
   return resolveInsertMan();
 };
 
+/** 深拷贝区域 DTO，避免表单提交时污染页面响应式对象。 */
 const normalizeAreaDTO = node => {
   if (!node) return null;
   return JSON.parse(JSON.stringify(node));
 };
 
+/** 深拷贝设备 DTO，避免提交组装过程修改原对象。 */
 const normalizeEquipmentDTO = item => {
   if (!item) return null;
   return JSON.parse(JSON.stringify(item));
 };
 
+/** 深拷贝停机时段 DTO，确保提交参数与页面状态解耦。 */
 const normalizeStopDurationDTO = item => {
   if (!item) return null;
   return JSON.parse(JSON.stringify(item));
 };
 
+/** 将时间值格式化为“YYYY-MM-DD HH:mm”，用于页面标签展示。 */
 const formatDateTime = value => {
   if (!value && value !== 0) return '未填写';
   const date = new Date(Number(value));
@@ -431,6 +457,7 @@ const formatDateTime = value => {
   return `${year}-${month}-${day} ${hour}:${minute}`;
 };
 
+/** 将秒/毫秒时长转成人类可读格式，兼容 h/m/s 展示。 */
 const formatDuration = value => {
   if (value === null || value === undefined || value === '') return '未填写';
   const num = Number(value);
@@ -444,6 +471,7 @@ const formatDuration = value => {
   return `${seconds}s`;
 };
 
+/** 切换填报模式时重置关联字段，避免新旧模式数据串用。 */
 const changeMode = mode => {
   if (isEditMode.value) return;
   form.reportMode = mode;
@@ -453,6 +481,7 @@ const changeMode = mode => {
   stopDurationRecord.value = null;
 };
 
+/** 根据选择器类型拼接跳转 URL，并透传当前页面上下文参数。 */
 const buildSelectorUrl = type => {
   const query = {
     orgId: orgId.value,
@@ -474,6 +503,7 @@ const buildSelectorUrl = type => {
     .join('&')}`;
 };
 
+/** 构建隐患列表查询参数，统一收敛分页与过滤条件。 */
 const buildBugReportParams = () => ({
   page: {
     orders: [{ property: 'id', direction: 'ASC' }],
@@ -496,6 +526,7 @@ const buildBugReportParams = () => ({
   },
 });
 
+/** 构建设备列表查询参数，按区域节点拉取可选设备。 */
 const buildEquipmentParams = () => ({
   page: {
     orders: [{ property: 'id', direction: 'ASC' }],
@@ -520,6 +551,7 @@ const buildEquipmentParams = () => ({
   },
 });
 
+/** 加载当前区域下的隐患单号候选数据。 */
 const loadHazards = async () => {
   if (!areaNode.value?.id || hazardLoading.value) return;
   hazardLoading.value = true;
@@ -535,16 +567,19 @@ const loadHazards = async () => {
   }
 };
 
+/** 打开隐患选择弹层并刷新数据。 */
 const openHazardPicker = async () => {
   showHazardPicker.value = true;
   hazardKeyword.value = '';
   await loadHazards();
 };
 
+/** 关闭隐患选择弹层。 */
 const closeHazardPicker = () => {
   showHazardPicker.value = false;
 };
 
+/** 选中隐患后回填设备并清理停机相关选择。 */
 const selectHazard = item => {
   selectedHazard.value = item || null;
   equipmentNode.value = normalizeEquipmentFromHazard(item);
@@ -553,6 +588,7 @@ const selectHazard = item => {
   closeHazardPicker();
 };
 
+/** 加载当前区域下的设备候选数据。 */
 const loadEquipments = async () => {
   if (!areaNode.value?.id || equipmentLoading.value) return;
   equipmentLoading.value = true;
@@ -568,16 +604,19 @@ const loadEquipments = async () => {
   }
 };
 
+/** 打开设备选择弹层并刷新数据。 */
 const openEquipmentPicker = async () => {
   showEquipmentPicker.value = true;
   equipmentKeyword.value = '';
   await loadEquipments();
 };
 
+/** 关闭设备选择弹层。 */
 const closeEquipmentPicker = () => {
   showEquipmentPicker.value = false;
 };
 
+/** 选中设备后重置停机相关字段，避免旧数据残留。 */
 const selectEquipment = item => {
   equipmentNode.value = item || null;
   stopReason.value = null;
@@ -585,6 +624,7 @@ const selectEquipment = item => {
   closeEquipmentPicker();
 };
 
+/** 拉取停机原因字典，供停机场景选择。 */
 const loadStopReasons = async () => {
   if (stopReasonLoading.value) return;
   stopReasonLoading.value = true;
@@ -600,26 +640,31 @@ const loadStopReasons = async () => {
   }
 };
 
+/** 打开停机原因弹层并刷新数据。 */
 const openStopReasonPicker = async () => {
   showStopReasonPicker.value = true;
   stopReasonKeyword.value = '';
   await loadStopReasons();
 };
 
+/** 关闭停机原因弹层。 */
 const closeStopReasonPicker = () => {
   showStopReasonPicker.value = false;
 };
 
+/** 选择停机原因并关闭弹层。 */
 const selectStopReason = item => {
   stopReason.value = item || null;
   closeStopReasonPicker();
 };
 
+/** 新增模式下允许手动选设备，关联隐患模式改为随隐患自动回填。 */
 const handleEquipmentTap = () => {
   if (isExistingHazardMode.value) return;
   openSelector('equipment');
 };
 
+/** 统一处理各类选择入口的前置校验与跳转逻辑。 */
 const openSelector = type => {
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
@@ -648,6 +693,7 @@ const openSelector = type => {
   uni.navigateTo({ url: buildSelectorUrl(type) });
 };
 
+/** 消费选择器页面回传结果，并按类型更新当前表单状态。 */
 const handleSelection = payload => {
   if (!payload || payload.time === consumedSelectionTime.value) return;
   consumedSelectionTime.value = payload.time;
@@ -675,6 +721,7 @@ const handleSelection = payload => {
   if (payload.type === 'stopTime') stopDurationRecord.value = payload.item || null;
 };
 
+/** 提交前执行必填与业务约束校验，失败时给出明确提示。 */
 const validateForm = () => {
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
@@ -715,6 +762,7 @@ const validateForm = () => {
   return true;
 };
 
+/** 从候选路径中提取对象字段，用于编辑态数据兼容解析。 */
 const pickObject = (source, keys) => {
   for (const key of keys) {
     const value = pickFirst(source, [key]);
@@ -723,16 +771,19 @@ const pickObject = (source, keys) => {
   return null;
 };
 
+/** 将后端多形态布尔值统一转换为 true/false。 */
 const parseBoolean = value => {
   if (typeof value === 'boolean') return value;
   if (value === 1 || value === '1' || value === 'true' || value === 'YES' || value === 'Y') return true;
   return false;
 };
 
+/** 兼容不同字段名读取异常描述文本。 */
 const getRecordDescription = record => {
   return pickFirst(record, ['exceptionDesc', 'log', 'abnormalDesc', 'description', 'content', 'remark']);
 };
 
+/** 从编辑记录中归一化停机原因信息，兼容历史字段结构。 */
 const getRecordStopReason = record => {
   const lastBoundManuLog = pickObject(record, ['dwhStatDurationDTO.lastBoundManuLog', 'lastBoundManuLog']) || {};
   const stopReasonType = pickFirst(record, [
@@ -754,6 +805,7 @@ const getRecordStopReason = record => {
   return { stopReasonType, stopRemark };
 };
 
+/** 将编辑记录回填到页面表单，保证编辑态初始数据完整可见。 */
 const hydrateEditRecord = record => {
   if (!record) return;
 
@@ -779,6 +831,7 @@ const hydrateEditRecord = record => {
   }
 };
 
+/** 组装提交 payload，统一处理新增/编辑与停机分支字段。 */
 const buildPayload = () => {
   const areaDTO = normalizeAreaDTO(areaNode.value);
   const equipmentDTO = normalizeEquipmentDTO(equipmentNode.value);
@@ -811,6 +864,7 @@ const buildPayload = () => {
   }
 
   if (form.causeStop) {
+    // 停机场景补齐停机原因与停机时段，确保后端可直接落库。
     payload.stopReasonType = reason.stopReasonType || reason.type || null;
     payload.stopRemark = reason.stopRemark || reason.name || '';
     payload.dwhStatDurationDTO = {
@@ -836,10 +890,12 @@ const buildPayload = () => {
   return payload;
 };
 
+/** 取消填报并返回上一页。 */
 const handleCancel = () => {
   uni.navigateBack();
 };
 
+/** 提交异常填报，成功后写入标记并返回列表。 */
 const handleSubmit = async () => {
   if (submitting.value || !validateForm()) return;
 
@@ -862,6 +918,7 @@ const handleSubmit = async () => {
   }
 };
 
+/** 页面加载：初始化路由参数并在编辑态回填历史记录。 */
 onLoad(options => {
   orgId.value = options?.orgId || '';
   pageMode.value = options?.mode === 'edit' ? 'edit' : 'create';
@@ -883,6 +940,7 @@ onLoad(options => {
   }
 });
 
+/** 页面回显：消费选择器回传数据并同步到当前表单。 */
 onShow(() => {
   const selection = uni.getStorageSync(SELECTION_KEY);
   if (selection) handleSelection(typeof selection === 'string' ? parseJsonOption(selection) : selection);

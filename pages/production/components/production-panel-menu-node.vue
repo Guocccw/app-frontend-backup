@@ -35,23 +35,29 @@ export default { name: 'ProductionPanelMenuNode' };
 <script setup>
 import { computed } from 'vue';
 
+// mose 开发
+// 组件入参
 const props = defineProps({
   node: { type: Object, required: true },
   level: { type: Number, default: 0 },
 });
 
+// 组件事件
 const emit = defineEmits({
   'leaf-click': null,
 });
 
+// 节点展示状态
 const hasChildren = computed(() => Array.isArray(props.node?.children) && props.node.children.length > 0);
 const nodeTitle = computed(() => props.node?.menuName || props.node?.shortName || props.node?.menuNo || '未命名菜单');
 const rowStyle = computed(() => ({
   paddingLeft: `${16 + props.level * 18}px`,
 }));
 
+/** 处理菜单节点点击：目录节点负责展开收起，叶子节点向上抛出选择事件。 */
 const onNodeClick = () => {
   if (hasChildren.value) {
+    // 目录节点在本地切换展开状态，保持树结构交互一致。
     props.node.isOpen = !props.node.isOpen;
     return;
   }

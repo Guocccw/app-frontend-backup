@@ -153,12 +153,16 @@ import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
+// Mose 开发
+// 存储与上下文常量
 const userStore = userInfoStore();
 
+// 页面状态
 const shiftTree = ref(null);
 const showLinePicker = ref(false);
 const pickerPath = ref([]);
 
+// 工具函数
 const isStackDetailField = field => {
   const label = `${field?.label || ''}`.trim();
   if (!label) return false;
@@ -170,6 +174,8 @@ const isStackDetailField = field => {
     label === '停机结束时间'
   );
 };
+
+// 页面状态
 const selectedPath = ref([]);
 const selectedAreaNode = ref(null);
 const selectedNodeId = ref('');
@@ -186,6 +192,7 @@ const deletingRecordIds = ref([]);
 const recordPageSize = 10;
 const hasShownOnce = ref(false);
 
+// 分页状态工厂
 const createPageState = () => ({
   pageNumber: 1,
   pageSize: recordPageSize,
@@ -199,6 +206,7 @@ const recordPages = ref({
   shift: createPageState(),
 });
 
+// 页面标签配置
 const activityTabs = [
   { key: 'all', label: '全部' },
   { key: 'stop', label: '停机记录' },
@@ -206,6 +214,7 @@ const activityTabs = [
   { key: 'shift', label: '生产记事' },
 ];
 
+// 派生状态
 const hasSelectedLine = computed(() => Boolean(selectedNodeId.value));
 const selectedPathPrefix = computed(() => selectedPath.value.slice(0, -1).join(' › '));
 const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value.length - 1] || '');
@@ -261,6 +270,7 @@ const loadMoreText = computed(() => {
   return hasMoreActivities.value ? '上拉加载更多' : '没有更多了';
 });
 
+// 业务函数
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
   return (
@@ -974,6 +984,7 @@ const handleRecordAction = async (record, action) => {
   });
 };
 
+// 生命周期
 onMounted(async () => {
   await loadShiftTree();
 });

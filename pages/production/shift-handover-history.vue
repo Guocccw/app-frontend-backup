@@ -220,12 +220,15 @@ import ShiftRecordTimeline from './components/shift-record-timeline.vue';
 import CustomDateRangePicker from '@/components/custom-date-range-picker/custom-date-range-picker.vue';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
+// Mose 开发
 defineOptions({
   inheritAttrs: false,
 });
 
+// 存储与上下文常量
 const userStore = userInfoStore();
 
+// 页面基础配置
 const tabs = [
   { key: 'stats', label: '交接班统计' },
   { key: 'stop', label: '停机记录' },
@@ -233,6 +236,7 @@ const tabs = [
   { key: 'shift', label: '生产记事' },
 ];
 
+// 页面状态
 const activeTab = ref('stats');
 const loading = ref(false);
 const scrollTop = ref(0);
@@ -264,6 +268,7 @@ const hasShownOnce = ref(false);
 
 const DEFAULT_DATE_RANGE_DAYS = 5;
 
+// 工具函数
 const padDatePart = value => String(value).padStart(2, '0');
 
 const formatDateOnly = date => `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
@@ -281,6 +286,7 @@ const createDefaultDateRange = (baseDate = new Date()) => ({
 
 const dateRange = ref(createDefaultDateRange());
 
+// 派生状态
 const activeTabLabel = computed(() => tabs.find(item => item.key === activeTab.value)?.label || '');
 const selectedPathPrefix = computed(() => selectedPath.value.slice(0, -1).join(' › '));
 const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value.length - 1] || '');
@@ -325,6 +331,7 @@ const stopStatBlocks = computed(() => [
   { title: '按停机原因统计', items: stopReasonStats.value },
 ]);
 
+// 业务函数
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
   return (
@@ -1136,6 +1143,7 @@ const goWorkbench = () => {
   });
 };
 
+// 生命周期
 onLoad(async options => {
   pageQuery.value = options || {};
   orgId.value = resolveOrgId();

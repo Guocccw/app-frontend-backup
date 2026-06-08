@@ -76,9 +76,12 @@ import { onLoad, onReady } from '@dcloudio/uni-app';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user.js';
 
+// Mose 开发
+// 存储与上下文常量
 const userStore = userInfoStore();
 const chartRefs = new Map();
 
+// 页面状态
 const pageLoading = ref(false);
 const errorMessage = ref('');
 const menuInfo = ref({});
@@ -90,6 +93,7 @@ const activeGran = ref('DAY');
 const startDate = ref(createDefaultStartDate());
 const endDate = ref(createDefaultEndDate());
 
+// 派生状态
 const pageTitle = computed(() => {
   return (
     menuInfo.value.menuName ||
@@ -124,6 +128,7 @@ const activePeriodLabel = computed(() => {
   return periodOptions.find(item => item.value === activePeriodKey.value)?.label || '自定义';
 });
 
+// 时间周期配置
 const periodOptions = [
   { value: 'today', label: '今天' },
   { value: 'yesterday', label: '昨天' },
@@ -144,6 +149,7 @@ const granOptions = [
   { value: 'YEAR', label: '年' },
 ];
 
+// 工具函数
 function createDefaultStartDate() {
   return getRangeByPeriod('last7').start;
 }
@@ -539,6 +545,7 @@ function defaultSeriesColor(index) {
   return colors[index % colors.length];
 }
 
+// 业务函数
 function renderCharts() {
   if (!hasReady.value || !chartCards.value.length) return;
   nextTick(() => {
@@ -630,6 +637,7 @@ function goBack() {
   uni.navigateBack();
 }
 
+// 生命周期
 onLoad(options => {
   const menuKey = decodeParam(options?.menuKey || '');
   const storedMenu = normalizeMenuPayload(readStoragePayload(menuKey));

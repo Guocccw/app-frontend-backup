@@ -93,6 +93,8 @@ import { nextTick, ref } from 'vue';
 import { onLoad, onReady } from '@dcloudio/uni-app';
 import * as echarts from 'echarts';
 
+// Mose 开发
+// 页面状态
 const loading = ref(false);
 const errorMessage = ref('');
 const sections = ref([]);
@@ -104,6 +106,7 @@ const previewSection = ref(null);
 const previewCard = ref(null);
 const previewChartRef = ref(null);
 
+// 工具函数
 const normalizeMetricValue = value => {
   if (value === null || value === undefined || value === '') return null;
   const num = Number(value);
@@ -224,65 +227,66 @@ const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false)
   const yMax = numericValues.length ? Math.max(...numericValues, 0) : 100;
 
   return {
-  animation: false,
-  grid: isLandscapePreview
-    ? { top: 24, right: 24, bottom: 36, left: 48 }
-    : { top: 8, right: 0, bottom: 18, left: 0 },
-  tooltip: {
-    trigger: 'axis',
-    confine: true,
-  },
-  xAxis: {
-    type: 'category',
-    data: xAxisLabels.length ? xAxisLabels : values.map((_, index) => index + 1),
-    axisLine: { show: false },
-    axisTick: { show: false },
-    axisLabel: {
-      show: true,
-      color: '#9aa5b1',
-      fontSize: isLandscapePreview ? 11 : 9,
-      interval: 'auto',
+    animation: false,
+    grid: isLandscapePreview
+      ? { top: 24, right: 24, bottom: 36, left: 48 }
+      : { top: 8, right: 0, bottom: 18, left: 0 },
+    tooltip: {
+      trigger: 'axis',
+      confine: true,
     },
-    splitLine: { show: false },
-  },
-  yAxis: {
-    type: 'value',
-    min: 0,
-    max: Math.max(yMax, 100),
-    axisLine: { show: false },
-    axisTick: { show: false },
-    axisLabel: {
-      show: true,
-      color: '#9aa5b1',
-      fontSize: isLandscapePreview ? 11 : 9,
+    xAxis: {
+      type: 'category',
+      data: xAxisLabels.length ? xAxisLabels : values.map((_, index) => index + 1),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        show: true,
+        color: '#9aa5b1',
+        fontSize: isLandscapePreview ? 11 : 9,
+        interval: 'auto',
+      },
+      splitLine: { show: false },
     },
-    splitLine: { show: false },
-  },
-  series: [
-    {
-      type: 'line',
-      data: values,
-      smooth: true,
-      showSymbol: false,
-      connectNulls: true,
-      itemStyle: {
-        color: '#1677ff',
+    yAxis: {
+      type: 'value',
+      min: 0,
+      max: Math.max(yMax, 100),
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        show: true,
+        color: '#9aa5b1',
+        fontSize: isLandscapePreview ? 11 : 9,
       },
-      lineStyle: {
-        width: 2,
-        color: '#1677ff',
-      },
-      areaStyle: {
-        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-          { offset: 0, color: 'rgba(22, 119, 255, 0.20)' },
-          { offset: 1, color: 'rgba(22, 119, 255, 0.02)' },
-        ]),
-      },
+      splitLine: { show: false },
     },
-  ],
+    series: [
+      {
+        type: 'line',
+        data: values,
+        smooth: true,
+        showSymbol: false,
+        connectNulls: true,
+        itemStyle: {
+          color: '#1677ff',
+        },
+        lineStyle: {
+          width: 2,
+          color: '#1677ff',
+        },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(22, 119, 255, 0.20)' },
+            { offset: 1, color: 'rgba(22, 119, 255, 0.02)' },
+          ]),
+        },
+      },
+    ],
   };
 };
 
+// 业务函数
 const setChartRef = (el, sectionIndex, cardIndex) => {
   if (!el) return;
   chartRefs[`${sectionIndex}-${cardIndex}`] = el;
@@ -372,6 +376,7 @@ const closePreview = () => {
   previewChartRef.value = null;
 };
 
+// 生命周期
 onLoad(options => {
   pageQuery.value = options || {};
   loadIndicators();

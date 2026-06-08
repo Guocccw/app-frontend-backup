@@ -21,20 +21,24 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, ref } from 'vue';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
+// 存储与上下文常量
 const STORAGE_PREFIX = 'manufacturingLogView:';
 const EDIT_RECORD_KEY = 'manufacturingLogEditRecord';
 
+// 页面状态
 const storageKey = ref('');
 const orgId = ref('');
 const record = ref({});
 const selectedPath = ref([]);
 const deleting = ref(false);
 
+// 工具函数
 const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
@@ -99,6 +103,7 @@ const getErrorMessage = error => {
   return payload?.errors?.[0]?.errmsg || payload?.message || payload?.errMsg || '';
 };
 
+// 派生状态
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' > ');
   return valueOrFallback(record.value?.areaDTO?.name, record.value?.area?.name);
@@ -125,6 +130,7 @@ const detailItems = computed(() => [
   { key: 'operator', label: '操作员', value: operatorLabel.value },
 ]);
 
+// 业务函数
 const hydrateFromStorage = key => {
   if (!key || !key.startsWith(STORAGE_PREFIX)) return;
   const payload = uni.getStorageSync(key);
@@ -183,6 +189,7 @@ const handleDelete = async () => {
   }
 };
 
+// 生命周期
 onLoad(options => {
   orgId.value = options?.orgId || '';
   storageKey.value = options?.storageKey ? decodeURIComponent(options.storageKey) : '';

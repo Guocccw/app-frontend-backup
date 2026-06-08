@@ -21,20 +21,24 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, ref } from 'vue';
 import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
+// 存储与上下文常量
 const STORAGE_PREFIX = 'abnormalReportView:';
 const EDIT_RECORD_KEY = 'abnormalReportEditRecord';
 
+// 页面状态
 const storageKey = ref('');
 const orgId = ref('');
 const record = ref({});
 const selectedPath = ref([]);
 const deleting = ref(false);
 
+// 字典映射
 const stopReasonTypeMap = {
   MECHANICS: '机械',
   ELECTRICAL: '电气',
@@ -42,6 +46,7 @@ const stopReasonTypeMap = {
   TECHNOLOGY: '工艺',
 };
 
+// 工具函数
 const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
@@ -132,6 +137,7 @@ const getErrorMessage = error => {
   return payload?.errors?.[0]?.errmsg || payload?.message || payload?.errMsg || '';
 };
 
+// 派生状态
 const stopDurationRecord = computed(() => pickObject(record.value, ['dwhStatDurationDTO', 'stopDurationDTO']) || {});
 const lastBoundManuLog = computed(() => stopDurationRecord.value?.lastBoundManuLog || record.value?.lastBoundManuLog || {});
 
@@ -201,6 +207,7 @@ const detailItems = computed(() => [
 
 const visibleDetailItems = computed(() => detailItems.value.filter(item => !item.hidden));
 
+// 业务函数
 const hydrateFromStorage = key => {
   if (!key || !key.startsWith(STORAGE_PREFIX)) return;
   const payload = uni.getStorageSync(key);
@@ -259,6 +266,7 @@ const handleDelete = async () => {
   }
 };
 
+// 生命周期
 onLoad(options => {
   orgId.value = options?.orgId || '';
   storageKey.value = options?.storageKey ? decodeURIComponent(options.storageKey) : '';

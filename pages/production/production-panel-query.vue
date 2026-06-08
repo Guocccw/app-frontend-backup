@@ -59,6 +59,8 @@
 import { computed, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 
+// Mose 开发
+// 周期与粒度配置
 const periodOptions = [
   { value: 'today', label: '今天' },
   { value: 'yesterday', label: '昨天' },
@@ -79,6 +81,7 @@ const granOptions = [
   { value: 'YEAR', label: '年' },
 ];
 
+// 页面状态
 const periodKey = ref('last7');
 const gran = ref('DAY');
 const startDate = ref(createDefaultStartDate());
@@ -89,9 +92,11 @@ const rangeSectionLabel = ref('时间');
 let eventChannel = null;
 let stateKey = '';
 
+// 派生状态
 const startDateText = computed(() => formatDateInput(startDate.value));
 const endDateText = computed(() => formatDateInput(endDate.value));
 
+// 工具函数
 function cloneDate(date) {
   return new Date(date.getTime());
 }
@@ -244,6 +249,7 @@ function clearStoragePayload(key) {
   }
 }
 
+// 生命周期
 onLoad(options => {
   stateKey = String(options?.stateKey || '').trim();
   pageTitle.value = decodeURIComponent(options?.title || '') || '查询条件';

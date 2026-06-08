@@ -71,16 +71,22 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, reactive, ref } from 'vue';
 import { onLoad } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 
+
+// 存储与上下文常量
 const userStore = userInfoStore();
 const EDIT_RECORD_KEY = 'manufacturingLogEditRecord';
 
+// 表单数据模型
 const form = reactive({
   log: '',
 });
+
+// 页面状态
 const submitting = ref(false);
 const pageMode = ref('create');
 const editRecordId = ref('');
@@ -93,6 +99,7 @@ const showAreaPicker = ref(false);
 const treeLoading = ref(false);
 const pickerPath = ref([]);
 
+// 默认生产记事类型
 const SHIFT_RECORD_TYPE = {
   id: '1205442033448144897',
   createdBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
@@ -104,6 +111,7 @@ const SHIFT_RECORD_TYPE = {
   name: '记事',
 };
 
+// 派生状态
 const isEditMode = computed(() => pageMode.value === 'edit');
 const pageTitle = computed(() => (isEditMode.value ? '编辑生产记事' : '生产记事'));
 
@@ -119,6 +127,7 @@ const currentPickerNodes = computed(() => {
   return (last && last.children) || [];
 });
 
+// 工具函数
 const parseJsonOption = value => {
   if (!value) return null;
   try {
@@ -197,6 +206,7 @@ const findNodePath = (node, targetId, path = []) => {
   return [];
 };
 
+// 业务函数
 const loadShiftTree = async () => {
   if (!orgId.value) return;
   treeLoading.value = true;
@@ -348,6 +358,7 @@ const handleSubmit = async () => {
   }
 };
 
+// 生命周期
 onLoad(async options => {
   orgId.value = options?.orgId || '';
   pageMode.value = options?.mode === 'edit' ? 'edit' : 'create';
