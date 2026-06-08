@@ -1,6 +1,6 @@
 <template>
     <view class="service-config-container">
-        <custom-nav-bar title="服务器配置" />
+        <custom-nav-bar :title="$t('system.loginServerConfig')" />
         <view class="serice-config-list-wrap">
             <view class="service-config-list">
                 <view v-for="(item, index) in serviceConfigList" :key="item.id" class="service-config"
@@ -15,7 +15,7 @@
                     </view>
                     <view class="action-btns" @tap.stop @click.stop>
                         <view @click.stop="testServerConnection(item, index)" class="connect">
-                            连接
+                            {{ $t('system.serviceConfigConnect') }}
                         </view>
                         <view @click.stop="deleteServerConfig(index)" class="delete-icon">
                             <up-icon name="trash" color="#ff4d4f" size="36rpx"></up-icon>
@@ -140,7 +140,7 @@ const validatePort = () => {
     }
     const portNum = parseInt(port, 10);
     if (isNaN(portNum) || portNum < 1 || portNum > 65535) {
-        portError.value = '端口号需在 1-65535 之间';
+        portError.value = $t('system.serviceConfigPortRange');
         return false;
     }
     portError.value = '';
@@ -278,7 +278,7 @@ const closeServerAddressDialog = () => {
 // 设备识别模式
 const deviceModes = [
     { label: $t('system.serviceConfigQrcode'), value: 'qrcode' },
-    { label: 'RFID', value: 'rfid' }
+    { label: $t('system.serviceConfigRfid'), value: 'rfid' }
 ]
 const selectedDeviceMode = ref('qrcode');
 const deviceModeText = computed(() => deviceModes.find(m => m.value === selectedDeviceMode.value)?.label);
@@ -490,14 +490,14 @@ const handleTestError = (err, showSuccessToast, resolve) => {
  */
 const deleteServerConfig = (index) => {
     showConfirmModal({
-        title: '提示',
-        content: '确定要删除该服务器配置吗？',
+        title: $t('system.message'),
+        content: $t('system.serviceConfigDeleteConfirm'),
         confirmColor: '#ff4d4f'
     }).then((res) => {
         if (res.confirm) {
             serviceConfigList.value.splice(index, 1);
             persistServiceConfigList();
-            uni.showToast({ title: '删除成功', icon: 'success' });
+            uni.showToast({ title: $t('system.serviceConfigDeleteSuccess'), icon: 'success' });
         }
     });
 };
