@@ -20,12 +20,12 @@
 
     <view class="banner-section" hover-class="banner-section-active">
       <view class="banner-left">
-        <text class="banner-title">培训考试</text>
+        <text class="banner-title">{{ t('mine.trainingExam') }}</text>
         <text class="banner-divider">|</text>
-        <text class="banner-subtitle">以学促能,筑牢智能运维底座</text>
+        <text class="banner-subtitle">{{ t('mine.trainingSlogan') }}</text>
       </view>
       <view class="banner-right">
-        <text class="banner-score">总积分:10</text>
+        <text class="banner-score">{{ t('mine.totalPoints', { score: trainingScore }) }}</text>
       </view>
     </view>
 
@@ -35,7 +35,7 @@
 
 
         <image class="grid-icon" :src="item.icon" mode="aspectFit" />
-        <text class="grid-text">{{ item.name }}</text>
+        <text class="grid-text">{{ t(item.nameKey) }}</text>
       </view>
     </view>
 
@@ -46,7 +46,7 @@
           <view class="list-icon-wrapper">
             <image class="list-icon" :src="item.icon"></image>
           </view>
-          <text class="list-text">{{ item.name }}</text>
+          <text class="list-text">{{ t(item.nameKey) }}</text>
         </view>
         <image class="list-arrow" src="/static/image/mine/arrow-right.png"></image>
       </view>
@@ -62,12 +62,12 @@
       <view class="language-options">
         <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'zh_CN' }"
           @click="selectLanguage('zh_CN')">
-          <text class="language-text">简体中文</text>
+          <text class="language-text">{{ t('system.localeZhCn') }}</text>
           <uni-icons v-if="currentLanguageId === 'zh_CN'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
         </view>
         <view class="language-item" :class="{ 'language-item-active': currentLanguageId === 'en_US' }"
           @click="selectLanguage('en_US')">
-          <text class="language-text">English</text>
+          <text class="language-text">{{ t('system.localeEnUs') }}</text>
           <uni-icons v-if="currentLanguageId === 'en_US'" type="checkmarkempty" size="20" color="#3278EE"></uni-icons>
         </view>
       </view>
@@ -103,73 +103,89 @@ const userStore = userInfoStore();
 // 语言选择弹出层
 const showLanguagePopup = ref(false);
 const currentLanguageId = ref(getStoredLanguageId());
+const trainingScore = ref(10);
 
 // 计算属性：从 store 获取用户信息
-const userName = computed(() => userStore.userInfo?.personName || '未知用户');
+const userName = computed(() => userStore.userInfo?.personName || t('common.unknownUser'));
 const userRole = computed(() => userStore.userInfo?.jobName || '');
 
 // 宫格数据
 const gridList = ref([{
-  name: '我的考试',
+  action: 'myExam',
+  nameKey: 'mine.myExam',
   icon: '/static/image/mine/my-exam.png'
 },
 {
-  name: '历史考试',
+  action: 'historyExam',
+  nameKey: 'mine.historyExam',
   icon: '/static/image/mine/history-exam.png'
 },
 {
-  name: '全部课程',
+  action: 'allCourses',
+  nameKey: 'mine.allCourses',
   icon: '/static/image/mine/all-courses.png'
 },
 {
-  name: '我的课程',
+  action: 'myCourses',
+  nameKey: 'mine.myCourses',
   icon: '/static/image/mine/my-courses.png'
 },
 {
-  name: '我的积分',
+  action: 'myPoints',
+  nameKey: 'mine.myPoints',
   icon: '/static/image/mine/points.png'
 },
 {
-  name: '积分查询',
+  action: 'pointsQuery',
+  nameKey: 'mine.pointsQuery',
   icon: '/static/image/mine/points-query.png'
 },
 {
-  name: '我的收藏',
+  action: 'myFavorites',
+  nameKey: 'mine.myFavorites',
   icon: '/static/image/mine/favorites.png'
 },
 {
-  name: '线上课程',
+  action: 'onlineCourse',
+  nameKey: 'mine.onlineCourse',
   icon: '/static/image/mine/icon-training-onlinecourse.png'
 },
 {
-  name: '学习中心',
+  action: 'learningCenter',
+  nameKey: 'mine.learningCenter',
   icon: '/static/image/mine/icon-training-study.png'
 },
 {
-  name: '阅卷任务',
+  action: 'gradingTask',
+  nameKey: 'mine.gradingTask',
   icon: '/static/image/mine/grading-task.png'
 },
 {
-  name: '培训档案',
+  action: 'trainingRecords',
+  nameKey: 'mine.trainingArchives',
   icon: '/static/image/mine/icon-training-archives.png'
 },
 ]);
 
 // 列表数据
 const actionList = computed(() => [{
-  name: t('mine.changePassword'),
+  action: 'changePassword',
+  nameKey: 'mine.changePassword',
   icon: '/static/image/mine/change-password.png'
 },
 {
-  name: t('mine.changeLanguage'),
+  action: 'changeLanguage',
+  nameKey: 'mine.changeLanguage',
   icon: '/static/image/mine/change-language.png'
 },
 {
-  name: t('mine.deviceCard'),
+  action: 'deviceCard',
+  nameKey: 'mine.deviceCard',
   icon: '/static/image/mine/device-card.png'
 },
 {
-  name: t('mine.about'),
+  action: 'about',
+  nameKey: 'mine.about',
   icon: '/static/image/mine/about.png'
 }
 ]);
@@ -183,19 +199,19 @@ const navigateToScan = () => {
 const tabGrid = (item) => {
   console.log(item)
   // debugger
-  if (item.name == '线上课程') {
+  if (item.action === 'onlineCourse') {
     uni.navigateTo({
       url: '/pages/mine/online-course/online-course'
     })
-  } else if (item.name == '学习中心') {
+  } else if (item.action === 'learningCenter') {
     uni.navigateTo({
       url: '/pages/mine/learning-center/learning-center'
     })
-  } else if (item.name == '阅卷任务') {
+  } else if (item.action === 'gradingTask') {
     uni.navigateTo({
       url: '/pages/mine/grading-task/grading-task'
     })
-  } else if (item.name == '培训档案') {
+  } else if (item.action === 'trainingRecords') {
     uni.navigateTo({
       url: '/pages/mine/training-records/training-records'
     })
@@ -205,7 +221,7 @@ const tabGrid = (item) => {
 const showScanOptions = () => {
   // 显示选择菜单，让用户选择扫码或随手拍
   uni.showActionSheet({
-    itemList: ['扫码', '随手拍'],
+    itemList: [t('mine.scan'), t('mine.quickReport')],
     success: (res) => {
       if (res.tapIndex === 0) {
         // 扫码
@@ -226,19 +242,19 @@ const navigateToSettings = () => { };
 
 // 处理列表项点击
 const handleActionClick = (item) => {
-  if (item.name === t('mine.changePassword')) {
+  if (item.action === 'changePassword') {
     uni.navigateTo({
       url: '/pages/mine/change-password'
     });
-  } else if (item.name === t('mine.changeLanguage')) {
+  } else if (item.action === 'changeLanguage') {
     showLanguagePopup.value = true;
-  } else if (item.name === t('mine.logout')) {
+  } else if (item.action === 'logout') {
     handleLogout();
-  } else if (item.name === t('mine.deviceCard')) {
+  } else if (item.action === 'deviceCard') {
     uni.navigateTo({
       url: '/pages/device-card/device-card'
     });
-  } else if (item.name === t('mine.about')) {
+  } else if (item.action === 'about') {
     uni.navigateTo({
       url: '/pages/mine/about'
     });
@@ -254,8 +270,9 @@ const selectLanguage = (languageId) => {
   currentLanguageId.value = languageId;
   applyLanguageId(languageId);
   showLanguagePopup.value = false;
+  const languageName = languageId === 'zh_CN' ? t('system.localeZhCn') : t('system.localeEnUs');
   uni.showToast({
-    title: languageId === 'zh_CN' ? '已切换为中文' : 'Switched to English',
+    title: t('mine.languageSwitchSuccess', { language: languageName }),
     icon: 'success'
   });
 };

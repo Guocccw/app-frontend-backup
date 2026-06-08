@@ -1,6 +1,6 @@
 <template>
   <view class="page-container">
-    <custom-nav-bar title="关于" />
+    <custom-nav-bar :title="$t('mine.about')" />
     <view class="content">
       <!-- Logo 占位区域 -->
       <view class="logo-wrapper">
