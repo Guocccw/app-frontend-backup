@@ -35,9 +35,6 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-
-
 // 存储与上下文常量
 const SELECTION_KEY = 'abnormalReportSelection';
 

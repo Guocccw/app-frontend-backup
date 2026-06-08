@@ -71,7 +71,6 @@
 
 <script setup>
 import { ref, nextTick } from 'vue'
-import { onLoad, onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 
 // 页面参数

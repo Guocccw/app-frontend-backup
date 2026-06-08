@@ -61,7 +61,6 @@
 
 <script setup>
 import { ref } from 'vue';
-import { onLoad, onBackPress } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();

@@ -38,7 +38,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import { STAT_OBJECT_SELECTION_KEY } from './composables/use-stat-query.js';

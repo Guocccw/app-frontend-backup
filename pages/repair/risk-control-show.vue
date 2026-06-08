@@ -28,7 +28,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { RISK_CONTROL_SHOW_DRAFT_KEY } from './utils/risk-control-nav.js';
 

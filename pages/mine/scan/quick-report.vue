@@ -66,7 +66,6 @@
 
 <script setup>
 import { reactive, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
 import { API } from '@/api'
 import { userInfoStore } from '@/stores/user.js'
 

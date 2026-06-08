@@ -37,8 +37,6 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-
 const SELECTION_KEY = 'energyNodeSelection'
 
 const orgId = ref('')

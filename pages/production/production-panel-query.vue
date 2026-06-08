@@ -57,8 +57,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-
 // Mose 开发
 // 周期与粒度配置
 const periodOptions = [

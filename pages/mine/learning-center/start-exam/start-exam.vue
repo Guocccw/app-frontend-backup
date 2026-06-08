@@ -41,7 +41,6 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 
 const DEFAULT_COVER = '/static/image/mine/exam-start-banner.png';

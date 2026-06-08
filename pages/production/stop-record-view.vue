@@ -21,8 +21,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad, onUnload } from '@dcloudio/uni-app';
-
 // Mose 开发
 // 存储与上下文常量
 const STOP_VIEW_STORAGE_PREFIX = 'stopRecordView:';

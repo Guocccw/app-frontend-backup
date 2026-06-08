@@ -25,7 +25,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import ProductionPanelMenuNode from './components/production-panel-menu-node.vue';
 
 // Mose 开发
@@ -165,8 +165,8 @@ const onLeafClick = node => {
   });
 };
 
-// 生命周期
-onMounted(() => {
+// 页面首屏加载授权菜单，保持与 uni-app 页面生命周期一致。
+onLoad(() => {
   loadMenus();
 });
 </script>

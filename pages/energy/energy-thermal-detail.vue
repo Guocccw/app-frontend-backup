@@ -54,7 +54,6 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 
 const routeTime = ref('')

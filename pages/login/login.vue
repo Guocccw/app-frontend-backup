@@ -58,7 +58,6 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, watch } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
 import { useConfigStore } from '@/stores/config';

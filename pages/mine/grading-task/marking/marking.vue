@@ -64,7 +64,6 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import {
 	applyScoresToForm,

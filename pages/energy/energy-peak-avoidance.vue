@@ -78,7 +78,6 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { onReady } from '@dcloudio/uni-app'
 import { userInfoStore } from '@/stores/user.js'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import {

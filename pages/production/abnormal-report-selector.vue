@@ -40,8 +40,6 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-
 // 存储键与页面标题映射
 const SELECTION_KEY = 'abnormalReportSelection';
 const titleMap = {

@@ -13,8 +13,6 @@
 
 <script setup>
 import { ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-
 const pageTitle = ref('驾驶舱');
 const frameUrl = ref('');
 

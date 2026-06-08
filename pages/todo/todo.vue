@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed } from 'vue';
 import { $t } from '@/locale/index.js';
 import { API } from '@/api/index.js';
 
@@ -215,7 +215,8 @@ const handleCardClick = (item) => {
   // TODO: 跳转到详情页
 };
 
-onMounted(() => {
+// 首屏待办列表依赖页面生命周期，避免 App/小程序端早于页面参数就绪。
+onLoad(() => {
   fetchTodoList();
 });
 </script>

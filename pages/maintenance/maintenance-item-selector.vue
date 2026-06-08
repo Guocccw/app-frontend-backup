@@ -41,7 +41,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import {
   buildEquipmentMaintItemsQuery,

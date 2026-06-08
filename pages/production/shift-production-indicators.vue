@@ -90,7 +90,6 @@
 
 <script setup>
 import { nextTick, ref } from 'vue';
-import { onLoad, onReady } from '@dcloudio/uni-app';
 import * as echarts from 'echarts';
 
 // Mose 开发

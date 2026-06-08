@@ -39,8 +39,6 @@
 
 <script setup>
 import { ref, nextTick } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
-
 const STORAGE_KEY = 'learning_center_pre_exam_signature_v1';
 
 const sigRef = ref(null);

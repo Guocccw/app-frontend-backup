@@ -76,7 +76,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
 import { $t } from '../../locale/index.js';
 
 const activeTab = ref('menu');
@@ -140,7 +140,8 @@ const onSearch = async () => {
   }
 };
 
-onMounted(() => {
+// AI 菜单属于页面首屏数据，放在页面生命周期中触发。
+onLoad(() => {
   loadAiMenus();
 });
 </script>
