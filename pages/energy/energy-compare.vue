@@ -86,7 +86,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { userInfoStore } from '@/stores/user'
 import * as echarts from 'echarts'
 import {
@@ -447,8 +447,8 @@ const setDefaultDate = () => {
   updateDateDisplay()
 }
 
-// 页面初始化
-onMounted(async () => {
+// 页面首屏模板与 KPI 数据使用 uni-app 页面生命周期初始化。
+onLoad(async () => {
   setDefaultDate()
   await loadTemplateList()
   if (currentTemplateId.value) {

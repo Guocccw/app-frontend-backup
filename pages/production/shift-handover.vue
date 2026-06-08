@@ -147,7 +147,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
@@ -983,8 +983,8 @@ const handleRecordAction = async (record, action) => {
   });
 };
 
-// 生命周期
-onMounted(async () => {
+// 首屏交接班树依赖页面上下文，放在 onLoad 中初始化。
+onLoad(async () => {
   await loadShiftTree();
 });
 

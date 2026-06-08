@@ -484,11 +484,15 @@ const onFloatImageClick = () => {
   })
 }
 
-onMounted(() => {
+// 首屏业务数据依赖页面生命周期，图表实例挂载仍保留在 onMounted。
+onLoad(() => {
   updateDateDisplay()
   loadAreaTree().then(() => {
     loadTeamPerformance()
   })
+})
+
+onMounted(() => {
   initChart()
 })
 </script>

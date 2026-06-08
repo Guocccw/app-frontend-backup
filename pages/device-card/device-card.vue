@@ -121,7 +121,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import { $t } from '@/locale/index.js';
 
 // 数据状态
@@ -144,8 +144,8 @@ const treeNodeMap = ref(new Map()); // 节点ID -> 节点数据的映射
 // 防抖定时器
 let searchTimer = null;
 
-// 初始化页面
-onMounted(() => {
+// 页面首屏数据依赖登录态与组织信息，放在页面生命周期中初始化。
+onLoad(() => {
   initPage();
 });
 

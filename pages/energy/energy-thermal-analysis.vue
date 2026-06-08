@@ -89,7 +89,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import * as echarts from 'echarts'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
@@ -562,7 +562,8 @@ const goToDetail = row => {
   })
 }
 
-onMounted(() => {
+// 热工分析首屏默认月份与配置数据使用页面生命周期初始化。
+onLoad(() => {
   const now = new Date()
   currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   loadThermalConfigs().finally(() => {

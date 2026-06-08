@@ -784,9 +784,13 @@ onShow(() => {
   syncMessageSummaryCounts();
 });
 
-onMounted(async () => {
-  measureWorkTabsPosition();
+// 首页待办首屏数据使用页面生命周期；布局测量仍保留在 mounted 阶段。
+onLoad(async () => {
   await reloadTasksFirstPage(activeWorkTab.value);
+});
+
+onMounted(() => {
+  measureWorkTabsPosition();
 });
 </script>
 

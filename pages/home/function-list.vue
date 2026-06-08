@@ -110,7 +110,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted, getCurrentInstance as vueGetCurrentInstance } from 'vue';
+import { ref, computed, nextTick, getCurrentInstance as vueGetCurrentInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
@@ -634,8 +634,8 @@ const getCurrentInstance = () => {
   return getCurrentInstanceProxy();
 };
 
-// 简单的实例代理
-let currentInstance = null;
+// setup 阶段缓存组件实例，供后续拖拽/飞入动画测量节点位置使用。
+const currentInstance = vueGetCurrentInstance();
 const getCurrentInstanceProxy = () => {
   return currentInstance;
 };
@@ -705,9 +705,8 @@ const loadInitialData = async () => {
   }
 };
 
-// 在 onMounted 中设置实例并加载菜单
-onMounted(() => {
-  currentInstance = vueGetCurrentInstance();
+// 首屏菜单聚合接口走页面生命周期，避免页面层用 mounted 承担拉数。
+onLoad(() => {
   loadInitialData();
 });
 </script>

@@ -72,7 +72,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick, computed } from 'vue'
+import { ref, reactive, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 
@@ -264,7 +264,8 @@ const formatNumber = (val) => {
   return Number(val).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-onMounted(() => {
+// 电费账单依赖路由参数，使用 onLoad 确保参数已就绪。
+onLoad(() => {
   // 获取路由参数
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1]

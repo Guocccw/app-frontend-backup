@@ -78,7 +78,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import { $t } from '@/locale';
 import { useConfigStore } from '@/stores/config';
 import { showConfirmModal } from '@/utils/modal.js';
@@ -292,8 +292,8 @@ const onModeSelect = val => {
     uni.setStorageSync('deviceMode', val);
 };
 
-// 生命周期
-onMounted(() => {
+// 服务器配置页首屏只读取本地缓存，使用页面生命周期保持初始化语义。
+onLoad(() => {
     loadServiceConfigList();
     loadConfig();
 });
