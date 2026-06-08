@@ -121,7 +121,6 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user';
 import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';

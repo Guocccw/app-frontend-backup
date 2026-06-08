@@ -239,7 +239,6 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';

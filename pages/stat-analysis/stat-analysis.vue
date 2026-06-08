@@ -103,7 +103,6 @@
 
 <script setup>
 import { computed, provide, ref, watch } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { calcPercent } from '@/utils/stat-date.js';

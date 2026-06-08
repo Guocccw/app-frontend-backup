@@ -85,7 +85,6 @@
 
 <script setup>
 import { ref, reactive, computed, nextTick } from 'vue'
-import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 import FloatImage from '@/components/float-image/float-image.vue'

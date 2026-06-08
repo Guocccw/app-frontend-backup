@@ -145,7 +145,6 @@
 <script setup>
 // Mose 开发
 import { computed, reactive, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 
 // 存储与上下文常量

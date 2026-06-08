@@ -111,7 +111,6 @@
 
 <script setup>
 import { ref, reactive, computed, nextTick } from 'vue'
-import { onReady } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'

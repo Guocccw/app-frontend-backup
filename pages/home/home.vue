@@ -42,7 +42,6 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import HomeTopBar from './components/home-top-bar.vue';
 import HomeDashboardCard from './components/home-dashboard-card.vue';

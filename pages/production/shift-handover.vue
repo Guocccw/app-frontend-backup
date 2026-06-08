@@ -148,7 +148,6 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';

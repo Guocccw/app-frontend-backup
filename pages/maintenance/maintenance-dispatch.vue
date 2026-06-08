@@ -338,7 +338,6 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import MaintenanceMaterialCreatePopup from './components/maintenance-material-create-popup.vue';

@@ -130,7 +130,6 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
 

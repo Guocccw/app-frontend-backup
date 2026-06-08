@@ -129,7 +129,6 @@
 
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue'
-import { onReady, onShow } from '@dcloudio/uni-app'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 import EnergyCard from '@/components/energy-card/energy-card.vue'

@@ -65,7 +65,6 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';

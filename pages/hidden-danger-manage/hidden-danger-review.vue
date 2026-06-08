@@ -249,7 +249,6 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { buildBugReportOssDownloadUrl } from './utils/bug-report-attachment.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';

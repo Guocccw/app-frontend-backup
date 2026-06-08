@@ -213,7 +213,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import ShiftRecordTimeline from './components/shift-record-timeline.vue';
