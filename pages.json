@@ -100,6 +100,13 @@
       }
     },
     {
+      "path": "pages/device-alarm/device-alarm-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/device-alarm/alarm-process",
       "style": {
         "navigationBarTitleText": "",

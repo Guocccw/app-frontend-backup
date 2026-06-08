@@ -51,6 +51,14 @@ export const batchUpdateAlarmEvents = async (data = []) => {
   return POST('/imom-business-equipment/w/alarmEvents/batchUpdate', data);
 };
 
+/**
+ * 获取评估报警关联测点信息。
+ * 文档：/imom-business-equipment/w/alarmEvents/{id}/getOePointInfo
+ */
+export const getAlarmEventPointInfo = async id => {
+  return GET(`/imom-business-equipment/w/alarmEvents/${id}/getOePointInfo`);
+};
+
 export const getDeviceAlarmStats = async (data = {}) => {
   return POST('/imom-business-equipment/w/deviceAlarm/statistics', data);
 };

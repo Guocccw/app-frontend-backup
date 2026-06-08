@@ -220,11 +220,14 @@ function getOrgNode() {
 
 function buildRequestParams(status, pageNo, pageSize) {
   const org = getOrgNode();
+  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
   return {
     id: currentNode.id || null,
     orgId: org.id,
     nodeType: currentNode.type || DEFAULT_NODE_TYPE,
     status,
+    startDate,
+    endDate,
     pageNo,
     pageSize,
   };
@@ -237,7 +240,7 @@ function openObjectSelector() {
     return;
   }
   uni.navigateTo({
-    url: `/pages/energy/energy-node-selector?orgId=${encodeURIComponent(org.id)}&orgName=${encodeURIComponent(org.name || '')}&currentNodeId=${encodeURIComponent(currentNode.id || '')}`,
+    url: `/pages/energy/energy-node-selector?source=equipment&orgId=${encodeURIComponent(org.id)}&orgName=${encodeURIComponent(org.name || '')}&currentNodeId=${encodeURIComponent(currentNode.id || '')}`,
   });
 }
 
@@ -288,6 +291,37 @@ function confirmDateSelection(payload) {
   dateSelection.value = {
     type: payload.type,
     date: payload.date,
+  };
+  reloadList();
+}
+
+function getDateTimestamp(value, endOfDay = false) {
+  const date = new Date(`${value}T${endOfDay ? '23:59:59' : '00:00:00'}`);
+  return date.getTime();
+}
+
+function getDateRangeBySelection(type, dateText) {
+  const [yearRaw, monthRaw, dayRaw] = String(dateText || '').split('-').map(item => Number(item));
+  const year = yearRaw || new Date().getFullYear();
+  const month = monthRaw || 1;
+  const day = dayRaw || 1;
+
+  if (type === 'year') {
+    return {
+      startDate: new Date(year, 0, 1, 0, 0, 0, 0).getTime(),
+      endDate: new Date(year, 11, 31, 23, 59, 59, 999).getTime(),
+    };
+  }
+  if (type === 'month') {
+    return {
+      startDate: new Date(year, month - 1, 1, 0, 0, 0, 0).getTime(),
+      endDate: new Date(year, month, 0, 23, 59, 59, 999).getTime(),
+    };
+  }
+  const fullDate = `${year}-${padDatePart(month)}-${padDatePart(day)}`;
+  return {
+    startDate: getDateTimestamp(fullDate),
+    endDate: getDateTimestamp(fullDate, true),
   };
 }
 

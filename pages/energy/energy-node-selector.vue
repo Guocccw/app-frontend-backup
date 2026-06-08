@@ -44,6 +44,7 @@ const SELECTION_KEY = 'energyNodeSelection'
 const orgId = ref('')
 const orgName = ref('')
 const currentNodeId = ref('')
+const source = ref('')
 const loading = ref(false)
 const treeRoot = ref(null)
 const pickerPath = ref([])
@@ -56,12 +57,18 @@ const currentNode = computed(() => {
 
 const currentChildren = computed(() => currentNode.value?.children || [])
 
+const normalizeNodeType = value => {
+  const text = String(value || '').trim().toUpperCase()
+  return ['ORG', 'AREA', 'EQT'].includes(text) ? text : ''
+}
+
 const normalizeTree = node => {
   if (!node) return null
+  const type = normalizeNodeType(node.type || node.nodeType || node.data?.type || node.data?.nodeType)
   return {
     id: String(node.id ?? node.data?.id ?? ''),
     name: node.name || node.data?.name || orgName.value || '当前组织',
-    type: node.type || node.data?.type || (node.root ? 'ORG' : 'AREA'),
+    type: type || (node.root ? 'ORG' : 'AREA'),
     data: node.data || {},
     root: Boolean(node.root),
     children: Array.isArray(node.children) ? node.children.map(normalizeTree).filter(Boolean) : []
@@ -86,7 +93,9 @@ const loadTree = async () => {
   }
   loading.value = true
   try {
-    const res = await uni.$API.shiftHandover.getShiftTree(orgId.value)
+    const res = source.value === 'equipment'
+      ? await uni.$API.deviceCard.getAreaAndEquipmentTree(orgId.value)
+      : await uni.$API.shiftHandover.getShiftTree(orgId.value)
     const root = normalizeTree(res?.data)
     treeRoot.value = root || {
       id: String(orgId.value),
@@ -139,7 +148,7 @@ const selectNode = node => {
   uni.setStorageSync(SELECTION_KEY, {
     id: node.id,
     name: node.name,
-    type: node.type || 'AREA',
+    type: normalizeNodeType(node.type) || (node.root ? 'ORG' : 'AREA'),
     path: node.root ? [node.name] : [...pickerPath.value.map(item => item.name), node.name],
     time: Date.now()
   })
@@ -147,6 +156,7 @@ const selectNode = node => {
 }
 
 onLoad(async options => {
+  source.value = options?.source || ''
   orgId.value = options?.orgId || ''
   orgName.value = decodeURIComponent(options?.orgName || '')
   currentNodeId.value = options?.currentNodeId || ''

@@ -27,11 +27,11 @@
             <image class="alarm-content__search-icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
             <text class="alarm-content__search-text"
               :class="{ 'alarm-content__search-text--placeholder': !query.search_value }">
-              {{ query.search_value || '请选择工厂对象' }}
+              {{ query.search_value || '全部对象' }}
             </text>
           </view>
           <view class="alarm-content__search-btn" hover-class="alarm-content__search-btn--hover" :hover-stay-time="100">
-            <text class="alarm-content__search-btn-text">搜索</text>
+            <text class="alarm-content__search-btn-text">选择</text>
           </view>
         </view>
 
@@ -129,7 +129,7 @@
                   </view>
                 </view>
 
-                <view v-if="!isEditMode" class="alarm-card__foot">
+                <view v-if="!isEditMode && canProcessAlarm(item)" class="alarm-card__foot">
                   <text class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100"
                     @click.stop="processAlarm(item)">
                     处理 →
@@ -367,7 +367,7 @@ function openObjectSelector() {
     return;
   }
   uni.navigateTo({
-    url: `/pages/energy/energy-node-selector?orgId=${encodeURIComponent(orgNode.id)}&orgName=${encodeURIComponent(orgNode.name || '')}&currentNodeId=${encodeURIComponent(query.search_obj.id || '')}`,
+    url: `/pages/energy/energy-node-selector?source=equipment&orgId=${encodeURIComponent(orgNode.id)}&orgName=${encodeURIComponent(orgNode.name || '')}&currentNodeId=${encodeURIComponent(query.search_obj.id || '')}`,
   });
 }
 
@@ -379,7 +379,7 @@ function consumeObjectSelection() {
   const prevType = String(query.search_obj.type || DEFAULT_NODE_TYPE);
   const nextObj = {
     id: String(selection.id || ''),
-    type: String(selection.type || DEFAULT_NODE_TYPE),
+    type: normalizeObjectNodeType(selection.type),
     name: String(selection.name || ''),
   };
   query.search_obj = nextObj;
@@ -387,6 +387,11 @@ function consumeObjectSelection() {
   if (prevId !== nextObj.id || prevType !== nextObj.type) {
     reloadList();
   }
+}
+
+function normalizeObjectNodeType(value) {
+  const text = String(value || '').trim().toUpperCase();
+  return ['ORG', 'AREA', 'EQT'].includes(text) ? text : DEFAULT_NODE_TYPE;
 }
 
 function clearObjectFilter() {
@@ -409,6 +414,7 @@ function openLevelPicker() {
     success: ({ tapIndex }) => {
       const selected = levelOptions[tapIndex];
       if (!selected) return;
+      if (query.level === selected.key) return;
       query.level = selected.key;
     },
   });
@@ -446,6 +452,7 @@ function isSelected(id) {
 }
 
 function canSelectForBatch(item) {
+  if (!canProcessAlarm(item)) return false;
   const selectedItems = Object.values(selectedAlarmMap.value);
   if (!selectedItems.length) return true;
   const first = selectedItems[0];
@@ -464,6 +471,10 @@ function toggleAlarmSelection(item) {
     const nextMap = { ...selectedAlarmMap.value };
     delete nextMap[item.id];
     selectedAlarmMap.value = nextMap;
+    return;
+  }
+  if (!canProcessAlarm(item)) {
+    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
     return;
   }
   if (!canSelectForBatch(item)) {
@@ -486,13 +497,21 @@ function handleAlarmItemClick(item) {
 
 function openAlarmDetail(item) {
   if (!item?.id) return;
-  uni.setStorageSync(DETAIL_STORAGE_KEY, item);
+  uni.setStorageSync(DETAIL_STORAGE_KEY, {
+    id: item.id,
+    item,
+    time: Date.now(),
+  });
   uni.navigateTo({
     url: `/pages/device-alarm/device-alarm-detail?id=${encodeURIComponent(item.id)}`,
   });
 }
 
 function processAlarm(item) {
+  if (!canProcessAlarm(item)) {
+    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    return;
+  }
   openAlarmProcess([item]);
 }
 
@@ -506,7 +525,16 @@ function batchProcess() {
     uni.showToast({ title: '请先选择告警', icon: 'none' });
     return;
   }
-  openAlarmProcess(Object.values(selectedAlarmMap.value));
+  const processableItems = Object.values(selectedAlarmMap.value).filter(canProcessAlarm);
+  if (!processableItems.length) {
+    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    return;
+  }
+  openAlarmProcess(processableItems);
+}
+
+function canProcessAlarm(item) {
+  return normalizeStatusKey(item?.statusKey) !== 'COMPLETED';
 }
 
 function openAlarmProcess(items = []) {
@@ -639,8 +667,13 @@ async function loadAlarmList({ reset = false, withLoading = false } = {}) {
 }
 
 async function loadHealthStatusStats(orgId) {
-  const res = await API.deviceAlarm.getHealthStatusStats(orgId);
-  healthStats.value = normalizeHealthStatusStats(res);
+  try {
+    const res = await API.deviceAlarm.getHealthStatusStats(orgId);
+    healthStats.value = normalizeHealthStatusStats(res);
+  } catch (error) {
+    console.error('加载设备健康状态统计失败', error);
+    healthStats.value = createDefaultHealthStats();
+  }
 }
 
 function normalizeHealthStatusStats(res) {
