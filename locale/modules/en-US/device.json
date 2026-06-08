@@ -37,6 +37,8 @@
   "device.bindTime": "Bind Time",
   "device.selectOrg": "Please select organization",
   "device.loading": "Loading...",
+  "device.loadDataFail": "Failed to load data",
+  "device.searchFail": "Search failed",
   "device.networkError": "Network error, please try again",
   "device.rfidDraftTitle": "RFID to bind",
   "device.rfidDraftTip": "Supports comma-separated batch input",
@@ -315,4 +317,3 @@
   "device.workOrderFilterTitle": "Filter",
   "device.workOrderFilterStatus": "Status"
 }
-

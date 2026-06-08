@@ -37,6 +37,8 @@
   "device.bindTime": "绑定时间",
   "device.selectOrg": "请选择组织",
   "device.loading": "加载中...",
+  "device.loadDataFail": "加载数据失败",
+  "device.searchFail": "搜索失败",
   "device.networkError": "网络异常，请重试",
   "device.rfidDraftTitle": "待绑定RFID",
   "device.rfidDraftTip": "支持逗号分隔批量添加",
@@ -315,4 +317,3 @@
   "device.workOrderFilterTitle": "筛选",
   "device.workOrderFilterStatus": "状态"
 }
-
