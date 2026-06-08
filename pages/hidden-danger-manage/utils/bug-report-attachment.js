@@ -1,0 +1,292 @@
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import { useConfigStore } from '@/stores/config';
+
+const BUG_REPORT_OSS_SERVICE = 'imom-business-equipment';
+const BUG_REPORT_OSS_MENU = 'opBugManage';
+
+function getRequestBaseUrl() {
+  const configStore = useConfigStore();
+  return (
+    configStore.getRequestBaseUrl?.() ||
+    configStore.fullBaseUrl ||
+    ''
+  ).replace(/\/$/, '');
+}
+
+/** 与旧版 attadd upload opBugManage 对称的 OSS 下载地址 */
+export function buildBugReportOssDownloadUrl(no) {
+  if (no === undefined || no === null || no === '') {
+    return '';
+  }
+  const value = String(no).trim();
+  if (!value) {
+    return '';
+  }
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+
+  const base = getRequestBaseUrl();
+
+  if (!base) {
+    return buildOssDownloadUrl(value);
+  }
+
+  const encoded = encodeURIComponent(value);
+  return `${base}/file/leapower-oss/download/${BUG_REPORT_OSS_SERVICE}/${BUG_REPORT_OSS_MENU}?no=${encoded}`;
+}
+
+function normalizeLocalImagePath(path) {
+  if (!path) {
+    return '';
+  }
+  if (/^(https?:|blob:|data:|file:)/i.test(path)) {
+    return path;
+  }
+
+  // #ifdef APP-PLUS
+  try {
+    return plus.io.convertLocalFileSystemURL(path);
+  } catch (error) {
+    return path;
+  }
+  // #endif
+
+  return path;
+}
+
+/** 登记页图片展示：本地 temp 路径 / 已上传 OSS no */
+export function resolveBugReportImageUrl(item) {
+  if (!item) {
+    return '';
+  }
+  if (typeof item === 'string') {
+    return (
+      buildBugReportOssDownloadUrl(item) || buildOssDownloadUrl(item) || item
+    );
+  }
+
+  const no = item.attachment?.no;
+  if (no) {
+    console.log('本地地址。。。', buildBugReportOssDownloadUrl(no));
+    console.log('oss地址。。。', buildOssDownloadUrl(no));
+    return buildBugReportOssDownloadUrl(no) || buildOssDownloadUrl(no);
+  }
+
+  const localPath = item.filePath || item.url;
+
+  return normalizeLocalImagePath(localPath);
+}
+
+/** 合并 tempFiles 与 tempFilePaths，避免部分端只返回其中一种 */
+export function collectChooseImagePaths(res, limit = 9) {
+  const tempFiles = Array.isArray(res?.tempFiles) ? res.tempFiles : [];
+  const tempFilePaths = Array.isArray(res?.tempFilePaths)
+    ? res.tempFilePaths
+    : [];
+  const count = Math.min(
+    Math.max(tempFiles.length, tempFilePaths.length),
+    limit
+  );
+  const paths = [];
+
+  for (let i = 0; i < count; i += 1) {
+    const path =
+      tempFiles[i]?.path || tempFiles[i]?.tempFilePath || tempFilePaths[i];
+    if (path) {
+      paths.push(path);
+    }
+  }
+
+  return paths;
+}
+
+export function createLocalImageItem(filePath, fileName) {
+  const normalizedPath = normalizeLocalImagePath(filePath);
+  return {
+    url: normalizedPath,
+    filePath: normalizedPath,
+    fileName:
+      fileName || filePath.split('/').pop() || `image_${Date.now()}.jpg`,
+    attachment: null,
+  };
+}
+
+export function createRemoteImageItem(att) {
+  const attachment = {
+    id: att?.id ?? null,
+    name: att?.name || att?.fileName || '',
+    no: att?.no || '',
+    type: att?.type || 'picture',
+    size: att?.size || att?.fileSize || 0,
+    status: att?.status || 'success',
+  };
+  const url =
+    buildBugReportOssDownloadUrl(att?.no) ||
+    buildOssDownloadUrl(att?.no || att?.url);
+  return {
+    url,
+    attachment,
+  };
+}
+
+function createRemoteAudioAttachment(att) {
+  return {
+    id: att?.id ?? null,
+    name: att?.name || att?.fileName || '',
+    no: att?.no || '',
+    type: att?.type || 'audio',
+    size: att?.size || att?.fileSize || 0,
+    status: att?.status || 'success',
+  };
+}
+
+/** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
+export function parseBugReportAttachments(pkg) {
+  const pad = n => String(n).padStart(2, '0');
+  const images = [];
+  let audioUrl = '';
+  let audioDuration = '';
+  let audioAttachment = null;
+  for (const att of pkg?.attachments || []) {
+    const type = String(att?.type || '').toLowerCase();
+    if (type === 'picture') {
+      const item = createRemoteImageItem(att);
+      if (item.url) {
+        images.push(item);
+      }
+      continue;
+    }
+    const url =
+      buildBugReportOssDownloadUrl(att?.no) ||
+      buildOssDownloadUrl(att?.no || att?.url);
+    if (!url) {
+      continue;
+    }
+    if (!audioUrl && (type === 'audio' || type === 'video')) {
+      audioUrl = url;
+      audioAttachment = createRemoteAudioAttachment(att);
+      const sec = Number(att?.duration ?? att?.fileDuration);
+      if (sec > 0) {
+        audioDuration =
+          sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
+      }
+    }
+  }
+  return { images, audioUrl, audioDuration, audioAttachment };
+}
+
+export function buildAttachmentMeta(uploaded, fallbackName) {
+  return {
+    id: null,
+    name: uploaded?.fileName || fallbackName,
+    no: uploaded?.no,
+    type: uploaded?.objectType || 'picture',
+    size: uploaded?.fileSize || 0,
+    status: 'success',
+  };
+}
+
+export function buildAttachmentPackage({
+  packageId,
+  orgId,
+  images = [],
+  audioAttachment = null,
+}) {
+  const attachments = images
+    .filter(item => item?.attachment?.no)
+    .map(item => ({
+      id: item.attachment.id ?? null,
+      name: item.attachment.name,
+      no: item.attachment.no,
+      type: item.attachment.type || 'picture',
+      size: item.attachment.size || 0,
+      status: item.attachment.status || 'success',
+    }));
+
+  if (audioAttachment?.no) {
+    attachments.push({
+      id: audioAttachment.id ?? null,
+      name: audioAttachment.name,
+      no: audioAttachment.no,
+      type: audioAttachment.type || 'audio',
+      size: audioAttachment.size || 0,
+      status: audioAttachment.status || 'success',
+    });
+  }
+
+  return {
+    id: packageId ?? null,
+    orgId,
+    attachments,
+  };
+}
+
+function applyUploadedAttachmentMeta(item, uploaded, fallbackName, fallbackType) {
+  item.attachment = buildAttachmentMeta(uploaded, fallbackName);
+  if (fallbackType && item.attachment.type === 'picture') {
+    item.attachment.type = fallbackType;
+  }
+  item.url =
+    buildBugReportOssDownloadUrl(uploaded.no) ||
+    buildOssDownloadUrl(uploaded.no) ||
+    item.url;
+  delete item.filePath;
+  delete item.file;
+  delete item.blob;
+}
+
+/** 上传待提交的图片与语音（与旧版 attadd 同一 multipart 字段序） */
+export async function uploadBugReportMedia(uploadApi, { images = [], audio = null } = {}) {
+  const pendingImages = images.filter(item => item.filePath && !item.attachment?.no);
+  const pendingAudio =
+    audio && !audio?.attachment?.no && (audio?.filePath || audio?.file) ? audio : null;
+
+  if (!pendingImages.length && !pendingAudio) {
+    return;
+  }
+
+  const files = pendingImages.map((item, index) => ({
+    name: `form-data${index}`,
+    uri: item.filePath,
+    filePath: item.filePath,
+  }));
+
+  if (pendingAudio) {
+    files.push({
+      name: `form-data${pendingImages.length}`,
+      uri: pendingAudio.filePath || pendingAudio.file,
+      filePath: pendingAudio.filePath || pendingAudio.file,
+    });
+  }
+
+  const res = await uploadApi({
+    files,
+    formData: {
+      name: '附件包',
+      filename: '附件包',
+    },
+  });
+
+  const uploadedList = Array.isArray(res?.data) ? res.data : [];
+  if (!uploadedList.length || uploadedList.length < files.length) {
+    throw new Error('附件上传失败');
+  }
+
+  pendingImages.forEach((item, index) => {
+    applyUploadedAttachmentMeta(item, uploadedList[index] || {}, item.fileName);
+  });
+
+  if (pendingAudio) {
+    applyUploadedAttachmentMeta(
+      pendingAudio,
+      uploadedList[pendingImages.length] || {},
+      pendingAudio.fileName || `${Date.now()}.mp3`,
+      'audio'
+    );
+  }
+}
+
+export async function uploadBugReportImages(uploadApi, images = []) {
+  await uploadBugReportMedia(uploadApi, { images });
+}

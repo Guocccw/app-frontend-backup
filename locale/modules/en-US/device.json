@@ -308,6 +308,11 @@
   "device.hazardDiscoverTime": "Discovery time",
   "device.hazardSymptomTime": "Symptom time",
   "device.hazardEmptyList": "No hazard records",
-  "device.hazardLoadListFailed": "Failed to load hazard list"
+  "device.hazardLoadListFailed": "Failed to load hazard list",
+  "device.workOrderListTitle": "Work order list",
+  "device.workOrderEmptyList": "No work orders",
+  "device.workOrderStatusDone": "Completed",
+  "device.workOrderFilterTitle": "Filter",
+  "device.workOrderFilterStatus": "Status"
 }
 

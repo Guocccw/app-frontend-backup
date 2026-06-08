@@ -308,6 +308,11 @@
   "device.hazardDiscoverTime": "发现时间",
   "device.hazardSymptomTime": "症状时间",
   "device.hazardEmptyList": "暂无隐患记录",
-  "device.hazardLoadListFailed": "加载隐患列表失败"
+  "device.hazardLoadListFailed": "加载隐患列表失败",
+  "device.workOrderListTitle": "工单列表",
+  "device.workOrderEmptyList": "暂无工单记录",
+  "device.workOrderStatusDone": "已完成",
+  "device.workOrderFilterTitle": "筛选",
+  "device.workOrderFilterStatus": "状态"
 }
 

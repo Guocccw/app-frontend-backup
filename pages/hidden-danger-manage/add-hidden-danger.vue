@@ -85,7 +85,10 @@
               </view>
 
               <view class="hda-field hda-field--block">
-                <text class="hda-field-label hda-field-label--block">症状</text>
+                <view class="hda-field-label-row">
+                  <text class="hda-field-label hda-field-label--block">症状</text>
+                  <text v-if="isRecording" class="hda-recording-tip">录音中...</text>
+                </view>
                 <view class="hda-symptom-block">
                   <view class="hda-symptom-input">
                     <textarea v-model="form.description" class="hda-textarea"
@@ -94,7 +97,8 @@
                       :disabled="!hasEquipmentSelected" />
                     <view v-if="form.images.length" class="hda-images">
                       <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
-                        <image class="hda-image" :src="img" mode="aspectFill" @click="onPreviewImage(imgIdx)" />
+                        <image class="hda-image" :src="resolveBugReportImageUrl(img)" mode="aspectFill"
+                          @click="onPreviewImage(imgIdx)" />
                         <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
                           <u-icon name="close" size="20rpx" color="#ffffff" />
                         </view>
@@ -108,8 +112,10 @@
                       <u-icon name="camera-fill" size="32rpx" color="#006fff" />
                       <text class="hda-media-btn-txt">上传照片</text>
                     </view>
-                    <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
-                      :hover-stay-time="100" @click="onRecordVoice">
+                    <view v-if="!form.audioPath" class="hda-media-btn"
+                      :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''" :hover-stay-time="100"
+                      @touchstart.stop.prevent="onVoiceTouchStart" @touchend.stop.prevent="onVoiceTouchEnd"
+                      @touchcancel.stop.prevent="onVoiceTouchCancel">
                       <u-icon name="mic" size="32rpx" color="#006fff" />
                       <text class="hda-media-btn-txt">语音录入</text>
                     </view>
@@ -121,7 +127,10 @@
                     </view>
                     <text class="hda-audio-duration">{{ form.audioDuration }}</text>
                     <view class="hda-audio-play">
-                      <u-icon name="play-right-fill" size="28rpx" color="#ffffff" />
+                      <u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+                    </view>
+                    <view class="hda-audio-del" @click.stop="onDeleteAudio">
+                      <u-icon name="close" size="20rpx" color="#ffffff" />
                     </view>
                   </view>
                 </view>
@@ -163,10 +172,18 @@
 
 <script setup>
 import { reactive, ref, computed } from 'vue';
-import { onShow, onLoad } from '@dcloudio/uni-app';
+import { onShow, onLoad, onUnload } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
-import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import {
+  buildAttachmentPackage,
+  collectChooseImagePaths,
+  createLocalImageItem,
+  parseBugReportAttachments,
+  resolveBugReportImageUrl,
+  uploadBugReportMedia,
+} from './utils/bug-report-attachment.js';
+import { createBugReportAudioRecorder } from './utils/bug-report-audio.js';
 import {
   actWorkflowButton,
   fetchBugReportWorkflow,
@@ -186,12 +203,16 @@ const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || 
 const isSectionExpanded = ref(true);
 const maxImageCount = 9;
 const isSubmitting = ref(false);
+const isRecording = ref(false);
+const isAudioPlaying = ref(false);
 const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
+const audioItem = ref(null);
 
 // 保存成功后持有记录 ID 与状态；工作流定义驱动底部按钮
 const recordId = ref('');
 const recordStatus = ref('');
 const workFlowDef = ref(null);
+const attachmentPackageId = ref(null);
 
 const selectedEquipment = ref(null);
 
@@ -226,6 +247,20 @@ const form = reactive({
   audioDuration: '',
   images: [],
 });
+
+const syncFormAudio = (item) => {
+  audioItem.value = item;
+  form.audioPath = item?.url || item?.filePath || '';
+  form.audioDuration = item?.duration || '';
+};
+
+const clearFormAudio = () => {
+  audioItem.value = null;
+  form.audioPath = '';
+  form.audioDuration = '';
+};
+
+const getFormAudioAttachment = () => audioItem.value?.attachment || null;
 
 // 已选设备后才允许填写下方字段与提交
 const hasEquipmentSelected = computed(() => !!(selectedEquipment.value?.id || form.equipment.id));
@@ -278,43 +313,15 @@ const resolveMajorDisplay = (major) => {
   return { major: code, specialty: opt?.label || code };
 };
 
-/** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
-const parseAttachments = (pkg) => {
-  const pad = (n) => String(n).padStart(2, '0');
-  const images = [];
-  let audioUrl = '';
-  let audioDuration = '';
-  for (const att of pkg?.attachments || []) {
-    const url = buildOssDownloadUrl(att?.no || att?.url);
-    if (!url) {
-      continue;
-    }
-    const type = String(att?.type || '').toLowerCase();
-    if (type === 'picture') {
-      images.push(url);
-    } else if (!audioUrl && (type === 'audio' || type === 'video')) {
-      audioUrl = url;
-      const sec = Number(att?.duration ?? att?.fileDuration);
-      if (sec > 0) {
-        audioDuration = sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
-      }
-    }
-  }
-  return { images, audioUrl, audioDuration };
-};
-
 /** 将详情接口数据回填到登记表单（列表 XINJIAN 点击进入） */
 const detailItem = ref({})
 const applyDetailToForm = (raw) => {
   detailItem.value = raw;
-  // debugger
-
-  // detailId.value = options.id;
-  // loadRecordDetail(options.id);
 
   const eq = raw?.equipment || {};
   recordId.value = raw?.id || '';
   recordStatus.value = normalizeStatusCode(raw?.status);
+  attachmentPackageId.value = raw?.attachmentPackage?.id ?? null;
 
   selectedEquipment.value = eq?.id ? eq : null;
   form.equipmentLabel = formatEquipmentLabel(eq);
@@ -329,12 +336,17 @@ const applyDetailToForm = (raw) => {
 
   form.expectDate = raw.expectDate ? formatDatetime(raw.expectDate) : getDefaultExpectDatetimeText();
   form.description = raw.description || '';
-  const { images, audioUrl, audioDuration } = parseAttachments(raw.attachmentPackage);
+  const { images, audioUrl, audioDuration, audioAttachment } = parseBugReportAttachments(raw.attachmentPackage);
   form.images = images;
-  form.audioPath = audioUrl;
-  form.audioDuration = audioDuration;
-
-  // debugger
+  if (audioUrl) {
+    syncFormAudio({
+      url: audioUrl,
+      duration: audioDuration,
+      attachment: audioAttachment,
+    });
+  } else {
+    clearFormAudio();
+  }
 };
 
 const loadRecordDetail = async (id) => {
@@ -544,16 +556,79 @@ const onSpecialtyConfirm = (e) => {
   specialtyPickerShow.value = false;
 };
 
-const onRecordVoice = () => {
+const audioRecorder = createBugReportAudioRecorder({
+  onStarted: () => {
+    isRecording.value = true;
+  },
+  onStopped: (res) => {
+    isRecording.value = false;
+    const tempFilePath = res?.tempFilePath || '';
+    if (!tempFilePath) {
+      return;
+    }
+    const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
+    if (durationSec < 1) {
+      uni.showToast({ title: '录音时间太短', icon: 'none' });
+      return;
+    }
+    syncFormAudio(audioRecorder.buildLocalAudioItem(res));
+  },
+  onError: () => {
+    isRecording.value = false;
+  },
+  onPlayStateChange: (playing) => {
+    isAudioPlaying.value = playing;
+  },
+});
+
+const onVoiceTouchStart = () => {
   if (!ensureEquipmentSelected()) {
     return;
   }
-  uni.showToast({ title: '语音录入（待接入）', icon: 'none' });
+  if (form.audioPath) {
+    uni.showToast({ title: '请先删除已有录音', icon: 'none' });
+    return;
+  }
+  audioRecorder.stopPlayback();
+  isAudioPlaying.value = false;
+  audioRecorder.onPressStart();
+};
+
+const onVoiceTouchEnd = () => {
+  audioRecorder.onPressEnd();
+};
+
+const onVoiceTouchCancel = () => {
+  isRecording.value = false;
+  audioRecorder.onPressCancel();
 };
 
 const onAudioTap = () => {
-  uni.showToast({ title: '播放语音（待接入）', icon: 'none' });
+  if (!form.audioPath) {
+    return;
+  }
+  audioRecorder.play(form.audioPath);
 };
+
+const onDeleteAudio = () => {
+  uni.showModal({
+    title: '提示',
+    content: '确认删除吗？',
+    confirmColor: '#006fff',
+    success: (res) => {
+      if (!res.confirm) {
+        return;
+      }
+      audioRecorder.stopPlayback();
+      isAudioPlaying.value = false;
+      clearFormAudio();
+    },
+  });
+};
+
+onUnload(() => {
+  audioRecorder.destroy();
+});
 
 const onChooseImage = () => {
   if (!ensureEquipmentSelected()) {
@@ -569,8 +644,13 @@ const onChooseImage = () => {
     sizeType: ['compressed'],
     sourceType: ['album', 'camera'],
     success: (res) => {
-      const paths = res.tempFilePaths || [];
-      form.images = form.images.concat(paths).slice(0, maxImageCount);
+      const tempFiles = Array.isArray(res.tempFiles) ? res.tempFiles : [];
+      const paths = collectChooseImagePaths(res, remain);
+      const newItems = paths.map((path, index) => {
+        const file = tempFiles[index];
+        return createLocalImageItem(path, file?.name);
+      });
+      form.images = form.images.concat(newItems).slice(0, maxImageCount);
     },
   });
 };
@@ -580,14 +660,34 @@ const onRemoveImage = (index) => {
 };
 
 const onPreviewImage = (index) => {
-  uni.previewImage({ urls: form.images, current: index });
+  const urls = form.images.map(item => resolveBugReportImageUrl(item)).filter(Boolean);
+  uni.previewImage({ urls, current: urls[index] || urls[0] });
 };
+
+const uploadFormAttachments = async () => {
+  await uploadBugReportMedia(API.hiddenDanger.uploadBugReportAttachments, {
+    images: form.images,
+    audio: audioItem.value,
+  });
+  if (audioItem.value?.url) {
+    syncFormAudio(audioItem.value);
+  }
+};
+
+const buildFormAttachmentPackage = () =>
+  buildAttachmentPackage({
+    packageId: attachmentPackageId.value ?? detailItem.value?.attachmentPackage?.id ?? null,
+    orgId: orgId.value,
+    images: form.images,
+    audioAttachment: getFormAudioAttachment(),
+  });
 
 const resetForm = () => {
   recordId.value = '';
   recordStatus.value = '';
   workFlowDef.value = null;
   detailItem.value = {};
+  attachmentPackageId.value = null;
   selectedEquipment.value = null;
   form.equipmentLabel = '';
   form.equipment.id = '';
@@ -599,8 +699,7 @@ const resetForm = () => {
   form.major = null;
   form.expectDate = getDefaultExpectDatetimeText();
   form.description = ''; // 症状
-  form.audioPath = '';
-  form.audioDuration = '';
+  clearFormAudio();
   form.images = [];
 };
 
@@ -682,11 +781,7 @@ const buildFormParams = (status) => ({
   major: form.major,
   status,
   isAuditorCheck: false,
-  attachmentPackage: {
-    id: null,
-    orgId: orgId.value,
-    attachments: [],
-  },
+  attachmentPackage: buildFormAttachmentPackage(),
   finderAccount: {
     id: userInfo.accountId,
     name: userInfo.personName,
@@ -702,6 +797,18 @@ const applySaveSuccess = async (data) => {
   if (data) {
     detailItem.value = { ...detailItem.value, ...data };
     recordStatus.value = normalizeStatusCode(data?.status);
+    attachmentPackageId.value = data?.attachmentPackage?.id ?? attachmentPackageId.value;
+    if (data?.attachmentPackage) {
+      const parsed = parseBugReportAttachments(data.attachmentPackage);
+      form.images = parsed.images;
+      if (parsed.audioUrl) {
+        syncFormAudio({
+          url: parsed.audioUrl,
+          duration: parsed.audioDuration,
+          attachment: parsed.audioAttachment,
+        });
+      }
+    }
   }
   if (recordId.value) {
     await loadRecordDetail(recordId.value);
@@ -720,8 +827,11 @@ const onSave = async () => {
   isSubmitting.value = true;
   uni.showLoading({ title: '保存中...', mask: true });
   try {
+    await uploadFormAttachments();
     const params = buildFormParams('XINJIAN');
-    const res = await API.hiddenDanger.createBugReport(params);
+    const res = recordId.value
+      ? await API.hiddenDanger.updateReport({ ...detailItem.value, ...params, id: recordId.value })
+      : await API.hiddenDanger.createBugReport(params);
     if (res.status === 'success') {
       await applySaveSuccess(res.data);
       uni.showToast({ title: '保存成功', icon: 'success' });
@@ -730,7 +840,7 @@ const onSave = async () => {
     }
   } catch (err) {
     console.error('[add-hidden-danger] save failed', err);
-    uni.showToast({ title: '保存失败', icon: 'none' });
+    uni.showToast({ title: err?.message || '保存失败', icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -760,6 +870,7 @@ const onSubmitReport = async () => {
   isSubmitting.value = true;
   uni.showLoading({ title: '提交中...', mask: true });
   try {
+    await uploadFormAttachments();
     const params = {
       ...detailItem.value,
       equipment: selectedEquipment.value || detailItem.value?.equipment,
@@ -769,6 +880,7 @@ const onSubmitReport = async () => {
       findAreaName: form.findAreaName,
       faultPosition: form.faultPosition,
       major: form.major,
+      attachmentPackage: buildFormAttachmentPackage(),
     };
 
     const res = await API.hiddenDanger.updateReport(params);
@@ -931,6 +1043,13 @@ const onSubmitReport = async () => {
   color: $textColor;
 }
 
+.hda-recording-tip {
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: $mainColor;
+  line-height: 40rpx;
+}
+
 .hda-field-value-wrap {
   flex: 1;
   min-width: 0;
@@ -1090,6 +1209,18 @@ const onSubmitReport = async () => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.hda-audio-del {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 12rpx;
 }
 
 .hda-images {

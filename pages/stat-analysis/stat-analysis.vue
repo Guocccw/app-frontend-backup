@@ -62,7 +62,8 @@
         </view>
 
         <view class="card card--last">
-          <view class="card-head">
+          <view class="card-head card-head--clickable" hover-class="card-head--hover" :hover-stay-time="100"
+            @click="onMaintRepairClick()">
             <text class="card-title">{{ $t('device.taskStatMaintRepairTitle') }}</text>
             <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ maintRepairStat.total }}</text>
           </view>
@@ -70,14 +71,15 @@
           <view class="legend-row">
             <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item"
               :class="{ 'legend-item--inactive': isLegendHidden(item.key) }" hover-class="legend-item--hover"
-              :hover-stay-time="100" @click="toggleLegend(item.key)">
+              :hover-stay-time="100" @click.stop="toggleLegend(item.key)">
               <view class="legend-dot" :style="{ backgroundColor: item.color }" />
               <text class="legend-text">{{ item.label }}</text>
             </view>
           </view>
 
           <view class="chart-row">
-            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box">
+            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box"
+              hover-class="chart-box--hover" :hover-stay-time="100" @click="onMaintRepairClick(chart.key)">
               <StatDonutChart :segments="filterVisibleSegments(chart.segments)" :center-title="chart.title"
                 :center-value="sumVisibleSegments(chart.segments)" />
             </view>
@@ -113,10 +115,15 @@ import AlarmAnalysis from './components/alarm-analysis.vue';
 import StatContentScroll from './components/stat-content-scroll.vue';
 import StatDateSpanPopup from './components/stat-date-span-popup.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
-import { useStatQuery, STAT_QUERY_KEY, STAT_INSPECTION_LIST_CONTEXT_KEY, STAT_HAZARD_LIST_CONTEXT_KEY } from './composables/use-stat-query.js';
+import {
+  useStatQuery,
+  STAT_QUERY_KEY,
+  STAT_INSPECTION_LIST_CONTEXT_KEY,
+  STAT_HAZARD_LIST_CONTEXT_KEY,
+  STAT_WORK_ORDER_LIST_CONTEXT_KEY,
+} from './composables/use-stat-query.js';
 import { useStatLegendToggle } from './composables/use-stat-legend-toggle.js';
 import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
-import { isSameStatTaskSelection } from './utils/task-search.js';
 
 const { t } = useI18n();
 
@@ -451,6 +458,28 @@ function onHazardStatClick(statusKey) {
   });
 }
 
+const WORK_ORDER_TYPE_TAB_MAP = {
+  repair: 'repair',
+  maintenance: 'maintenance',
+};
+
+function onMaintRepairClick(chartKey) {
+  const typeTab = chartKey ? WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all' : 'all';
+
+  uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
+    selectedObject: selectedObject.value,
+    curSpan: curSpan.value,
+    currentDate: currentDate.value,
+    typeTab,
+    time: Date.now(),
+  });
+
+  const query = typeTab === 'all' ? '' : `?tab=${typeTab}`;
+  uni.navigateTo({
+    url: `/pages/stat-analysis/work-order-list/work-order-list${query}`,
+  });
+}
+
 function clearObject() {
   clearObjectSelection();
 }
@@ -638,6 +667,14 @@ onShow(() => {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 24rpx;
+
+  &--clickable {
+    cursor: pointer;
+  }
+
+  &--hover {
+    opacity: 0.88;
+  }
 }
 
 .card-title {
@@ -746,5 +783,9 @@ onShow(() => {
   min-width: 0;
   display: flex;
   justify-content: center;
+}
+
+.chart-box--hover {
+  opacity: 0.88;
 }
 </style>
