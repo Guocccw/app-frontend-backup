@@ -22,78 +22,57 @@
       </view>
     </view>
 
-    <scroll-view scroll-y enable-flex class="list-container" :show-scrollbar="false" :lower-threshold="120"
-      :refresher-enabled="!isH5" :refresher-triggered="isRefreshing" @scrolltolower="loadMore"
-      @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore">
+    <z-paging
+      ref="pagingRef"
+      v-model="todoList"
+      class="list-container"
+      :fixed="false"
+      :auto="false"
+      :default-page-size="pageSize"
+      :empty-view-text="t('system.todoNoTodo')"
+      :loading-more-no-more-text="t('system.todoPagingLoadingMoreNoMore')"
+      :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')"
+      @query="queryList"
+    >
       <view class="list-content">
-        <!-- 加载态 -->
-        <view v-if="loading && safeTodoList.length === 0" class="loading-wrap">
-          <u-loading-icon mode="circle" size="40"></u-loading-icon>
+        <view class="card" v-for="(item, index) in safeTodoList" :key="item.id || index" hover-class="card-hover"
+          :hover-start-time="0" :hover-stay-time="100" @click="handleCardClick(item)">
+          <view class="card-header">
+            <text class="card-title">{{ item.title }}</text>
+          </view>
+
+          <view class="card-info">
+            <text class="info-text">{{ t('system.todoNode') }} {{ item.node }}</text>
+            <text class="info-text initiator">{{ t('system.todoInitiator') }} {{ item.initiator }}</text>
+          </view>
+
+          <view class="divider"></view>
+
+          <view class="card-footer">
+            <view class="time-wrapper">
+              <u-icon name="clock" size="24rpx" color="#999"></u-icon>
+              <text class="time-text">{{ item.time }}</text>
+            </view>
+            <u-icon name="arrow-right" size="28rpx" color="#ccc"></u-icon>
+          </view>
         </view>
-
-        <!-- 空态 -->
-        <u-empty v-else-if="safeTodoList.length === 0" mode="list" :text="t('system.todoNoTodo')" margin-top="100"></u-empty>
-
-        <!-- 列表内容 -->
-        <template v-else>
-          <view class="card" v-for="(item, index) in safeTodoList" :key="item.id || index" hover-class="card-hover"
-            :hover-start-time="0" :hover-stay-time="100" @click="handleCardClick(item)">
-            <view class="card-header">
-              <text class="card-title">{{ item.title }}</text>
-            </view>
-
-            <view class="card-info">
-              <text class="info-text">{{ t('system.todoNode') }} {{ item.node }}</text>
-              <text class="info-text initiator">{{ t('system.todoInitiator') }} {{ item.initiator }}</text>
-            </view>
-
-            <view class="divider"></view>
-
-            <view class="card-footer">
-              <view class="time-wrapper">
-                <u-icon name="clock" size="24rpx" color="#999"></u-icon>
-                <text class="time-text">{{ item.time }}</text>
-              </view>
-              <u-icon name="arrow-right" size="28rpx" color="#ccc"></u-icon>
-            </view>
-          </view>
-
-          <!-- 加载更多 -->
-          <view v-if="safeTodoList.length > 0" class="load-more-wrap">
-            <text v-if="noMore" class="load-more-text">{{ t('system.todoPagingLoadingMoreNoMore') }}</text>
-            <text v-else-if="loadMoreLoading" class="load-more-text">{{ t('system.todoPagingLoadingMoreLoading') }}</text>
-          </view>
-        </template>
       </view>
-    </scroll-view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 const { t } = useI18n();
 
 // 当前选中的 tab
 const currentTab = ref(0);
-
-// 加载状态
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const isRefreshing = ref(false);
-
-// 分页参数
-const currentPage = ref(0);
+const pagingRef = ref(null);
 const pageSize = 10;
-const totalElements = ref(0);
-
-const isH5 = ref(false);
-// #ifdef H5
-isH5.value = true;
-// #endif
 
 // Tab 配置
 const tabs = computed(() => [
@@ -154,55 +133,26 @@ const getTodoPageable = (payload, res) => {
   return payload?.pageable || payload?.page || res?.pageable || res?.page || {};
 };
 
-// 获取当前 tab 的数据
-const fetchTodoList = async (isRefresh = false) => {
-  if (isRefresh) {
-    currentPage.value = 0;
-    todoList.value = [];
-    noMore.value = false;
-  }
-
-  loading.value = currentPage.value === 0;
+// z-paging 分页查询：后端 page 从 0 起，z-paging pageNo 从 1 起
+const queryList = async (pageNo, pageSize) => {
   try {
     const currentTabData = tabs.value[currentTab.value];
     const processType = currentTabData?.processType ?? 0;
 
     const res = await API.todo.getTodoTaskList({
-      page: currentPage.value,
+      page: pageNo - 1,
       size: pageSize,
-      processType
+      processType,
     });
 
     const payload = getTodoResponsePayload(res);
     const dataList = getTodoResponseList(payload);
-    const pageable = getTodoPageable(payload, res);
-
-    // 后端分页结构在不同接口实现间不完全一致，这里统一收敛为页面需要的数组。
     const transformedList = dataList.map(transformTaskData);
-
-    if (isRefresh || currentPage.value === 0) {
-      todoList.value = transformedList;
-    } else {
-      todoList.value = [...todoList.value, ...transformedList];
-    }
-
-    totalElements.value = Number(payload?.totalElements ?? res?.totalElements ?? pageable.totalElements ?? 0);
-
-    // 判断是否还有更多数据
-    const totalPages = Number(payload?.totalPages ?? res?.totalPages ?? pageable.totalPages ?? 1);
-    noMore.value = currentPage.value >= totalPages - 1 || dataList.length < pageSize;
-
+    pagingRef.value?.complete(transformedList);
   } catch (error) {
     console.error('获取待办列表失败:', error);
     uni.showToast({ title: t('system.homeTaskRefreshFail'), icon: 'none' });
-    // 加载失败时也标记为无更多数据，避免无限重试
-    if (currentPage.value === 0) {
-      todoList.value = [];
-    }
-    noMore.value = true;
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
+    pagingRef.value?.complete(false);
   }
 };
 
@@ -210,29 +160,7 @@ const fetchTodoList = async (isRefresh = false) => {
 const handleTabChange = (index) => {
   if (currentTab.value === index) return;
   currentTab.value = index;
-  fetchTodoList(true);
-};
-
-// 下拉刷新
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  currentPage.value = 0;
-  noMore.value = false;
-  await fetchTodoList(true);
-  isRefreshing.value = false;
-};
-
-// 下拉刷新复位
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-// 加载更多
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || loading.value) return;
-  loadMoreLoading.value = true;
-  currentPage.value++;
-  await fetchTodoList();
+  pagingRef.value?.reload();
 };
 
 // 卡片点击
@@ -242,8 +170,9 @@ const handleCardClick = (item) => {
 };
 
 // 首屏待办列表依赖页面生命周期，避免 App/小程序端早于页面参数就绪。
-onLoad(() => {
-  fetchTodoList();
+onLoad(async () => {
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 
@@ -433,12 +362,6 @@ onLoad(() => {
   box-sizing: border-box;
 }
 
-.loading-wrap {
-  display: flex;
-  justify-content: center;
-  padding-top: 200rpx;
-}
-
 /* 卡片样式 */
 .card {
   border-radius: 20rpx;
@@ -515,14 +438,4 @@ onLoad(() => {
   line-height: 36rpx;
 }
 
-.load-more-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 40rpx 0;
-}
-
-.load-more-text {
-  color: $textLighterColor;
-  font-size: 24rpx;
-}
 </style>
