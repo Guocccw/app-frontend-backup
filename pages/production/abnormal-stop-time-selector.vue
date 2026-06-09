@@ -13,10 +13,18 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="selector-list" @scrolltolower="loadMore">
-      <view v-if="loading && !list.length" class="empty-state">{{ t('common.loading') }}</view>
-      <view v-else-if="!list.length" class="empty-state">{{ t('system.abnormalStopTimeEmpty') }}</view>
-
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      class="selector-list"
+      :fixed="false"
+      :auto="false"
+      :default-page-size="pageSize"
+      :show-loading-more-no-more-view="false"
+      :hide-empty-view="false"
+      :empty-view-text="t('system.abnormalStopTimeEmpty')"
+      @query="queryList"
+    >
       <view v-for="item in list" :key="item.id" class="selector-row" @tap="selectItem(item)">
         <view class="selector-main">
           <text class="selector-title">{{ formatDateTime(item.start) }}</text>
@@ -24,17 +32,15 @@
         </view>
         <uni-icons type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
       </view>
-
-      <view v-if="loading && list.length" class="load-more">{{ t('common.loading') }}</view>
-      <view v-else-if="!hasMore && list.length" class="load-more">{{ t('common.noMore') }}</view>
-    </scroll-view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
 // Mose 开发
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 const { t } = useI18n();
 // 存储与上下文常量
 const SELECTION_KEY = 'abnormalReportSelection';
@@ -43,11 +49,9 @@ const SELECTION_KEY = 'abnormalReportSelection';
 const orgId = ref('');
 const areaNode = ref(null);
 const equipmentNode = ref(null);
-const loading = ref(false);
 const list = ref([]);
-const pageNo = ref(0);
 const pageSize = ref(10);
-const hasMore = ref(true);
+const pagingRef = ref(null);
 
 // 派生状态
 const areaLabel = computed(() => areaNode.value?.name || t('system.abnormalStopTimeChooseArea'));
@@ -103,40 +107,28 @@ const buildParams = () => ({
   type: 'EQT',
   startDate: null,
   endDate: null,
-  pageNo: pageNo.value,
   pageSize: pageSize.value,
 });
 
 // 业务函数
-const loadData = async ({ reset = false } = {}) => {
-  if (!orgId.value || !areaNode.value?.id || !equipmentNode.value?.id || loading.value) return;
-  if (reset) {
-    pageNo.value = 0;
-    hasMore.value = true;
-    list.value = [];
+const queryList = async (pageNo, pageSize) => {
+  if (!orgId.value || !areaNode.value?.id || !equipmentNode.value?.id) {
+    pagingRef.value?.complete([]);
+    return;
   }
-  if (!hasMore.value) return;
-
-  loading.value = true;
   try {
-    const res = await uni.$API.shiftHandover.getStopDurationList(buildParams());
+    const res = await uni.$API.shiftHandover.getStopDurationList({
+      ...buildParams(),
+      pageNo,
+      pageSize,
+    });
     const rows = Array.isArray(res?.data) ? res.data : [];
-    list.value = reset ? rows : [...list.value, ...rows];
-    const pageable = res?.pageable || {};
-    pageNo.value = Number.isFinite(Number(pageable.number)) ? Number(pageable.number) + 1 : pageNo.value + 1;
-    hasMore.value = pageable.last === undefined ? rows.length >= pageSize.value : !pageable.last;
+    pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[异常停机时刻选择] 加载停机记录失败:', error);
-    if (reset) list.value = [];
+    pagingRef.value?.complete(false);
     uni.showToast({ title: t('system.abnormalStopTimeLoadFail'), icon: 'none' });
-  } finally {
-    loading.value = false;
   }
-};
-
-const loadMore = async () => {
-  if (loading.value || !hasMore.value) return;
-  await loadData();
 };
 
 const selectItem = item => {
@@ -153,7 +145,8 @@ onLoad(async options => {
   orgId.value = options?.orgId || '';
   areaNode.value = parseJsonOption(options?.area);
   equipmentNode.value = parseJsonOption(options?.equipment);
-  await loadData({ reset: true });
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 
