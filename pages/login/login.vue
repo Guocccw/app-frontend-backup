@@ -52,7 +52,7 @@
         <view class="dialog-title">{{ $t('system.loginSelectTenant') }}</view>
         <u-picker-data :options="tenants" labelKey="name" valueKey="index" v-model="selectedTenantValue" />
         <u-button type="primary" class="dialog-buttons" @click="handleTenantConfirm">{{ $t('common.confirm')
-          }}</u-button>
+        }}</u-button>
       </view>
     </up-popup>
 
@@ -294,7 +294,8 @@ const doLogin = (accountName, force = false) => {
         uni.hideLoading();
         showConfirmModal({
           title: $t('system.message'),
-          content: firstErr?.errmsg || $t('system.loginAccountLoggedIn'),
+          // 该错误的后端 errmsg 可能是英文固定句，前端按当前语言展示确认提示。
+          content: $t('system.loginAccountLoggedIn'),
           confirmText: $t('common.confirm'),
           cancelText: $t('common.cancel')
         }).then(({ confirm }) => {
@@ -410,13 +411,9 @@ onShow(() => {
 
 .login-panel {
   width: 100%;
-  max-width: 420px;
-  min-height: calc(100vh - 100rpx - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  min-height: calc(100dvh - 100rpx - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .login-hero {

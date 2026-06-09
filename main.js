@@ -20,6 +20,7 @@ function markFlexGapSupport() {
   const supportsFlexGap = node.scrollHeight === 1;
   document.body.removeChild(node);
   document.documentElement.className += supportsFlexGap ? ' flex-gap' : ' no-flex-gap';
+  console.info('[flex-gap]', supportsFlexGap ? 'supported' : 'unsupported', navigator.userAgent);
 }
 
 if (typeof document !== 'undefined') {

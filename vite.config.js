@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
-import { flexGapFallbackPostcssPlugin } from './config/flex-gap-fallback.js';
+import { appPlusFlexGapFallbackVitePlugin, flexGapFallbackPostcssPlugin } from './config/flex-gap-fallback.js';
 
 const HBUILDERX_UNI_PLUGIN_REL = path.join(
   'plugins',
@@ -180,6 +180,7 @@ export default async ({ mode }) => {
         },
       }),
       uni(),
+      appPlusFlexGapFallbackVitePlugin(projectRoot),
       // 仅 CLI + rolldown-vite 需要；HBuilderX 自带 vite 无此选项
       ...(hbuilderxUniPluginPath ? [] : [stripUnsupportedRolldownOutputOptions()]),
     ],
