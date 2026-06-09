@@ -113,64 +113,176 @@ export function createLocalImageItem(filePath, fileName) {
 }
 
 export function createRemoteImageItem(att) {
+  const no = resolveAttachmentNo(att) || att?.no || '';
   const attachment = {
     id: att?.id ?? null,
     name: att?.name || att?.fileName || '',
-    no: att?.no || '',
+    no,
     type: att?.type || 'picture',
     size: att?.size || att?.fileSize || 0,
     status: att?.status || 'success',
   };
-  const url =
-    buildBugReportOssDownloadUrl(att?.no) ||
-    buildOssDownloadUrl(att?.no || att?.url);
+  const url = resolveAttachmentUrl({ ...att, no }) || buildBugReportOssDownloadUrl(no) || buildOssDownloadUrl(no);
   return {
     url,
     attachment,
   };
 }
 
+function resolveAttachmentNo(att) {
+  const nested = att?.attachment || att?.file || null;
+  const no =
+    att?.no ??
+    att?.fileNo ??
+    att?.ossNo ??
+    att?.attachmentNo ??
+    nested?.no ??
+    nested?.fileNo ??
+    nested?.ossNo ??
+    '';
+  if (no === undefined || no === null || no === '') {
+    return '';
+  }
+  return String(no).trim();
+}
+
+function resolveAttachmentDirectUrl(att) {
+  const nested = att?.attachment || att?.file || null;
+  return (
+    att?.url ||
+    att?.path ||
+    att?.fileUrl ||
+    att?.fullPath ||
+    att?.attachmentUrl ||
+    nested?.url ||
+    nested?.path ||
+    nested?.fileUrl ||
+    ''
+  );
+}
+
+function resolveAttachmentUrl(att) {
+  const directUrl = resolveAttachmentDirectUrl(att);
+  if (directUrl && /^https?:\/\//i.test(String(directUrl))) {
+    return String(directUrl).trim();
+  }
+
+  const no = resolveAttachmentNo(att);
+  return (
+    buildBugReportOssDownloadUrl(no) ||
+    buildOssDownloadUrl(no || directUrl) ||
+    (directUrl ? String(directUrl).trim() : '')
+  );
+}
+
+function hasAudioExtension(text) {
+  return /\.(mp3|aac|wav|m4a|ogg|webm|amr)(\?|$)/i.test(String(text || ''));
+}
+
+function hasAudioMime(att) {
+  const mime = String(att?.mimeType || att?.contentType || att?.fileType || '').toLowerCase();
+  return /^audio\//.test(mime);
+}
+
+function isAudioLikeAttachment(att) {
+  const type = String(att?.type || att?.objectType || '').toLowerCase();
+  if (type === 'audio' || type === 'video' || type === 'file') {
+    return true;
+  }
+  if (hasAudioMime(att)) {
+    return true;
+  }
+  const name = att?.name || att?.fileName || att?.no || '';
+  if (hasAudioExtension(name)) {
+    return true;
+  }
+  return hasAudioExtension(resolveAttachmentDirectUrl(att));
+}
+
+function isPictureAttachment(att) {
+  if (isAudioLikeAttachment(att)) {
+    return false;
+  }
+  const type = String(att?.type || att?.objectType || '').toLowerCase();
+  if (type === 'picture' || type === 'image') {
+    return true;
+  }
+  const mime = String(att?.mimeType || att?.contentType || '').toLowerCase();
+  if (/^image\//.test(mime)) {
+    return true;
+  }
+  const name = att?.name || att?.fileName || '';
+  return /\.(png|jpe?g|gif|webp|bmp)(\?|$)/i.test(name);
+}
+
+function collectPackageAttachments(pkg) {
+  if (!pkg) {
+    return [];
+  }
+  if (Array.isArray(pkg.attachments)) {
+    return pkg.attachments;
+  }
+  if (Array.isArray(pkg.attachmentList)) {
+    return pkg.attachmentList;
+  }
+  return [];
+}
+
+function formatAttachmentDuration(att) {
+  const pad = n => String(n).padStart(2, '0');
+  const sec = Number(att?.duration ?? att?.fileDuration ?? att?.durationSec);
+  if (!Number.isFinite(sec) || sec <= 0) {
+    return '';
+  }
+  return sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
+}
+
 function createRemoteAudioAttachment(att) {
+  const durationSec = Number(att?.duration ?? att?.fileDuration ?? att?.durationSec);
   return {
     id: att?.id ?? null,
     name: att?.name || att?.fileName || '',
-    no: att?.no || '',
-    type: att?.type || 'audio',
+    no: resolveAttachmentNo(att),
+    type: 'audio',
     size: att?.size || att?.fileSize || 0,
     status: att?.status || 'success',
+    ...(Number.isFinite(durationSec) && durationSec > 0
+      ? { duration: durationSec, fileDuration: durationSec }
+      : {}),
   };
 }
 
 /** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
 export function parseBugReportAttachments(pkg) {
-  const pad = n => String(n).padStart(2, '0');
   const images = [];
   let audioUrl = '';
   let audioDuration = '';
   let audioAttachment = null;
-  for (const att of pkg?.attachments || []) {
-    const type = String(att?.type || '').toLowerCase();
-    if (type === 'picture') {
-      const item = createRemoteImageItem(att);
+  const attachments = collectPackageAttachments(pkg);
+
+  for (const att of attachments) {
+    if (isPictureAttachment(att)) {
+      const item = createRemoteImageItem({
+        ...att,
+        no: resolveAttachmentNo(att) || att?.no,
+      });
       if (item.url) {
         images.push(item);
       }
       continue;
     }
-    const url =
-      buildBugReportOssDownloadUrl(att?.no) ||
-      buildOssDownloadUrl(att?.no || att?.url);
+    if (audioUrl) {
+      continue;
+    }
+    const url = resolveAttachmentUrl(att);
     if (!url) {
       continue;
     }
-    if (!audioUrl && (type === 'audio' || type === 'video')) {
+    // 隐患登记附件包仅含图片 + 单条语音；非图片且能解析 URL 的首个附件视为语音
+    if (isAudioLikeAttachment(att) || !isPictureAttachment(att)) {
       audioUrl = url;
       audioAttachment = createRemoteAudioAttachment(att);
-      const sec = Number(att?.duration ?? att?.fileDuration);
-      if (sec > 0) {
-        audioDuration =
-          sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
-      }
+      audioDuration = formatAttachmentDuration(att);
     }
   }
   return { images, audioUrl, audioDuration, audioAttachment };
@@ -205,14 +317,22 @@ export function buildAttachmentPackage({
     }));
 
   if (audioAttachment?.no) {
-    attachments.push({
+    const audioPayload = {
       id: audioAttachment.id ?? null,
       name: audioAttachment.name,
       no: audioAttachment.no,
-      type: audioAttachment.type || 'audio',
+      type: 'audio',
       size: audioAttachment.size || 0,
       status: audioAttachment.status || 'success',
-    });
+    };
+    const durationSec = Number(
+      audioAttachment.duration ?? audioAttachment.fileDuration ?? audioAttachment.durationSec
+    );
+    if (Number.isFinite(durationSec) && durationSec > 0) {
+      audioPayload.duration = durationSec;
+      audioPayload.fileDuration = durationSec;
+    }
+    attachments.push(audioPayload);
   }
 
   return {
@@ -224,8 +344,13 @@ export function buildAttachmentPackage({
 
 function applyUploadedAttachmentMeta(item, uploaded, fallbackName, fallbackType) {
   item.attachment = buildAttachmentMeta(uploaded, fallbackName);
-  if (fallbackType && item.attachment.type === 'picture') {
+  if (fallbackType) {
     item.attachment.type = fallbackType;
+  }
+  const durationSec = Number(item.durationSec ?? item.attachment.duration ?? item.attachment.fileDuration);
+  if (Number.isFinite(durationSec) && durationSec > 0) {
+    item.attachment.duration = durationSec;
+    item.attachment.fileDuration = durationSec;
   }
   item.url =
     buildBugReportOssDownloadUrl(uploaded.no) ||
