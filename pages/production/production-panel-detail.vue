@@ -10,11 +10,11 @@
             {{ activePeriodLabel }} · {{ startDateText }} - {{ endDateText }} · {{ activeGranLabel }}
           </text>
         </view>
-        <view class="query-trigger-btn">查询条件</view>
+        <view class="query-trigger-btn">{{ t('system.productionPanelQueryButton') }}</view>
       </view>
 
       <view class="chart-head-strip">
-        <text class="chart-head-strip__title">图表</text>
+        <text class="chart-head-strip__title">{{ t('system.productionPanelChartTitle') }}</text>
         <text class="chart-head-strip__hint">{{ menuCode || '--' }}</text>
       </view>
 
@@ -27,7 +27,7 @@
       </view>
 
       <view v-else-if="!chartCards.length" class="state-wrap">
-        <u-empty mode="list" text="暂无图表数据" margin-top="80"></u-empty>
+        <u-empty mode="list" :text="t('system.productionPanelNoChartData')" margin-top="80"></u-empty>
       </view>
 
       <view v-else class="chart-list">
@@ -36,7 +36,7 @@
             <view class="chart-head__main">
               <text class="chart-title">{{ card.title }}</text>
               <text class="chart-subtitle">
-                {{ card.seriesNames.join(' / ') || '单指标' }}
+                {{ card.seriesNames.join(' / ') || t('system.productionPanelSingleSeries') }}
               </text>
             </view>
             <text class="chart-head__badge">{{ card.chartTypeLabel }}</text>
@@ -44,15 +44,15 @@
 
           <view class="chart-summary">
             <view class="summary-item">
-              <text class="summary-label">最新</text>
+              <text class="summary-label">{{ t('system.productionPanelLatest') }}</text>
               <text class="summary-value">{{ card.latestText }}</text>
             </view>
             <view class="summary-item">
-              <text class="summary-label">最大</text>
+              <text class="summary-label">{{ t('system.productionPanelMax') }}</text>
               <text class="summary-value">{{ card.maxText }}</text>
             </view>
             <view class="summary-item">
-              <text class="summary-label">最小</text>
+              <text class="summary-label">{{ t('system.productionPanelMin') }}</text>
               <text class="summary-value">{{ card.minText }}</text>
             </view>
           </view>
@@ -61,7 +61,7 @@
             <l-echart class="chart" :ref="el => setChartRef(el, card.key)"></l-echart>
           </view>
 
-          <view v-else class="empty-chart">暂无该项数据</view>
+          <view v-else class="empty-chart">{{ t('system.productionPanelNoItemData') }}</view>
         </view>
       </view>
 
@@ -72,12 +72,14 @@
 
 <script setup>
 import { computed, nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user.js';
 
 // Mose 开发
 // 存储与上下文常量
 const userStore = userInfoStore();
+const { t } = useI18n();
 const chartRefs = new Map();
 
 // 页面状态
@@ -98,7 +100,7 @@ const pageTitle = computed(() => {
     menuInfo.value.menuName ||
     menuInfo.value.shortName ||
     menuInfo.value.menuNo ||
-    '生产看板详情'
+    t('system.productionPanelDetailTitle')
   );
 });
 
@@ -124,28 +126,28 @@ const activeGranLabel = computed(() => {
   return granOptions.find(item => item.value === activeGran.value)?.label || activeGran.value;
 });
 const activePeriodLabel = computed(() => {
-  return periodOptions.find(item => item.value === activePeriodKey.value)?.label || '自定义';
+  return periodOptions.find(item => item.value === activePeriodKey.value)?.label || t('system.productionPanelPeriodCustom');
 });
 
 // 时间周期配置
 const periodOptions = [
-  { value: 'today', label: '今天' },
-  { value: 'yesterday', label: '昨天' },
-  { value: 'last7', label: '近7天' },
-  { value: 'last30', label: '近30天' },
-  { value: 'month', label: '本月' },
-  { value: 'lastMonth', label: '上月' },
-  { value: 'custom', label: '自定义' },
+  { value: 'today', label: t('system.productionPanelPeriodToday') },
+  { value: 'yesterday', label: t('system.productionPanelPeriodYesterday') },
+  { value: 'last7', label: t('system.productionPanelPeriodLast7') },
+  { value: 'last30', label: t('system.productionPanelPeriodLast30') },
+  { value: 'month', label: t('system.productionPanelPeriodMonth') },
+  { value: 'lastMonth', label: t('system.productionPanelPeriodLastMonth') },
+  { value: 'custom', label: t('system.productionPanelPeriodCustom') },
 ];
 
 const granOptions = [
-  { value: 'HOUR', label: '时' },
-  { value: 'SHIFT', label: '班' },
-  { value: 'DAY', label: '日' },
-  { value: 'WEEK', label: '周' },
-  { value: 'MONTH', label: '月' },
-  { value: 'QUARTER', label: '季度' },
-  { value: 'YEAR', label: '年' },
+  { value: 'HOUR', label: t('system.productionPanelGranHour') },
+  { value: 'SHIFT', label: t('system.productionPanelGranShift') },
+  { value: 'DAY', label: t('system.productionPanelGranDay') },
+  { value: 'WEEK', label: t('system.productionPanelGranWeek') },
+  { value: 'MONTH', label: t('system.productionPanelGranMonth') },
+  { value: 'QUARTER', label: t('system.productionPanelGranQuarter') },
+  { value: 'YEAR', label: t('system.productionPanelGranYear') },
 ];
 
 // 工具函数
@@ -400,7 +402,7 @@ function normalizeCard(item) {
 
   return {
     key,
-    title: item.name || item.title || item.menuName || '未命名图表',
+    title: item.name || item.title || item.menuName || t('system.productionPanelUnnamedChart'),
     chartType,
     chartTypeLabel: chartType ? String(chartType).toUpperCase() : 'LINE',
     seriesNames,
@@ -459,7 +461,7 @@ function buildChartOption(card) {
     const seriesType = row.chartType || card.chartType || 'line';
 
     return {
-      name: row.name || row.title || `系列${index + 1}`,
+      name: row.name || row.title || t('system.productionPanelSeriesName', { index: index + 1 }),
       type: seriesType === 'bar' ? 'bar' : 'line',
       data: seriesData,
       smooth: seriesType !== 'bar',
@@ -562,18 +564,18 @@ function renderCharts() {
 
 async function loadChartData() {
   if (!menuCode.value) {
-    errorMessage.value = '未获取到菜单编码';
+    errorMessage.value = t('system.productionPanelNoMenuCode');
     return;
   }
   const resolvedOrgId = resolveOrgId();
   if (!resolvedOrgId) {
-    errorMessage.value = '未获取到组织信息';
+    errorMessage.value = t('system.productionPanelNoOrg');
     return;
   }
   const start = startDate.value.getTime();
   const end = endDate.value.getTime();
   if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
-    errorMessage.value = '时间范围不合法';
+    errorMessage.value = t('system.productionPanelInvalidRange');
     return;
   }
 
@@ -599,7 +601,7 @@ async function loadChartData() {
     renderCharts();
   } catch (error) {
     console.warn('加载生产看板详情失败:', error);
-    errorMessage.value = error?.message || error?.msg || '加载图表失败';
+    errorMessage.value = error?.message || error?.msg || t('system.productionPanelLoadChartFail');
     uni.showToast({
       title: errorMessage.value,
       icon: 'none',
