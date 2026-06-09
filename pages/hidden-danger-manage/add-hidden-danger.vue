@@ -104,6 +104,18 @@
                         </view>
                       </view>
                     </view>
+                    <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
+                      <view class="hda-audio-wave">
+                        <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+                      </view>
+                      <text class="hda-audio-duration">{{ form.audioDuration }}</text>
+                      <view class="hda-audio-play">
+                        <u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+                      </view>
+                      <view class="hda-audio-del" @click.stop="onDeleteAudio">
+                        <u-icon name="close" size="20rpx" color="#ffffff" />
+                      </view>
+                    </view>
                   </view>
 
                   <view class="hda-media-actions">
@@ -118,19 +130,6 @@
                       @touchcancel.stop.prevent="onVoiceTouchCancel">
                       <u-icon name="mic" size="32rpx" color="#006fff" />
                       <text class="hda-media-btn-txt">语音录入</text>
-                    </view>
-                  </view>
-
-                  <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
-                    <view class="hda-audio-wave">
-                      <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
-                    </view>
-                    <text class="hda-audio-duration">{{ form.audioDuration }}</text>
-                    <view class="hda-audio-play">
-                      <u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
-                    </view>
-                    <view class="hda-audio-del" @click.stop="onDeleteAudio">
-                      <u-icon name="close" size="20rpx" color="#ffffff" />
                     </view>
                   </view>
                 </view>
@@ -792,6 +791,15 @@ const buildFormParams = (status) => ({
 });
 
 const applySaveSuccess = async (data) => {
+  const prevAudioItem = audioItem.value
+    ? {
+      url: audioItem.value.url || form.audioPath,
+      filePath: audioItem.value.filePath,
+      duration: audioItem.value.duration || form.audioDuration,
+      durationSec: audioItem.value.durationSec,
+      attachment: audioItem.value.attachment ? { ...audioItem.value.attachment } : null,
+    }
+    : null;
   recordId.value = data?.id || '';
   if (data) {
     detailItem.value = { ...detailItem.value, ...data };
@@ -811,6 +819,9 @@ const applySaveSuccess = async (data) => {
   }
   if (recordId.value) {
     await loadRecordDetail(recordId.value);
+    if (!form.audioPath && prevAudioItem?.attachment?.no) {
+      syncFormAudio(prevAudioItem);
+    }
   } else {
     await loadWorkflow();
   }
@@ -1168,7 +1179,9 @@ const onSubmitReport = async () => {
   display: flex;
   flex-direction: row;
   align-items: center;
+  width: 100%;
   height: 72rpx;
+  margin-top: 16rpx;
   padding: 0 20rpx 0 24rpx;
   border-radius: 36rpx;
   background: linear-gradient(90deg, #e8f3ff 0%, #f0f7ff 100%);
