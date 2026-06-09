@@ -130,10 +130,12 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
 
 // Mose 开发
+const { t } = useI18n();
 // 存储与上下文常量
 const STOP_RECORD_STORAGE_PREFIX = 'stopRecordSplit:';
 
@@ -158,7 +160,7 @@ const segments = reactive([]);
 // 派生状态
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' > ');
-  return areaNode.value?.name || '未填写';
+  return areaNode.value?.name || t('common.notFilled');
 });
 
 const equipmentLabel = computed(() => {
@@ -180,11 +182,11 @@ const originalEnd = computed(() => {
 });
 
 const stopTimeLines = computed(() => {
-  if (!originalStart.value) return ['未填写'];
+  if (!originalStart.value) return [t('common.notFilled')];
   const endText = pickTime(stopRecord.value, ['end', 'endTime', 'resumeTime', 'finishTime'])
     ? formatDateTimeShort(originalEnd.value)
-    : `${formatDateTimeShort(originalEnd.value)}（按当前/持续时长）`;
-  return [`${formatDateTimeShort(originalStart.value)} 至`, endText];
+    : `${formatDateTimeShort(originalEnd.value)}${t('system.stopRecordDurationByCurrent')}`;
+  return [`${formatDateTimeShort(originalStart.value)} ${t('common.timeTo')}`, endText];
 });
 
 const segmentRanges = computed(() => {
@@ -210,7 +212,7 @@ const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickFirst = (source, keys) => {
@@ -251,7 +253,7 @@ const calcEndTime = (start, duration) => {
 
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -264,7 +266,7 @@ const formatDateTime = value => {
 
 const formatDateTimeShort = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -276,7 +278,7 @@ const formatDateTimeShort = value => {
 
 const clone = value => JSON.parse(JSON.stringify(value || {}));
 
-const getReasonLabel = item => item?.value || item?.text || item?.key || '未命名原因';
+const getReasonLabel = item => item?.value || item?.text || item?.key || t('system.stopRecordUnnamedReason');
 const getReasonCategory = segment => (segment.stopType === 'normal' ? 'StopReason' : 'ExceptionStopReason');
 const getReasonItems = segment => dictStore.getItems(getReasonCategory(segment));
 const getReasonLabels = segment => getReasonItems(segment).map(getReasonLabel);
@@ -286,9 +288,9 @@ const getReasonIndex = segment => {
 };
 const getReasonText = segment => {
   const items = getReasonItems(segment);
-  if (dictStore.loading) return '加载中...';
-  if (!items.length) return '暂无停机原因';
-  return segment.selectedReason ? getReasonLabel(segment.selectedReason) : '请选择停机原因';
+  if (dictStore.loading) return t('common.loadingMore');
+  if (!items.length) return t('system.abnormalSelectorEmptyStopReason');
+  return segment.selectedReason ? getReasonLabel(segment.selectedReason) : t('system.stopRecordChooseReason');
 };
 
 const getExplainItems = segment => {
@@ -304,9 +306,9 @@ const getExplainIndex = segment => {
 };
 const getExplainText = segment => {
   const items = getExplainItems(segment);
-  if (explainLoading.value) return '加载中...';
-  if (!items.length) return '暂无停机说明';
-  return segment.selectedExplain?.stopRemark || '请选择停机说明';
+  if (explainLoading.value) return t('common.loadingMore');
+  if (!items.length) return t('system.stopRecordEmptyExplain');
+  return segment.selectedExplain?.stopRemark || t('system.stopRecordChooseExplain');
 };
 
 const createSegment = index => {
@@ -389,35 +391,35 @@ const validateForm = () => {
   const first = normalizeTimestamp(splitPoint1.value);
   const second = normalizeTimestamp(splitPoint2.value);
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return false;
   }
   if (!stopRecord.value?.id || !start || !end) {
-    uni.showToast({ title: '未获取到停机记录', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordNoRecord'), icon: 'none' });
     return false;
   }
   if ((segmentCount.value === 2 && !(start < first && first < end)) ||
     (segmentCount.value === 3 && !(start < first && first < second && second < end))) {
-    uni.showToast({ title: '拆分时间不合理，请重新选择拆分时刻点', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordSplitInvalidTime'), icon: 'none' });
     return false;
   }
   for (let index = 0; index < segments.length; index += 1) {
     const segment = segments[index];
     if (!segment.stopType) {
-      uni.showToast({ title: `请选择段${index + 1}停机分类`, icon: 'none' });
+      uni.showToast({ title: t('system.stopRecordSplitChooseSegmentType', { index: index + 1 }), icon: 'none' });
       return false;
     }
     if (!segment.selectedReason?.key) {
-      uni.showToast({ title: `请选择段${index + 1}停机原因`, icon: 'none' });
+      uni.showToast({ title: t('system.stopRecordSplitChooseSegmentReason', { index: index + 1 }), icon: 'none' });
       return false;
     }
     if (index > 0 && segments[index - 1].selectedReason?.key === segment.selectedReason.key) {
-      uni.showToast({ title: '相邻时刻点停机原因不能相同', icon: 'none' });
+      uni.showToast({ title: t('system.stopRecordSplitAdjacentReasonSame'), icon: 'none' });
       return false;
     }
   }
   if (!resolveInsertMan()) {
-    uni.showToast({ title: '未获取到用户信息', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordNoUser'), icon: 'none' });
     return false;
   }
   return true;
@@ -461,7 +463,7 @@ const loadExceptionExplains = async () => {
   } catch (error) {
     console.error('[停机拆分] 加载停机异常说明失败:', error);
     explainList.value = [];
-    uni.showToast({ title: '加载停机说明失败', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
   } finally {
     explainLoading.value = false;
   }
@@ -489,28 +491,28 @@ const handleCancel = () => {
 const handleSubmit = async () => {
   if (submitting.value || !validateForm()) return;
   const confirmRes = await uni.showModal({
-    title: '确认提交',
-    content: '确定保存停机拆分结果吗？',
-    cancelText: '返回',
-    confirmText: '提交',
+    title: t('system.stopRecordSplitConfirmTitle'),
+    content: t('system.stopRecordSplitConfirmContent'),
+    cancelText: t('system.stopRecordSplitGoBack'),
+    confirmText: t('common.submit'),
   });
   if (!confirmRes.confirm) return;
 
   submitting.value = true;
-  uni.showLoading({ title: '保存中', mask: true });
+  uni.showLoading({ title: t('common.saving'), mask: true });
   try {
     await uni.$API.shiftHandover.splitStopDurations(buildPayload());
     uni.setStorageSync('manufacturingLogCreated', true);
     if (storageKey.value) uni.removeStorageSync(storageKey.value);
     uni.hideLoading();
-    uni.showToast({ title: '保存成功', icon: 'success' });
+    uni.showToast({ title: t('common.saveSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[停机拆分] 保存失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || '保存失败', icon: 'none' });
+    uni.showToast({ title: error?.message || t('common.saveFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -529,7 +531,7 @@ onLoad(async options => {
     await loadExceptionExplains();
   } catch (error) {
     console.error('[停机拆分] 加载停机原因字典失败:', error);
-    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
   }
 });
 </script>

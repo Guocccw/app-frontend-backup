@@ -73,9 +73,10 @@
 <script setup>
 // Mose 开发
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 
-
+const { t } = useI18n();
 // 存储与上下文常量
 const userStore = userInfoStore();
 const EDIT_RECORD_KEY = 'manufacturingLogEditRecord';
@@ -112,11 +113,11 @@ const SHIFT_RECORD_TYPE = {
 
 // 派生状态
 const isEditMode = computed(() => pageMode.value === 'edit');
-const pageTitle = computed(() => (isEditMode.value ? '编辑生产记事' : '生产记事'));
+const pageTitle = computed(() => (isEditMode.value ? t('system.manufacturingLogEditTitle') : t('system.manufacturingLogCreateTitle')));
 
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' › ');
-  return areaNode.value?.name || '请选择工艺段';
+  return areaNode.value?.name || t('system.manufacturingLogChoosePath');
 });
 
 const currentPickerNodes = computed(() => {
@@ -219,12 +220,12 @@ const loadShiftTree = async () => {
       }
     } else {
       shiftTree.value = null;
-      uni.showToast({ title: '加载工艺段失败', icon: 'none' });
+      uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
     }
   } catch (error) {
     console.error('[生产记事] 加载工艺段失败:', error);
     shiftTree.value = null;
-    uni.showToast({ title: '加载工艺段失败', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
   }
@@ -232,7 +233,7 @@ const loadShiftTree = async () => {
 
 const openAreaSelector = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return;
   }
   showAreaPicker.value = true;
@@ -267,24 +268,24 @@ const handleCancel = () => {
 };
 
 const handleAiSummary = () => {
-  uni.showToast({ title: 'AI智能总结待接入', icon: 'none' });
+  uni.showToast({ title: t('system.manufacturingLogAiPending'), icon: 'none' });
 };
 
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return false;
   }
   if (!buildAreaDTO()) {
-    uni.showToast({ title: '未获取到工艺段信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoArea'), icon: 'none' });
     return false;
   }
   if (!resolvePayloadInsertMan()) {
-    uni.showToast({ title: '未获取到用户信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoUser'), icon: 'none' });
     return false;
   }
   if (!form.log.trim()) {
-    uni.showToast({ title: '请输入生产操作记录', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogContentRequired'), icon: 'none' });
     return false;
   }
   return true;
@@ -335,7 +336,7 @@ const handleSubmit = async () => {
   const payload = buildPayload();
 
   submitting.value = true;
-  uni.showLoading({ title: '提交中', mask: true });
+  uni.showLoading({ title: t('common.submitting'), mask: true });
   try {
     if (isEditMode.value) {
       await uni.$API.shiftHandover.updateManufacturingLog(payload.id, payload);
@@ -344,14 +345,14 @@ const handleSubmit = async () => {
     }
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: '提交成功', icon: 'success' });
+    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[生产记事] 提交失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || '提交失败', icon: 'none' });
+    uni.showToast({ title: error?.message || t('common.submitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

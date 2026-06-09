@@ -1,6 +1,6 @@
 <template>
   <view class="stop-record-view-page">
-    <custom-nav-bar title="停机记录" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.shiftHandoverStopRecordTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="detail-panel">
@@ -12,18 +12,35 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="bottom-btn" hover-class="btn-hover" @tap="goSplit">停机拆分</button>
-      <button class="bottom-btn" hover-class="btn-hover" @tap="goStopRecord('exception')">异常停机</button>
-      <button class="bottom-btn" hover-class="btn-hover" @tap="goStopRecord('normal')">正常停机</button>
+      <button class="bottom-btn" hover-class="btn-hover" @tap="goSplit">{{ t('system.stopRecordSplitTitle') }}</button>
+      <button class="bottom-btn" hover-class="btn-hover" @tap="goStopRecord('exception')">{{ t('system.stopRecordSplitException') }}</button>
+      <button class="bottom-btn" hover-class="btn-hover" @tap="goStopRecord('normal')">{{ t('system.stopRecordSplitNormal') }}</button>
     </view>
   </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
 // Mose 开发
+const { t } = useI18n();
+
 // 存储与上下文常量
 const STOP_VIEW_STORAGE_PREFIX = 'stopRecordView:';
+
+// 停机分类与原因类型映射键，展示层通过 t() 渲染
+const STOP_TYPE_LABEL_KEYS = {
+  exception: 'system.shiftHandoverStopTypeException',
+  normal: 'system.shiftHandoverStopTypeNormal',
+};
+
+const STOP_REASON_TYPE_LABEL_KEYS = {
+  MECHANICS: 'system.shiftHandoverReasonMechanics',
+  ELECTRICAL: 'system.shiftHandoverReasonElectrical',
+  SAFETYEP: 'system.shiftHandoverReasonSafetyep',
+  TECHNOLOGY: 'system.shiftHandoverReasonTechnology',
+};
 
 // 页面状态
 const storageKey = ref('');
@@ -34,25 +51,12 @@ const stopRecord = ref({});
 const areaNode = ref({});
 const selectedPath = ref([]);
 
-// 字典映射
-const stopTypeMap = {
-  exception: '异常停机',
-  normal: '正常停机',
-};
-
-const stopReasonTypeMap = {
-  MECHANICS: '机械',
-  ELECTRICAL: '电气',
-  SAFETYEP: '安环',
-  TECHNOLOGY: '工艺',
-};
-
 // 工具函数
 const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickFirst = (source, keys) => {
@@ -73,7 +77,7 @@ const normalizeTimestamp = value => {
 
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -93,16 +97,16 @@ const normalizeDurationMs = value => {
 
 const formatDuration = value => {
   const totalSeconds = Math.floor(normalizeDurationMs(value) / 1000);
-  if (!totalSeconds) return '未填写';
+  if (!totalSeconds) return t('common.notFilled');
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
   const parts = [];
-  if (days) parts.push(`${days}天`);
-  if (hours) parts.push(`${hours}小时`);
-  if (minutes) parts.push(`${minutes}分`);
-  if (!parts.length && seconds) parts.push(`${seconds}秒`);
+  if (days) parts.push(t('common.durationDay', { days }));
+  if (hours) parts.push(t('common.durationHour', { hours }));
+  if (minutes) parts.push(t('common.durationMinute', { minutes }));
+  if (!parts.length && seconds) parts.push(t('common.durationSecondUnit', { seconds }));
   return parts.join('');
 };
 
@@ -127,7 +131,8 @@ const stopLog = computed(() => stopRecord.value?.lastBoundManuLog || {});
 
 const stopTypeLabel = computed(() => {
   const value = pickFirst(stopLog.value, ['stopType']);
-  return stopTypeMap[value] || valueOrFallback(value);
+  const labelKey = STOP_TYPE_LABEL_KEYS[value];
+  return labelKey ? t(labelKey) : valueOrFallback(value);
 });
 
 const stopReasonLabel = computed(() => {
@@ -139,7 +144,8 @@ const stopReasonLabel = computed(() => {
     'stopReasonTypeName',
     'stopReasonType',
   ]);
-  return stopReasonTypeMap[value] || valueOrFallback(value);
+  const labelKey = STOP_REASON_TYPE_LABEL_KEYS[value];
+  return labelKey ? t(labelKey) : valueOrFallback(value);
 });
 
 const operatorLabel = computed(() => valueOrFallback(
@@ -148,14 +154,14 @@ const operatorLabel = computed(() => valueOrFallback(
 ));
 
 const detailItems = computed(() => [
-  { key: 'path', label: '工艺段', value: pathLabel.value },
-  { key: 'equipment', label: '停机位置', value: equipmentLabel.value },
-  { key: 'start', label: '停机开始时间', value: formatDateTime(pickFirst(stopRecord.value, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime'])) },
-  { key: 'duration', label: '持续时间', value: formatDuration(pickFirst(stopRecord.value, ['duration', 'stopDuration'])) },
-  { key: 'type', label: '停机分类', value: stopTypeLabel.value },
-  { key: 'reason', label: '停机原因', value: stopReasonLabel.value },
-  { key: 'remark', label: '停机说明', value: valueOrFallback(pickFirst(stopLog.value, ['stopRemark', 'remark', 'log'])) },
-  { key: 'operator', label: '操作员', value: operatorLabel.value },
+  { key: 'path', label: t('system.manufacturingLogFieldPath'), value: pathLabel.value },
+  { key: 'equipment', label: t('system.shiftHandoverFieldStopPosition'), value: equipmentLabel.value },
+  { key: 'start', label: t('system.shiftHandoverFieldStartTime'), value: formatDateTime(pickFirst(stopRecord.value, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime'])) },
+  { key: 'duration', label: t('system.shiftHandoverFieldDuration'), value: formatDuration(pickFirst(stopRecord.value, ['duration', 'stopDuration'])) },
+  { key: 'type', label: t('system.shiftHandoverFieldStopType'), value: stopTypeLabel.value },
+  { key: 'reason', label: t('system.shiftHandoverFieldStopReason'), value: stopReasonLabel.value },
+  { key: 'remark', label: t('system.shiftHandoverFieldStopRemark'), value: valueOrFallback(pickFirst(stopLog.value, ['stopRemark', 'remark', 'log'])) },
+  { key: 'operator', label: t('system.shiftHandoverFieldOperator'), value: operatorLabel.value },
 ]);
 
 // 业务函数
@@ -195,7 +201,7 @@ const buildPagePayload = () => ({
 
 const goStopRecord = type => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return;
   }
   const key = `stopRecordCreate:${Date.now()}`;
@@ -214,7 +220,7 @@ const goStopRecord = type => {
 
 const goSplit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return;
   }
   const key = `stopRecordSplit:${Date.now()}`;

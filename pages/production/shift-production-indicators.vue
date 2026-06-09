@@ -1,12 +1,12 @@
 <template>
   <view class="indicator-page">
-    <custom-nav-bar title="近两班生产指标" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.shiftHandoverIndicatorLink')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="indicator-scroll">
       <view class="indicator-content">
         <view v-if="loading" class="state-panel">
           <uni-icons type="spinner-cycle" size="24" color="#1778FD"></uni-icons>
-          <text>加载生产指标中</text>
+          <text>{{ t('system.shiftHandoverLoadingIndicators') }}</text>
         </view>
 
         <view v-else-if="errorMessage" class="state-panel">
@@ -16,7 +16,7 @@
 
         <view v-else-if="!sections.length" class="state-panel">
           <uni-icons type="list" size="26" color="#b7c2d2"></uni-icons>
-          <text>暂无生产指标数据</text>
+          <text>{{ t('system.shiftHandoverNoIndicators') }}</text>
         </view>
 
         <template v-else>
@@ -47,8 +47,8 @@
                 <text class="metric-value">{{ card.currentValue }}</text>
 
                 <view class="metric-meta">
-                  <text>上班：{{ card.previousValue }}</text>
-                  <text>近30天最优：{{ card.best30Value }}</text>
+                  <text>{{ t('system.shiftProductionIndicatorPreviousShift') }}：{{ card.previousValue }}</text>
+                  <text>{{ t('system.shiftProductionIndicatorBest30') }}：{{ card.best30Value }}</text>
                 </view>
 
                 <view class="chart-box">
@@ -68,16 +68,16 @@
     <view v-if="showPreview" class="chart-preview-mask" @tap="closePreview">
       <view class="chart-preview-landscape" @tap.stop>
         <view class="chart-preview-header">
-          <text class="chart-preview-title">{{ previewCard?.title || '指标详情' }}</text>
+          <text class="chart-preview-title">{{ previewCard?.title || t('system.shiftProductionIndicatorDetail') }}</text>
           <view class="chart-preview-close" @tap="closePreview">
             <uni-icons type="closeempty" size="18" color="#6b7280"></uni-icons>
           </view>
         </view>
 
         <view class="chart-preview-meta">
-          <text>当前：{{ previewCard?.currentValue ?? '--' }}</text>
-          <text>上班：{{ previewCard?.previousValue ?? '--' }}</text>
-          <text>近30天最优：{{ previewCard?.best30Value ?? '--' }}</text>
+          <text>{{ t('system.shiftProductionIndicatorCurrent') }}：{{ previewCard?.currentValue ?? '--' }}</text>
+          <text>{{ t('system.shiftProductionIndicatorPreviousShift') }}：{{ previewCard?.previousValue ?? '--' }}</text>
+          <text>{{ t('system.shiftProductionIndicatorBest30') }}：{{ previewCard?.best30Value ?? '--' }}</text>
         </view>
 
         <view class="chart-preview-chart">
@@ -90,9 +90,11 @@
 
 <script setup>
 import { nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
 
 // Mose 开发
+const { t } = useI18n();
 // 页面状态
 const loading = ref(false);
 const errorMessage = ref('');
@@ -155,7 +157,7 @@ const normalizeCard = (card, xAxisLabels = []) => {
   const latestValue = getLatestValue(trend);
 
   return {
-    title: card?.title || card?.project || card?.name || card?.kpiName || card?.indicatorName || '未命名指标',
+    title: card?.title || card?.project || card?.name || card?.kpiName || card?.indicatorName || t('system.shiftProductionIndicatorUnnamed'),
     currentValue: formatMetricValue(card?.currentValue ?? card?.value ?? card?.current ?? card?.currentShiftValue ?? latestValue),
     previousValue: formatMetricValue(card?.previousValue ?? card?.lastValue ?? card?.previous ?? card?.lastShiftValue ?? getPreviousValue(trend)),
     best30Value: formatMetricValue(card?.best30Value ?? card?.bestValue ?? card?.best30 ?? card?.thirtyDayBestValue ?? getBestValue(trend)),
@@ -168,7 +170,7 @@ const normalizeSections = value => {
   if (!Array.isArray(value)) return [];
   return value
     .map(section => ({
-      title: section?.title || section?.name || section?.areaName || section?.category || '生产指标',
+      title: section?.title || section?.name || section?.areaName || section?.category || t('system.shiftHandoverIndicator'),
       cards: Array.isArray(section?.cards)
         ? section.cards.map(normalizeCard)
         : Array.isArray(section?.children)
@@ -201,7 +203,7 @@ const normalizeIndicatorResponse = data => {
   if (Array.isArray(data?.series)) {
     return [
       {
-        title: '近两班生产指标',
+        title: t('system.shiftHandoverIndicatorLink'),
         xAxisLabels,
         cards: data.series.map(item => normalizeCard({
           title: item?.name,
@@ -345,7 +347,7 @@ const loadIndicators = async () => {
     const areaId = getIndicatorAreaId();
     if (!areaId) {
       sections.value = [];
-      errorMessage.value = '未获取到区域信息';
+      errorMessage.value = t('system.shiftProductionIndicatorNoArea');
       return;
     }
 
@@ -354,7 +356,7 @@ const loadIndicators = async () => {
   } catch (error) {
     console.error('[近两班生产指标] 加载指标失败:', error);
     sections.value = [];
-    errorMessage.value = error?.errors?.[0]?.errmsg || error?.message || '加载生产指标失败';
+    errorMessage.value = error?.errors?.[0]?.errmsg || error?.message || t('system.shiftProductionIndicatorLoadFail');
   } finally {
     loading.value = false;
     renderCharts();
