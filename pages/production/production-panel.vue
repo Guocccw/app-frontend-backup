@@ -1,6 +1,6 @@
 <template>
   <view class="production-panel-page">
-    <custom-nav-bar title="生产看板" bg-color="#f5f7fb" />
+    <custom-nav-bar :title="t('system.productionPanelTitle')" bg-color="#f5f7fb" />
 
     <view v-if="pageLoading" class="state-wrap">
       <u-loading-icon mode="circle" size="40"></u-loading-icon>
@@ -19,7 +19,7 @@
     </scroll-view>
 
     <view v-else class="state-wrap">
-      <u-empty mode="list" text="暂无生产看板菜单" margin-top="80"></u-empty>
+      <u-empty mode="list" :text="t('system.productionPanelMenuEmpty')" margin-top="80"></u-empty>
     </view>
   </view>
 </template>
@@ -147,7 +147,7 @@ const loadMenus = async () => {
     console.warn('getAuthorizedMenus(asWeb) failed', e);
     treeMenus.value = [];
     uni.showToast({
-      title: e?.message || e?.msg || '生产看板菜单加载失败',
+      title: e?.message || e?.msg || t('system.productionPanelMenuLoadFail'),
       icon: 'none',
       duration: 3000,
     });

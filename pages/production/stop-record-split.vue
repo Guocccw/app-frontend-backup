@@ -1,47 +1,47 @@
 <template>
   <view class="stop-split-page">
-    <custom-nav-bar title="停机拆分" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.stopRecordSplitTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view class="form-row">
-          <text class="form-label">工艺段</text>
+          <text class="form-label">{{ t('system.stopRecordSplitPath') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value">{{ pathLabel }}</text>
           </view>
         </view>
 
         <view class="form-row">
-          <text class="form-label">停机位置</text>
+          <text class="form-label">{{ t('system.stopRecordSplitEquipment') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value">{{ equipmentLabel }}</text>
           </view>
         </view>
 
         <view class="form-row-compact">
-          <text class="form-label">停机时长</text>
+          <text class="form-label">{{ t('system.stopRecordSplitDuration') }}</text>
           <view class="form-value-wrap time-value-wrap">
             <text v-for="(line, index) in stopTimeLines" :key="index" class="form-value time-value">{{ line }}</text>
           </view>
         </view>
 
         <view class="form-row">
-          <text class="form-label">拆分段数</text>
+          <text class="form-label">{{ t('system.stopRecordSplitSegments') }}</text>
           <view class="toggle-group">
-            <view class="toggle-option" :class="{ active: segmentCount === 2 }" @tap="setSegmentCount(2)">2段</view>
-            <view class="toggle-option" :class="{ active: segmentCount === 3 }" @tap="setSegmentCount(3)">3段</view>
+            <view class="toggle-option" :class="{ active: segmentCount === 2 }" @tap="setSegmentCount(2)">{{ t('system.stopRecordSplitTwo') }}</view>
+            <view class="toggle-option" :class="{ active: segmentCount === 3 }" @tap="setSegmentCount(3)">{{ t('system.stopRecordSplitThree') }}</view>
           </view>
         </view>
 
         <view class="form-row datetime-row">
-          <text class="form-label">拆分时刻点1</text>
+          <text class="form-label">{{ t('system.stopRecordSplitPoint1') }}</text>
           <view class="datetime-wrap">
             <uni-datetime-picker v-model="splitPoint1" type="datetime" :clear-icon="false" return-type="string" />
           </view>
         </view>
 
         <view v-if="segmentCount === 3" class="form-row datetime-row">
-          <text class="form-label">拆分时刻点2</text>
+          <text class="form-label">{{ t('system.stopRecordSplitPoint2') }}</text>
           <view class="datetime-wrap">
             <uni-datetime-picker v-model="splitPoint2" type="datetime" :clear-icon="false" return-type="string" />
           </view>
@@ -51,39 +51,39 @@
       <view v-for="(segment, index) in segments" :key="segment.key" class="segment-panel">
         <view class="segment-title-row">
           <view class="segment-dot"></view>
-          <text class="segment-title">段{{ index + 1 }}</text>
+          <text class="segment-title">{{ t('system.stopRecordSplitSegment', { index: index + 1 }) }}</text>
         </view>
 
         <view class="form-row">
-          <text class="form-label">停机开始时间</text>
+          <text class="form-label">{{ t('system.stopRecordSplitStart') }}</text>
           <view class="form-value-wrap">
             <text class="form-value time-value">{{ formatDateTime(segmentRanges[index]?.start) }}</text>
           </view>
         </view>
 
         <view class="form-row">
-          <text class="form-label">停机结束时间</text>
+          <text class="form-label">{{ t('system.stopRecordSplitEnd') }}</text>
           <view class="form-value-wrap">
             <text class="form-value time-value">{{ formatDateTime(segmentRanges[index]?.end) }}</text>
           </view>
         </view>
 
         <view class="form-row">
-          <text class="form-label">停机分类</text>
+          <text class="form-label">{{ t('system.stopRecordSplitType') }}</text>
           <view class="toggle-group">
             <view class="toggle-option" :class="{ active: segment.stopType === 'normal' }"
               @tap="setStopType(index, 'normal')">
-              正常停机
+              {{ t('system.stopRecordSplitNormal') }}
             </view>
             <view class="toggle-option" :class="{ active: segment.stopType === 'exception' }"
               @tap="setStopType(index, 'exception')">
-              异常停机
+              {{ t('system.stopRecordSplitException') }}
             </view>
           </view>
         </view>
 
         <view class="form-row selectable">
-          <text class="form-label">停机原因</text>
+          <text class="form-label">{{ t('system.stopRecordSplitReason') }}</text>
           <picker class="reason-picker" mode="selector" :range="getReasonLabels(segment)"
             :value="getReasonIndex(segment)" :disabled="dictStore.loading || !getReasonItems(segment).length"
             @change="handleReasonChange(index, $event)">
@@ -97,7 +97,7 @@
         </view>
 
         <view v-if="segment.stopType === 'exception'" class="form-row selectable">
-          <text class="form-label">停机说明</text>
+          <text class="form-label">{{ t('system.stopRecordSplitExplain') }}</text>
           <picker class="reason-picker" mode="selector" :range="getExplainLabels(segment)"
             :value="getExplainIndex(segment)" :disabled="explainLoading || !getExplainItems(segment).length"
             @change="handleExplainChange(index, $event)">
@@ -111,18 +111,18 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">停机说明</text>
-          <textarea v-model="segment.remark" class="desc-textarea" maxlength="500" placeholder="请输入停机说明..."
+          <text class="desc-title">{{ t('system.stopRecordSplitExplain') }}</text>
+          <textarea v-model="segment.remark" class="desc-textarea" maxlength="500" :placeholder="t('system.stopRecordSplitExplainPlaceholder')"
             placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
         </view>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">取消</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">{{ t('common.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleSubmit">
-        保存
+        {{ t('common.save') }}
       </button>
     </view>
   </view>

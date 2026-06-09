@@ -1,6 +1,6 @@
 <template>
   <view class="abnormal-report-view-page">
-    <custom-nav-bar title="异常填报" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.abnormalReportViewTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="detail-panel">
@@ -12,8 +12,8 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="bottom-btn" hover-class="btn-hover" :disabled="deleting" @tap="handleDelete">删除</button>
-      <button class="bottom-btn" hover-class="btn-hover" @tap="handleEdit">编辑</button>
+      <button class="bottom-btn" hover-class="btn-hover" :disabled="deleting" @tap="handleDelete">{{ t('common.delete') }}</button>
+      <button class="bottom-btn" hover-class="btn-hover" @tap="handleEdit">{{ t('common.edit') }}</button>
     </view>
 
     <custom-global-modal />
@@ -23,6 +23,7 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
@@ -39,10 +40,10 @@ const deleting = ref(false);
 
 // 字典映射
 const stopReasonTypeMap = {
-  MECHANICS: '机械',
-  ELECTRICAL: '电气',
-  SAFETYEP: '安环',
-  TECHNOLOGY: '工艺',
+  MECHANICS: t('system.abnormalReportReasonMechanics'),
+  ELECTRICAL: t('system.abnormalReportReasonElectrical'),
+  SAFETYEP: t('system.abnormalReportReasonSafety'),
+  TECHNOLOGY: t('system.abnormalReportReasonTechnology'),
 };
 
 // 工具函数
@@ -50,7 +51,7 @@ const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickFirst = (source, keys) => {
@@ -76,7 +77,7 @@ const parseBoolean = value => {
   return Boolean(value);
 };
 
-const formatYesNo = value => (parseBoolean(value) ? '是' : '否');
+const formatYesNo = value => (parseBoolean(value) ? t('common.yes') : t('common.no'));
 
 const normalizeTimestamp = value => {
   if (!value && value !== 0) return null;
@@ -88,7 +89,7 @@ const normalizeTimestamp = value => {
 
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -112,9 +113,9 @@ const formatDuration = value => {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  if (hours > 0) return `${hours}小时${minutes}分`;
-  if (minutes > 0) return `${minutes}分${seconds}秒`;
-  return `${seconds}秒`;
+  if (hours > 0) return t('common.durationHourMinute', { hours, minutes });
+  if (minutes > 0) return t('common.durationMinuteSecond', { minutes, seconds });
+  return t('common.durationSecond', { seconds });
 };
 
 const parseJsonOption = value => {
@@ -371,3 +372,4 @@ onUnload(() => {
   background: #f5f8ff;
 }
 </style>
+const { t } = useI18n();

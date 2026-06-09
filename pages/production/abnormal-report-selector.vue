@@ -3,7 +3,7 @@
     <custom-nav-bar :title="pageTitle" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view v-if="type === 'area'" class="breadcrumb">
-      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">全部</text>
+      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ t('common.all') }}</text>
       <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
         / {{ node.name }}
       </text>
@@ -16,7 +16,7 @@
     </view>
 
     <scroll-view scroll-y class="selector-list">
-      <view v-if="loading" class="empty-state">加载中...</view>
+      <view v-if="loading" class="empty-state">{{ t('common.loading') }}</view>
       <view v-else-if="!filteredItems.length" class="empty-state">{{ emptyText }}</view>
 
       <view v-for="item in filteredItems" :key="item.key" class="selector-row"
@@ -40,13 +40,15 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 // 存储键与页面标题映射
+const { t } = useI18n();
 const SELECTION_KEY = 'abnormalReportSelection';
 const titleMap = {
-  area: '选择异常区域',
-  equipment: '选择异常设备',
-  hazard: '选择隐患单号',
-  stopReason: '选择停机原因',
+  area: 'system.abnormalSelectorArea',
+  equipment: 'system.abnormalSelectorEquipment',
+  hazard: 'system.abnormalSelectorHazard',
+  stopReason: 'system.abnormalSelectorStopReason',
 };
 
 // 页面上下文
@@ -63,25 +65,25 @@ const pickerPath = ref([]);
 const list = ref([]);
 
 // 页面文案与展示派生
-const pageTitle = computed(() => titleMap[type.value] || '选择');
+const pageTitle = computed(() => t(titleMap[type.value] || 'system.abnormalSelectorChoose'));
 
 const searchPlaceholder = computed(() => {
   const map = {
-    equipment: '搜索设备名称或编码',
-    hazard: '搜索隐患单号或描述',
-    stopReason: '搜索停机原因',
+    equipment: t('system.abnormalSelectorSearchEquipment'),
+    hazard: t('system.abnormalSelectorSearchHazard'),
+    stopReason: t('system.abnormalSelectorSearchStopReason'),
   };
-  return map[type.value] || '搜索';
+  return map[type.value] || t('common.search');
 });
 
 const emptyText = computed(() => {
   const map = {
-    area: '暂无可选区域',
-    equipment: '暂无可选设备',
-    hazard: '暂无可选隐患单号',
-    stopReason: '暂无停机原因',
+    area: t('system.abnormalSelectorEmptyArea'),
+    equipment: t('system.abnormalSelectorEmptyEquipment'),
+    hazard: t('system.abnormalSelectorEmptyHazard'),
+    stopReason: t('system.abnormalSelectorEmptyStopReason'),
   };
-  return map[type.value] || '暂无数据';
+  return map[type.value] || t('common.noData');
 });
 
 const currentAreaNodes = computed(() => {
@@ -131,7 +133,7 @@ const formatEquipmentTitle = item => {
     'eqtName',
   ]);
   const title = `${code ? `【${code}】` : ''}${name || ''}`;
-  return title || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || '未命名设备';
+  return title || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || t('system.abnormalSelectorUnnamedEquipment');
 };
 
 /** 提取设备规格首行，并补齐统一前缀。 */
@@ -157,7 +159,7 @@ const displayItems = computed(() => {
       key: item.id,
       raw: item,
       title: item.name,
-      subtitle: item.children?.length ? '继续选择下一级' : '点击选为异常区域',
+      subtitle: item.children?.length ? t('system.abnormalSelectorDeeper') : t('system.abnormalSelectorChooseArea'),
       hasChildren: Boolean(item.children?.length),
       searchText: item.name,
     }));
@@ -307,7 +309,7 @@ const loadAreaTree = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载区域失败:', error);
     shiftTree.value = null;
-    uni.showToast({ title: '加载区域失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadAreaFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -323,7 +325,7 @@ const loadEquipments = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载设备失败:', error);
     list.value = [];
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadEquipmentFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -339,7 +341,7 @@ const loadHazards = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载隐患失败:', error);
     list.value = [];
-    uni.showToast({ title: '加载隐患失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadHazardFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -354,7 +356,7 @@ const loadStopReasons = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载停机原因失败:', error);
     list.value = [];
-    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadStopReasonFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -415,7 +417,7 @@ onLoad(async options => {
   selectedPath.value = Array.isArray(path) ? path : [];
 
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorNoOrg'), icon: 'none' });
     return;
   }
   await loadData();

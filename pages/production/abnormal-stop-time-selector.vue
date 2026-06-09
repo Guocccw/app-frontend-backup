@@ -1,33 +1,32 @@
 <template>
   <view class="selector-page">
-    <custom-nav-bar title="选择停机时刻点" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.abnormalStopTimeTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="info-card">
       <view class="info-row">
-        <text class="info-label">异常区域</text>
+        <text class="info-label">{{ t('system.abnormalStopTimeArea') }}</text>
         <text class="info-value">{{ areaLabel }}</text>
       </view>
       <view class="info-row">
-        <text class="info-label">异常设备</text>
+        <text class="info-label">{{ t('system.abnormalStopTimeEquipment') }}</text>
         <text class="info-value">{{ equipmentLabel }}</text>
       </view>
     </view>
 
     <scroll-view scroll-y class="selector-list" @scrolltolower="loadMore">
-      <view v-if="loading && !list.length" class="empty-state">加载中...</view>
-      <view v-else-if="!list.length" class="empty-state">暂无停机记录</view>
+      <view v-if="loading && !list.length" class="empty-state">{{ t('common.loading') }}</view>
+      <view v-else-if="!list.length" class="empty-state">{{ t('system.abnormalStopTimeEmpty') }}</view>
 
       <view v-for="item in list" :key="item.id" class="selector-row" @tap="selectItem(item)">
         <view class="selector-main">
           <text class="selector-title">{{ formatDateTime(item.start) }}</text>
-          <text class="selector-subtitle">持续 {{ formatDuration(item.duration) }} · {{ item.status === 0 ? '进行中' : '已结束'
-            }}</text>
+          <text class="selector-subtitle">{{ t('system.abnormalStopTimeDuration', { duration: formatDuration(item.duration), status: item.status === 0 ? t('system.abnormalStopTimeRunning') : t('system.abnormalStopTimeFinished') }) }}</text>
         </view>
         <uni-icons type="checkbox-filled" size="18" color="#1778FD"></uni-icons>
       </view>
 
-      <view v-if="loading && list.length" class="load-more">加载中...</view>
-      <view v-else-if="!hasMore && list.length" class="load-more">没有更多了</view>
+      <view v-if="loading && list.length" class="load-more">{{ t('common.loading') }}</view>
+      <view v-else-if="!hasMore && list.length" class="load-more">{{ t('common.noMore') }}</view>
     </scroll-view>
   </view>
 </template>
@@ -35,6 +34,8 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 // 存储与上下文常量
 const SELECTION_KEY = 'abnormalReportSelection';
 
@@ -49,9 +50,9 @@ const pageSize = ref(10);
 const hasMore = ref(true);
 
 // 派生状态
-const areaLabel = computed(() => areaNode.value?.name || '请选择异常区域');
+const areaLabel = computed(() => areaNode.value?.name || t('system.abnormalStopTimeChooseArea'));
 const equipmentLabel = computed(() => {
-  if (!equipmentNode.value) return '请选择异常设备';
+  if (!equipmentNode.value) return t('system.abnormalStopTimeChooseEquipment');
   return `${equipmentNode.value.code ? `【${equipmentNode.value.code}】` : ''}${equipmentNode.value.name || ''}`;
 });
 
@@ -71,7 +72,7 @@ const parseJsonOption = value => {
 };
 
 const formatDateTime = value => {
-  if (!value && value !== 0) return '未填写';
+  if (!value && value !== 0) return t('common.notFilled');
   const date = new Date(Number(value));
   if (Number.isNaN(date.getTime())) return String(value);
   const year = date.getFullYear();
@@ -83,7 +84,7 @@ const formatDateTime = value => {
 };
 
 const formatDuration = value => {
-  if (value === null || value === undefined || value === '') return '未填写';
+  if (value === null || value === undefined || value === '') return t('common.notFilled');
   const num = Number(value);
   if (!Number.isFinite(num)) return String(value);
   const totalSeconds = num >= 1000 && num % 1000 === 0 ? Math.floor(num / 1000) : Math.floor(num);
@@ -127,7 +128,7 @@ const loadData = async ({ reset = false } = {}) => {
   } catch (error) {
     console.error('[异常停机时刻选择] 加载停机记录失败:', error);
     if (reset) list.value = [];
-    uni.showToast({ title: '加载停机记录失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalStopTimeLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
