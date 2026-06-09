@@ -1,6 +1,6 @@
 <template>
-  <view class="login">
-    <view class="login-panel">
+  <view class="login" :class="screenClass" :style="loginStyle">
+    <view class="login-panel" :style="loginPanelStyle">
       <view class="login-hero">
         <view class="ai-icon-container">
           <image class="ai-icon" src="/static/image/login/ai-icon.png" mode="aspectFit"></image>
@@ -52,7 +52,7 @@
         <view class="dialog-title">{{ $t('system.loginSelectTenant') }}</view>
         <u-picker-data :options="tenants" labelKey="name" valueKey="index" v-model="selectedTenantValue" />
         <u-button type="primary" class="dialog-buttons" @click="handleTenantConfirm">{{ $t('common.confirm')
-        }}</u-button>
+          }}</u-button>
       </view>
     </up-popup>
 
@@ -89,6 +89,11 @@ const serviceConfigList = ref([]);
 const isShowPassword = ref(false);
 const isRemember = ref(false);
 const uToastRef = ref(null);
+const screenClass = ref('');
+const screenInfo = reactive({
+  width: 0,
+  height: 0,
+});
 
 // 租户选择相关
 const showTenantDialog = ref(false);
@@ -127,6 +132,26 @@ const showToast = (msg, type) => {
     duration: 2000,
   });
 };
+
+const updateScreenClass = () => {
+  const info = uni.getSystemInfoSync();
+  const width = info.windowWidth || info.screenWidth || 0;
+  const height = info.windowHeight || info.screenHeight || 0;
+  screenInfo.width = width;
+  screenInfo.height = height;
+  screenClass.value = width <= 360 || height <= 620 ? 'login--tiny' : width <= 430 || height <= 760 ? 'login--compact' : '';
+};
+
+const loginStyle = computed(() => screenInfo.height ? {
+  minHeight: `${screenInfo.height}px`,
+} : {});
+
+const loginPanelStyle = computed(() => {
+  if (!screenInfo.height || screenClass.value) return {};
+  return {
+    minHeight: `${Math.max(screenInfo.height - 100, 480)}px`,
+  };
+});
 
 // 从缓存加载服务器配置列表
 const loadServiceConfigListFromCache = () => {
@@ -351,6 +376,7 @@ const handleLogin = async () => {
 };
 
 onMounted(() => {
+  updateScreenClass();
   // 恢复记住的账号密码
   const account = uni.getStorageSync(ACCOUNT_KEY) || '';
   const pwd = uni.getStorageSync(PASSWORD_KEY) || '';
@@ -361,6 +387,7 @@ onMounted(() => {
 
 // 每次页面显示时重新加载服务器配置列表（从配置页面返回时需要）
 onShow(() => {
+  updateScreenClass();
   loadServiceConfigListFromCache();
   applyServiceSelectionFromCache();
 });
@@ -448,7 +475,7 @@ onShow(() => {
   display: flex;
   flex-direction: column;
   width: 100%;
-  gap: 24rpx;
+  gap: 0;
 }
 
 .input-wrap {
@@ -463,6 +490,7 @@ onShow(() => {
   background: #fbfdff;
   justify-content: space-between;
   overflow: hidden;
+  margin-bottom: 24rpx;
 
   .flex1 {
     flex: 1;
@@ -511,11 +539,11 @@ onShow(() => {
 
 .login-btn {
   height: 86rpx;
-  margin-bottom: 0;
+  margin-bottom: 24rpx;
 }
 
 .checkbox {
-  margin: 0;
+  margin: 0 0 24rpx;
 
   :deep(.u-checkbox__icon-wrap) {
     box-sizing: border-box;
@@ -576,6 +604,108 @@ onShow(() => {
   }
 }
 
+.login--compact {
+  padding-top: calc(148rpx + env(safe-area-inset-top));
+  padding-bottom: calc(22rpx + env(safe-area-inset-bottom));
+
+  .login-panel {
+    min-height: auto;
+    justify-content: flex-start;
+  }
+
+  .ai-icon-container {
+    height: 72rpx;
+  }
+
+  .ai-icon {
+    width: 76rpx;
+    height: 72rpx;
+  }
+
+  .logo-text {
+    font-size: 40rpx;
+    margin-bottom: 44rpx;
+
+    .welcome {
+      margin: 18rpx 0 12rpx;
+    }
+  }
+
+  .form-wrap {
+    gap: 0;
+  }
+
+  .input-wrap,
+  .login-btn {
+    height: 82rpx;
+  }
+
+  .input-wrap,
+  .checkbox,
+  .login-btn {
+    margin-bottom: 32rpx;
+  }
+
+  .select-wrap {
+    padding: 0 32rpx 0 26rpx;
+  }
+}
+
+.login--tiny {
+  padding-left: 30rpx;
+  padding-right: 30rpx;
+  padding-top: calc(72rpx + env(safe-area-inset-top));
+  padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+
+  .login-panel {
+    min-height: auto;
+    justify-content: flex-start;
+  }
+
+  .ai-icon-container {
+    display: none;
+  }
+
+  .logo-text {
+    font-size: 30rpx;
+    line-height: 1.12;
+    margin-bottom: 28rpx;
+
+    .welcome {
+      margin: 0 0 10rpx;
+    }
+  }
+
+  .form-wrap {
+    gap: 0;
+  }
+
+  .input-wrap,
+  .login-btn {
+    height: 72rpx;
+  }
+
+  .input-wrap,
+  .checkbox,
+  .login-btn {
+    margin-bottom: 24rpx;
+  }
+
+  .select-wrap {
+    padding: 0 28rpx 0 24rpx;
+  }
+
+  .checkbox {
+    :deep(.u-checkbox__label) {
+      font-size: 24rpx !important;
+    }
+  }
+
+  .toolbar {
+    gap: 10rpx 16rpx;
+  }
+}
+
 /* 登录页无导航栏，小屏和键盘抬起时需要主动压缩视觉区，避免按钮被遮挡。 */
 @media screen and (max-height: 700px) {
   .login {
@@ -608,12 +738,18 @@ onShow(() => {
   }
 
   .form-wrap {
-    gap: 18rpx;
+    gap: 0;
   }
 
   .input-wrap,
   .login-btn {
     height: 78rpx;
+  }
+
+  .input-wrap,
+  .checkbox,
+  .login-btn {
+    margin-bottom: 20rpx;
   }
 }
 
@@ -638,12 +774,18 @@ onShow(() => {
   }
 
   .form-wrap {
-    gap: 14rpx;
+    gap: 0;
   }
 
   .input-wrap,
   .login-btn {
     height: 72rpx;
+  }
+
+  .input-wrap,
+  .checkbox,
+  .login-btn {
+    margin-bottom: 18rpx;
   }
 
   .select-wrap {
@@ -665,12 +807,18 @@ onShow(() => {
   }
 
   .form-wrap {
-    gap: 10rpx;
+    gap: 0;
   }
 
   .input-wrap,
   .login-btn {
     height: 66rpx;
+  }
+
+  .input-wrap,
+  .checkbox,
+  .login-btn {
+    margin-bottom: 14rpx;
   }
 
   .checkbox {

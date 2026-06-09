@@ -25,7 +25,7 @@
         <text class="banner-subtitle">{{ t('mine.trainingSlogan') }}</text>
       </view>
       <view class="banner-right">
-        <text class="banner-score">{{ t('mine.totalPoints', { score: trainingScore }) }}</text>
+        <text class="banner-score">{{ `${t('mine.totalPoints').split('{score}')[0]}${trainingScore}` }}</text>
       </view>
     </view>
 
@@ -688,8 +688,7 @@ const handleLogout = async () => {
   .footer-section {
     position: relative;
     z-index: 10;
-    margin: 40rpx 40rpx 0;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 40rpx 40rpx 60rpx 40rpx;
 
     .footer-btn {
       width: 100%;
