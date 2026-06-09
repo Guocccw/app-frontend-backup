@@ -5,21 +5,21 @@
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view v-if="!isEditMode" class="form-row">
-          <text class="form-label">填报类型</text>
+          <text class="form-label">{{ t('system.abnormalCreateReportType') }}</text>
           <view class="toggle-group">
             <view class="toggle-option" :class="{ active: form.reportMode === 'new' }" @tap="changeMode('new')">
-              <text>上报新隐患</text>
+              <text>{{ t('system.abnormalCreateNewHazard') }}</text>
             </view>
             <view class="toggle-option" :class="{ active: form.reportMode === 'existing' }"
               @tap="changeMode('existing')">
-              <text>关联已有隐患</text>
+              <text>{{ t('system.abnormalCreateLinkHazard') }}</text>
             </view>
           </view>
         </view>
 
         <view v-if="isEditMode || form.reportMode === 'existing'" class="form-row selectable"
           @tap="openSelector('hazard')">
-          <text class="form-label">隐患单号</text>
+          <text class="form-label">{{ t('system.abnormalCreateHazardNo') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !selectedHazard }">{{ hazardLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -27,7 +27,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openSelector('area')">
-          <text class="form-label">异常区域</text>
+          <text class="form-label">{{ t('system.abnormalCreateArea') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !areaNode }">{{ areaLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -36,7 +36,7 @@
 
         <view class="form-row" :class="{ selectable: !isExistingHazardMode, disabled: isExistingHazardMode }"
           @tap="handleEquipmentTap">
-          <text class="form-label">异常设备</text>
+          <text class="form-label">{{ t('system.abnormalCreateEquipment') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !equipmentNode }">{{ equipmentLabel }}</text>
             <uni-icons v-if="!isExistingHazardMode" type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -44,20 +44,20 @@
         </view>
 
         <view class="form-row">
-          <text class="form-label">处理结果</text>
+          <text class="form-label">{{ t('system.abnormalCreateResult') }}</text>
           <view class="toggle-group">
             <view class="toggle-option" :class="{ active: form.sceneHandled }"
               @tap="form.sceneHandled = !form.sceneHandled">
-              现场已处理
+              {{ t('system.abnormalCreateHandled') }}
             </view>
             <view class="toggle-option" :class="{ active: form.causeStop }" @tap="form.causeStop = !form.causeStop">
-              已停机
+              {{ t('system.abnormalCreateStopped') }}
             </view>
           </view>
         </view>
 
         <view v-if="form.causeStop" class="form-row selectable" @tap="openSelector('stopTime')">
-          <text class="form-label">停机时间</text>
+          <text class="form-label">{{ t('system.abnormalCreateStopTime') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !stopDurationRecord }">{{ stopTimeLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -65,7 +65,7 @@
         </view>
 
         <view v-if="form.causeStop" class="form-row selectable" @tap="openSelector('stopReason')">
-          <text class="form-label">停机原因</text>
+          <text class="form-label">{{ t('system.abnormalCreateStopReason') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !stopReason }">{{ stopReasonLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -73,28 +73,28 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">异常描述/停机说明</text>
+          <text class="desc-title">{{ t('system.abnormalCreateDesc') }}</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="200" placeholder="请输入维保建议内容"
+            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="200" :placeholder="t('system.abnormalCreateDescPlaceholder')"
               placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
-            <text class="word-count">{{ 200 - form.exceptionDesc.length }}字</text>
+            <text class="word-count">{{ t('system.abnormalCreateWordCount', { count: 200 - form.exceptionDesc.length }) }}</text>
           </view>
         </view>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">取消</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">{{ t('common.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleSubmit">
-        确定
+        {{ t('common.confirm') }}
       </button>
     </view>
 
-    <custom-selector-popup v-model:show="showHazardPicker" v-model:keyword="hazardKeyword" title="选择隐患单号" searchable
-      search-placeholder="搜索隐患单号或描述" @search="loadHazards">
-      <view v-if="hazardLoading" class="selector-empty">加载中...</view>
-      <view v-else-if="!filteredHazards.length" class="selector-empty">暂无可选隐患单号</view>
+    <custom-selector-popup v-model:show="showHazardPicker" v-model:keyword="hazardKeyword" :title="t('system.abnormalCreateSelectHazard')" searchable
+      :search-placeholder="t('system.abnormalCreateSearchHazard')" @search="loadHazards">
+      <view v-if="hazardLoading" class="selector-empty">{{ t('common.loading') }}</view>
+      <view v-else-if="!filteredHazards.length" class="selector-empty">{{ t('system.abnormalCreateNoHazard') }}</view>
 
       <view v-for="item in filteredHazards" :key="item.key" class="selector-row hazard-row"
         @tap="selectHazard(item.raw)">
@@ -108,10 +108,10 @@
       </view>
     </custom-selector-popup>
 
-    <custom-selector-popup v-model:show="showEquipmentPicker" v-model:keyword="equipmentKeyword" title="选择异常设备"
-      searchable search-placeholder="搜索设备名称或编码" @search="loadEquipments">
-      <view v-if="equipmentLoading" class="selector-empty">加载中...</view>
-      <view v-else-if="!filteredEquipments.length" class="selector-empty">暂无可选设备</view>
+    <custom-selector-popup v-model:show="showEquipmentPicker" v-model:keyword="equipmentKeyword" :title="t('system.abnormalCreateSelectEquipment')"
+      searchable :search-placeholder="t('system.abnormalCreateSearchEquipment')" @search="loadEquipments">
+      <view v-if="equipmentLoading" class="selector-empty">{{ t('common.loading') }}</view>
+      <view v-else-if="!filteredEquipments.length" class="selector-empty">{{ t('system.abnormalCreateNoEquipment') }}</view>
 
       <view v-for="item in filteredEquipments" :key="item.key" class="selector-row hazard-row"
         @tap="selectEquipment(item.raw)">
@@ -125,10 +125,10 @@
       </view>
     </custom-selector-popup>
 
-    <custom-selector-popup v-model:show="showStopReasonPicker" v-model:keyword="stopReasonKeyword" title="选择停机原因"
-      searchable search-placeholder="搜索停机原因" @search="loadStopReasons">
-      <view v-if="stopReasonLoading" class="selector-empty">加载中...</view>
-      <view v-else-if="!filteredStopReasons.length" class="selector-empty">暂无停机原因</view>
+    <custom-selector-popup v-model:show="showStopReasonPicker" v-model:keyword="stopReasonKeyword" :title="t('system.abnormalCreateSelectStopReason')"
+      searchable :search-placeholder="t('system.abnormalCreateSearchStopReason')" @search="loadStopReasons">
+      <view v-if="stopReasonLoading" class="selector-empty">{{ t('common.loading') }}</view>
+      <view v-else-if="!filteredStopReasons.length" class="selector-empty">{{ t('system.abnormalCreateNoStopReason') }}</view>
 
       <view v-for="item in filteredStopReasons" :key="item.key" class="selector-row hazard-row"
         @tap="selectStopReason(item.raw)">
@@ -145,10 +145,12 @@
 <script setup>
 // Mose 开发
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 
 // 存储与上下文常量
 const userStore = userInfoStore();
+const { t } = useI18n();
 const SELECTION_KEY = 'abnormalReportSelection';
 const EDIT_RECORD_KEY = 'abnormalReportEditRecord';
 
@@ -193,33 +195,33 @@ const stopReasonList = ref([]);
 // 页面模式与标题
 const isEditMode = computed(() => pageMode.value === 'edit');
 const isExistingHazardMode = computed(() => form.reportMode === 'existing');
-const pageTitle = computed(() => (isEditMode.value ? '编辑异常填报' : '异常填报'));
+const pageTitle = computed(() => (isEditMode.value ? t('system.abnormalCreateEditTitle') : t('system.abnormalCreateTitle')));
 
 // 选择结果展示文案
 const areaLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' › ');
-  return areaNode.value?.name || '请选择异常区域';
+  return areaNode.value?.name || t('system.abnormalCreateSelectArea');
 });
 
 const equipmentLabel = computed(() => {
-  if (!equipmentNode.value) return '请选择异常设备';
-  const name = equipmentNode.value.name || equipmentNode.value.equipmentName || '未命名设备';
+  if (!equipmentNode.value) return t('system.abnormalCreateSelectEquipmentHint');
+  const name = equipmentNode.value.name || equipmentNode.value.equipmentName || t('system.abnormalCreateUnnamedEquipment');
   const code = equipmentNode.value.code || equipmentNode.value.equipmentCode || equipmentNode.value.uuid || '';
   return code ? `[${code}]${name}` : name;
 });
 
 const hazardLabel = computed(() => {
-  if (!selectedHazard.value) return '请选择隐患单号';
+  if (!selectedHazard.value) return t('system.abnormalCreateSelectHazardHint');
   return selectedHazard.value.exceptionFaultCode || selectedHazard.value.code || selectedHazard.value.id;
 });
 
 const stopReasonLabel = computed(() => {
-  if (!stopReason.value) return '请选择停机原因';
+  if (!stopReason.value) return t('system.abnormalCreateSelectStopReasonHint');
   return stopReason.value.stopRemark || stopReason.value.name || stopReason.value.stopReasonType;
 });
 
 const stopTimeLabel = computed(() => {
-  if (!stopDurationRecord.value) return '请选择停机时刻点';
+  if (!stopDurationRecord.value) return t('system.abnormalCreateSelectStopTimeHint');
   return `${formatDateTime(stopDurationRecord.value.start)}${stopDurationRecord.value.duration ? ` · ${formatDuration(stopDurationRecord.value.duration)}` : ''}`;
 });
 
@@ -277,7 +279,7 @@ const formatHazardEquipmentTitle = item => {
     'equipmentName',
     'eqtName',
   ]);
-  return name || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || code || '未命名设备';
+  return name || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || code || t('system.abnormalCreateUnnamedEquipment');
 };
 
 /** 标准化规格展示文案，统一补齐“规格：”前缀并仅取首行有效信息。 */
@@ -357,7 +359,7 @@ const filteredHazards = computed(() => {
 // 设备候选项派生
 const equipmentItems = computed(() => equipmentList.value.map(item => {
   const code = item.code || item.equipmentCode || item.uuid || '';
-  const title = item.name || item.equipmentName || '未命名设备';
+  const title = item.name || item.equipmentName || t('system.abnormalCreateUnnamedEquipment');
   const category = item.area?.name || item.equipmentCategory?.name || item.major || '';
   const spec = formatHazardSpec(item);
   return {
@@ -379,7 +381,7 @@ const filteredEquipments = computed(() => {
 
 // 停机原因候选项派生
 const stopReasonItems = computed(() => stopReasonList.value.map(item => {
-  const title = item.stopRemark || item.name || item.stopReasonType || '未命名原因';
+  const title = item.stopRemark || item.name || item.stopReasonType || t('system.abnormalCreateUnnamedStopReason');
   const subtitle = item.stopReasonType || '';
   return {
     key: item.id || item.stopReasonType || item.stopRemark || title,
@@ -445,7 +447,7 @@ const normalizeStopDurationDTO = item => {
 
 /** 将时间值格式化为“YYYY-MM-DD HH:mm”，用于页面标签展示。 */
 const formatDateTime = value => {
-  if (!value && value !== 0) return '未填写';
+  if (!value && value !== 0) return t('common.notFilled');
   const date = new Date(Number(value));
   if (Number.isNaN(date.getTime())) return String(value);
   const year = date.getFullYear();
@@ -458,7 +460,7 @@ const formatDateTime = value => {
 
 /** 将秒/毫秒时长转成人类可读格式，兼容 h/m/s 展示。 */
 const formatDuration = value => {
-  if (value === null || value === undefined || value === '') return '未填写';
+  if (value === null || value === undefined || value === '') return t('common.notFilled');
   const num = Number(value);
   if (!Number.isFinite(num)) return String(value);
   const totalSeconds = num >= 1000 && num % 1000 === 0 ? Math.floor(num / 1000) : Math.floor(num);
@@ -560,7 +562,7 @@ const loadHazards = async () => {
   } catch (error) {
     console.error('[异常填报] 加载隐患单号失败:', error);
     hazardList.value = [];
-    uni.showToast({ title: '加载隐患失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateLoadHazardFail'), icon: 'none' });
   } finally {
     hazardLoading.value = false;
   }
@@ -597,7 +599,7 @@ const loadEquipments = async () => {
   } catch (error) {
     console.error('[异常填报] 加载异常设备失败:', error);
     equipmentList.value = [];
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateLoadEquipmentFail'), icon: 'none' });
   } finally {
     equipmentLoading.value = false;
   }
@@ -633,7 +635,7 @@ const loadStopReasons = async () => {
   } catch (error) {
     console.error('[异常填报] 加载停机原因失败:', error);
     stopReasonList.value = [];
-    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateLoadStopReasonFail'), icon: 'none' });
   } finally {
     stopReasonLoading.value = false;
   }
@@ -666,15 +668,15 @@ const handleEquipmentTap = () => {
 /** 统一处理各类选择入口的前置校验与跳转逻辑。 */
 const openSelector = type => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNoOrg'), icon: 'none' });
     return;
   }
   if ((type === 'equipment' || type === 'hazard') && !areaNode.value) {
-    uni.showToast({ title: '请先选择异常区域', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNeedArea'), icon: 'none' });
     return;
   }
   if (type === 'stopTime' && !equipmentNode.value) {
-    uni.showToast({ title: '请先选择异常设备', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNeedEquipment'), icon: 'none' });
     return;
   }
   if (type === 'hazard') {
@@ -723,39 +725,39 @@ const handleSelection = payload => {
 /** 提交前执行必填与业务约束校验，失败时给出明确提示。 */
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNoOrg'), icon: 'none' });
     return false;
   }
   if (form.reportMode === 'existing' && !selectedHazard.value) {
-    uni.showToast({ title: '请选择隐患单号', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNeedHazard'), icon: 'none' });
     return false;
   }
   if (!areaNode.value) {
-    uni.showToast({ title: '请选择异常区域', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateSelectArea'), icon: 'none' });
     return false;
   }
   if (isExistingHazardMode.value && selectedHazard.value && !equipmentNode.value) {
-    uni.showToast({ title: '所选隐患未关联设备', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateHazardNoEquipment'), icon: 'none' });
     return false;
   }
   if (!equipmentNode.value) {
-    uni.showToast({ title: '请选择异常设备', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateSelectEquipmentHint'), icon: 'none' });
     return false;
   }
   if (form.causeStop && !stopDurationRecord.value) {
-    uni.showToast({ title: '请选择停机时刻点', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNeedStopTime'), icon: 'none' });
     return false;
   }
   if (form.causeStop && !stopReason.value) {
-    uni.showToast({ title: '请选择停机原因', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNeedStopReason'), icon: 'none' });
     return false;
   }
   if (!form.exceptionDesc.trim()) {
-    uni.showToast({ title: '请输入异常描述/停机说明', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNeedDesc'), icon: 'none' });
     return false;
   }
   if (!resolvePayloadInsertMan()) {
-    uni.showToast({ title: '未获取到用户信息', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalCreateNoUser'), icon: 'none' });
     return false;
   }
   return true;
@@ -899,19 +901,19 @@ const handleSubmit = async () => {
   if (submitting.value || !validateForm()) return;
 
   submitting.value = true;
-  uni.showLoading({ title: '提交中', mask: true });
+  uni.showLoading({ title: t('system.abnormalCreateSubmitting'), mask: true });
   try {
     await uni.$API.shiftHandover.saveExceptionLog(buildPayload());
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: '提交成功', icon: 'success' });
+    uni.showToast({ title: t('system.abnormalCreateSubmitSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[异常填报] 提交失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || '提交失败', icon: 'none' });
+    uni.showToast({ title: error?.message || t('system.abnormalCreateSubmitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

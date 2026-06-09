@@ -6,7 +6,7 @@
           <view class="nav-title" @tap.stop="openLineSelector">
             <text v-if="selectedPath.length" class="nav-prefix">{{ selectedPathPrefix }}</text>
             <text v-if="selectedPathPrefix" class="nav-separator">›</text>
-            <text class="nav-current">{{ selectedPathCurrent || '原料制备' }}</text>
+            <text class="nav-current">{{ selectedPathCurrent || t('system.shiftHandoverDefaultLine') }}</text>
           </view>
         </template>
       </custom-nav-bar>
@@ -14,7 +14,7 @@
       <view class="date-filter" @tap="changeDateRange">
         <uni-icons type="calendar" size="19" color="#4f5661"></uni-icons>
         <text class="date-text">{{ dateRange.start }}</text>
-        <text class="date-mid">至</text>
+        <text class="date-mid">{{ t('common.to') }}</text>
         <text class="date-text">{{ dateRange.end }}</text>
         <uni-icons type="bottom" size="13" color="#6c737f"></uni-icons>
       </view>
@@ -36,7 +36,7 @@
 
         <template v-if="activeTab === 'stats'">
           <view class="section-card">
-            <text class="section-title">本班概况</text>
+            <text class="section-title">{{ t('system.shiftHandoverOverview') }}</text>
             <view class="summary-grid">
               <view v-for="item in overviewCards" :key="item.label" class="summary-card">
                 <text class="summary-label">{{ item.label }}</text>
@@ -46,7 +46,7 @@
           </view>
 
           <view class="section-card">
-            <text class="section-title">生产指标</text>
+            <text class="section-title">{{ t('system.shiftHandoverIndicator') }}</text>
             <view v-if="indicatorGroups.length" class="indicator-list">
               <view v-for="group in indicatorGroups" :key="group.title" class="indicator-panel">
                 <text class="panel-title">{{ group.title }}</text>
@@ -63,12 +63,12 @@
             </view>
             <view v-else class="empty-panel">
               <uni-icons type="list" size="26" color="#b7c2d2"></uni-icons>
-              <text>{{ loading ? '加载生产指标中' : '暂无生产指标数据' }}</text>
+              <text>{{ loading ? t('system.shiftHandoverLoadingIndicators') : t('system.shiftHandoverNoIndicators') }}</text>
             </view>
           </view>
 
           <view class="section-card">
-            <text class="section-title">停机统计</text>
+            <text class="section-title">{{ t('system.shiftHandoverStopStats') }}</text>
             <view v-for="block in stopStatBlocks" :key="block.title" class="stat-block">
               <text class="stat-title">{{ block.title }}</text>
               <view class="stack-bar">
@@ -106,7 +106,7 @@
           </view>
 
           <view class="section-card">
-            <text class="section-title">生产记事</text>
+            <text class="section-title">{{ t('system.shiftHandoverShiftSection') }}</text>
             <view v-for="block in shiftStatBlocks" :key="block.title" class="stat-block">
               <text class="stat-title">{{ block.title }}</text>
               <view class="stack-bar">
@@ -129,7 +129,7 @@
           </view>
 
           <view class="section-card">
-            <text class="section-title">异常填报</text>
+            <text class="section-title">{{ t('system.shiftHandoverAbnormalSection') }}</text>
             <view v-for="block in abnormalStatBlocks" :key="block.title" class="stat-block">
               <text class="stat-title">{{ block.title }}</text>
               <view class="stack-bar">
@@ -156,7 +156,7 @@
           <shift-record-timeline
             :records="currentRecords"
             :loading="loading"
-            :empty-text="`暂无${activeTabLabel}数据`"
+            :empty-text="t('system.shiftHandoverNoTabData', { tab: activeTabLabel })"
             @action="handleRecordAction"
           />
         </view>
@@ -166,21 +166,21 @@
     <view class="bottom-bar">
       <view class="bottom-item" @tap="goWorkbench">
         <image class="bottom-icon" src="/static/image/production/shift-handover/workbench.png" mode="aspectFit" />
-        <text>当班工作台</text>
+        <text>{{ t('system.shiftHandoverWorkbench') }}</text>
       </view>
       <view class="bottom-add" @tap="createRecord">
         <uni-icons type="plusempty" size="34" color="#ffffff"></uni-icons>
       </view>
       <view class="bottom-item active">
         <image class="bottom-icon" src="/static/image/production/shift-handover/history-active.png" mode="aspectFit" />
-        <text>统计与历史</text>
+        <text>{{ t('system.shiftHandoverHistory') }}</text>
       </view>
     </view>
 
-    <custom-selector-popup v-model:show="showLinePicker" title="选择生产线">
+    <custom-selector-popup v-model:show="showLinePicker" :title="t('system.shiftHandoverSelectLine')">
       <template #prefix>
         <view class="selector-breadcrumb">
-          <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="pickerPath = []">全部</text>
+          <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="pickerPath = []">{{ t('common.all') }}</text>
           <text v-for="(node, index) in pickerPath" :key="node.id" class="selector-crumb" @tap="backToLevel(index)">
             / {{ node.name }}
           </text>
@@ -190,7 +190,7 @@
       <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
         <view class="selector-row-main">
           <text class="selector-row-title">{{ node.name }}</text>
-          <text class="selector-row-tip">{{ node.children && node.children.length ? '继续选择下一级' : '点击查询统计数据' }}</text>
+          <text class="selector-row-tip">{{ node.children && node.children.length ? t('system.shiftHandoverDeeper') : t('system.shiftHandoverQueryStats') }}</text>
         </view>
         <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
           :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
@@ -199,7 +199,7 @@
 
     <custom-date-range-picker
       v-model:show="showDatePicker"
-      title="选择日期范围"
+      :title="t('system.shiftHandoverSelectDateRange')"
       :start="dateRange.start"
       :end="dateRange.end"
       min-date="2020-01-01"
@@ -213,6 +213,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import ShiftRecordTimeline from './components/shift-record-timeline.vue';
@@ -226,13 +227,14 @@ defineOptions({
 
 // 存储与上下文常量
 const userStore = userInfoStore();
+const { t } = useI18n();
 
 // 页面基础配置
 const tabs = [
-  { key: 'stats', label: '交接班统计' },
-  { key: 'stop', label: '停机记录' },
-  { key: 'abnormal', label: '异常填报' },
-  { key: 'shift', label: '生产记事' },
+  { key: 'stats', label: t('system.shiftHandoverStatsTab') },
+  { key: 'stop', label: t('system.shiftHandoverStopTab') },
+  { key: 'abnormal', label: t('system.shiftHandoverAbnormalTab') },
+  { key: 'shift', label: t('system.shiftHandoverShiftTab') },
 ];
 
 // 页面状态
@@ -299,10 +301,10 @@ const currentPickerNodes = computed(() => {
 });
 
 const overviewCards = computed(() => [
-  { label: '生产记事', value: countSummary.value.manuNum || 0 },
-  { label: '停机次数', value: countSummary.value.stopNum || 0 },
-  { label: '缺陷数量', value: countSummary.value.defectNum || 0 },
-  { label: '现场问题', value: countSummary.value.sceneNum || 0 },
+  { label: t('system.shiftHandoverShiftTab'), value: countSummary.value.manuNum || 0 },
+  { label: t('system.shiftHandoverStopCountShort'), value: countSummary.value.stopNum || 0 },
+  { label: t('system.shiftHandoverDefectCount'), value: countSummary.value.defectNum || 0 },
+  { label: t('system.shiftHandoverSceneIssueCount'), value: countSummary.value.sceneNum || 0 },
 ]);
 
 const currentRecords = computed(() => {
@@ -319,15 +321,15 @@ const abnormalTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tab
 const stopReasonStats = computed(() => buildStopReasonStats(stopCountData.value));
 const stopTopGroups = computed(() => buildStopTopGroups(stopTopData.value));
 const shiftStatBlocks = computed(() => [
-  { title: '按班组/人员统计', items: shiftTeamStats.value },
-  { title: '按生产记事类型统计', items: shiftTypeStats.value },
+  { title: t('system.shiftHandoverStatByTeam'), items: shiftTeamStats.value },
+  { title: t('system.shiftHandoverStatByShiftType'), items: shiftTypeStats.value },
 ]);
 const abnormalStatBlocks = computed(() => [
-  { title: '按班组/人员统计', items: abnormalTeamStats.value },
-  { title: '按生产记事类型统计', items: abnormalTypeStats.value },
+  { title: t('system.shiftHandoverStatByTeam'), items: abnormalTeamStats.value },
+  { title: t('system.shiftHandoverStatByShiftType'), items: abnormalTypeStats.value },
 ]);
 const stopStatBlocks = computed(() => [
-  { title: '按停机原因统计', items: stopReasonStats.value },
+  { title: t('system.shiftHandoverStatByStopReason'), items: stopReasonStats.value },
 ]);
 
 // 业务函数
@@ -389,7 +391,7 @@ const decodeJsonParam = value => {
 };
 
 const formatDateTime = value => {
-  if (!value && value !== 0) return '未填写';
+  if (!value && value !== 0) return t('common.notFilled');
   const time = Number(value);
   const date = Number.isFinite(time) ? new Date(time) : new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
@@ -402,7 +404,7 @@ const formatDateTime = value => {
 };
 
 const formatDateLabel = value => {
-  if (!value && value !== 0) return '未知时间';
+  if (!value && value !== 0) return t('common.unknownTime');
   const time = Number(value);
   const date = Number.isFinite(time) ? new Date(time) : new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
@@ -418,7 +420,7 @@ const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickTime = item => (
@@ -434,7 +436,7 @@ const pickTime = item => (
 );
 
 const formatDuration = value => {
-  if (value === null || value === undefined || value === '') return '未填写';
+  if (value === null || value === undefined || value === '') return t('common.notFilled');
   const num = Number(value);
   if (!Number.isFinite(num)) return String(value);
   const totalSeconds = num >= 1000 && num % 1000 === 0 ? Math.floor(num / 1000) : Math.floor(num);
@@ -449,15 +451,15 @@ const formatDuration = value => {
 };
 
 const stopTypeMap = {
-  exception: '异常停机',
-  normal: '正常停机',
+  exception: t('system.shiftHandoverStopTypeException'),
+  normal: t('system.shiftHandoverStopTypeNormal'),
 };
 
 const stopReasonTypeMap = {
-  MECHANICS: '机械',
-  ELECTRICAL: '电气',
-  SAFETYEP: '安环',
-  TECHNOLOGY: '工艺',
+  MECHANICS: t('system.shiftHandoverReasonMechanics'),
+  ELECTRICAL: t('system.shiftHandoverReasonElectrical'),
+  SAFETYEP: t('system.shiftHandoverReasonSafetyep'),
+  TECHNOLOGY: t('system.shiftHandoverReasonTechnology'),
 };
 
 const getDateTimestamp = (value, endOfDay = false) => {
@@ -491,29 +493,29 @@ const mapStopRecord = item => {
     rawId: item.id || '',
     type: 'stop',
     raw: item,
-    title: '停机记录',
+    title: t('system.shiftHandoverStopRecordTitle'),
     time: formatDateLabel(time),
     desc: valueOrFallback(equipment.name, equipment.code, item.tagCode),
     operator: valueOrFallback(log.insertMan?.personName, log.insertMan?.name, item.operatorName),
     team: valueOrFallback(item.shiftName, item.teamName, log.shiftName),
-    typeName: valueOrFallback(stopType, '停机记录'),
+    typeName: valueOrFallback(stopType, t('system.shiftHandoverStopRecordTitle')),
     fields: [
-      { label: '停机位置', value: valueOrFallback(`${equipment.code || ''} ${equipment.name || ''}`.trim(), item.tagCode) },
-      { label: '停机开始时间', value: formatDateTime(item.start || time) },
-      { label: '停机持续时间', value: formatDuration(item.duration) },
-      { label: '停机分类', value: valueOrFallback(stopType) },
-      { label: '停机原因', value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType) },
-      { label: '停机说明', value: valueOrFallback(log.stopRemark) },
-      { label: '操作员', value: valueOrFallback(log.insertMan?.personName, log.insertMan?.name, item.operatorName) },
+      { label: t('system.shiftHandoverFieldStopPosition'), value: valueOrFallback(`${equipment.code || ''} ${equipment.name || ''}`.trim(), item.tagCode) },
+      { label: t('system.shiftHandoverFieldStartTime'), value: formatDateTime(item.start || time) },
+      { label: t('system.shiftHandoverFieldDuration'), value: formatDuration(item.duration) },
+      { label: t('system.shiftHandoverFieldStopType'), value: valueOrFallback(stopType) },
+      { label: t('system.shiftHandoverFieldStopReason'), value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType) },
+      { label: t('system.shiftHandoverFieldStopRemark'), value: valueOrFallback(log.stopRemark) },
+      { label: t('system.shiftHandoverFieldOperator'), value: valueOrFallback(log.insertMan?.personName, log.insertMan?.name, item.operatorName) },
     ],
-    actions: ['拆分', '异常', '正常', '查看'],
+    actions: [t('system.shiftHandoverSplit'), t('system.shiftHandoverAbnormalAction'), t('system.shiftHandoverNormalAction'), t('system.shiftHandoverView')],
   };
 };
 
 const formatRecordType = value => {
   const dict = {
-    '1': '生产记事',
-    '3': '异常填报',
+    '1': t('system.shiftHandoverShiftTab'),
+    '3': t('system.shiftHandoverAbnormalTab'),
   };
   const key = value !== undefined && value !== null ? String(value) : '';
   return dict[key] || valueOrFallback(value);
@@ -534,11 +536,11 @@ const mapShiftRecord = item => {
     team: valueOrFallback(item.shiftName, item.teamName, item.className),
     typeName: formatRecordType(item.recordType ?? item.logType),
     fields: [
-      { label: '记事时间', value: formatDateTime(time) },
-      { label: '生产记事类型', value: formatRecordType(item.recordType ?? item.logType) },
-      { label: '生产记事内容', value: valueOrFallback(item.log, item.remark, item.shiftRemark, item.content, item.description) },
+      { label: t('system.shiftHandoverFieldNoteTime'), value: formatDateTime(time) },
+      { label: t('system.shiftHandoverFieldNoteType'), value: formatRecordType(item.recordType ?? item.logType) },
+      { label: t('system.shiftHandoverFieldNoteContent'), value: valueOrFallback(item.log, item.remark, item.shiftRemark, item.content, item.description) },
     ],
-    actions: ['删除', '编辑', '查看'],
+    actions: [t('common.delete'), t('common.edit'), t('system.shiftHandoverView')],
   };
 };
 
@@ -551,18 +553,18 @@ const mapAbnormalRecord = item => {
     rawId: item.id || '',
     type: 'abnormal',
     raw: item,
-    title: '异常填报',
+    title: t('system.shiftHandoverAbnormalTab'),
     time: formatDateLabel(time),
     desc: valueOrFallback(item.exceptionDesc, item.log, item.abnormalDesc, item.description, equipment.name),
     operator: valueOrFallback(person.personName, person.name, item.operatorName, item.personName),
     team: valueOrFallback(item.shiftName, item.teamName, item.className),
-    typeName: '异常填报',
+    typeName: t('system.shiftHandoverAbnormalTab'),
     fields: [
-      { label: '异常时间', value: formatDateTime(time) },
-      { label: '异常设备', value: valueOrFallback(`${equipment.code || ''} ${equipment.name || ''}`.trim(), equipment.name, equipment.code) },
-      { label: '是否停机', value: item.exceptionCauseStop ? '是' : '否' },
+      { label: t('system.shiftHandoverFieldAbnormalTime'), value: formatDateTime(time) },
+      { label: t('system.shiftHandoverFieldAbnormalEquipment'), value: valueOrFallback(`${equipment.code || ''} ${equipment.name || ''}`.trim(), equipment.name, equipment.code) },
+      { label: t('system.shiftHandoverFieldHasStop'), value: item.exceptionCauseStop ? t('common.yes') : t('common.no') },
     ],
-    actions: ['删除', '编辑', '查看'],
+    actions: [t('common.delete'), t('common.edit'), t('system.shiftHandoverView')],
   };
 };
 
@@ -581,10 +583,10 @@ const normalizeIndicators = data => {
   if (table.length) {
     const groupsMap = new Map();
     table.forEach(item => {
-      const title = item?.shiftDisplayKpiName || item?.kpiName || item?.name || '生产指标';
+      const title = item?.shiftDisplayKpiName || item?.kpiName || item?.name || t('system.shiftHandoverIndicator');
       const currentRows = groupsMap.get(title) || [];
       currentRows.push({
-        name: item?.name || item?.shiftName || '未分组',
+        name: item?.name || item?.shiftName || t('system.shiftHandoverUnGrouped'),
         value: getNumericValue(item?.value),
         unit: item?.shiftDisplayKpiUnitName || '',
       });
@@ -594,7 +596,7 @@ const normalizeIndicators = data => {
     return Array.from(groupsMap.entries()).slice(0, 2).map(([title, rows]) => {
       const avg = getNumericValue(table.find(item => (item?.shiftDisplayKpiName || item?.kpiName || item?.name) === title)?.avg);
       const displayRows = avg
-        ? [...rows.slice(0, 3), { name: '平均', value: avg, unit: rows[0]?.unit || '' }]
+        ? [...rows.slice(0, 3), { name: t('system.shiftHandoverAverage'), value: avg, unit: rows[0]?.unit || '' }]
         : rows.slice(0, 4);
       return {
         title,
@@ -606,10 +608,10 @@ const normalizeIndicators = data => {
   const series = Array.isArray(data?.series) ? data.series : [];
   if (series.length) {
     const rows = series.slice(0, 4).map(item => ({
-      name: item?.name || '生产指标',
+      name: item?.name || t('system.shiftHandoverIndicator'),
       value: getNumericValue(Array.isArray(item?.data) ? item.data[item.data.length - 1] : item?.value),
     }));
-    return rows.length ? [{ title: '本班生料台时产量', rows: normalizeBarRows(rows) }] : [];
+    return rows.length ? [{ title: t('system.shiftHandoverRawMaterialOutput'), rows: normalizeBarRows(rows) }] : [];
   }
 
   const rawList = Array.isArray(data?.data)
@@ -630,9 +632,9 @@ const normalizeIndicators = data => {
           : [group];
 
     return {
-      title: group?.title || group?.name || group?.areaName || '本班生料台时产量',
+      title: group?.title || group?.name || group?.areaName || t('system.shiftHandoverRawMaterialOutput'),
       rows: normalizeBarRows(rowsSource.slice(0, 4).map(item => ({
-        name: item?.title || item?.project || item?.name || item?.kpiName || '乙班（李鲁宁，颜继镔，刘伟明，苗雨...）',
+        name: item?.title || item?.project || item?.name || item?.kpiName || t('system.shiftHandoverFallbackQuotaName'),
         value: getNumericValue(item?.currentValue ?? item?.value ?? item?.current ?? item?.currentShiftValue),
       }))),
     };
@@ -659,7 +661,7 @@ const buildStats = (records, getKey) => {
   });
 
   const entries = Array.from(counts.entries()).slice(0, 3);
-  const source = entries.length ? entries : [['甲班', 0], ['乙班', 0], ['丙班', 0]];
+  const source = entries.length ? entries : [[t('system.shiftHandoverShiftA'), 0], [t('system.shiftHandoverShiftB'), 0], [t('system.shiftHandoverShiftC'), 0]];
   const total = source.reduce((sum, [, count]) => sum + count, 0);
   const colors = ['#ff7d2a', '#6c68e8', '#5a86f8'];
 
@@ -674,10 +676,10 @@ const buildStats = (records, getKey) => {
 const statColors = ['#ff7d2a', '#6c68e8', '#5a86f8', '#33b786', '#f2b84b'];
 
 const reasonTypeMap = {
-  MECHANICS: '机械',
-  ELECTRICAL: '电气',
-  SAFETYEP: '安环',
-  TECHNOLOGY: '工艺',
+  MECHANICS: t('system.shiftHandoverReasonMechanics'),
+  ELECTRICAL: t('system.shiftHandoverReasonElectrical'),
+  SAFETYEP: t('system.shiftHandoverReasonSafetyep'),
+  TECHNOLOGY: t('system.shiftHandoverReasonTechnology'),
 };
 
 const getQuotaName = item => valueOrFallback(
@@ -700,9 +702,9 @@ const getQuotaValue = item => getNumericValue(
 
 const buildStatsFromEntries = entries => {
   const filtered = entries
-    .filter(([name, value]) => name && name !== '未填写' && Number.isFinite(Number(value)) && Number(value) > 0)
+    .filter(([name, value]) => name && name !== t('common.notFilled') && Number.isFinite(Number(value)) && Number(value) > 0)
     .slice(0, 5);
-  const source = filtered.length ? filtered : [['甲班', 0], ['乙班', 0], ['丙班', 0]];
+  const source = filtered.length ? filtered : [[t('system.shiftHandoverShiftA'), 0], [t('system.shiftHandoverShiftB'), 0], [t('system.shiftHandoverShiftC'), 0]];
   const total = source.reduce((sum, [, value]) => sum + getNumericValue(value), 0);
 
   return source.map(([name, value], index) => {
@@ -731,10 +733,10 @@ const buildStatsFromQuota = (value, fallbackName) => {
 const buildStopReasonStats = data => {
   const entries = [];
   Object.entries(data?.exception || {}).forEach(([key, value]) => {
-    entries.push([`异常-${reasonTypeMap[key] || key}`, value]);
+    entries.push([`${t('system.shiftHandoverAbnormalPrefix')}${reasonTypeMap[key] || key}`, value]);
   });
   Object.entries(data?.normal || {}).forEach(([key, value]) => {
-    entries.push([`正常-${reasonTypeMap[key] || key}`, value]);
+    entries.push([`${t('system.shiftHandoverNormalPrefix')}${reasonTypeMap[key] || key}`, value]);
   });
   return buildStatsFromEntries(entries);
 };
@@ -759,8 +761,8 @@ const buildStopTopGroupRows = value => normalizeBarRows(
 );
 
 const buildStopTopGroups = data => [
-  { title: '异常停机TOP', rows: buildStopTopGroupRows(data?.exception) },
-  { title: '正常停机TOP', rows: buildStopTopGroupRows(data?.normal) },
+  { title: t('system.shiftHandoverStopTopException'), rows: buildStopTopGroupRows(data?.exception) },
+  { title: t('system.shiftHandoverStopTopNormal'), rows: buildStopTopGroupRows(data?.normal) },
 ].filter(group => group.rows.length);
 
 const loadTree = async () => {
@@ -876,32 +878,32 @@ const removeDeletingRecordId = id => {
 const deleteManufacturingRecord = async record => {
   const recordId = String(record.rawId || record.raw?.id || '');
   if (!recordId) {
-    uni.showToast({ title: '未获取到记录ID', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoRecordId'), icon: 'none' });
     return;
   }
   if (deletingRecordIds.value.includes(recordId)) return;
-  const recordName = record.type === 'shift' ? '生产记事' : '异常填报';
+  const recordName = record.type === 'shift' ? t('system.shiftHandoverShiftTab') : t('system.shiftHandoverAbnormalTab');
 
   const res = await showConfirmModal({
-    title: '确认删除',
-    content: `确定要删除该${recordName}记录吗？`,
-    cancelText: '取消',
-    confirmText: '删除',
+    title: t('common.confirmDelete'),
+    content: t('system.shiftHandoverDeleteConfirm', { recordName }),
+    cancelText: t('common.cancel'),
+    confirmText: t('common.delete'),
     confirmColor: '#e5484d',
   });
   if (!res.confirm) return;
 
   deletingRecordIds.value = [...deletingRecordIds.value, recordId];
-  uni.showLoading({ title: '删除中', mask: true });
+  uni.showLoading({ title: t('common.deleting'), mask: true });
   try {
     await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
     uni.hideLoading();
-    uni.showToast({ title: '删除成功', icon: 'success' });
+    uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
     await loadData();
   } catch (error) {
     console.error(`[统计与历史] 删除${recordName}失败:`, error);
     uni.hideLoading();
-    uni.showToast({ title: getErrorMessage(error) || '删除失败', icon: 'none' });
+    uni.showToast({ title: getErrorMessage(error) || t('common.deleteFail'), icon: 'none' });
   } finally {
     removeDeletingRecordId(recordId);
   }
@@ -909,7 +911,7 @@ const deleteManufacturingRecord = async record => {
 
 const editAbnormalRecord = record => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
   uni.setStorageSync('abnormalReportEditRecord', {
@@ -923,7 +925,7 @@ const editAbnormalRecord = record => {
 
 const editShiftRecord = record => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
   uni.setStorageSync('manufacturingLogEditRecord', {
@@ -936,37 +938,37 @@ const editShiftRecord = record => {
 };
 
 const handleRecordAction = async (record, action) => {
-  if (record.type === 'stop' && action === '拆分') {
+  if (record.type === 'stop' && action === t('system.shiftHandoverSplit')) {
     goStopSplitPage(record);
     return;
   }
 
-  if (record.type === 'stop' && action === '查看') {
+  if (record.type === 'stop' && action === t('system.shiftHandoverView')) {
     goStopViewPage(record);
     return;
   }
 
-  if (record.type === 'stop' && (action === '正常' || action === '异常')) {
+  if (record.type === 'stop' && (action === t('system.shiftHandoverNormalAction') || action === t('system.shiftHandoverAbnormalAction'))) {
     goStopRecordPage(record, action);
     return;
   }
-  if ((record.type === 'abnormal' || record.type === 'shift') && action === '删除') {
+  if ((record.type === 'abnormal' || record.type === 'shift') && action === t('common.delete')) {
     await deleteManufacturingRecord(record);
     return;
   }
-  if (record.type === 'abnormal' && action === '编辑') {
+  if (record.type === 'abnormal' && action === t('common.edit')) {
     editAbnormalRecord(record);
     return;
   }
-  if (record.type === 'abnormal' && action === '查看') {
+  if (record.type === 'abnormal' && action === t('system.shiftHandoverView')) {
     goAbnormalViewPage(record);
     return;
   }
-  if (record.type === 'shift' && action === '编辑') {
+  if (record.type === 'shift' && action === t('common.edit')) {
     editShiftRecord(record);
     return;
   }
-  if (record.type === 'shift' && action === '查看') {
+  if (record.type === 'shift' && action === t('system.shiftHandoverView')) {
     goShiftViewPage(record);
     return;
   }
@@ -975,7 +977,7 @@ const handleRecordAction = async (record, action) => {
 
 const goStopRecordPage = (record, action) => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
 
@@ -987,7 +989,7 @@ const goStopRecordPage = (record, action) => {
   });
 
   const query = {
-    type: action === '正常' ? 'normal' : 'exception',
+    type: action === t('system.shiftHandoverNormalAction') ? 'normal' : 'exception',
     orgId: orgId.value,
     nodeId: selectedNodeId.value,
     nodeType: selectedNodeType.value || 'AREA',
@@ -1005,7 +1007,7 @@ const goStopRecordPage = (record, action) => {
 
 const goStopSplitPage = record => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
 
@@ -1034,7 +1036,7 @@ const goStopSplitPage = record => {
 
 const goStopViewPage = record => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
 
@@ -1063,7 +1065,7 @@ const goStopViewPage = record => {
 
 const goShiftViewPage = record => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
 
@@ -1088,7 +1090,7 @@ const goShiftViewPage = record => {
 
 const goAbnormalViewPage = record => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
 
@@ -1113,7 +1115,7 @@ const goAbnormalViewPage = record => {
 
 const createRecord = () => {
   if (!selectedNodeId.value || !selectedAreaNode.value) {
-    uni.showToast({ title: '请先选择工艺段', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverChooseSection'), icon: 'none' });
     return;
   }
   const query = {
@@ -1123,7 +1125,7 @@ const createRecord = () => {
   };
   const queryString = Object.entries(query).map(([key, value]) => `${key}=${value}`).join('&');
   uni.showActionSheet({
-    itemList: ['异常填报', '生产记事'],
+    itemList: [t('system.shiftHandoverAbnormalTab'), t('system.shiftHandoverShiftTab')],
     success: res => {
       const targetUrl = res.tapIndex === 0
         ? '/pages/production/abnormal-report-create'

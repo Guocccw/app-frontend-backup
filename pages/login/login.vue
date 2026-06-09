@@ -1,44 +1,48 @@
 <template>
   <view class="login">
-    <view class="ai-icon-container">
-      <image class="ai-icon" src="/static/image/login/ai-icon.png" mode="aspectFit"></image>
-    </view>
-    <view class="logo-text">
-      <view class="welcome">{{ $t('system.loginWelcome') }}</view>
-      <view class="platname">{{ $t('system.loginPlatname') }}</view>
-    </view>
-    <view class="form-wrap">
-      <view class="input-wrap select-wrap">
-        <view class="select-preffix-icon">
-          <image class="preffix-icon" src="/static/image/login/select-prefix-icon.png" mode="aspectFit"></image>
+    <view class="login-panel">
+      <view class="login-hero">
+        <view class="ai-icon-container">
+          <image class="ai-icon" src="/static/image/login/ai-icon.png" mode="aspectFit"></image>
         </view>
-        <up-picker-data :key="servicePickerKey" class="service-picker" v-model="loginForm.serviceConfig"
-          :options="serviceConfigList" valueKey="id" labelKey="name" />
-        <view class="select-suffix-icon">
-          <image class="suffix-icon" src="/static/image/login/select-suffix-icon.png"></image>
+        <view class="logo-text">
+          <view class="welcome">{{ $t('system.loginWelcome') }}</view>
+          <view class="platname">{{ $t('system.loginPlatname') }}</view>
         </view>
       </view>
-      <view class="input-wrap">
-        <up-input class="flex1" :placeholder="$t('system.loginPleaseEnterAccount')" prefixIcon="account"
-          v-model="loginForm.loginName" :customStyle="customInputStyle" />
+      <view class="form-wrap">
+        <view class="input-wrap select-wrap">
+          <view class="select-preffix-icon">
+            <image class="preffix-icon" src="/static/image/login/select-prefix-icon.png" mode="aspectFit"></image>
+          </view>
+          <up-picker-data :key="servicePickerKey" class="service-picker" v-model="loginForm.serviceConfig"
+            :options="serviceConfigList" valueKey="id" labelKey="name" />
+          <view class="select-suffix-icon">
+            <image class="suffix-icon" src="/static/image/login/select-suffix-icon.png"></image>
+          </view>
+        </view>
+        <view class="input-wrap">
+          <up-input class="flex1" :placeholder="$t('system.loginPleaseEnterAccount')" prefixIcon="account"
+            v-model="loginForm.loginName" :customStyle="customInputStyle" />
+        </view>
+        <view class="input-wrap">
+          <up-input class="flex1" :type="isShowPassword ? 'text' : 'password'"
+            :placeholder="$t('system.loginPleaseEnterPassword')" prefixIcon="lock" v-model="loginForm.passWord"
+            :customStyle="customInputStyle" />
+        </view>
+        <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('system.loginRememberUserAndPassword')"
+          labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
+        </up-checkbox>
+        <up-button class="login-btn" :text="$t('system.loginLogin')"
+          color="linear-gradient(to right, #29c8ffb3, #1562ffb3)" @tap="handleLogin">
+        </up-button>
+        <view class="toolbar">
+          <text class="config-btn" @click="goToServerConfig">{{ $t('system.loginServerConfig') }}</text>
+          <u-select class="lang-select" v-model:current="languageId" :label="languageLabel" iconColor="#666"
+            :options="languageList" keyName="value" labelName="label" @select="handleSelectLanguage"></u-select>
+        </view>
+        <u-toast ref="uToastRef" />
       </view>
-      <view class="input-wrap">
-        <up-input class="flex1" :type="isShowPassword ? 'text' : 'password'"
-          :placeholder="$t('system.loginPleaseEnterPassword')" prefixIcon="lock" v-model="loginForm.passWord"
-          :customStyle="customInputStyle" />
-      </view>
-      <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('system.loginRememberUserAndPassword')"
-        labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
-      </up-checkbox>
-      <up-button class="login-btn" :text="$t('system.loginLogin')"
-        color="linear-gradient(to right, #29c8ffb3, #1562ffb3)" @tap="handleLogin">
-      </up-button>
-      <view class="toolbar">
-        <text class="config-btn" @click="goToServerConfig">{{ $t('system.loginServerConfig') }}</text>
-        <u-select class="lang-select" v-model:current="languageId" :label="languageLabel" iconColor="#666"
-          :options="languageList" keyName="value" labelName="label" @select="handleSelectLanguage"></u-select>
-      </view>
-      <u-toast ref="uToastRef" />
     </view>
 
     <!-- 租户选择弹框 -->
@@ -365,87 +369,100 @@ onShow(() => {
 <style lang="scss" scoped>
 .login {
   min-height: 100vh;
-  padding: clamp(162rpx, calc((100vh - 1180rpx) / 2), 240rpx) 54rpx 0;
+  min-height: 100dvh;
+  padding: calc(64rpx + env(safe-area-inset-top)) 40rpx calc(36rpx + env(safe-area-inset-bottom));
   background-image: url('/static/image/login/login-bg.png');
-  background-size: 100%;
+  background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
   position: relative;
   box-sizing: border-box;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.login-panel {
+  width: 100%;
+  max-width: 420px;
+  min-height: calc(100vh - 100rpx - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height: calc(100dvh - 100rpx - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-hero {
+  width: 100%;
 }
 
 .ai-icon-container {
   position: relative;
-  width: 640rpx;
-  max-width: 420px;
-  height: 88rpx;
+  width: 100%;
+  height: 80rpx;
   max-height: 44px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  margin: 0 auto;
 }
 
 .ai-icon {
-  width: 92rpx;
+  width: 84rpx;
   max-width: 46px;
-  height: 88rpx;
+  height: 80rpx;
   max-height: 44px;
 }
 
 .logo-text {
-  align-self: stretch;
-  font-family: "DingTalk JinBuTi";
-  font-size: 48rpx;
+  font-family: 'DingTalk JinBuTi';
+  font-size: 46rpx;
   font-style: normal;
   font-weight: 400;
-  line-height: 44rpx;
-  max-width: 420px;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 68rpx;
+  line-height: 1.16;
+  margin-bottom: 48rpx;
   letter-spacing: 0;
 
   .welcome {
     color: #333333;
-    margin: 38rpx 0;
+    margin: 30rpx 0 22rpx;
   }
 
   .platname {
     color: #1456f0;
+    word-break: break-word;
   }
 }
 
 .config-btn {
   font-size: 28rpx;
   color: #1456f0;
+  white-space: nowrap;
 }
 
 .lang-select {
   color: #666;
+  min-width: 0;
 }
 
 .form-wrap {
   display: flex;
   flex-direction: column;
-  width: 640rpx;
-  max-width: 420px;
-  margin: 0 auto;
-  gap: 32rpx;
+  width: 100%;
+  gap: 24rpx;
 }
 
 .input-wrap {
   display: flex;
   width: 100%;
   max-width: 100%;
-  height: 88rpx;
+  height: 86rpx;
   align-items: center;
   gap: 12rpx;
   box-sizing: border-box;
   border-radius: 8rpx;
   background: #fbfdff;
   justify-content: space-between;
+  overflow: hidden;
 
   .flex1 {
     flex: 1;
@@ -457,6 +474,7 @@ onShow(() => {
   .select-preffix-icon {
     width: 32rpx;
     height: 32rpx;
+    flex: 0 0 32rpx;
     position: relative;
 
     .preffix-icon {
@@ -470,6 +488,7 @@ onShow(() => {
   .select-suffix-icon {
     width: 24rpx;
     height: 24rpx;
+    flex: 0 0 24rpx;
     position: relative;
 
     .suffix-icon {
@@ -482,15 +501,16 @@ onShow(() => {
 }
 
 .select-wrap {
-  padding: 0 40rpx 0 28rpx;
+  padding: 0 36rpx 0 28rpx;
 
   .service-picker {
     flex: 1;
+    min-width: 0;
   }
 }
 
 .login-btn {
-  height: 88rpx;
+  height: 86rpx;
   margin-bottom: 0;
 }
 
@@ -511,14 +531,17 @@ onShow(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 18rpx 24rpx;
+  flex-wrap: wrap;
 }
 
 .tenant-dialog {
-  width: 80%;
+  width: 640rpx;
   max-width: 360px;
   padding: 40rpx;
   background-color: #fff;
   border-radius: 10rpx;
+  box-sizing: border-box;
 
   .dialog-title {
     font-size: 24rpx;
@@ -535,6 +558,129 @@ onShow(() => {
     font-weight: 600;
     text-align: center;
     margin-top: 40rpx;
+  }
+}
+
+@media screen and (max-width: 360px) {
+  .login {
+    padding-left: 32rpx;
+    padding-right: 32rpx;
+  }
+
+  .logo-text {
+    font-size: 42rpx;
+  }
+
+  .toolbar {
+    gap: 14rpx 18rpx;
+  }
+}
+
+/* 登录页无导航栏，小屏和键盘抬起时需要主动压缩视觉区，避免按钮被遮挡。 */
+@media screen and (max-height: 700px) {
+  .login {
+    padding-top: calc(40rpx + env(safe-area-inset-top));
+    padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  }
+
+  .login-panel {
+    min-height: auto;
+    justify-content: flex-start;
+  }
+
+  .ai-icon-container {
+    height: 68rpx;
+  }
+
+  .ai-icon {
+    width: 72rpx;
+    height: 68rpx;
+  }
+
+  .logo-text {
+    font-size: 38rpx;
+    line-height: 1.16;
+    margin-bottom: 28rpx;
+
+    .welcome {
+      margin: 20rpx 0 14rpx;
+    }
+  }
+
+  .form-wrap {
+    gap: 18rpx;
+  }
+
+  .input-wrap,
+  .login-btn {
+    height: 78rpx;
+  }
+}
+
+@media screen and (max-height: 600px) {
+  .login {
+    padding-top: calc(24rpx + env(safe-area-inset-top));
+    padding-bottom: calc(18rpx + env(safe-area-inset-bottom));
+  }
+
+  .ai-icon-container {
+    display: none;
+  }
+
+  .logo-text {
+    font-size: 34rpx;
+    line-height: 1.14;
+    margin-bottom: 20rpx;
+
+    .welcome {
+      margin: 0 0 10rpx;
+    }
+  }
+
+  .form-wrap {
+    gap: 14rpx;
+  }
+
+  .input-wrap,
+  .login-btn {
+    height: 72rpx;
+  }
+
+  .select-wrap {
+    padding: 0 28rpx 0 24rpx;
+  }
+}
+
+@media screen and (max-height: 520px) {
+  .login {
+    padding-left: 30rpx;
+    padding-right: 30rpx;
+    padding-top: calc(18rpx + env(safe-area-inset-top));
+  }
+
+  .logo-text {
+    font-size: 30rpx;
+    line-height: 1.12;
+    margin-bottom: 14rpx;
+  }
+
+  .form-wrap {
+    gap: 10rpx;
+  }
+
+  .input-wrap,
+  .login-btn {
+    height: 66rpx;
+  }
+
+  .checkbox {
+    :deep(.u-checkbox__label) {
+      font-size: 24rpx !important;
+    }
+  }
+
+  .toolbar {
+    gap: 10rpx 16rpx;
   }
 }
 </style>
