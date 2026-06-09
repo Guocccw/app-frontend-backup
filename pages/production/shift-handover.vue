@@ -13,7 +13,17 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="page-scroll" @scrolltolower="loadMoreActivities">
+    <z-paging
+      ref="pagingRef"
+      v-model="displayActivities"
+      class="page-scroll"
+      :fixed="false"
+      :auto="false"
+      :show-loading-more-no-more-view="false"
+      :show-default-loading-more-text="false"
+      :hide-empty-view="true"
+      @query="handlePagingQuery"
+    >
       <view class="content">
         <view class="overview-card">
           <view class="card-title-row">
@@ -58,8 +68,8 @@
             </view>
           </view>
 
-          <view v-if="filteredActivities.length" class="timeline">
-            <view v-for="record in filteredActivities" :key="record.id" class="timeline-item">
+          <view v-if="displayActivities.length" class="timeline">
+            <view v-for="record in displayActivities" :key="record.id" class="timeline-item">
               <view class="timeline-marker" :class="record.markerType || record.type"></view>
               <view class="timeline-content">
                 <view class="record-head">
@@ -89,13 +99,9 @@
             <uni-icons :type="hasSelectedLine ? 'compose' : 'list'" size="28" color="#b7c2d2"></uni-icons>
             <text>{{ emptyActivityText }}</text>
           </view>
-
-          <view v-if="hasSelectedLine && filteredActivities.length" class="load-more">
-            <text>{{ loadMoreText }}</text>
-          </view>
         </view>
       </view>
-    </scroll-view>
+    </z-paging>
 
     <view class="bottom-bar">
       <view class="bottom-item active">
@@ -147,11 +153,12 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 // Mose 开发
 // 存储与上下文常量
@@ -162,6 +169,7 @@ const { t } = useI18n();
 const shiftTree = ref(null);
 const showLinePicker = ref(false);
 const pickerPath = ref([]);
+const pagingRef = ref(null);
 
 // 工具函数
 const isStackDetailField = field => {
@@ -189,6 +197,7 @@ const recordsLoadingMore = ref(false);
 const stopRecords = ref([]);
 const abnormalRecords = ref([]); // 异常填报列表接口待确认，先保留占位
 const shiftRecords = ref([]);
+const displayActivities = ref([]);
 const deletingRecordIds = ref([]);
 const recordPageSize = 10;
 const hasShownOnce = ref(false);
@@ -270,6 +279,12 @@ const loadMoreText = computed(() => {
   if (recordsLoadingMore.value) return t('common.loading');
   return hasMoreActivities.value ? t('common.loadingMore') : t('common.noMore');
 });
+
+const syncPagingList = async () => {
+  displayActivities.value = filteredActivities.value;
+  await nextTick();
+  pagingRef.value?.complete(displayActivities.value);
+};
 
 // 业务函数
 const resolveOrgId = () => {
@@ -684,6 +699,7 @@ const loadShiftRecords = async () => {
     uni.showToast({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
   } finally {
     recordsLoading.value = false;
+    await syncPagingList();
   }
 };
 
@@ -695,6 +711,8 @@ const loadAbnormalRecords = async () => {
   } catch (error) {
     console.error('[交接班] 加载异常填报失败:', error);
     abnormalRecords.value = [];
+  } finally {
+    await syncPagingList();
   }
 };
 
@@ -709,7 +727,12 @@ const loadMoreActivities = async () => {
     uni.showToast({ title: t('system.shiftHandoverLoadMoreFail'), icon: 'none' });
   } finally {
     recordsLoadingMore.value = false;
+    await syncPagingList();
   }
+};
+
+const handlePagingQuery = async () => {
+  await loadMoreActivities();
 };
 
 const isRecordDeleting = record => deletingRecordIds.value.includes(String(record.rawId || record.id));
@@ -988,6 +1011,7 @@ const handleRecordAction = async (record, action) => {
 // 首屏交接班树依赖页面上下文，放在 onLoad 中初始化。
 onLoad(async () => {
   await loadShiftTree();
+  await syncPagingList();
 });
 
 onShow(() => {
