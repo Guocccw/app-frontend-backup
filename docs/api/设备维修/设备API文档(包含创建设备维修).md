@@ -1701,7 +1701,7 @@
 
 ​              "bizVariable": **null**,
 
-​              "appName": "智能生产运维平台",
+​              "appName": "AI协同生产运营平台",
 
 ​              "appShortName": **null**,
 
@@ -1719,7 +1719,7 @@
 
 ​            },
 
-​            "sysAppName": "智能生产运维平台",
+​            "sysAppName": "AI协同生产运营平台",
 
 ​            "orgUuid": "0f98d091-eb42-4588-968b-024fecc4ea92",
 
@@ -1811,7 +1811,7 @@
 
 ​              "bizVariable": **null**,
 
-​              "appName": "智能生产运维平台",
+​              "appName": "AI协同生产运营平台",
 
 ​              "appShortName": **null**,
 
@@ -1829,7 +1829,7 @@
 
 ​            },
 
-​            "sysAppName": "智能生产运维平台",
+​            "sysAppName": "AI协同生产运营平台",
 
 ​            "orgUuid": "0f98d091-eb42-4588-968b-024fecc4ea92",
 
@@ -1921,7 +1921,7 @@
 
 ​              "bizVariable": **null**,
 
-​              "appName": "智能生产运维平台",
+​              "appName": "AI协同生产运营平台",
 
 ​              "appShortName": **null**,
 
@@ -1939,7 +1939,7 @@
 
 ​            },
 
-​            "sysAppName": "智能生产运维平台",
+​            "sysAppName": "AI协同生产运营平台",
 
 ​            "orgUuid": "0f98d091-eb42-4588-968b-024fecc4ea92",
 
@@ -2031,7 +2031,7 @@
 
 ​              "bizVariable": **null**,
 
-​              "appName": "智能生产运维平台",
+​              "appName": "AI协同生产运营平台",
 
 ​              "appShortName": **null**,
 
@@ -2049,7 +2049,7 @@
 
 ​            },
 
-​            "sysAppName": "智能生产运维平台",
+​            "sysAppName": "AI协同生产运营平台",
 
 ​            "orgUuid": "0f98d091-eb42-4588-968b-024fecc4ea92",
 
