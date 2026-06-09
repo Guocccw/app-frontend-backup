@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
-import AutoImport from 'unplugin-auto-import/vite';
+import { flexGapFallbackPostcssPlugin } from './config/flex-gap-fallback.js';
 
 const HBUILDERX_UNI_PLUGIN_REL = path.join(
   'plugins',
@@ -145,6 +145,7 @@ async function loadUniPlugin(bundledPluginPath) {
 
 export default async ({ mode }) => {
   const hbuilderxUniPluginPath = resolveHBuilderXUniPluginPath();
+  const AutoImport = (await import('unplugin-auto-import/vite')).default;
   const uni = await loadUniPlugin(hbuilderxUniPluginPath);
   const projectRoot = process.env.VITE_ROOT_DIR || process.cwd();
   const env = loadViteEnv(mode, projectRoot);
@@ -190,6 +191,11 @@ export default async ({ mode }) => {
           secure: false,
           rewrite: path => path.replace(new RegExp(`^${proxyBase}`), ''),
         },
+      },
+    },
+    css: {
+      postcss: {
+        plugins: [flexGapFallbackPostcssPlugin()],
       },
     },
   };

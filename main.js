@@ -8,6 +8,28 @@ import uviewPlus from '@/uni_modules/uview-plus';
 // End of Selection
 import './style/index.scss';
 
+function markFlexGapSupport() {
+  if (typeof document === 'undefined' || !document.body) return;
+  const node = document.createElement('div');
+  node.style.display = 'flex';
+  node.style.flexDirection = 'column';
+  node.style.rowGap = '1px';
+  node.appendChild(document.createElement('div'));
+  node.appendChild(document.createElement('div'));
+  document.body.appendChild(node);
+  const supportsFlexGap = node.scrollHeight === 1;
+  document.body.removeChild(node);
+  document.documentElement.className += supportsFlexGap ? ' flex-gap' : ' no-flex-gap';
+}
+
+if (typeof document !== 'undefined') {
+  if (document.body) {
+    markFlexGapSupport();
+  } else {
+    document.addEventListener('DOMContentLoaded', markFlexGapSupport, { once: true });
+  }
+}
+
 /* #ifdef H5 */
 // H5 滚动边界阶段（cancelable=false）若仍调用 preventDefault，会触发 Intervention 警告。
 // 这里做统一兜底：仅在事件可取消时才执行原生 preventDefault，避免无效调用刷警告。
@@ -52,4 +74,3 @@ export function createApp() {
     app,
   };
 }
-
