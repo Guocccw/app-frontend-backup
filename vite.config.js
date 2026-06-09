@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
+import AutoImport from 'unplugin-auto-import/vite';
 
 const HBUILDERX_UNI_PLUGIN_REL = path.join(
   'plugins',
@@ -154,6 +155,29 @@ export default async ({ mode }) => {
   return {
     plugins: [
       transformI18nJsonModules(projectRoot),
+      AutoImport({
+        imports: [
+          'vue',
+          {
+            '@dcloudio/uni-app': [
+              'onLoad',
+              'onShow',
+              'onReady',
+              'onHide',
+              'onUnload',
+              'onPullDownRefresh',
+              'onReachBottom',
+              'onShareAppMessage',
+              'onPageScroll',
+              'onTabItemTap',
+            ],
+          },
+        ],
+        dts: 'auto-imports.d.ts',
+        eslintrc: {
+          enabled: true,
+        },
+      }),
       uni(),
       // 仅 CLI + rolldown-vite 需要；HBuilderX 自带 vite 无此选项
       ...(hbuilderxUniPluginPath ? [] : [stripUnsupportedRolldownOutputOptions()]),
