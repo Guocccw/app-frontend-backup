@@ -38,8 +38,8 @@
 <script setup>
 import { nextTick, ref } from 'vue';
 
-import EnergyCard from '@/components/energy-card/energy-card.vue';
-import EnergyStatGrid from '@/components/energy-stat-grid/energy-stat-grid.vue';
+import EnergyCard from './EnergyCard.vue';
+import EnergyStatGrid from './EnergyStatGrid.vue';
 
 defineProps({
   electCostData: {

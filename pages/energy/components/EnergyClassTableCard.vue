@@ -30,7 +30,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyCard from './EnergyCard.vue';
 
 const { t } = useI18n();
 

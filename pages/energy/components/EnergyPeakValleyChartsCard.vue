@@ -19,7 +19,7 @@
 <script setup>
 import { nextTick, ref } from 'vue';
 
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyCard from './EnergyCard.vue';
 
 const priceTrendChartRef = ref(null);
 const areaBarChartRef = ref(null);

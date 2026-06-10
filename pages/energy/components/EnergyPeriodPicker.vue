@@ -2,26 +2,26 @@
   <view v-if="show" class="period-mask" @click="cancel">
     <view class="period-panel" @click.stop>
       <view class="period-header">
-        <text class="period-action muted" @click="cancel">取消</text>
-        <text class="period-title">选择时间</text>
-        <text class="period-action" @click="confirm">确认</text>
+        <text class="period-action muted" @click="cancel">{{ $t('common.cancel') }}</text>
+        <text class="period-title">{{ $t('energy.selectTime') }}</text>
+        <text class="period-action" @click="confirm">{{ $t('common.confirm') }}</text>
       </view>
 
       <view class="period-switch">
         <view class="period-switch__item" :class="{ active: pendingGran === 'MONTH' }" @click="changeGran('MONTH')">
-          按月
+          {{ $t('energy.byMonth') }}
         </view>
         <view class="period-switch__item" :class="{ active: pendingGran === 'YEAR' }" @click="changeGran('YEAR')">
-          按年
+          {{ $t('energy.byYear') }}
         </view>
       </view>
 
       <picker-view class="period-picker" :value="pickerValue" @change="onPickerChange">
         <picker-view-column>
-          <view v-for="year in years" :key="year" class="picker-item">{{ year }}年</view>
+          <view v-for="year in years" :key="year" class="picker-item">{{ year }}{{ $t('energy.yearUnit') }}</view>
         </picker-view-column>
         <picker-view-column v-if="pendingGran === 'MONTH'">
-          <view v-for="month in months" :key="month" class="picker-item">{{ month }}月</view>
+          <view v-for="month in months" :key="month" class="picker-item">{{ month }}{{ $t('energy.monthUnit') }}</view>
         </picker-view-column>
       </picker-view>
     </view>
@@ -29,7 +29,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
   show: {
@@ -44,71 +44,71 @@ const props = defineProps({
     type: [Number, Date],
     default: () => new Date(),
   },
-})
+});
 
-const emit = defineEmits(['update:show', 'confirm', 'cancel'])
+const emit = defineEmits(['update:show', 'confirm', 'cancel']);
 
-const currentYear = new Date().getFullYear()
-const years = Array.from({ length: 10 }, (_, index) => currentYear - index)
-const months = Array.from({ length: 12 }, (_, index) => index + 1)
+const currentYear = new Date().getFullYear();
+const years = Array.from({ length: 10 }, (_, index) => currentYear - index);
+const months = Array.from({ length: 12 }, (_, index) => index + 1);
 
-const pendingGran = ref('MONTH')
-const pendingDate = ref(new Date())
-const pickerValue = ref([0, 0])
+const pendingGran = ref('MONTH');
+const pendingDate = ref(new Date());
+const pickerValue = ref([0, 0]);
 
 const normalizedDate = computed(() => {
-  const date = props.value instanceof Date ? props.value : new Date(Number(props.value))
-  return Number.isNaN(date.getTime()) ? new Date() : date
-})
+  const date = props.value instanceof Date ? props.value : new Date(Number(props.value));
+  return Number.isNaN(date.getTime()) ? new Date() : date;
+});
 
 function syncState() {
-  pendingGran.value = props.gran === 'YEAR' ? 'YEAR' : 'MONTH'
-  pendingDate.value = new Date(normalizedDate.value)
-  const yearIndex = Math.max(0, years.findIndex(year => year === pendingDate.value.getFullYear()))
-  const monthIndex = Math.max(0, pendingDate.value.getMonth())
-  pickerValue.value = pendingGran.value === 'YEAR' ? [yearIndex] : [yearIndex, monthIndex]
+  pendingGran.value = props.gran === 'YEAR' ? 'YEAR' : 'MONTH';
+  pendingDate.value = new Date(normalizedDate.value);
+  const yearIndex = Math.max(0, years.findIndex(year => year === pendingDate.value.getFullYear()));
+  const monthIndex = Math.max(0, pendingDate.value.getMonth());
+  pickerValue.value = pendingGran.value === 'YEAR' ? [yearIndex] : [yearIndex, monthIndex];
 }
 
 watch(
   () => props.show,
   value => {
-    if (value) syncState()
+    if (value) syncState();
   }
-)
+);
 
 watch(
   () => [props.gran, props.value],
   () => {
-    if (props.show) syncState()
+    if (props.show) syncState();
   }
-)
+);
 
 function changeGran(gran) {
-  pendingGran.value = gran
-  pickerValue.value = gran === 'YEAR' ? [pickerValue.value[0] || 0] : [pickerValue.value[0] || 0, pickerValue.value[1] || 0]
+  pendingGran.value = gran;
+  pickerValue.value = gran === 'YEAR' ? [pickerValue.value[0] || 0] : [pickerValue.value[0] || 0, pickerValue.value[1] || 0];
 }
 
 function onPickerChange(event) {
-  pickerValue.value = event.detail.value || []
+  pickerValue.value = event.detail.value || [];
 }
 
 function buildDate() {
-  const year = years[pickerValue.value[0] || 0] || currentYear
-  const month = pendingGran.value === 'YEAR' ? 0 : (pickerValue.value[1] || 0)
-  return new Date(year, month, 1, 0, 0, 0, 0)
+  const year = years[pickerValue.value[0] || 0] || currentYear;
+  const month = pendingGran.value === 'YEAR' ? 0 : (pickerValue.value[1] || 0);
+  return new Date(year, month, 1, 0, 0, 0, 0);
 }
 
 function cancel() {
-  emit('update:show', false)
-  emit('cancel')
+  emit('update:show', false);
+  emit('cancel');
 }
 
 function confirm() {
   emit('confirm', {
     gran: pendingGran.value,
     date: buildDate(),
-  })
-  emit('update:show', false)
+  });
+  emit('update:show', false);
 }
 </script>
 

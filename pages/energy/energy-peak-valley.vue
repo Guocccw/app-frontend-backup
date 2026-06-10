@@ -59,7 +59,7 @@ import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
-import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue';
+import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyPeakValleyChartsCard from './components/EnergyPeakValleyChartsCard.vue';
 import EnergyPeakValleyRankCard from './components/EnergyPeakValleyRankCard.vue';
 import EnergyPeakValleySummaryCard from './components/EnergyPeakValleySummaryCard.vue';

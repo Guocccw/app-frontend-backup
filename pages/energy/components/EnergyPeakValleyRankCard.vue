@@ -31,7 +31,7 @@
 </template>
 
 <script setup>
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyCard from './EnergyCard.vue';
 
 defineProps({
   priceRankList: {

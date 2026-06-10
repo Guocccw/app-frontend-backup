@@ -20,7 +20,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyCard from './EnergyCard.vue';
 
 const props = defineProps({
   rankingData: { type: Array, default: () => [] }

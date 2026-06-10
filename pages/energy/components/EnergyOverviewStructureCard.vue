@@ -44,7 +44,7 @@
 <script setup>
 import { ref, nextTick } from 'vue';
 import * as echarts from 'echarts';
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyCard from './EnergyCard.vue';
 
 defineProps({
   listData: { type: Array, default: () => [] }

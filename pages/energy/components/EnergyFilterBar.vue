@@ -6,7 +6,7 @@
       :class="`energy-filter-bar__selector--${selectorVariant}`"
       @click="onSelectorClick"
     >
-      <text>{{ selectorText || selectorPlaceholder }}</text>
+      <text>{{ selectorText || selectorPlaceholder || $t('energy.selectProductionLine') }}</text>
       <text class="energy-filter-bar__arrow">v</text>
     </view>
 
@@ -48,7 +48,7 @@ defineProps({
   },
   selectorPlaceholder: {
     type: String,
-    default: '请选择产线',
+    default: '',
   },
   dateText: {
     type: String,

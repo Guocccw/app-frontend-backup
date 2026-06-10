@@ -94,8 +94,8 @@ import { useI18n } from 'vue-i18n';
 import { computed, nextTick, ref } from 'vue'
 import * as echarts from 'echarts'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
-import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
-import EnergyCard from '@/components/energy-card/energy-card.vue'
+import EnergyFilterBar from './components/EnergyFilterBar.vue';
+import EnergyCard from './components/EnergyCard.vue';
 import { userInfoStore } from '@/stores/user.js'
 import {
   buildEnergyDatePickerState,

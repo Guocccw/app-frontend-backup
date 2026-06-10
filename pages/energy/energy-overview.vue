@@ -73,8 +73,8 @@ import { ref, reactive, computed, nextTick } from 'vue';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
-import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue';
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyFilterBar from './components/EnergyFilterBar.vue';
+import EnergyCard from './components/EnergyCard.vue';
 import EnergyOverviewStructureCard from './components/EnergyOverviewStructureCard.vue';
 import {
   buildEnergyDatePickerState,

@@ -88,7 +88,7 @@ import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user';
-import EnergyCard from '@/components/energy-card/energy-card.vue';
+import EnergyCard from './components/EnergyCard.vue';
 import EnergyElectricityNodePicker from './components/EnergyElectricityNodePicker.vue';
 import { buildTrendOption, buildDonutOption } from './composables/useEnergyElectricityCharts.js';
 import {

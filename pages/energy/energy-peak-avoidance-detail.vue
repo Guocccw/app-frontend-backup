@@ -42,7 +42,7 @@ import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
-import EnergyPeriodPicker from '@/components/energy-period-picker/energy-period-picker.vue'
+import EnergyPeriodPicker from './components/EnergyPeriodPicker.vue';
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
