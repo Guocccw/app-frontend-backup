@@ -110,6 +110,7 @@
   "devDependencies": {
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-1000920260514001",
     "cross-env": "^7.0.3",
+    "prettier": "^3.8.4",
     "sass": "^1.79.6",
     "unplugin-auto-import": "^21.0.0",
     "vite": "^8.0.16"
