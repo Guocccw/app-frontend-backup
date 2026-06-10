@@ -12,7 +12,12 @@
 
       <view class="wol-search-row">
         <view class="wol-search-box">
-          <u-icon class="wol-search-icon" name="search" size="32rpx" color="#999999" />
+          <u-icon
+            class="wol-search-icon"
+            name="search"
+            size="32rpx"
+            color="#999999"
+          />
           <input
             v-model="searchKeyword"
             class="wol-search-input"
@@ -22,12 +27,28 @@
             placeholder-class="wol-search-ph"
             @confirm="onSearchConfirm"
           />
-          <view class="wol-search-btn" hover-class="wol-search-btn--active" :hover-stay-time="100" @click="onSearchConfirm">
-            <text class="wol-search-btn-txt">{{ $t('device.repairSearch') }}</text>
+          <view
+            class="wol-search-btn"
+            hover-class="wol-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
+            <text class="wol-search-btn-txt">{{
+              $t('device.repairSearch')
+            }}</text>
           </view>
         </view>
-        <view class="wol-scan-wrap" hover-class="wol-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="wol-scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" />
+        <view
+          class="wol-scan-wrap"
+          hover-class="wol-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="wol-scan-icon"
+            src="/static/image/topbar/scan.svg"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
@@ -54,7 +75,11 @@
           :hover-stay-time="100"
           @click="onFilterTap"
         >
-          <image class="wol-filter-icon" src="/static/image/hidden-danger-manage/filter-box.png" mode="aspectFit" />
+          <image
+            class="wol-filter-icon"
+            src="/static/image/hidden-danger-manage/filter-box.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
     </view>
@@ -77,7 +102,11 @@
           </view>
 
           <view v-else-if="recordList.length === 0" class="wol-empty">
-            <u-empty mode="list" :text="$t('device.workOrderEmptyList')" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="$t('device.workOrderEmptyList')"
+              margin-top="80"
+            />
           </view>
 
           <template v-else>
@@ -92,7 +121,9 @@
               <view class="wol-card-head">
                 <view class="wol-card-title-wrap">
                   <text class="wol-card-title">{{ item.equipmentTitle }}</text>
-                  <text v-if="item.categoryTag" class="wol-category-tag">{{ item.categoryTag }}</text>
+                  <text v-if="item.categoryTag" class="wol-category-tag">{{
+                    item.categoryTag
+                  }}</text>
                 </view>
                 <view class="wol-tag" :class="item.statusTagClass">
                   <text class="wol-tag-txt">{{ item.statusLabel }}</text>
@@ -100,66 +131,109 @@
               </view>
 
               <view class="wol-card-row">
-                <text class="wol-row-label">{{ $t('device.taskStatExecutor') }}</text>
+                <text class="wol-row-label">{{
+                  $t('device.taskStatExecutor')
+                }}</text>
                 <text class="wol-row-value">{{ item.executorName }}</text>
               </view>
 
               <view class="wol-card-row">
-                <text class="wol-row-label">{{ $t('device.inspectionPlannedTime') }}</text>
+                <text class="wol-row-label">{{
+                  $t('device.inspectionPlannedTime')
+                }}</text>
                 <text class="wol-row-value">{{ item.plannedTimeText }}</text>
               </view>
 
               <view class="wol-card-row">
-                <text class="wol-row-label">{{ $t('device.inspectionFinishTime') }}</text>
+                <text class="wol-row-label">{{
+                  $t('device.inspectionFinishTime')
+                }}</text>
                 <text class="wol-row-value">{{ item.finishTimeText }}</text>
               </view>
             </view>
 
             <view v-if="recordList.length" class="wol-load-more">
-              <text v-if="noMore" class="wol-load-more-txt">{{ $t('device.taskStatNoMore') }}</text>
-              <text v-else-if="loadMoreLoading" class="wol-load-more-txt">{{ $t('device.repairLoadingMore') }}</text>
+              <text v-if="noMore" class="wol-load-more-txt">{{
+                $t('device.taskStatNoMore')
+              }}</text>
+              <text v-else-if="loadMoreLoading" class="wol-load-more-txt">{{
+                $t('device.repairLoadingMore')
+              }}</text>
             </view>
           </template>
         </view>
       </scroll-view>
     </view>
 
-    <u-popup :show="filterVisible" mode="bottom" round="24" @close="onFilterCancel">
+    <u-popup
+      :show="filterVisible"
+      mode="bottom"
+      round="24"
+      @close="onFilterCancel"
+    >
       <view class="wol-filter-popup">
         <view class="wol-filter-popup-header">
-          <text class="wol-filter-popup-title">{{ $t('device.workOrderFilterTitle') }}</text>
-          <view class="wol-filter-popup-close" hover-class="wol-filter-popup-close--active" :hover-stay-time="100" @click="onFilterCancel">
+          <text class="wol-filter-popup-title">{{
+            $t('device.workOrderFilterTitle')
+          }}</text>
+          <view
+            class="wol-filter-popup-close"
+            hover-class="wol-filter-popup-close--active"
+            :hover-stay-time="100"
+            @click="onFilterCancel"
+          >
             <u-icon name="close" size="36rpx" color="#999999" />
           </view>
         </view>
         <view class="wol-filter-section">
           <view class="wol-filter-section-head">
             <view class="wol-filter-section-bar" />
-            <text class="wol-filter-section-title">{{ $t('device.workOrderFilterStatus') }}</text>
+            <text class="wol-filter-section-title">{{
+              $t('device.workOrderFilterStatus')
+            }}</text>
           </view>
           <view class="wol-filter-tags">
             <view
               v-for="opt in statusFilterOptions"
               :key="opt.value"
               class="wol-filter-tag"
-              :class="{ 'wol-filter-tag--active': draftStatusFilter === opt.value }"
+              :class="{
+                'wol-filter-tag--active': draftStatusFilter === opt.value,
+              }"
               hover-class="wol-filter-tag--hover"
               :hover-stay-time="100"
               @click="draftStatusFilter = opt.value"
             >
               <text class="wol-filter-tag-txt">{{ opt.label }}</text>
-              <view v-if="draftStatusFilter === opt.value" class="wol-filter-tag-check">
+              <view
+                v-if="draftStatusFilter === opt.value"
+                class="wol-filter-tag-check"
+              >
                 <u-icon name="checkmark" size="20rpx" color="#ffffff" />
               </view>
             </view>
           </view>
         </view>
         <view class="wol-filter-actions">
-          <view class="wol-filter-btn-cancel" hover-class="wol-filter-btn-cancel--active" :hover-stay-time="100" @click="onFilterCancel">
-            <text class="wol-filter-btn-cancel-txt">{{ $t('common.cancel') }}</text>
+          <view
+            class="wol-filter-btn-cancel"
+            hover-class="wol-filter-btn-cancel--active"
+            :hover-stay-time="100"
+            @click="onFilterCancel"
+          >
+            <text class="wol-filter-btn-cancel-txt">{{
+              $t('common.cancel')
+            }}</text>
           </view>
-          <view class="wol-filter-btn-confirm" hover-class="wol-filter-btn-confirm--active" :hover-stay-time="100" @click="onFilterConfirm">
-            <text class="wol-filter-btn-confirm-txt">{{ $t('device.repairConfirm') }}</text>
+          <view
+            class="wol-filter-btn-confirm"
+            hover-class="wol-filter-btn-confirm--active"
+            :hover-stay-time="100"
+            @click="onFilterConfirm"
+          >
+            <text class="wol-filter-btn-confirm-txt">{{
+              $t('device.repairConfirm')
+            }}</text>
           </view>
         </view>
       </view>
@@ -172,9 +246,14 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
-import { useStatQuery, STAT_WORK_ORDER_LIST_CONTEXT_KEY } from '../composables/use-stat-query.js';
 import {
+  useStatQuery,
+  STAT_WORK_ORDER_LIST_CONTEXT_KEY,
+} from '../composables/use-stat-query.js';
+import {
+  buildMaintAnalysisWorkOrderRequest,
   buildWorkOrderSearchRequest,
+  isMaintAnalysisDrillQuery,
   normalizeWorkOrderItem,
   parseWorkOrderRows,
 } from '../utils/work-order-search.js';
@@ -184,7 +263,10 @@ const userStore = userInfoStore();
 const statQuery = useStatQuery();
 const { dateRange, selectedObject, curSpan, currentDate } = statQuery;
 
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () =>
+    userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+);
 
 const searchKeyword = ref('');
 const activeTypeTab = ref('all');
@@ -198,6 +280,9 @@ const noMore = ref(false);
 const refresherTriggered = ref(false);
 const currentPage = ref(0);
 const pageSize = 15;
+const maintReminderKey = ref('');
+const materialCode = ref('');
+const materialTaskType = ref('');
 
 const tabs = computed(() => [
   { key: 'all', label: t('device.taskStatAllScope') },
@@ -236,18 +321,25 @@ async function fetchList(isRefresh = false) {
   }
 
   try {
-    const request = buildWorkOrderSearchRequest(
-      {
-        orgId: orgId.value,
-        keyword: searchKeyword.value,
-        typeTab: activeTypeTab.value,
-        statusFilter: statusFilter.value,
-        dateRange: dateRange.value,
-        selectedObject: selectedObject.value,
-      },
-      currentPage.value,
-      pageSize,
-    );
+    const queryContext = {
+      orgId: orgId.value,
+      keyword: searchKeyword.value,
+      typeTab: activeTypeTab.value,
+      statusFilter: statusFilter.value,
+      dateRange: dateRange.value,
+      selectedObject: selectedObject.value,
+      maintReminderKey: maintReminderKey.value,
+      materialCode: materialCode.value,
+      materialTaskType: materialTaskType.value,
+    };
+
+    const request = isMaintAnalysisDrillQuery(queryContext)
+      ? buildMaintAnalysisWorkOrderRequest(
+          queryContext,
+          currentPage.value,
+          pageSize
+        )
+      : buildWorkOrderSearchRequest(queryContext, currentPage.value, pageSize);
 
     if (!request) {
       recordList.value = [];
@@ -256,7 +348,9 @@ async function fetchList(isRefresh = false) {
     }
 
     const res = await API.statAnalysis.searchTasks(request);
-    const rows = parseWorkOrderRows(res).map(item => normalizeWorkOrderItem(item, t));
+    const rows = parseWorkOrderRows(res).map(item =>
+      normalizeWorkOrderItem(item, t)
+    );
 
     if (isRefresh || currentPage.value === 0) {
       recordList.value = rows;
@@ -281,8 +375,15 @@ async function fetchList(isRefresh = false) {
   }
 }
 
+function clearMaintDrillContext() {
+  maintReminderKey.value = '';
+  materialCode.value = '';
+  materialTaskType.value = '';
+}
+
 function onTypeTabChange(key) {
   if (activeTypeTab.value === key) return;
+  clearMaintDrillContext();
   activeTypeTab.value = key;
   fetchList(true);
 }
@@ -318,6 +419,7 @@ function onFilterCancel() {
 function onFilterConfirm() {
   filterVisible.value = false;
   if (statusFilter.value === draftStatusFilter.value) return;
+  clearMaintDrillContext();
   statusFilter.value = draftStatusFilter.value;
   fetchList(true);
 }
@@ -342,7 +444,9 @@ function onCardClick(item) {
   if (!item?.id) return;
   const taskType = item.taskType || item.raw?.taskType;
   if (String(taskType).toUpperCase() === 'BAOYANG') {
-    uni.navigateTo({ url: `/pages/maintenance/maintenance-detail?id=${item.id}` });
+    uni.navigateTo({
+      url: `/pages/maintenance/maintenance-detail?id=${item.id}`,
+    });
     return;
   }
   uni.navigateTo({ url: `/pages/repair/repair-info?id=${item.id}` });
@@ -383,14 +487,36 @@ function readWorkOrderListContext() {
     statusFilter.value = cached.statusFilter;
     draftStatusFilter.value = cached.statusFilter;
   }
+  if (cached.maintReminderKey) {
+    maintReminderKey.value = cached.maintReminderKey;
+  }
+  if (cached.materialCode) {
+    materialCode.value = cached.materialCode;
+  }
+  if (cached.materialTaskType) {
+    materialTaskType.value = cached.materialTaskType;
+  }
   uni.removeStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY);
 }
 
-onLoad(options => {
+function initWorkOrderListPage(options) {
   applyRouteOptions(options || {});
   readWorkOrderListContext();
   fetchList(true);
-});
+}
+
+workOrderListPageApi.initWorkOrderListPage = initWorkOrderListPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const workOrderListPageApi = {};
+
+export default {
+  onLoad(options) {
+    workOrderListPageApi.initWorkOrderListPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>

@@ -1,16 +1,40 @@
 <template>
   <view class="task-stat-page">
     <view class="task-stat-header app-gradient-header">
-      <custom-nav-bar :title="$t('system.homeFeatureStatAnalysis')" :show-back="true" bg-color="transparent"
-        tint-color="#ffffff" :blur="false" @back="goBack" />
+      <custom-nav-bar
+        :title="$t('system.homeFeatureStatAnalysis')"
+        :show-back="true"
+        bg-color="transparent"
+        tint-color="#ffffff"
+        :blur="false"
+        @back="goBack"
+      />
 
       <view class="filter-row">
-        <view class="search-box" hover-class="search-box--hover" :hover-stay-time="100" @click="onSelectObject">
+        <view
+          class="search-box"
+          hover-class="search-box--hover"
+          :hover-stay-time="100"
+          @click="onSelectObject"
+        >
           <u-icon name="search" size="32rpx" color="#bbbbbb" />
-          <text class="search-placeholder">{{ objectName || $t('device.taskStatSelectObject') }}</text>
-          <u-icon v-if="objectName" name="close-circle" size="28rpx" color="#cccccc" @click.stop="clearObject" />
+          <text class="search-placeholder">{{
+            objectName || $t('device.taskStatSelectObject')
+          }}</text>
+          <u-icon
+            v-if="objectName"
+            name="close-circle"
+            size="28rpx"
+            color="#cccccc"
+            @click.stop="clearObject"
+          />
         </view>
-        <view class="date-picker" hover-class="date-picker--hover" :hover-stay-time="100" @click="showDatePopup = true">
+        <view
+          class="date-picker"
+          hover-class="date-picker--hover"
+          :hover-stay-time="100"
+          @click="showDatePopup = true"
+        >
           <text class="date-text">{{ dateText }}</text>
           <u-icon name="arrow-down-fill" size="18rpx" color="#ffffff" />
         </view>
@@ -18,9 +42,15 @@
 
       <scroll-view class="tab-scroll" scroll-x :show-scrollbar="false">
         <view class="tab-row">
-          <view v-for="tab in tabs" :key="tab.key" class="tab-item"
-            :class="{ 'tab-item--active': activeTab === tab.key }" hover-class="tab-item--hover" :hover-stay-time="100"
-            @click="onTabChange(tab.key)">
+          <view
+            v-for="tab in tabs"
+            :key="tab.key"
+            class="tab-item"
+            :class="{ 'tab-item--active': activeTab === tab.key }"
+            hover-class="tab-item--hover"
+            :hover-stay-time="100"
+            @click="onTabChange(tab.key)"
+          >
             <text class="tab-item__text">{{ tab.label }}</text>
           </view>
         </view>
@@ -35,13 +65,26 @@
       <template v-else>
         <view class="card">
           <view class="card-head">
-            <text class="card-title">{{ $t('device.taskStatInspectionTitle') }}</text>
-            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ inspectionStat.total }}</text>
+            <text class="card-title">{{
+              $t('device.taskStatInspectionTitle')
+            }}</text>
+            <text class="card-total"
+              >{{ $t('device.taskStatTotalTasks') }}
+              {{ inspectionStat.total }}</text
+            >
           </view>
           <view class="stat-row">
-            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col"
-              hover-class="stat-col--hover" :hover-stay-time="100" @click="onInspectionStatClick(item.key)">
-              <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
+            <view
+              v-for="item in inspectionStat.items"
+              :key="item.key"
+              class="stat-col"
+              hover-class="stat-col--hover"
+              :hover-stay-time="100"
+              @click="onInspectionStatClick(item.key)"
+            >
+              <text class="stat-percent" :style="{ color: item.color }"
+                >{{ item.percent }}%</text
+              >
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
           </view>
@@ -49,39 +92,98 @@
 
         <view class="card">
           <view class="card-head">
-            <text class="card-title">{{ $t('device.taskStatHazardTitle') }}</text>
-            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ hazardStat.total }}</text>
+            <text class="card-title">{{
+              $t('device.taskStatHazardTitle')
+            }}</text>
+            <text class="card-total"
+              >{{ $t('device.taskStatTotalTasks') }}
+              {{ hazardStat.total }}</text
+            >
           </view>
           <view class="stat-row">
-            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col"
-              hover-class="stat-col--hover" :hover-stay-time="100" @click="onHazardStatClick(item.key)">
-              <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
+            <view
+              v-for="item in hazardStat.items"
+              :key="item.key"
+              class="stat-col"
+              hover-class="stat-col--hover"
+              :hover-stay-time="100"
+              @click="onHazardStatClick(item.key)"
+            >
+              <text class="stat-percent" :style="{ color: item.color }"
+                >{{ item.percent }}%</text
+              >
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
           </view>
         </view>
 
         <view class="card card--last">
-          <view class="card-head card-head--clickable" hover-class="card-head--hover" :hover-stay-time="100"
-            @click="onMaintRepairClick()">
-            <text class="card-title">{{ $t('device.taskStatMaintRepairTitle') }}</text>
-            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ maintRepairStat.total }}</text>
+          <view
+            class="card-head card-head--clickable"
+            hover-class="card-head--hover"
+            :hover-stay-time="100"
+            @click="onMaintRepairClick()"
+          >
+            <text class="card-title">{{
+              $t('device.taskStatMaintRepairTitle')
+            }}</text>
+            <text class="card-total"
+              >{{ $t('device.taskStatTotalTasks') }}
+              {{ maintRepairStat.total }}</text
+            >
+          </view>
+
+          <view class="summary-row">
+            <view
+              v-for="item in maintRepairStat.summary"
+              :key="item.key"
+              class="summary-box"
+              :class="`summary-box--${item.key}`"
+              hover-class="summary-box--hover"
+              :hover-stay-time="100"
+              @click="onMaintRepairClick(item.key)"
+            >
+              <text class="summary-label"
+                >{{ item.label }} {{ item.count }}</text
+              >
+              <text class="summary-percent" :style="{ color: item.color }"
+                >{{ item.percent }}%</text
+              >
+            </view>
           </view>
 
           <view class="legend-row">
-            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item"
-              :class="{ 'legend-item--inactive': isLegendHidden(item.key) }" hover-class="legend-item--hover"
-              :hover-stay-time="100" @click.stop="toggleLegend(item.key)">
-              <view class="legend-dot" :style="{ backgroundColor: item.color }" />
+            <view
+              v-for="item in maintRepairStat.legend"
+              :key="item.key"
+              class="legend-item"
+              :class="{ 'legend-item--inactive': isLegendHidden(item.key) }"
+              hover-class="legend-item--hover"
+              :hover-stay-time="100"
+              @click.stop="toggleLegend(item.key)"
+            >
+              <view
+                class="legend-dot"
+                :style="{ backgroundColor: item.color }"
+              />
               <text class="legend-text">{{ item.label }}</text>
             </view>
           </view>
 
           <view class="chart-row">
-            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box"
-              hover-class="chart-box--hover" :hover-stay-time="100" @click="onMaintRepairClick(chart.key)">
-              <StatDonutChart :segments="filterVisibleSegments(chart.segments)" :center-title="chart.title"
-                :center-value="sumVisibleSegments(chart.segments)" />
+            <view
+              v-for="chart in maintRepairStat.charts"
+              :key="chart.key"
+              class="chart-box"
+              hover-class="chart-box--hover"
+              :hover-stay-time="100"
+              @click="onMaintRepairClick(chart.key)"
+            >
+              <StatDonutChart
+                :segments="filterVisibleSegments(chart.segments)"
+                :center-title="chart.title"
+                :center-value="sumVisibleSegments(chart.segments)"
+              />
             </view>
           </view>
         </view>
@@ -94,10 +196,14 @@
     <MaterialAnalysis v-if="activeTab === 'material'" />
     <AlarmAnalysis v-if="activeTab === 'alarm'" />
 
-    <StatDateSpanPopup :show="showDatePopup" :current-date="currentDate" :cur-span-id="curSpan.id"
-      :span-options="spanOptions" @close="showDatePopup = false" @confirm="onDateConfirm" />
-
-
+    <StatDateSpanPopup
+      :show="showDatePopup"
+      :current-date="currentDate"
+      :cur-span-id="curSpan.id"
+      :span-options="spanOptions"
+      @close="showDatePopup = false"
+      @confirm="onDateConfirm"
+    />
   </view>
 </template>
 
@@ -172,9 +278,27 @@ function createEmptyInspectionStat() {
   return {
     total: 0,
     items: [
-      { key: 'pending', percent: 0, count: 0, color: '#f5a623', label: t('device.taskStatPendingInspection') },
-      { key: 'missed', percent: 0, count: 0, color: '#ff4d4f', label: t('device.taskStatMissedInspection') },
-      { key: 'done', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatInspected') },
+      {
+        key: 'pending',
+        percent: 0,
+        count: 0,
+        color: '#f5a623',
+        label: t('device.taskStatPendingInspection'),
+      },
+      {
+        key: 'missed',
+        percent: 0,
+        count: 0,
+        color: '#ff4d4f',
+        label: t('device.taskStatMissedInspection'),
+      },
+      {
+        key: 'done',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('device.taskStatInspected'),
+      },
     ],
   };
 }
@@ -183,9 +307,27 @@ function createEmptyHazardStat() {
   return {
     total: 0,
     items: [
-      { key: 'audited', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAudited') },
-      { key: 'processed', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatProcessed') },
-      { key: 'accepted', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAccepted') },
+      {
+        key: 'audited',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('device.taskStatAudited'),
+      },
+      {
+        key: 'processed',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('device.taskStatProcessed'),
+      },
+      {
+        key: 'accepted',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('device.taskStatAccepted'),
+      },
     ],
   };
 }
@@ -195,26 +337,36 @@ function createEmptyMaintRepairStat() {
     total: 0,
     summary: [
       {
-        key: 'pending',
+        key: 'repair',
         label: t('device.taskStatPendingExecute'),
         count: 0,
         percent: 0,
         color: '#ff8a00',
-        bg: '#fff6ec',
+      },
+      {
+        key: 'maintenance',
+        label: t('device.taskStatPendingExecute'),
+        count: 0,
+        percent: 0,
+        color: '#1677ff',
+      },
+    ],
+    legend: [
+      {
+        key: 'pending',
+        label: t('device.taskStatPendingExecute'),
+        color: STAT_TASK_PIE_COLORS.pending,
       },
       {
         key: 'executed',
         label: t('device.taskStatExecuted'),
-        count: 0,
-        percent: 0,
-        color: '#1677ff',
-        bg: '#edf4ff',
+        color: STAT_TASK_PIE_COLORS.executed,
       },
-    ],
-    legend: [
-      { key: 'pending', label: t('device.taskStatPendingExecute'), color: STAT_TASK_PIE_COLORS.pending },
-      { key: 'executed', label: t('device.taskStatExecuted'), color: STAT_TASK_PIE_COLORS.executed },
-      { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: STAT_TASK_PIE_COLORS.acceptance },
+      {
+        key: 'acceptance',
+        label: t('device.taskStatPendingAcceptance'),
+        color: STAT_TASK_PIE_COLORS.acceptance,
+      },
     ],
     charts: [
       {
@@ -313,6 +465,7 @@ function mapMaintRepairStat(data) {
   const maintExecuted = Number(nums.baoYangYiZhiXing || executed);
   const maintAccepted = Number(nums.baoYangYiYanShou || accepted);
   const total = pending + executed + accepted;
+  const pendingTotal = repairPending + maintPending;
 
   const buildSegments = (p, e, a) => {
     const sum = p + e + a;
@@ -343,26 +496,36 @@ function mapMaintRepairStat(data) {
     total,
     summary: [
       {
+        key: 'repair',
+        label: t('device.taskStatPendingExecute'),
+        count: repairPending,
+        percent: calcPercent(repairPending, pendingTotal),
+        color: '#ff8a00',
+      },
+      {
+        key: 'maintenance',
+        label: t('device.taskStatPendingExecute'),
+        count: maintPending,
+        percent: calcPercent(maintPending, pendingTotal),
+        color: '#1677ff',
+      },
+    ],
+    legend: [
+      {
         key: 'pending',
         label: t('device.taskStatPendingExecute'),
-        count: pending,
-        percent: calcPercent(pending, total),
-        color: '#ff8a00',
-        bg: '#fff6ec',
+        color: STAT_TASK_PIE_COLORS.pending,
       },
       {
         key: 'executed',
         label: t('device.taskStatExecuted'),
-        count: executed + accepted,
-        percent: calcPercent(executed + accepted, total),
-        color: '#1677ff',
-        bg: '#edf4ff',
+        color: STAT_TASK_PIE_COLORS.executed,
       },
-    ],
-    legend: [
-      { key: 'pending', label: t('device.taskStatPendingExecute'), color: STAT_TASK_PIE_COLORS.pending },
-      { key: 'executed', label: t('device.taskStatExecuted'), color: STAT_TASK_PIE_COLORS.executed },
-      { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: STAT_TASK_PIE_COLORS.acceptance },
+      {
+        key: 'acceptance',
+        label: t('device.taskStatPendingAcceptance'),
+        color: STAT_TASK_PIE_COLORS.acceptance,
+      },
     ],
     charts: [
       {
@@ -404,8 +567,6 @@ async function loadTaskStats() {
     loading.value = false;
   }
 }
-
-
 
 function onSelectObject() {
   uni.navigateTo({
@@ -511,14 +672,27 @@ watch(activeTab, value => {
   }
 });
 
-onShow(() => {
+function refreshStatAnalysisPage() {
   if (readObjectSelection()) return;
   if (activeTab.value === 'task') {
     loadTaskStats();
   } else {
     triggerRefresh();
   }
-});
+}
+
+statAnalysisPageApi.refreshStatAnalysisPage = refreshStatAnalysisPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const statAnalysisPageApi = {};
+
+export default {
+  onShow() {
+    statAnalysisPageApi.refreshStatAnalysisPage?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -704,7 +878,7 @@ onShow(() => {
   justify-content: center;
   padding: 12rpx 8rpx;
 
-  &+& {
+  & + & {
     border-left: 1rpx solid #eef1f6;
   }
 }
@@ -714,8 +888,8 @@ onShow(() => {
 }
 
 .stat-percent {
-  font-size: 52rpx;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 400;
   line-height: 64rpx;
 }
 
@@ -725,6 +899,46 @@ onShow(() => {
   color: #999999;
   line-height: 34rpx;
   text-align: center;
+}
+
+.summary-row {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.summary-box {
+  flex: 1;
+  min-width: 0;
+  padding: 20rpx 24rpx;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+
+  &--repair {
+    background: linear-gradient(135deg, #fff6ec 0%, #ffe8d4 100%);
+  }
+
+  &--maintenance {
+    background: linear-gradient(135deg, #edf4ff 0%, #dbeafe 100%);
+  }
+}
+
+.summary-box--hover {
+  opacity: 0.88;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #666666;
+  line-height: 34rpx;
+}
+
+.summary-percent {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 58rpx;
 }
 
 .legend-row {

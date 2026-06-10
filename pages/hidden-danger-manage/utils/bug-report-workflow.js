@@ -1,14 +1,15 @@
 import { API } from '@/api/index.js';
+import { $t } from '@/locale';
 import {
   BUG_REPORT_BUSINESS_KEY,
   BUG_REPORT_PAGE_KEY,
-  BUG_REPAIR_TYPE_CODE_BY_LABEL,
-  BUG_REPAIR_TYPE_LABEL,
-  MAJOR_CODE_BY_LABEL,
-  MAJOR_LABEL,
-  PROCESS_MODE_CODE_BY_LABEL,
-  PROCESS_MODE_LABEL,
   enumLabel,
+  getBugRepairTypeCodeByLabel,
+  getBugRepairTypeLabelMap,
+  getMajorCodeByLabel,
+  getMajorLabelMap,
+  getProcessModeCodeByLabel,
+  getProcessModeLabelMap,
   isDealedProcessMode,
 } from './bug-report-enum.js';
 
@@ -95,18 +96,21 @@ export const actWorkflowButton = async ({
 
 /** 审核表单默认值：待审核节点进入时与 bugverify 一致 */
 export const createDefaultAuditForm = raw => {
-  const status = String(raw?.status || '').toUpperCase();
-  const processMethod = enumLabel(raw?.processMode, PROCESS_MODE_LABEL);
+  const processModeLabelMap = getProcessModeLabelMap();
+  const bugRepairTypeLabelMap = getBugRepairTypeLabelMap();
+  const majorLabelMap = getMajorLabelMap();
+  const processMethod = enumLabel(raw?.processMode, processModeLabelMap);
   const repairType =
-    enumLabel(raw?.bugRepairType, BUG_REPAIR_TYPE_LABEL) || '维修';
+    enumLabel(raw?.bugRepairType, bugRepairTypeLabelMap) ||
+    $t('device.hazardManage.enum.repair');
   return {
     processMethod: processMethod || '',
     repairType:
-      BUG_REPAIR_TYPE_CODE_BY_LABEL[repairType] ||
+      getBugRepairTypeCodeByLabel(repairType) ||
       raw?.bugRepairType ||
       'WEIXIU',
     specialty:
-      MAJOR_CODE_BY_LABEL[enumLabel(raw?.major, MAJOR_LABEL)] ||
+      getMajorCodeByLabel(enumLabel(raw?.major, majorLabelMap)) ||
       raw?.major ||
       'JIXIE',
     faultInfo:
@@ -129,16 +133,16 @@ export const applyAuditFormToReport = (
   faultList = null
 ) => {
   const processMode =
-    PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod] ||
+    getProcessModeCodeByLabel(auditForm.processMethod) ||
     raw.processMode ||
     null;
   const bugRepairType =
     auditForm.repairType ||
-    BUG_REPAIR_TYPE_CODE_BY_LABEL[auditForm.repairTypeLabel] ||
+    getBugRepairTypeCodeByLabel(auditForm.repairTypeLabel) ||
     raw.bugRepairType;
   const major =
     auditForm.specialty ||
-    MAJOR_CODE_BY_LABEL[auditForm.specialtyLabel] ||
+    getMajorCodeByLabel(auditForm.specialtyLabel) ||
     raw.major;
   const dealed = isDealedProcessMode(processMode);
   const resolvedFaultList = Array.isArray(faultList)
@@ -169,19 +173,25 @@ export const applyAuditFormToReport = (
 
 /** 校验审核必填项，对齐 bugverify.validData */
 export const validateAuditPayload = (auditForm, leadingAccount) => {
-  const processMode = PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod];
+  const processMode = getProcessModeCodeByLabel(auditForm.processMethod);
   if (!processMode) {
-    return { ok: false, message: '请选择处理方式' };
+    return { ok: false, message: $t('device.hazardManage.validateProcessMode') };
   }
   if (
     !isDealedProcessMode(processMode) &&
     !leadingAccount?.id &&
     !auditForm.maintLeader
   ) {
-    return { ok: false, message: '请选择维修负责人' };
+    return {
+      ok: false,
+      message: $t('device.hazardManage.validateMaintLeader'),
+    };
   }
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
-    return { ok: false, message: '请选择维修类型' };
+    return {
+      ok: false,
+      message: $t('device.hazardManage.validateRepairType'),
+    };
   }
   return { ok: true };
 };

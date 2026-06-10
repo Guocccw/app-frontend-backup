@@ -1,5 +1,11 @@
 <template>
-  <u-popup :show="show" mode="bottom" round="0" :close-on-click-overlay="false" @close="onCancel">
+  <u-popup
+    :show="show"
+    mode="bottom"
+    round="0"
+    :close-on-click-overlay="false"
+    @close="onCancel"
+  >
     <view class="fip">
       <view class="fip-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
@@ -8,7 +14,7 @@
           class="fip-search-input"
           type="text"
           confirm-type="search"
-          placeholder="请输入故障编号或故障名称"
+          :placeholder="$t('device.hazardManage.faultSearchPh')"
           placeholder-class="fip-search-ph"
           @confirm="onSearchConfirm"
         />
@@ -26,7 +32,11 @@
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="fip-empty">
-            <u-empty mode="list" text="暂无故障信息" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="$t('device.hazardManage.faultEmpty')"
+              margin-top="80"
+            />
           </view>
           <template v-else>
             <view
@@ -39,13 +49,25 @@
             >
               <text class="fip-name">{{ item.name || '—' }}</text>
               <text class="fip-code">{{ item.code || '—' }}</text>
-              <view class="fip-check" :class="{ 'fip-check--on': isSelected(item.id) }">
-                <u-icon v-if="isSelected(item.id)" name="checkmark" size="24rpx" color="#ffffff" />
+              <view
+                class="fip-check"
+                :class="{ 'fip-check--on': isSelected(item.id) }"
+              >
+                <u-icon
+                  v-if="isSelected(item.id)"
+                  name="checkmark"
+                  size="24rpx"
+                  color="#ffffff"
+                />
               </view>
             </view>
             <view v-if="list.length" class="fip-load-more">
-              <text v-if="loadMoreLoading" class="fip-load-more-txt">加载中...</text>
-              <text v-else-if="finished" class="fip-load-more-txt">没有更多了</text>
+              <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
+                $t('device.loading')
+              }}</text>
+              <text v-else-if="finished" class="fip-load-more-txt">{{
+                $t('device.repairNoMore')
+              }}</text>
             </view>
           </template>
         </view>
@@ -58,7 +80,7 @@
           :hover-stay-time="100"
           @click="onConfirm"
         >
-          <text class="fip-confirm-btn-txt">确认</text>
+          <text class="fip-confirm-btn-txt">{{ $t('common.confirm') }}</text>
         </view>
       </view>
     </view>
@@ -68,6 +90,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
+import { $t } from '@/locale';
 
 const props = defineProps({
   show: {
@@ -106,7 +129,7 @@ const resetListState = () => {
 
 const syncDefaultSelection = () => {
   const map = {};
-  (props.defaultSelected || []).forEach((item) => {
+  (props.defaultSelected || []).forEach(item => {
     if (item?.id != null) {
       map[item.id] = item;
     }
@@ -114,9 +137,9 @@ const syncDefaultSelection = () => {
   selectedMap.value = map;
 };
 
-const isSelected = (id) => Boolean(selectedMap.value[id]);
+const isSelected = id => Boolean(selectedMap.value[id]);
 
-const toggleItem = (item) => {
+const toggleItem = item => {
   if (!item?.id) {
     return;
   }
@@ -129,7 +152,7 @@ const toggleItem = (item) => {
   selectedMap.value = next;
 };
 
-const parseFaultRows = (res) => {
+const parseFaultRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -227,7 +250,10 @@ const fetchFaultList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[fault-info-picker] load failed', err);
-    uni.showToast({ title: '加载故障信息失败', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.faultLoadFail'),
+      icon: 'none',
+    });
     if (currentPage.value === 0) {
       list.value = [];
     }
@@ -257,7 +283,7 @@ const onConfirm = () => {
 
 watch(
   () => props.show,
-  (visible) => {
+  visible => {
     if (!visible) {
       return;
     }

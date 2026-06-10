@@ -8,8 +8,15 @@
   >
     <view class="rtip">
       <view class="rtip-head">
-        <text class="rtip-title">{{ $t('device.repairTaskMaintItemPopupTitle') }}</text>
-        <view class="rtip-close" hover-class="rtip-close--hover" :hover-stay-time="100" @click="onClose">
+        <text class="rtip-title">{{
+          $t('device.repairTaskMaintItemPopupTitle')
+        }}</text>
+        <view
+          class="rtip-close"
+          hover-class="rtip-close--hover"
+          :hover-stay-time="100"
+          @click="onClose"
+        >
           <u-icon name="close" size="36rpx" color="#999999" />
         </view>
       </view>
@@ -18,7 +25,9 @@
         <view class="rtip-field rtip-field--name">
           <view class="rtip-label-row">
             <text class="rtip-required">*</text>
-            <text class="rtip-label">{{ $t('device.repairTaskMaintItemName') }}</text>
+            <text class="rtip-label">{{
+              $t('device.repairTaskMaintItemName')
+            }}</text>
           </view>
           <view class="rtip-name-right">
             <input
@@ -42,7 +51,9 @@
         </view>
 
         <view class="rtip-field">
-          <text class="rtip-label">{{ $t('device.repairTaskMaintItemQaStandard') }}</text>
+          <text class="rtip-label">{{
+            $t('device.repairTaskMaintItemQaStandard')
+          }}</text>
           <input
             v-model="draft.qaStandard"
             class="rtip-input"
@@ -54,7 +65,9 @@
         </view>
 
         <view class="rtip-field">
-          <text class="rtip-label">{{ $t('device.repairTaskMaintItemWorkerCount') }}</text>
+          <text class="rtip-label">{{
+            $t('device.repairTaskMaintItemWorkerCount')
+          }}</text>
           <input
             v-model="draft.workerCount"
             class="rtip-input"
@@ -66,7 +79,9 @@
         </view>
 
         <view class="rtip-field">
-          <text class="rtip-label">{{ $t('device.repairTaskMaintItemWorkHour') }}</text>
+          <text class="rtip-label">{{
+            $t('device.repairTaskMaintItemWorkHour')
+          }}</text>
           <input
             v-model="draft.workHour"
             class="rtip-input"
@@ -81,9 +96,13 @@
         <view class="rtip-material-block">
           <view class="rtip-material-table">
             <view class="rtip-material-thead">
-              <text class="rtip-material-th rtip-material-th--left">{{ $t('device.repairTaskMaintItemMaterialCol') }}</text>
+              <text class="rtip-material-th rtip-material-th--left">{{
+                $t('device.repairTaskMaintItemMaterialCol')
+              }}</text>
               <view class="rtip-material-vline" />
-              <text class="rtip-material-th rtip-material-th--right">{{ $t('device.repairTaskMaintItemMaterialQty') }}</text>
+              <text class="rtip-material-th rtip-material-th--right">{{
+                $t('device.repairTaskMaintItemMaterialQty')
+              }}</text>
             </view>
 
             <view
@@ -108,9 +127,14 @@
                 >
                   <text
                     class="rtip-material-select-txt"
-                    :class="{ 'rtip-material-select-txt--filled': mat.materialName }"
+                    :class="{
+                      'rtip-material-select-txt--filled': mat.materialName,
+                    }"
                   >
-                    {{ mat.materialName || $t('device.repairTaskMaintItemSelectMaterial') }}
+                    {{
+                      mat.materialName ||
+                      $t('device.repairTaskMaintItemSelectMaterial')
+                    }}
                   </text>
                 </view>
               </view>
@@ -133,10 +157,14 @@
               @click="onAddMaterial"
             >
               <view class="rtip-material-tr-left">
-                <view class="rtip-material-icon-btn rtip-material-icon-btn--plus">
+                <view
+                  class="rtip-material-icon-btn rtip-material-icon-btn--plus"
+                >
                   <text class="rtip-material-icon-txt">+</text>
                 </view>
-                <text class="rtip-material-add-txt">{{ $t('device.repairTaskMaintItemAddMaterial') }}</text>
+                <text class="rtip-material-add-txt">{{
+                  $t('device.repairTaskMaintItemAddMaterial')
+                }}</text>
               </view>
               <view class="rtip-material-vline" />
               <view class="rtip-material-tr-right" />
@@ -146,8 +174,15 @@
       </scroll-view>
 
       <view class="rtip-foot">
-        <view class="rtip-save-btn" hover-class="rtip-save-btn--hover" :hover-stay-time="100" @click="onSave">
-          <text class="rtip-save-btn-txt">{{ $t('device.repairTaskSave') }}</text>
+        <view
+          class="rtip-save-btn"
+          hover-class="rtip-save-btn--hover"
+          :hover-stay-time="100"
+          @click="onSave"
+        >
+          <text class="rtip-save-btn-txt">{{
+            $t('device.repairTaskSave')
+          }}</text>
         </view>
       </view>
     </view>
@@ -217,7 +252,7 @@ function createEmptyDraft() {
 
 /** 深拷贝物料行，避免编辑时与列表共享引用 */
 function cloneMaterials(list) {
-  return (list || []).map((row) => ({
+  return (list || []).map(row => ({
     localKey: row.localKey || createMaterialRow().localKey,
     materialId: row.materialId || row.material?.id || '',
     materialCode: row.materialCode || row.material?.code || row.code || '',
@@ -242,8 +277,14 @@ function resetDraftFromProps() {
   draft.localKey = source.localKey || empty.localKey;
   draft.itemName = source.itemName || '';
   draft.qaStandard = source.qaStandard || '';
-  draft.workerCount = source.workerCount != null && source.workerCount !== '' ? String(source.workerCount) : '1';
-  draft.workHour = source.workHour != null && source.workHour !== '' ? String(source.workHour) : '';
+  draft.workerCount =
+    source.workerCount != null && source.workerCount !== ''
+      ? String(source.workerCount)
+      : '1';
+  draft.workHour =
+    source.workHour != null && source.workHour !== ''
+      ? String(source.workHour)
+      : '';
   draft.taskMaterialList = cloneMaterials(source.taskMaterialList);
 }
 
@@ -254,7 +295,11 @@ function consumeMaterialSelection() {
   }
   uni.removeStorageSync(MATERIAL_SELECTION_KEY);
   const idx = Number(selection.matIndex);
-  if (!Number.isFinite(idx) || idx < 0 || idx >= draft.taskMaterialList.length) {
+  if (
+    !Number.isFinite(idx) ||
+    idx < 0 ||
+    idx >= draft.taskMaterialList.length
+  ) {
     return;
   }
   const row = draft.taskMaterialList[idx];
@@ -291,13 +336,18 @@ const onAddMaterial = () => {
   draft.taskMaterialList.push(createMaterialRow());
 };
 
-const onRemoveMaterial = (index) => {
+const onRemoveMaterial = index => {
   draft.taskMaterialList.splice(index, 1);
 };
 
-const onSelectMaterial = (matIdx) => {
+const onSelectMaterial = matIdx => {
   const info = userStore.userInfo || {};
-  const orgId = info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  const orgId =
+    info.currentOrgId ||
+    info.orgId ||
+    info.orgUnit?.id ||
+    info.orgUnit?.orgId ||
+    '';
   if (!orgId) {
     uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
@@ -307,7 +357,10 @@ const onSelectMaterial = (matIdx) => {
   uni.navigateTo({
     url: `/pages/repair/select-material?orgId=${orgId}&matIndex=${matIdx}&selectedId=${selectedId}`,
     fail: () => {
-      uni.showToast({ title: $t('device.repairTaskSelectMaterialOpenFail'), icon: 'none' });
+      uni.showToast({
+        title: $t('device.repairTaskSelectMaterialOpenFail'),
+        icon: 'none',
+      });
     },
   });
 };
@@ -320,12 +373,13 @@ const onDeleteItem = () => {
 function normalizeMaterials() {
   return draft.taskMaterialList
     .filter(
-      (row) =>
+      row =>
         String(row.materialId || '').trim() ||
         String(row.materialName || '').trim() ||
-        (String(row.realUsage || '').trim() && String(row.realUsage).trim() !== '0')
+        (String(row.realUsage || '').trim() &&
+          String(row.realUsage).trim() !== '0')
     )
-    .map((row) => ({
+    .map(row => ({
       localKey: row.localKey,
       materialId: row.materialId || null,
       materialCode: String(row.materialCode || '').trim(),
@@ -343,7 +397,10 @@ function normalizeMaterials() {
 
 const onSave = () => {
   if (!String(draft.itemName || '').trim()) {
-    uni.showToast({ title: $t('device.repairTaskMaintItemValidateName'), icon: 'none' });
+    uni.showToast({
+      title: $t('device.repairTaskMaintItemValidateName'),
+      icon: 'none',
+    });
     return;
   }
   emit('save', {

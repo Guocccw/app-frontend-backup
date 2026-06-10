@@ -1,26 +1,55 @@
 <template>
   <view class="sbr-page">
-    <custom-nav-bar :title="$t('device.repairTaskBugNo')" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.repairTaskBugNo')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <view class="sbr-search-wrap">
       <view class="sbr-search">
         <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="sbr-search-input" type="text"
-          :placeholder="$t('device.repairTaskBugNoSearchPh')" placeholder-class="sbr-search-ph" confirm-type="search"
-          @confirm="loadList" @input="onSearchInput" />
+        <input
+          v-model="keyword"
+          class="sbr-search-input"
+          type="text"
+          :placeholder="$t('device.repairTaskBugNoSearchPh')"
+          placeholder-class="sbr-search-ph"
+          confirm-type="search"
+          @confirm="loadList"
+          @input="onSearchInput"
+        />
       </view>
     </view>
 
-    <scroll-view class="sbr-list" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore">
-      <view v-if="listLoading && !list.length" class="sbr-empty">{{ $t('common.loading') }}</view>
-      <view v-else-if="!list.length" class="sbr-empty">{{ $t('device.repairTaskBugNoEmpty') }}</view>
+    <scroll-view
+      class="sbr-list"
+      scroll-y
+      :show-scrollbar="false"
+      :lower-threshold="120"
+      refresher-enabled
+      :refresher-triggered="isRefreshing"
+      @refresherrefresh="onRefresh"
+      @refresherrestore="onRefreshRestore"
+      @scrolltolower="loadMore"
+    >
+      <view v-if="listLoading && !list.length" class="sbr-empty">{{
+        $t('common.loading')
+      }}</view>
+      <view v-else-if="!list.length" class="sbr-empty">{{
+        $t('device.repairTaskBugNoEmpty')
+      }}</view>
 
       <template v-else>
-
-        <view class="sbr-card" v-for="item in list" :key="item.id" hover-class="sbr-card--hover" :hover-stay-time="100"
-          @click="onSelectItem(item)">
+        <view
+          class="sbr-card"
+          v-for="item in list"
+          :key="item.id"
+          hover-class="sbr-card--hover"
+          :hover-stay-time="100"
+          @click="onSelectItem(item)"
+        >
           <view class="sbr-card-head">
             <text class="sbr-card-code">{{ item.displayCode }}</text>
             <view v-if="item.statusLabel" class="sbr-tag">
@@ -28,27 +57,40 @@
             </view>
           </view>
           <view class="sbr-card-row">
-            <text class="sbr-row-label">{{ $t('device.repairTaskBugNoFieldDevice') }}</text>
+            <text class="sbr-row-label">{{
+              $t('device.repairTaskBugNoFieldDevice')
+            }}</text>
             <text class="sbr-row-value">{{ item.equipmentLabel }}</text>
           </view>
           <view class="sbr-card-row">
-            <text class="sbr-row-label">{{ $t('device.repairTaskBugNoFieldFindTime') }}</text>
+            <text class="sbr-row-label">{{
+              $t('device.repairTaskBugNoFieldFindTime')
+            }}</text>
             <text class="sbr-row-value">{{ item.findDateLabel }}</text>
           </view>
           <view class="sbr-card-row">
-            <text class="sbr-row-label">{{ $t('device.repairTaskBugNoFieldFinder') }}</text>
+            <text class="sbr-row-label">{{
+              $t('device.repairTaskBugNoFieldFinder')
+            }}</text>
             <text class="sbr-row-value">{{ item.finderName }}</text>
           </view>
           <view class="sbr-card-row">
-            <text class="sbr-row-label">{{ $t('device.repairTaskBugNoFieldSymptom') }}</text>
-            <text class="sbr-row-value sbr-row-value--desc">{{ item.symptom }}</text>
+            <text class="sbr-row-label">{{
+              $t('device.repairTaskBugNoFieldSymptom')
+            }}</text>
+            <text class="sbr-row-value sbr-row-value--desc">{{
+              item.symptom
+            }}</text>
           </view>
         </view>
 
-
         <view v-if="list.length" class="sbr-load-more">
-          <text v-if="noMore" class="sbr-load-more-txt">{{ $t('device.repairTaskBugNoNoMore') }}</text>
-          <text v-else-if="loadMoreLoading" class="sbr-load-more-txt">{{ $t('common.loading') }}</text>
+          <text v-if="noMore" class="sbr-load-more-txt">{{
+            $t('device.repairTaskBugNoNoMore')
+          }}</text>
+          <text v-else-if="loadMoreLoading" class="sbr-load-more-txt">{{
+            $t('common.loading')
+          }}</text>
         </view>
       </template>
 
@@ -85,22 +127,29 @@ let searchTimer = null;
 
 /** 隐患单状态码 -> 展示文案（与隐患列表页一致） */
 const BUG_REPORT_STATUS_LABEL = {
-  DAISHENHE: '待审核',
-  XINJIAN: '新建',
-  TUIHUI: '已退回',
-  YICHULI: '已处理',
-  YIYANSHOU: '已验收',
-  YISHENHE: '处理中'
+  DAISHENHE: $t('device.hazardStatusPendingAudit'),
+  XINJIAN: $t('device.hazardStatusNew'),
+  TUIHUI: $t('device.hazardStatusReturned'),
+  YICHULI: $t('device.taskStatProcessed'),
+  YIYANSHOU: $t('device.repairStatusAccepted'),
+  YISHENHE: $t('device.hazardStatusInProgress'),
 };
 
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
-  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  return (
+    info.currentOrgId ||
+    info.orgId ||
+    info.orgUnit?.id ||
+    info.orgUnit?.orgId ||
+    ''
+  );
 };
 
-const normalizeStatusCode = (status) => (status ? String(status).toUpperCase() : '');
+const normalizeStatusCode = status =>
+  status ? String(status).toUpperCase() : '';
 
-const getStatusLabel = (item) => {
+const getStatusLabel = item => {
   const processLabel = item?.bugProcess?.businessStatus;
   if (processLabel) {
     return processLabel;
@@ -109,7 +158,7 @@ const getStatusLabel = (item) => {
   return BUG_REPORT_STATUS_LABEL[code] || item?.status || '';
 };
 
-const formatFindDate = (value) => {
+const formatFindDate = value => {
   if (!value) {
     return '--';
   }
@@ -117,11 +166,11 @@ const formatFindDate = (value) => {
   if (Number.isNaN(date.getTime())) {
     return `${value}`;
   }
-  const pad = (num) => String(num).padStart(2, '0');
+  const pad = num => String(num).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
-const formatEquipmentLabel = (equipment) => {
+const formatEquipmentLabel = equipment => {
   const code = equipment?.code || '';
   const name = equipment?.name || '';
   if (code && name) {
@@ -130,26 +179,31 @@ const formatEquipmentLabel = (equipment) => {
   return code || name || '--';
 };
 
-const formatBugReportCode = (item) => {
+const formatBugReportCode = item => {
   return item?.code || item?.exceptionFaultCode || item?.id || '--';
 };
 
-const normalizeItem = (row) => {
+const normalizeItem = row => {
   const equipment = row?.equipment || {};
   const finderName =
-    row?.finderAccount?.personName || row?.submitAccount?.personName || row?.finderName || '--';
+    row?.finderAccount?.personName ||
+    row?.submitAccount?.personName ||
+    row?.finderName ||
+    '--';
   return {
     ...row,
     displayCode: formatBugReportCode(row),
     statusLabel: getStatusLabel(row),
     equipmentLabel: formatEquipmentLabel(equipment),
-    findDateLabel: formatFindDate(row?.findDate || row?.reportTime || row?.createdDate),
+    findDateLabel: formatFindDate(
+      row?.findDate || row?.reportTime || row?.createdDate
+    ),
     finderName,
     symptom: row?.description || row?.bugDesc || row?.remark || '--',
   };
 };
 
-const parseBugReportRows = (res) => {
+const parseBugReportRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -161,11 +215,41 @@ const parseBugReportRows = (res) => {
 
 const buildListParams = () => {
   const children = [
-    { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
-    { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
-    { property: 'status', value: ['YISHENHE'], operator: 'EQ', connect: 'SINGLE', children: null },
-    { property: 'processMode', value: ['LIERUJIHUA'], operator: 'EQ', connect: 'SINGLE', children: null },
-    { property: 'inspectPlan', value: [], operator: 'IS_NULL', connect: 'SINGLE', children: null },
+    {
+      property: 'orgId',
+      value: [orgId.value],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
+    {
+      property: 'isDelete',
+      value: [false],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
+    {
+      property: 'status',
+      value: ['YISHENHE'],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
+    {
+      property: 'processMode',
+      value: ['LIERUJIHUA'],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
+    {
+      property: 'inspectPlan',
+      value: [],
+      operator: 'IS_NULL',
+      connect: 'SINGLE',
+      children: null,
+    },
   ];
   const kw = keyword.value.trim();
   if (kw) {
@@ -176,9 +260,27 @@ const buildListParams = () => {
       operator: null,
       connect: 'OR',
       children: [
-        { property: 'equipment.code', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
-        { property: 'equipment.name', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
-        { property: 'code', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
+        {
+          property: 'equipment.code',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'equipment.name',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'code',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
       ],
     });
   }
@@ -196,9 +298,7 @@ const buildListParams = () => {
       connect: 'AND',
       children,
     },
-    addition: {
-
-    },
+    addition: {},
   };
 };
 
@@ -221,7 +321,6 @@ const fetchList = async (isRefresh = false) => {
   }
 
   try {
-
     const res = await API.shiftHandover.getBugReports(buildListParams());
     const rows = parseBugReportRows(res).map(normalizeItem);
     if (isRefresh || currentPage.value === 0) {
@@ -246,7 +345,10 @@ const fetchList = async (isRefresh = false) => {
       list.value = [];
       noMore.value = true;
     }
-    uni.showToast({ title: $t('device.repairTaskBugNoLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('device.repairTaskBugNoLoadFail'),
+      icon: 'none',
+    });
   } finally {
     listLoading.value = false;
     loadMoreLoading.value = false;
@@ -284,7 +386,7 @@ const onSearchInput = () => {
   }, 300);
 };
 
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   selectedId.value = item.id;
   uni.setStorageSync(SELECTION_KEY, {
     item,
@@ -294,7 +396,7 @@ const onSelectItem = (item) => {
   uni.navigateBack();
 };
 
-onLoad((options) => {
+function initSelectBugRepairPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
@@ -302,7 +404,20 @@ onLoad((options) => {
     return;
   }
   fetchList(true);
-});
+}
+
+selectBugRepairPageApi.initSelectBugRepairPage = initSelectBugRepairPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const selectBugRepairPageApi = {};
+
+export default {
+  onLoad(options) {
+    selectBugRepairPageApi.initSelectBugRepairPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -362,8 +477,6 @@ onLoad((options) => {
   font-size: 28rpx;
 }
 
-
-
 .sbr-card {
   margin-bottom: 16rpx;
   padding: 28rpx 24rpx;
@@ -371,15 +484,12 @@ onLoad((options) => {
   background-color: #ffffff;
   box-sizing: border-box;
 
-
   box-shadow: 0 4px 10px 0 #00000008;
 
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-position: center 1px;
-
-
 }
 
 .sbr-card--hover {

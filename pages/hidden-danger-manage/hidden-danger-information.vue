@@ -1,63 +1,140 @@
 <template>
-  <view class="hdi-page" :class="{ 'hdi-page--footer': showFooter, 'hdi-page--audit': pageStatus === 'audit' }">
-    <custom-nav-bar title="隐患信息" :show-back="true" bg-color="#ffffff" :blur="false" />
+  <view
+    class="hdi-page"
+    :class="{
+      'hdi-page--footer': showFooter,
+      'hdi-page--audit': pageStatus === 'audit',
+    }"
+  >
+    <custom-nav-bar
+      :title="$t('device.hazardManage.infoTitle')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <view class="hdi-tabs">
-      <view v-for="tab in pageTabs" :key="tab.key" class="hdi-tab"
-        :class="{ 'hdi-tab--active': activeTabKey === tab.key }" hover-class="hdi-tab--hover" :hover-stay-time="100"
-        @click="activeTabKey = tab.key">
+      <view
+        v-for="tab in pageTabs"
+        :key="tab.key"
+        class="hdi-tab"
+        :class="{ 'hdi-tab--active': activeTabKey === tab.key }"
+        hover-class="hdi-tab--hover"
+        :hover-stay-time="100"
+        @click="activeTabKey = tab.key"
+      >
         <text class="hdi-tab-txt">{{ tab.label }}</text>
       </view>
     </view>
 
-    <scroll-view v-if="activeTabKey === 'detail'" class="hdi-scroll" scroll-y :show-scrollbar="false">
+    <scroll-view
+      v-if="activeTabKey === 'detail'"
+      class="hdi-scroll"
+      scroll-y
+      :show-scrollbar="false"
+    >
       <view class="hdi-content">
-        <view v-for="section in detailSections" :key="section.key" class="hdi-section">
-          <view class="hdi-section-head" hover-class="hdi-section-head--hover" :hover-stay-time="100"
-            @click="toggleSection(section.key)">
+        <view
+          v-for="section in detailSections"
+          :key="section.key"
+          class="hdi-section"
+        >
+          <view
+            class="hdi-section-head"
+            hover-class="hdi-section-head--hover"
+            :hover-stay-time="100"
+            @click="toggleSection(section.key)"
+          >
             <view class="hdi-section-title-wrap">
               <view class="hdi-section-bar" />
               <text class="hdi-section-title">{{ section.title }} </text>
             </view>
-            <u-icon :name="section.expanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+            <u-icon
+              :name="section.expanded ? 'arrow-up' : 'arrow-down'"
+              size="28rpx"
+              color="#cccccc"
+            />
           </view>
 
           <view v-if="section.expanded" class="hdi-section-body">
-            <view v-if="section.key === 'info'" class="hdi-stamp" :class="`hdi-stamp--${pageStatus}`">
+            <view
+              v-if="section.key === 'info'"
+              class="hdi-stamp"
+              :class="`hdi-stamp--${pageStatus}`"
+            >
               <text class="hdi-stamp-txt">{{ statusStampText }}</text>
             </view>
 
-            <view v-for="(field, fIdx) in section.fields" :key="`${section.key}-${fIdx}`" class="hdi-field"
-              :class="{ 'hdi-field--block': field.block }">
+            <view
+              v-for="(field, fIdx) in section.fields"
+              :key="`${section.key}-${fIdx}`"
+              class="hdi-field"
+              :class="{ 'hdi-field--block': field.block }"
+            >
               <view class="hdi-field-label-row">
                 <text v-if="field.required" class="hdi-required">*</text>
                 <text class="hdi-field-label">{{ field.label }}</text>
-                <view v-if="field.tip" class="hdi-tip-icon" hover-class="hdi-tip-icon--hover" :hover-stay-time="100"
-                  @click.stop="onFieldTip(field)">
+                <view
+                  v-if="field.tip"
+                  class="hdi-tip-icon"
+                  hover-class="hdi-tip-icon--hover"
+                  :hover-stay-time="100"
+                  @click.stop="onFieldTip(field)"
+                >
                   <u-icon name="question-circle" size="28rpx" color="#cccccc" />
                 </view>
               </view>
 
               <view v-if="field.block" class="hdi-field-block-value">
-                <text v-if="field.value" class="hdi-field-value hdi-field-value--multiline">{{ field.value }}</text>
-                <text v-else class="hdi-field-value hdi-field-value--empty">—</text>
+                <text
+                  v-if="field.value"
+                  class="hdi-field-value hdi-field-value--multiline"
+                  >{{ field.value }}</text
+                >
+                <text v-else class="hdi-field-value hdi-field-value--empty"
+                  >—</text
+                >
 
                 <view v-if="field.audio" class="hdi-audio" @click="onAudioTap">
                   <view class="hdi-audio-wave">
-                    <view v-for="n in 5" :key="n" class="hdi-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+                    <view
+                      v-for="n in 5"
+                      :key="n"
+                      class="hdi-audio-bar"
+                      :style="{ height: audioBarHeights[n - 1] }"
+                    />
                   </view>
-                  <text class="hdi-audio-duration">{{ field.audio.duration }}</text>
+                  <text class="hdi-audio-duration">{{
+                    field.audio.duration
+                  }}</text>
                   <view class="hdi-audio-play">
-                    <u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+                    <u-icon
+                      :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
+                      size="28rpx"
+                      color="#ffffff"
+                    />
                   </view>
                 </view>
 
-                <view v-if="field.images && field.images.length" class="hdi-images">
-                  <image v-for="(img, imgIdx) in field.images" :key="imgIdx" class="hdi-image" :src="img"
-                    mode="aspectFill" @click="onPreviewImage(field.images, imgIdx)" />
+                <view
+                  v-if="field.images && field.images.length"
+                  class="hdi-images"
+                >
+                  <image
+                    v-for="(img, imgIdx) in field.images"
+                    :key="imgIdx"
+                    class="hdi-image"
+                    :src="img"
+                    mode="aspectFill"
+                    @click="onPreviewImage(field.images, imgIdx)"
+                  />
                 </view>
               </view>
-              <text v-else class="hdi-field-value" :class="{ 'hdi-field-value--empty': !field.value }">
+              <text
+                v-else
+                class="hdi-field-value"
+                :class="{ 'hdi-field-value--empty': !field.value }"
+              >
                 {{ field.value || '—' }}
               </text>
             </view>
@@ -73,45 +150,100 @@
     </scroll-view>
 
     <view v-if="showFooter" class="hdi-footer">
-      <view v-if="showWithdrawBtn" class="hdi-footer-btn hdi-footer-btn--primary" hover-class="hdi-footer-btn--active"
-        :hover-stay-time="100" @click="onWithdraw">
-        <text class="hdi-footer-btn-txt">撤回</text>
+      <view
+        v-if="showWithdrawBtn"
+        class="hdi-footer-btn hdi-footer-btn--primary"
+        hover-class="hdi-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onWithdraw"
+      >
+        <text class="hdi-footer-btn-txt">{{
+          $t('device.hazardManage.withdraw')
+        }}</text>
       </view>
-      <view v-if="showGoBackBtn" class="hdi-footer-btn hdi-footer-btn--ghost" hover-class="hdi-footer-btn--active"
-        :hover-stay-time="100" @click="onGoBack">
-        <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">退回</text>
+      <view
+        v-if="showGoBackBtn"
+        class="hdi-footer-btn hdi-footer-btn--ghost"
+        hover-class="hdi-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onGoBack"
+      >
+        <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">{{
+          $t('device.hazardManage.goBack')
+        }}</text>
       </view>
-      <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdi-footer-btn"
-        :class="isPrimaryWorkflowButton(btn) ? 'hdi-footer-btn--primary' : 'hdi-footer-btn--ghost'"
-        hover-class="hdi-footer-btn--active" :hover-stay-time="100" @click="onWorkflowAction(btn)">
-        <text class="hdi-footer-btn-txt" :class="{ 'hdi-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+      <view
+        v-for="btn in workflowButtons"
+        :key="btn.id || btn.operateVal"
+        class="hdi-footer-btn"
+        :class="
+          isPrimaryWorkflowButton(btn)
+            ? 'hdi-footer-btn--primary'
+            : 'hdi-footer-btn--ghost'
+        "
+        hover-class="hdi-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onWorkflowAction(btn)"
+      >
+        <text
+          class="hdi-footer-btn-txt"
+          :class="{
+            'hdi-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn),
+          }"
+        >
           {{ btn.operateName }}
         </text>
       </view>
     </view>
 
     <!-- 工作流退回/撤回：填写处理意见 -->
-    <u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
-      @close="onCloseRejectPopup">
+    <u-popup
+      :show="rejectPopupShow"
+      mode="center"
+      round="16"
+      :close-on-click-overlay="false"
+      @close="onCloseRejectPopup"
+    >
       <view class="hdi-reject-popup">
         <text class="hdi-reject-title">{{ rejectPopupTitle }}</text>
-        <textarea v-model="rejectComment" class="hdi-reject-input" :placeholder="rejectPopupPlaceholder"
-          placeholder-class="hdi-reject-ph" maxlength="500" :show-confirm-bar="false" />
+        <textarea
+          v-model="rejectComment"
+          class="hdi-reject-input"
+          :placeholder="rejectPopupPlaceholder"
+          placeholder-class="hdi-reject-ph"
+          maxlength="500"
+          :show-confirm-bar="false"
+        />
         <view class="hdi-reject-actions">
-          <view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active" :hover-stay-time="100"
-            @click="onCloseRejectPopup">
-            <text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">取消</text>
+          <view
+            class="hdi-reject-btn hdi-reject-btn--ghost"
+            hover-class="hdi-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onCloseRejectPopup"
+          >
+            <text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">{{
+              $t('common.cancel')
+            }}</text>
           </view>
-          <view class="hdi-reject-btn hdi-reject-btn--primary" hover-class="hdi-reject-btn--active"
-            :hover-stay-time="100" @click="onConfirmReject">
-            <text class="hdi-reject-btn-txt">确认</text>
+          <view
+            class="hdi-reject-btn hdi-reject-btn--primary"
+            hover-class="hdi-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onConfirmReject"
+          >
+            <text class="hdi-reject-btn-txt">{{ $t('common.confirm') }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" title="转交处理人" :default-user="transferDefaultUser"
-      @close="transferPickerShow = false" @confirm="onTransferConfirm" />
+    <org-account-picker-popup
+      :show="transferPickerShow"
+      :title="$t('device.hazardManage.transferHandler')"
+      :default-user="transferDefaultUser"
+      @close="transferPickerShow = false"
+      @confirm="onTransferConfirm"
+    />
   </view>
 </template>
 
@@ -121,6 +253,13 @@ import { API } from '@/api/index.js';
 import { buildBugReportOssDownloadUrl } from './utils/bug-report-attachment.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { userInfoStore } from '@/stores/user';
+import { $t } from '@/locale';
+import {
+  enumLabel,
+  getBugRepairTypeLabelMap,
+  getMajorLabelMap,
+  getProcessModeLabelMap,
+} from './utils/bug-report-enum.js';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import HiddenDangerProgress from './components/hidden-danger-progress.vue';
 import {
@@ -132,17 +271,18 @@ import {
   getWorkflowActionKind,
   getWorkflowButtons,
   isPrimaryWorkflowButton,
-  isWithdrawWorkflowButton
+  isWithdrawWorkflowButton,
 } from './utils/bug-report-workflow.js';
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
-
+const orgId = computed(
+  () => userInfo?.currentOrgId || userInfo?.orgUnit?.id || ''
+);
 
 const pageTabs = [
-  { key: 'detail', label: '隐患详情' },
-  { key: 'progress', label: '执行进度' }
+  { key: 'detail', label: $t('device.hazardManage.tabDetail') },
+  { key: 'progress', label: $t('device.hazardManage.tabProgress') },
 ];
 
 /** 页面状态：决定水印样式、展示区块与底部操作 */
@@ -153,29 +293,22 @@ const API_STATUS_TO_PAGE = { DAISHENHE: 'audit', YIYANSHOU: 'accepted' };
 
 const STATUS_META = {
   audit: {
-    stampText: '待审核',
+    stampText: $t('device.hazardManage.statusPendingAudit'),
     sectionKeys: ['info'],
     showWithdraw: true,
-    equipmentRequired: true
+    equipmentRequired: true,
   },
   accepted: {
-    stampText: '已验收',
+    stampText: $t('device.hazardManage.statusAccepted'),
     sectionKeys: ['info', 'audit', 'process'],
     showWithdraw: false,
-    equipmentRequired: true
-  }
+    equipmentRequired: true,
+  },
 };
 
-const ENUM_LABEL = {
-  PROCESS_MODE: {
-    LIJICHULI: '立即处理',
-    LIERUJIHUA: '列入计划',
-    HULVE: '忽略',
-    XIANCHANGYICHULI: '现场已处理'
-  },
-  BUG_REPAIR_TYPE: { WEIXIU: '维修', BAOYANG: '保养' },
-  MAJOR: { JIXIE: '机械', DIANQI: '电气', YIBIAO: '仪表', GONGYI: '工艺' }
-};
+const processModeLabelMap = getProcessModeLabelMap();
+const bugRepairTypeLabelMap = getBugRepairTypeLabelMap();
+const majorLabelMap = getMajorLabelMap();
 
 const activeTabKey = ref('detail');
 const recordId = ref('');
@@ -192,30 +325,26 @@ const rejectComment = ref('');
 const transferPickerShow = ref(false);
 const transferDefaultUser = ref([]);
 
-const personName = (acc) => acc?.personName || acc?.userName || '';
+const personName = acc => acc?.personName || acc?.userName || '';
 
-const enumLabel = (val, map) => {
-  if (val == null || val === '') return '';
-  if (typeof val === 'object') return val.name || val.label || map[val.code] || '';
-  return map[String(val).toUpperCase()] || String(val);
-};
-
-const formatDate = (value) => {
+const formatDate = value => {
   if (!value) return '';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  const p = (n) => String(n).padStart(2, '0');
+  const p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 };
 
 /** 附件包：图片列表 + 首条语音（no 转 OSS 地址） */
-const parseAttachments = (pkg) => {
-  const pad = (n) => String(n).padStart(2, '0');
+const parseAttachments = pkg => {
+  const pad = n => String(n).padStart(2, '0');
   const images = [];
   let audioUrl = '';
   let audioDuration = '';
   for (const att of pkg?.attachments || []) {
-    const url = buildBugReportOssDownloadUrl(att?.no) || buildOssDownloadUrl(att?.no || att?.url);
+    const url =
+      buildBugReportOssDownloadUrl(att?.no) ||
+      buildOssDownloadUrl(att?.no || att?.url);
     if (!url) continue;
     const type = String(att?.type || '').toLowerCase();
     if (type === 'picture') {
@@ -224,21 +353,24 @@ const parseAttachments = (pkg) => {
       audioUrl = url;
       const sec = Number(att?.duration ?? att?.fileDuration);
       if (sec > 0) {
-        audioDuration = sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
+        audioDuration =
+          sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
       }
     }
   }
   return { images, audioUrl, audioDuration };
 };
 
-const mapBugReportToDetail = (raw) => {
+const mapBugReportToDetail = raw => {
   if (!raw) return {};
-  const { images, audioUrl, audioDuration } = parseAttachments(raw.attachmentPackage);
+  const { images, audioUrl, audioDuration } = parseAttachments(
+    raw.attachmentPackage
+  );
   const eq = raw.equipment || {};
   const equipment =
     eq.code && eq.name ? `【${eq.code}】${eq.name}` : eq.code || eq.name || '';
   const task = raw.task || {};
-  const major = enumLabel(raw.major, ENUM_LABEL.MAJOR);
+  const major = enumLabel(raw.major, majorLabelMap);
 
   return {
     equipment,
@@ -252,20 +384,25 @@ const mapBugReportToDetail = (raw) => {
     audioDuration,
     audioUrl,
     images,
-    processMethod: enumLabel(raw.processMode, ENUM_LABEL.PROCESS_MODE),
-    repairType: enumLabel(raw.bugRepairType, ENUM_LABEL.BUG_REPAIR_TYPE),
+    processMethod: enumLabel(raw.processMode, processModeLabelMap),
+    repairType: enumLabel(raw.bugRepairType, bugRepairTypeLabelMap),
     auditSpecialty: major,
     faultInfo: raw.faultName || '',
     approver: personName(raw.approveByAccount) || personName(raw.approveBy),
     techAdvice: raw.suggestion || '',
     maintLeader: personName(raw.leadingAccount),
     maintStaff: task.accountNames || personName(task.actualExecutorAccount),
-    processTime: formatDate(task.maintTaskEndDate || raw.bugProcess?.actualHandleDate),
-    processMeasure: task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || ''
+    processTime: formatDate(
+      task.maintTaskEndDate || raw.bugProcess?.actualHandleDate
+    ),
+    processMeasure:
+      task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || '',
   };
 };
 
-const pageMeta = computed(() => STATUS_META[pageStatus.value] || STATUS_META.accepted);
+const pageMeta = computed(
+  () => STATUS_META[pageStatus.value] || STATUS_META.accepted
+);
 const statusStampText = computed(() => pageMeta.value.stampText);
 /** 创建人且待审核：展示撤回 */
 const showWithdrawBtn = computed(() =>
@@ -277,12 +414,14 @@ const showGoBackBtn = computed(() =>
 );
 const rejectPopupTitle = computed(() => {
   if (isGoBackAction.value) {
-    return '退回';
+    return $t('device.hazardManage.goBack');
   }
-  return pendingAction.value?.operateName || '退回';
+  return pendingAction.value?.operateName || $t('device.hazardManage.goBack');
 });
 const rejectPopupPlaceholder = computed(() =>
-  isGoBackAction.value ? '请输入退回原因' : '请输入处理意见'
+  isGoBackAction.value
+    ? $t('device.hazardManage.goBackReasonPh')
+    : $t('device.hazardManage.commentPh')
 );
 
 /** 工作流按钮：与底部固定「撤回」去重，避免 repeal 类按钮重复展示 */
@@ -291,11 +430,14 @@ const workflowButtons = computed(() => {
   if (!showWithdrawBtn.value) {
     return buttons;
   }
-  return buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
+  return buttons.filter(btn => !isWithdrawWorkflowButton(btn));
 });
 
 const showFooter = computed(
-  () => showWithdrawBtn.value || showGoBackBtn.value || workflowButtons.value.length > 0
+  () =>
+    showWithdrawBtn.value ||
+    showGoBackBtn.value ||
+    workflowButtons.value.length > 0
 );
 
 const detailSections = computed(() => {
@@ -305,66 +447,97 @@ const detailSections = computed(() => {
   const defs = {
     info: {
       key: 'info',
-      title: '隐患信息',
+      title: $t('device.hazardManage.sectionInfo'),
       expanded: exp.info,
       fields: [
-        { label: '设备', value: d.equipment, required: meta.equipmentRequired },
-        { label: '故障部位', value: d.faultPart },
-        { label: '发现人', value: d.discoverer },
-        { label: '发现时间', value: d.discoverTime },
-        { label: '发现地点', value: d.discoverPlace },
-        { label: '专业', value: d.specialty },
-        { label: '期望处理时间', value: d.expectedTime },
         {
-          label: '症状',
+          label: $t('device.repairTaskEquipment'),
+          value: d.equipment,
+          required: meta.equipmentRequired,
+        },
+        { label: $t('device.hazardManage.faultPosition'), value: d.faultPart },
+        { label: $t('device.hazardDiscoverer'), value: d.discoverer },
+        { label: $t('device.hazardDiscoverTime'), value: d.discoverTime },
+        { label: $t('device.hazardManage.discoverPlace'), value: d.discoverPlace },
+        { label: $t('device.repairTaskSpecialty'), value: d.specialty },
+        {
+          label: $t('device.hazardManage.expectedHandleTime'),
+          value: d.expectedTime,
+        },
+        {
+          label: $t('device.hazardManage.symptom'),
           value: d.symptom,
           block: true,
-          audio: d.audioDuration ? { duration: d.audioDuration, url: d.audioUrl } : null,
-          images: d.images || []
-        }
-      ]
+          audio: d.audioDuration
+            ? { duration: d.audioDuration, url: d.audioUrl }
+            : null,
+          images: d.images || [],
+        },
+      ],
     },
     audit: {
       key: 'audit',
-      title: '隐患审核',
+      title: $t('device.hazardManage.sectionAudit'),
       expanded: exp.audit,
       fields: [
-        { label: '处理方式', value: d.processMethod, required: true, tip: true },
-        { label: '维修类型', value: d.repairType },
-        { label: '专业', value: d.auditSpecialty },
-        { label: '故障信息', value: d.faultInfo },
-        { label: '审批人', value: d.approver },
-        { label: '技术建议', value: d.techAdvice, block: true }
-      ]
+        {
+          label: $t('device.hazardManage.processMethod'),
+          value: d.processMethod,
+          required: true,
+          tip: true,
+        },
+        { label: $t('device.hazardManage.repairType'), value: d.repairType },
+        { label: $t('device.repairTaskSpecialty'), value: d.auditSpecialty },
+        { label: $t('device.hazardManage.faultInfo'), value: d.faultInfo },
+        { label: $t('device.hazardManage.approver'), value: d.approver },
+        {
+          label: $t('device.hazardManage.techAdvice'),
+          value: d.techAdvice,
+          block: true,
+        },
+      ],
     },
     process: {
       key: 'process',
-      title: '隐患处理',
+      title: $t('device.hazardManage.sectionProcess'),
       expanded: exp.process,
       fields: [
-        { label: '维修负责人', value: d.maintLeader, required: true },
-        { label: '维修人员', value: d.maintStaff },
-        { label: '处理时间', value: d.processTime },
-        { label: '处理措施', value: d.processMeasure, block: true }
-      ]
-    }
+        {
+          label: $t('device.repairPendingExecMaintLeader'),
+          value: d.maintLeader,
+          required: true,
+        },
+        { label: $t('device.hazardManage.maintStaff'), value: d.maintStaff },
+        { label: $t('device.hazardManage.processTime'), value: d.processTime },
+        {
+          label: $t('device.hazardManage.processMeasure'),
+          value: d.processMeasure,
+          block: true,
+        },
+      ],
+    },
   };
-  return meta.sectionKeys.map((key) => defs[key]);
+  return meta.sectionKeys.map(key => defs[key]);
 });
 
-const toggleSection = (key) => {
+const toggleSection = key => {
   sectionExpanded.value[key] = !sectionExpanded.value[key];
 };
 
-const onFieldTip = (field) => {
-  uni.showToast({ title: `${field.label}说明（待接入）`, icon: 'none' });
+const onFieldTip = field => {
+  uni.showToast({
+    title: $t('device.hazardManage.fieldTipPending', { label: field.label }),
+    icon: 'none',
+  });
 };
 
 const onAudioTap = () => {
   isAudioPlaying.value = !isAudioPlaying.value;
   uni.showToast({
-    title: isAudioPlaying.value ? '语音播放（待接入）' : '已暂停',
-    icon: 'none'
+    title: isAudioPlaying.value
+      ? $t('device.hazardManage.voicePlayPending')
+      : $t('device.hazardManage.paused'),
+    icon: 'none',
   });
 };
 
@@ -386,8 +559,11 @@ const markListNeedRefresh = () => {
   uni.setStorageSync('hiddenDangerListNeedRefresh', true);
 };
 
-const finishWorkflowSuccess = (message) => {
-  uni.showToast({ title: message || '提交成功', icon: 'success' });
+const finishWorkflowSuccess = message => {
+  uni.showToast({
+    title: message || $t('device.hazardManage.submitSuccess'),
+    icon: 'success',
+  });
   markListNeedRefresh();
   setTimeout(() => {
     uni.navigateBack();
@@ -400,15 +576,15 @@ const submitWorkflow = async ({ button, comment, handlers }) => {
     workFlowDef: workFlowDef.value,
     report: info.value,
     comment,
-    handlers
+    handlers,
   });
   if (res?.status !== 'success') {
-    throw new Error(res?.message || '流程提交失败');
+    throw new Error(res?.message || $t('device.hazardManage.workflowSubmitFail'));
   }
   return res;
 };
 
-const onWorkflowAction = async (button) => {
+const onWorkflowAction = async button => {
   if (isSubmitting.value || !button) {
     return;
   }
@@ -416,12 +592,17 @@ const onWorkflowAction = async (button) => {
 
   if (kind === 'approve' || kind === 'other') {
     isSubmitting.value = true;
-    uni.showLoading({ title: '提交中...', mask: true });
+    uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
     try {
       await submitWorkflow({ button });
-      finishWorkflowSuccess(button.operateName || '提交成功');
+      finishWorkflowSuccess(
+        button.operateName || $t('device.hazardManage.submitSuccess')
+      );
     } catch (err) {
-      uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+      uni.showToast({
+        title: err?.message || $t('device.hazardManage.submitFail'),
+        icon: 'none',
+      });
     } finally {
       uni.hideLoading();
       isSubmitting.value = false;
@@ -451,7 +632,10 @@ const onCloseRejectPopup = () => {
 
 const onGoBack = () => {
   if (!info.value?.id) {
-    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.recordMissing'),
+      icon: 'none',
+    });
     return;
   }
   isGoBackAction.value = true;
@@ -463,22 +647,28 @@ const onGoBack = () => {
 const submitGoBack = async () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
-    uni.showToast({ title: '退回原因不能为空', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.goBackReasonRequired'),
+      icon: 'none',
+    });
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     const params = buildGoBackParams(info.value, comment);
     const res = await API.hiddenDanger.goBackReport(params);
     if (res?.status !== 'success') {
-      throw new Error(res?.message || '退回失败');
+      throw new Error(res?.message || $t('device.hazardManage.goBackFail'));
     }
     rejectPopupShow.value = false;
     isGoBackAction.value = false;
-    finishWorkflowSuccess('退回成功');
+    finishWorkflowSuccess($t('device.hazardManage.goBackSuccess'));
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.hazardManage.goBackFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -497,16 +687,19 @@ const onConfirmReject = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
-      comment: rejectComment.value
+      comment: rejectComment.value,
     });
     rejectPopupShow.value = false;
-    finishWorkflowSuccess(pendingAction.value.operateName || '已退回');
+    finishWorkflowSuccess(pendingAction.value.operateName);
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.hazardManage.goBackFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -514,7 +707,7 @@ const onConfirmReject = async () => {
   }
 };
 
-const onTransferConfirm = async (user) => {
+const onTransferConfirm = async user => {
   transferPickerShow.value = false;
   if (!pendingAction.value || !user?.id) {
     pendingAction.value = null;
@@ -524,15 +717,20 @@ const onTransferConfirm = async (user) => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
-      handlers: [{ userIds: [user.id] }]
+      handlers: [{ userIds: [user.id] }],
     });
-    finishWorkflowSuccess(pendingAction.value.operateName || '转交成功');
+    finishWorkflowSuccess(
+      pendingAction.value.operateName || $t('device.repairTransferSuccess')
+    );
   } catch (err) {
-    uni.showToast({ title: err?.message || '转交失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.repairTransferFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -540,76 +738,99 @@ const onTransferConfirm = async (user) => {
   }
 };
 
-const loadWorkflow = async (report) => {
+const loadWorkflow = async report => {
   if (!orgId.value || !report) {
     workFlowDef.value = null;
     return;
   }
   workFlowDef.value = await fetchBugReportWorkflow({
     report,
-    orgId: orgId.value
+    orgId: orgId.value,
   });
 };
 
 const onWithdraw = () => {
   if (!info.value?.id) {
-    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.recordMissing'),
+      icon: 'none',
+    });
     return;
   }
   uni.showModal({
-    title: '提示',
-    content: '确认撤回该隐患记录？',
-    success: async (res) => {
+    title: $t('device.hazardManage.tip'),
+    content: $t('device.hazardManage.confirmWithdraw'),
+    success: async res => {
       if (!res.confirm) {
         return;
       }
-      uni.showLoading({ title: '撤回中...', mask: true });
+      uni.showLoading({
+        title: $t('device.hazardManage.withdrawing'),
+        mask: true,
+      });
       try {
         const params = buildWithdrawParams();
         const withdrawRes = await API.hiddenDanger.goWithdraw(params);
         if (withdrawRes?.status !== 'success') {
-          uni.showToast({ title: withdrawRes?.message || '撤回隐患记录失败', icon: 'none' });
+          uni.showToast({
+            title:
+              withdrawRes?.message || $t('device.hazardManage.withdrawFail'),
+            icon: 'none',
+          });
           return;
         }
-        uni.showToast({ title: '撤回成功', icon: 'success' });
+        uni.showToast({
+          title: $t('device.hazardManage.withdrawSuccess'),
+          icon: 'success',
+        });
         markListNeedRefresh();
         setTimeout(() => {
           uni.navigateBack();
         }, 1500);
       } catch (err) {
         console.error('[hidden-danger-information] withdraw failed', err);
-        uni.showToast({ title: '撤回隐患记录失败', icon: 'none' });
+        uni.showToast({
+          title: $t('device.hazardManage.withdrawFail'),
+          icon: 'none',
+        });
       } finally {
         uni.hideLoading();
       }
-    }
+    },
   });
 };
 
-onLoad((options) => {
+function initHiddenDangerInformationPage(options) {
   recordId.value = options?.id || '';
   if (options?.status && STATUS_META[options.status]) {
     pageStatus.value = options.status;
   }
   loadReportsInfo(options?.status);
-});
+}
 
 const info = ref({});
-const loadReportsInfo = async (queryStatus) => {
+const loadReportsInfo = async queryStatus => {
   if (!recordId.value) {
-    uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.recordIdMissing'),
+      icon: 'none',
+    });
     return;
   }
 
-  uni.showLoading({ title: '加载中...', mask: true });
+  uni.showLoading({ title: $t('device.loading'), mask: true });
   try {
     const res = await API.hiddenDanger.getReportsInfo(recordId.value);
     if (res?.status !== 'success' || !res?.data) {
-      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      uni.showToast({
+        title: res?.message || $t('device.hazardManage.loadDetailFail'),
+        icon: 'none',
+      });
       return;
     }
     if (!queryStatus || !STATUS_META[queryStatus]) {
-      const mapped = API_STATUS_TO_PAGE[String(res.data.status || '').toUpperCase()];
+      const mapped =
+        API_STATUS_TO_PAGE[String(res.data.status || '').toUpperCase()];
       if (mapped) pageStatus.value = mapped;
     }
     info.value = res.data;
@@ -621,11 +842,28 @@ const loadReportsInfo = async (queryStatus) => {
     // debugger
   } catch (err) {
     console.error('[hidden-danger-information] load detail failed', err);
-    uni.showToast({ title: '加载隐患详情失败', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.loadDetailFail'),
+      icon: 'none',
+    });
   } finally {
     // pageLoading.value = false;
     uni.hideLoading();
   }
+};
+
+hiddenDangerInformationPageApi.initHiddenDangerInformationPage =
+  initHiddenDangerInformationPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const hiddenDangerInformationPageApi = {};
+
+export default {
+  onLoad(options) {
+    hiddenDangerInformationPageApi.initHiddenDangerInformationPage?.(options);
+  },
 };
 </script>
 
@@ -810,7 +1048,7 @@ const loadReportsInfo = async (queryStatus) => {
   border-top: none;
 }
 
-.hdi-page--audit .hdi-field+.hdi-field::before {
+.hdi-page--audit .hdi-field + .hdi-field::before {
   content: '';
   position: absolute;
   top: 0;

@@ -12,7 +12,12 @@
 
       <view class="hl-search-row">
         <view class="hl-search-box">
-          <u-icon class="hl-search-icon" name="search" size="32rpx" color="#999999" />
+          <u-icon
+            class="hl-search-icon"
+            name="search"
+            size="32rpx"
+            color="#999999"
+          />
           <input
             v-model="searchKeyword"
             class="hl-search-input"
@@ -22,12 +27,28 @@
             placeholder-class="hl-search-ph"
             @confirm="onSearchConfirm"
           />
-          <view class="hl-search-btn" hover-class="hl-search-btn--active" :hover-stay-time="100" @click="onSearchConfirm">
-            <text class="hl-search-btn-txt">{{ $t('device.repairSearch') }}</text>
+          <view
+            class="hl-search-btn"
+            hover-class="hl-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
+            <text class="hl-search-btn-txt">{{
+              $t('device.repairSearch')
+            }}</text>
           </view>
         </view>
-        <view class="hl-scan-wrap" hover-class="hl-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="hl-scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" />
+        <view
+          class="hl-scan-wrap"
+          hover-class="hl-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="hl-scan-icon"
+            src="/static/image/topbar/scan.svg"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
@@ -66,7 +87,11 @@
           </view>
 
           <view v-else-if="recordList.length === 0" class="hl-empty">
-            <u-empty mode="list" :text="$t('device.hazardEmptyList')" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="$t('device.hazardEmptyList')"
+              margin-top="80"
+            />
           </view>
 
           <template v-else>
@@ -80,25 +105,37 @@
             >
               <view class="hl-card-head">
                 <text class="hl-card-title">{{ item.equipmentTitle }}</text>
-                <view v-if="item.statusLabel" class="hl-tag" :class="item.statusTagClass">
+                <view
+                  v-if="item.statusLabel"
+                  class="hl-tag"
+                  :class="item.statusTagClass"
+                >
                   <text class="hl-tag-txt">{{ item.statusLabel }}</text>
                 </view>
               </view>
 
               <view class="hl-card-row">
-                <text class="hl-row-label">{{ $t('device.hazardDiscoverer') }}</text>
+                <text class="hl-row-label">{{
+                  $t('device.hazardDiscoverer')
+                }}</text>
                 <text class="hl-row-value">{{ item.discoverer }}</text>
               </view>
 
               <view class="hl-card-row">
-                <text class="hl-row-label">{{ $t('device.hazardDiscoverTime') }}</text>
+                <text class="hl-row-label">{{
+                  $t('device.hazardDiscoverTime')
+                }}</text>
                 <text class="hl-row-value">{{ item.discoverTimeText }}</text>
               </view>
 
               <view class="hl-card-row">
-                <text class="hl-row-label">{{ $t('device.hazardSymptomTime') }}</text>
+                <text class="hl-row-label">{{
+                  $t('device.hazardSymptomTime')
+                }}</text>
                 <view class="hl-row-value-wrap">
-                  <text class="hl-row-value">{{ getSymptomDisplay(item) }}</text>
+                  <text class="hl-row-value">{{
+                    getSymptomDisplay(item)
+                  }}</text>
                   <view
                     v-if="shouldShowSymptomExpand(item)"
                     class="hl-row-expand"
@@ -106,15 +143,23 @@
                     :hover-stay-time="100"
                     @click.stop="toggleSymptomExpand(item.id)"
                   >
-                    <u-icon name="arrow-right-double" size="28rpx" color="#1677ff" />
+                    <u-icon
+                      name="arrow-right-double"
+                      size="28rpx"
+                      color="#1677ff"
+                    />
                   </view>
                 </view>
               </view>
             </view>
 
             <view v-if="recordList.length" class="hl-load-more">
-              <text v-if="noMore" class="hl-load-more-txt">{{ $t('device.repairNoMore') }}</text>
-              <text v-else-if="loadMoreLoading" class="hl-load-more-txt">{{ $t('device.repairLoadingMore') }}</text>
+              <text v-if="noMore" class="hl-load-more-txt">{{
+                $t('device.repairNoMore')
+              }}</text>
+              <text v-else-if="loadMoreLoading" class="hl-load-more-txt">{{
+                $t('device.repairLoadingMore')
+              }}</text>
             </view>
           </template>
         </view>
@@ -128,7 +173,10 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
-import { useStatQuery, STAT_HAZARD_LIST_CONTEXT_KEY } from './composables/use-stat-query.js';
+import {
+  useStatQuery,
+  STAT_HAZARD_LIST_CONTEXT_KEY,
+} from './composables/use-stat-query.js';
 import {
   buildHazardSearchRequest,
   normalizeHazardItem,
@@ -142,7 +190,10 @@ const userStore = userInfoStore();
 const statQuery = useStatQuery();
 const { dateRange, selectedObject, curSpan, currentDate } = statQuery;
 
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () =>
+    userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+);
 
 const searchKeyword = ref('');
 const activeTabKey = ref('processed');
@@ -154,6 +205,9 @@ const refresherTriggered = ref(false);
 const currentPage = ref(0);
 const pageSize = 15;
 const expandedSymptomIds = ref({});
+const hazardMajor = ref(null);
+const equipmentCode = ref('');
+const faultName = ref('');
 
 const tabs = computed(() => [
   { key: 'all', label: t('device.taskStatAllScope') },
@@ -221,9 +275,12 @@ async function fetchList(isRefresh = false) {
         statusTab: activeTabKey.value,
         dateRange: dateRange.value,
         selectedObject: selectedObject.value,
+        hazardMajor: hazardMajor.value,
+        equipmentCode: equipmentCode.value,
+        faultName: faultName.value,
       },
       currentPage.value,
-      pageSize,
+      pageSize
     );
 
     if (!request) {
@@ -258,8 +315,15 @@ async function fetchList(isRefresh = false) {
   }
 }
 
+function clearHazardDrillContext() {
+  hazardMajor.value = null;
+  equipmentCode.value = '';
+  faultName.value = '';
+}
+
 function onTabChange(key) {
   if (activeTabKey.value === key) return;
+  clearHazardDrillContext();
   activeTabKey.value = key;
   fetchList(true);
 }
@@ -327,14 +391,40 @@ function readHazardListContext() {
   if (cached.currentDate) {
     currentDate.value = cached.currentDate;
   }
+  if (cached.statusTab) {
+    activeTabKey.value = cached.statusTab;
+  }
+  if (cached.hazardMajor != null) {
+    hazardMajor.value = cached.hazardMajor;
+  }
+  if (cached.equipmentCode) {
+    equipmentCode.value = cached.equipmentCode;
+  }
+  if (cached.faultName) {
+    faultName.value = cached.faultName;
+  }
   uni.removeStorageSync(STAT_HAZARD_LIST_CONTEXT_KEY);
 }
 
-onLoad(options => {
+function initStatHiddenDangerListPage(options) {
   applyRouteOptions(options || {});
   readHazardListContext();
   fetchList(true);
-});
+}
+
+statHiddenDangerListPageApi.initStatHiddenDangerListPage =
+  initStatHiddenDangerListPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const statHiddenDangerListPageApi = {};
+
+export default {
+  onLoad(options) {
+    statHiddenDangerListPageApi.initStatHiddenDangerListPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>

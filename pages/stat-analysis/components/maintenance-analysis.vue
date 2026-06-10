@@ -6,15 +6,32 @@
 
     <template v-else>
       <view class="card">
-        <text class="card-title">{{ $t('device.maintStatReminderTitle') }}</text>
+        <text class="card-title">{{
+          $t('device.maintStatReminderTitle')
+        }}</text>
         <view class="reminder-panel">
-          <StatDonutChart variant="maint-reminder" :segments="filterVisibleSegments(reminderStat.items)"
-            height="360rpx" />
+          <StatDonutChart
+            variant="maint-reminder"
+            :segments="filterVisibleSegments(reminderStat.items)"
+            height="360rpx"
+            @segment-click="onReminderSegmentClick"
+          />
           <view class="reminder-legend">
-            <view v-for="item in reminderStat.items" :key="item.key" class="reminder-legend__item"
-              :class="{ 'reminder-legend__item--inactive': isLegendHidden(item.key) }"
-              hover-class="reminder-legend__item--hover" :hover-stay-time="100" @click="toggleLegend(item.key)">
-              <view class="reminder-legend__dot" :style="{ backgroundColor: item.color }" />
+            <view
+              v-for="item in reminderStat.items"
+              :key="item.key"
+              class="reminder-legend__item"
+              :class="{
+                'reminder-legend__item--inactive': isLegendHidden(item.key),
+              }"
+              hover-class="reminder-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend(item.key)"
+            >
+              <view
+                class="reminder-legend__dot"
+                :style="{ backgroundColor: item.color }"
+              />
               <view class="reminder-legend__content">
                 <text class="reminder-legend__label">{{ item.label }}</text>
                 <text class="reminder-legend__value">{{ item.count }}</text>
@@ -26,34 +43,62 @@
 
       <view class="card card--last">
         <view class="card-head">
-          <text class="card-title">{{ $t('device.maintStatOilTitle') }} {{ $t('device.maintStatOilTopN') }}</text>
+          <text class="card-title"
+            >{{ $t('device.maintStatOilTitle') }}
+            {{ $t('device.maintStatOilTopN') }}</text
+          >
           <view class="oil-legend">
-            <view v-for="item in oilStat.legend" :key="item.key" class="oil-legend__item"
-              :class="{ 'oil-legend__item--inactive': isLegendHidden(item.key) }" hover-class="oil-legend__item--hover"
-              :hover-stay-time="100" @click="toggleLegend(item.key)">
-              <view class="oil-legend__rect" :style="{ backgroundColor: item.color }" />
+            <view
+              v-for="item in oilStat.legend"
+              :key="item.key"
+              class="oil-legend__item"
+              :class="{
+                'oil-legend__item--inactive': isLegendHidden(item.key),
+              }"
+              hover-class="oil-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend(item.key)"
+            >
+              <view
+                class="oil-legend__rect"
+                :style="{ backgroundColor: item.color }"
+              />
               <text class="oil-legend__text">{{ item.label }}</text>
             </view>
           </view>
         </view>
 
-        <view v-if="!oilStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-if="!oilStat.items.length" class="empty-text">{{
+          $t('device.taskStatNoData')
+        }}</view>
         <view v-else class="oil-list">
-          <view v-for="(item, index) in oilStat.items" :key="index" class="oil-item">
+          <view
+            v-for="(item, index) in oilStat.items"
+            :key="index"
+            class="oil-item"
+            hover-class="oil-item--hover"
+            :hover-stay-time="100"
+            @click="onOilItemClick(item)"
+          >
             <text class="oil-item__name">{{ item.name }}</text>
             <view class="oil-bars">
               <view v-if="!isLegendHidden('standard')" class="oil-bar-row">
-                <view class="oil-bar oil-bar--standard" :style="buildBarStyle(item.standard, visibleOilMaxValue)" />
+                <view
+                  class="oil-bar oil-bar--standard"
+                  :style="buildBarStyle(item.standard, visibleOilMaxValue)"
+                />
               </view>
               <view v-if="!isLegendHidden('actual')" class="oil-bar-row">
-                <view class="oil-bar oil-bar--actual" :style="buildBarStyle(item.actual, visibleOilMaxValue)" />
+                <view
+                  class="oil-bar oil-bar--actual"
+                  :style="buildBarStyle(item.actual, visibleOilMaxValue)"
+                />
               </view>
             </view>
           </view>
         </view>
       </view>
     </template>
-
   </StatContentScroll>
 </template>
 
@@ -62,7 +107,10 @@ import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { calcPercent } from '@/utils/stat-date.js';
-import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import {
+  STAT_QUERY_KEY,
+  STAT_WORK_ORDER_LIST_CONTEXT_KEY,
+} from '../composables/use-stat-query.js';
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
@@ -128,8 +176,16 @@ function createEmptyOilStat() {
   return {
     maxValue: 1,
     legend: [
-      { key: 'standard', label: t('device.maintStatStandardUsage'), color: '#1ec7c3' },
-      { key: 'actual', label: t('device.maintStatActualUsage'), color: '#1677ff' },
+      {
+        key: 'standard',
+        label: t('device.maintStatStandardUsage'),
+        color: '#1ec7c3',
+      },
+      {
+        key: 'actual',
+        label: t('device.maintStatActualUsage'),
+        color: '#1677ff',
+      },
     ],
     items: [],
   };
@@ -182,15 +238,27 @@ function mapOilStat(data) {
   const actualKey = consume.dimensions[2];
   const items = consume.source.map(row => ({
     name: row[nameKey] || '',
+    code: row.code || '',
     standard: Number(row[standardKey] || 0),
     actual: Number(row[actualKey] || 0),
   }));
-  const maxValue = Math.max(...items.flatMap(item => [item.standard, item.actual]), 1);
+  const maxValue = Math.max(
+    ...items.flatMap(item => [item.standard, item.actual]),
+    1
+  );
   oilStat.value = {
     maxValue,
     legend: [
-      { key: 'standard', label: standardKey || t('device.maintStatStandardUsage'), color: '#1ec7c3' },
-      { key: 'actual', label: actualKey || t('device.maintStatActualUsage'), color: '#1677ff' },
+      {
+        key: 'standard',
+        label: standardKey || t('device.maintStatStandardUsage'),
+        color: '#1ec7c3',
+      },
+      {
+        key: 'actual',
+        label: actualKey || t('device.maintStatActualUsage'),
+        color: '#1677ff',
+      },
     ],
     items,
   };
@@ -216,6 +284,47 @@ async function loadData() {
   } finally {
     loading.value = false;
   }
+}
+
+const MAINT_REMINDER_DRILL_MAP = {
+  soon: { maintReminderKey: 'soon', statusFilter: 'pending' },
+  expired: { maintReminderKey: 'expired', statusFilter: 'pending' },
+  finished: { maintReminderKey: 'finished', statusFilter: 'done' },
+};
+
+function navigateToMaintWorkOrderList(drillContext) {
+  if (!statQuery) return;
+
+  uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
+    selectedObject: statQuery.selectedObject.value,
+    curSpan: statQuery.curSpan.value,
+    currentDate: statQuery.currentDate.value,
+    typeTab: 'maintenance',
+    drillSource: 'maintAnalysis',
+    ...drillContext,
+    time: Date.now(),
+  });
+
+  const statusQuery = drillContext.statusFilter
+    ? `&status=${drillContext.statusFilter}`
+    : '';
+  uni.navigateTo({
+    url: `/pages/stat-analysis/work-order-list/work-order-list?tab=maintenance${statusQuery}`,
+  });
+}
+
+function onReminderSegmentClick({ key }) {
+  const drillContext = MAINT_REMINDER_DRILL_MAP[key];
+  if (!drillContext) return;
+  navigateToMaintWorkOrderList(drillContext);
+}
+
+function onOilItemClick(item) {
+  if (!item?.code) return;
+  navigateToMaintWorkOrderList({
+    materialCode: item.code,
+    statusFilter: 'done',
+  });
 }
 
 watch(
@@ -386,6 +495,14 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 32rpx;
+}
+
+.oil-item {
+  cursor: pointer;
+}
+
+.oil-item--hover {
+  opacity: 0.92;
 }
 
 .oil-item__name {

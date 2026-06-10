@@ -1,37 +1,85 @@
 <template>
   <view v-if="visible" class="rwf-footer" :class="footerLayoutClass">
-    <view v-if="showTransfer" class="rwf-footer-btn rwf-footer-btn--ghost" hover-class="rwf-footer-btn--active"
-      :hover-stay-time="100" @click="$emit('transfer')">
-      <text class="rwf-footer-btn-txt rwf-footer-btn-txt--ghost">{{ transferLabel }}</text>
+    <view
+      v-if="showTransfer"
+      class="rwf-footer-btn rwf-footer-btn--ghost"
+      hover-class="rwf-footer-btn--active"
+      :hover-stay-time="100"
+      @click="$emit('transfer')"
+    >
+      <text class="rwf-footer-btn-txt rwf-footer-btn-txt--ghost">{{
+        transferLabel
+      }}</text>
     </view>
-    <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="rwf-footer-btn"
-      :class="isPrimaryWorkflowButton(btn) ? 'rwf-footer-btn--primary' : 'rwf-footer-btn--ghost'"
-      hover-class="rwf-footer-btn--active" :hover-stay-time="100" @click="handleWorkflowButtonTap(btn)">
-      <text class="rwf-footer-btn-txt" :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+    <view
+      v-for="btn in workflowButtons"
+      :key="btn.id || btn.operateVal"
+      class="rwf-footer-btn"
+      :class="
+        isPrimaryWorkflowButton(btn)
+          ? 'rwf-footer-btn--primary'
+          : 'rwf-footer-btn--ghost'
+      "
+      hover-class="rwf-footer-btn--active"
+      :hover-stay-time="100"
+      @click="handleWorkflowButtonTap(btn)"
+    >
+      <text
+        class="rwf-footer-btn-txt"
+        :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }"
+      >
         {{ btn.operateName }}
       </text>
     </view>
-    <u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
-      @close="onCloseRejectPopup">
+    <u-popup
+      :show="rejectPopupShow"
+      mode="center"
+      round="16"
+      :close-on-click-overlay="false"
+      @close="onCloseRejectPopup"
+    >
       <view class="rwf-reject-popup">
         <text class="rwf-reject-title">{{ rejectPopupTitle }}</text>
-        <textarea v-model="rejectComment" class="rwf-reject-input" :placeholder="rejectPopupPlaceholder"
-          placeholder-class="rwf-reject-ph" maxlength="500" :show-confirm-bar="false" />
+        <textarea
+          v-model="rejectComment"
+          class="rwf-reject-input"
+          :placeholder="rejectPopupPlaceholder"
+          placeholder-class="rwf-reject-ph"
+          maxlength="500"
+          :show-confirm-bar="false"
+        />
         <view class="rwf-reject-actions">
-          <view class="rwf-reject-btn rwf-reject-btn--ghost" hover-class="rwf-reject-btn--active" :hover-stay-time="100"
-            @click="onCloseRejectPopup">
-            <text class="rwf-reject-btn-txt rwf-reject-btn-txt--ghost">{{ $t('common.cancel') }}</text>
+          <view
+            class="rwf-reject-btn rwf-reject-btn--ghost"
+            hover-class="rwf-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onCloseRejectPopup"
+          >
+            <text class="rwf-reject-btn-txt rwf-reject-btn-txt--ghost">{{
+              $t('common.cancel')
+            }}</text>
           </view>
-          <view class="rwf-reject-btn rwf-reject-btn--primary" hover-class="rwf-reject-btn--active" :hover-stay-time="100"
-            @click="onConfirmReject">
-            <text class="rwf-reject-btn-txt">{{ $t('device.repairConfirm') }}</text>
+          <view
+            class="rwf-reject-btn rwf-reject-btn--primary"
+            hover-class="rwf-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onConfirmReject"
+          >
+            <text class="rwf-reject-btn-txt">{{
+              $t('device.repairConfirm')
+            }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" :title="transferPickerTitle"
-      :default-user="transferDefaultUser" @close="transferPickerShow = false" @confirm="onTransferConfirm" />
+    <org-account-picker-popup
+      :show="transferPickerShow"
+      :title="transferPickerTitle"
+      :default-user="transferDefaultUser"
+      @close="transferPickerShow = false"
+      @confirm="onTransferConfirm"
+    />
   </view>
 </template>
 
@@ -60,7 +108,12 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['transfer', 'workflow-click', 'reject-confirm', 'transfer-confirm']);
+const emit = defineEmits([
+  'transfer',
+  'workflow-click',
+  'reject-confirm',
+  'transfer-confirm',
+]);
 
 const { t: $t } = useI18n();
 
@@ -76,7 +129,9 @@ const transferPickerTitle = computed(
 );
 
 const visible = computed(
-  () => props.showTransfer || (props.workflowButtons && props.workflowButtons.length > 0)
+  () =>
+    props.showTransfer ||
+    (props.workflowButtons && props.workflowButtons.length > 0)
 );
 
 /** 底栏按钮总数（转交 + 工作流） */
@@ -96,20 +151,24 @@ const footerLayoutClass = computed(() =>
 );
 
 const rejectPopupTitle = computed(
-  () => pendingRejectButton.value?.operateName || $t('device.repairPendingExecSubmitAudit')
+  () =>
+    pendingRejectButton.value?.operateName ||
+    $t('device.repairPendingExecSubmitAudit')
 );
 
-const rejectPopupPlaceholder = computed(() => '请输入处理意见');
+const rejectPopupPlaceholder = computed(() =>
+  $t('device.repairWorkflowCommentRequired')
+);
 
 /** 由页面在点击退回/撤回类按钮时调用 */
-const openRejectPopup = (button) => {
+const openRejectPopup = button => {
   pendingRejectButton.value = button;
   rejectComment.value = '';
   rejectPopupShow.value = true;
 };
 
 /** 由页面在点击工作流转交时调用 */
-const openTransferPicker = (button) => {
+const openTransferPicker = button => {
   pendingTransferButton.value = button;
   transferDefaultUser.value = [];
   transferPickerShow.value = true;
@@ -123,7 +182,10 @@ const onCloseRejectPopup = () => {
 const onConfirmReject = () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
-    uni.showToast({ title: '请输入处理意见', icon: 'none' });
+    uni.showToast({
+      title: $t('device.repairWorkflowCommentRequired'),
+      icon: 'none',
+    });
     return;
   }
   emit('reject-confirm', {
@@ -133,7 +195,7 @@ const onConfirmReject = () => {
   onCloseRejectPopup();
 };
 
-const onTransferConfirm = (users) => {
+const onTransferConfirm = users => {
   transferPickerShow.value = false;
   const user = users && users[0];
   if (!pendingTransferButton.value || !user?.id) {
@@ -148,7 +210,7 @@ const onTransferConfirm = (users) => {
 };
 
 /** 页面 onWorkflowButtonClick 可先判断类型再调此方法 */
-const handleWorkflowButtonTap = (button) => {
+const handleWorkflowButtonTap = button => {
   if (!button) {
     return;
   }

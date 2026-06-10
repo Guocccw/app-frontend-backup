@@ -18,22 +18,36 @@
         </view>
 
         <view v-else-if="!taskList.length" class="task-popup__empty">
-          <u-empty mode="list" :text="$t('device.taskStatNoData')" margin-top="40" />
+          <u-empty
+            mode="list"
+            :text="$t('device.taskStatNoData')"
+            margin-top="40"
+          />
         </view>
 
         <template v-else>
           <view v-for="item in taskList" :key="item.id" class="task-item">
             <text class="task-item__title">{{ item.title }}</text>
             <view class="task-item__row">
-              <text class="task-item__label">{{ $t('device.taskStatLeader') }}</text>
-              <text class="task-item__value">{{ item.leaderName || '--' }}</text>
+              <text class="task-item__label">{{
+                $t('device.taskStatLeader')
+              }}</text>
+              <text class="task-item__value">{{
+                item.leaderName || '--'
+              }}</text>
             </view>
             <view class="task-item__row">
-              <text class="task-item__label">{{ $t('device.taskStatExecutor') }}</text>
-              <text class="task-item__value">{{ item.executorName || '--' }}</text>
+              <text class="task-item__label">{{
+                $t('device.taskStatExecutor')
+              }}</text>
+              <text class="task-item__value">{{
+                item.executorName || '--'
+              }}</text>
             </view>
             <view class="task-item__row">
-              <text class="task-item__label">{{ $t('device.repairOrderDate') }}</text>
+              <text class="task-item__label">{{
+                $t('device.repairOrderDate')
+              }}</text>
               <text class="task-item__value">{{ item.scheduleTimeText }}</text>
             </view>
           </view>
@@ -99,7 +113,11 @@ async function fetchTasks(reset = false) {
   }
 
   try {
-    const request = buildStatTaskSearchRequest(props.queryContext, currentPage.value, PAGE_SIZE);
+    const request = buildStatTaskSearchRequest(
+      props.queryContext,
+      currentPage.value,
+      PAGE_SIZE
+    );
     if (!request) return;
 
     const res = await API.statAnalysis.searchTasks(request);

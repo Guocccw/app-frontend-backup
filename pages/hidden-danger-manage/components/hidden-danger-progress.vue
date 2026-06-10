@@ -1,25 +1,48 @@
 <template>
   <view class="hdp">
     <view v-if="loading" class="hdp-state">
-      <text class="hdp-state-txt">加载中...</text>
+      <text class="hdp-state-txt">{{ $t('device.loading') }}</text>
     </view>
     <view v-else-if="!steps.length" class="hdp-state">
-      <u-empty mode="list" text="暂无执行进度" margin-top="80" />
+      <u-empty
+        mode="list"
+        :text="$t('device.hazardManage.progressEmpty')"
+        margin-top="80"
+      />
     </view>
     <view v-else class="hdp-panel">
-      <view class="hdp-head" hover-class="hdp-head--hover" :hover-stay-time="100" @click="expanded = !expanded">
+      <view
+        class="hdp-head"
+        hover-class="hdp-head--hover"
+        :hover-stay-time="100"
+        @click="expanded = !expanded"
+      >
         <view class="hdp-head-icon">
           <u-icon name="clock-fill" size="32rpx" color="#ffffff" />
         </view>
-        <text class="hdp-head-title">设备隐患</text>
-        <u-icon :name="expanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+        <text class="hdp-head-title">{{
+          $t('device.repairFlowSourceBugReport')
+        }}</text>
+        <u-icon
+          :name="expanded ? 'arrow-up' : 'arrow-down'"
+          size="28rpx"
+          color="#cccccc"
+        />
       </view>
 
       <view v-if="expanded" class="hdp-body">
         <view v-for="(step, index) in steps" :key="index" class="hdp-item">
           <view class="hdp-track">
-            <view class="hdp-node" :class="step.done ? 'hdp-node--done' : 'hdp-node--pending'">
-              <u-icon v-if="step.done" name="checkmark" size="24rpx" color="#ffffff" />
+            <view
+              class="hdp-node"
+              :class="step.done ? 'hdp-node--done' : 'hdp-node--pending'"
+            >
+              <u-icon
+                v-if="step.done"
+                name="checkmark"
+                size="24rpx"
+                color="#ffffff"
+              />
               <text v-else class="hdp-node-dots">...</text>
             </view>
             <view
@@ -30,13 +53,24 @@
           </view>
 
           <view class="hdp-card">
-            <view class="hdp-avatar" :class="{ 'hdp-avatar--muted': !step.done }">
-              <u-icon name="account-fill" size="40rpx" :color="step.done ? '#ffffff' : '#b8c4d6'" />
+            <view
+              class="hdp-avatar"
+              :class="{ 'hdp-avatar--muted': !step.done }"
+            >
+              <u-icon
+                name="account-fill"
+                size="40rpx"
+                :color="step.done ? '#ffffff' : '#b8c4d6'"
+              />
             </view>
             <view class="hdp-card-main">
               <text class="hdp-card-title">{{ step.title }}</text>
-              <text class="hdp-card-meta">{{ step.actionLabel }}{{ step.timeText }}</text>
-              <text v-if="step.personName" class="hdp-card-person">{{ step.personName }}</text>
+              <text class="hdp-card-meta"
+                >{{ step.actionLabel }}{{ step.timeText }}</text
+              >
+              <text v-if="step.personName" class="hdp-card-person">{{
+                step.personName
+              }}</text>
             </view>
           </view>
         </view>
@@ -48,6 +82,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
+import { $t } from '@/locale';
 import {
   BUG_REPORT_PROGRESS_SOURCE,
   mapWorkFlowProgressSteps,
@@ -88,7 +123,10 @@ const loadProgress = async () => {
   } catch (err) {
     console.error('[hidden-danger-progress] load failed', err);
     steps.value = [];
-    uni.showToast({ title: '加载执行进度失败', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.progressLoadFail'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }

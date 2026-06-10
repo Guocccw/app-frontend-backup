@@ -1,99 +1,88 @@
 <template>
-
   <StatContentScroll>
-
     <view v-if="loading" class="loading-wrap">
-
       <u-loading-icon mode="circle" size="42" />
-
     </view>
 
-
-
     <template v-else>
-
       <view class="card">
-
         <text class="card-title">
-
-          {{ $t('device.faultStatDistributionTitle') }} {{ $t('device.faultStatTopN') }}
-
+          {{ $t('device.faultStatDistributionTitle') }}
+          {{ $t('device.faultStatTopN') }}
         </text>
 
         <view class="distribution-panel">
-
-          <StatDonutChart variant="fault-distribution" :segments="filterVisibleSegments(distributionStat.items)"
-            height="380rpx" />
+          <StatDonutChart
+            variant="fault-distribution"
+            :segments="filterVisibleSegments(distributionStat.items)"
+            height="380rpx"
+            @segment-click="onDistributionSegmentClick"
+          />
 
           <view class="distribution-legend">
-
-            <view v-for="item in distributionStat.items" :key="item.key" class="distribution-legend__item"
-              :class="{ 'distribution-legend__item--inactive': isLegendHidden(item.key) }"
-              hover-class="distribution-legend__item--hover" :hover-stay-time="100" @click="toggleLegend(item.key)">
-
-              <view class="distribution-legend__dot" :style="{ backgroundColor: item.color }" />
+            <view
+              v-for="item in distributionStat.items"
+              :key="item.key"
+              class="distribution-legend__item"
+              :class="{
+                'distribution-legend__item--inactive': isLegendHidden(item.key),
+              }"
+              hover-class="distribution-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend(item.key)"
+            >
+              <view
+                class="distribution-legend__dot"
+                :style="{ backgroundColor: item.color }"
+              />
 
               <view class="distribution-legend__content">
                 <text class="distribution-legend__label">{{ item.label }}</text>
                 <text class="distribution-legend__value">{{ item.count }}</text>
               </view>
-
             </view>
-
           </view>
-
         </view>
-
       </view>
 
-
-
       <view class="card card--last">
-
         <text class="card-title">
-
           {{ $t('device.faultStatRankTitle') }} {{ $t('device.faultStatTopN') }}
-
         </text>
 
-        <view v-if="!rankStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-if="!rankStat.items.length" class="empty-text">{{
+          $t('device.faultStatRankEmpty')
+        }}</view>
 
         <view v-else class="rank-list">
-
-          <view v-for="(item, index) in rankStat.items" :key="index" class="rank-item">
-
+          <view
+            v-for="(item, index) in rankStat.items"
+            :key="index"
+            class="rank-item"
+            hover-class="rank-item--hover"
+            :hover-stay-time="100"
+            @click="onRankItemClick(item)"
+          >
             <text class="rank-item__name">{{ item.name }}</text>
 
             <view class="rank-item__row">
-
               <view class="rank-bar-track">
-
-                <view class="rank-bar" :style="buildBarStyle(item.count, rankStat.maxValue)" />
-
+                <view
+                  class="rank-bar"
+                  :style="buildBarStyle(item.count, rankStat.maxValue)"
+                />
               </view>
 
               <text class="rank-item__value">{{ item.count }}</text>
-
             </view>
-
           </view>
-
         </view>
-
       </view>
-
     </template>
-
-
-
   </StatContentScroll>
-
 </template>
 
-
-
 <script setup>
-
 import { inject, ref, watch } from 'vue';
 
 import { useI18n } from 'vue-i18n';
@@ -102,7 +91,10 @@ import { API } from '@/api/index.js';
 
 import { calcPercent } from '@/utils/stat-date.js';
 
-import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import {
+  STAT_QUERY_KEY,
+  STAT_HAZARD_LIST_CONTEXT_KEY,
+} from '../composables/use-stat-query.js';
 
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 
@@ -112,13 +104,9 @@ import StatDonutChart from './stat-donut-chart.vue';
 
 import { STAT_FAULT_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
 
-
-
 const { t } = useI18n();
 
 const statQuery = inject(STAT_QUERY_KEY);
-
-
 
 const loading = ref(false);
 
@@ -133,30 +121,21 @@ const {
   resetLegendToggle,
 } = useStatLegendToggle();
 
-
-
 function mapFaultStat(data) {
-
   const faultNums = data?.faultNums;
 
   if (!faultNums?.dimensions?.length) {
-
     distributionStat.value = { items: [] };
 
     rankStat.value = { items: [], maxValue: 1 };
 
     return;
-
   }
 
-
-
   const allItems = faultNums.dimensions.map((label, index) => {
-
     const count = Number(faultNums.source?.[index] || 0);
 
     return {
-
       key: `${index}`,
 
       label,
@@ -168,9 +147,7 @@ function mapFaultStat(data) {
       value: count,
 
       color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
-
     };
-
   });
 
   const topItems = allItems.slice(0, 5);
@@ -178,31 +155,56 @@ function mapFaultStat(data) {
   const total = topItems.reduce((sum, item) => sum + item.count, 0);
 
   topItems.forEach(item => {
-
     item.percent = calcPercent(item.count, total);
 
     item.value = item.count;
-
   });
-
-
 
   distributionStat.value = { items: topItems };
 
   rankStat.value = {
-
-    items: topItems.map(item => ({ name: item.label, count: item.count })),
+    items: topItems.map(item => ({
+      name: item.label,
+      count: item.count,
+      faultName: item.label,
+    })),
 
     maxValue: Math.max(...topItems.map(item => item.count), 1),
-
   };
-
 }
 
+function navigateToHazardList(drillContext) {
+  if (!statQuery) return;
 
+  uni.setStorageSync(STAT_HAZARD_LIST_CONTEXT_KEY, {
+    selectedObject: statQuery.selectedObject.value,
+    curSpan: statQuery.curSpan.value,
+    currentDate: statQuery.currentDate.value,
+    drillSource: 'faultAnalysis',
+    statusTab: 'all',
+    ...drillContext,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: '/pages/stat-analysis/hidden-danger-list?tab=all',
+  });
+}
+
+function onDistributionSegmentClick({ key }) {
+  const item = distributionStat.value.items.find(
+    segment => segment.key === key
+  );
+  if (!item?.label) return;
+  navigateToHazardList({ faultName: item.label });
+}
+
+function onRankItemClick(item) {
+  if (!item?.faultName) return;
+  navigateToHazardList({ faultName: item.faultName });
+}
 
 async function loadData() {
-
   if (!statQuery) return;
 
   loading.value = true;
@@ -210,13 +212,12 @@ async function loadData() {
   resetLegendToggle();
 
   try {
-
-    const res = await API.statAnalysis.getBugFaultAnalysis(statQuery.buildTypeLevelParams());
+    const res = await API.statAnalysis.getBugFaultAnalysis(
+      statQuery.buildTypeLevelParams()
+    );
 
     mapFaultStat(res?.data);
-
   } catch (error) {
-
     console.error('[故障分析] 加载失败:', error);
 
     distributionStat.value = { items: [] };
@@ -224,38 +225,24 @@ async function loadData() {
     rankStat.value = { items: [], maxValue: 1 };
 
     uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
-
   } finally {
-
     loading.value = false;
-
   }
-
 }
 
-
-
 watch(
-
   () => statQuery?.refreshToken.value,
 
   () => {
-
     loadData();
-
   },
 
   { immediate: true }
-
 );
-
 </script>
-
-
 
 <style lang="scss" scoped>
 .empty-text {
-
   display: flex;
 
   justify-content: center;
@@ -265,13 +252,9 @@ watch(
   font-size: 26rpx;
 
   color: #999999;
-
 }
 
-
-
 .card {
-
   flex: 1 1 auto;
 
   display: flex;
@@ -287,21 +270,13 @@ watch(
   background: #ffffff;
 
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
-
 }
-
-
 
 .card--last {
-
   margin-bottom: 0;
-
 }
 
-
-
 .card-title {
-
   font-size: 30rpx;
 
   font-weight: 600;
@@ -309,13 +284,9 @@ watch(
   color: #333333;
 
   line-height: 42rpx;
-
 }
 
-
-
 .distribution-panel {
-
   display: flex;
 
   align-items: center;
@@ -325,10 +296,7 @@ watch(
   margin-top: 28rpx;
 
   min-height: 380rpx;
-
 }
-
-
 
 .distribution-legend {
   // background: red;
@@ -341,57 +309,33 @@ watch(
   width: 216rpx;
 
   padding: 8rpx 0 8rpx 4rpx;
-
 }
-
-
 
 .distribution-legend__item {
   display: flex;
   align-items: center;
   gap: 14rpx;
   // background: blue;
-
 }
-
-
 
 .distribution-legend__item--hover {
-
   opacity: 0.88;
-
 }
-
-
 
 .distribution-legend__item--inactive {
-
   opacity: 0.45;
 
-
-
   .distribution-legend__dot {
-
     background-color: #cccccc !important;
-
   }
-
-
 
   .distribution-legend__label,
-
   .distribution-legend__value {
-
     color: #cccccc;
-
   }
-
 }
 
-
-
 .distribution-legend__dot {
-
   width: 12rpx;
 
   height: 12rpx;
@@ -399,13 +343,9 @@ watch(
   border-radius: 50%;
 
   flex-shrink: 0;
-
 }
 
-
-
 .distribution-legend__content {
-
   // flex: 1;
   width: 140rpx;
   min-width: 0;
@@ -415,10 +355,7 @@ watch(
   gap: 12rpx;
 }
 
-
-
 .distribution-legend__label {
-
   font-size: 24rpx;
 
   color: #999999;
@@ -426,13 +363,9 @@ watch(
   line-height: 34rpx;
 
   white-space: nowrap;
-
 }
 
-
-
 .distribution-legend__value {
-
   flex-shrink: 0;
 
   font-size: 26rpx;
@@ -444,13 +377,9 @@ watch(
   line-height: 36rpx;
 
   text-align: right;
-
 }
 
-
-
 .rank-list {
-
   flex: 1;
 
   display: flex;
@@ -460,13 +389,13 @@ watch(
   gap: 32rpx;
 
   margin-top: 28rpx;
-
 }
 
-
+.rank-item--hover {
+  opacity: 0.92;
+}
 
 .rank-item__name {
-
   display: block;
 
   margin-bottom: 12rpx;
@@ -476,35 +405,23 @@ watch(
   color: #333333;
 
   line-height: 36rpx;
-
 }
 
-
-
 .rank-item__row {
-
   display: flex;
 
   align-items: center;
 
   gap: 16rpx;
-
 }
 
-
-
 .rank-bar-track {
-
   flex: 1;
 
   min-width: 0;
-
 }
 
-
-
 .rank-bar {
-
   height: 20rpx;
 
   border-radius: 999rpx;
@@ -514,13 +431,9 @@ watch(
   background: linear-gradient(90deg, #6db8ff 0%, #1677ff 100%);
 
   transition: width 0.3s ease;
-
 }
 
-
-
 .rank-item__value {
-
   flex-shrink: 0;
 
   min-width: 40rpx;
@@ -534,6 +447,5 @@ watch(
   line-height: 36rpx;
 
   text-align: right;
-
 }
 </style>

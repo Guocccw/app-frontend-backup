@@ -1,112 +1,230 @@
 <template>
   <view class="hd-page">
-    <view class="hd-header app-gradient-header" :class="{ 'hd-header--gap': !filterVisible }">
-      <custom-nav-bar title="隐患记录" :showBack="true" bgColor="transparent" :tint-color="'#ffffff'" :blur="false" />
+    <view
+      class="hd-header app-gradient-header"
+      :class="{ 'hd-header--gap': !filterVisible }"
+    >
+      <custom-nav-bar
+        :title="$t('device.hazardManage.pageTitle')"
+        :showBack="true"
+        bgColor="transparent"
+        :tint-color="'#ffffff'"
+        :blur="false"
+      />
 
       <view class="hd-search-row">
         <view class="hd-search-box">
-          <u-icon class="hd-search-icon" name="search" size="32rpx" color="#999999" />
-          <input v-model="searchKeyword" class="hd-search-input" type="text" confirm-type="search" placeholder="查询"
-            placeholder-class="hd-search-ph" @confirm="onSearchConfirm" />
-          <view class="hd-search-btn" hover-class="hd-search-btn--active" :hover-stay-time="100"
-            @click="onSearchConfirm">
-            <text class="hd-search-btn-txt">搜索</text>
+          <u-icon
+            class="hd-search-icon"
+            name="search"
+            size="32rpx"
+            color="#999999"
+          />
+          <input
+            v-model="searchKeyword"
+            class="hd-search-input"
+            type="text"
+            confirm-type="search"
+            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            placeholder-class="hd-search-ph"
+            @confirm="onSearchConfirm"
+          />
+          <view
+            class="hd-search-btn"
+            hover-class="hd-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
+            <text class="hd-search-btn-txt">{{
+              $t('device.repairSearch')
+            }}</text>
           </view>
         </view>
-        <view class="hd-scan-wrap" hover-class="hd-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit"></image>
+        <view
+          class="hd-scan-wrap"
+          hover-class="hd-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="scan-icon"
+            src="/static/image/topbar/scan.svg"
+            mode="aspectFit"
+          ></image>
         </view>
       </view>
       <view class="hd-tabs-bar">
         <scroll-view class="hd-tabs-scroll" scroll-x :show-scrollbar="false">
-
           <view class="hd-tabs-inner">
-            <view v-for="(tab, index) in tabs" :key="tab.key" class="hd-tab"
-              :class="{ 'hd-tab--active': activeTabIndex === index }" hover-class="hd-tab--hover" :hover-stay-time="100"
-              @click="onTabChange(tab, index)">
+            <view
+              v-for="(tab, index) in tabs"
+              :key="tab.key"
+              class="hd-tab"
+              :class="{ 'hd-tab--active': activeTabIndex === index }"
+              hover-class="hd-tab--hover"
+              :hover-stay-time="100"
+              @click="onTabChange(tab, index)"
+            >
               <text class="hd-tab-txt">{{ tab.label }}</text>
               <view v-if="tab.badge" class="hd-tab-badge">{{ tab.badge }}</view>
             </view>
           </view>
         </scroll-view>
-        <view class="hd-filter-btn" :class="{ 'hd-filter-btn--open': filterVisible }"
-          hover-class="hd-filter-btn--active" :hover-stay-time="100" @click="onFilterTap">
-          <image class="filter-icon" src="/static/image/hidden-danger-manage/filter-box.png" mode="aspectFit"></image>
+        <view
+          class="hd-filter-btn"
+          :class="{ 'hd-filter-btn--open': filterVisible }"
+          hover-class="hd-filter-btn--active"
+          :hover-stay-time="100"
+          @click="onFilterTap"
+        >
+          <image
+            class="filter-icon"
+            src="/static/image/hidden-danger-manage/filter-box.png"
+            mode="aspectFit"
+          ></image>
         </view>
       </view>
 
       <view v-if="filterVisible" class="hd-filter-panel">
         <view class="hd-filter-section">
-          <text class="hd-filter-section-title">状态</text>
+          <text class="hd-filter-section-title">{{
+            $t('device.repairFilterStatus')
+          }}</text>
           <view class="hd-filter-tags">
-            <view v-for="opt in statusOptions" :key="opt.value" class="hd-filter-tag"
-              :class="{ 'hd-filter-tag--active': isDraftStatusActive(opt.value) }" hover-class="hd-filter-tag--hover"
-              :hover-stay-time="100" @click="onSelectStatus(opt.value)">
+            <view
+              v-for="opt in statusOptions"
+              :key="opt.value"
+              class="hd-filter-tag"
+              :class="{
+                'hd-filter-tag--active': isDraftStatusActive(opt.value),
+              }"
+              hover-class="hd-filter-tag--hover"
+              :hover-stay-time="100"
+              @click="onSelectStatus(opt.value)"
+            >
               <text class="hd-filter-tag-txt">{{ opt.label }}</text>
             </view>
           </view>
         </view>
         <view class="hd-filter-actions">
-          <view class="hd-filter-btn-reset" hover-class="hd-filter-btn-reset--active" :hover-stay-time="100"
-            @click="onFilterReset">
-            <text class="hd-filter-btn-reset-txt">重置</text>
+          <view
+            class="hd-filter-btn-reset"
+            hover-class="hd-filter-btn-reset--active"
+            :hover-stay-time="100"
+            @click="onFilterReset"
+          >
+            <text class="hd-filter-btn-reset-txt">{{
+              $t('device.repairReset')
+            }}</text>
           </view>
-          <view class="hd-filter-btn-confirm" hover-class="hd-filter-btn-confirm--active" :hover-stay-time="100"
-            @click="onFilterConfirm">
-            <text class="hd-filter-btn-confirm-txt">确认</text>
+          <view
+            class="hd-filter-btn-confirm"
+            hover-class="hd-filter-btn-confirm--active"
+            :hover-stay-time="100"
+            @click="onFilterConfirm"
+          >
+            <text class="hd-filter-btn-confirm-txt">{{
+              $t('common.confirm')
+            }}</text>
           </view>
         </view>
       </view>
     </view>
 
     <view class="hd-body">
-      <scroll-view class="hd-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-        :refresher-triggered="refresherTriggered" @scroll="onListScroll" @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh" @refresherrestore="onRefreshRestore">
+      <scroll-view
+        class="hd-list-scroll"
+        scroll-y
+        :show-scrollbar="false"
+        :lower-threshold="120"
+        refresher-enabled
+        :refresher-triggered="refresherTriggered"
+        @scroll="onListScroll"
+        @scrolltolower="loadMore"
+        @refresherrefresh="onPullRefresh"
+        @refresherrestore="onRefreshRestore"
+      >
         <view class="hd-list-pad">
           <view v-if="loading" class="loading-wrap">
             <u-loading-icon mode="circle" size="40"></u-loading-icon>
           </view>
           <view v-else-if="recordList.length === 0" class="hd-empty">
-            <u-empty mode="list" text="暂无隐患记录" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="$t('device.hazardEmptyList')"
+              margin-top="80"
+            />
           </view>
 
           <template v-else>
-            <view v-for="item in recordList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
-              :hover-stay-time="100" @click="onCardClick(item)">
+            <view
+              v-for="item in recordList"
+              :key="item.id"
+              class="hd-card"
+              hover-class="hd-card--hover"
+              :hover-stay-time="100"
+              @click="onCardClick(item)"
+            >
               <view class="hd-card-head">
                 <text class="hd-card-title">{{ item.equipmentTitle }}</text>
                 <view class="hd-tag" :class="item.tagClass">
-                  <text class="hd-tag-txt">{{ getStatusLabel(item.status) }}</text>
+                  <text class="hd-tag-txt">{{
+                    getStatusLabel(item.status)
+                  }}</text>
                 </view>
               </view>
               <view class="hd-card-meta">
-                <text class="hd-meta-item">当前节点 {{ item.nodeName }}</text>
-                <text class="hd-meta-item">发起人 {{ item.initiatorName }}</text>
+                <text class="hd-meta-item"
+                  >{{ $t('device.hazardManage.currentNode') }}
+                  {{ item.nodeName }}</text
+                >
+                <text class="hd-meta-item"
+                  >{{ $t('device.hazardManage.initiator') }}
+                  {{ item.initiatorName }}</text
+                >
               </view>
               <view class="hd-card-divider" />
               <view class="hd-card-foot">
                 <view class="hd-time-wrap">
                   <u-icon name="clock" size="24rpx" color="#999999" />
-                  <text class="hd-time-txt">{{ formatFindDate(item.findDate) }}</text>
+                  <text class="hd-time-txt">{{
+                    formatFindDate(item.findDate)
+                  }}</text>
                 </view>
-                <u-icon v-if="item.showArrow" name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon
+                  v-if="item.showArrow"
+                  name="arrow-right"
+                  size="28rpx"
+                  color="#cccccc"
+                />
               </view>
             </view>
             <view v-if="recordList.length" class="hd-load-more">
-              <text v-if="noMore" class="hd-load-more-txt">没有更多了</text>
-              <text v-else-if="loadMoreLoading" class="hd-load-more-txt">加载中...</text>
+              <text v-if="noMore" class="hd-load-more-txt">{{
+                $t('device.repairNoMore')
+              }}</text>
+              <text v-else-if="loadMoreLoading" class="hd-load-more-txt">{{
+                $t('device.loading')
+              }}</text>
             </view>
           </template>
 
-          <view v-if="!loading && recordList.length > 0" class="hd-list-footer-space" />
+          <view
+            v-if="!loading && recordList.length > 0"
+            class="hd-list-footer-space"
+          />
         </view>
       </scroll-view>
       <view v-if="filterVisible" class="hd-filter-mask" @click="closeFilter" />
     </view>
 
-    <view class="hd-fab" v-if="activeProcessTodo === '1'" hover-class="hd-fab--active" :hover-stay-time="100"
-      @click="onCreateTap">
+    <view
+      class="hd-fab"
+      v-if="activeProcessTodo === '1'"
+      hover-class="hd-fab--active"
+      :hover-stay-time="100"
+      @click="onCreateTap"
+    >
       <u-icon name="plus" color="#ffffff" size="48rpx" />
     </view>
   </view>
@@ -116,8 +234,13 @@
 import { ref, computed } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { $t } from '@/locale';
+import { getHazardStatusLabelMap } from './utils/bug-report-enum.js';
 const userStore = userInfoStore();
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () =>
+    userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+);
 
 /** 搜索关键词：后续对接列表接口时作为 query 参数 */
 const searchKeyword = ref('');
@@ -133,45 +256,39 @@ const TAB_PROCESS_TODO_MAP = {
   waitForMeNum: '0',
   inewlyCreatedNum: '1',
   ihaveDealtWithNum: '2',
-  makeACopyForMeNum: '3'
+  makeACopyForMeNum: '3',
 };
 
 const tabs = ref([
-  { key: 'inewlyCreatedNum', label: '已发起', badge: '' },
-  { key: 'waitForMeNum', label: '待我处理', badge: '' },
-  { key: 'ihaveDealtWithNum', label: '已处理', badge: '' },
-  { key: 'makeACopyForMeNum', label: '抄送', badge: '' }
+  {
+    key: 'inewlyCreatedNum',
+    label: $t('device.hazardManage.tabInitiated'),
+    badge: '',
+  },
+  { key: 'waitForMeNum', label: $t('device.repairTabWaitForMe'), badge: '' },
+  {
+    key: 'ihaveDealtWithNum',
+    label: $t('device.repairTabProcessed'),
+    badge: '',
+  },
+  { key: 'makeACopyForMeNum', label: $t('device.hazardManage.tabCc'), badge: '' },
 ]);
 
 /** 当前列表对应的 processTodo，与 activeTabIndex 同步 */
 const activeProcessTodo = ref('1');
 
-
-const recordList = ref([
-
-
-]);
-
+const recordList = ref([]);
 
 /** 状态筛选项：综合表示不过滤 */
+const HAZARD_STATUS_LABEL = getHazardStatusLabelMap();
 const statusOptions = [
-  { value: 'all', label: '综合' },
-  { value: 'XINJIAN', label: '新建' },
-  { value: 'TUIHUI', label: '已退回' },
-  { value: 'DAISHENHE', label: '待审核' },
-  { value: 'YICHULI', label: '已处理' },
-  { value: 'YIYANSHOU', label: '已验收' }
+  { value: 'all', label: $t('device.repairFilterAll') },
+  { value: 'XINJIAN', label: HAZARD_STATUS_LABEL.XINJIAN },
+  { value: 'TUIHUI', label: HAZARD_STATUS_LABEL.TUIHUI },
+  { value: 'DAISHENHE', label: HAZARD_STATUS_LABEL.DAISHENHE },
+  { value: 'YICHULI', label: HAZARD_STATUS_LABEL.YICHULI },
+  { value: 'YIYANSHOU', label: HAZARD_STATUS_LABEL.YIYANSHOU },
 ];
-
-/** 隐患单状态码 -> 展示文案（与后端 BugReportStatus 一致） */
-const BUG_REPORT_STATUS_LABEL = {
-  DAISHENHE: '待审核',
-  XINJIAN: '新建',
-  TUIHUI: '已退回',
-  YICHULI: '已处理',
-  YIYANSHOU: '已验收',
-  YISHENHE: '处理中'
-};
 
 /** 隐患单状态码 -> 列表角标样式类 */
 const BUG_REPORT_STATUS_TAG_CLASS = {
@@ -180,7 +297,7 @@ const BUG_REPORT_STATUS_TAG_CLASS = {
   DAISHENHE: 'hd-tag--audit',
   YICHULI: 'hd-tag--accepted',
   YIYANSHOU: 'hd-tag--accepted',
-  YISHENHE: 'hd-tag--processing'
+  YISHENHE: 'hd-tag--processing',
 };
 
 /** 接口 status 转页面路由用的 statusKey */
@@ -189,29 +306,32 @@ const BUG_REPORT_STATUS_KEY = {
   TUIHUI: 'returned',
   DAISHENHE: 'audit',
   YICHULI: 'processing',
-  YIYANSHOU: 'accepted'
+  YIYANSHOU: 'accepted',
 };
 
-const normalizeStatusCode = (status) => (status ? String(status).toUpperCase() : '');
+const normalizeStatusCode = status =>
+  status ? String(status).toUpperCase() : '';
 
-const getStatusLabel = (status) => {
+const getStatusLabel = status => {
   const code = normalizeStatusCode(status);
-  return BUG_REPORT_STATUS_LABEL[code] || status || '';
+  return HAZARD_STATUS_LABEL[code] || status || '';
 };
 
-const getStatusTagClass = (status) => {
+const getStatusTagClass = status => {
   const code = normalizeStatusCode(status);
   return BUG_REPORT_STATUS_TAG_CLASS[code] || '';
 };
 
 /** 列表项补充展示字段，避免模板内重复查找 */
-const normalizeBugReportItem = (item) => {
+const normalizeBugReportItem = item => {
   const code = normalizeStatusCode(item?.status);
   const equipment = item?.equipment || {};
   const equipmentCode = equipment.code || '';
   const equipmentName = equipment.name || '';
-  const equipmentTitle = [equipmentCode, equipmentName].filter(Boolean).join(' ') || '--';
-  const finderName = item?.finderAccount?.personName || item?.submitAccount?.personName || '--';
+  const equipmentTitle =
+    [equipmentCode, equipmentName].filter(Boolean).join(' ') || '--';
+  const finderName =
+    item?.finderAccount?.personName || item?.submitAccount?.personName || '--';
   const nodeName = item?.bugProcess?.businessStatus || item?.nodeName || '--';
   return {
     ...item,
@@ -221,12 +341,12 @@ const normalizeBugReportItem = (item) => {
     showArrow: true,
     tagClass: getStatusTagClass(item?.status),
     statusLabel: getStatusLabel(item?.status),
-    statusKey: BUG_REPORT_STATUS_KEY[code] || ''
+    statusKey: BUG_REPORT_STATUS_KEY[code] || '',
   };
 };
 
 /** 发现时间：接口为时间戳或 ISO 字符串，展示为 yyyy.MM.dd HH:mm:ss */
-const formatFindDate = (value) => {
+const formatFindDate = value => {
   if (!value) {
     return '';
   }
@@ -234,7 +354,7 @@ const formatFindDate = (value) => {
   if (Number.isNaN(date.getTime())) {
     return `${value}`;
   }
-  const pad = (num) => String(num).padStart(2, '0');
+  const pad = num => String(num).padStart(2, '0');
   return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 };
 
@@ -243,14 +363,12 @@ const filterVisible = ref(false);
 const draftStatuses = ref([]);
 const appliedStatuses = ref([]);
 
-const isDraftStatusActive = (value) => {
+const isDraftStatusActive = value => {
   if (value === 'all') {
     return draftStatuses.value.length === 0;
   }
   return draftStatuses.value.includes(value);
 };
-
-
 
 // 加载状态
 const loading = ref(false);
@@ -277,15 +395,14 @@ const onSearchConfirm = () => {
 };
 
 const onScanTap = () => {
-
   uni.scanCode({
     scanType: ['qrCode'],
-    success: (res) => {
+    success: res => {
       console.log(res.result);
       searchKeyword.value = res.result;
       getHiddenDangerList(true);
     },
-    fail: (error) => {
+    fail: error => {
       uni.showToast({ title: error.errMsg, icon: 'none' });
     },
   });
@@ -304,7 +421,7 @@ const closeFilter = () => {
   filterVisible.value = false;
 };
 
-const onSelectStatus = (value) => {
+const onSelectStatus = value => {
   if (value === 'all') {
     draftStatuses.value = [];
     return;
@@ -335,14 +452,14 @@ const REVIEW_NAV_STATUS_KEYS = [];
 /** 进入隐患信息页：待审核可撤回，已验收为只读详情 */
 const INFO_NAV_STATUS_KEYS = ['accepted'];
 
-const onCardClick = (item) => {
+const onCardClick = item => {
   const statusCode = normalizeStatusCode(item.status);
   const isWaitForMe = activeProcessTodo.value === '0';
   const isCreatedByMe = activeProcessTodo.value === '1';
 
   if (statusCode === 'XINJIAN' || statusCode === 'TUIHUI') {
     uni.navigateTo({
-      url: `/pages/hidden-danger-manage/add-hidden-danger?id=${item.id}`
+      url: `/pages/hidden-danger-manage/add-hidden-danger?id=${item.id}`,
     });
     return;
   }
@@ -351,44 +468,47 @@ const onCardClick = (item) => {
   if (statusCode === 'DAISHENHE') {
     if (isCreatedByMe) {
       uni.navigateTo({
-        url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=audit`
+        url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=audit`,
       });
       return;
     }
     uni.navigateTo({
-      url: `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`
+      url: `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`,
     });
     return;
   }
 
   if (statusCode === 'YISHENHE') {
     uni.navigateTo({
-      url: `/pages/hidden-danger-manage/hidden-danger-processing?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`
+      url: `/pages/hidden-danger-manage/hidden-danger-processing?id=${item.id}&needWf=${isWaitForMe ? '1' : '0'}`,
     });
     return;
   }
 
   const statusKey = item?.statusKey;
   if (!statusKey) {
-    uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.statusViewUnsupported'),
+      icon: 'none',
+    });
     return;
   }
 
   if (INFO_NAV_STATUS_KEYS.includes(statusKey) || statusCode === 'YICHULI') {
     uni.navigateTo({
-      url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey || 'accepted'}`
+      url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey || 'accepted'}`,
     });
     return;
   }
 
   uni.navigateTo({
-    url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey}`
+    url: `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=${statusKey}`,
   });
 };
 
 const onCreateTap = () => {
   uni.navigateTo({
-    url: '/pages/hidden-danger-manage/add-hidden-danger'
+    url: '/pages/hidden-danger-manage/add-hidden-danger',
   });
   // uni.showToast({ title: '新建隐患（待接入）', icon: 'none' });
 };
@@ -396,7 +516,10 @@ const onCreateTap = () => {
 const onPullRefresh = async () => {
   refresherTriggered.value = true;
   try {
-    await Promise.all([fetchBugReportWorkFlowCountStateNum(), getHiddenDangerList(true)]);
+    await Promise.all([
+      fetchBugReportWorkFlowCountStateNum(),
+      getHiddenDangerList(true),
+    ]);
   } finally {
     refresherTriggered.value = false;
   }
@@ -414,12 +537,12 @@ const loadMore = async () => {
   await getHiddenDangerList(false);
 };
 
-const onListScroll = (event) => {
+const onListScroll = event => {
   const top = event?.detail?.scrollTop || 0;
   isPageTitleHidden.value = top > NAV_ELEVATE_SCROLL_TOP;
 };
 /** 解析分页列表：兼容 data 为数组或 Page.content */
-const parseBugReportRows = (res) => {
+const parseBugReportRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -431,42 +554,36 @@ const parseBugReportRows = (res) => {
 
 /** 组装列表/统计查询条件（与旧版 bugmain 一致：processTodo + 可选状态/搜索） */
 const buildListConditionChildren = () => {
-  // {  "condition":
-  // { "property": null, "value": null, "type": null, "operator": null, "connect": "OR",
-  //  "children": [{ "property": "equipment.code", "value": ["得到"],
-  // "operator": "LIKE", "connect": "SINGLE", "children": null },
-
   const children = [
     {
       property: 'orgId',
       value: [orgId.value],
       operator: 'EQ',
       connect: 'SINGLE',
-      children: null
+      children: null,
     },
     {
       property: 'isDelete',
       value: [false],
       operator: 'EQ',
       connect: 'SINGLE',
-      children: null
+      children: null,
     },
     {
       property: 'processTodo',
       value: [activeProcessTodo.value],
       operator: 'IN',
       connect: 'SINGLE',
-      children: null
-    }
+      children: null,
+    },
   ];
   if (appliedStatuses.value.length > 0) {
-
     children.push({
       property: 'status',
       value: [...appliedStatuses.value],
       operator: 'IN',
       connect: 'SINGLE',
-      children: null
+      children: null,
     });
   }
   const kw = (searchKeyword.value || '').trim();
@@ -483,16 +600,16 @@ const buildListConditionChildren = () => {
           value: [kw],
           operator: 'LIKE',
           connect: 'SINGLE',
-          children: null
+          children: null,
         },
         {
           property: 'equipment.name',
           value: [kw],
           operator: 'LIKE',
           connect: 'SINGLE',
-          children: null
-        }
-      ]
+          children: null,
+        },
+      ],
     });
   }
   return children;
@@ -507,7 +624,7 @@ const fetchBugReportWorkFlowCountStateNum = async () => {
       page: {
         orders: [{ property: 'code', direction: 'DESC' }],
         page: 0,
-        size: 15
+        size: 15,
       },
       condition: {
         property: null,
@@ -515,13 +632,16 @@ const fetchBugReportWorkFlowCountStateNum = async () => {
         type: null,
         operator: null,
         connect: 'AND',
-        children: buildListConditionChildren().filter((node) => node.property !== 'processTodo')
+        children: buildListConditionChildren().filter(
+          node => node.property !== 'processTodo'
+        ),
       },
-      addition: {}
+      addition: {},
     };
-    const res = await API.hiddenDanger.getBugReportWorkFlowCountStateNum(params);
+    const res =
+      await API.hiddenDanger.getBugReportWorkFlowCountStateNum(params);
     if (res.status === 'success' && res.data) {
-      tabs.value.forEach((tab) => {
+      tabs.value.forEach(tab => {
         const num = res.data[tab.key];
         tab.badge = num > 0 ? String(num) : '';
       });
@@ -552,7 +672,7 @@ const getHiddenDangerList = async (isRefresh = false) => {
       page: {
         orders: [{ property: 'code', direction: 'DESC' }],
         page: currentPage.value,
-        size: pageSize
+        size: pageSize,
       },
       condition: {
         property: null,
@@ -560,9 +680,9 @@ const getHiddenDangerList = async (isRefresh = false) => {
         type: null,
         operator: null,
         connect: 'AND',
-        children: buildListConditionChildren()
+        children: buildListConditionChildren(),
       },
-      addition: {}
+      addition: {},
     };
     const res = await API.shiftHandover.getBugReports(params);
     const rawList = parseBugReportRows(res);
@@ -587,7 +707,7 @@ const getHiddenDangerList = async (isRefresh = false) => {
     }
   } catch (error) {
     console.error('[隐患记录] 列表加载失败:', error);
-    uni.showToast({ title: '加载隐患记录失败', icon: 'none' });
+    uni.showToast({ title: $t('device.hazardLoadListFailed'), icon: 'none' });
     if (currentPage.value === 0) {
       recordList.value = [];
     }
@@ -600,10 +720,15 @@ const getHiddenDangerList = async (isRefresh = false) => {
   }
 };
 
-/** 详情撤回等操作成功后回列表，由子页写入该标记触发刷新 */
+/** 详情撤回等操作成功后回列表：子页写入该标记，onShow 读取后刷新 */
 const HIDDEN_DANGER_LIST_REFRESH_KEY = 'hiddenDangerListNeedRefresh';
 
-onShow(() => {
+function initHiddenDangerListPage() {
+  fetchBugReportWorkFlowCountStateNum();
+  getHiddenDangerList(true);
+}
+
+function refreshHiddenDangerListIfNeeded() {
   const needRefresh = uni.getStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
   if (!needRefresh) {
     return;
@@ -611,14 +736,25 @@ onShow(() => {
   uni.removeStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
   fetchBugReportWorkFlowCountStateNum();
   getHiddenDangerList(true);
-});
+}
 
-onLoad(() => {
-  // console.log('哈哈哈', userStore.userInfo)
-  // debugger
-  fetchBugReportWorkFlowCountStateNum();
-  getHiddenDangerList(true);
-});
+hiddenDangerManagePageApi.initHiddenDangerListPage = initHiddenDangerListPage;
+hiddenDangerManagePageApi.refreshHiddenDangerListIfNeeded =
+  refreshHiddenDangerListIfNeeded;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const hiddenDangerManagePageApi = {};
+
+export default {
+  onLoad() {
+    hiddenDangerManagePageApi.initHiddenDangerListPage?.();
+  },
+  onShow() {
+    hiddenDangerManagePageApi.refreshHiddenDangerListIfNeeded?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -809,7 +945,7 @@ onLoad(() => {
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, #185BFF 1.47%, #179EFF 89.84%);
+  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
 }
 
 .hd-search-btn--active {
@@ -844,7 +980,6 @@ onLoad(() => {
   height: 20px;
   object-fit: contain;
   object-position: center;
-
 }
 
 .hd-scan-wrap--active {

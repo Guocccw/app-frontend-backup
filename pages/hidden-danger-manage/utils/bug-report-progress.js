@@ -4,7 +4,7 @@ export const BUG_REPORT_PROGRESS_SOURCE = 'BUGREPORT';
 const MODULE_TITLE = '设备隐患';
 
 /** 格式化为 yyyy/MM/dd HH:mm */
-export const formatProgressTime = (value) => {
+export const formatProgressTime = value => {
   if (!value) {
     return '';
   }
@@ -12,7 +12,7 @@ export const formatProgressTime = (value) => {
   if (Number.isNaN(date.getTime())) {
     return String(value);
   }
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = n => String(n).padStart(2, '0');
   return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
@@ -21,12 +21,15 @@ export const formatProgressTime = (value) => {
  * @param {Array} list 接口 data 数组
  * @param {string} source 默认 BUGREPORT
  */
-export const mapWorkFlowProgressSteps = (list, source = BUG_REPORT_PROGRESS_SOURCE) => {
+export const mapWorkFlowProgressSteps = (
+  list,
+  source = BUG_REPORT_PROGRESS_SOURCE
+) => {
   const block = Array.isArray(list)
-    ? list.find((item) => item?.source === source)
+    ? list.find(item => item?.source === source)
     : null;
   const rows = block?.workFlowInfoDTOList || [];
-  return rows.map((row) => {
+  return rows.map(row => {
     const nodeName = row?.processInstName || '';
     // 旧版：有 duration 表示待办节点，无 duration 表示已办
     const done = !row?.duration;

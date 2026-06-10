@@ -1,32 +1,67 @@
 <template>
-  <u-popup :show="show" mode="bottom" round="0" :close-on-click-overlay="true" @close="onCancel">
+  <u-popup
+    :show="show"
+    mode="bottom"
+    round="0"
+    :close-on-click-overlay="true"
+    @close="onCancel"
+  >
     <view class="mlp">
       <view class="mlp-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
-        <input v-model="searchKeyword" class="mlp-search-input" type="text" confirm-type="search"
-          placeholder="请输入维修负责人姓名" placeholder-class="mlp-search-ph" @input="onSearchInput"
-          @confirm="onSearchConfirm" />
+        <input
+          v-model="searchKeyword"
+          class="mlp-search-input"
+          type="text"
+          confirm-type="search"
+          :placeholder="$t('device.hazardManage.maintLeaderSearchPh')"
+          placeholder-class="mlp-search-ph"
+          @input="onSearchInput"
+          @confirm="onSearchConfirm"
+        />
       </view>
 
-      <scroll-view class="mlp-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120"
-        @scrolltolower="loadMore">
+      <scroll-view
+        class="mlp-list-scroll"
+        scroll-y
+        :show-scrollbar="false"
+        :lower-threshold="120"
+        @scrolltolower="loadMore"
+      >
         <view class="mlp-list-pad">
           <view v-if="loading && !list.length" class="mlp-loading">
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="mlp-empty">
-            <u-empty mode="list" text="暂无维修负责人" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="$t('device.hazardManage.maintLeaderEmpty')"
+              margin-top="80"
+            />
           </view>
           <template v-else>
-            <view v-for="item in list" :key="item.id" class="mlp-row" hover-class="mlp-row--hover"
-              :hover-stay-time="100" @click="onSelectItem(item)">
-              <text class="mlp-name" :class="{ 'mlp-name--active': isSelected(item.id) }">
+            <view
+              v-for="item in list"
+              :key="item.id"
+              class="mlp-row"
+              hover-class="mlp-row--hover"
+              :hover-stay-time="100"
+              @click="onSelectItem(item)"
+            >
+              <text
+                class="mlp-name"
+                :class="{ 'mlp-name--active': isSelected(item.id) }"
+              >
                 {{ item.personName || item.name || '—' }}
               </text>
             </view>
             <view v-if="list.length" class="mlp-load-more">
-              <text v-if="loadMoreLoading" class="mlp-load-more-txt">加载中...</text>
-              <text v-else-if="finished" class="mlp-load-more-txt">没有更多了</text>
+              <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{
+                $t('device.loading')
+              }}</text>
+              <text v-else-if="finished" class="mlp-load-more-txt">{{
+                $t('device.repairNoMore')
+              }}</text>
             </view>
           </template>
         </view>
@@ -39,6 +74,7 @@
 import { computed, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { $t } from '@/locale';
 
 const props = defineProps({
   show: {
@@ -55,11 +91,8 @@ const props = defineProps({
 const emit = defineEmits(['close', 'confirm']);
 
 const userStore = userInfoStore();
-const orgUuid = computed(
-  () => userStore.userInfo?.currentOrgUuid
-);
-const orgId = computed(() => userStore.userInfo?.currentOrgId || '')
-
+const orgUuid = computed(() => userStore.userInfo?.currentOrgUuid);
+const orgId = computed(() => userStore.userInfo?.currentOrgId || '');
 
 const PAGE_SIZE = 15;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -74,7 +107,7 @@ let searchTimer = null;
 
 const selectedId = computed(() => props.defaultSelected?.id ?? null);
 
-const isSelected = (id) => selectedId.value != null && selectedId.value === id;
+const isSelected = id => selectedId.value != null && selectedId.value === id;
 
 const resetListState = () => {
   list.value = [];
@@ -134,7 +167,7 @@ const buildConditionChildren = () => {
   return children;
 };
 
-const parseAccountRows = (res) => {
+const parseAccountRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -148,7 +181,6 @@ const parseAccountRows = (res) => {
 };
 
 const fetchAccountList = async (isRefresh = false) => {
-
   if (!orgUuid.value) {
     list.value = [];
     finished.value = true;
@@ -200,7 +232,10 @@ const fetchAccountList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[maint-leader-picker] load failed', err);
-    uni.showToast({ title: '加载维修负责人失败', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.maintLeaderLoadFail'),
+      icon: 'none',
+    });
     if (currentPage.value === 0) {
       list.value = [];
     }
@@ -233,7 +268,7 @@ const onCancel = () => {
 };
 
 /** 单选：点击即选中并回传，与旧版 listSingle.clickItem 一致 */
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   if (!item?.id) {
     return;
   }
@@ -242,8 +277,7 @@ const onSelectItem = (item) => {
 
 watch(
   () => props.show,
-  (visible) => {
-
+  visible => {
     if (!visible) {
       if (searchTimer) {
         clearTimeout(searchTimer);

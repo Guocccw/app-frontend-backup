@@ -1,8 +1,14 @@
 <template>
-  <view class="repair-risk-entry" hover-class="repair-risk-entry--hover" :hover-stay-time="100"
-    @click.stop="emit('click')">
+  <view
+    class="repair-risk-entry"
+    hover-class="repair-risk-entry--hover"
+    :hover-stay-time="100"
+    @click.stop="emit('click')"
+  >
     <!-- <view class="repair-risk-entry__icon" /> -->
-    <text class="repair-risk-entry__txt">{{ $t('device.repairTaskRiskControl') }}</text>
+    <text class="repair-risk-entry__txt">{{
+      $t('device.repairTaskRiskControl')
+    }}</text>
   </view>
 </template>
 

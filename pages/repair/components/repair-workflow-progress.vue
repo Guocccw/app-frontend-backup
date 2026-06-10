@@ -4,39 +4,82 @@
       <u-loading-icon mode="circle" size="40" />
     </view>
     <view v-else-if="!sections.length" class="rwp-state">
-      <u-empty mode="list" :text="$t('device.repairPendingExecFlowEmpty')" margin-top="80" />
+      <u-empty
+        mode="list"
+        :text="$t('device.repairPendingExecFlowEmpty')"
+        margin-top="80"
+      />
     </view>
     <view v-else class="rwp-list">
-      <view v-for="section in sections" :key="section.source" class="rwp-section">
-        <view class="rwp-head" hover-class="rwp-head--hover" :hover-stay-time="100"
-          @click="toggleSection(section.source)">
+      <view
+        v-for="section in sections"
+        :key="section.source"
+        class="rwp-section"
+      >
+        <view
+          class="rwp-head"
+          hover-class="rwp-head--hover"
+          :hover-stay-time="100"
+          @click="toggleSection(section.source)"
+        >
           <view class="rwp-head-icon">
             <u-icon name="clock-fill" size="32rpx" color="#ffffff" />
           </view>
           <text class="rwp-head-title">{{ section.title }}</text>
-          <u-icon :name="isSectionExpanded(section.source) ? 'arrow-up' : 'arrow-down'" size="28rpx"
-            color="#cccccc" />
+          <u-icon
+            :name="
+              isSectionExpanded(section.source) ? 'arrow-up' : 'arrow-down'
+            "
+            size="28rpx"
+            color="#cccccc"
+          />
         </view>
 
         <view v-if="isSectionExpanded(section.source)" class="rwp-body">
-          <view v-for="(step, index) in section.steps" :key="`${section.source}-${index}`" class="rwp-item">
+          <view
+            v-for="(step, index) in section.steps"
+            :key="`${section.source}-${index}`"
+            class="rwp-item"
+          >
             <view class="rwp-track">
-              <view class="rwp-node" :class="step.done ? 'rwp-node--done' : 'rwp-node--pending'">
-                <u-icon v-if="step.done" name="checkmark" size="24rpx" color="#ffffff" />
+              <view
+                class="rwp-node"
+                :class="step.done ? 'rwp-node--done' : 'rwp-node--pending'"
+              >
+                <u-icon
+                  v-if="step.done"
+                  name="checkmark"
+                  size="24rpx"
+                  color="#ffffff"
+                />
                 <text v-else class="rwp-node-dots">...</text>
               </view>
-              <view v-if="index < section.steps.length - 1" class="rwp-line"
-                :class="step.done ? 'rwp-line--done' : 'rwp-line--pending'" />
+              <view
+                v-if="index < section.steps.length - 1"
+                class="rwp-line"
+                :class="step.done ? 'rwp-line--done' : 'rwp-line--pending'"
+              />
             </view>
 
             <view class="rwp-card">
-              <view class="rwp-avatar" :class="{ 'rwp-avatar--muted': !step.done }">
-                <u-icon name="account-fill" size="40rpx" :color="step.done ? '#ffffff' : '#b8c4d6'" />
+              <view
+                class="rwp-avatar"
+                :class="{ 'rwp-avatar--muted': !step.done }"
+              >
+                <u-icon
+                  name="account-fill"
+                  size="40rpx"
+                  :color="step.done ? '#ffffff' : '#b8c4d6'"
+                />
               </view>
               <view class="rwp-card-main">
                 <text class="rwp-card-title">{{ step.title }}</text>
-                <text class="rwp-card-meta">{{ step.actionLabel }}{{ step.timeText }}</text>
-                <text v-if="step.personName" class="rwp-card-person">{{ step.personName }}</text>
+                <text class="rwp-card-meta"
+                  >{{ step.actionLabel }}{{ step.timeText }}</text
+                >
+                <text v-if="step.personName" class="rwp-card-person">{{
+                  step.personName
+                }}</text>
               </view>
             </view>
           </view>
@@ -75,14 +118,14 @@ const sectionTitleMap = computed(() => ({
   INSPECTWORK: $t('device.repairFlowSourceInspectWork'),
 }));
 
-const isSectionExpanded = (source) => expandedMap[source] !== false;
+const isSectionExpanded = source => expandedMap[source] !== false;
 
-const toggleSection = (source) => {
+const toggleSection = source => {
   expandedMap[source] = !isSectionExpanded(source);
 };
 
-const initExpanded = (list) => {
-  list.forEach((section) => {
+const initExpanded = list => {
+  list.forEach(section => {
     if (expandedMap[section.source] === undefined) {
       expandedMap[section.source] = true;
     }
@@ -102,7 +145,10 @@ const loadProgress = async () => {
       source: REPAIR_WORKFLOW_PROGRESS_API_SOURCE,
     });
     if (res?.status === 'success' && Array.isArray(res.data)) {
-      const mapped = mapRepairWorkFlowProgressSections(res.data, sectionTitleMap.value);
+      const mapped = mapRepairWorkFlowProgressSections(
+        res.data,
+        sectionTitleMap.value
+      );
       sections.value = mapped;
       initExpanded(mapped);
     } else {

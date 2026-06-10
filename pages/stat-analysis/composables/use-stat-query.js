@@ -21,10 +21,18 @@ export function useStatQuery() {
 
   const orgId = computed(() => {
     const info = userStore.userInfo || {};
-    return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+    return (
+      info.currentOrgId ||
+      info.orgId ||
+      info.orgUnit?.id ||
+      info.orgUnit?.orgId ||
+      ''
+    );
   });
 
-  const dateRange = computed(() => buildStatDateRange(currentDate.value, curSpan.value.id));
+  const dateRange = computed(() =>
+    buildStatDateRange(currentDate.value, curSpan.value.id)
+  );
 
   const dateText = computed(() =>
     formatStatDateText(currentDate.value, curSpan.value.id, locale.value, t)

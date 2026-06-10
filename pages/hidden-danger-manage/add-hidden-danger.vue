@@ -1,116 +1,237 @@
 <template>
   <view class="hda-page hda-page--footer">
-    <custom-nav-bar title="隐患登记" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.hazardManage.registerTitle')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <scroll-view class="hda-scroll" scroll-y :show-scrollbar="false">
       <view class="hda-content">
         <view class="hda-section">
-          <view class="hda-section-head" hover-class="hda-section-head--hover" :hover-stay-time="100"
-            @click="isSectionExpanded = !isSectionExpanded">
+          <view
+            class="hda-section-head"
+            hover-class="hda-section-head--hover"
+            :hover-stay-time="100"
+            @click="isSectionExpanded = !isSectionExpanded"
+          >
             <view class="hda-section-title-wrap">
               <view class="hda-section-bar" />
-              <text class="hda-section-title">基础信息</text>
+              <text class="hda-section-title">{{
+                $t('device.hazardManage.basicInfo')
+              }}</text>
             </view>
-            <u-icon :name="isSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+            <u-icon
+              :name="isSectionExpanded ? 'arrow-up' : 'arrow-down'"
+              size="28rpx"
+              color="#cccccc"
+            />
           </view>
 
           <view v-if="isSectionExpanded" class="hda-section-body">
             <view class="hda-field hda-field--equipment">
               <view class="hda-field-label-row">
                 <text class="hda-required">*</text>
-                <text class="hda-field-label">设备</text>
+                <text class="hda-field-label">{{
+                  $t('device.repairTaskEquipment')
+                }}</text>
               </view>
               <view class="hda-field-value-wrap">
-                <view class="hda-field-select" hover-class="hda-field--hover" :hover-stay-time="100"
-                  @click="onSelectEquipment">
-                  <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.equipmentLabel }">
-                    {{ form.equipmentLabel || '扫码/选择设备' }}
+                <view
+                  class="hda-field-select"
+                  hover-class="hda-field--hover"
+                  :hover-stay-time="100"
+                  @click="onSelectEquipment"
+                >
+                  <text
+                    class="hda-field-placeholder"
+                    :class="{ 'hda-field-value--filled': form.equipmentLabel }"
+                  >
+                    {{
+                      form.equipmentLabel ||
+                      $t('device.repairTaskEquipmentPlaceholder')
+                    }}
                   </text>
                 </view>
-                <view class="hda-scan-btn" hover-class="hda-scan-btn--hover" :hover-stay-time="100"
-                  @click.stop="onScanEquipment">
-                  <image class="hda-scan-icon" src="/static/image/hidden-danger-manage/scan-code.png"
-                    mode="aspectFit" />
+                <view
+                  class="hda-scan-btn"
+                  hover-class="hda-scan-btn--hover"
+                  :hover-stay-time="100"
+                  @click.stop="onScanEquipment"
+                >
+                  <image
+                    class="hda-scan-icon"
+                    src="/static/image/hidden-danger-manage/scan-code.png"
+                    mode="aspectFit"
+                  />
                 </view>
               </view>
             </view>
 
-            <view class="hda-fields-after-equipment"
-              :class="{ 'hda-fields-after-equipment--locked': !hasEquipmentSelected }">
+            <view
+              class="hda-fields-after-equipment"
+              :class="{
+                'hda-fields-after-equipment--locked': !hasEquipmentSelected,
+              }"
+            >
               <view class="hda-field">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">故障部位</text>
+                  <text class="hda-field-label">{{
+                    $t('device.hazardManage.faultPosition')
+                  }}</text>
                 </view>
-                <input v-model="form.faultPosition" class="hda-input" type="text" placeholder="最多输入50个字"
-                  placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
+                <input
+                  v-model="form.faultPosition"
+                  class="hda-input"
+                  type="text"
+                  :placeholder="$t('device.hazardManage.inputMax50')"
+                  placeholder-class="hda-input-ph"
+                  :disabled="!hasEquipmentSelected"
+                />
               </view>
 
-              <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
-                :hover-stay-time="100" @click="openDatetimePicker('findDate')">
+              <view
+                class="hda-field hda-field--select"
+                :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
+                :hover-stay-time="100"
+                @click="openDatetimePicker('findDate')"
+              >
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">发现时间</text>
+                  <text class="hda-field-label">{{
+                    $t('device.hazardDiscoverTime')
+                  }}</text>
                 </view>
-                <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.findDate }">
-                  {{ form.findDate || '请输入时间' }}
+                <text
+                  class="hda-field-placeholder"
+                  :class="{ 'hda-field-value--filled': form.findDate }"
+                >
+                  {{ form.findDate || $t('device.hazardManage.inputTime') }}
                 </text>
               </view>
 
               <view class="hda-field">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">发现地点</text>
+                  <text class="hda-field-label">{{
+                    $t('device.hazardManage.discoverPlace')
+                  }}</text>
                 </view>
 
-                <input v-model="form.findAreaName" class="hda-input" type="text" placeholder="最多输入50个字"
-                  placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
+                <input
+                  v-model="form.findAreaName"
+                  class="hda-input"
+                  type="text"
+                  :placeholder="$t('device.hazardManage.inputMax50')"
+                  placeholder-class="hda-input-ph"
+                  :disabled="!hasEquipmentSelected"
+                />
               </view>
 
-              <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
-                :hover-stay-time="100" @click="openSpecialtyPicker">
+              <view
+                class="hda-field hda-field--select"
+                :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
+                :hover-stay-time="100"
+                @click="openSpecialtyPicker"
+              >
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">专业</text>
+                  <text class="hda-field-label">{{
+                    $t('device.repairTaskSpecialty')
+                  }}</text>
                 </view>
-                <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.specialty }">
-                  {{ form.specialty || '请选择' }}
+                <text
+                  class="hda-field-placeholder"
+                  :class="{ 'hda-field-value--filled': form.specialty }"
+                >
+                  {{ form.specialty || $t('device.repairTaskPleaseSelect') }}
                 </text>
               </view>
 
-              <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
-                :hover-stay-time="100" @click="openDatetimePicker('expectDate')">
+              <view
+                class="hda-field hda-field--select"
+                :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
+                :hover-stay-time="100"
+                @click="openDatetimePicker('expectDate')"
+              >
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">期望处理时间</text>
+                  <text class="hda-field-label">{{
+                    $t('device.hazardManage.expectedHandleTime')
+                  }}</text>
                 </view>
-                <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.expectDate }">
-                  {{ form.expectDate || '请选择' }}
+                <text
+                  class="hda-field-placeholder"
+                  :class="{ 'hda-field-value--filled': form.expectDate }"
+                >
+                  {{ form.expectDate || $t('device.repairTaskPleaseSelect') }}
                 </text>
               </view>
 
               <view class="hda-field hda-field--block">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label hda-field-label--block">症状</text>
-                  <text v-if="isRecording" class="hda-recording-tip">录音中...</text>
+                  <text class="hda-field-label hda-field-label--block"
+                    >{{ $t('device.hazardManage.symptom') }}</text
+                  >
+                  <text v-if="isRecording" class="hda-recording-tip">{{
+                    $t('device.hazardManage.recording')
+                  }}</text>
                 </view>
                 <view class="hda-symptom-block">
                   <view class="hda-symptom-input">
-                    <textarea v-model="form.description" class="hda-textarea"
-                      :placeholder="hasEquipmentSelected ? '请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报' : '请先选择设备'"
-                      placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false"
-                      :disabled="!hasEquipmentSelected" />
+                    <textarea
+                      v-model="form.description"
+                      class="hda-textarea"
+                      :placeholder="
+                        hasEquipmentSelected
+                          ? $t('device.hazardManage.symptomPh')
+                          : $t('device.hazardManage.selectEquipmentFirst')
+                      "
+                      placeholder-class="hda-textarea-ph"
+                      maxlength="500"
+                      :show-confirm-bar="false"
+                      :auto-height="false"
+                      :disabled="!hasEquipmentSelected"
+                    />
                     <view v-if="form.images.length" class="hda-images">
-                      <view v-for="(img, imgIdx) in form.images" :key="imgIdx" class="hda-image-wrap">
-                        <image class="hda-image" :src="resolveBugReportImageUrl(img)" mode="aspectFill"
-                          @click="onPreviewImage(imgIdx)" />
-                        <view class="hda-image-del" @click.stop="onRemoveImage(imgIdx)">
+                      <view
+                        v-for="(img, imgIdx) in form.images"
+                        :key="imgIdx"
+                        class="hda-image-wrap"
+                      >
+                        <image
+                          class="hda-image"
+                          :src="resolveBugReportImageUrl(img)"
+                          mode="aspectFill"
+                          @click="onPreviewImage(imgIdx)"
+                        />
+                        <view
+                          class="hda-image-del"
+                          @click.stop="onRemoveImage(imgIdx)"
+                        >
                           <u-icon name="close" size="20rpx" color="#ffffff" />
                         </view>
                       </view>
                     </view>
-                    <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
+                    <view
+                      v-if="form.audioPath"
+                      class="hda-audio"
+                      @click="onAudioTap"
+                    >
                       <view class="hda-audio-wave">
-                        <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+                        <view
+                          v-for="n in 5"
+                          :key="n"
+                          class="hda-audio-bar"
+                          :style="{ height: audioBarHeights[n - 1] }"
+                        />
                       </view>
-                      <text class="hda-audio-duration">{{ form.audioDuration }}</text>
+                      <text class="hda-audio-duration">{{
+                        form.audioDuration
+                      }}</text>
                       <view class="hda-audio-play">
-                        <u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+                        <u-icon
+                          :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
+                          size="28rpx"
+                          color="#ffffff"
+                        />
                       </view>
                       <view class="hda-audio-del" @click.stop="onDeleteAudio">
                         <u-icon name="close" size="20rpx" color="#ffffff" />
@@ -119,17 +240,34 @@
                   </view>
 
                   <view class="hda-media-actions">
-                    <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
-                      :hover-stay-time="100" @click="onChooseImage">
+                    <view
+                      class="hda-media-btn"
+                      :hover-class="
+                        hasEquipmentSelected ? 'hda-media-btn--hover' : ''
+                      "
+                      :hover-stay-time="100"
+                      @click="onChooseImage"
+                    >
                       <u-icon name="camera-fill" size="32rpx" color="#006fff" />
-                      <text class="hda-media-btn-txt">上传照片</text>
+                      <text class="hda-media-btn-txt">{{
+                        $t('device.repairPendingExecUploadPhoto')
+                      }}</text>
                     </view>
-                    <view v-if="!form.audioPath" class="hda-media-btn"
-                      :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''" :hover-stay-time="100"
-                      @touchstart.stop.prevent="onVoiceTouchStart" @touchend.stop.prevent="onVoiceTouchEnd"
-                      @touchcancel.stop.prevent="onVoiceTouchCancel">
+                    <view
+                      v-if="!form.audioPath"
+                      class="hda-media-btn"
+                      :hover-class="
+                        hasEquipmentSelected ? 'hda-media-btn--hover' : ''
+                      "
+                      :hover-stay-time="100"
+                      @touchstart.stop.prevent="onVoiceTouchStart"
+                      @touchend.stop.prevent="onVoiceTouchEnd"
+                      @touchcancel.stop.prevent="onVoiceTouchCancel"
+                    >
                       <u-icon name="mic" size="32rpx" color="#006fff" />
-                      <text class="hda-media-btn-txt">语音录入</text>
+                      <text class="hda-media-btn-txt">{{
+                        $t('device.repairPendingExecVoiceInput')
+                      }}</text>
                     </view>
                   </view>
                 </view>
@@ -143,29 +281,65 @@
     </scroll-view>
 
     <view class="hda-footer">
-      <view v-if="showSaveBtn" class="hda-footer-btn hda-footer-btn--primary hda-footer-btn--full"
-        :class="{ 'hda-footer-btn--disabled': !hasEquipmentSelected || isSubmitting }"
-        :hover-class="hasEquipmentSelected && !isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100"
-        @click="onSave">
-        <text class="hda-footer-btn-txt">保存</text>
+      <view
+        v-if="showSaveBtn"
+        class="hda-footer-btn hda-footer-btn--primary hda-footer-btn--full"
+        :class="{
+          'hda-footer-btn--disabled': !hasEquipmentSelected || isSubmitting,
+        }"
+        :hover-class="
+          hasEquipmentSelected && !isSubmitting ? 'hda-footer-btn--active' : ''
+        "
+        :hover-stay-time="100"
+        @click="onSave"
+      >
+        <text class="hda-footer-btn-txt">{{
+          $t('device.repairTaskSave')
+        }}</text>
       </view>
       <template v-else-if="showSubmitDelete">
-        <view class="hda-footer-btn hda-footer-btn--ghost" hover-class="hda-footer-btn--active" :hover-stay-time="100"
-          @click="onDelete">
-          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">删除</text>
+        <view
+          class="hda-footer-btn hda-footer-btn--ghost"
+          hover-class="hda-footer-btn--active"
+          :hover-stay-time="100"
+          @click="onDelete"
+        >
+          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{
+            $t('device.delete')
+          }}</text>
         </view>
-        <view class="hda-footer-btn hda-footer-btn--primary" :class="{ 'hda-footer-btn--disabled': isSubmitting }"
-          :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100" @click="onSubmitReport">
-          <text class="hda-footer-btn-txt">{{ submitWorkflowButton?.operateName || '提交上报' }}</text>
+        <view
+          class="hda-footer-btn hda-footer-btn--primary"
+          :class="{ 'hda-footer-btn--disabled': isSubmitting }"
+          :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''"
+          :hover-stay-time="100"
+          @click="onSubmitReport"
+        >
+          <text class="hda-footer-btn-txt">{{
+            submitWorkflowButton?.operateName ||
+            $t('device.hazardManage.submitReport')
+          }}</text>
         </view>
       </template>
     </view>
 
-    <u-datetime-picker :show="datetimePickerShow" v-model="datetimePickerValue" mode="datetime"
-      @confirm="onDatetimeConfirm" @cancel="datetimePickerShow = false" @close="datetimePickerShow = false" />
+    <u-datetime-picker
+      :show="datetimePickerShow"
+      v-model="datetimePickerValue"
+      mode="datetime"
+      @confirm="onDatetimeConfirm"
+      @cancel="datetimePickerShow = false"
+      @close="datetimePickerShow = false"
+    />
 
-    <u-picker :show="specialtyPickerShow" :columns="specialtyPickerColumns" key-name="label"
-      @confirm="onSpecialtyConfirm" @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
+    <u-picker
+      :show="specialtyPickerShow"
+      :columns="specialtyPickerColumns"
+      key-name="label"
+      @confirm="onSpecialtyConfirm"
+      @cancel="specialtyPickerShow = false"
+      @close="specialtyPickerShow = false"
+    />
   </view>
 </template>
 
@@ -173,6 +347,8 @@
 import { reactive, ref, computed } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { $t } from '@/locale';
+import { getMajorLabelMap, MAJOR_CODES } from './utils/bug-report-enum.js';
 import {
   buildAttachmentPackage,
   collectChooseImagePaths,
@@ -196,7 +372,9 @@ const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
 
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () => userInfo?.currentOrgId || userInfo?.orgUnit?.id || ''
+);
 
 const isSectionExpanded = ref(true);
 const maxImageCount = 9;
@@ -215,9 +393,9 @@ const attachmentPackageId = ref(null);
 const selectedEquipment = ref(null);
 
 // 与旧版 addrecord mounted 一致：发现时间默认当前时刻，展示 yyyy-MM-dd HH:mm:ss
-const formatDatetime = (timestamp) => {
+const formatDatetime = timestamp => {
   const d = new Date(timestamp);
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 };
 
@@ -246,7 +424,7 @@ const form = reactive({
   images: [],
 });
 
-const syncFormAudio = (item) => {
+const syncFormAudio = item => {
   audioItem.value = item;
   form.audioPath = item?.url || item?.filePath || '';
   form.audioDuration = item?.duration || '';
@@ -261,29 +439,34 @@ const clearFormAudio = () => {
 const getFormAudioAttachment = () => audioItem.value?.attachment || null;
 
 // 已选设备后才允许填写下方字段与提交
-const hasEquipmentSelected = computed(() => !!(selectedEquipment.value?.id || form.equipment.id));
+const hasEquipmentSelected = computed(
+  () => !!(selectedEquipment.value?.id || form.equipment.id)
+);
 
 const ensureEquipmentSelected = () => {
   if (!hasEquipmentSelected.value) {
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.selectEquipmentFirst'),
+      icon: 'none',
+    });
     return false;
   }
   return true;
 };
 
 // u-picker columns 为「列」的二维数组；对象项用 key-name 指定展示字段
+const majorLabelMap = getMajorLabelMap();
 const SPECIALTY_OPTIONS = [
-  { value: '', label: '不限' },
-  { value: 'JIXIE', label: '机械' },
-  { value: 'GONGYI', label: '工艺' },
-  { value: 'DIANQI', label: '电气' },
-  { value: 'OTHER', label: '其他' },
+  { value: '', label: $t('device.hazardManage.majorUnlimited') },
+  ...MAJOR_CODES.map(code => ({ value: code, label: majorLabelMap[code] })),
+  { value: 'OTHER', label: $t('device.hazardStatOther') },
 ];
 const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 
-const normalizeStatusCode = (status) => (status ? String(status).toUpperCase() : '');
+const normalizeStatusCode = status =>
+  status ? String(status).toUpperCase() : '';
 
-const formatEquipmentLabel = (eq) => {
+const formatEquipmentLabel = eq => {
   const code = eq?.code || '';
   const name = eq?.name || '';
   if (code && name) {
@@ -292,7 +475,7 @@ const formatEquipmentLabel = (eq) => {
   return code || name || '';
 };
 
-const resolveMajorCode = (major) => {
+const resolveMajorCode = major => {
   if (major == null || major === '') {
     return '';
   }
@@ -302,18 +485,18 @@ const resolveMajorCode = (major) => {
   return String(major);
 };
 
-const resolveMajorDisplay = (major) => {
+const resolveMajorDisplay = major => {
   const code = resolveMajorCode(major).toUpperCase();
   if (!code) {
     return { major: null, specialty: '' };
   }
-  const opt = SPECIALTY_OPTIONS.find((o) => o.value === code);
+  const opt = SPECIALTY_OPTIONS.find(o => o.value === code);
   return { major: code, specialty: opt?.label || code };
 };
 
 /** 将详情接口数据回填到登记表单（列表 XINJIAN 点击进入） */
-const detailItem = ref({})
-const applyDetailToForm = (raw) => {
+const detailItem = ref({});
+const applyDetailToForm = raw => {
   detailItem.value = raw;
 
   const eq = raw?.equipment || {};
@@ -326,15 +509,20 @@ const applyDetailToForm = (raw) => {
   form.equipment.id = eq.id || '';
   form.equipment.name = eq.name || '';
   form.faultPosition = raw.faultPosition || '';
-  form.findDate = raw.findDate ? formatDatetime(raw.findDate) : getNowDatetimeText();
+  form.findDate = raw.findDate
+    ? formatDatetime(raw.findDate)
+    : getNowDatetimeText();
   form.findAreaName = raw.findAreaName || '';
   const { major, specialty } = resolveMajorDisplay(raw.major);
   form.major = major;
   form.specialty = specialty;
 
-  form.expectDate = raw.expectDate ? formatDatetime(raw.expectDate) : getDefaultExpectDatetimeText();
+  form.expectDate = raw.expectDate
+    ? formatDatetime(raw.expectDate)
+    : getDefaultExpectDatetimeText();
   form.description = raw.description || '';
-  const { images, audioUrl, audioDuration, audioAttachment } = parseBugReportAttachments(raw.attachmentPackage);
+  const { images, audioUrl, audioDuration, audioAttachment } =
+    parseBugReportAttachments(raw.attachmentPackage);
   form.images = images;
   if (audioUrl) {
     syncFormAudio({
@@ -347,22 +535,25 @@ const applyDetailToForm = (raw) => {
   }
 };
 
-const loadRecordDetail = async (id) => {
+const loadRecordDetail = async id => {
   if (!id) {
     return;
   }
-  uni.showLoading({ title: '加载中...', mask: true });
+  uni.showLoading({ title: $t('device.loading'), mask: true });
   try {
     const res = await API.hiddenDanger.getReportsInfo(id);
     if (res?.status !== 'success' || !res?.data) {
-      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      uni.showToast({
+        title: res?.message || $t('device.hazardManage.loadDetailFail'),
+        icon: 'none',
+      });
       return;
     }
     applyDetailToForm(res.data);
     await loadWorkflow();
   } catch (err) {
     console.error('[add-hidden-danger] load detail failed', err);
-    uni.showToast({ title: '加载失败', icon: 'none' });
+    uni.showToast({ title: $t('device.hazardManage.loadFail'), icon: 'none' });
   } finally {
     uni.hideLoading();
   }
@@ -398,12 +589,12 @@ const loadWorkflow = async () => {
   });
 };
 
-onLoad((options) => {
+function initAddHiddenDangerPage(options) {
   if (options?.id) {
     loadRecordDetail(options.id);
     loadWorkflow();
   }
-});
+}
 
 // 底部按钮由工作流 operateInfoList 决定，与旧版登记页 workflowmix 一致
 const submitWorkflowButton = computed(() =>
@@ -427,7 +618,10 @@ const onSelectEquipment = () => {
   uni.navigateTo({
     url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
-      uni.showToast({ title: '打开选择设备失败', icon: 'none' });
+      uni.showToast({
+        title: $t('device.repairTaskOpenEquipmentFail'),
+        icon: 'none',
+      });
     },
   });
 };
@@ -454,7 +648,7 @@ const consumeEquipmentSelection = () => {
   fetchProcessSectionById(item.id);
 };
 
-const fetchProcessSectionById = async (id) => {
+const fetchProcessSectionById = async id => {
   const res = await API.hiddenDanger.getProcessSectionById({ id: id });
   if (res.status === 'success') {
     // console.log(res.data);
@@ -466,9 +660,9 @@ const fetchProcessSectionById = async (id) => {
   // return null;
 };
 
-onShow(() => {
+function refreshAddHiddenDangerPage() {
   consumeEquipmentSelection();
-});
+}
 
 const onScanEquipment = () => {
   // uni.navigateTo({
@@ -480,30 +674,28 @@ const onScanEquipment = () => {
 
   uni.scanCode({
     scanType: ['qrCode'],
-    success: async (res) => {
+    success: async res => {
       console.log(res.result);
 
-      const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams(res.result));
+      const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(
+        buildEquipmentParams(res.result)
+      );
       const rows = Array.isArray(data?.data) ? data.data : [];
       if (rows.length > 0) {
-
         selectedEquipment.value = rows[0];
         form.equipmentLabel = rows[0].name;
         form.equipment.id = rows[0].id;
         form.equipment.name = rows[0].name;
       }
     },
-    fail: (error) => {
+    fail: error => {
       uni.showToast({ title: error.errMsg, icon: 'none' });
     },
   });
-
 };
 
-
-
 // 提交接口要求毫秒时间戳，与旧版 addrecord 的 findDate/expectDate 一致
-const parseDatetimeToTimestamp = (value) => {
+const parseDatetimeToTimestamp = value => {
   if (value == null || value === '') {
     return null;
   }
@@ -515,7 +707,7 @@ const parseDatetimeToTimestamp = (value) => {
   return Number.isNaN(ts) ? null : ts;
 };
 
-const openDatetimePicker = (field) => {
+const openDatetimePicker = field => {
   if (!ensureEquipmentSelected()) {
     return;
   }
@@ -526,7 +718,7 @@ const openDatetimePicker = (field) => {
   datetimePickerShow.value = true;
 };
 
-const onDatetimeConfirm = (e) => {
+const onDatetimeConfirm = e => {
   const ts = e?.value ?? datetimePickerValue.value;
   const text = formatDatetime(ts);
   if (datetimePickerField.value === 'findDate') {
@@ -544,7 +736,7 @@ const openSpecialtyPicker = () => {
   specialtyPickerShow.value = true;
 };
 
-const onSpecialtyConfirm = (e) => {
+const onSpecialtyConfirm = e => {
   const item = e?.value?.[0];
   if (item && typeof item === 'object') {
     form.specialty = item.label;
@@ -558,7 +750,7 @@ const audioRecorder = createBugReportAudioRecorder({
   onStarted: () => {
     isRecording.value = true;
   },
-  onStopped: (res) => {
+  onStopped: res => {
     isRecording.value = false;
     const tempFilePath = res?.tempFilePath || '';
     if (!tempFilePath) {
@@ -566,7 +758,10 @@ const audioRecorder = createBugReportAudioRecorder({
     }
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     if (durationSec < 1) {
-      uni.showToast({ title: '录音时间太短', icon: 'none' });
+      uni.showToast({
+        title: $t('device.hazardManage.recordingTooShort'),
+        icon: 'none',
+      });
       return;
     }
     syncFormAudio(audioRecorder.buildLocalAudioItem(res));
@@ -574,7 +769,7 @@ const audioRecorder = createBugReportAudioRecorder({
   onError: () => {
     isRecording.value = false;
   },
-  onPlayStateChange: (playing) => {
+  onPlayStateChange: playing => {
     isAudioPlaying.value = playing;
   },
 });
@@ -584,7 +779,10 @@ const onVoiceTouchStart = () => {
     return;
   }
   if (form.audioPath) {
-    uni.showToast({ title: '请先删除已有录音', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.deleteExistingRecording'),
+      icon: 'none',
+    });
     return;
   }
   audioRecorder.stopPlayback();
@@ -610,10 +808,10 @@ const onAudioTap = () => {
 
 const onDeleteAudio = () => {
   uni.showModal({
-    title: '提示',
-    content: '确认删除吗？',
+    title: $t('device.hazardManage.tip'),
+    content: $t('device.hazardManage.confirmDelete'),
     confirmColor: '#006fff',
-    success: (res) => {
+    success: res => {
       if (!res.confirm) {
         return;
       }
@@ -624,9 +822,9 @@ const onDeleteAudio = () => {
   });
 };
 
-onUnload(() => {
+function destroyAddHiddenDangerPage() {
   audioRecorder.destroy();
-});
+}
 
 const onChooseImage = () => {
   if (!ensureEquipmentSelected()) {
@@ -634,14 +832,17 @@ const onChooseImage = () => {
   }
   const remain = maxImageCount - form.images.length;
   if (remain <= 0) {
-    uni.showToast({ title: `最多上传 ${maxImageCount} 张`, icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.maxImages', { count: maxImageCount }),
+      icon: 'none',
+    });
     return;
   }
   uni.chooseImage({
     count: remain,
     sizeType: ['compressed'],
     sourceType: ['album', 'camera'],
-    success: (res) => {
+    success: res => {
       const tempFiles = Array.isArray(res.tempFiles) ? res.tempFiles : [];
       const paths = collectChooseImagePaths(res, remain);
       const newItems = paths.map((path, index) => {
@@ -653,12 +854,14 @@ const onChooseImage = () => {
   });
 };
 
-const onRemoveImage = (index) => {
+const onRemoveImage = index => {
   form.images.splice(index, 1);
 };
 
-const onPreviewImage = (index) => {
-  const urls = form.images.map(item => resolveBugReportImageUrl(item)).filter(Boolean);
+const onPreviewImage = index => {
+  const urls = form.images
+    .map(item => resolveBugReportImageUrl(item))
+    .filter(Boolean);
   uni.previewImage({ urls, current: urls[index] || urls[0] });
 };
 
@@ -674,7 +877,10 @@ const uploadFormAttachments = async () => {
 
 const buildFormAttachmentPackage = () =>
   buildAttachmentPackage({
-    packageId: attachmentPackageId.value ?? detailItem.value?.attachmentPackage?.id ?? null,
+    packageId:
+      attachmentPackageId.value ??
+      detailItem.value?.attachmentPackage?.id ??
+      null,
     orgId: orgId.value,
     images: form.images,
     audioAttachment: getFormAudioAttachment(),
@@ -703,37 +909,54 @@ const resetForm = () => {
 
 const onDelete = () => {
   uni.showModal({
-    title: '提示',
-    content: '确定删除当前登记内容？',
+    title: $t('device.hazardManage.tip'),
+    content: $t('device.hazardManage.confirmDeleteDraft'),
     confirmColor: '#006fff',
-    success: async (res) => {
+    success: async res => {
       if (!res.confirm) {
         return;
       }
       if (recordId.value) {
-        uni.showLoading({ title: '删除中...', mask: true });
+        uni.showLoading({
+          title: $t('device.hazardManage.deleting'),
+          mask: true,
+        });
         try {
           // const withdrawRes = await API.hiddenDanger.goWithdraw({ id: recordId.value });
-          console.log('recordId.value++++是的是的是的是的___+++++', recordId.value);
+          console.log(
+            'recordId.value++++是的是的是的是的___+++++',
+            recordId.value
+          );
 
           //  return
-          const deleteRes = await API.hiddenDanger.deleteReport({ id: recordId.value });
+          const deleteRes = await API.hiddenDanger.deleteReport({
+            id: recordId.value,
+          });
           if (deleteRes?.status !== 'success') {
-            uni.showToast({ title: deleteRes?.message || '删除失败', icon: 'none' });
+            uni.showToast({
+              title: deleteRes?.message || $t('device.hazardManage.deleteFail'),
+              icon: 'none',
+            });
             return;
           }
-          uni.showToast({ title: '删除成功', icon: 'success' });
+          uni.showToast({ title: $t('device.deleteSuccess'), icon: 'success' });
           resetForm();
           // 回列表后由列表页 onShow 读取并刷新
           uni.setStorageSync('hiddenDangerListNeedRefresh', true);
           uni.navigateBack({
             fail: () => {
-              uni.showToast({ title: '已删除', icon: 'none' });
+              uni.showToast({
+                title: $t('device.hazardManage.deleted'),
+                icon: 'none',
+              });
             },
           });
         } catch (err) {
           console.error('[add-hidden-danger] delete failed', err);
-          uni.showToast({ title: '删除失败', icon: 'none' });
+          uni.showToast({
+            title: $t('device.hazardManage.deleteFail'),
+            icon: 'none',
+          });
         } finally {
           uni.hideLoading();
         }
@@ -742,7 +965,10 @@ const onDelete = () => {
       resetForm();
       uni.navigateBack({
         fail: () => {
-          uni.showToast({ title: '已清空', icon: 'none' });
+          uni.showToast({
+            title: $t('device.hazardManage.cleared'),
+            icon: 'none',
+          });
         },
       });
     },
@@ -757,18 +983,24 @@ const validateForm = () => {
     const expectTs = parseDatetimeToTimestamp(form.expectDate);
     const findTs = parseDatetimeToTimestamp(form.findDate);
     if (expectTs != null && findTs != null && expectTs <= findTs) {
-      uni.showToast({ title: '期望处理时间必须大于发现时间', icon: 'none' });
+      uni.showToast({
+        title: $t('device.hazardManage.expectAfterFindTime'),
+        icon: 'none',
+      });
       return false;
     }
   }
   if (!String(form.description || '').trim()) {
-    uni.showToast({ title: '请填写症状', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.symptomRequired'),
+      icon: 'none',
+    });
     return false;
   }
   return true;
 };
 
-const buildFormParams = (status) => ({
+const buildFormParams = status => ({
   orgId: orgId.value,
   equipment: selectedEquipment.value,
   description: form.description,
@@ -790,21 +1022,24 @@ const buildFormParams = (status) => ({
   comment: '',
 });
 
-const applySaveSuccess = async (data) => {
+const applySaveSuccess = async data => {
   const prevAudioItem = audioItem.value
     ? {
-      url: audioItem.value.url || form.audioPath,
-      filePath: audioItem.value.filePath,
-      duration: audioItem.value.duration || form.audioDuration,
-      durationSec: audioItem.value.durationSec,
-      attachment: audioItem.value.attachment ? { ...audioItem.value.attachment } : null,
-    }
+        url: audioItem.value.url || form.audioPath,
+        filePath: audioItem.value.filePath,
+        duration: audioItem.value.duration || form.audioDuration,
+        durationSec: audioItem.value.durationSec,
+        attachment: audioItem.value.attachment
+          ? { ...audioItem.value.attachment }
+          : null,
+      }
     : null;
   recordId.value = data?.id || '';
   if (data) {
     detailItem.value = { ...detailItem.value, ...data };
     recordStatus.value = normalizeStatusCode(data?.status);
-    attachmentPackageId.value = data?.attachmentPackage?.id ?? attachmentPackageId.value;
+    attachmentPackageId.value =
+      data?.attachmentPackage?.id ?? attachmentPackageId.value;
     if (data?.attachmentPackage) {
       const parsed = parseBugReportAttachments(data.attachmentPackage);
       form.images = parsed.images;
@@ -835,22 +1070,32 @@ const onSave = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '保存中...', mask: true });
+  uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
   try {
     await uploadFormAttachments();
     const params = buildFormParams('XINJIAN');
     const res = recordId.value
-      ? await API.hiddenDanger.updateReport({ ...detailItem.value, ...params, id: recordId.value })
+      ? await API.hiddenDanger.updateReport({
+          ...detailItem.value,
+          ...params,
+          id: recordId.value,
+        })
       : await API.hiddenDanger.createBugReport(params);
     if (res.status === 'success') {
       await applySaveSuccess(res.data);
-      uni.showToast({ title: '保存成功', icon: 'success' });
+      uni.showToast({ title: $t('common.saveSuccess'), icon: 'success' });
     } else {
-      uni.showToast({ title: res?.message || '保存失败', icon: 'none' });
+      uni.showToast({
+        title: res?.message || $t('device.hazardManage.saveFail'),
+        icon: 'none',
+      });
     }
   } catch (err) {
     console.error('[add-hidden-danger] save failed', err);
-    uni.showToast({ title: err?.message || '保存失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.hazardManage.saveFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -863,22 +1108,28 @@ const onSubmitReport = async () => {
   }
   const button = submitWorkflowButton.value;
   if (!button) {
-    uni.showToast({ title: '当前不可提交上报', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.submitNotAllowed'),
+      icon: 'none',
+    });
     return;
   }
   if (!recordId.value) {
-    uni.showToast({ title: '请先保存', icon: 'none' });
+    uni.showToast({ title: $t('device.hazardManage.saveFirst'), icon: 'none' });
     return;
   }
   if (!validateForm()) {
     return;
   }
   if (!workFlowDef.value) {
-    uni.showToast({ title: '工作流未就绪，请稍后重试', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.workflowNotReady'),
+      icon: 'none',
+    });
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     await uploadFormAttachments();
     const params = {
@@ -895,7 +1146,10 @@ const onSubmitReport = async () => {
 
     const res = await API.hiddenDanger.updateReport(params);
     if (res?.status !== 'success') {
-      uni.showToast({ title: res?.message || '提交失败', icon: 'none' });
+      uni.showToast({
+        title: res?.message || $t('device.hazardManage.submitFail'),
+        icon: 'none',
+      });
       return;
     }
 
@@ -908,7 +1162,10 @@ const onSubmitReport = async () => {
       report: detailItem.value,
     });
     if (wfRes?.status === 'success') {
-      uni.showToast({ title: button.operateName || '提交成功', icon: 'success' });
+      uni.showToast({
+        title: button.operateName || $t('device.hazardManage.submitSuccess'),
+        icon: 'success',
+      });
       uni.setStorageSync('hiddenDangerListNeedRefresh', true);
       uni.navigateBack({
         fail: () => {
@@ -916,15 +1173,42 @@ const onSubmitReport = async () => {
         },
       });
     } else {
-      uni.showToast({ title: wfRes?.message || '流程提交失败', icon: 'none' });
+      uni.showToast({
+        title: wfRes?.message || $t('device.hazardManage.workflowSubmitFail'),
+        icon: 'none',
+      });
     }
   } catch (err) {
     console.error('[add-hidden-danger] submit failed', err);
-    uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.hazardManage.submitFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
   }
+};
+
+addHiddenDangerPageApi.initAddHiddenDangerPage = initAddHiddenDangerPage;
+addHiddenDangerPageApi.refreshAddHiddenDangerPage = refreshAddHiddenDangerPage;
+addHiddenDangerPageApi.destroyAddHiddenDangerPage = destroyAddHiddenDangerPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const addHiddenDangerPageApi = {};
+
+export default {
+  onLoad(options) {
+    addHiddenDangerPageApi.initAddHiddenDangerPage?.(options);
+  },
+  onShow() {
+    addHiddenDangerPageApi.refreshAddHiddenDangerPage?.();
+  },
+  onUnload() {
+    addHiddenDangerPageApi.destroyAddHiddenDangerPage?.();
+  },
 };
 </script>
 

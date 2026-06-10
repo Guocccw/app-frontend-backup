@@ -1,5 +1,6 @@
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { useConfigStore } from '@/stores/config';
+import { $t } from '@/locale';
 
 const BUG_REPORT_OSS_SERVICE = 'imom-business-equipment';
 const BUG_REPORT_OSS_MENU = 'opBugManage';
@@ -122,7 +123,10 @@ export function createRemoteImageItem(att) {
     size: att?.size || att?.fileSize || 0,
     status: att?.status || 'success',
   };
-  const url = resolveAttachmentUrl({ ...att, no }) || buildBugReportOssDownloadUrl(no) || buildOssDownloadUrl(no);
+  const url =
+    resolveAttachmentUrl({ ...att, no }) ||
+    buildBugReportOssDownloadUrl(no) ||
+    buildOssDownloadUrl(no);
   return {
     url,
     attachment,
@@ -180,7 +184,9 @@ function hasAudioExtension(text) {
 }
 
 function hasAudioMime(att) {
-  const mime = String(att?.mimeType || att?.contentType || att?.fileType || '').toLowerCase();
+  const mime = String(
+    att?.mimeType || att?.contentType || att?.fileType || ''
+  ).toLowerCase();
   return /^audio\//.test(mime);
 }
 
@@ -238,7 +244,9 @@ function formatAttachmentDuration(att) {
 }
 
 function createRemoteAudioAttachment(att) {
-  const durationSec = Number(att?.duration ?? att?.fileDuration ?? att?.durationSec);
+  const durationSec = Number(
+    att?.duration ?? att?.fileDuration ?? att?.durationSec
+  );
   return {
     id: att?.id ?? null,
     name: att?.name || att?.fileName || '',
@@ -326,7 +334,9 @@ export function buildAttachmentPackage({
       status: audioAttachment.status || 'success',
     };
     const durationSec = Number(
-      audioAttachment.duration ?? audioAttachment.fileDuration ?? audioAttachment.durationSec
+      audioAttachment.duration ??
+        audioAttachment.fileDuration ??
+        audioAttachment.durationSec
     );
     if (Number.isFinite(durationSec) && durationSec > 0) {
       audioPayload.duration = durationSec;
@@ -342,12 +352,19 @@ export function buildAttachmentPackage({
   };
 }
 
-function applyUploadedAttachmentMeta(item, uploaded, fallbackName, fallbackType) {
+function applyUploadedAttachmentMeta(
+  item,
+  uploaded,
+  fallbackName,
+  fallbackType
+) {
   item.attachment = buildAttachmentMeta(uploaded, fallbackName);
   if (fallbackType) {
     item.attachment.type = fallbackType;
   }
-  const durationSec = Number(item.durationSec ?? item.attachment.duration ?? item.attachment.fileDuration);
+  const durationSec = Number(
+    item.durationSec ?? item.attachment.duration ?? item.attachment.fileDuration
+  );
   if (Number.isFinite(durationSec) && durationSec > 0) {
     item.attachment.duration = durationSec;
     item.attachment.fileDuration = durationSec;
@@ -362,10 +379,17 @@ function applyUploadedAttachmentMeta(item, uploaded, fallbackName, fallbackType)
 }
 
 /** 上传待提交的图片与语音（与旧版 attadd 同一 multipart 字段序） */
-export async function uploadBugReportMedia(uploadApi, { images = [], audio = null } = {}) {
-  const pendingImages = images.filter(item => item.filePath && !item.attachment?.no);
+export async function uploadBugReportMedia(
+  uploadApi,
+  { images = [], audio = null } = {}
+) {
+  const pendingImages = images.filter(
+    item => item.filePath && !item.attachment?.no
+  );
   const pendingAudio =
-    audio && !audio?.attachment?.no && (audio?.filePath || audio?.file) ? audio : null;
+    audio && !audio?.attachment?.no && (audio?.filePath || audio?.file)
+      ? audio
+      : null;
 
   if (!pendingImages.length && !pendingAudio) {
     return;
@@ -395,7 +419,7 @@ export async function uploadBugReportMedia(uploadApi, { images = [], audio = nul
 
   const uploadedList = Array.isArray(res?.data) ? res.data : [];
   if (!uploadedList.length || uploadedList.length < files.length) {
-    throw new Error('附件上传失败');
+    throw new Error($t('device.hazardManage.attachmentUploadFail'));
   }
 
   pendingImages.forEach((item, index) => {

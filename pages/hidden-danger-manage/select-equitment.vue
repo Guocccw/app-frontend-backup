@@ -1,29 +1,63 @@
 <template>
   <view class="eqt-page">
-    <custom-nav-bar title="选择设备" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.hazardManage.selectEquipmentTitle')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <view class="eqt-search-wrap">
       <view class="eqt-search">
         <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="eqt-search-input" type="text" placeholder="请输入设备编号或设备名称"
-          placeholder-class="eqt-search-ph" confirm-type="search" @confirm="loadList" @input="onSearchInput" />
+        <input
+          v-model="keyword"
+          class="eqt-search-input"
+          type="text"
+          :placeholder="$t('device.repairSearchPlaceholder')"
+          placeholder-class="eqt-search-ph"
+          confirm-type="search"
+          @confirm="loadList"
+          @input="onSearchInput"
+        />
       </view>
     </view>
 
     <!-- 仅列表区域滚动；搜索框固定在导航栏下方 -->
-    <scroll-view class="eqt-list" scroll-y :show-scrollbar="true" :lower-threshold="120" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore">
-      <view v-if="listLoading && !list.length" class="eqt-empty">加载中...</view>
-      <view v-else-if="!list.length" class="eqt-empty">暂无设备</view>
+    <scroll-view
+      class="eqt-list"
+      scroll-y
+      :show-scrollbar="true"
+      :lower-threshold="120"
+      refresher-enabled
+      :refresher-triggered="isRefreshing"
+      @refresherrefresh="onRefresh"
+      @refresherrestore="onRefreshRestore"
+      @scrolltolower="loadMore"
+    >
+      <view v-if="listLoading && !list.length" class="eqt-empty">{{
+        $t('device.loading')
+      }}</view>
+      <view v-else-if="!list.length" class="eqt-empty">{{
+        $t('device.hazardManage.noEquipment')
+      }}</view>
 
       <template v-else>
-        <view v-for="item in list" :key="item.id" class="eqt-card" hover-class="eqt-card--hover" :hover-stay-time="100"
-          @click="onSelectItem(item)">
-          <view class="eqt-card-row" :class="{ 'eqt-card-row--active': isSelected(item) }">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="eqt-card"
+          hover-class="eqt-card--hover"
+          :hover-stay-time="100"
+          @click="onSelectItem(item)"
+        >
+          <view
+            class="eqt-card-row"
+            :class="{ 'eqt-card-row--active': isSelected(item) }"
+          >
             <view class="eqt-col">
               <text class="eqt-main">{{ item.code || '—' }}</text>
-              <text class="eqt-sub">区域</text>
+              <text class="eqt-sub">{{ $t('device.hazardManage.area') }}</text>
             </view>
             <view class="eqt-col eqt-col--right">
               <text class="eqt-main">{{ item.name || '—' }}</text>
@@ -33,8 +67,12 @@
         </view>
 
         <view v-if="list.length" class="eqt-load-more">
-          <text v-if="noMore" class="eqt-load-more-text">没有更多了</text>
-          <text v-else-if="loadMoreLoading" class="eqt-load-more-text">加载中...</text>
+          <text v-if="noMore" class="eqt-load-more-text">{{
+            $t('device.repairNoMore')
+          }}</text>
+          <text v-else-if="loadMoreLoading" class="eqt-load-more-text">{{
+            $t('device.loading')
+          }}</text>
         </view>
       </template>
 
@@ -47,6 +85,7 @@
 import { ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { $t } from '@/locale';
 
 // 与隐患登记页约定：选择结果写入本地缓存后 navigateBack
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
@@ -68,20 +107,38 @@ let searchTimer = null;
 
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
-  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  return (
+    info.currentOrgId ||
+    info.orgId ||
+    info.orgUnit?.id ||
+    info.orgUnit?.orgId ||
+    ''
+  );
 };
 
-const isSelected = (item) => item?.id && item.id === selectedId.value;
+const isSelected = item => item?.id && item.id === selectedId.value;
 
-const normalizeItem = (row) => ({
+const normalizeItem = row => ({
   ...row,
   areaName: row.areaName || row.area?.name || '',
 });
 
 const buildEquipmentParams = () => {
   const children = [
-    { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
-    { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+    {
+      property: 'orgId',
+      value: [orgId.value],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
+    {
+      property: 'isDelete',
+      value: [false],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
   ];
   const kw = keyword.value.trim();
   if (kw) {
@@ -92,8 +149,20 @@ const buildEquipmentParams = () => {
       operator: null,
       connect: 'OR',
       children: [
-        { property: 'code', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
-        { property: 'name', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
+        {
+          property: 'code',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'name',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
       ],
     });
   }
@@ -120,7 +189,10 @@ const buildEquipmentParams = () => {
 /** @param {boolean} isRefresh  true：首屏/搜索/下拉刷新；false：触底加载下一页 */
 const fetchList = async (isRefresh = false) => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({
+      title: $t('device.repairTaskOrgMissing'),
+      icon: 'none',
+    });
     return;
   }
   if (isRefresh) {
@@ -137,7 +209,9 @@ const fetchList = async (isRefresh = false) => {
   }
 
   try {
-    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams());
+    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(
+      buildEquipmentParams()
+    );
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
     if (isRefresh || currentPage.value === 0) {
       list.value = rows;
@@ -162,7 +236,10 @@ const fetchList = async (isRefresh = false) => {
       list.value = [];
       noMore.value = true;
     }
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.loadEquipmentFail'),
+      icon: 'none',
+    });
   } finally {
     listLoading.value = false;
     loadMoreLoading.value = false;
@@ -200,23 +277,22 @@ const onSearchInput = () => {
   }, 300);
 };
 
-const formatEquipmentLabel = (item) => {
+const formatEquipmentLabel = item => {
   const code = item.code || '';
   const name = item.name || '';
   if (code && name) {
     return `【${code}】${name}`;
   }
-  console.log(code, name)
-  console.log(code || name || '')
-  debugger
+  console.log(code, name);
+  console.log(code || name || '');
+  debugger;
   return code || name || '';
 };
 
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   selectedId.value = item.id;
 
-
-  console.log(item)
+  console.log(item);
 
   uni.setStorageSync(SELECTION_KEY, {
     item: item,
@@ -226,15 +302,31 @@ const onSelectItem = (item) => {
   uni.navigateBack();
 };
 
-onLoad((options) => {
+function initSelectEquipmentPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({
+      title: $t('device.repairTaskOrgMissing'),
+      icon: 'none',
+    });
     return;
   }
   fetchList(true);
-});
+}
+
+selectEquipmentPageApi.initSelectEquipmentPage = initSelectEquipmentPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const selectEquipmentPageApi = {};
+
+export default {
+  onLoad(options) {
+    selectEquipmentPageApi.initSelectEquipmentPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>

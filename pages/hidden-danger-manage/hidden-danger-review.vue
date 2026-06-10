@@ -1,41 +1,76 @@
 <template>
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
-    <custom-nav-bar title="隐患审核" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.hazardManage.reviewTitle')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <view class="hdr-tabs">
-      <view v-for="tab in pageTabs" :key="tab.key" class="hdr-tab"
-        :class="{ 'hdr-tab--active': activeTabKey === tab.key }" hover-class="hdr-tab--hover" :hover-stay-time="100"
-        @click="onTabChange(tab.key)">
+      <view
+        v-for="tab in pageTabs"
+        :key="tab.key"
+        class="hdr-tab"
+        :class="{ 'hdr-tab--active': activeTabKey === tab.key }"
+        hover-class="hdr-tab--hover"
+        :hover-stay-time="100"
+        @click="onTabChange(tab.key)"
+      >
         <text class="hdr-tab-txt">{{ tab.label }}</text>
       </view>
     </view>
 
-    <scroll-view v-if="activeTabKey === 'detail'" class="hdr-scroll" scroll-y :show-scrollbar="false">
+    <scroll-view
+      v-if="activeTabKey === 'detail'"
+      class="hdr-scroll"
+      scroll-y
+      :show-scrollbar="false"
+    >
       <view class="hdr-content">
         <view class="hdr-section">
-          <view class="hdr-section-head" hover-class="hdr-section-head--hover" :hover-stay-time="100"
-            @click="sectionExpanded.info = !sectionExpanded.info">
+          <view
+            class="hdr-section-head"
+            hover-class="hdr-section-head--hover"
+            :hover-stay-time="100"
+            @click="sectionExpanded.info = !sectionExpanded.info"
+          >
             <view class="hdr-section-title-wrap">
               <view class="hdr-section-bar" />
-              <text class="hdr-section-title">隐患信息</text>
+              <text class="hdr-section-title">{{
+                $t('device.hazardManage.sectionInfo')
+              }}</text>
             </view>
-            <u-icon :name="sectionExpanded.info ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+            <u-icon
+              :name="sectionExpanded.info ? 'arrow-up' : 'arrow-down'"
+              size="28rpx"
+              color="#cccccc"
+            />
           </view>
 
           <view v-if="sectionExpanded.info" class="hdr-section-body">
             <view class="hdr-field">
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
-                <text class="hdr-field-label">设备</text>
+                <text class="hdr-field-label">{{
+                  $t('device.repairTaskEquipment')
+                }}</text>
               </view>
-              <text class="hdr-field-value">{{ detailData.equipment || '—' }}</text>
+              <text class="hdr-field-value">{{
+                detailData.equipment || '—'
+              }}</text>
             </view>
 
             <view class="hdr-field">
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">故障部位</text>
+                <text class="hdr-field-label">{{
+                  $t('device.hazardManage.faultPosition')
+                }}</text>
               </view>
-              <text class="hdr-field-value" :class="{ 'hdr-field-value--empty': !infoData.faultPart }">
+              <text
+                class="hdr-field-value"
+                :class="{ 'hdr-field-value--empty': !infoData.faultPart }"
+              >
                 {{ infoData.faultPart || '—' }}
               </text>
             </view>
@@ -48,26 +83,54 @@
             </view>
 
             <view class="hdr-field hdr-field--block">
-              <text class="hdr-field-label">症状</text>
+              <text class="hdr-field-label">{{
+                $t('device.hazardManage.symptom')
+              }}</text>
               <view class="hdr-field-block-value">
-                <text v-if="infoData.symptom" class="hdr-field-value hdr-field-value--multiline">
+                <text
+                  v-if="infoData.symptom"
+                  class="hdr-field-value hdr-field-value--multiline"
+                >
                   {{ infoData.symptom }}
                 </text>
-                <text v-else class="hdr-field-value hdr-field-value--empty">—</text>
+                <text v-else class="hdr-field-value hdr-field-value--empty"
+                  >—</text
+                >
 
-                <view v-if="infoData.audioDuration" class="hdr-audio" @click="onAudioTap">
+                <view
+                  v-if="infoData.audioDuration"
+                  class="hdr-audio"
+                  @click="onAudioTap"
+                >
                   <view class="hdr-audio-wave">
-                    <view v-for="n in 5" :key="n" class="hdr-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+                    <view
+                      v-for="n in 5"
+                      :key="n"
+                      class="hdr-audio-bar"
+                      :style="{ height: audioBarHeights[n - 1] }"
+                    />
                   </view>
-                  <text class="hdr-audio-duration">{{ infoData.audioDuration }}</text>
+                  <text class="hdr-audio-duration">{{
+                    infoData.audioDuration
+                  }}</text>
                   <view class="hdr-audio-play">
-                    <u-icon :name="isAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+                    <u-icon
+                      :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
+                      size="28rpx"
+                      color="#ffffff"
+                    />
                   </view>
                 </view>
 
                 <view v-if="infoData.images.length" class="hdr-images">
-                  <image v-for="(img, imgIdx) in infoData.images" :key="imgIdx" class="hdr-image" :src="img"
-                    mode="aspectFill" @click="onPreviewImage(infoData.images, imgIdx)" />
+                  <image
+                    v-for="(img, imgIdx) in infoData.images"
+                    :key="imgIdx"
+                    class="hdr-image"
+                    :src="img"
+                    mode="aspectFill"
+                    @click="onPreviewImage(infoData.images, imgIdx)"
+                  />
                 </view>
               </view>
             </view>
@@ -75,29 +138,58 @@
         </view>
 
         <view class="hdr-section">
-          <view class="hdr-section-head" hover-class="hdr-section-head--hover" :hover-stay-time="100"
-            @click="sectionExpanded.audit = !sectionExpanded.audit">
+          <view
+            class="hdr-section-head"
+            hover-class="hdr-section-head--hover"
+            :hover-stay-time="100"
+            @click="sectionExpanded.audit = !sectionExpanded.audit"
+          >
             <view class="hdr-section-title-wrap">
               <view class="hdr-section-bar" />
-              <text class="hdr-section-title">隐患审核</text>
+              <text class="hdr-section-title">{{
+                $t('device.hazardManage.sectionAudit')
+              }}</text>
             </view>
-            <u-icon :name="sectionExpanded.audit ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+            <u-icon
+              :name="sectionExpanded.audit ? 'arrow-up' : 'arrow-down'"
+              size="28rpx"
+              color="#cccccc"
+            />
           </view>
 
           <view v-if="sectionExpanded.audit" class="hdr-section-body">
-            <view class="hdr-field hdr-field--select" :class="{ 'hdr-field--disabled': !isAuditEditable }"
-              hover-class="hdr-field--hover" :hover-stay-time="100" @click="openProcessMethodPicker">
+            <view
+              class="hdr-field hdr-field--select"
+              :class="{ 'hdr-field--disabled': !isAuditEditable }"
+              hover-class="hdr-field--hover"
+              :hover-stay-time="100"
+              @click="openProcessMethodPicker"
+            >
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
-                <text class="hdr-field-label">处理方式</text>
-                <view class="hdr-tip-icon" hover-class="hdr-tip-icon--hover" :hover-stay-time="100"
-                  @click.stop="onProcessMethodTip">
+                <text class="hdr-field-label">{{
+                  $t('device.hazardManage.processMethod')
+                }}</text>
+                <view
+                  class="hdr-tip-icon"
+                  hover-class="hdr-tip-icon--hover"
+                  :hover-stay-time="100"
+                  @click.stop="onProcessMethodTip"
+                >
                   <u-icon name="question-circle" size="28rpx" color="#cccccc" />
                 </view>
               </view>
               <view class="hdr-field-value-row">
-                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.processMethod }">
-                  {{ auditForm.processMethod || '请选择' }}
+                <text
+                  class="hdr-field-placeholder"
+                  :class="{
+                    'hdr-field-value--filled': auditForm.processMethod,
+                  }"
+                >
+                  {{
+                    auditForm.processMethod ||
+                    $t('device.repairTaskPleaseSelect')
+                  }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
@@ -106,61 +198,117 @@
             <view class="hdr-field hdr-field--repair">
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
-                <text class="hdr-field-label">维修类型</text>
+                <text class="hdr-field-label">{{
+                  $t('device.hazardManage.repairType')
+                }}</text>
               </view>
               <view class="hdr-repair-group">
-                <view v-for="opt in repairTypeOptions" :key="opt.value" class="hdr-repair-pill"
-                  :class="{ 'hdr-repair-pill--active': auditForm.repairType === opt.value, 'hdr-repair-pill--disabled': !isAuditEditable }"
-                  hover-class="hdr-repair-pill--hover" :hover-stay-time="100" @click="onRepairTypeSelect(opt.value)">
+                <view
+                  v-for="opt in repairTypeOptions"
+                  :key="opt.value"
+                  class="hdr-repair-pill"
+                  :class="{
+                    'hdr-repair-pill--active':
+                      auditForm.repairType === opt.value,
+                    'hdr-repair-pill--disabled': !isAuditEditable,
+                  }"
+                  hover-class="hdr-repair-pill--hover"
+                  :hover-stay-time="100"
+                  @click="onRepairTypeSelect(opt.value)"
+                >
                   <text class="hdr-repair-pill-txt">{{ opt.label }}</text>
                 </view>
               </view>
             </view>
 
-            <view class="hdr-field hdr-field--select" :class="{ 'hdr-field--disabled': !isAuditEditable }"
-              hover-class="hdr-field--hover" :hover-stay-time="100" @click="openAuditSpecialtyPicker">
+            <view
+              class="hdr-field hdr-field--select"
+              :class="{ 'hdr-field--disabled': !isAuditEditable }"
+              hover-class="hdr-field--hover"
+              :hover-stay-time="100"
+              @click="openAuditSpecialtyPicker"
+            >
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">专业</text>
+                <text class="hdr-field-label">{{
+                  $t('device.repairTaskSpecialty')
+                }}</text>
               </view>
               <view class="hdr-field-value-row">
-                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.specialty }">
-                  {{ MAJOR_LABEL[auditForm.specialty] || '请选择' }}
+                <text
+                  class="hdr-field-placeholder"
+                  :class="{ 'hdr-field-value--filled': auditForm.specialty }"
+                >
+                  {{
+                    majorLabelMap[auditForm.specialty] ||
+                    $t('device.repairTaskPleaseSelect')
+                  }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
             </view>
 
-            <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
-              @click="onSelectFaultInfo">
+            <view
+              class="hdr-field hdr-field--select"
+              hover-class="hdr-field--hover"
+              :hover-stay-time="100"
+              @click="onSelectFaultInfo"
+            >
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">故障信息</text>
+                <text class="hdr-field-label">{{
+                  $t('device.hazardManage.faultInfo')
+                }}</text>
               </view>
               <view class="hdr-field-value-row">
-                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.faultInfo }">
-                  {{ auditForm.faultInfo || '请选择' }}
+                <text
+                  class="hdr-field-placeholder"
+                  :class="{ 'hdr-field-value--filled': auditForm.faultInfo }"
+                >
+                  {{
+                    auditForm.faultInfo || $t('device.repairTaskPleaseSelect')
+                  }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
             </view>
 
-            <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
-              @click="onSelectMaintLeader">
+            <view
+              class="hdr-field hdr-field--select"
+              hover-class="hdr-field--hover"
+              :hover-stay-time="100"
+              @click="onSelectMaintLeader"
+            >
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">维修负责人</text>
+                <text class="hdr-field-label">{{
+                  $t('device.repairPendingExecMaintLeader')
+                }}</text>
               </view>
               <view class="hdr-field-value-row">
-                <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.maintLeader }">
-                  {{ auditForm.maintLeader || '请选择' }}
+                <text
+                  class="hdr-field-placeholder"
+                  :class="{ 'hdr-field-value--filled': auditForm.maintLeader }"
+                >
+                  {{
+                    auditForm.maintLeader || $t('device.repairTaskPleaseSelect')
+                  }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
             </view>
 
             <view class="hdr-field hdr-field--block">
-              <text class="hdr-field-label">技术建议</text>
-              <textarea v-model="auditForm.techAdvice" class="hdr-textarea" placeholder="请输入"
-                placeholder-class="hdr-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false"
-                :disabled="!isAuditEditable" />
+              <text class="hdr-field-label">{{
+                $t('device.hazardManage.techAdvice')
+              }}</text>
+              <textarea
+                v-model="auditForm.techAdvice"
+                class="hdr-textarea"
+                :placeholder="$t('device.repairTaskPleaseEnter')"
+                placeholder-class="hdr-textarea-ph"
+                maxlength="500"
+                :show-confirm-bar="false"
+                :auto-height="false"
+                :disabled="!isAuditEditable"
+              />
             </view>
           </view>
         </view>
@@ -174,76 +322,166 @@
     </scroll-view>
 
     <view v-if="showFooter" class="hdr-footer">
-      <view v-if="showWithdrawBtn" class="hdr-footer-btn hdr-footer-btn--primary" hover-class="hdr-footer-btn--active"
-        :hover-stay-time="100" @click="onWithdraw">
-        <text class="hdr-footer-btn-txt">撤回</text>
+      <view
+        v-if="showWithdrawBtn"
+        class="hdr-footer-btn hdr-footer-btn--primary"
+        hover-class="hdr-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onWithdraw"
+      >
+        <text class="hdr-footer-btn-txt">{{
+          $t('device.hazardManage.withdraw')
+        }}</text>
       </view>
-      <view v-if="showGoBackBtn" class="hdr-footer-btn hdr-footer-btn--ghost" hover-class="hdr-footer-btn--active"
-        :hover-stay-time="100" @click="onGoBack">
-        <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">退回</text>
+      <view
+        v-if="showGoBackBtn"
+        class="hdr-footer-btn hdr-footer-btn--ghost"
+        hover-class="hdr-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onGoBack"
+      >
+        <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">{{
+          $t('device.hazardManage.goBack')
+        }}</text>
       </view>
-      <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdr-footer-btn"
-        :class="isPrimaryWorkflowButton(btn) ? 'hdr-footer-btn--primary' : 'hdr-footer-btn--ghost'"
-        hover-class="hdr-footer-btn--active" :hover-stay-time="100" @click="onWorkflowAction(btn)">
-        <text class="hdr-footer-btn-txt" :class="{ 'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+      <view
+        v-for="btn in workflowButtons"
+        :key="btn.id || btn.operateVal"
+        class="hdr-footer-btn"
+        :class="
+          isPrimaryWorkflowButton(btn)
+            ? 'hdr-footer-btn--primary'
+            : 'hdr-footer-btn--ghost'
+        "
+        hover-class="hdr-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onWorkflowAction(btn)"
+      >
+        <text
+          class="hdr-footer-btn-txt"
+          :class="{
+            'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn),
+          }"
+        >
           {{ btn.operateName }}
         </text>
       </view>
     </view>
 
     <!-- 退回/撤回：填写处理意见 -->
-    <u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
-      @close="onCloseRejectPopup">
+    <u-popup
+      :show="rejectPopupShow"
+      mode="center"
+      round="16"
+      :close-on-click-overlay="false"
+      @close="onCloseRejectPopup"
+    >
       <view class="hdr-reject-popup">
         <text class="hdr-reject-title">{{ rejectPopupTitle }}</text>
-        <textarea v-model="rejectComment" class="hdr-reject-input" :placeholder="rejectPopupPlaceholder"
-          placeholder-class="hdr-reject-ph" maxlength="500" :show-confirm-bar="false" />
+        <textarea
+          v-model="rejectComment"
+          class="hdr-reject-input"
+          :placeholder="rejectPopupPlaceholder"
+          placeholder-class="hdr-reject-ph"
+          maxlength="500"
+          :show-confirm-bar="false"
+        />
         <view class="hdr-reject-actions">
-          <view class="hdr-reject-btn hdr-reject-btn--ghost" hover-class="hdr-reject-btn--active" :hover-stay-time="100"
-            @click="onCloseRejectPopup">
-            <text class="hdr-reject-btn-txt hdr-reject-btn-txt--ghost">取消</text>
+          <view
+            class="hdr-reject-btn hdr-reject-btn--ghost"
+            hover-class="hdr-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onCloseRejectPopup"
+          >
+            <text class="hdr-reject-btn-txt hdr-reject-btn-txt--ghost">{{
+              $t('common.cancel')
+            }}</text>
           </view>
-          <view class="hdr-reject-btn hdr-reject-btn--primary" hover-class="hdr-reject-btn--active"
-            :hover-stay-time="100" @click="onConfirmReject">
-            <text class="hdr-reject-btn-txt">确认</text>
+          <view
+            class="hdr-reject-btn hdr-reject-btn--primary"
+            hover-class="hdr-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onConfirmReject"
+          >
+            <text class="hdr-reject-btn-txt">{{ $t('common.confirm') }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" title="转交处理人" :default-user="transferDefaultUser"
-      @close="transferPickerShow = false" @confirm="onTransferConfirm" />
+    <org-account-picker-popup
+      :show="transferPickerShow"
+      :title="$t('device.hazardManage.transferHandler')"
+      :default-user="transferDefaultUser"
+      @close="transferPickerShow = false"
+      @confirm="onTransferConfirm"
+    />
 
-    <maint-leader-picker-popup :show="maintLeaderPickerShow" :default-selected="leadingAccount"
-      @close="maintLeaderPickerShow = false" @confirm="onMaintLeaderConfirm" />
+    <maint-leader-picker-popup
+      :show="maintLeaderPickerShow"
+      :default-selected="leadingAccount"
+      @close="maintLeaderPickerShow = false"
+      @confirm="onMaintLeaderConfirm"
+    />
 
-    <fault-info-picker-popup :show="faultPickerShow" :org-id="orgId" :default-selected="faultList"
-      @close="faultPickerShow = false" @confirm="onFaultInfoConfirm" />
+    <fault-info-picker-popup
+      :show="faultPickerShow"
+      :org-id="orgId"
+      :default-selected="faultList"
+      @close="faultPickerShow = false"
+      @confirm="onFaultInfoConfirm"
+    />
 
     <!-- 处理方式帮助：居中弹窗 -->
-    <u-popup :show="processMethodTipShow" mode="center" round="16" :safe-area-inset-bottom="false"
-      :close-on-click-overlay="true" @close="onCloseProcessMethodTip">
+    <u-popup
+      :show="processMethodTipShow"
+      mode="center"
+      round="16"
+      :safe-area-inset-bottom="false"
+      :close-on-click-overlay="true"
+      @close="onCloseProcessMethodTip"
+    >
       <view class="hdr-method-tip">
         <view class="hdr-method-tip-head">
-          <text class="hdr-method-tip-title">处理方式帮助提示</text>
-          <view class="hdr-method-tip-close" hover-class="hdr-method-tip-close--hover" :hover-stay-time="100"
-            @click="onCloseProcessMethodTip">
+          <text class="hdr-method-tip-title">{{
+            $t('device.hazardManage.processMethodHelpTitle')
+          }}</text>
+          <view
+            class="hdr-method-tip-close"
+            hover-class="hdr-method-tip-close--hover"
+            :hover-stay-time="100"
+            @click="onCloseProcessMethodTip"
+          >
             <u-icon name="close" size="32rpx" color="#cccccc" />
           </view>
         </view>
         <view class="hdr-method-tip-body">
-          <text v-for="(tip, tipIdx) in processMethodTips" :key="tipIdx" class="hdr-method-tip-item">
+          <text
+            v-for="(tip, tipIdx) in processMethodTips"
+            :key="tipIdx"
+            class="hdr-method-tip-item"
+          >
             {{ tipIdx + 1 }}.{{ tip }}
           </text>
         </view>
       </view>
     </u-popup>
 
-    <u-picker :show="processMethodPickerShow" :columns="processMethodColumns" @confirm="onProcessMethodConfirm"
-      @cancel="processMethodPickerShow = false" @close="processMethodPickerShow = false" />
+    <u-picker
+      :show="processMethodPickerShow"
+      :columns="processMethodColumns"
+      @confirm="onProcessMethodConfirm"
+      @cancel="processMethodPickerShow = false"
+      @close="processMethodPickerShow = false"
+    />
 
-    <u-picker :show="auditSpecialtyPickerShow" :columns="specialtyColumns" @confirm="onAuditSpecialtyConfirm"
-      @cancel="auditSpecialtyPickerShow = false" @close="auditSpecialtyPickerShow = false" />
+    <u-picker
+      :show="auditSpecialtyPickerShow"
+      :columns="specialtyColumns"
+      @confirm="onAuditSpecialtyConfirm"
+      @cancel="auditSpecialtyPickerShow = false"
+      @close="auditSpecialtyPickerShow = false"
+    />
   </view>
 </template>
 
@@ -253,17 +491,24 @@ import { API } from '@/api/index.js';
 import { buildBugReportOssDownloadUrl } from './utils/bug-report-attachment.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { userInfoStore } from '@/stores/user';
+import { $t } from '@/locale';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import FaultInfoPickerPopup from './components/fault-info-picker-popup.vue';
 import MaintLeaderPickerPopup from './components/maint-leader-picker-popup.vue';
 import HiddenDangerProgress from './components/hidden-danger-progress.vue';
 import {
-  BUG_REPAIR_TYPE_LABEL,
-  MAJOR_LABEL,
-  MAJOR_CODE_BY_LABEL,
-  PROCESS_MODE_LABEL,
-  enumLabel
+  BUG_REPAIR_TYPE_CODES,
+  MAJOR_CODES,
+  PROCESS_MODE_CODES,
+  enumLabel,
+  getBugRepairTypeLabelMap,
+  getMajorLabelMap,
+  getProcessModeLabelMap,
 } from './utils/bug-report-enum.js';
+
+const processModeLabelMap = getProcessModeLabelMap();
+const majorLabelMap = getMajorLabelMap();
+const bugRepairTypeLabelMap = getBugRepairTypeLabelMap();
 import {
   actWorkflowButton,
   applyAuditFormToReport,
@@ -276,16 +521,18 @@ import {
   isPrimaryWorkflowButton,
   isRejectWorkflowButton,
   isWithdrawWorkflowButton,
-  validateAuditPayload
+  validateAuditPayload,
 } from './utils/bug-report-workflow.js';
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
-const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () => userInfo?.currentOrgId || userInfo?.orgUnit?.id || ''
+);
 
 const pageTabs = [
-  { key: 'detail', label: '隐患详情' },
-  { key: 'progress', label: '执行进度' }
+  { key: 'detail', label: $t('device.hazardManage.tabDetail') },
+  { key: 'progress', label: $t('device.hazardManage.tabProgress') },
 ];
 
 const activeTabKey = ref('detail');
@@ -311,17 +558,37 @@ const faultList = ref([]);
 
 const sectionExpanded = reactive({
   info: true,
-  audit: true
+  audit: true,
 });
 
 const infoData = ref({});
 
 const infoPlainRows = computed(() => [
-  { key: 'discoverer', label: '发现人', value: detailData.value.discoverer },
-  { key: 'discoverTime', label: '发现时间', value: detailData.value.discoverTime },
-  { key: 'discoverPlace', label: '发现地点', value: detailData.value.discoverPlace },
-  { key: 'specialty', label: '专业', value: detailData.value.specialty },
-  { key: 'expectedTime', label: '期望处理时间', value: detailData.value.expectedTime }
+  {
+    key: 'discoverer',
+    label: $t('device.hazardDiscoverer'),
+    value: detailData.value.discoverer,
+  },
+  {
+    key: 'discoverTime',
+    label: $t('device.hazardDiscoverTime'),
+    value: detailData.value.discoverTime,
+  },
+  {
+    key: 'discoverPlace',
+    label: $t('device.hazardManage.discoverPlace'),
+    value: detailData.value.discoverPlace,
+  },
+  {
+    key: 'specialty',
+    label: $t('device.repairTaskSpecialty'),
+    value: detailData.value.specialty,
+  },
+  {
+    key: 'expectedTime',
+    label: $t('device.hazardManage.expectedHandleTime'),
+    value: detailData.value.expectedTime,
+  },
 ]);
 
 const auditForm = reactive({
@@ -330,25 +597,27 @@ const auditForm = reactive({
   specialty: 'JIXIE',
   faultInfo: '',
   maintLeader: '',
-  techAdvice: ''
+  techAdvice: '',
 });
 
-const repairTypeOptions = [
-  { value: 'WEIXIU', label: '维修' },
-  { value: 'BAOYANG', label: '保养' }
-];
+const repairTypeOptions = BUG_REPAIR_TYPE_CODES.map(code => ({
+  value: code,
+  label: bugRepairTypeLabelMap[code],
+}));
 
 const processMethodPickerShow = ref(false);
 const processMethodTipShow = ref(false);
-const processMethodColumns = [['立即处理', '列入计划', '忽略', '现场已处理']];
+const processMethodColumns = [
+  PROCESS_MODE_CODES.map(code => processModeLabelMap[code]),
+];
 const processMethodTips = [
-  '立即处理方式，可生成维修任务；',
-  '列入计划方式，需到检修计划派发检修任务；',
-  '忽略，则该隐患无需处理；',
-  '现场已处理，则隐患单无需后续处理，直接完成。'
+  $t('device.hazardManage.processMethodTip1'),
+  $t('device.hazardManage.processMethodTip2'),
+  $t('device.hazardManage.processMethodTip3'),
+  $t('device.hazardManage.processMethodTip4'),
 ];
 const auditSpecialtyPickerShow = ref(false);
-const specialtyColumns = [['机械', '电气', '仪表', '工艺']];
+const specialtyColumns = [MAJOR_CODES.map(code => majorLabelMap[code])];
 
 /** 创建人且待审核：展示固定「撤回」按钮 */
 const showWithdrawBtn = computed(() =>
@@ -362,12 +631,14 @@ const showGoBackBtn = computed(() =>
 
 const rejectPopupTitle = computed(() => {
   if (isGoBackAction.value) {
-    return '退回';
+    return $t('device.hazardManage.goBack');
   }
-  return pendingAction.value?.operateName || '退回';
+  return pendingAction.value?.operateName || $t('device.hazardManage.goBack');
 });
 const rejectPopupPlaceholder = computed(() =>
-  isGoBackAction.value ? '请输入退回原因' : '请输入处理意见'
+  isGoBackAction.value
+    ? $t('device.hazardManage.goBackReasonPh')
+    : $t('device.hazardManage.commentPh')
 );
 
 /** 工作流按钮：与底部固定「撤回/退回」去重，避免 repeal/tuihui 类按钮重复展示 */
@@ -377,22 +648,25 @@ const workflowButtons = computed(() => {
   }
   let buttons = getWorkflowButtons(workFlowDef.value);
   if (showWithdrawBtn.value) {
-    buttons = buttons.filter((btn) => !isWithdrawWorkflowButton(btn));
+    buttons = buttons.filter(btn => !isWithdrawWorkflowButton(btn));
   }
   if (showGoBackBtn.value) {
-    buttons = buttons.filter((btn) => !isRejectWorkflowButton(btn));
+    buttons = buttons.filter(btn => !isRejectWorkflowButton(btn));
   }
   return buttons;
 });
 
 const showFooter = computed(
-  () => showWithdrawBtn.value || showGoBackBtn.value || workflowButtons.value.length > 0
+  () =>
+    showWithdrawBtn.value ||
+    showGoBackBtn.value ||
+    workflowButtons.value.length > 0
 );
 
 /** 有待办工作流按钮时可编辑审核区，与 bugverify.disabled 逻辑一致 */
 const isAuditEditable = computed(() => workflowButtons.value.length > 0);
 
-const onTabChange = (key) => {
+const onTabChange = key => {
   activeTabKey.value = key;
 };
 
@@ -411,8 +685,10 @@ const openProcessMethodPicker = () => {
   processMethodPickerShow.value = true;
 };
 
-const onProcessMethodConfirm = (e) => {
-  auditForm.processMethod = e?.value?.[0] || '';
+const onProcessMethodConfirm = e => {
+  const index = e?.indexs?.[0] ?? 0;
+  const code = PROCESS_MODE_CODES[index];
+  auditForm.processMethod = processModeLabelMap[code] || '';
   processMethodPickerShow.value = false;
 };
 
@@ -423,13 +699,13 @@ const openAuditSpecialtyPicker = () => {
   auditSpecialtyPickerShow.value = true;
 };
 
-const onAuditSpecialtyConfirm = (e) => {
-  const label = e?.value?.[0] || '';
-  auditForm.specialty = MAJOR_CODE_BY_LABEL[label] || auditForm.specialty;
+const onAuditSpecialtyConfirm = e => {
+  const index = e?.indexs?.[0] ?? 0;
+  auditForm.specialty = MAJOR_CODES[index] || auditForm.specialty;
   auditSpecialtyPickerShow.value = false;
 };
 
-const onRepairTypeSelect = (value) => {
+const onRepairTypeSelect = value => {
   if (!isAuditEditable.value) {
     return;
   }
@@ -443,10 +719,13 @@ const onSelectFaultInfo = () => {
   faultPickerShow.value = true;
 };
 
-const onFaultInfoConfirm = (selected) => {
+const onFaultInfoConfirm = selected => {
   faultPickerShow.value = false;
   faultList.value = Array.isArray(selected) ? selected : [];
-  auditForm.faultInfo = faultList.value.map((item) => item.name).filter(Boolean).join(',');
+  auditForm.faultInfo = faultList.value
+    .map(item => item.name)
+    .filter(Boolean)
+    .join(',');
 };
 
 const onSelectMaintLeader = () => {
@@ -457,20 +736,23 @@ const onSelectMaintLeader = () => {
   maintLeaderPickerShow.value = true;
 };
 
-const onMaintLeaderConfirm = (user) => {
+const onMaintLeaderConfirm = user => {
   maintLeaderPickerShow.value = false;
   if (!user?.id) {
     return;
   }
   leadingAccount.value = user;
-  auditForm.maintLeader = user.personName || user.name || user.accountName || '';
+  auditForm.maintLeader =
+    user.personName || user.name || user.accountName || '';
 };
 
 const onAudioTap = () => {
   isAudioPlaying.value = !isAudioPlaying.value;
   uni.showToast({
-    title: isAudioPlaying.value ? '语音播放（待接入）' : '已暂停',
-    icon: 'none'
+    title: isAudioPlaying.value
+      ? $t('device.hazardManage.voicePlayPending')
+      : $t('device.hazardManage.paused'),
+    icon: 'none',
   });
 };
 
@@ -494,41 +776,60 @@ const buildWithdrawParams = () => {
 
 const onWithdraw = () => {
   if (!rawReportData.value?.id) {
-    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.recordMissing'),
+      icon: 'none',
+    });
     return;
   }
   uni.showModal({
-    title: '提示',
-    content: '确认撤回该隐患记录？',
-    success: async (res) => {
+    title: $t('device.hazardManage.tip'),
+    content: $t('device.hazardManage.confirmWithdraw'),
+    success: async res => {
       if (!res.confirm) {
         return;
       }
-      uni.showLoading({ title: '撤回中...', mask: true });
+      uni.showLoading({
+        title: $t('device.hazardManage.withdrawing'),
+        mask: true,
+      });
       try {
         const params = buildWithdrawParams();
         const withdrawRes = await API.hiddenDanger.goWithdraw(params);
         if (withdrawRes?.status !== 'success') {
-          uni.showToast({ title: withdrawRes?.message || '撤回隐患记录失败', icon: 'none' });
+          uni.showToast({
+            title:
+              withdrawRes?.message || $t('device.hazardManage.withdrawFail'),
+            icon: 'none',
+          });
           return;
         }
-        uni.showToast({ title: '撤回成功', icon: 'success' });
+        uni.showToast({
+          title: $t('device.hazardManage.withdrawSuccess'),
+          icon: 'success',
+        });
         markListNeedRefresh();
         setTimeout(() => {
           uni.navigateBack();
         }, 1500);
       } catch (err) {
         console.error('[hidden-danger-review] withdraw failed', err);
-        uni.showToast({ title: '撤回隐患记录失败', icon: 'none' });
+        uni.showToast({
+          title: $t('device.hazardManage.withdrawFail'),
+          icon: 'none',
+        });
       } finally {
         uni.hideLoading();
       }
-    }
+    },
   });
 };
 
-const finishWorkflowSuccess = (message) => {
-  uni.showToast({ title: message || '提交成功', icon: 'success' });
+const finishWorkflowSuccess = message => {
+  uni.showToast({
+    title: message || $t('device.hazardManage.submitSuccess'),
+    icon: 'success',
+  });
   markListNeedRefresh();
   setTimeout(() => {
     uni.navigateBack();
@@ -536,14 +837,19 @@ const finishWorkflowSuccess = (message) => {
 };
 
 const buildReportPayload = () => {
-  return applyAuditFormToReport(rawReportData.value, auditForm, leadingAccount.value, faultList.value);
+  return applyAuditFormToReport(
+    rawReportData.value,
+    auditForm,
+    leadingAccount.value,
+    faultList.value
+  );
 };
 
 const persistReportBeforeWorkflow = async () => {
   const payload = buildReportPayload();
   const res = await API.hiddenDanger.updateReport(payload);
   if (res?.status !== 'success' || !res?.data) {
-    throw new Error(res?.message || '保存审核信息失败');
+    throw new Error(res?.message || $t('device.hazardManage.saveAuditFail'));
   }
   rawReportData.value = res.data;
   return res.data;
@@ -556,15 +862,15 @@ const submitWorkflow = async ({ button, comment, handlers }) => {
     workFlowDef: workFlowDef.value,
     report,
     comment,
-    handlers
+    handlers,
   });
   if (res?.status !== 'success') {
-    throw new Error(res?.message || '流程提交失败');
+    throw new Error(res?.message || $t('device.hazardManage.workflowSubmitFail'));
   }
   return res;
 };
 
-const onWorkflowAction = async (button) => {
+const onWorkflowAction = async button => {
   if (isSubmitting.value || !button) {
     return;
   }
@@ -577,13 +883,18 @@ const onWorkflowAction = async (button) => {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: '提交中...', mask: true });
+    uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
     try {
       await persistReportBeforeWorkflow();
       await submitWorkflow({ button });
-      finishWorkflowSuccess(button.operateName || '提交成功');
+      finishWorkflowSuccess(
+        button.operateName || $t('device.hazardManage.submitSuccess')
+      );
     } catch (err) {
-      uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+      uni.showToast({
+        title: err?.message || $t('device.hazardManage.submitFail'),
+        icon: 'none',
+      });
     } finally {
       uni.hideLoading();
       isSubmitting.value = false;
@@ -613,7 +924,10 @@ const onCloseRejectPopup = () => {
 
 const onGoBack = () => {
   if (!rawReportData.value?.id) {
-    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.recordMissing'),
+      icon: 'none',
+    });
     return;
   }
   isGoBackAction.value = true;
@@ -625,22 +939,28 @@ const onGoBack = () => {
 const submitGoBack = async () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
-    uni.showToast({ title: '退回原因不能为空', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.goBackReasonRequired'),
+      icon: 'none',
+    });
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     const params = buildGoBackParams(rawReportData.value, comment);
     const res = await API.hiddenDanger.goBackReport(params);
     if (res?.status !== 'success') {
-      throw new Error(res?.message || '退回失败');
+      throw new Error(res?.message || $t('device.hazardManage.goBackFail'));
     }
     rejectPopupShow.value = false;
     isGoBackAction.value = false;
-    finishWorkflowSuccess('退回成功');
+    finishWorkflowSuccess($t('device.hazardManage.goBackSuccess'));
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.hazardManage.goBackFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -659,16 +979,19 @@ const onConfirmReject = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
-      comment: rejectComment.value
+      comment: rejectComment.value,
     });
     rejectPopupShow.value = false;
-    finishWorkflowSuccess(pendingAction.value.operateName || '已退回');
+    finishWorkflowSuccess(pendingAction.value.operateName);
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.hazardManage.goBackFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -676,7 +999,7 @@ const onConfirmReject = async () => {
   }
 };
 
-const onTransferConfirm = async (user) => {
+const onTransferConfirm = async user => {
   transferPickerShow.value = false;
   if (!pendingAction.value || !user?.id) {
     pendingAction.value = null;
@@ -686,15 +1009,20 @@ const onTransferConfirm = async (user) => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: $t('device.hazardManage.submitting'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
-      handlers: [{ userIds: [user.id] }]
+      handlers: [{ userIds: [user.id] }],
     });
-    finishWorkflowSuccess(pendingAction.value.operateName || '转交成功');
+    finishWorkflowSuccess(
+      pendingAction.value.operateName || $t('device.repairTransferSuccess')
+    );
   } catch (err) {
-    uni.showToast({ title: err?.message || '转交失败', icon: 'none' });
+    uni.showToast({
+      title: err?.message || $t('device.repairTransferFail'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -702,15 +1030,15 @@ const onTransferConfirm = async (user) => {
   }
 };
 
-onLoad((options) => {
+function initHiddenDangerReviewPage(options) {
   if (options?.id) {
     recordId.value = options.id;
   }
   needWorkflow.value = options?.needWf === '1';
   loadReportsInfo();
-});
+}
 
-const applyAuditFormFromRaw = (raw) => {
+const applyAuditFormFromRaw = raw => {
   const defaults = createDefaultAuditForm(raw);
   auditForm.processMethod = defaults.processMethod;
   auditForm.repairType = defaults.repairType;
@@ -720,21 +1048,31 @@ const applyAuditFormFromRaw = (raw) => {
   auditForm.techAdvice = defaults.techAdvice;
   faultList.value = Array.isArray(raw?.faultList) ? [...raw.faultList] : [];
   leadingAccount.value = raw?.leadingAccount || null;
-  if (raw?.status === 'DAISHENHE' && raw?.wfInstanceId && !auditForm.repairType) {
+  if (
+    raw?.status === 'DAISHENHE' &&
+    raw?.wfInstanceId &&
+    !auditForm.repairType
+  ) {
     auditForm.repairType = 'WEIXIU';
   }
 };
 
 const loadReportsInfo = async () => {
   if (!recordId.value) {
-    uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+    uni.showToast({
+      title: $t('device.hazardManage.recordIdMissing'),
+      icon: 'none',
+    });
     return;
   }
-  uni.showLoading({ title: '加载中...', mask: true });
+  uni.showLoading({ title: $t('device.loading'), mask: true });
   try {
     const res = await API.hiddenDanger.getReportsInfo(recordId.value);
     if (res?.status !== 'success' || !res?.data) {
-      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      uni.showToast({
+        title: res?.message || $t('device.hazardManage.loadDetailFail'),
+        icon: 'none',
+      });
       return;
     }
     rawReportData.value = res.data;
@@ -744,14 +1082,14 @@ const loadReportsInfo = async () => {
       faultPart: detailData.value.faultPart,
       symptom: detailData.value.symptom,
       audioDuration: detailData.value.audioDuration,
-      images: detailData.value.images || []
+      images: detailData.value.images || [],
     };
     applyAuditFormFromRaw(res.data);
 
     if (needWorkflow.value) {
       workFlowDef.value = await fetchBugReportWorkflow({
         report: res.data,
-        orgId: orgId.value
+        orgId: orgId.value,
       });
       if (!getWorkflowButtons(workFlowDef.value).length) {
         needWorkflow.value = false;
@@ -759,22 +1097,22 @@ const loadReportsInfo = async () => {
     }
   } catch (err) {
     console.error('[hidden-danger-review] load detail failed', err);
-    uni.showToast({ title: '加载失败', icon: 'none' });
+    uni.showToast({ title: $t('device.hazardManage.loadFail'), icon: 'none' });
   } finally {
     uni.hideLoading();
   }
 };
 
-const personName = (acc) => acc?.personName || acc?.userName || '';
+const personName = acc => acc?.personName || acc?.userName || '';
 
-const mapBugReportToDetail = (raw) => {
+const mapBugReportToDetail = raw => {
   if (!raw) return {};
   const { images, audioDuration } = parseAttachments(raw.attachmentPackage);
   const eq = raw.equipment || {};
   const equipment =
     eq.code && eq.name ? `【${eq.code}】${eq.name}` : eq.code || eq.name || '';
   const task = raw.task || {};
-  const major = enumLabel(raw.major, MAJOR_LABEL);
+  const major = enumLabel(raw.major, majorLabelMap);
 
   return {
     equipment,
@@ -787,32 +1125,37 @@ const mapBugReportToDetail = (raw) => {
     symptom: raw.description || '',
     audioDuration,
     images,
-    processMethod: enumLabel(raw.processMode, PROCESS_MODE_LABEL),
-    repairType: enumLabel(raw.bugRepairType, BUG_REPAIR_TYPE_LABEL),
+    processMethod: enumLabel(raw.processMode, processModeLabelMap),
+    repairType: enumLabel(raw.bugRepairType, bugRepairTypeLabelMap),
     auditSpecialty: major,
     faultInfo: raw.faultName || '',
     approver: personName(raw.approveByAccount) || personName(raw.approveBy),
     techAdvice: raw.suggestion || '',
     maintLeader: personName(raw.leadingAccount),
     maintStaff: task.accountNames || personName(task.actualExecutorAccount),
-    processTime: formatDate(task.maintTaskEndDate || raw.bugProcess?.actualHandleDate),
-    processMeasure: task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || ''
+    processTime: formatDate(
+      task.maintTaskEndDate || raw.bugProcess?.actualHandleDate
+    ),
+    processMeasure:
+      task.completeDesc || task.maintDesc || raw.bugProcess?.suggestion || '',
   };
 };
 
-const formatDate = (value) => {
+const formatDate = value => {
   if (!value) return '';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  const p = (n) => String(n).padStart(2, '0');
+  const p = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 };
 
-const parseAttachments = (pkg) => {
+const parseAttachments = pkg => {
   const images = [];
   let audioDuration = '';
   for (const att of pkg?.attachments || []) {
-    const url = buildBugReportOssDownloadUrl(att?.no) || buildOssDownloadUrl(att?.no || att?.url);
+    const url =
+      buildBugReportOssDownloadUrl(att?.no) ||
+      buildOssDownloadUrl(att?.no || att?.url);
     if (!url) continue;
     const type = String(att?.type || '').toLowerCase();
     if (type === 'picture') {
@@ -822,6 +1165,20 @@ const parseAttachments = (pkg) => {
     }
   }
   return { images, audioDuration };
+};
+
+hiddenDangerReviewPageApi.initHiddenDangerReviewPage =
+  initHiddenDangerReviewPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const hiddenDangerReviewPageApi = {};
+
+export default {
+  onLoad(options) {
+    hiddenDangerReviewPageApi.initHiddenDangerReviewPage?.(options);
+  },
 };
 </script>
 

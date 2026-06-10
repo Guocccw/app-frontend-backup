@@ -7,15 +7,28 @@
     <template v-else>
       <view class="card">
         <text class="card-title">
-          {{ $t('device.materialStatLubricantTitle') }} {{ $t('device.materialStatTopN') }}
+          {{ $t('device.materialStatLubricantTitle') }}
+          {{ $t('device.materialStatTopN') }}
         </text>
-        <view v-if="!lubricantStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-if="!lubricantStat.items.length" class="empty-text">{{
+          $t('device.taskStatNoData')
+        }}</view>
         <view v-else class="bar-list">
-          <view v-for="(item, index) in lubricantStat.items" :key="index" class="bar-item">
+          <view
+            v-for="(item, index) in lubricantStat.items"
+            :key="index"
+            class="bar-item"
+            hover-class="bar-item--hover"
+            :hover-stay-time="100"
+            @click="onLubricantItemClick(item)"
+          >
             <text class="bar-item__name">{{ item.name }}</text>
             <view class="bar-item__row">
               <view class="bar-track">
-                <view class="bar-fill" :style="buildBarStyle(item.count, lubricantStat.maxValue)" />
+                <view
+                  class="bar-fill"
+                  :style="buildBarStyle(item.count, lubricantStat.maxValue)"
+                />
               </view>
               <text class="bar-item__value">{{ item.count }}</text>
             </view>
@@ -25,15 +38,28 @@
 
       <view class="card card--last">
         <text class="card-title">
-          {{ $t('device.materialStatSpareTitle') }} {{ $t('device.materialStatTopN') }}
+          {{ $t('device.materialStatSpareTitle') }}
+          {{ $t('device.materialStatTopN') }}
         </text>
-        <view v-if="!spareStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-if="!spareStat.items.length" class="empty-text">{{
+          $t('device.taskStatNoData')
+        }}</view>
         <view v-else class="bar-list">
-          <view v-for="(item, index) in spareStat.items" :key="index" class="bar-item">
+          <view
+            v-for="(item, index) in spareStat.items"
+            :key="index"
+            class="bar-item"
+            hover-class="bar-item--hover"
+            :hover-stay-time="100"
+            @click="onSpareItemClick(item)"
+          >
             <text class="bar-item__name">{{ item.name }}</text>
             <view class="bar-item__row">
               <view class="bar-track">
-                <view class="bar-fill" :style="buildBarStyle(item.count, spareStat.maxValue)" />
+                <view
+                  class="bar-fill"
+                  :style="buildBarStyle(item.count, spareStat.maxValue)"
+                />
               </view>
               <text class="bar-item__value">{{ item.count }}</text>
             </view>
@@ -41,7 +67,6 @@
         </view>
       </view>
     </template>
-
   </StatContentScroll>
 </template>
 
@@ -49,7 +74,10 @@
 import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
-import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import {
+  STAT_QUERY_KEY,
+  STAT_WORK_ORDER_LIST_CONTEXT_KEY,
+} from '../composables/use-stat-query.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import { buildBarStyle } from '../utils/chart.js';
 
@@ -63,6 +91,7 @@ const spareStat = ref({ items: [], maxValue: 1 });
 function mapMaterialList(rows) {
   const items = (Array.isArray(rows) ? rows : []).map(item => ({
     name: item.materialName || '',
+    code: item.materialCode || '',
     count: Number(item.sumRealUsage || 0),
   }));
   return {
@@ -71,13 +100,56 @@ function mapMaterialList(rows) {
   };
 }
 
+function navigateToMaterialWorkOrderList(drillContext) {
+  if (!statQuery) return;
+
+  uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
+    selectedObject: statQuery.selectedObject.value,
+    curSpan: statQuery.curSpan.value,
+    currentDate: statQuery.currentDate.value,
+    drillSource: 'materialAnalysis',
+    statusFilter: 'done',
+    ...drillContext,
+    time: Date.now(),
+  });
+
+  const statusQuery = drillContext.statusFilter
+    ? `&status=${drillContext.statusFilter}`
+    : '&status=done';
+  uni.navigateTo({
+    url: `/pages/stat-analysis/work-order-list/work-order-list?tab=${drillContext.typeTab}${statusQuery}`,
+  });
+}
+
+function onLubricantItemClick(item) {
+  if (!item?.code) return;
+  navigateToMaterialWorkOrderList({
+    typeTab: 'maintenance',
+    materialTaskType: 'BAOYANG',
+    materialCode: item.code,
+  });
+}
+
+function onSpareItemClick(item) {
+  if (!item?.code) return;
+  navigateToMaterialWorkOrderList({
+    typeTab: 'repair',
+    materialTaskType: 'WEIXIU',
+    materialCode: item.code,
+  });
+}
+
 async function loadData() {
   if (!statQuery) return;
   loading.value = true;
   try {
     const [maintRes, spareRes] = await Promise.all([
-      API.statAnalysis.getTaskMaterialForStatisTopN(statQuery.buildMaterialParams('MAINT')),
-      API.statAnalysis.getTaskMaterialForStatisTopN(statQuery.buildMaterialParams('EQUIPMENT')),
+      API.statAnalysis.getTaskMaterialForStatisTopN(
+        statQuery.buildMaterialParams('MAINT')
+      ),
+      API.statAnalysis.getTaskMaterialForStatisTopN(
+        statQuery.buildMaterialParams('EQUIPMENT')
+      ),
     ]);
     lubricantStat.value = mapMaterialList(maintRes?.data);
     spareStat.value = mapMaterialList(spareRes?.data);
@@ -139,6 +211,10 @@ watch(
   margin-top: 28rpx;
 }
 
+.bar-item--hover {
+  opacity: 0.92;
+}
+
 .bar-item__name {
   display: block;
   margin-bottom: 12rpx;
@@ -174,5 +250,4 @@ watch(
   line-height: 36rpx;
   text-align: right;
 }
-
 </style>

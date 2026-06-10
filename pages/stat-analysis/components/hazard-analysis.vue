@@ -6,15 +6,32 @@
 
     <template v-else>
       <view class="card">
-        <text class="card-title">{{ $t('device.hazardStatDistributionTitle') }}</text>
+        <text class="card-title">{{
+          $t('device.hazardStatDistributionTitle')
+        }}</text>
         <view class="distribution-panel">
-          <StatDonutChart variant="hazard-distribution" :segments="filterVisibleSegments(distributionStat.items)"
-            height="380rpx" />
+          <StatDonutChart
+            variant="hazard-distribution"
+            :segments="filterVisibleSegments(distributionStat.items)"
+            height="380rpx"
+            @segment-click="onDistributionSegmentClick"
+          />
           <view class="distribution-legend">
-            <view v-for="item in distributionStat.items" :key="item.key" class="distribution-legend__item"
-              :class="{ 'distribution-legend__item--inactive': isLegendHidden(item.key) }"
-              hover-class="distribution-legend__item--hover" :hover-stay-time="100" @click="toggleLegend(item.key)">
-              <view class="distribution-legend__dot" :style="{ backgroundColor: item.color }" />
+            <view
+              v-for="item in distributionStat.items"
+              :key="item.key"
+              class="distribution-legend__item"
+              :class="{
+                'distribution-legend__item--inactive': isLegendHidden(item.key),
+              }"
+              hover-class="distribution-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend(item.key)"
+            >
+              <view
+                class="distribution-legend__dot"
+                :style="{ backgroundColor: item.color }"
+              />
               <view class="distribution-legend__content">
                 <text class="distribution-legend__label">{{ item.label }}</text>
                 <text class="distribution-legend__value">{{ item.count }}</text>
@@ -26,15 +43,28 @@
 
       <view class="card card--last">
         <text class="card-title">
-          {{ $t('device.hazardStatDeviceTitle') }} {{ $t('device.hazardStatDeviceTopN') }}
+          {{ $t('device.hazardStatDeviceTitle') }}
+          {{ $t('device.hazardStatDeviceTopN') }}
         </text>
-        <view v-if="!deviceStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <view v-if="!deviceStat.items.length" class="empty-text">{{
+          $t('device.hazardStatDeviceEmpty')
+        }}</view>
         <view v-else class="device-list">
-          <view v-for="(item, index) in deviceStat.items" :key="index" class="device-item">
+          <view
+            v-for="(item, index) in deviceStat.items"
+            :key="index"
+            class="device-item"
+            hover-class="device-item--hover"
+            :hover-stay-time="100"
+            @click="onDeviceItemClick(item)"
+          >
             <text class="device-item__name">{{ item.name }}</text>
             <view class="device-item__row">
               <view class="device-bar-track">
-                <view class="device-bar" :style="buildBarStyle(item.count, deviceStat.maxValue)" />
+                <view
+                  class="device-bar"
+                  :style="buildBarStyle(item.count, deviceStat.maxValue)"
+                />
               </view>
               <text class="device-item__value">{{ item.count }}</text>
             </view>
@@ -42,7 +72,6 @@
         </view>
       </view>
     </template>
-
   </StatContentScroll>
 </template>
 
@@ -51,11 +80,18 @@ import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { calcPercent } from '@/utils/stat-date.js';
-import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import {
+  STAT_QUERY_KEY,
+  STAT_HAZARD_LIST_CONTEXT_KEY,
+} from '../composables/use-stat-query.js';
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
 import { STAT_HAZARD_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
+import {
+  parseHazardEquipmentCode,
+  resolveHazardMajorFilter,
+} from '../utils/hazard-search.js';
 
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
@@ -124,6 +160,7 @@ function mapDistributionStat(data) {
       percent: 0,
       value: count,
       color: STAT_HAZARD_DIST_COLORS[index % STAT_HAZARD_DIST_COLORS.length],
+      majorFilter: resolveHazardMajorFilter(label, index),
     };
   });
   const total = items.reduce((sum, item) => sum + item.count, 0);
@@ -143,6 +180,7 @@ function mapDeviceStat(data) {
   const items = top.dimensions.map((name, index) => ({
     name,
     count: Number(top.source?.[index] || 0),
+    equipmentCode: parseHazardEquipmentCode(name),
   }));
   deviceStat.value = {
     items,
@@ -155,7 +193,9 @@ async function loadData() {
   loading.value = true;
   resetLegendToggle();
   try {
-    const res = await API.statAnalysis.getBugAnalysis(statQuery.buildTypeLevelParams());
+    const res = await API.statAnalysis.getBugAnalysis(
+      statQuery.buildTypeLevelParams()
+    );
     mapDistributionStat(res?.data);
     mapDeviceStat(res?.data);
   } catch (error) {
@@ -166,6 +206,41 @@ async function loadData() {
   } finally {
     loading.value = false;
   }
+}
+
+function navigateToHazardList(drillContext) {
+  if (!statQuery) return;
+
+  uni.setStorageSync(STAT_HAZARD_LIST_CONTEXT_KEY, {
+    selectedObject: statQuery.selectedObject.value,
+    curSpan: statQuery.curSpan.value,
+    currentDate: statQuery.currentDate.value,
+    drillSource: 'hazardAnalysis',
+    statusTab: 'all',
+    ...drillContext,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: '/pages/stat-analysis/hidden-danger-list?tab=all',
+  });
+}
+
+function onDistributionSegmentClick({ key }) {
+  const item = distributionStat.value.items.find(
+    segment => segment.key === key
+  );
+  if (!item) return;
+  navigateToHazardList({
+    hazardMajor: item.majorFilter,
+  });
+}
+
+function onDeviceItemClick(item) {
+  if (!item?.equipmentCode) return;
+  navigateToHazardList({
+    equipmentCode: item.equipmentCode,
+  });
 }
 
 watch(
@@ -288,6 +363,10 @@ watch(
   flex-direction: column;
   gap: 32rpx;
   margin-top: 28rpx;
+}
+
+.device-item--hover {
+  opacity: 0.92;
 }
 
 .device-item__name {

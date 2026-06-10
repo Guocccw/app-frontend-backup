@@ -1,5 +1,10 @@
 <template>
-  <scroll-view class="stat-content-scroll" scroll-y enable-flex :show-scrollbar="false">
+  <scroll-view
+    class="stat-content-scroll"
+    scroll-y
+    enable-flex
+    :show-scrollbar="false"
+  >
     <view class="stat-content-scroll__body">
       <slot />
       <view class="stat-content-scroll__safe-bottom" />

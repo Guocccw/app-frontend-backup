@@ -8,7 +8,7 @@ const RISK_EDIT_PAGE = '/pages/repair/risk-control';
 const RISK_SHOW_PAGE = '/pages/repair/risk-control-show';
 
 /** 从任务详情解析风险控制列表（与旧版 riskList 字段对齐） */
-export const mapRiskListFromDetail = (data) => {
+export const mapRiskListFromDetail = data => {
   const raw = data?.riskList || data?.dangerWorkRiskList || [];
   if (!Array.isArray(raw)) {
     return [];
@@ -22,10 +22,11 @@ export const mapRiskListFromDetail = (data) => {
   }));
 };
 
-const cloneRiskList = (list) => (Array.isArray(list) ? list.map((item) => ({ ...item })) : []);
+const cloneRiskList = list =>
+  Array.isArray(list) ? list.map(item => ({ ...item })) : [];
 
 /** 旧版 eqtrepairdetail：仅 XINJIAN（待派工/新建）可编辑，其余状态只读展示 */
-export const isRiskControlEditable = (status) => status === 'XINJIAN';
+export const isRiskControlEditable = status => status === 'XINJIAN';
 
 /** 打开可编辑风险控制页（riskControlAdd） */
 export const openRiskControlEdit = (riskList, { failToast } = {}) => {

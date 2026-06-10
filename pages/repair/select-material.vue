@@ -1,41 +1,81 @@
 <template>
   <view class="sm-page">
-    <custom-nav-bar :title="$t('device.repairTaskSelectMaterialTitle')" :show-back="true" bg-color="#ffffff"
-      :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.repairTaskSelectMaterialTitle')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <view class="sm-search-wrap">
       <view class="sm-search">
         <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="sm-search-input" type="text"
-          :placeholder="$t('device.repairTaskSelectMaterialSearchPh')" placeholder-class="sm-search-ph"
-          confirm-type="search" @confirm="loadList" @input="onSearchInput" />
+        <input
+          v-model="keyword"
+          class="sm-search-input"
+          type="text"
+          :placeholder="$t('device.repairTaskSelectMaterialSearchPh')"
+          placeholder-class="sm-search-ph"
+          confirm-type="search"
+          @confirm="loadList"
+          @input="onSearchInput"
+        />
       </view>
     </view>
 
-    <scroll-view class="sm-list" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore">
-      <view v-if="listLoading && !list.length" class="sm-empty">{{ $t('common.loading') }}</view>
-      <view v-else-if="!list.length" class="sm-empty">{{ $t('device.repairTaskSelectMaterialEmpty') }}</view>
+    <scroll-view
+      class="sm-list"
+      scroll-y
+      :show-scrollbar="false"
+      :lower-threshold="120"
+      refresher-enabled
+      :refresher-triggered="isRefreshing"
+      @refresherrefresh="onRefresh"
+      @refresherrestore="onRefreshRestore"
+      @scrolltolower="loadMore"
+    >
+      <view v-if="listLoading && !list.length" class="sm-empty">{{
+        $t('common.loading')
+      }}</view>
+      <view v-else-if="!list.length" class="sm-empty">{{
+        $t('device.repairTaskSelectMaterialEmpty')
+      }}</view>
 
       <template v-else>
-        <view v-for="item in list" :key="item.id" class="sm-card" hover-class="sm-card--hover" :hover-stay-time="100"
-          @click="onSelectItem(item)">
-          <view class="sm-card-row" :class="{ 'sm-card-row--active': isSelected(item) }">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="sm-card"
+          hover-class="sm-card--hover"
+          :hover-stay-time="100"
+          @click="onSelectItem(item)"
+        >
+          <view
+            class="sm-card-row"
+            :class="{ 'sm-card-row--active': isSelected(item) }"
+          >
             <view class="sm-col">
               <text class="sm-main">{{ item.code || '—' }}</text>
-              <text class="sm-sub">{{ $t('device.repairTaskSelectMaterialCode') }}</text>
+              <text class="sm-sub">{{
+                $t('device.repairTaskSelectMaterialCode')
+              }}</text>
             </view>
             <view class="sm-col sm-col--right">
               <text class="sm-main">{{ item.name || '—' }}</text>
-              <text class="sm-sub">{{ $t('device.repairTaskSelectMaterialName') }}</text>
+              <text class="sm-sub">{{
+                $t('device.repairTaskSelectMaterialName')
+              }}</text>
             </view>
           </view>
         </view>
 
         <view v-if="list.length" class="sm-load-more">
-          <text v-if="noMore" class="sm-load-more-txt">{{ $t('device.repairTaskSelectMaterialNoMore') }}</text>
-          <text v-else-if="loadMoreLoading" class="sm-load-more-txt">{{ $t('common.loading') }}</text>
+          <text v-if="noMore" class="sm-load-more-txt">{{
+            $t('device.repairTaskSelectMaterialNoMore')
+          }}</text>
+          <text v-else-if="loadMoreLoading" class="sm-load-more-txt">{{
+            $t('common.loading')
+          }}</text>
         </view>
       </template>
 
@@ -73,10 +113,16 @@ let searchTimer = null;
 
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
-  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  return (
+    info.currentOrgId ||
+    info.orgId ||
+    info.orgUnit?.id ||
+    info.orgUnit?.orgId ||
+    ''
+  );
 };
 
-const isSelected = (item) => item?.id && item.id === selectedId.value;
+const isSelected = item => item?.id && item.id === selectedId.value;
 
 const buildParams = () => {
   const children = [
@@ -112,8 +158,20 @@ const buildParams = () => {
       operator: null,
       connect: 'OR',
       children: [
-        { property: 'code', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
-        { property: 'name', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
+        {
+          property: 'code',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'name',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
       ],
     });
   }
@@ -134,7 +192,7 @@ const buildParams = () => {
     addition: {
       id: orgId.value,
       type: 'ORG',
-    }
+    },
   };
 };
 
@@ -181,7 +239,10 @@ const fetchList = async (isRefresh = false) => {
       list.value = [];
       noMore.value = true;
     }
-    uni.showToast({ title: $t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('device.repairTaskSelectMaterialLoadFail'),
+      icon: 'none',
+    });
   } finally {
     listLoading.value = false;
     loadMoreLoading.value = false;
@@ -219,7 +280,7 @@ const onSearchInput = () => {
   }, 300);
 };
 
-const formatMaterialLabel = (item) => {
+const formatMaterialLabel = item => {
   const code = item?.code || '';
   const name = item?.name || '';
   if (code && name) {
@@ -228,7 +289,7 @@ const formatMaterialLabel = (item) => {
   return code || name || '';
 };
 
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   if (!item?.id) {
     return;
   }
@@ -242,12 +303,25 @@ const onSelectItem = (item) => {
   uni.navigateBack();
 };
 
-onLoad((options) => {
+function initSelectMaterialPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   matIndex.value = options?.matIndex ?? '';
   loadList();
-});
+}
+
+selectMaterialPageApi.initSelectMaterialPage = initSelectMaterialPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const selectMaterialPageApi = {};
+
+export default {
+  onLoad(options) {
+    selectMaterialPageApi.initSelectMaterialPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>

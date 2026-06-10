@@ -24,7 +24,8 @@ function pickPersonName(person) {
 }
 
 function pickExecutorNames(item) {
-  const list = item.accountList || item.repairAccountList || item.maintAccountList || [];
+  const list =
+    item.accountList || item.repairAccountList || item.maintAccountList || [];
   if (!Array.isArray(list) || !list.length) {
     return pickPersonName(item.executor || item.maintainer);
   }
@@ -34,7 +35,8 @@ function pickExecutorNames(item) {
 export function buildStatTaskSearchRequest(queryContext, page = 0, size = 10) {
   if (!queryContext) return null;
 
-  const { orgId, selectedObject, dateRange, chartKey, statusKey } = queryContext;
+  const { orgId, selectedObject, dateRange, chartKey, statusKey } =
+    queryContext;
   const taskType = TASK_TYPE_MAP[chartKey];
   if (!taskType) return null;
 
@@ -154,14 +156,20 @@ export function normalizeStatTaskItem(item) {
   const equipment = item?.equipment || item?.equipmentDTO || {};
   const equipmentCode = equipment.code || item?.equipmentCode || '';
   const equipmentName = equipment.name || item?.equipmentName || '';
-  const title = equipmentCode ? `[${equipmentCode}]${equipmentName}` : equipmentName || '--';
+  const title = equipmentCode
+    ? `[${equipmentCode}]${equipmentName}`
+    : equipmentName || '--';
 
   return {
     id: item?.id || item?.taskId,
     title,
-    leaderName: pickPersonName(item?.headOfSecurityAccount || item?.leaderAccount || item?.leader),
+    leaderName: pickPersonName(
+      item?.headOfSecurityAccount || item?.leaderAccount || item?.leader
+    ),
     executorName: pickExecutorNames(item),
-    scheduleTimeText: formatDateTime(item?.scheduleStartDate || item?.planStartDate || item?.createdDate),
+    scheduleTimeText: formatDateTime(
+      item?.scheduleStartDate || item?.planStartDate || item?.createdDate
+    ),
     raw: item,
   };
 }

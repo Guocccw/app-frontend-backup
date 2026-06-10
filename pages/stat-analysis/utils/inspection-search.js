@@ -35,20 +35,20 @@ function pickPersonNames(source) {
 
 function pickPlannedInspectors(item) {
   return (
-    item?.candidateAccountStr
-    || pickPersonNames(item?.candidateAccount)
-    || pickPersonNames(item?.candidateAccountList)
-    || ''
+    item?.candidateAccountStr ||
+    pickPersonNames(item?.candidateAccount) ||
+    pickPersonNames(item?.candidateAccountList) ||
+    ''
   );
 }
 
 function pickActualInspector(item) {
   return (
-    item?.actualAccountStr
-    || pickPersonNames(item?.actualAccount)
-    || pickPersonNames(item?.actualAccountList)
-    || pickPersonName(item?.patrolAccount)
-    || ''
+    item?.actualAccountStr ||
+    pickPersonNames(item?.actualAccount) ||
+    pickPersonNames(item?.actualAccountList) ||
+    pickPersonName(item?.patrolAccount) ||
+    ''
   );
 }
 
@@ -61,20 +61,133 @@ function isOverdue(item) {
   return !Number.isNaN(ts) && ts < Date.now();
 }
 
+function appendPatrolDateConditions(children, statusTab, dateRange) {
+  if (!dateRange?.startTime || !dateRange?.endTime) return;
+
+  const statuses = PATROL_STATUS_MAP[statusTab] || [];
+
+  if (statuses.length > 1) {
+    children.push({
+      connect: 'OR',
+      children: [
+        {
+          connect: 'AND',
+          children: [
+            {
+              property: 'patrolStatus',
+              value: ['TOPATROL', 'LOSS'],
+              operator: 'IN',
+              connect: 'SINGLE',
+              children: null,
+            },
+            {
+              property: 'scheduleStartTime',
+              value: [dateRange.startTime],
+              operator: 'GT',
+              connect: 'SINGLE',
+              children: null,
+            },
+            {
+              property: 'scheduleStartTime',
+              value: [dateRange.endTime],
+              operator: 'LOE',
+              connect: 'SINGLE',
+              children: null,
+            },
+          ],
+        },
+        {
+          connect: 'AND',
+          children: [
+            {
+              property: 'patrolStatus',
+              value: ['PATROLED'],
+              operator: 'IN',
+              connect: 'SINGLE',
+              children: null,
+            },
+            {
+              property: 'actualEndTime',
+              value: [dateRange.startTime],
+              operator: 'GT',
+              connect: 'SINGLE',
+              children: null,
+            },
+            {
+              property: 'actualEndTime',
+              value: [dateRange.endTime],
+              operator: 'LOE',
+              connect: 'SINGLE',
+              children: null,
+            },
+          ],
+        },
+      ],
+    });
+    return;
+  }
+
+  const timeField =
+    statuses[0] === 'PATROLED' ? 'actualEndTime' : 'scheduleStartTime';
+  children.push({
+    property: timeField,
+    value: [dateRange.startTime],
+    operator: 'GT',
+    connect: 'SINGLE',
+    children: null,
+  });
+  children.push({
+    property: timeField,
+    value: [dateRange.endTime],
+    operator: 'LOE',
+    connect: 'SINGLE',
+    children: null,
+  });
+}
+
+function appendSelectedObjectCondition(children, selectedObject) {
+  if (!selectedObject) return;
+
+  if (selectedObject.type === 'AREA') {
+    const levelCode = selectedObject.data?.levelCode;
+    if (!levelCode) return;
+    children.push({
+      property: 'equipment.area.levelCode',
+      value: [levelCode],
+      operator: 'STARTS_WITH',
+      connect: 'SINGLE',
+      children: null,
+    });
+    return;
+  }
+
+  if (selectedObject.type === 'EQP' || selectedObject.type === 'EQUIPMENT') {
+    const code = selectedObject.data?.code || selectedObject.code;
+    if (!code) return;
+    children.push({
+      property: 'equipment.code',
+      value: [code],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
+}
+
 export function buildInspectionSearchRequest(query, page = 0, size = 15) {
   if (!query?.orgId) return null;
 
   const children = [
     {
-      property: 'isDelete',
-      value: [false],
+      property: 'orgId',
+      value: [query.orgId],
       operator: 'EQ',
       connect: 'SINGLE',
       children: null,
     },
     {
-      property: 'orgId',
-      value: [String(query.orgId)],
+      property: 'isDelete',
+      value: [false],
       operator: 'EQ',
       connect: 'SINGLE',
       children: null,
@@ -91,6 +204,8 @@ export function buildInspectionSearchRequest(query, page = 0, size = 15) {
       children: null,
     });
   }
+
+  appendPatrolDateConditions(children, query.statusTab, query.dateRange);
 
   const keyword = (query.keyword || '').trim();
   if (keyword) {
@@ -119,42 +234,13 @@ export function buildInspectionSearchRequest(query, page = 0, size = 15) {
     });
   }
 
-  if (query.dateRange?.startTime) {
-    children.push({
-      property: 'scheduleStartTime',
-      value: [query.dateRange.startTime],
-      operator: 'GE',
-      connect: 'SINGLE',
-      children: null,
-    });
-  }
-
-  if (query.dateRange?.endTime) {
-    children.push({
-      property: 'scheduleStartTime',
-      value: [query.dateRange.endTime],
-      operator: 'LE',
-      connect: 'SINGLE',
-      children: null,
-    });
-  }
-
-  const obj = query.selectedObject;
-  if (obj?.type === 'EQP' || obj?.type === 'EQUIPMENT') {
-    children.push({
-      property: 'equipment.id',
-      value: [obj.id],
-      operator: 'EQ',
-      connect: 'SINGLE',
-      children: null,
-    });
-  }
+  appendSelectedObjectCondition(children, query.selectedObject);
 
   return {
     page: {
       page,
       size,
-      orders: [{ property: 'scheduleStartTime', direction: 'DESC' }],
+      orders: [{ property: 'code', direction: 'DESC' }],
     },
     condition: {
       property: null,
@@ -164,15 +250,7 @@ export function buildInspectionSearchRequest(query, page = 0, size = 15) {
       connect: 'AND',
       children,
     },
-    addition: {
-      id: obj?.id || query.orgId,
-      nodeType: obj?.type || 'ORG',
-      hasChild: true,
-      levelCode: obj?.data?.levelCode ?? null,
-      startDate: query.dateRange?.startTime,
-      endDate: query.dateRange?.endTime,
-      orgId: query.orgId,
-    },
+    addition: {},
   };
 }
 
@@ -181,6 +259,16 @@ export function parseInspectionRows(res) {
   if (Array.isArray(res?.data?.content)) return res.data.content;
   if (Array.isArray(res?.data?.records)) return res.data.records;
   return [];
+}
+
+/** 解析分页总数，无法解析时返回 -1 */
+export function parseInspectionTotal(res) {
+  const data = res?.data;
+  if (typeof data?.totalElements === 'number') return data.totalElements;
+  if (typeof data?.total === 'number') return data.total;
+  if (typeof data?.totalCount === 'number') return data.totalCount;
+  if (typeof res?.totalElements === 'number') return res.totalElements;
+  return -1;
 }
 
 export function normalizeInspectionItem(item, t) {
@@ -219,7 +307,9 @@ export function normalizeInspectionItem(item, t) {
     plannedInspector: pickPlannedInspectors(item) || '--',
     actualInspector: pickActualInspector(item) || '--',
     plannedTimeText: formatPatrolDateTime(item?.scheduleStartTime),
-    finishTimeText: formatPatrolDateTime(item?.actualEndTime || item?.actualFinishTime),
+    finishTimeText: formatPatrolDateTime(
+      item?.actualEndTime || item?.actualFinishTime
+    ),
     raw: item,
   };
 }

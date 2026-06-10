@@ -7,24 +7,50 @@
     <template v-else>
       <view class="card">
         <text class="card-title">
-          {{ $t('device.alarmStatFrequencyTitle') }} {{ $t('device.alarmStatTopN') }}
+          {{ $t('device.alarmStatFrequencyTitle') }}
+          {{ $t('device.alarmStatTopN') }}
         </text>
         <view class="card-toolbar">
           <view class="include-row">
-            <text class="include-row__text">{{ $t('device.alarmStatIncludeChildren') }}</text>
-            <u-switch v-model="includeChildren" size="20" active-color="#1677ff" inactive-color="#dcdfe6"
-              @change="loadData" />
+            <text class="include-row__text">{{
+              $t('device.alarmStatIncludeChildren')
+            }}</text>
+            <u-switch
+              v-model="includeChildren"
+              size="20"
+              active-color="#1677ff"
+              inactive-color="#dcdfe6"
+              @change="loadData"
+            />
           </view>
           <view class="chart-legend">
-            <view class="chart-legend__item" :class="{ 'chart-legend__item--inactive': isLegendHidden('count') }"
-              hover-class="chart-legend__item--hover" :hover-stay-time="100" @click="toggleLegend('count')">
+            <view
+              class="chart-legend__item"
+              :class="{
+                'chart-legend__item--inactive': isLegendHidden('count'),
+              }"
+              hover-class="chart-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend('count')"
+            >
               <view class="chart-legend__rect chart-legend__rect--count" />
-              <text class="chart-legend__text">{{ $t('device.alarmStatCountLegend') }}</text>
+              <text class="chart-legend__text">{{
+                $t('device.alarmStatCountLegend')
+              }}</text>
             </view>
-            <view class="chart-legend__item" :class="{ 'chart-legend__item--inactive': isLegendHidden('percent') }"
-              hover-class="chart-legend__item--hover" :hover-stay-time="100" @click="toggleLegend('percent')">
+            <view
+              class="chart-legend__item"
+              :class="{
+                'chart-legend__item--inactive': isLegendHidden('percent'),
+              }"
+              hover-class="chart-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend('percent')"
+            >
               <view class="chart-legend__line" />
-              <text class="chart-legend__text">{{ $t('device.alarmStatPercentLegend') }}</text>
+              <text class="chart-legend__text">{{
+                $t('device.alarmStatPercentLegend')
+              }}</text>
             </view>
           </view>
         </view>
@@ -34,24 +60,39 @@
       </view>
 
       <view class="card card--last">
-        <text class="card-title">{{ $t('device.alarmStatDurationTitle') }}</text>
-        <view v-if="!durationStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
+        <text class="card-title">{{
+          $t('device.alarmStatDurationTitle')
+        }}</text>
+        <view v-if="!durationStat.items.length" class="empty-text">{{
+          $t('device.taskStatNoData')
+        }}</view>
         <template v-else>
           <view class="duration-list">
-            <view v-for="(item, index) in durationStat.items" :key="index" class="duration-item">
+            <view
+              v-for="(item, index) in durationStat.items"
+              :key="index"
+              class="duration-item"
+            >
               <text class="duration-item__label">{{ item.name }}</text>
               <view class="duration-item__bar-row">
-                <view class="duration-item__bar" :style="buildDurationBarStyle(item.value)" />
+                <view
+                  class="duration-item__bar"
+                  :style="buildDurationBarStyle(item.value)"
+                />
               </view>
             </view>
           </view>
           <view class="duration-axis">
-            <text v-for="tick in durationStat.axisTicks" :key="tick" class="duration-axis__tick">{{ tick }}</text>
+            <text
+              v-for="tick in durationStat.axisTicks"
+              :key="tick"
+              class="duration-axis__tick"
+              >{{ tick }}</text
+            >
           </view>
         </template>
       </view>
     </template>
-
   </StatContentScroll>
 </template>
 
@@ -72,12 +113,8 @@ const includeChildren = ref(true);
 const frequencyChartRef = ref(null);
 const frequencyStat = ref({ categories: [], counts: [], percents: [] });
 const durationStat = ref({ maxValue: 1, axisTicks: [0], items: [] });
-const {
-  hiddenKeys,
-  isLegendHidden,
-  toggleLegend,
-  resetLegendToggle,
-} = useStatLegendToggle();
+const { hiddenKeys, isLegendHidden, toggleLegend, resetLegendToggle } =
+  useStatLegendToggle();
 
 function formatDurationHours(seconds) {
   return Math.max(Math.round(Number(seconds || 0) / 3600), 0);
@@ -101,7 +138,9 @@ function mapFrequencyStat(rows) {
   frequencyStat.value = {
     categories: list.map(item => item.objName || ''),
     counts: list.map(item => Number(item.alarmNum || 0)),
-    percents: list.map(item => Number(((item.cumulativePercentage || 0) * 100).toFixed(2))),
+    percents: list.map(item =>
+      Number(((item.cumulativePercentage || 0) * 100).toFixed(2))
+    ),
   };
 }
 
@@ -174,7 +213,8 @@ function buildFrequencyOption() {
         color: '#999999',
         fontSize: 10,
         interval: 0,
-        formatter: value => (String(value).length > 6 ? `${String(value).slice(0, 6)}...` : value),
+        formatter: value =>
+          String(value).length > 6 ? `${String(value).slice(0, 6)}...` : value,
       },
     },
     yAxis: [
@@ -222,7 +262,9 @@ async function loadData() {
   loading.value = true;
   resetLegendToggle();
   try {
-    const params = statQuery.buildAlarmParams({ hasChild: includeChildren.value });
+    const params = statQuery.buildAlarmParams({
+      hasChild: includeChildren.value,
+    });
     const [frequencyRes, durationRes] = await Promise.all([
       API.statAnalysis.getAlarmEventNumStatisTopN(params),
       API.statAnalysis.getAlarmEventDurationStatisTopN(params),

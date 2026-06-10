@@ -1,9 +1,81 @@
+const HAZARD_MAJOR_LABEL_TO_CODE = {
+  机械: 'JIXIE',
+  工艺: 'GONGYI',
+  电气: 'DIANQI',
+  电器: 'DIANQI',
+  其它: 'QITA',
+  其他: 'QITA',
+  未知: null,
+  Mechanical: 'JIXIE',
+  Process: 'GONGYI',
+  Electrical: 'DIANQI',
+  Other: 'QITA',
+  Unknown: null,
+};
+
+const HAZARD_MAJOR_CODE_BY_INDEX = ['JIXIE', 'GONGYI', 'DIANQI', 'QITA'];
+
+export function resolveHazardMajorFilter(label, index) {
+  const normalized = String(label || '').trim();
+  if (
+    Object.prototype.hasOwnProperty.call(HAZARD_MAJOR_LABEL_TO_CODE, normalized)
+  ) {
+    const code = HAZARD_MAJOR_LABEL_TO_CODE[normalized];
+    return code ? [code] : [];
+  }
+  if (index != null && index >= 3) return [];
+  const code = HAZARD_MAJOR_CODE_BY_INDEX[index];
+  return code ? [code] : [];
+}
+
+export function parseHazardEquipmentCode(name) {
+  const match = String(name || '').match(/\[([^\]]+)\]/);
+  return match?.[1]?.trim() || '';
+}
+
+export function isHazardAnalysisDrillQuery(query) {
+  return (
+    query?.hazardMajor != null ||
+    Boolean(query?.equipmentCode) ||
+    Boolean(query?.faultName)
+  );
+}
+
 const HAZARD_STATUS_MAP = {
-  all: [],
+  all: ['YICHULI', 'YISHENHE', 'YIYANSHOU'],
   processed: ['YICHULI'],
   audited: ['YISHENHE'],
   accepted: ['YIYANSHOU'],
 };
+
+function appendSelectedObjectCondition(children, selectedObject) {
+  if (!selectedObject) return;
+
+  if (selectedObject.type === 'AREA') {
+    const levelCode = selectedObject.data?.levelCode;
+    if (!levelCode) return;
+    children.push({
+      property: 'equipment.area.levelCode',
+      value: [levelCode],
+      operator: 'STARTS_WITH',
+      connect: 'SINGLE',
+      children: null,
+    });
+    return;
+  }
+
+  if (selectedObject.type === 'EQP' || selectedObject.type === 'EQUIPMENT') {
+    const code = selectedObject.data?.code || selectedObject.code;
+    if (!code) return;
+    children.push({
+      property: 'equipment.code',
+      value: [code],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
+}
 
 function formatHazardDateTime(value) {
   if (!value) return '--';
@@ -21,10 +93,10 @@ function pickPersonName(person) {
 
 function pickDiscoverer(item) {
   return (
-    pickPersonName(item?.finderAccount)
-    || pickPersonName(item?.submitAccount)
-    || pickPersonName(item?.creator)
-    || ''
+    pickPersonName(item?.finderAccount) ||
+    pickPersonName(item?.submitAccount) ||
+    pickPersonName(item?.creator) ||
+    ''
   );
 }
 
@@ -41,7 +113,7 @@ export function buildHazardSearchRequest(query, page = 0, size = 15) {
     },
     {
       property: 'orgId',
-      value: [String(query.orgId)],
+      value: [query.orgId],
       operator: 'EQ',
       connect: 'SINGLE',
       children: null,
@@ -90,7 +162,7 @@ export function buildHazardSearchRequest(query, page = 0, size = 15) {
     children.push({
       property: 'findDate',
       value: [query.dateRange.startTime],
-      operator: 'GE',
+      operator: 'GT',
       connect: 'SINGLE',
       children: null,
     });
@@ -100,17 +172,38 @@ export function buildHazardSearchRequest(query, page = 0, size = 15) {
     children.push({
       property: 'findDate',
       value: [query.dateRange.endTime],
-      operator: 'LE',
+      operator: 'LOE',
       connect: 'SINGLE',
       children: null,
     });
   }
 
-  const obj = query.selectedObject;
-  if (obj?.type === 'EQP' || obj?.type === 'EQUIPMENT') {
+  appendSelectedObjectCondition(children, query.selectedObject);
+
+  if (query.hazardMajor != null) {
     children.push({
-      property: 'equipment.id',
-      value: [obj.id],
+      property: 'major',
+      value: query.hazardMajor,
+      operator: query.hazardMajor.length > 0 ? 'EQ' : 'IS_NULL',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
+
+  if (query.equipmentCode) {
+    children.push({
+      property: 'equipment.code',
+      value: [query.equipmentCode],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
+
+  if (query.faultName) {
+    children.push({
+      property: 'faultName',
+      value: [query.faultName],
       operator: 'EQ',
       connect: 'SINGLE',
       children: null,
@@ -131,15 +224,7 @@ export function buildHazardSearchRequest(query, page = 0, size = 15) {
       connect: 'AND',
       children,
     },
-    addition: {
-      id: obj?.id || query.orgId,
-      nodeType: obj?.type || 'ORG',
-      hasChild: true,
-      levelCode: obj?.data?.levelCode ?? null,
-      startDate: query.dateRange?.startTime,
-      endDate: query.dateRange?.endTime,
-      orgId: query.orgId,
-    },
+    addition: {},
   };
 }
 
