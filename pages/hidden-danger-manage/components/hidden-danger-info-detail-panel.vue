@@ -1,0 +1,134 @@
+<template>
+  <scroll-view class="hdi-scroll" scroll-y :show-scrollbar="false">
+    <view class="hdi-content">
+      <view
+        v-for="section in detailSections"
+        :key="section.key"
+        class="hdi-section"
+      >
+        <view
+          class="hdi-section-head"
+          hover-class="hdi-section-head--hover"
+          :hover-stay-time="100"
+          @click="toggleSection(section.key)"
+        >
+          <view class="hdi-section-title-wrap">
+            <view class="hdi-section-bar" />
+            <text class="hdi-section-title">{{ section.title }}</text>
+          </view>
+          <u-icon
+            :name="section.expanded ? 'arrow-up' : 'arrow-down'"
+            size="28rpx"
+            color="#cccccc"
+          />
+        </view>
+
+        <view v-if="section.expanded" class="hdi-section-body">
+          <view
+            v-if="section.key === 'info'"
+            class="hdi-stamp"
+            :class="`hdi-stamp--${pageStatus}`"
+          >
+            <text class="hdi-stamp-txt">{{ statusStampText }}</text>
+          </view>
+
+          <view
+            v-for="(field, fIdx) in section.fields"
+            :key="`${section.key}-${fIdx}`"
+            class="hdi-field"
+            :class="{ 'hdi-field--block': field.block }"
+          >
+            <view class="hdi-field-label-row">
+              <text v-if="field.required" class="hdi-required">*</text>
+              <text class="hdi-field-label">{{ field.label }}</text>
+              <view
+                v-if="field.tip"
+                class="hdi-tip-icon"
+                hover-class="hdi-tip-icon--hover"
+                :hover-stay-time="100"
+                @click.stop="onFieldTip(field)"
+              >
+                <u-icon name="question-circle" size="28rpx" color="#cccccc" />
+              </view>
+            </view>
+
+            <view v-if="field.block" class="hdi-field-block-value">
+              <text
+                v-if="field.value"
+                class="hdi-field-value hdi-field-value--multiline"
+                >{{ field.value }}</text
+              >
+              <text v-else class="hdi-field-value hdi-field-value--empty"
+                >—</text
+              >
+
+              <view v-if="field.audio" class="hdi-audio" @click="onAudioTap">
+                <view class="hdi-audio-wave">
+                  <view
+                    v-for="n in 5"
+                    :key="n"
+                    class="hdi-audio-bar"
+                    :style="{ height: audioBarHeights[n - 1] }"
+                  />
+                </view>
+                <text class="hdi-audio-duration">{{
+                  field.audio.duration
+                }}</text>
+                <view class="hdi-audio-play">
+                  <u-icon
+                    :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
+                    size="28rpx"
+                    color="#ffffff"
+                  />
+                </view>
+              </view>
+
+              <view
+                v-if="field.images && field.images.length"
+                class="hdi-images"
+              >
+                <image
+                  v-for="(img, imgIdx) in field.images"
+                  :key="imgIdx"
+                  class="hdi-image"
+                  :src="img"
+                  mode="aspectFill"
+                  @click="onPreviewImage(field.images, imgIdx)"
+                />
+              </view>
+            </view>
+            <text
+              v-else
+              class="hdi-field-value"
+              :class="{ 'hdi-field-value--empty': !field.value }"
+            >
+              {{ field.value || '—' }}
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <view class="hdi-scroll-bottom" />
+    </view>
+  </scroll-view>
+</template>
+
+<script setup>
+import { useHiddenDangerInfoInject } from '../composables/use-hidden-danger-info-inject.js';
+
+const {
+  pageStatus,
+  detailSections,
+  statusStampText,
+  isAudioPlaying,
+  audioBarHeights,
+  toggleSection,
+  onFieldTip,
+  onAudioTap,
+  onPreviewImage,
+} = useHiddenDangerInfoInject();
+</script>
+
+<style lang="scss" scoped>
+@import '../utils/hidden-danger-info-shared.scss';
+</style>

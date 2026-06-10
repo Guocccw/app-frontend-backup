@@ -1,0 +1,77 @@
+import { $t } from '@/locale';
+import { getHazardStatusLabelMap } from './bug-report-enum.js';
+import {
+  BUG_REPORT_STATUS_KEY,
+  BUG_REPORT_STATUS_TAG_CLASS,
+} from './hidden-danger-list-constants.js';
+
+const HAZARD_STATUS_LABEL = getHazardStatusLabelMap();
+
+export function normalizeStatusCode(status) {
+  return status ? String(status).toUpperCase() : '';
+}
+
+export function getStatusLabel(status) {
+  const code = normalizeStatusCode(status);
+  return HAZARD_STATUS_LABEL[code] || status || '';
+}
+
+export function getStatusTagClass(status) {
+  const code = normalizeStatusCode(status);
+  return BUG_REPORT_STATUS_TAG_CLASS[code] || '';
+}
+
+/** 列表项补充展示字段，避免模板内重复查找 */
+export function normalizeBugReportItem(item) {
+  const code = normalizeStatusCode(item?.status);
+  const equipment = item?.equipment || {};
+  const equipmentCode = equipment.code || '';
+  const equipmentName = equipment.name || '';
+  const equipmentTitle =
+    [equipmentCode, equipmentName].filter(Boolean).join(' ') || '--';
+  const finderName =
+    item?.finderAccount?.personName || item?.submitAccount?.personName || '--';
+  const nodeName = item?.bugProcess?.businessStatus || item?.nodeName || '--';
+  return {
+    ...item,
+    equipmentTitle,
+    initiatorName: finderName,
+    nodeName,
+    showArrow: true,
+    tagClass: getStatusTagClass(item?.status),
+    statusLabel: getStatusLabel(item?.status),
+    statusKey: BUG_REPORT_STATUS_KEY[code] || '',
+  };
+}
+
+/** 发现时间：接口为时间戳或 ISO 字符串，展示为 yyyy.MM.dd HH:mm:ss */
+export function formatFindDate(value) {
+  if (!value) {
+    return '';
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return `${value}`;
+  }
+  const pad = num => String(num).padStart(2, '0');
+  return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+export function formatTabBadge(num) {
+  return num > 0 ? String(num) : '';
+}
+
+/** 解析分页列表：兼容 data 为数组或 Page.content */
+export function parseBugReportRows(res) {
+  if (Array.isArray(res?.data)) {
+    return res.data;
+  }
+  if (Array.isArray(res?.data?.content)) {
+    return res.data.content;
+  }
+  return [];
+}
+
+export function buildListOrders() {
+  return [{ property: 'code', direction: 'DESC' }];
+}
