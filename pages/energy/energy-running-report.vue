@@ -8,7 +8,16 @@
       </view>
     </template>
 
-    <scroll-view class="report-scroll" scroll-y lower-threshold="120" @scrolltolower="onReportScrollToLower">
+    <z-paging
+      ref="pagingRef"
+      v-model="reportList"
+      class="report-scroll"
+      :fixed="false"
+      :auto="false"
+      :default-page-size="REPORT_PAGE_SIZE"
+      empty-view-text="暂无运行报告数据"
+      @query="queryList"
+    >
       <view class="filter-card">
         <view class="filter-row" @click="openRangePanel">
           <text class="filter-label">范围</text>
@@ -24,10 +33,6 @@
 
       <view v-if="loadError" class="report-tip">
         <text>加载失败，请稍后重试</text>
-      </view>
-
-      <view v-if="!isLoading && reportCards.length === 0" class="empty-wrap">
-        <u-empty mode="list" text="暂无运行报告数据" margin-top="80"></u-empty>
       </view>
 
       <view v-for="item in reportCards" :key="item.id" class="report-card" @click="openReportDetail(item)">
@@ -48,13 +53,8 @@
         </view>
       </view>
 
-      <view v-if="reportCards.length > 0" class="load-more-footer">
-        <text v-if="isLoadingMore" class="load-more-footer__text">加载中...</text>
-        <text v-else-if="!hasMore" class="load-more-footer__text">没有更多了</text>
-      </view>
-
       <view class="safe-area-bottom"></view>
-    </scroll-view>
+    </z-paging>
     <view v-if="showRangePanel" class="range-mask" @click="closeRangePanel">
       <view class="range-panel" @click.stop>
         <view class="range-panel__header">
@@ -94,6 +94,7 @@ import { computed, nextTick, ref } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user.js'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue'
 
 const ENERGY_NODE_SELECTION_KEY = 'energyNodeSelection'
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail'
@@ -103,8 +104,8 @@ const showRangePanel = ref(false)
 const currentNodeName = ref('')
 const currentNodeDataId = ref('')
 const currentNodeType = ref('ORG')
-const reportData = ref(null)
-const isLoading = ref(false)
+const reportList = ref([])
+const pagingRef = ref(null)
 const loadError = ref(false)
 const hasReady = ref(false)
 const currentRangeKey = ref('month')
@@ -115,9 +116,6 @@ const pendingCustomEnd = ref(formatDateInput(currentDateRange.value.end))
 const gaugeChartRefs = new Map()
 
 const REPORT_PAGE_SIZE = 10
-const nextRequestPageNo = ref(1)
-const hasMore = ref(true)
-const isLoadingMore = ref(false)
 let reportFetchSeq = 0
 
 const rangeOptions = [
@@ -138,7 +136,7 @@ const planDateText = computed(() => {
 })
 
 const reportCards = computed(() => {
-  const rows = reportData.value?.list || []
+  const rows = reportList.value || []
   return rows.map(row => {
     const equipment = row.eqtOrAreaDTO?.equipmentDTO || {}
     const name = row.eqtOrAreaDTO?.name || equipment.name || '设备名称'
@@ -559,7 +557,57 @@ const confirmRangePanel = () => {
   currentRangeKey.value = pendingRangeKey.value
   currentDateRange.value = range
   showRangePanel.value = false
-  loadReportData()
+  reloadReportList()
+}
+
+const reloadReportList = () => {
+  reportFetchSeq += 1
+  pagingRef.value?.reload()
+}
+
+const queryList = async pageNo => {
+  ensureDefaultNode()
+  if (!currentNodeDataId.value) {
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    pagingRef.value?.complete(false)
+    return
+  }
+
+  const fetchSeq = reportFetchSeq + 1
+  reportFetchSeq = fetchSeq
+
+  try {
+    if (pageNo === 1) {
+      uni.showLoading({ title: '加载中...' })
+      loadError.value = false
+    }
+    const res = normalizeReportResponse(
+      await uni.$API.energy.getShutdownReportStatus(buildReportParams(pageNo))
+    )
+    if (fetchSeq !== reportFetchSeq) {
+      return
+    }
+    const data = res?.data || {}
+    const list = Array.isArray(data.list) ? data.list : []
+    pagingRef.value?.complete(list)
+    refreshGaugeCharts()
+  } catch (error) {
+    console.warn('加载运行报告失败:', error)
+    if (fetchSeq !== reportFetchSeq) {
+      return
+    }
+    if (pageNo === 1) {
+      loadError.value = true
+    } else {
+      uni.showToast({ title: '加载更多失败', icon: 'none' })
+    }
+    pagingRef.value?.complete(false)
+    refreshGaugeCharts()
+  } finally {
+    if (pageNo === 1 && fetchSeq === reportFetchSeq) {
+      uni.hideLoading()
+    }
+  }
 }
 
 const normalizeReportResponse = res => {

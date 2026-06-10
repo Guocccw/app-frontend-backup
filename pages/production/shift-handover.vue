@@ -19,9 +19,8 @@
       class="page-scroll"
       :fixed="false"
       :auto="false"
-      :show-loading-more-no-more-view="false"
-      :show-default-loading-more-text="false"
       :hide-empty-view="true"
+      :default-page-size="recordPageSize"
       @query="handlePagingQuery"
     >
       <view class="content">
@@ -86,9 +85,9 @@
                 </view>
 
                 <view v-if="record.actions && record.actions.length" class="tag-row">
-                  <view v-for="action in record.actions" :key="action" class="record-tag"
-                    :class="{ disabled: isRecordDeleting(record) }" @tap.stop="handleRecordAction(record, action)">
-                    {{ action }}
+                  <view v-for="action in record.actions" :key="action.key" class="record-tag"
+                    :class="{ disabled: isRecordDeleting(record) }" @tap.stop="handleRecordAction(record, action.key)">
+                    {{ action.label }}
                   </view>
                 </view>
               </view>
@@ -153,7 +152,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
@@ -275,16 +274,18 @@ const hasMoreActivities = computed(() =>
   activeRecordTypes.value.some(type => recordPages.value[type]?.hasMore)
 );
 
-const loadMoreText = computed(() => {
-  if (recordsLoadingMore.value) return t('common.loading');
-  return hasMoreActivities.value ? t('common.loadingMore') : t('common.noMore');
-});
-
-const syncPagingList = async () => {
-  displayActivities.value = filteredActivities.value;
-  await nextTick();
-  pagingRef.value?.complete(displayActivities.value);
+// 操作按钮用 key 分支，避免与 i18n 文案比较导致非中文环境失效
+const RECORD_ACTION_KEYS = {
+  split: 'split',
+  normal: 'normal',
+  abnormal: 'abnormal',
+  delete: 'delete',
+  edit: 'edit',
 };
+
+watch(activeTab, () => {
+  displayActivities.value = filteredActivities.value;
+});
 
 // 业务函数
 const resolveOrgId = () => {
@@ -450,7 +451,11 @@ const mapStopRecord = item => {
       stopTypeMap[log.stopType] || t('system.shiftHandoverStop'),
       stopReasonTypeMap[log.stopReasonType] || t('system.shiftHandoverReasonPending'),
     ].filter(Boolean),
-    actions: [t('system.shiftHandoverSplit'), t('system.shiftHandoverAbnormalAction'), t('system.shiftHandoverNormalAction')],
+    actions: [
+      { key: RECORD_ACTION_KEYS.split, label: t('system.shiftHandoverSplit') },
+      { key: RECORD_ACTION_KEYS.abnormal, label: t('system.shiftHandoverAbnormalAction') },
+      { key: RECORD_ACTION_KEYS.normal, label: t('system.shiftHandoverNormalAction') },
+    ],
   };
 };
 
@@ -540,7 +545,10 @@ const mapAbnormalRecord = item => {
     dateLabel: formatDateLabel(sortTime || abnormalTime || stopTime),
     title: t('system.shiftHandoverAbnormalTab'),
     fields,
-    actions: [t('common.delete'), t('common.edit')],
+    actions: [
+      { key: RECORD_ACTION_KEYS.delete, label: t('common.delete') },
+      { key: RECORD_ACTION_KEYS.edit, label: t('common.edit') },
+    ],
   };
 };
 
@@ -576,7 +584,10 @@ const mapShiftRecord = item => {
     dateLabel: formatDateLabel(sortTime || pickTime(item, ['handoverTime', 'createTime'])),
     title: t('system.shiftHandoverShiftTab'),
     fields: fieldEntries.map(([label, value]) => ({ label, value: valueOrFallback(value) })),
-    actions: [t('common.delete'), t('common.edit')],
+    actions: [
+      { key: RECORD_ACTION_KEYS.delete, label: t('common.delete') },
+      { key: RECORD_ACTION_KEYS.edit, label: t('common.edit') },
+    ],
   };
 };
 
@@ -678,61 +689,67 @@ const fetchRecordPage = async (type, { append = false } = {}) => {
   updatePageState(type, res, rows);
 };
 
-const loadShiftRecords = async () => {
-  if (!selectedNodeId.value) return;
-  recordsLoading.value = true;
+const fetchFirstRecordPages = async () => {
   resetRecordPages();
   stopRecords.value = [];
   abnormalRecords.value = [];
   shiftRecords.value = [];
+  await Promise.all([
+    fetchRecordPage('stop'),
+    fetchRecordPage('abnormal'),
+    fetchRecordPage('shift'),
+  ]);
+};
+
+const fetchMoreRecordPages = async () => {
+  const types = activeRecordTypes.value.filter(type => recordPages.value[type]?.hasMore);
+  if (!types.length) return;
+  await Promise.all(types.map(type => fetchRecordPage(type, { append: true })));
+};
+
+const reloadActivityList = () => {
+  pagingRef.value?.reload();
+};
+
+const handlePagingQuery = async pageNo => {
+  if (!selectedNodeId.value) {
+    pagingRef.value?.complete([]);
+    return;
+  }
+
   try {
-    await Promise.all([
-      fetchRecordPage('stop'),
-      fetchRecordPage('abnormal'),
-      fetchRecordPage('shift'),
-    ]);
+    if (pageNo === 1) {
+      recordsLoading.value = true;
+      await fetchFirstRecordPages();
+      pagingRef.value?.completeByNoMore(filteredActivities.value, !hasMoreActivities.value);
+      return;
+    }
+
+    if (!hasMoreActivities.value || recordsLoading.value || recordsLoadingMore.value) {
+      pagingRef.value?.completeByNoMore([], true);
+      return;
+    }
+
+    recordsLoadingMore.value = true;
+    const prevLen = filteredActivities.value.length;
+    await fetchMoreRecordPages();
+    const delta = filteredActivities.value.slice(prevLen);
+    pagingRef.value?.completeByNoMore(delta, !hasMoreActivities.value);
   } catch (error) {
-    console.error('[交接班] 加载班组记录失败:', error);
-    stopRecords.value = [];
-    abnormalRecords.value = [];
-    shiftRecords.value = [];
-    uni.showToast({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
+    console.error('[交接班] 分页加载记录失败:', error);
+    if (pageNo === 1) {
+      stopRecords.value = [];
+      abnormalRecords.value = [];
+      shiftRecords.value = [];
+      uni.showToast({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
+    } else {
+      uni.showToast({ title: t('system.shiftHandoverLoadMoreFail'), icon: 'none' });
+    }
+    pagingRef.value?.complete(false);
   } finally {
     recordsLoading.value = false;
-    await syncPagingList();
-  }
-};
-
-const loadAbnormalRecords = async () => {
-  if (!selectedNodeId.value) return;
-  recordPages.value.abnormal = createPageState();
-  try {
-    await fetchRecordPage('abnormal');
-  } catch (error) {
-    console.error('[交接班] 加载异常填报失败:', error);
-    abnormalRecords.value = [];
-  } finally {
-    await syncPagingList();
-  }
-};
-
-const loadMoreActivities = async () => {
-  if (!selectedNodeId.value || recordsLoading.value || recordsLoadingMore.value || !hasMoreActivities.value) return;
-  recordsLoadingMore.value = true;
-  try {
-    const types = activeRecordTypes.value.filter(type => recordPages.value[type]?.hasMore);
-    await Promise.all(types.map(type => fetchRecordPage(type, { append: true })));
-  } catch (error) {
-    console.error('[交接班] 加载更多记录失败:', error);
-    uni.showToast({ title: t('system.shiftHandoverLoadMoreFail'), icon: 'none' });
-  } finally {
     recordsLoadingMore.value = false;
-    await syncPagingList();
   }
-};
-
-const handlePagingQuery = async () => {
-  await loadMoreActivities();
 };
 
 const isRecordDeleting = record => deletingRecordIds.value.includes(String(record.rawId || record.id));
@@ -774,7 +791,7 @@ const deleteManufacturingRecord = async record => {
     }
     uni.hideLoading();
     uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
-    await loadShiftRecords();
+    reloadActivityList();
   } catch (error) {
     console.error(`[交接班] 删除${recordName}失败:`, error);
     uni.hideLoading();
@@ -801,7 +818,7 @@ const selectPickerPath = async (path, updateRecords = true) => {
   activeTab.value = 'all';
 
   if (updateRecords) {
-    await loadShiftRecords();
+    reloadActivityList();
   }
 };
 
@@ -909,14 +926,14 @@ const goHistory = () => {
   });
 };
 
-const goStopRecordPage = (record, action) => {
+const goStopRecordPage = (record, actionKey) => {
   const orgId = resolveOrgId();
   if (!orgId) {
     uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
     return;
   }
 
-  const stopType = action === t('system.shiftHandoverNormalAction') ? 'normal' : 'exception';
+  const stopType = actionKey === RECORD_ACTION_KEYS.normal ? 'normal' : 'exception';
   const storageKey = `stopRecordCreate:${Date.now()}`;
   uni.setStorageSync(storageKey, {
     record: record.raw || {},
@@ -971,24 +988,25 @@ const goStopSplitPage = record => {
   });
 };
 
-const handleRecordAction = async (record, action) => {
-  if (record.type === 'stop' && action === '拆分') {
+const handleRecordAction = async (record, actionKey) => {
+  if (record.type === 'stop' && actionKey === RECORD_ACTION_KEYS.split) {
     goStopSplitPage(record);
     return;
   }
 
-  if (record.type === 'stop' && (action === '正常' || action === '异常')) {
-    goStopRecordPage(record, action);
+  if (record.type === 'stop' && (actionKey === RECORD_ACTION_KEYS.normal || actionKey === RECORD_ACTION_KEYS.abnormal)) {
+    goStopRecordPage(record, actionKey);
     return;
   }
 
-  if ((record.type === 'abnormal' || record.type === 'shift') && action === '删除') {
+  if ((record.type === 'abnormal' || record.type === 'shift') && actionKey === RECORD_ACTION_KEYS.delete) {
     await deleteManufacturingRecord(record);
     return;
   }
 
-  if ((record.type !== 'abnormal' && record.type !== 'shift') || action !== '编辑') {
-    uni.showToast({ title: t('system.shiftHandoverActionPending', { action }), icon: 'none' });
+  if ((record.type !== 'abnormal' && record.type !== 'shift') || actionKey !== RECORD_ACTION_KEYS.edit) {
+    const actionLabel = record.actions?.find(item => item.key === actionKey)?.label || actionKey;
+    uni.showToast({ title: t('system.shiftHandoverActionPending', { action: actionLabel }), icon: 'none' });
     return;
   }
 
@@ -1011,7 +1029,8 @@ const handleRecordAction = async (record, action) => {
 // 首屏交接班树依赖页面上下文，放在 onLoad 中初始化。
 onLoad(async () => {
   await loadShiftTree();
-  await syncPagingList();
+  await nextTick();
+  pagingRef.value?.reload();
 });
 
 onShow(() => {
@@ -1025,7 +1044,7 @@ onShow(() => {
     uni.removeStorageSync('manufacturingLogCreated');
   }
   if (selectedNodeId.value && !recordsLoading.value) {
-    loadShiftRecords();
+    reloadActivityList();
   }
 });
 </script>

@@ -74,15 +74,20 @@
       </view>
 
       <view class="alarm-content__body">
-        <scroll-view class="alarm-content__scroll" scroll-y :lower-threshold="120" refresher-enabled
-          :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-          @scrolltolower="loadMore">
-          <view v-if="pageState.loadError && !displayRows.length" class="alarm-content__empty">
-            <text class="alarm-content__error-text">{{ pageState.errorMessage || '报警数据加载失败' }}</text>
+        <z-paging
+          ref="pagingRef"
+          v-model="rawAlarmList"
+          class="alarm-content__scroll"
+          :fixed="false"
+          :auto="false"
+          :default-page-size="PAGE_SIZE"
+          :refresher-enabled="!isEditMode"
+          empty-view-text="暂无报警数据"
+          @query="queryList"
+        >
+          <view v-if="listLoadError && !displayRows.length" class="alarm-content__empty">
+            <text class="alarm-content__error-text">{{ listErrorMessage || '报警数据加载失败' }}</text>
             <text class="alarm-content__retry" @click="reloadList">点击重试</text>
-          </view>
-          <view v-else-if="!pageState.loading && !displayRows.length" class="alarm-content__empty">
-            <u-empty mode="list" text="暂无报警数据" margin-top="40" />
           </view>
 
           <view v-for="item in displayRows" :key="item.id" class="alarm-content__group">
@@ -138,16 +143,7 @@
               </view>
             </view>
           </view>
-
-          <view v-if="displayRows.length" class="alarm-content__load-more">
-            <text v-if="pageState.loadingMore" class="alarm-content__load-more-text">加载中...</text>
-            <text v-else-if="!pageState.hasMore" class="alarm-content__load-more-text">没有更多了</text>
-            <text v-else-if="pageState.loadError"
-              class="alarm-content__load-more-text alarm-content__load-more-text--retry" @click="loadMore">
-              加载失败，点击重试
-            </text>
-          </view>
-        </scroll-view>
+        </z-paging>
       </view>
     </view>
 
@@ -176,9 +172,10 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
 import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
 const DETAIL_STORAGE_KEY = 'deviceAlarmDetail';
@@ -248,20 +245,12 @@ const LEVEL_META_MAP = {
 
 const showDatePicker = ref(false);
 const isEditMode = ref(false);
-const isRefreshing = ref(false);
+const pagingRef = ref(null);
+const listLoadError = ref(false);
+const listErrorMessage = ref('');
 const rawAlarmList = ref([]);
 const selectedAlarmMap = ref({});
 const healthStats = ref(createDefaultHealthStats());
-
-const pageState = reactive({
-  pageNo: 0,
-  pageSize: PAGE_SIZE,
-  hasMore: true,
-  loading: false,
-  loadingMore: false,
-  loadError: false,
-  errorMessage: '',
-});
 
 const query = reactive({
   search_obj: { id: null, type: DEFAULT_NODE_TYPE, name: '' },
@@ -561,22 +550,73 @@ function consumeProcessResult() {
   return true;
 }
 
-async function onRefresh() {
-  isRefreshing.value = true;
+async function queryList(pageNo, pageSize) {
+  if (isEditMode.value) {
+    pagingRef.value?.complete([]);
+    return;
+  }
+
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    listLoadError.value = true;
+    listErrorMessage.value = '未获取到组织信息';
+    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    pagingRef.value?.complete(false);
+    return;
+  }
+
+  const reset = pageNo === 1;
+  const targetPageNo = pageNo - 1;
+  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
+  const params = {
+    id: query.search_obj.id || null,
+    nodeType: query.search_obj.type || DEFAULT_NODE_TYPE,
+    hasChild: query.includeChildren,
+    status: STATUS_API_MAP[query.status] ?? null,
+    startDate,
+    endDate,
+    pageNo: targetPageNo,
+    pageSize,
+    orgId,
+  };
+
+  const currentSeq = requestSeq + 1;
+  requestSeq = currentSeq;
+  const shouldShowLoading = reset;
+  if (shouldShowLoading) {
+    uni.showLoading({ title: '加载中...' });
+  }
+
   try {
-    await reloadList();
+    const res = await API.deviceAlarm.getAlarmEventList(params);
+    if (currentSeq !== requestSeq) return;
+    const pageRows = normalizeAlarmRows(extractAlarmRows(res), targetPageNo * pageSize);
+    if (reset) {
+      await loadHealthStatusStats(orgId);
+    }
+    listLoadError.value = false;
+    listErrorMessage.value = '';
+    pagingRef.value?.complete(pageRows);
+  } catch (error) {
+    if (currentSeq !== requestSeq) return;
+    console.error('加载设备报警列表失败', error);
+    listLoadError.value = true;
+    listErrorMessage.value = '报警数据加载失败';
+    if (reset) {
+      healthStats.value = createDefaultHealthStats();
+    }
+    uni.showToast({ title: '报警数据加载失败', icon: 'none' });
+    pagingRef.value?.complete(false);
   } finally {
-    isRefreshing.value = false;
+    if (shouldShowLoading) {
+      uni.hideLoading();
+    }
   }
 }
 
-function onRefreshRestore() {
-  isRefreshing.value = false;
-}
-
-async function loadMore() {
-  if (!pageState.hasMore || pageState.loading || pageState.loadingMore) return;
-  await loadAlarmList({ reset: false });
+function reloadList() {
+  clearSelection();
+  pagingRef.value?.reload();
 }
 
 function confirmDateSelection(payload) {
@@ -586,83 +626,6 @@ function confirmDateSelection(payload) {
     date: payload.date,
   };
   reloadList();
-}
-
-async function reloadList() {
-  clearSelection();
-  await loadAlarmList({ reset: true, withLoading: true });
-}
-
-async function loadAlarmList({ reset = false, withLoading = false } = {}) {
-  const orgId = resolveOrgId();
-  if (!orgId) {
-    rawAlarmList.value = [];
-    pageState.hasMore = false;
-    pageState.loadError = true;
-    pageState.errorMessage = '未获取到组织信息';
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
-    return;
-  }
-
-  const loadingKey = reset ? 'loading' : 'loadingMore';
-  if (pageState[loadingKey]) return;
-  if (!reset && !pageState.hasMore) return;
-
-  if (reset) {
-    pageState.pageNo = 0;
-    pageState.hasMore = true;
-  }
-  pageState[loadingKey] = true;
-  pageState.loadError = false;
-  pageState.errorMessage = '';
-
-  const targetPageNo = reset ? 0 : pageState.pageNo;
-  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
-  // 中文说明：接口查询参数与筛选栏状态一一对应，保证对象筛选/状态筛选都在服务端生效。
-  const params = {
-    id: query.search_obj.id || null,
-    nodeType: query.search_obj.type || DEFAULT_NODE_TYPE,
-    hasChild: query.includeChildren,
-    status: STATUS_API_MAP[query.status] ?? null,
-    startDate,
-    endDate,
-    pageNo: targetPageNo,
-    pageSize: pageState.pageSize,
-    orgId,
-  };
-
-  const currentSeq = requestSeq + 1;
-  requestSeq = currentSeq;
-  const shouldShowLoading = reset && withLoading && !isRefreshing.value;
-  if (shouldShowLoading) {
-    uni.showLoading({ title: '加载中...' });
-  }
-  try {
-    const res = await API.deviceAlarm.getAlarmEventList(params);
-    if (currentSeq !== requestSeq) return;
-    const pageRows = normalizeAlarmRows(extractAlarmRows(res), targetPageNo * pageState.pageSize);
-    rawAlarmList.value = reset ? pageRows : [...rawAlarmList.value, ...pageRows];
-    pageState.pageNo = targetPageNo + 1;
-    pageState.hasMore = hasNextPage(res, targetPageNo, pageState.pageSize, pageRows.length);
-    if (reset) {
-      await loadHealthStatusStats(orgId);
-    }
-  } catch (error) {
-    if (currentSeq !== requestSeq) return;
-    console.error('加载设备报警列表失败', error);
-    pageState.loadError = true;
-    pageState.errorMessage = '报警数据加载失败';
-    if (reset) {
-      rawAlarmList.value = [];
-      healthStats.value = createDefaultHealthStats();
-    }
-    uni.showToast({ title: '报警数据加载失败', icon: 'none' });
-  } finally {
-    pageState[loadingKey] = false;
-    if (shouldShowLoading) {
-      uni.hideLoading();
-    }
-  }
 }
 
 async function loadHealthStatusStats(orgId) {
@@ -965,8 +928,9 @@ onShow(() => {
   consumeObjectSelection();
 });
 
-onLoad(() => {
-  reloadList();
+onLoad(async () => {
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 

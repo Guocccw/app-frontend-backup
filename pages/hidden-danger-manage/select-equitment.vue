@@ -11,56 +11,49 @@
     </view>
 
     <!-- 仅列表区域滚动；搜索框固定在导航栏下方 -->
-    <scroll-view class="eqt-list" scroll-y :show-scrollbar="true" :lower-threshold="120" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore">
-      <view v-if="listLoading && !list.length" class="eqt-empty">加载中...</view>
-      <view v-else-if="!list.length" class="eqt-empty">暂无设备</view>
-
-      <template v-else>
-        <view v-for="item in list" :key="item.id" class="eqt-card" hover-class="eqt-card--hover" :hover-stay-time="100"
-          @click="onSelectItem(item)">
-          <view class="eqt-card-row" :class="{ 'eqt-card-row--active': isSelected(item) }">
-            <view class="eqt-col">
-              <text class="eqt-main">{{ item.code || '—' }}</text>
-              <text class="eqt-sub">区域</text>
-            </view>
-            <view class="eqt-col eqt-col--right">
-              <text class="eqt-main">{{ item.name || '—' }}</text>
-              <text class="eqt-sub">{{ item.areaName || '—' }}</text>
-            </view>
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      class="eqt-list"
+      :fixed="false"
+      :auto="false"
+      :default-page-size="pageSize"
+      empty-view-text="暂无设备"
+      @query="queryList"
+    >
+      <view v-for="item in list" :key="item.id" class="eqt-card" hover-class="eqt-card--hover" :hover-stay-time="100"
+        @click="onSelectItem(item)">
+        <view class="eqt-card-row" :class="{ 'eqt-card-row--active': isSelected(item) }">
+          <view class="eqt-col">
+            <text class="eqt-main">{{ item.code || '—' }}</text>
+            <text class="eqt-sub">区域</text>
+          </view>
+          <view class="eqt-col eqt-col--right">
+            <text class="eqt-main">{{ item.name || '—' }}</text>
+            <text class="eqt-sub">{{ item.areaName || '—' }}</text>
           </view>
         </view>
-
-        <view v-if="list.length" class="eqt-load-more">
-          <text v-if="noMore" class="eqt-load-more-text">没有更多了</text>
-          <text v-else-if="loadMoreLoading" class="eqt-load-more-text">加载中...</text>
-        </view>
-      </template>
-
+      </view>
       <view class="eqt-list-bottom" />
-    </scroll-view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 // 与隐患登记页约定：选择结果写入本地缓存后 navigateBack
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
 const userStore = userInfoStore();
+const pagingRef = ref(null);
 const pageSize = 10;
 
 const keyword = ref('');
 const list = ref([]);
-const currentPage = ref(0);
-const noMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
 const selectedId = ref('');
 const orgId = ref('');
 
@@ -78,7 +71,7 @@ const normalizeItem = (row) => ({
   areaName: row.areaName || row.area?.name || '',
 });
 
-const buildEquipmentParams = () => {
+const buildEquipmentParams = (pageIndex = 0) => {
   const children = [
     { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
     { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
@@ -100,7 +93,7 @@ const buildEquipmentParams = () => {
   return {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
-      page: currentPage.value,
+      page: pageIndex,
       size: pageSize,
     },
     condition: {
@@ -117,78 +110,26 @@ const buildEquipmentParams = () => {
     },
   };
 };
-/** @param {boolean} isRefresh  true：首屏/搜索/下拉刷新；false：触底加载下一页 */
-const fetchList = async (isRefresh = false) => {
+
+const queryList = async (pageNo, pageSize) => {
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    pagingRef.value?.complete(false);
     return;
   }
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  } else if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-
-  if (isRefresh) {
-    listLoading.value = !isRefreshing.value;
-  } else {
-    loadMoreLoading.value = true;
-  }
-
   try {
-    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams());
+    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams(pageNo - 1));
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
-    if (isRefresh || currentPage.value === 0) {
-      list.value = rows;
-    } else {
-      list.value = [...list.value, ...rows];
-    }
-    const pageable = res.pageable || {};
-    const totalPages = pageable.totalPages ?? 0;
-    noMore.value =
-      pageable.last === true ||
-      rows.length < pageSize ||
-      (totalPages > 0 && currentPage.value >= totalPages - 1);
-    // 用接口返回的当前页同步下一页，避免 loadMore 预自增导致跳页/重复
-    if (Number.isFinite(Number(pageable.number))) {
-      currentPage.value = Number(pageable.number) + 1;
-    } else if (rows.length >= pageSize) {
-      currentPage.value += 1;
-    }
+    pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
-    if (isRefresh) {
-      list.value = [];
-      noMore.value = true;
-    }
     uni.showToast({ title: '加载设备失败', icon: 'none' });
-  } finally {
-    listLoading.value = false;
-    loadMoreLoading.value = false;
+    pagingRef.value?.complete(false);
   }
 };
 
-const loadList = () => fetchList(true);
-
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  try {
-    await fetchList(true);
-  } finally {
-    isRefreshing.value = false;
-  }
-};
-
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-  await fetchList(false);
+const loadList = () => {
+  pagingRef.value?.reload();
 };
 
 const onSearchInput = () => {
@@ -226,14 +167,15 @@ const onSelectItem = (item) => {
   uni.navigateBack();
 };
 
-onLoad((options) => {
+onLoad(async (options) => {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
     uni.showToast({ title: '未获取到组织信息', icon: 'none' });
     return;
   }
-  fetchList(true);
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 

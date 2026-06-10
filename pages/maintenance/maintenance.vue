@@ -31,30 +31,22 @@
           :show-count="false" @update:model-value="showStatusTip" />
       </view>
 
-      <scroll-view class="task-scroll" scroll-y lower-threshold="120" refresher-enabled
-        :refresher-triggered="refreshing" @scrolltolower="loadMore" @refresherrefresh="onRefresh"
-        @refresherrestore="refreshing = false">
-        <view v-if="loading && taskList.length === 0" class="loading-wrap">
-          <u-loading-icon mode="circle" size="42"></u-loading-icon>
+      <z-paging
+        ref="pagingRef"
+        v-model="taskList"
+        class="task-scroll"
+        :fixed="false"
+        :auto="false"
+        :default-page-size="PAGE_SIZE"
+        empty-view-text="暂无保养任务"
+        @query="queryList"
+      >
+        <view class="task-list">
+          <maintenance-task-card v-for="task in filteredList" :key="task.id" :task="task" @click="openTask"
+            @scan="scanTask" />
         </view>
-
-        <view v-else-if="filteredList.length === 0" class="empty-wrap">
-          <u-empty mode="list" text="暂无保养任务" margin-top="0"></u-empty>
-        </view>
-
-        <template v-else>
-          <view class="task-list">
-            <maintenance-task-card v-for="task in filteredList" :key="task.id" :task="task" @click="openTask"
-              @scan="scanTask" />
-          </view>
-          <view class="load-more">
-            <text v-if="loadingMore">加载中...</text>
-            <text v-else-if="noMore">没有更多了</text>
-          </view>
-        </template>
-
         <view class="safe-bottom"></view>
-      </scroll-view>
+      </z-paging>
     </view>
 
     <view v-if="activeTab === 'task'" class="add-button" @tap="createTask">
@@ -64,13 +56,14 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import MaintenanceReportPanel from './components/maintenance-report-panel.vue';
 import MaintenanceStatusFilter from './components/maintenance-status-filter.vue';
 import MaintenanceTaskCard from './components/maintenance-task-card.vue';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 const TASK_TYPE = 'BAOYANG';
 const PAGE_SIZE = 10;
@@ -86,6 +79,7 @@ const TASK_STATUS_MAP = {
 };
 
 const userStore = userInfoStore();
+const pagingRef = ref(null);
 const activeTab = ref('task');
 const keyword = ref('');
 const taskStatus = ref('ALL');
@@ -93,11 +87,6 @@ const reportStatus = ref('ALL');
 const taskList = ref([]);
 const taskStat = ref({});
 const reportStat = ref({});
-const loading = ref(false);
-const loadingMore = ref(false);
-const refreshing = ref(false);
-const noMore = ref(false);
-const currentPage = ref(0);
 const hasLoaded = ref(false);
 const overdueConfig = ref(readOverdueConfig());
 
@@ -150,16 +139,17 @@ watch([taskStatus, reportStatus], () => {
   reload();
 });
 
-onLoad(options => {
+onLoad(async options => {
   if (options?.tab === 'report') {
     activeTab.value = 'report';
   }
-  reload();
+  await nextTick();
+  pagingRef.value?.reload();
 });
 
 onShow(() => {
   if (hasLoaded.value) {
-    reload();
+    pagingRef.value?.reload();
   }
 });
 
@@ -241,7 +231,7 @@ function buildCondition() {
   };
 }
 
-function buildTaskRequest() {
+function buildTaskRequest(pageIndex = 0) {
   const status = taskStatus.value;
   const isDone = status === 'YIZHIXING';
   const orders = [
@@ -253,7 +243,7 @@ function buildTaskRequest() {
   const data = {
     page: {
       orders,
-      page: currentPage.value,
+      page: pageIndex,
       size: PAGE_SIZE,
     },
     addition: {},
@@ -265,7 +255,7 @@ function buildTaskRequest() {
   return data;
 }
 
-function buildReportRequest() {
+function buildReportRequest(pageIndex = 0) {
   const timeLimit = reportToTimeLimit(reportStatus.value);
   const orders = [
     {
@@ -276,7 +266,7 @@ function buildReportRequest() {
   const data = {
     page: {
       orders,
-      page: currentPage.value,
+      page: pageIndex,
       size: PAGE_SIZE,
     },
     addition: {},
@@ -460,56 +450,28 @@ async function loadStats() {
   reportStat.value = reportStatRes.data || {};
 }
 
-async function fetchTasks(isRefresh = false) {
-  if (isRefresh) {
-    currentPage.value = 0;
-    taskList.value = [];
-    noMore.value = false;
-  }
-  if (loading.value || loadingMore.value) return;
-  if (currentPage.value === 0) loading.value = true;
-  else loadingMore.value = true;
-
+async function queryList(pageNo, pageSize) {
   try {
     await loadStats();
+    const pageIndex = pageNo - 1;
     const isReport = activeTab.value === 'report';
-    const request = isReport ? buildReportRequest() : buildTaskRequest();
+    const request = isReport ? buildReportRequest(pageIndex) : buildTaskRequest(pageIndex);
     const res = isReport
       ? await API.maintenance.getMaintTasksByTimeLimit(request)
       : await API.maintenance.getMaintTasks(request);
     const forcedReportStatus = isReport ? timeLimitToReportStatus(request.addition.timeLimit) : '';
     const rows = (res.data || []).map(item => normalizeTask(item, forcedReportStatus));
-    taskList.value = currentPage.value === 0 ? rows : [...taskList.value, ...rows];
-    const pageable = res.pageable || {};
-    noMore.value =
-      rows.length < PAGE_SIZE ||
-      (pageable.totalPages ? currentPage.value >= pageable.totalPages - 1 : false);
     hasLoaded.value = true;
+    pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[设备保养] 加载失败:', error);
     uni.showToast({ title: '加载保养任务失败，请检查网络', icon: 'none' });
-    if (currentPage.value === 0) taskList.value = [];
-    noMore.value = true;
-  } finally {
-    loading.value = false;
-    loadingMore.value = false;
-    refreshing.value = false;
+    pagingRef.value?.complete(false);
   }
 }
 
 function reload() {
-  fetchTasks(true);
-}
-
-function loadMore() {
-  if (noMore.value || loading.value || loadingMore.value) return;
-  currentPage.value += 1;
-  fetchTasks(false);
-}
-
-function onRefresh() {
-  refreshing.value = true;
-  reload();
+  pagingRef.value?.reload();
 }
 
 function clearSearch() {

@@ -46,61 +46,36 @@
     </view>
 
     <view class="status-detail-body">
-      <scroll-view
+      <z-paging
+        ref="pagingRef"
+        v-model="deviceRows"
         class="status-detail-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="refresherTriggered = false"
-        @scrolltolower="loadMore"
+        :fixed="false"
+        :auto="false"
+        :default-page-size="PAGE_SIZE"
+        empty-view-text="暂无设备状态数据"
+        @query="queryList"
       >
-        <view class="status-detail-list">
-          <view v-if="pageState.loading && !deviceRows.length" class="status-detail-loading">
-            <u-loading-icon mode="circle" size="40" />
-          </view>
-
-          <view v-else-if="pageState.loadError && !deviceRows.length" class="status-detail-empty">
-            <text class="status-detail-error">{{ pageState.errorMessage || '设备状态加载失败' }}</text>
-            <text class="status-detail-retry" @click="reloadList">点击重试</text>
-          </view>
-
-          <view v-else-if="!deviceRows.length" class="status-detail-empty">
-            <u-empty mode="list" text="暂无设备状态数据" margin-top="80" />
-          </view>
-
-          <template v-else>
-            <view
-              v-for="item in deviceRows"
-              :key="item.id"
-              class="status-device-card"
-              hover-class="status-device-card--hover"
-              :hover-stay-time="100"
-            >
-              <view class="status-device-card__main">
-                <text class="status-device-card__title">{{ item.title }}</text>
-                <view class="health-tag" :class="`health-tag--${item.statusKey.toLowerCase()}`">
-                  <text class="health-tag__text">{{ item.statusLabel }}</text>
-                </view>
-              </view>
-            </view>
-
-            <view class="status-detail-load-more">
-              <text v-if="pageState.loadingMore" class="status-detail-load-more__text">加载中...</text>
-              <text v-else-if="!pageState.hasMore" class="status-detail-load-more__text">没有更多了</text>
-              <text
-                v-else-if="pageState.loadError"
-                class="status-detail-load-more__text status-detail-load-more__text--retry"
-                @click="loadMore"
-              >
-                加载失败，点击重试
-              </text>
-            </view>
-          </template>
+        <view v-if="listLoadError && !deviceRows.length" class="status-detail-empty">
+          <text class="status-detail-error">{{ listErrorMessage || '设备状态加载失败' }}</text>
+          <text class="status-detail-retry" @click="reloadList">点击重试</text>
         </view>
-      </scroll-view>
+
+        <view
+          v-for="item in deviceRows"
+          :key="item.id"
+          class="status-device-card"
+          hover-class="status-device-card--hover"
+          :hover-stay-time="100"
+        >
+          <view class="status-device-card__main">
+            <text class="status-device-card__title">{{ item.title }}</text>
+            <view class="health-tag" :class="`health-tag--${item.statusKey.toLowerCase()}`">
+              <text class="health-tag__text">{{ item.statusLabel }}</text>
+            </view>
+          </view>
+        </view>
+      </z-paging>
     </view>
 
     <view class="status-detail-fab" hover-class="status-detail-fab--hover" :hover-stay-time="100" @click="handleFabClick">
@@ -120,10 +95,11 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user';
 import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
 const DEFAULT_NODE_TYPE = 'ORG';
@@ -151,7 +127,9 @@ const routeOrgName = ref('');
 const activeStatus = ref('NORMAL');
 const deviceRows = ref([]);
 const showDatePicker = ref(false);
-const refresherTriggered = ref(false);
+const pagingRef = ref(null);
+const listLoadError = ref(false);
+const listErrorMessage = ref('');
 
 const currentNode = reactive({
   id: '',
@@ -160,14 +138,7 @@ const currentNode = reactive({
 });
 
 const pageState = reactive({
-  pageNo: 0,
   pageSize: PAGE_SIZE,
-  totalElements: 0,
-  hasMore: true,
-  loading: false,
-  loadingMore: false,
-  loadError: false,
-  errorMessage: '',
 });
 
 const padDatePart = value => String(value).padStart(2, '0');
@@ -328,73 +299,39 @@ function handleFabClick() {
   uni.showToast({ title: '新增功能待接入', icon: 'none' });
 }
 
-async function onPullRefresh() {
-  refresherTriggered.value = true;
-  try {
-    await reloadList();
-  } finally {
-    refresherTriggered.value = false;
-  }
-}
-
-async function reloadList() {
-  await loadHealthDeviceList({ reset: true });
-}
-
-async function loadMore() {
-  if (!pageState.hasMore || pageState.loading || pageState.loadingMore) return;
-  await loadHealthDeviceList({ reset: false });
-}
-
-async function loadHealthDeviceList({ reset = false } = {}) {
+async function queryList(pageNo, pageSize) {
   const org = getOrgNode();
   if (!org.id) {
-    pageState.loadError = true;
-    pageState.errorMessage = '未获取到组织信息';
-    pageState.hasMore = false;
-    deviceRows.value = [];
+    listLoadError.value = true;
+    listErrorMessage.value = '未获取到组织信息';
+    pagingRef.value?.complete(false);
     return;
   }
 
-  const loadingKey = reset ? 'loading' : 'loadingMore';
-  if (pageState[loadingKey]) return;
-  if (!reset && !pageState.hasMore) return;
-
-  if (reset) {
-    pageState.pageNo = 0;
-    pageState.hasMore = true;
-  }
-
-  const targetPageNo = reset ? 0 : pageState.pageNo;
+  const targetPageNo = pageNo - 1;
   const currentSeq = requestSeq + 1;
   requestSeq = currentSeq;
-  pageState[loadingKey] = true;
-  pageState.loadError = false;
-  pageState.errorMessage = '';
+  listLoadError.value = false;
+  listErrorMessage.value = '';
 
   try {
     const result = activeStatus.value === 'ALL'
-      ? await requestAllStatusPage(targetPageNo)
-      : await requestSingleStatusPage(activeStatus.value, targetPageNo, pageState.pageSize);
+      ? await requestAllStatusPage(targetPageNo, pageSize)
+      : await requestSingleStatusPage(activeStatus.value, targetPageNo, pageSize);
     if (currentSeq !== requestSeq) return;
-
-    deviceRows.value = reset ? result.rows : [...deviceRows.value, ...result.rows];
-    pageState.totalElements = result.totalElements;
-    pageState.hasMore = result.hasMore;
-    pageState.pageNo = targetPageNo + 1;
+    pagingRef.value?.complete(result.rows);
   } catch (error) {
     if (currentSeq !== requestSeq) return;
     console.error('[设备状态明细] 列表加载失败:', error);
-    pageState.loadError = true;
-    pageState.errorMessage = '设备状态加载失败';
-    if (reset) {
-      deviceRows.value = [];
-      pageState.hasMore = false;
-    }
+    listLoadError.value = true;
+    listErrorMessage.value = '设备状态加载失败';
     uni.showToast({ title: '设备状态加载失败', icon: 'none' });
-  } finally {
-    pageState[loadingKey] = false;
+    pagingRef.value?.complete(false);
   }
+}
+
+function reloadList() {
+  pagingRef.value?.reload();
 }
 
 async function requestSingleStatusPage(status, pageNo, pageSize) {
@@ -415,8 +352,8 @@ async function requestSingleStatusPage(status, pageNo, pageSize) {
   };
 }
 
-async function requestAllStatusPage(pageNo) {
-  const mergedPageSize = (pageNo + 1) * pageState.pageSize;
+async function requestAllStatusPage(pageNo, pageSize = pageState.pageSize) {
+  const mergedPageSize = (pageNo + 1) * pageSize;
   const responses = await Promise.all(
     STATUS_ORDER.map(status => API.deviceAlarm.getHealthStatusDeviceList(buildRequestParams(status, 0, mergedPageSize)))
   );
@@ -432,8 +369,8 @@ async function requestAllStatusPage(pageNo) {
   });
   const mergedRows = groupedRows.flat().sort((a, b) => a.severity - b.severity);
   const totalElements = totals.reduce((sum, value) => sum + value, 0);
-  const start = pageNo * pageState.pageSize;
-  const end = start + pageState.pageSize;
+  const start = pageNo * pageSize;
+  const end = start + pageSize;
 
   return {
     rows: mergedRows.slice(start, end),
@@ -543,9 +480,10 @@ onShow(() => {
   consumeObjectSelection();
 });
 
-onLoad(options => {
+onLoad(async options => {
   initFromRoute(options);
-  reloadList();
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 

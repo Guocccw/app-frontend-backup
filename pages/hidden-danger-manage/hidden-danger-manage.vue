@@ -60,48 +60,42 @@
     </view>
 
     <view class="hd-body">
-      <scroll-view class="hd-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-        :refresher-triggered="refresherTriggered" @scroll="onListScroll" @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh" @refresherrestore="onRefreshRestore">
+      <z-paging
+        ref="pagingRef"
+        v-model="recordList"
+        class="hd-list-scroll"
+        :fixed="false"
+        :auto="false"
+        :default-page-size="pageSize"
+        empty-view-text="暂无隐患记录"
+        @query="queryList"
+        @scroll="onListScroll"
+      >
         <view class="hd-list-pad">
-          <view v-if="loading" class="loading-wrap">
-            <u-loading-icon mode="circle" size="40"></u-loading-icon>
-          </view>
-          <view v-else-if="recordList.length === 0" class="hd-empty">
-            <u-empty mode="list" text="暂无隐患记录" margin-top="80" />
-          </view>
-
-          <template v-else>
-            <view v-for="item in recordList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
-              :hover-stay-time="100" @click="onCardClick(item)">
-              <view class="hd-card-head">
-                <text class="hd-card-title">{{ item.equipmentTitle }}</text>
-                <view class="hd-tag" :class="item.tagClass">
-                  <text class="hd-tag-txt">{{ getStatusLabel(item.status) }}</text>
-                </view>
-              </view>
-              <view class="hd-card-meta">
-                <text class="hd-meta-item">当前节点 {{ item.nodeName }}</text>
-                <text class="hd-meta-item">发起人 {{ item.initiatorName }}</text>
-              </view>
-              <view class="hd-card-divider" />
-              <view class="hd-card-foot">
-                <view class="hd-time-wrap">
-                  <u-icon name="clock" size="24rpx" color="#999999" />
-                  <text class="hd-time-txt">{{ formatFindDate(item.findDate) }}</text>
-                </view>
-                <u-icon v-if="item.showArrow" name="arrow-right" size="28rpx" color="#cccccc" />
+          <view v-for="item in recordList" :key="item.id" class="hd-card" hover-class="hd-card--hover"
+            :hover-stay-time="100" @click="onCardClick(item)">
+            <view class="hd-card-head">
+              <text class="hd-card-title">{{ item.equipmentTitle }}</text>
+              <view class="hd-tag" :class="item.tagClass">
+                <text class="hd-tag-txt">{{ getStatusLabel(item.status) }}</text>
               </view>
             </view>
-            <view v-if="recordList.length" class="hd-load-more">
-              <text v-if="noMore" class="hd-load-more-txt">没有更多了</text>
-              <text v-else-if="loadMoreLoading" class="hd-load-more-txt">加载中...</text>
+            <view class="hd-card-meta">
+              <text class="hd-meta-item">当前节点 {{ item.nodeName }}</text>
+              <text class="hd-meta-item">发起人 {{ item.initiatorName }}</text>
             </view>
-          </template>
-
-          <view v-if="!loading && recordList.length > 0" class="hd-list-footer-space" />
+            <view class="hd-card-divider" />
+            <view class="hd-card-foot">
+              <view class="hd-time-wrap">
+                <u-icon name="clock" size="24rpx" color="#999999" />
+                <text class="hd-time-txt">{{ formatFindDate(item.findDate) }}</text>
+              </view>
+              <u-icon v-if="item.showArrow" name="arrow-right" size="28rpx" color="#cccccc" />
+            </view>
+          </view>
+          <view v-if="recordList.length" class="hd-list-footer-space" />
         </view>
-      </scroll-view>
+      </z-paging>
       <view v-if="filterVisible" class="hd-filter-mask" @click="closeFilter" />
     </view>
 
@@ -113,16 +107,17 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
 /** 搜索关键词：后续对接列表接口时作为 query 参数 */
 const searchKeyword = ref('');
 const activeTabIndex = ref(0);
-const refresherTriggered = ref(false);
+const pagingRef = ref(null);
 
 /** 列表上拉超过阈值：导航栏白底黑字并收起标题 */
 const NAV_ELEVATE_SCROLL_TOP = 20;
@@ -252,16 +247,13 @@ const isDraftStatusActive = (value) => {
 
 
 
-// 加载状态
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const isRefreshing = ref(false);
-
 // 分页参数
-const currentPage = ref(0);
 const pageSize = 15;
-const totalElements = ref(0);
+
+const reloadList = () => {
+  fetchBugReportWorkFlowCountStateNum();
+  pagingRef.value?.reload();
+};
 
 const onTabChange = (tab, index) => {
   if (activeTabIndex.value === index) {
@@ -269,11 +261,11 @@ const onTabChange = (tab, index) => {
   }
   activeTabIndex.value = index;
   activeProcessTodo.value = TAB_PROCESS_TODO_MAP[tab.key] || '0';
-  getHiddenDangerList(true);
+  reloadList();
 };
 
 const onSearchConfirm = () => {
-  getHiddenDangerList(true);
+  reloadList();
 };
 
 const onScanTap = () => {
@@ -283,7 +275,7 @@ const onScanTap = () => {
     success: (res) => {
       console.log(res.result);
       searchKeyword.value = res.result;
-      getHiddenDangerList(true);
+      reloadList();
     },
     fail: (error) => {
       uni.showToast({ title: error.errMsg, icon: 'none' });
@@ -326,7 +318,7 @@ const onFilterReset = () => {
 const onFilterConfirm = () => {
   appliedStatuses.value = [...draftStatuses.value];
   filterVisible.value = false;
-  getHiddenDangerList(true);
+  reloadList();
 };
 
 /** 进入隐患审核页（可编辑 + 工作流确认）的状态 */
@@ -393,30 +385,45 @@ const onCreateTap = () => {
   // uni.showToast({ title: '新建隐患（待接入）', icon: 'none' });
 };
 
-const onPullRefresh = async () => {
-  refresherTriggered.value = true;
-  try {
-    await Promise.all([fetchBugReportWorkFlowCountStateNum(), getHiddenDangerList(true)]);
-  } finally {
-    refresherTriggered.value = false;
-  }
-};
-
-const onRefreshRestore = () => {
-  refresherTriggered.value = false;
-};
-
-/** 列表触底：加载下一页（与选择设备页一致，由 fetch 成功后推进 currentPage） */
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || loading.value) {
-    return;
-  }
-  await getHiddenDangerList(false);
-};
-
 const onListScroll = (event) => {
   const top = event?.detail?.scrollTop || 0;
   isPageTitleHidden.value = top > NAV_ELEVATE_SCROLL_TOP;
+};
+
+const queryList = async (pageNo, pageSize) => {
+  if (!orgId.value) {
+    pagingRef.value?.complete([]);
+    return;
+  }
+  if (pageNo === 1) {
+    fetchBugReportWorkFlowCountStateNum();
+  }
+  try {
+    const params = {
+      page: {
+        orders: [{ property: 'code', direction: 'DESC' }],
+        page: pageNo - 1,
+        size: pageSize,
+      },
+      condition: {
+        property: null,
+        value: null,
+        type: null,
+        operator: null,
+        connect: 'AND',
+        children: buildListConditionChildren(),
+      },
+      addition: {},
+    };
+    const res = await API.shiftHandover.getBugReports(params);
+    const rawList = parseBugReportRows(res);
+    const list = rawList.map(normalizeBugReportItem);
+    pagingRef.value?.complete(list);
+  } catch (error) {
+    console.error('[隐患记录] 列表加载失败:', error);
+    uni.showToast({ title: '加载隐患记录失败', icon: 'none' });
+    pagingRef.value?.complete(false);
+  }
 };
 /** 解析分页列表：兼容 data 为数组或 Page.content */
 const parseBugReportRows = (res) => {
@@ -531,75 +538,6 @@ const fetchBugReportWorkFlowCountStateNum = async () => {
   }
 };
 
-const getHiddenDangerList = async (isRefresh = false) => {
-  if (!orgId.value) {
-    recordList.value = [];
-    return;
-  }
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  } else if (loading.value || loadMoreLoading.value || noMore.value) {
-    return;
-  }
-  if (currentPage.value === 0) {
-    loading.value = true;
-  } else {
-    loadMoreLoading.value = true;
-  }
-  try {
-    const params = {
-      page: {
-        orders: [{ property: 'code', direction: 'DESC' }],
-        page: currentPage.value,
-        size: pageSize
-      },
-      condition: {
-        property: null,
-        value: null,
-        type: null,
-        operator: null,
-        connect: 'AND',
-        children: buildListConditionChildren()
-      },
-      addition: {}
-    };
-    const res = await API.shiftHandover.getBugReports(params);
-    const rawList = parseBugReportRows(res);
-    const list = rawList.map(normalizeBugReportItem);
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = list;
-    } else {
-      recordList.value = [...recordList.value, ...list];
-    }
-    const pageable = res.pageable || {};
-    totalElements.value = pageable.totalElements ?? 0;
-    const totalPages = pageable.totalPages ?? 0;
-    noMore.value =
-      pageable.last === true ||
-      list.length < pageSize ||
-      (totalPages > 0 && currentPage.value >= totalPages - 1);
-    // 用接口返回的当前页同步下一页，避免触底重复请求同一页
-    if (Number.isFinite(Number(pageable.number))) {
-      currentPage.value = Number(pageable.number) + 1;
-    } else if (list.length >= pageSize) {
-      currentPage.value += 1;
-    }
-  } catch (error) {
-    console.error('[隐患记录] 列表加载失败:', error);
-    uni.showToast({ title: '加载隐患记录失败', icon: 'none' });
-    if (currentPage.value === 0) {
-      recordList.value = [];
-    }
-    if (isRefresh) {
-      noMore.value = true;
-    }
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
-  }
-};
-
 /** 详情撤回等操作成功后回列表，由子页写入该标记触发刷新 */
 const HIDDEN_DANGER_LIST_REFRESH_KEY = 'hiddenDangerListNeedRefresh';
 
@@ -609,15 +547,12 @@ onShow(() => {
     return;
   }
   uni.removeStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
-  fetchBugReportWorkFlowCountStateNum();
-  getHiddenDangerList(true);
+  reloadList();
 });
 
-onLoad(() => {
-  // console.log('哈哈哈', userStore.userInfo)
-  // debugger
-  fetchBugReportWorkFlowCountStateNum();
-  getHiddenDangerList(true);
+onLoad(async () => {
+  await nextTick();
+  reloadList();
 });
 </script>
 
