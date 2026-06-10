@@ -185,5 +185,10 @@
   "energy.currentLevel": "Current level · {type}",
   "energy.enterNextLevel": "Tap to enter next level",
   "energy.noChildNode": "No child nodes",
-  "energy.runningDuration": "Running duration: {duration}"
+  "energy.runningDuration": "Running duration: {duration}",
+  "energy.selectTime": "Select Time",
+  "energy.byMonth": "Monthly",
+  "energy.byYear": "Yearly",
+  "energy.yearUnit": "",
+  "energy.monthUnit": ""
 }

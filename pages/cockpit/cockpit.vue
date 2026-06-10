@@ -1,6 +1,6 @@
 <template>
   <view class="cockpit-page">
-    <custom-nav-bar title="驾驶舱" :show-back="false" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('system.cockpitTitle')" :show-back="false" bg-color="transparent" tint-color="#111111" :blur="false" />
     <scroll-view class="cockpit-scroll" scroll-y>
       <view class="cockpit-list">
         <view v-for="(item, index) in cockpitList" :key="item.id" class="cockpit-card" hover-class="cockpit-card--hover"
@@ -20,52 +20,57 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
+
 const demoUrl = 'https://www.baidu.com';
 
-const cockpitList = [
+const cockpitList = computed(() => [
   {
     id: 'composite',
-    name: '综合管理驾驶舱',
-    shortName: '综',
-    desc: '综合经营、生产、设备、质量等关键指标',
+    name: t('system.cockpitCompositeName'),
+    shortName: t('system.cockpitCompositeShort'),
+    desc: t('system.cockpitCompositeDesc'),
     url: demoUrl,
   },
   {
     id: 'production',
-    name: '生产能源驾驶舱',
-    shortName: '产',
-    desc: '生产运行与能源消耗数据总览',
+    name: t('system.cockpitProductionName'),
+    shortName: t('system.cockpitProductionShort'),
+    desc: t('system.cockpitProductionDesc'),
     url: demoUrl,
   },
   {
     id: 'equipment',
-    name: '设备管理驾驶舱',
-    shortName: '设',
-    desc: '设备状态、巡检与维护数据总览',
+    name: t('system.cockpitEquipmentName'),
+    shortName: t('system.cockpitEquipmentShort'),
+    desc: t('system.cockpitEquipmentDesc'),
     url: demoUrl,
   },
   {
     id: 'quality',
-    name: '质量管理驾驶舱',
-    shortName: '质',
-    desc: '质量过程、检验结果与异常数据总览',
+    name: t('system.cockpitQualityName'),
+    shortName: t('system.cockpitQualityShort'),
+    desc: t('system.cockpitQualityDesc'),
     url: demoUrl,
   },
   {
     id: 'safety',
-    name: '安全管理驾驶舱',
-    shortName: '安',
-    desc: '安全事件、隐患治理与风险数据总览',
+    name: t('system.cockpitSafetyName'),
+    shortName: t('system.cockpitSafetyShort'),
+    desc: t('system.cockpitSafetyDesc'),
     url: demoUrl,
   },
   {
     id: 'environmental',
-    name: '环保管理驾驶舱',
-    shortName: '环',
-    desc: '环保排放、监测与治理数据总览',
+    name: t('system.cockpitEnvironmentalName'),
+    shortName: t('system.cockpitEnvironmentalShort'),
+    desc: t('system.cockpitEnvironmentalDesc'),
     url: demoUrl,
   },
-];
+]);
 
 const openCockpit = item => {
   const title = encodeURIComponent(item.name);

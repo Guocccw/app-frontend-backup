@@ -185,5 +185,10 @@
   "energy.currentLevel": "当前层级 · {type}",
   "energy.enterNextLevel": "点击进入下一级",
   "energy.noChildNode": "无下级节点",
-  "energy.runningDuration": "运行时长：{duration}"
+  "energy.runningDuration": "运行时长：{duration}",
+  "energy.selectTime": "选择时间",
+  "energy.byMonth": "按月",
+  "energy.byYear": "按年",
+  "energy.yearUnit": "年",
+  "energy.monthUnit": "月"
 }
