@@ -1,22 +1,21 @@
 <template>
   <view class="hl-page">
-    <view class="hl-header app-gradient-header hl-header--gap">
+    <view class="hl-header hl-header--gap">
       <custom-nav-bar
         :title="$t('device.hazardListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#ffffff"
+        tint-color="#1f1f1f"
         :blur="false"
         @back="goBack"
       />
 
       <view class="hl-search-row">
         <view class="hl-search-box">
-          <u-icon
+          <image
             class="hl-search-icon"
-            name="search"
-            size="32rpx"
-            color="#999999"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
           />
           <input
             v-model="searchKeyword"
@@ -46,7 +45,7 @@
         >
           <image
             class="hl-scan-icon"
-            src="/static/image/topbar/scan.svg"
+            src="/static/image/stat-analysis/scan-code.png"
             mode="aspectFit"
           />
         </view>
@@ -137,16 +136,16 @@
                     getSymptomDisplay(item)
                   }}</text>
                   <view
-                    v-if="shouldShowSymptomExpand(item)"
+                    v-if="shouldShowSymptomToggle(item)"
                     class="hl-row-expand"
                     hover-class="hl-row-expand--hover"
                     :hover-stay-time="100"
                     @click.stop="toggleSymptomExpand(item.id)"
                   >
-                    <u-icon
-                      name="arrow-right-double"
-                      size="28rpx"
-                      color="#1677ff"
+                    <image
+                      class="hl-row-expand-icon"
+                      :src="getSymptomToggleIcon(item)"
+                      mode="aspectFit"
                     />
                   </view>
                 </view>
@@ -226,10 +225,16 @@ function isSymptomExpanded(id) {
   return !!expandedSymptomIds.value[id];
 }
 
-function shouldShowSymptomExpand(item) {
+function shouldShowSymptomToggle(item) {
   const text = item?.symptomText;
   if (!text || text === '--') return false;
-  return text.length > SYMPTOM_DISPLAY_MAX && !isSymptomExpanded(item.id);
+  return text.length > SYMPTOM_DISPLAY_MAX;
+}
+
+function getSymptomToggleIcon(item) {
+  return isSymptomExpanded(item.id)
+    ? '/static/image/stat-analysis/chevron-collapse.png'
+    : '/static/image/stat-analysis/chevron-expand.png';
 }
 
 function getSymptomDisplay(item) {
@@ -439,9 +444,21 @@ export default {
 
 .hl-header {
   flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
 
   &--gap {
-    padding-bottom: 24rpx;
+    padding-bottom: 8rpx;
   }
 }
 
@@ -469,6 +486,8 @@ export default {
 
 .hl-search-icon {
   flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
   margin-right: 12rpx;
 }
 
@@ -549,13 +568,13 @@ export default {
 
 .hl-tab-txt {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #999999;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .hl-tab--active .hl-tab-txt {
-  color: #ffffff;
+  color: #333333;
   font-weight: 600;
 }
 
@@ -563,11 +582,11 @@ export default {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 48rpx;
+  width: 56rpx;
   height: 6rpx;
-  background-color: #ffffff;
+  background-color: #333333;
   border-radius: 6rpx;
 }
 
@@ -605,6 +624,8 @@ export default {
 }
 
 .hl-card {
+  position: relative;
+  overflow: hidden;
   background-color: #ffffff;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
@@ -664,7 +685,7 @@ export default {
   background-color: #f5f5f5;
 
   .hl-tag-txt {
-    color: #666666;
+    color: #999999;
   }
 }
 
@@ -717,6 +738,11 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.hl-row-expand-icon {
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .hl-row-expand--hover {

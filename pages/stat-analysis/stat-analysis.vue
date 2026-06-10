@@ -1,25 +1,41 @@
 <template>
   <view class="task-stat-page">
-    <view class="task-stat-header app-gradient-header">
+    <view class="task-stat-header task-stat-header--gap">
       <custom-nav-bar
-        :title="$t('system.homeFeatureStatAnalysis')"
+        :title="pageTitle"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#ffffff"
+        tint-color="#1f1f1f"
         :blur="false"
         @back="goBack"
-      />
+      >
+        <template #right>
+          <view
+            class="date-picker"
+            hover-class="date-picker--hover"
+            :hover-stay-time="100"
+            @click="showDatePopup = true"
+          >
+            <text class="date-text">{{ dateText }}</text>
+            <u-icon name="arrow-down-fill" size="18rpx" color="#666666" />
+          </view>
+        </template>
+      </custom-nav-bar>
 
-      <view class="filter-row">
-        <view
-          class="search-box"
-          hover-class="search-box--hover"
-          :hover-stay-time="100"
-          @click="onSelectObject"
-        >
-          <u-icon name="search" size="32rpx" color="#bbbbbb" />
+      <view
+        class="search-row"
+        hover-class="search-row--hover"
+        :hover-stay-time="100"
+        @click="onSelectObject"
+      >
+        <view class="search-box">
+          <image
+            class="search-icon"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
+          />
           <text class="search-placeholder">{{
-            objectName || $t('device.taskStatSelectObject')
+            objectName || searchPlaceholderText
           }}</text>
           <u-icon
             v-if="objectName"
@@ -29,18 +45,14 @@
             @click.stop="clearObject"
           />
         </view>
-        <view
-          class="date-picker"
-          hover-class="date-picker--hover"
-          :hover-stay-time="100"
-          @click="showDatePopup = true"
-        >
-          <text class="date-text">{{ dateText }}</text>
-          <u-icon name="arrow-down-fill" size="18rpx" color="#ffffff" />
-        </view>
       </view>
 
-      <scroll-view class="tab-scroll" scroll-x :show-scrollbar="false">
+      <scroll-view
+        class="tab-scroll"
+        :class="{ 'tab-scroll--accent-blue': activeTab !== 'task' }"
+        scroll-x
+        :show-scrollbar="false"
+      >
         <view class="tab-row">
           <view
             v-for="tab in tabs"
@@ -117,7 +129,7 @@
           </view>
         </view>
 
-        <view class="card card--last">
+        <view class="card card--last card--maint">
           <view
             class="card-head card-head--clickable"
             hover-class="card-head--hover"
@@ -143,12 +155,19 @@
               :hover-stay-time="100"
               @click="onMaintRepairClick(item.key)"
             >
-              <text class="summary-label"
-                >{{ item.label }} {{ item.count }}</text
-              >
-              <text class="summary-percent" :style="{ color: item.color }"
-                >{{ item.percent }}%</text
-              >
+              <view class="summary-box__main">
+                <text class="summary-label"
+                  >{{ item.label }} {{ item.count }}</text
+                >
+                <text class="summary-percent" :style="{ color: item.color }"
+                  >{{ item.percent }}%</text
+                >
+              </view>
+              <image
+                class="summary-box__icon"
+                :src="getSummaryIcon(item.key)"
+                mode="aspectFit"
+              />
             </view>
           </view>
 
@@ -175,14 +194,12 @@
               v-for="chart in maintRepairStat.charts"
               :key="chart.key"
               class="chart-box"
-              hover-class="chart-box--hover"
-              :hover-stay-time="100"
-              @click="onMaintRepairClick(chart.key)"
             >
               <StatDonutChart
                 :segments="filterVisibleSegments(chart.segments)"
                 :center-title="chart.title"
                 :center-value="sumVisibleSegments(chart.segments)"
+                @segment-click="payload => onMaintRepairSegmentClick(chart.key, payload)"
               />
             </view>
           </view>
@@ -273,6 +290,18 @@ const tabs = computed(() => [
   { key: 'material', label: t('device.taskStatTabMaterial') },
   { key: 'alarm', label: t('device.taskStatTabAlarm') },
 ]);
+
+const pageTitle = computed(() =>
+  activeTab.value === 'task'
+    ? t('device.taskStatPageTitle')
+    : t('system.homeFeatureStatAnalysis')
+);
+
+const searchPlaceholderText = computed(() =>
+  activeTab.value === 'task'
+    ? t('device.taskStatInputObject')
+    : t('device.taskStatSelectObject')
+);
 
 function createEmptyInspectionStat() {
   return {
@@ -623,14 +652,14 @@ const WORK_ORDER_TYPE_TAB_MAP = {
   maintenance: 'maintenance',
 };
 
-function onMaintRepairClick(chartKey) {
-  const typeTab = chartKey ? WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all' : 'all';
-
+function navigateToWorkOrderList({ typeTab = 'all', taskStatsStatusKey = '' } = {}) {
   uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
     selectedObject: selectedObject.value,
     curSpan: curSpan.value,
     currentDate: currentDate.value,
     typeTab,
+    statusFilter: 'all',
+    taskStatsStatusKey,
     time: Date.now(),
   });
 
@@ -638,6 +667,26 @@ function onMaintRepairClick(chartKey) {
   uni.navigateTo({
     url: `/pages/stat-analysis/work-order-list/work-order-list${query}`,
   });
+}
+
+function onMaintRepairSegmentClick(chartKey, payload) {
+  if (!payload?.key || !Number(payload.value)) return;
+  const typeTab = WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all';
+  navigateToWorkOrderList({
+    typeTab,
+    taskStatsStatusKey: payload.key,
+  });
+}
+
+function onMaintRepairClick(chartKey) {
+  const typeTab = chartKey ? WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all' : 'all';
+  navigateToWorkOrderList({ typeTab });
+}
+
+function getSummaryIcon(key) {
+  return key === 'repair'
+    ? '/static/image/stat-analysis/summary-repair.png'
+    : '/static/image/stat-analysis/summary-maintenance.png';
 }
 
 function clearObject() {
@@ -712,20 +761,35 @@ export default {
 }
 
 .task-stat-header {
-  padding-bottom: 120rpx;
+  flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
+
+  &--gap {
+    padding-bottom: 100rpx;
+  }
 }
 
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
+.search-row {
   padding: 8rpx 24rpx 16rpx;
   box-sizing: border-box;
 }
 
+.search-row--hover {
+  opacity: 0.96;
+}
+
 .search-box {
-  flex: 1;
-  min-width: 0;
   height: 68rpx;
   display: flex;
   align-items: center;
@@ -733,11 +797,14 @@ export default {
   padding: 0 24rpx;
   border-radius: 999rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
 }
 
-.search-box--hover {
-  opacity: 0.92;
+.search-icon {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .search-placeholder {
@@ -751,11 +818,11 @@ export default {
 }
 
 .date-picker {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 4rpx;
-  padding: 8rpx 0 8rpx 4rpx;
+  gap: 6rpx;
+  padding: 8rpx 0;
+  max-width: 260rpx;
 }
 
 .date-picker--hover {
@@ -763,10 +830,12 @@ export default {
 }
 
 .date-text {
-  font-size: 28rpx;
-  color: #ffffff;
+  font-size: 26rpx;
+  color: #333333;
   font-weight: 500;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tab-scroll {
@@ -794,13 +863,13 @@ export default {
 
 .tab-item__text {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #999999;
   line-height: 40rpx;
   white-space: nowrap;
 }
 
 .tab-item--active .tab-item__text {
-  color: #ffffff;
+  color: #333333;
   font-weight: 600;
 }
 
@@ -808,12 +877,22 @@ export default {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 62rpx;
-  height: 5rpx;
+  width: 56rpx;
+  height: 6rpx;
   border-radius: 6rpx;
-  background: #ffffff;
+  background: #333333;
+}
+
+.tab-scroll--accent-blue {
+  .tab-item--active .tab-item__text {
+    color: #1677ff;
+  }
+
+  .tab-item--active::after {
+    background: #1677ff;
+  }
 }
 
 .tab-item--hover {
@@ -821,14 +900,19 @@ export default {
 }
 
 .card {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 24rpx;
+  margin-bottom: 20rpx;
   padding: 28rpx 24rpx 32rpx;
-  border-radius: 16rpx;
+  border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+.card--maint {
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
 }
 
 .card--last {
@@ -864,10 +948,9 @@ export default {
 }
 
 .stat-row {
-  flex: 1;
   display: flex;
-  align-items: center;
-  padding: 4rpx 0;
+  align-items: stretch;
+  padding: 8rpx 0 4rpx;
 }
 
 .stat-col {
@@ -876,7 +959,7 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12rpx 8rpx;
+  padding: 16rpx 8rpx;
 
   & + & {
     border-left: 1rpx solid #eef1f6;
@@ -888,15 +971,15 @@ export default {
 }
 
 .stat-percent {
-  font-size: 20px;
-  font-weight: 400;
-  line-height: 64rpx;
+  font-size: 40rpx;
+  font-weight: 500;
+  line-height: 56rpx;
 }
 
 .stat-label {
-  margin-top: 6rpx;
+  margin-top: 8rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: #333333;
   line-height: 34rpx;
   text-align: center;
 }
@@ -910,19 +993,37 @@ export default {
 .summary-box {
   flex: 1;
   min-width: 0;
-  padding: 20rpx 24rpx;
-  border-radius: 12rpx;
+  min-height: 128rpx;
+  padding: 20rpx 20rpx 20rpx 24rpx;
+  border-radius: 16rpx;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
   gap: 12rpx;
+  box-sizing: border-box;
 
   &--repair {
-    background: linear-gradient(135deg, #fff6ec 0%, #ffe8d4 100%);
+    background: linear-gradient(135deg, #fff8f1 0%, #ffeede 100%);
   }
 
   &--maintenance {
-    background: linear-gradient(135deg, #edf4ff 0%, #dbeafe 100%);
+    background: linear-gradient(135deg, #f2f8ff 0%, #e3efff 100%);
   }
+}
+
+.summary-box__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.summary-box__icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
 }
 
 .summary-box--hover {
@@ -936,9 +1037,9 @@ export default {
 }
 
 .summary-percent {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 58rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 50rpx;
 }
 
 .legend-row {
@@ -985,10 +1086,10 @@ export default {
 }
 
 .chart-row {
-  flex: 1;
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  justify-content: space-between;
+  gap: 16rpx;
 }
 
 .chart-box {

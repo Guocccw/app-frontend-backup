@@ -19,7 +19,7 @@
   height: 0;
   padding: 24rpx 24rpx 0;
   box-sizing: border-box;
-  margin-top: -120rpx;
+  margin-top: -100rpx;
 }
 
 .stat-content-scroll__body {

@@ -1,123 +1,65 @@
 <template>
   <view class="wol-page">
-    <view class="wol-header app-gradient-header wol-header--gap">
-      <custom-nav-bar
-        :title="$t('device.workOrderListTitle')"
-        :show-back="true"
-        bg-color="transparent"
-        tint-color="#ffffff"
-        :blur="false"
-        @back="goBack"
-      />
+    <view class="wol-header wol-header--gap">
+      <custom-nav-bar :title="$t('device.workOrderListTitle')" :show-back="true" bg-color="transparent" :blur="false"
+        @back="goBack" />
 
       <view class="wol-search-row">
         <view class="wol-search-box">
-          <u-icon
-            class="wol-search-icon"
-            name="search"
-            size="32rpx"
-            color="#999999"
-          />
-          <input
-            v-model="searchKeyword"
-            class="wol-search-input"
-            type="text"
-            confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
-            placeholder-class="wol-search-ph"
-            @confirm="onSearchConfirm"
-          />
-          <view
-            class="wol-search-btn"
-            hover-class="wol-search-btn--active"
-            :hover-stay-time="100"
-            @click="onSearchConfirm"
-          >
+          <image class="wol-search-icon" src="/static/image/stat-analysis/search.png" mode="aspectFit" />
+          <input v-model="searchKeyword" class="wol-search-input" type="text" confirm-type="search"
+            :placeholder="$t('device.inspectionSearchPlaceholder')" placeholder-class="wol-search-ph"
+            @confirm="onSearchConfirm" />
+          <view class="wol-search-btn" hover-class="wol-search-btn--active" :hover-stay-time="100"
+            @click="onSearchConfirm">
             <text class="wol-search-btn-txt">{{
               $t('device.repairSearch')
             }}</text>
           </view>
         </view>
-        <view
-          class="wol-scan-wrap"
-          hover-class="wol-scan-wrap--active"
-          :hover-stay-time="100"
-          @click="onScanTap"
-        >
-          <image
-            class="wol-scan-icon"
-            src="/static/image/topbar/scan.svg"
-            mode="aspectFit"
-          />
+        <view class="wol-scan-wrap" hover-class="wol-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
+          <image class="wol-scan-icon" src="/static/image/stat-analysis/scan-code.png" mode="aspectFit" />
         </view>
       </view>
 
       <view class="wol-tabs-bar">
         <scroll-view class="wol-tabs-scroll" scroll-x :show-scrollbar="false">
           <view class="wol-tabs-inner">
-            <view
-              v-for="tab in tabs"
-              :key="tab.key"
-              class="wol-tab"
-              :class="{ 'wol-tab--active': activeTypeTab === tab.key }"
-              hover-class="wol-tab--hover"
-              :hover-stay-time="100"
-              @click="onTypeTabChange(tab.key)"
-            >
+            <view v-for="tab in tabs" :key="tab.key" class="wol-tab"
+              :class="{ 'wol-tab--active': activeTypeTab === tab.key }" hover-class="wol-tab--hover"
+              :hover-stay-time="100" @click="onTypeTabChange(tab.key)">
               <text class="wol-tab-txt">{{ tab.label }}</text>
             </view>
           </view>
         </scroll-view>
         <view
           class="wol-filter-btn"
-          :class="{ 'wol-filter-btn--open': filterVisible }"
+          :class="{ 'wol-filter-btn--active': isFilterActive }"
           hover-class="wol-filter-btn--active"
           :hover-stay-time="100"
           @click="onFilterTap"
         >
-          <image
-            class="wol-filter-icon"
-            src="/static/image/hidden-danger-manage/filter-box.png"
-            mode="aspectFit"
-          />
+          <image class="wol-filter-icon" src="/static/image/stat-analysis/filter.png" mode="aspectFit" />
         </view>
       </view>
     </view>
 
     <view class="wol-body">
-      <scroll-view
-        class="wol-list-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore"
-      >
+      <scroll-view class="wol-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
+        :refresher-triggered="refresherTriggered" @scrolltolower="loadMore" @refresherrefresh="onPullRefresh"
+        @refresherrestore="onRefreshRestore">
         <view class="wol-list-pad">
           <view v-if="loading" class="loading-wrap">
             <u-loading-icon mode="circle" size="40" />
           </view>
 
           <view v-else-if="recordList.length === 0" class="wol-empty">
-            <u-empty
-              mode="list"
-              :text="$t('device.workOrderEmptyList')"
-              margin-top="80"
-            />
+            <u-empty mode="list" :text="$t('device.workOrderEmptyList')" margin-top="80" />
           </view>
 
           <template v-else>
-            <view
-              v-for="item in recordList"
-              :key="item.id"
-              class="wol-card"
-              hover-class="wol-card--hover"
-              :hover-stay-time="100"
-              @click="onCardClick(item)"
-            >
+            <view v-for="item in recordList" :key="item.id" class="wol-card" hover-class="wol-card--hover"
+              :hover-stay-time="100" @click="onCardClick(item)">
               <view class="wol-card-head">
                 <view class="wol-card-title-wrap">
                   <text class="wol-card-title">{{ item.equipmentTitle }}</text>
@@ -164,81 +106,106 @@
         </view>
       </scroll-view>
     </view>
+  </view>
 
-    <u-popup
-      :show="filterVisible"
-      mode="bottom"
-      round="24"
-      @close="onFilterCancel"
-    >
-      <view class="wol-filter-popup">
-        <view class="wol-filter-popup-header">
-          <text class="wol-filter-popup-title">{{
-            $t('device.workOrderFilterTitle')
-          }}</text>
-          <view
-            class="wol-filter-popup-close"
-            hover-class="wol-filter-popup-close--active"
-            :hover-stay-time="100"
-            @click="onFilterCancel"
-          >
-            <u-icon name="close" size="36rpx" color="#999999" />
-          </view>
+  <u-popup :show="filterVisible" mode="bottom" round="24" @close="onFilterCancel">
+    <view class="wol-filter-popup">
+      <view class="wol-filter-popup-header">
+        <text class="wol-filter-popup-title">{{
+          $t('device.workOrderFilterTitle')
+        }}</text>
+        <view
+          class="wol-filter-popup-close"
+          hover-class="wol-filter-popup-close--active"
+          :hover-stay-time="100"
+          @click="onFilterCancel"
+        >
+          <u-icon name="close" size="36rpx" color="#999999" />
         </view>
-        <view class="wol-filter-section">
-          <view class="wol-filter-section-head">
-            <view class="wol-filter-section-bar" />
-            <text class="wol-filter-section-title">{{
-              $t('device.workOrderFilterStatus')
-            }}</text>
-          </view>
-          <view class="wol-filter-tags">
+      </view>
+
+      <view class="wol-filter-section">
+        <view class="wol-filter-section-head">
+          <view class="wol-filter-section-bar" />
+          <text class="wol-filter-section-title">{{
+            $t('device.workOrderFilterType')
+          }}</text>
+        </view>
+        <view class="wol-filter-tags">
+          <view
+            v-for="opt in typeFilterOptions"
+            :key="opt.value"
+            class="wol-filter-tag"
+            :class="{ 'wol-filter-tag--active': draftTypeFilter === opt.value }"
+            hover-class="wol-filter-tag--hover"
+            :hover-stay-time="100"
+            @click="onDraftTypeSelect(opt.value)"
+          >
+            <text class="wol-filter-tag-txt">{{ opt.label }}</text>
             <view
-              v-for="opt in statusFilterOptions"
-              :key="opt.value"
-              class="wol-filter-tag"
-              :class="{
-                'wol-filter-tag--active': draftStatusFilter === opt.value,
-              }"
-              hover-class="wol-filter-tag--hover"
-              :hover-stay-time="100"
-              @click="draftStatusFilter = opt.value"
+              v-if="draftTypeFilter === opt.value"
+              class="wol-filter-tag-check"
             >
-              <text class="wol-filter-tag-txt">{{ opt.label }}</text>
-              <view
-                v-if="draftStatusFilter === opt.value"
-                class="wol-filter-tag-check"
-              >
-                <u-icon name="checkmark" size="20rpx" color="#ffffff" />
-              </view>
+              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
             </view>
           </view>
         </view>
-        <view class="wol-filter-actions">
+      </view>
+
+      <view class="wol-filter-section">
+        <view class="wol-filter-section-head">
+          <view class="wol-filter-section-bar" />
+          <text class="wol-filter-section-title">{{
+            $t('device.workOrderFilterStatus')
+          }}</text>
+        </view>
+        <view class="wol-filter-tags">
           <view
-            class="wol-filter-btn-cancel"
-            hover-class="wol-filter-btn-cancel--active"
+            v-for="opt in statusFilterOptions"
+            :key="opt.value"
+            class="wol-filter-tag"
+            :class="{
+              'wol-filter-tag--active': draftStatusFilter === opt.value,
+            }"
+            hover-class="wol-filter-tag--hover"
             :hover-stay-time="100"
-            @click="onFilterCancel"
+            @click="onDraftStatusSelect(opt.value)"
           >
-            <text class="wol-filter-btn-cancel-txt">{{
-              $t('common.cancel')
-            }}</text>
-          </view>
-          <view
-            class="wol-filter-btn-confirm"
-            hover-class="wol-filter-btn-confirm--active"
-            :hover-stay-time="100"
-            @click="onFilterConfirm"
-          >
-            <text class="wol-filter-btn-confirm-txt">{{
-              $t('device.repairConfirm')
-            }}</text>
+            <text class="wol-filter-tag-txt">{{ opt.label }}</text>
+            <view
+              v-if="draftStatusFilter === opt.value"
+              class="wol-filter-tag-check"
+            >
+              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
+            </view>
           </view>
         </view>
       </view>
-    </u-popup>
-  </view>
+
+      <view class="wol-filter-actions">
+        <view
+          class="wol-filter-btn-reset"
+          hover-class="wol-filter-btn-reset--active"
+          :hover-stay-time="100"
+          @click="onFilterReset"
+        >
+          <text class="wol-filter-btn-reset-txt">{{
+            $t('device.workOrderFilterReset')
+          }}</text>
+        </view>
+        <view
+          class="wol-filter-btn-confirm"
+          hover-class="wol-filter-btn-confirm--active"
+          :hover-stay-time="100"
+          @click="onFilterConfirm"
+        >
+          <text class="wol-filter-btn-confirm-txt">{{
+            $t('device.repairConfirm')
+          }}</text>
+        </view>
+      </view>
+    </view>
+  </u-popup>
 </template>
 
 <script setup>
@@ -271,7 +238,8 @@ const orgId = computed(
 const searchKeyword = ref('');
 const activeTypeTab = ref('all');
 const statusFilter = ref('all');
-const draftStatusFilter = ref('all');
+const draftTypeFilter = ref('');
+const draftStatusFilter = ref('');
 const filterVisible = ref(false);
 const recordList = ref([]);
 const loading = ref(false);
@@ -283,6 +251,7 @@ const pageSize = 15;
 const maintReminderKey = ref('');
 const materialCode = ref('');
 const materialTaskType = ref('');
+const taskStatsStatusKey = ref('');
 
 const tabs = computed(() => [
   { key: 'all', label: t('device.taskStatAllScope') },
@@ -290,11 +259,29 @@ const tabs = computed(() => [
   { key: 'repair', label: t('device.taskStatRepair') },
 ]);
 
-const statusFilterOptions = computed(() => [
-  { value: 'all', label: t('device.taskStatAllScope') },
-  { value: 'pending', label: t('device.repairStatusPendingExec') },
-  { value: 'done', label: t('device.workOrderStatusDone') },
+const typeFilterOptions = computed(() => [
+  { value: 'maintenance', label: t('device.taskStatMaintenance') },
+  { value: 'repair', label: t('device.taskStatRepair') },
 ]);
+
+const statusFilterOptions = computed(() => [
+  { value: 'pending', label: t('device.repairStatusPendingExec') },
+  { value: 'executed', label: t('device.taskStatExecuted') },
+]);
+
+const isFilterActive = computed(
+  () => activeTypeTab.value !== 'all' || statusFilter.value !== 'all'
+);
+
+function mapStatusToDraft(status) {
+  if (!status || status === 'all') return '';
+  if (status === 'done') return 'executed';
+  return status;
+}
+
+function mapDraftToStatus(draft) {
+  return draft || 'all';
+}
 
 function goBack() {
   uni.navigateBack({
@@ -326,6 +313,7 @@ async function fetchList(isRefresh = false) {
       keyword: searchKeyword.value,
       typeTab: activeTypeTab.value,
       statusFilter: statusFilter.value,
+      taskStatsStatusKey: taskStatsStatusKey.value,
       dateRange: dateRange.value,
       selectedObject: selectedObject.value,
       maintReminderKey: maintReminderKey.value,
@@ -335,10 +323,10 @@ async function fetchList(isRefresh = false) {
 
     const request = isMaintAnalysisDrillQuery(queryContext)
       ? buildMaintAnalysisWorkOrderRequest(
-          queryContext,
-          currentPage.value,
-          pageSize
-        )
+        queryContext,
+        currentPage.value,
+        pageSize
+      )
       : buildWorkOrderSearchRequest(queryContext, currentPage.value, pageSize);
 
     if (!request) {
@@ -379,6 +367,7 @@ function clearMaintDrillContext() {
   maintReminderKey.value = '';
   materialCode.value = '';
   materialTaskType.value = '';
+  taskStatsStatusKey.value = '';
 }
 
 function onTypeTabChange(key) {
@@ -408,19 +397,39 @@ function onScanTap() {
 }
 
 function onFilterTap() {
-  draftStatusFilter.value = statusFilter.value;
+  draftTypeFilter.value =
+    activeTypeTab.value === 'all' ? '' : activeTypeTab.value;
+  draftStatusFilter.value = mapStatusToDraft(statusFilter.value);
   filterVisible.value = true;
+}
+
+function onDraftTypeSelect(value) {
+  draftTypeFilter.value = draftTypeFilter.value === value ? '' : value;
+}
+
+function onDraftStatusSelect(value) {
+  draftStatusFilter.value = draftStatusFilter.value === value ? '' : value;
 }
 
 function onFilterCancel() {
   filterVisible.value = false;
 }
 
+function onFilterReset() {
+  draftTypeFilter.value = '';
+  draftStatusFilter.value = '';
+}
+
 function onFilterConfirm() {
   filterVisible.value = false;
-  if (statusFilter.value === draftStatusFilter.value) return;
+  const nextTypeTab = draftTypeFilter.value || 'all';
+  const nextStatus = mapDraftToStatus(draftStatusFilter.value);
+  const typeChanged = activeTypeTab.value !== nextTypeTab;
+  const statusChanged = statusFilter.value !== nextStatus;
+  if (!typeChanged && !statusChanged) return;
   clearMaintDrillContext();
-  statusFilter.value = draftStatusFilter.value;
+  activeTypeTab.value = nextTypeTab;
+  statusFilter.value = nextStatus;
   fetchList(true);
 }
 
@@ -458,9 +467,9 @@ function applyRouteOptions(options = {}) {
     activeTypeTab.value = typeTab;
   }
   const status = options.status;
-  if (status && ['all', 'pending', 'done'].includes(status)) {
-    statusFilter.value = status;
-    draftStatusFilter.value = status;
+  if (status && ['all', 'pending', 'executed', 'done'].includes(status)) {
+    statusFilter.value = status === 'executed' ? 'executed' : status;
+    draftStatusFilter.value = mapStatusToDraft(statusFilter.value);
   }
   if (options.keyword) {
     searchKeyword.value = decodeURIComponent(options.keyword);
@@ -485,7 +494,7 @@ function readWorkOrderListContext() {
   }
   if (cached.statusFilter) {
     statusFilter.value = cached.statusFilter;
-    draftStatusFilter.value = cached.statusFilter;
+    draftStatusFilter.value = mapStatusToDraft(cached.statusFilter);
   }
   if (cached.maintReminderKey) {
     maintReminderKey.value = cached.maintReminderKey;
@@ -495,6 +504,9 @@ function readWorkOrderListContext() {
   }
   if (cached.materialTaskType) {
     materialTaskType.value = cached.materialTaskType;
+  }
+  if (cached.taskStatsStatusKey) {
+    taskStatsStatusKey.value = cached.taskStatsStatusKey;
   }
   uni.removeStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY);
 }
@@ -531,9 +543,17 @@ export default {
 
 .wol-header {
   flex-shrink: 0;
+  background:
+    radial-gradient(circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%),
+    radial-gradient(circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%),
+    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
 
   &--gap {
-    padding-bottom: 24rpx;
+    padding-bottom: 8rpx;
   }
 }
 
@@ -561,6 +581,8 @@ export default {
 
 .wol-search-icon {
   flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
   margin-right: 12rpx;
 }
 
@@ -634,8 +656,7 @@ export default {
   flex-direction: row;
   align-items: center;
   height: 88rpx;
-  padding-left: 16rpx;
-  padding-right: 8rpx;
+  padding: 0 8rpx 0 24rpx;
   box-sizing: border-box;
 }
 
@@ -651,13 +672,13 @@ export default {
 
 .wol-tab-txt {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #999999;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .wol-tab--active .wol-tab-txt {
-  color: #ffffff;
+  color: #333333;
   font-weight: 600;
 }
 
@@ -665,11 +686,11 @@ export default {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 48rpx;
+  width: 56rpx;
   height: 6rpx;
-  background-color: #ffffff;
+  background-color: #333333;
   border-radius: 6rpx;
 }
 
@@ -678,7 +699,7 @@ export default {
 }
 
 .wol-filter-btn {
-  width: 88rpx;
+  width: 80rpx;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -686,11 +707,7 @@ export default {
 }
 
 .wol-filter-btn--active {
-  opacity: 0.8;
-}
-
-.wol-filter-btn--open {
-  opacity: 1;
+  opacity: 0.85;
 }
 
 .wol-filter-icon {
@@ -729,13 +746,14 @@ export default {
 }
 
 .wol-card {
+  position: relative;
+  overflow: hidden;
   background-color: #ffffff;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
   box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
-  overflow: hidden;
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -800,7 +818,7 @@ export default {
 }
 
 .wol-tag--done {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
 
   .wol-tag-txt {
     color: #999999;
@@ -906,25 +924,28 @@ export default {
 }
 
 .wol-filter-tags {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20rpx;
 }
 
 .wol-filter-tag {
   position: relative;
-  min-width: 160rpx;
+  min-height: 72rpx;
   padding: 16rpx 32rpx;
   border-radius: 12rpx;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
+  border: 2rpx solid #eeeeee;
   box-sizing: border-box;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .wol-filter-tag--active {
   background-color: #edf4ff;
-  border: 2rpx solid $mainColor;
+  border-color: $mainColor;
 }
 
 .wol-filter-tag--hover {
@@ -961,7 +982,7 @@ export default {
   gap: 24rpx;
 }
 
-.wol-filter-btn-cancel,
+.wol-filter-btn-reset,
 .wol-filter-btn-confirm {
   flex: 1;
   height: 88rpx;
@@ -972,16 +993,16 @@ export default {
   box-sizing: border-box;
 }
 
-.wol-filter-btn-cancel {
+.wol-filter-btn-reset {
   background-color: #ffffff;
   border: 2rpx solid $mainColor;
 }
 
-.wol-filter-btn-cancel--active {
+.wol-filter-btn-reset--active {
   opacity: 0.88;
 }
 
-.wol-filter-btn-cancel-txt {
+.wol-filter-btn-reset-txt {
   font-size: 30rpx;
   color: $mainColor;
   font-weight: 500;

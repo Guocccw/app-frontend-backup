@@ -229,6 +229,8 @@
   "device.statAnalysisAlarm": "报警统计",
   "device.taskStatSelectObject": "请选择对象",
   "device.taskStatTabTask": "任务",
+  "device.taskStatPageTitle": "任务统计",
+  "device.taskStatInputObject": "请输入对象",
   "device.taskStatTabMaintenance": "保养",
   "device.taskStatTabHazard": "隐患",
   "device.taskStatTabFault": "故障",
@@ -315,7 +317,9 @@
   "device.workOrderEmptyList": "暂无工单记录",
   "device.workOrderStatusDone": "已完成",
   "device.workOrderFilterTitle": "筛选",
+  "device.workOrderFilterType": "工单",
   "device.workOrderFilterStatus": "状态",
+  "device.workOrderFilterReset": "重置",
   "device.repairInOutInternal": "内部",
   "device.repairInOutExternal": "外部",
   "device.repairTaskSpecialtyAny": "不限",
@@ -455,4 +459,3 @@
   "device.hazardManage.enum.maintain": "保养",
   "device.hazardManage.enum.majorInstrument": "仪表"
 }
-

@@ -1,15 +1,29 @@
 import { getDateStart } from '@/utils/stat-date.js';
 
 const TASK_TYPE_TAB_MAP = {
-  all: null,
-  maintenance: 'BAOYANG',
-  repair: 'WEIXIU',
+  all: ['BAOYANG', 'WEIXIU'],
+  maintenance: ['BAOYANG'],
+  repair: ['WEIXIU'],
 };
 
 const STATUS_FILTER_MAP = {
   all: [],
   pending: ['XINJIAN', 'DAIPAIGONG', 'DAIZHIXING', 'DAIWANGONG', 'DAIYANSHOU'],
+  executed: ['YIZHIXING'],
   done: ['YIZHIXING', 'YIWANGONG', 'YIWANCHENG', 'YIYANSHOU'],
+};
+
+/** 任务统计维护保养饼图切片 → 接口 status */
+const TASK_STATS_STATUS_MAP = {
+  pending: ['DAIZHIXING'],
+  executed: ['YIZHIXING'],
+  acceptance: ['YIYANSHOU'],
+};
+
+const WORK_ORDER_STATUS_LABEL_KEY = {
+  DAIZHIXING: 'device.repairStatusPendingExec',
+  YIZHIXING: 'device.taskStatExecuted',
+  YIYANSHOU: 'device.taskStatPendingAcceptance',
 };
 
 const TASK_TYPE_LABEL_KEY = {
@@ -40,6 +54,9 @@ function pickPersonName(person) {
 }
 
 function pickExecutorNames(item) {
+  const actualExecutor = pickPersonName(item?.actualExecutorAccount);
+  if (actualExecutor) return actualExecutor;
+
   const list =
     item?.accountList ||
     item?.repairAccountList ||
@@ -47,10 +64,27 @@ function pickExecutorNames(item) {
     [];
   if (!Array.isArray(list) || !list.length) {
     return pickPersonName(
-      item?.executor || item?.maintainer || item?.headOfSecurityAccount
+      item?.executor ||
+        item?.maintainer ||
+        item?.headOfSecurityAccount ||
+        item?.leaderAccount
     );
   }
   return list.map(pickPersonName).filter(Boolean).join('、');
+}
+
+function resolveTaskTypes(query) {
+  if (query?.materialCode && !query?.maintReminderKey) {
+    return [resolveMaterialDrillTaskType(query)];
+  }
+  return TASK_TYPE_TAB_MAP[query?.typeTab] || TASK_TYPE_TAB_MAP.all;
+}
+
+function resolveWorkOrderStatuses(query) {
+  if (query?.taskStatsStatusKey) {
+    return TASK_STATS_STATUS_MAP[query.taskStatsStatusKey] || [];
+  }
+  return STATUS_FILTER_MAP[query?.statusFilter] || [];
 }
 
 function appendSelectedObjectCondition(children, selectedObject) {
@@ -251,13 +285,6 @@ export function buildWorkOrderSearchRequest(query, page = 0, size = 15) {
 
   const children = [
     {
-      property: 'isDelete',
-      value: [false],
-      operator: 'EQ',
-      connect: 'SINGLE',
-      children: null,
-    },
-    {
       property: 'orgId',
       value: [String(query.orgId)],
       operator: 'EQ',
@@ -265,26 +292,26 @@ export function buildWorkOrderSearchRequest(query, page = 0, size = 15) {
       children: null,
     },
     {
-      property: 'status',
-      value: ['WEISHENGXIAO'],
-      operator: 'NE',
+      property: 'isDelete',
+      value: [false],
+      operator: 'EQ',
       connect: 'SINGLE',
       children: null,
     },
   ];
 
-  const taskType = TASK_TYPE_TAB_MAP[query.typeTab];
-  if (taskType) {
+  const taskTypes = resolveTaskTypes(query);
+  if (taskTypes.length) {
     children.push({
       property: 'taskType',
-      value: [taskType],
-      operator: 'EQ',
+      value: taskTypes,
+      operator: 'IN',
       connect: 'SINGLE',
       children: null,
     });
   }
 
-  const statuses = STATUS_FILTER_MAP[query.statusFilter] || [];
+  const statuses = resolveWorkOrderStatuses(query);
   if (statuses.length) {
     children.push({
       property: 'status',
@@ -295,36 +322,20 @@ export function buildWorkOrderSearchRequest(query, page = 0, size = 15) {
     });
   }
 
+  appendTimeRangeCondition(
+    children,
+    'scheduleStartDate',
+    query.dateRange?.startTime,
+    query.dateRange?.endTime
+  );
   appendKeywordCondition(children, query.keyword);
-
-  if (query.dateRange?.startTime) {
-    children.push({
-      property: 'scheduleStartDate',
-      value: [query.dateRange.startTime],
-      operator: 'GE',
-      connect: 'SINGLE',
-      children: null,
-    });
-  }
-
-  if (query.dateRange?.endTime) {
-    children.push({
-      property: 'scheduleStartDate',
-      value: [query.dateRange.endTime],
-      operator: 'LE',
-      connect: 'SINGLE',
-      children: null,
-    });
-  }
-
   appendSelectedObjectCondition(children, query.selectedObject);
 
-  const obj = query.selectedObject;
   return {
     page: {
       page,
       size,
-      orders: [{ property: 'scheduleStartDate', direction: 'DESC' }],
+      orders: [{ property: 'code', direction: 'DESC' }],
     },
     condition: {
       property: null,
@@ -334,15 +345,7 @@ export function buildWorkOrderSearchRequest(query, page = 0, size = 15) {
       connect: 'AND',
       children,
     },
-    addition: {
-      id: obj?.id || query.orgId,
-      nodeType: obj?.type || 'ORG',
-      hasChild: true,
-      levelCode: obj?.data?.levelCode ?? null,
-      startDate: query.dateRange?.startTime,
-      endDate: query.dateRange?.endTime,
-      orgId: query.orgId,
-    },
+    addition: {},
   };
 }
 
@@ -367,10 +370,18 @@ export function normalizeWorkOrderItem(item, t) {
 
   const status = String(item?.status || '').toUpperCase();
   const isPending = PENDING_STATUS_SET.has(status);
-  const statusLabel = isPending
-    ? t('device.repairStatusPendingExec')
-    : t('device.workOrderStatusDone');
+  const statusLabelKey = WORK_ORDER_STATUS_LABEL_KEY[status];
+  const statusLabel = statusLabelKey
+    ? t(statusLabelKey)
+    : isPending
+      ? t('device.repairStatusPendingExec')
+      : t('device.workOrderStatusDone');
   const statusTagClass = isPending ? 'wol-tag--pending' : 'wol-tag--done';
+
+  const finishTimeSource =
+    status === 'DAIZHIXING'
+      ? item?.scheduleEndDate || item?.maintTaskEndDate
+      : item?.maintTaskEndDate || item?.actualEndDate || item?.finishDate;
 
   return {
     id: item?.id || item?.taskId,
@@ -384,9 +395,7 @@ export function normalizeWorkOrderItem(item, t) {
     plannedTimeText: formatWorkOrderDateTime(
       item?.scheduleStartDate || item?.planStartDate
     ),
-    finishTimeText: formatWorkOrderDateTime(
-      item?.maintTaskEndDate || item?.actualEndDate || item?.finishDate
-    ),
+    finishTimeText: formatWorkOrderDateTime(finishTimeSource),
     raw: item,
   };
 }

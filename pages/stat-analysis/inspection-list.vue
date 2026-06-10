@@ -1,22 +1,21 @@
 <template>
   <view class="il-page">
-    <view class="il-header app-gradient-header il-header--gap">
+    <view class="il-header il-header--gap">
       <custom-nav-bar
         :title="$t('device.inspectionListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#ffffff"
+        tint-color="#1f1f1f"
         :blur="false"
         @back="goBack"
       />
 
       <view class="il-search-row">
         <view class="il-search-box">
-          <u-icon
+          <image
             class="il-search-icon"
-            name="search"
-            size="32rpx"
-            color="#999999"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
           />
           <input
             v-model="searchKeyword"
@@ -46,7 +45,7 @@
         >
           <image
             class="il-scan-icon"
-            src="/static/image/topbar/scan.svg"
+            src="/static/image/stat-analysis/scan-code.png"
             mode="aspectFit"
           />
         </view>
@@ -131,16 +130,16 @@
                   getPersonDisplay(item, 'planned')
                 }}</text>
                 <view
-                  v-if="shouldShowPersonExpand(item, 'planned')"
+                  v-if="shouldShowPersonToggle(item, 'planned')"
                   class="il-row-expand"
                   hover-class="il-row-expand--hover"
                   :hover-stay-time="100"
                   @click.stop="togglePersonExpand(item.id, 'planned')"
                 >
-                  <u-icon
-                    name="arrow-right-double"
-                    size="28rpx"
-                    color="#1677ff"
+                  <image
+                    class="il-row-expand-icon"
+                    :src="getPersonToggleIcon(item, 'planned')"
+                    mode="aspectFit"
                   />
                 </view>
               </view>
@@ -155,16 +154,16 @@
                   getPersonDisplay(item, 'actual')
                 }}</text>
                 <view
-                  v-if="shouldShowPersonExpand(item, 'actual')"
+                  v-if="shouldShowPersonToggle(item, 'actual')"
                   class="il-row-expand"
                   hover-class="il-row-expand--hover"
                   :hover-stay-time="100"
                   @click.stop="togglePersonExpand(item.id, 'actual')"
                 >
-                  <u-icon
-                    name="arrow-right-double"
-                    size="28rpx"
-                    color="#1677ff"
+                  <image
+                    class="il-row-expand-icon"
+                    :src="getPersonToggleIcon(item, 'actual')"
+                    mode="aspectFit"
                   />
                 </view>
               </view>
@@ -280,10 +279,16 @@ function isPersonExpanded(id, field) {
   return !!expandedPersonKeys.value[getPersonExpandKey(id, field)];
 }
 
-function shouldShowPersonExpand(item, field) {
+function shouldShowPersonToggle(item, field) {
   const text = getPersonField(item, field);
   if (!text || text === '--') return false;
-  return text.length > PERSON_DISPLAY_MAX && !isPersonExpanded(item.id, field);
+  return text.length > PERSON_DISPLAY_MAX;
+}
+
+function getPersonToggleIcon(item, field) {
+  return isPersonExpanded(item.id, field)
+    ? '/static/image/stat-analysis/chevron-collapse.png'
+    : '/static/image/stat-analysis/chevron-expand.png';
 }
 
 function getPersonDisplay(item, field) {
@@ -438,9 +443,21 @@ export default {
 
 .il-header {
   flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
 
   &--gap {
-    padding-bottom: 24rpx;
+    padding-bottom: 8rpx;
   }
 }
 
@@ -468,6 +485,8 @@ export default {
 
 .il-search-icon {
   flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
   margin-right: 12rpx;
 }
 
@@ -548,13 +567,13 @@ export default {
 
 .il-tab-txt {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #999999;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .il-tab--active .il-tab-txt {
-  color: #ffffff;
+  color: #333333;
   font-weight: 600;
 }
 
@@ -562,11 +581,11 @@ export default {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 48rpx;
+  width: 56rpx;
   height: 6rpx;
-  background-color: #ffffff;
+  background-color: #333333;
   border-radius: 6rpx;
 }
 
@@ -603,12 +622,18 @@ export default {
 }
 
 .il-card {
+  position: relative;
+  overflow: hidden;
   background-color: #ffffff;
-  border-radius: 16rpx;
-  padding: 28rpx 24rpx 24rpx;
+  border-radius: 24rpx;
+  padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
 }
 
 .il-card--hover {
@@ -621,7 +646,7 @@ export default {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16rpx;
-  margin-bottom: 20rpx;
+  margin-bottom: 16rpx;
 }
 
 .il-card-title-wrap {
@@ -637,7 +662,7 @@ export default {
   flex-shrink: 0;
   font-size: 28rpx;
   font-weight: 600;
-  color: #ff4d4f;
+  color: #ff5252;
   line-height: 44rpx;
 }
 
@@ -669,10 +694,10 @@ export default {
 }
 
 .il-tag--done {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
 
   .il-tag-txt {
-    color: #666666;
+    color: #999999;
   }
 }
 
@@ -696,7 +721,7 @@ export default {
   flex-shrink: 0;
   width: 168rpx;
   font-size: 26rpx;
-  color: #999999;
+  color: #888888;
   line-height: 38rpx;
 }
 
@@ -713,7 +738,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #666666;
+  color: #333333;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -725,6 +750,11 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.il-row-expand-icon {
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .il-row-expand--hover {

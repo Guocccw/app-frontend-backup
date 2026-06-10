@@ -10,12 +10,14 @@
           $t('device.maintStatReminderTitle')
         }}</text>
         <view class="reminder-panel">
-          <StatDonutChart
-            variant="maint-reminder"
-            :segments="filterVisibleSegments(reminderStat.items)"
-            height="360rpx"
-            @segment-click="onReminderSegmentClick"
-          />
+          <view class="reminder-panel__chart">
+            <StatDonutChart
+              variant="maint-reminder"
+              :segments="filterVisibleSegments(reminderStat.items)"
+              height="360rpx"
+              @segment-click="onReminderSegmentClick"
+            />
+          </view>
           <view class="reminder-legend">
             <view
               v-for="item in reminderStat.items"
@@ -32,10 +34,9 @@
                 class="reminder-legend__dot"
                 :style="{ backgroundColor: item.color }"
               />
-              <view class="reminder-legend__content">
-                <text class="reminder-legend__label">{{ item.label }}</text>
-                <text class="reminder-legend__value">{{ item.count }}</text>
-              </view>
+              <text class="reminder-legend__text"
+                >{{ item.label }} {{ item.count }}</text
+              >
             </view>
           </view>
         </view>
@@ -80,19 +81,40 @@
             :hover-stay-time="100"
             @click="onOilItemClick(item)"
           >
-            <text class="oil-item__name">{{ item.name }}</text>
-            <view class="oil-bars">
-              <view v-if="!isLegendHidden('standard')" class="oil-bar-row">
-                <view
-                  class="oil-bar oil-bar--standard"
-                  :style="buildBarStyle(item.standard, visibleOilMaxValue)"
+            <view class="oil-item__head">
+              <view class="oil-item__rank">
+                <image
+                  v-if="getOilRankMedal(index)"
+                  class="oil-item__rank-medal"
+                  :src="getOilRankMedal(index)"
+                  mode="aspectFit"
                 />
+                <text v-else class="oil-item__rank-num">{{ index + 1 }}</text>
               </view>
+              <text class="oil-item__name">{{ item.name }}</text>
+            </view>
+            <view class="oil-bars">
               <view v-if="!isLegendHidden('actual')" class="oil-bar-row">
-                <view
-                  class="oil-bar oil-bar--actual"
-                  :style="buildBarStyle(item.actual, visibleOilMaxValue)"
-                />
+                <view class="oil-bar-track">
+                  <view
+                    class="oil-bar-fill oil-bar-fill--actual"
+                    :style="buildBarStyle(item.actual, visibleOilMaxValue)"
+                  />
+                </view>
+                <text class="oil-bar-value">{{
+                  formatOilValue(item.actual)
+                }}</text>
+              </view>
+              <view v-if="!isLegendHidden('standard')" class="oil-bar-row">
+                <view class="oil-bar-track">
+                  <view
+                    class="oil-bar-fill oil-bar-fill--standard"
+                    :style="buildBarStyle(item.standard, visibleOilMaxValue)"
+                  />
+                </view>
+                <text class="oil-bar-value">{{
+                  formatOilValue(item.standard)
+                }}</text>
               </view>
             </view>
           </view>
@@ -115,6 +137,12 @@ import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
 import { buildBarStyle, STAT_MAINT_REMINDER_COLORS } from '../utils/chart.js';
+
+const OIL_RANK_MEDALS = [
+  '/static/image/energy-class/medal-gold.png',
+  '/static/image/energy-class/medal-silver.png',
+  '/static/image/energy-class/medal-bronze.png',
+];
 
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
@@ -140,6 +168,16 @@ const visibleOilMaxValue = computed(() => {
   });
   return Math.max(...values, 1);
 });
+
+function getOilRankMedal(index) {
+  return OIL_RANK_MEDALS[index] || '';
+}
+
+function formatOilValue(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '0';
+  return Number.isInteger(num) ? String(num) : num.toFixed(1);
+}
 
 function createEmptyReminderStat() {
   return {
@@ -179,7 +217,7 @@ function createEmptyOilStat() {
       {
         key: 'standard',
         label: t('device.maintStatStandardUsage'),
-        color: '#1ec7c3',
+        color: '#14c9c9',
       },
       {
         key: 'actual',
@@ -252,7 +290,7 @@ function mapOilStat(data) {
       {
         key: 'standard',
         label: standardKey || t('device.maintStatStandardUsage'),
-        color: '#1ec7c3',
+        color: '#14c9c9',
       },
       {
         key: 'actual',
@@ -341,11 +379,12 @@ watch(
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  margin-bottom: 24rpx;
+  margin-bottom: 20rpx;
   padding: 28rpx 24rpx 32rpx;
-  border-radius: 16rpx;
+  border-radius: 24rpx;
   background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
 }
 
 .card--last {
@@ -354,13 +393,14 @@ watch(
 
 .card-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16rpx;
-  margin-bottom: 28rpx;
 }
 
 .card-title {
+  flex: 1;
+  min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
   color: #333333;
@@ -377,25 +417,30 @@ watch(
 .reminder-panel {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-  margin-top: 28rpx;
+  gap: 4rpx;
+  margin-top: 24rpx;
   min-height: 360rpx;
+}
+
+.reminder-panel__chart {
+  flex: 1;
+  min-width: 0;
 }
 
 .reminder-legend {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 36rpx;
+  gap: 32rpx;
   flex-shrink: 0;
-  width: 216rpx;
-  padding: 8rpx 0 8rpx 4rpx;
+  width: 196rpx;
+  padding: 8rpx 0;
 }
 
 .reminder-legend__item {
   display: flex;
   align-items: center;
-  gap: 14rpx;
+  gap: 12rpx;
 }
 
 .reminder-legend__item--hover {
@@ -409,8 +454,7 @@ watch(
     background-color: #cccccc !important;
   }
 
-  .reminder-legend__label,
-  .reminder-legend__value {
+  .reminder-legend__text {
     color: #cccccc;
   }
 }
@@ -422,37 +466,21 @@ watch(
   flex-shrink: 0;
 }
 
-.reminder-legend__content {
-  // flex: 1;
-  width: 140rpx;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12rpx;
-}
-
-.reminder-legend__label {
+.reminder-legend__text {
   font-size: 24rpx;
-  color: #999999;
+  color: #666666;
   line-height: 34rpx;
   white-space: nowrap;
-}
-
-.reminder-legend__value {
-  flex-shrink: 0;
-  font-size: 26rpx;
-  font-weight: 500;
-  color: #333333;
-  line-height: 36rpx;
-  text-align: right;
 }
 
 .oil-legend {
   display: flex;
   align-items: center;
-  gap: 20rpx;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16rpx;
   flex-shrink: 0;
+  max-width: 320rpx;
 }
 
 .oil-legend__item {
@@ -494,47 +522,107 @@ watch(
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 20rpx;
+  margin-top: 28rpx;
 }
 
 .oil-item {
-  cursor: pointer;
+  padding: 24rpx 20rpx;
+  border-radius: 16rpx;
+  background-color: #ffffff;
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+  box-sizing: border-box;
 }
 
 .oil-item--hover {
   opacity: 0.92;
 }
 
+.oil-item__head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.oil-item__rank {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oil-item__rank-medal {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.oil-item__rank-num {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #999999;
+  line-height: 40rpx;
+}
+
 .oil-item__name {
-  display: block;
-  margin-bottom: 12rpx;
-  font-size: 26rpx;
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 500;
   color: #333333;
-  line-height: 36rpx;
+  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .oil-bars {
   display: flex;
   flex-direction: column;
-  gap: 10rpx;
+  gap: 12rpx;
 }
 
 .oil-bar-row {
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
 }
 
-.oil-bar {
+.oil-bar-track {
+  flex: 1;
+  min-width: 0;
   height: 20rpx;
+  border-radius: 999rpx;
+  background: #eef1f6;
+  overflow: hidden;
+}
+
+.oil-bar-fill {
+  height: 100%;
   border-radius: 999rpx;
   min-width: 16rpx;
   transition: width 0.3s ease;
 }
 
-.oil-bar--standard {
-  background: linear-gradient(90deg, #5ed9d5 0%, #1ec7c3 100%);
+.oil-bar-fill--actual {
+  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
 }
 
-.oil-bar--actual {
-  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
+.oil-bar-fill--standard {
+  background: linear-gradient(90deg, #5ed9d5 0%, #14c9c9 100%);
+}
+
+.oil-bar-value {
+  flex-shrink: 0;
+  min-width: 56rpx;
+  font-size: 26rpx;
+  color: #999999;
+  line-height: 36rpx;
+  text-align: right;
 }
 </style>
