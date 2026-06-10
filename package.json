@@ -104,11 +104,12 @@
     "tslib": "^2.8.1",
     "vue": "^3.4.21",
     "vue-i18n": "^9.1.9",
+    "z-paging": "^2.8.8",
     "zrender": "^5.4.4"
   },
   "devDependencies": {
-    "cross-env": "^7.0.3",
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-1000920260514001",
+    "cross-env": "^7.0.3",
     "sass": "^1.79.6",
     "vite": "^8.0.16"
   }
