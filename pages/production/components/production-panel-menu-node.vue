@@ -35,9 +35,9 @@ export default { name: 'ProductionPanelMenuNode' };
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 // mose 开发
-const { t } = useI18n();
 // 组件入参
 const props = defineProps({
   node: { type: Object, required: true },

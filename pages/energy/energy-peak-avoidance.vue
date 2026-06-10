@@ -1,9 +1,9 @@
 <template>
-  <app-page-shell title="避峰管理" page-class="peak-avoidance-page" header-class="peak-avoidance-page__header"
+  <app-page-shell :title="$t('energy.energyEnergyPeakAvoidance.91ca15')" page-class="peak-avoidance-page" header-class="peak-avoidance-page__header"
     @back="goBack">
     <template #header>
       <view class="area-pill" @click="showNodePanel = true">
-        <text class="area-pill__text">{{ currentNode.name || '全厂' }}</text>
+        <text class="area-pill__text">{{ currentNode.name || $t('energy.energyEnergyElectricityAnalysis.e81c98') }}</text>
         <text class="area-pill__arrow">⌄</text>
       </view>
     </template>
@@ -20,20 +20,20 @@
     </view>
 
     <scroll-view class="avoidance-scroll" scroll-y>
-      <view v-if="loadError" class="state-text">加载失败，请稍后重试</view>
+      <view v-if="loadError" class="state-text">{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</view>
       <view v-else-if="!loading && cards.length === 0" class="empty-wrap">
-        <u-empty mode="list" text="暂无避峰数据" margin-top="80"></u-empty>
+        <u-empty mode="list" :text="$t('energy.energyEnergyPeakAvoidance.ec8273')" margin-top="80"></u-empty>
       </view>
 
       <view v-for="item in cards" :key="item.nodeKey" class="avoidance-card" @click="openDeviceDetail(item)">
         <view class="card-title">
-          <text>【{{ item.code || '设备编码' }}】</text>
-          <text>{{ item.name || '设备名称' }}</text>
+          <text>【{{ item.code || $t('energy.energyEnergyPeakAvoidanceDetail.c27616') }}】</text>
+          <text>{{ item.name || $t('energy.energyEnergyPeakAvoidance.dc6842') }}</text>
         </view>
         <view class="duration-row">
-          <text>运行时长：{{ formatDuration(item.rate.runningTime) }}</text>
+          <text>{{ $t('energy.runningDuration', { duration: formatDuration(item.rate.runningTime) }) }}</text>
           <view class="rate-badge" @click.stop="openAvoidanceDetail(item)">
-            <text>避峰率</text>
+            <text>{{ $t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b') }}</text>
             <text>{{ formatPercent(item.rate.peakAvoidanceRate) }}</text>
           </view>
         </view>
@@ -60,12 +60,12 @@
     <view v-if="showNodePanel" class="node-mask" @click="showNodePanel = false">
       <view class="node-panel" @click.stop>
         <view class="node-panel__header">
-          <text @click="showNodePanel = false">取消</text>
-          <text class="node-panel__title">选择范围</text>
+          <text @click="showNodePanel = false">{{ $t('energy.energyEnergyPeakAvoidance.e59f6e') }}</text>
+          <text class="node-panel__title">{{ $t('energy.energyEnergyElectricityAnalysis.bedee8') }}</text>
           <text></text>
         </view>
         <scroll-view scroll-y class="node-list">
-          <view v-if="nodeLoading" class="state-text">加载中...</view>
+          <view v-if="nodeLoading" class="state-text">{{ $t('energy.energyEnergyCompareDetail.b5d12f') }}</view>
           <view v-for="node in nodeOptions" :key="node.id" class="node-row" @click="selectNode(node)">
             <text class="node-name">{{ node.name }}</text>
             <text class="node-type">{{ node.type }}</text>
@@ -77,6 +77,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, ref } from 'vue'
 import { userInfoStore } from '@/stores/user.js'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
@@ -85,6 +87,7 @@ import {
   formatEnergyDisplayDate,
   parseEnergyPickerDate,
 } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
 const DEVICE_DETAIL_KEY = 'energyPeakAvoidanceDeviceDetail'
@@ -111,7 +114,7 @@ const pickerKey = computed(() => `${dateType.value}-${selectedDate.value.getTime
 const cards = computed(() => {
   const all = []
   const walk = nodes => {
-    ;(nodes || []).forEach(node => {
+(nodes || []).forEach(node => {
       const rate = node?.data?.peakAvoidanceRate
       if (rate && (node.type === 'EQT' || !node.children?.length)) {
         all.push(normalizeCard(node))
@@ -172,7 +175,7 @@ function formatPercent(value) {
 
 function formatDuration(value) {
   const seconds = Number(value)
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0分钟'
+  if (!Number.isFinite(seconds) || seconds <= 0) return t('energy.energyEnergyPeakAvoidanceDetail.1cda98')
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
@@ -253,7 +256,7 @@ async function loadNodeOptions() {
     const list = Array.isArray(res?.data) ? res.data : []
     const normalized = list.map(item => ({
       id: String(item.id ?? item.objId ?? ''),
-      name: item.name || item.objName || '未命名',
+      name: item.name || item.objName || t('energy.energyEnergyElectricityAnalysis.27f5a7'),
       type: item.type || item.objType || 'AREA',
     })).filter(item => item.id)
     nodeOptions.value = normalized
@@ -272,13 +275,13 @@ async function loadData() {
     await loadNodeOptions()
   }
   if (!currentNode.value.id) {
-    uni.showToast({ title: '未获取到范围信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyPeakAvoidance.66f682'), icon: 'none' })
     return
   }
   loading.value = true
   loadError.value = false
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceRate(buildParams()))
     treeData.value = Array.isArray(res?.data) ? res.data : []
   } catch (error) {

@@ -38,9 +38,9 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 // mose 开发
-const { t } = useI18n();
 
 // 停机时长相关字段在父级已 i18n，组件侧用同一套 key 做堆叠判断
 const STACK_FIELD_LABEL_KEYS = [

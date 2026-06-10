@@ -1,9 +1,9 @@
 <template>
-  <app-page-shell title="能源概览" @back="goBack">
+  <app-page-shell :title="$t('energy.energyEnergyOverview.24913f')" @back="goBack">
     <template #header>
       <energy-filter-bar
         :selector-text="currentLineName"
-        selector-placeholder="请选择产线"
+        :selector-placeholder="$t('energy.selectProductionLine')"
         :date-text="currentDate"
         :tabs="timeTabs"
         :active-tab="activeTab"
@@ -14,15 +14,15 @@
     </template>
 
     <!-- 模块一：企业能耗趋势 -->
-    <energy-card title="企业能耗趋势" class="trend-card">
+    <energy-card :title="$t('energy.enterpriseEnergyTrend')" class="trend-card">
       <!-- KPI 数据行 -->
       <view class="kpi-row">
         <view class="kpi-box kpi-box-current">
-          <text class="kpi-label">本期</text>
+          <text class="kpi-label">{{ $t('energy.currentPeriod') }}</text>
           <text class="kpi-val kpi-val-current">{{ kpiData.current || '-' }}</text>
         </view>
         <view class="kpi-box kpi-box-compare">
-          <text class="kpi-label">上期</text>
+          <text class="kpi-label">{{ $t('energy.previousPeriod') }}</text>
           <view class="val-group">
             <text class="kpi-val">{{ kpiData.previous || '-' }}</text>
             <text :class="['kpi-rate', kpiData.previousRate >= 0 ? 'up' : 'down']">
@@ -31,7 +31,7 @@
           </view>
         </view>
         <view class="kpi-box kpi-box-compare">
-          <text class="kpi-label">去年同期</text>
+          <text class="kpi-label">{{ $t('energy.samePeriodLastYear') }}</text>
           <view class="val-group">
             <text class="kpi-val">{{ kpiData.yearOneYear || '-' }}</text>
             <text :class="['kpi-rate', kpiData.yearRate >= 0 ? 'up' : 'down']">
@@ -42,7 +42,7 @@
       </view>
 
       <view class="chart-header">
-        <text class="chart-title">熟料综合电耗 (单位)</text>
+        <text class="chart-title">{{ $t('energy.electricityConsumption') }}</text>
         <view class="chart-tools">
           <view v-for="(medium, idx) in mediumList" :key="idx"
             :class="['tool-icon', currentMediumId === medium.id ? 'active' : '']" @click="onMediumChange(medium)">
@@ -58,7 +58,7 @@
     </energy-card>
 
     <!-- 模块二 & 三：企业能源结构与列表 -->
-    <energy-card title="企业能源结构" class="energy-struct-card">
+    <energy-card :title="$t('energy.enterpriseEnergyStructure')" class="energy-struct-card">
       <view class="pie-container">
         <l-echart ref="pieChartRef"></l-echart>
       </view>
@@ -67,7 +67,7 @@
       <view class="list-card" v-for="(item, index) in listData" :key="index">
         <view class="list-header">
           <text class="list-title">{{ item.name }}</text>
-          <text class="list-unit">{{ item.unit || '单位' }}</text>
+          <text class="list-unit">{{ item.unit || $t('energy.unit') }}</text>
         </view>
 
         <view class="list-rate-row">
@@ -79,11 +79,11 @@
           <text :class="['rate-val', item.isUp ? 'up' : 'down']">
             {{ item.rate }}%
           </text>
-          <text class="rate-label">环比增长</text>
+          <text class="rate-label">{{ $t('energy.ringGrowth') }}</text>
         </view>
 
         <view class="progress-row">
-          <text class="progress-label">本期</text>
+          <text class="progress-label">{{ $t('energy.currentPeriod') }}</text>
           <view class="progress-bg">
             <view class="progress-bar current" :style="{ width: item.currentPercent + '%' }"></view>
           </view>
@@ -91,7 +91,7 @@
         </view>
 
         <view class="progress-row">
-          <text class="progress-label">上期</text>
+          <text class="progress-label">{{ $t('energy.previousPeriod') }}</text>
           <view class="progress-bg">
             <view class="progress-bar prev" :style="{ width: item.prevPercent + '%' }"></view>
           </view>
@@ -110,6 +110,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { ref, reactive, computed, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
@@ -121,6 +123,7 @@ import {
   formatEnergyDisplayDate,
   parseEnergyPickerDate
 } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -613,7 +616,7 @@ const onDateConfirm = (e) => {
   if (isNaN(selectedDate.getTime())) {
     console.error('日期计算结果无效:', selectedDate)
     uni.showToast({
-      title: '日期选择无效',
+      title: t('energy.energyEnergyCompare.13a4b3'),
       icon: 'none'
     })
     showDatePicker.value = false
@@ -661,7 +664,7 @@ onReady(() => {
 /* 模块一：能耗趋势 */
 .trend-card {
   margin-top: -30rpx;
-  /* 向上浮动盖住渐变背景 */
+/* 向上浮动盖住渐变背景 */
   position: relative;
   z-index: 10;
 }

@@ -1,5 +1,5 @@
 <template>
-  <app-page-shell title="设备保养" page-class="maintenance-page" header-class="maintenance-page__header"
+  <app-page-shell :title="$t('device.maintenance.maintenanceMaintenance.aad23f')" page-class="maintenance-page" header-class="maintenance-page__header"
     nav-tint-color="#1f1f1f" nav-bg-color="transparent" @back="goBack">
     <template #header>
       <view class="top-tabs">
@@ -12,7 +12,7 @@
       <view v-if="activeTab === 'task'" class="search-row">
         <view class="search-box">
           <u-icon name="search" size="36rpx" color="#222222"></u-icon>
-          <input v-model="keyword" class="search-input" confirm-type="search" placeholder="请输入设备编码或设备名称"
+          <input v-model="keyword" class="search-input" confirm-type="search" :placeholder="$t('device.repairTaskBugNoSearchPh')"
             placeholder-class="search-placeholder" @confirm="reload" />
           <u-icon v-if="keyword" name="close-circle" size="30rpx" color="#a6b0c0" @click="clearSearch"></u-icon>
         </view>
@@ -38,7 +38,7 @@
         :fixed="false"
         :auto="false"
         :default-page-size="PAGE_SIZE"
-        empty-view-text="暂无保养任务"
+        :empty-view-text="$t('device.maintenance.maintenanceMaintenance.c9a4a6')"
         @query="queryList"
       >
         <view class="task-list">
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
@@ -64,18 +65,19 @@ import MaintenanceReportPanel from './components/maintenance-report-panel.vue';
 import MaintenanceStatusFilter from './components/maintenance-status-filter.vue';
 import MaintenanceTaskCard from './components/maintenance-task-card.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
 
 const TASK_TYPE = 'BAOYANG';
 const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
-  XINJIAN: { text: '待派工', group: 'new' },
-  DAIZHIXING: { text: '待完工', group: 'todo' },
-  YIZHIXING: { text: '已完工', group: 'done' },
+  XINJIAN: { text: t('device.repairStatusDispatch'), group: 'new' },
+  DAIZHIXING: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
+  YIZHIXING: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
   // 兼容历史或别名状态码
-  DAIPAIGONG: { text: '待派工', group: 'new' },
-  DAIWANCHENG: { text: '待完工', group: 'todo' },
-  YIWANCHENG: { text: '已完工', group: 'done' },
-  FINISHED: { text: '已完工', group: 'done' },
+  DAIPAIGONG: { text: t('device.repairStatusDispatch'), group: 'new' },
+  DAIWANCHENG: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
+  YIWANCHENG: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  FINISHED: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
 };
 
 const userStore = userInfoStore();
@@ -91,33 +93,33 @@ const hasLoaded = ref(false);
 const overdueConfig = ref(readOverdueConfig());
 
 const pageTabs = [
-  { key: 'task', label: '保养任务' },
-  { key: 'report', label: '保养报告' },
+  { key: 'task', label: t('device.maintenance.maintenanceMaintenance.feeb9b') },
+  { key: 'report', label: t('device.maintenance.maintenanceMaintenance.d672ae') },
 ];
 
 const taskStatusOptions = computed(() => [
   {
     key: 'ALL',
-    label: '全部',
+    label: t('device.all'),
     count:
       Number(taskStat.value.xinJianNum || 0) +
       Number(taskStat.value.daiZhiXingNum || 0) +
       Number(taskStat.value.yiZhiXingNum || 0),
   },
-  { key: 'XINJIAN', label: '待派工', count: Number(taskStat.value.xinJianNum || 0) },
-  { key: 'DAIZHIXING', label: '待完工', count: Number(taskStat.value.daiZhiXingNum || 0) },
-  { key: 'YIZHIXING', label: '已完工', count: Number(taskStat.value.yiZhiXingNum || 0) },
+  { key: 'XINJIAN', label: t('device.repairStatusDispatch'), count: Number(taskStat.value.xinJianNum || 0) },
+  { key: 'DAIZHIXING', label: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), count: Number(taskStat.value.daiZhiXingNum || 0) },
+  { key: 'YIZHIXING', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), count: Number(taskStat.value.yiZhiXingNum || 0) },
 ]);
 
 const reportStatusOptions = computed(() => [
   {
     key: 'ALL',
-    label: '全部',
+    label: t('device.all'),
     count: getReportTotal(reportStat.value),
   },
-  { key: 'EXPIRED', label: '已过期', count: Number(reportStat.value.expiredNum || 0) },
-  { key: 'SOON', label: '即将到期', count: Number(reportStat.value.soonExpiredNum || 0) },
-  { key: 'FINISHED', label: '已完工', count: Number(reportStat.value.finishedNum || 0) },
+  { key: 'EXPIRED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.352e3c'), count: Number(reportStat.value.expiredNum || 0) },
+  { key: 'SOON', label: t('device.maintStatSoonExpired'), count: Number(reportStat.value.soonExpiredNum || 0) },
+  { key: 'FINISHED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), count: Number(reportStat.value.finishedNum || 0) },
 ]);
 
 const filteredList = computed(() => {
@@ -312,8 +314,8 @@ function normalizeTask(item, forcedReportStatus = '') {
     status: item.status,
     statusText: activeTab.value === 'report' ? getReportStatusText(reportStatus) : statusInfo.text,
     statusGroup: activeTab.value === 'report' ? getReportStatusGroup(reportStatus) : statusInfo.group,
-    equipmentCode: equipment.code || item.equipmentCode || '设备编号',
-    equipmentName: equipment.name || item.equipmentName || '设备名称',
+    equipmentCode: equipment.code || item.equipmentCode || t('device.deviceCode'),
+    equipmentName: equipment.name || item.equipmentName || t('device.deviceName'),
     scheduleTime,
     finishTime,
     scheduleTimeText: formatDateTime(scheduleTime),
@@ -331,7 +333,7 @@ function normalizeTask(item, forcedReportStatus = '') {
 }
 
 function getStatusInfo(status) {
-  return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || '未知', group: 'todo' };
+  return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || t('device.maintenance.maintenanceMaintenance.3b54b3'), group: 'todo' };
 }
 
 function getReportStatus(item, scheduleTime, scheduleEndTime, finishTime) {
@@ -403,7 +405,7 @@ function getReportStatusText(status) {
     EXPIRED: '已过期',
     SOON: '即将到期',
   };
-  return map[status] || '未知';
+  return map[status] || t('device.maintenance.maintenanceMaintenance.3b54b3');
 }
 
 function getReportStatusGroup(status) {
@@ -465,7 +467,7 @@ async function queryList(pageNo, pageSize) {
     pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[设备保养] 加载失败:', error);
-    uni.showToast({ title: '加载保养任务失败，请检查网络', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.8ed35f'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }
@@ -508,15 +510,15 @@ function openTask(task) {
       : `/pages/maintenance/maintenance-handle?id=${task.id}&statusGroup=${statusGroup}`;
   uni.navigateTo({
     url,
-    fail: () => uni.showToast({ title: '详情页暂未接入', icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.d86a17'), icon: 'none' }),
   });
 }
 
 function scanTask(task) {
   uni.scanCode({
-    scanType: task.scanText === '二维码' ? ['qrCode'] : undefined,
+    scanType: task.scanText === t('device.maintenance.maintenanceMaintenance.ed6ada') ? ['qrCode'] : undefined,
     success: () => {
-      uni.showToast({ title: '识别成功', icon: 'success' });
+      uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.0f74b0'), icon: 'success' });
     },
     fail: () => {
       uni.showToast({ title: `${task.scanText}识别失败`, icon: 'none' });
@@ -531,7 +533,7 @@ function scanByKeyword() {
       reload();
     },
     fail: () => {
-      uni.showToast({ title: '扫码失败', icon: 'none' });
+      uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.3911b8'), icon: 'none' });
     },
   });
 }
@@ -539,7 +541,7 @@ function scanByKeyword() {
 function createTask() {
   uni.navigateTo({
     url: '/pages/maintenance/maintenance-dispatch',
-    fail: () => uni.showToast({ title: '打开派工页面失败', icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.6a700b'), icon: 'none' }),
   });
 }
 

@@ -7,12 +7,12 @@
           <text>{{ dateText }}</text>
           <text class="date-pill__arrow">⌄</text>
         </view>
-        <view class="detail-link" @click="openAvoidanceDetail">明细</view>
+        <view class="detail-link" @click="openAvoidanceDetail">{{ $t('energy.energyEnergyPeakAvoidanceDevice.a345ac') }}</view>
       </view>
     </template>
 
     <scroll-view class="device-scroll" scroll-y>
-      <view v-if="loadError" class="state-text">加载失败，请稍后重试</view>
+      <view v-if="loadError" class="state-text">{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</view>
 
       <view class="metric-card">
         <view class="metric-grid">
@@ -38,19 +38,19 @@
       </view>
 
       <view class="chart-card">
-        <view class="chart-title">峰谷运行趋势</view>
+        <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.bcdb75') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
           <l-echart ref="runningChartRef"></l-echart>
         </view>
-        <view v-else class="empty-chart">暂无趋势数据</view>
+        <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
       </view>
 
       <view class="chart-card">
-        <view class="chart-title">避峰绩效趋势</view>
+        <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.e87ab4') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
           <l-echart ref="performanceChartRef"></l-echart>
         </view>
-        <view v-else class="empty-chart">暂无趋势数据</view>
+        <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
       </view>
 
       <view class="safe-area-bottom"></view>
@@ -62,11 +62,14 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, nextTick, ref } from 'vue'
 import * as echarts from 'echarts'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyPeriodPicker from '@/components/energy-period-picker/energy-period-picker.vue'
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 const DEVICE_DETAIL_KEY = 'energyPeakAvoidanceDeviceDetail'
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
@@ -82,7 +85,7 @@ const sparkRefs = new Map()
 const runningChartRef = ref(null)
 const performanceChartRef = ref(null)
 
-const pageTitle = computed(() => `【${baseDetail.value.code || '设备编码'}】 ${baseDetail.value.name || '名称'}`)
+const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616')}】 ${baseDetail.value.name || t('energy.energyEnergyPeakAvoidanceDetail.d47985')}`)
 const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
 const compareLabel = computed(() => gran.value === 'YEAR' ? '较上年' : '较上月')
 const current = computed(() => drillingData.value.current || baseDetail.value.rate || {})
@@ -92,10 +95,10 @@ const trendTimes = computed(() => Array.isArray(drillingData.value.time) ? drill
 const hasTrendData = computed(() => trendList.value.some(item => item && Object.values(item).some(value => value !== null && value !== undefined)))
 
 const metricDefs = [
-  { key: 'operationRate', label: '运转率', type: 'positive' },
-  { key: 'peakAvoidanceRate', label: '避峰率', type: 'negative' },
-  { key: 'utilizationRate', label: '用平率', type: 'positive' },
-  { key: 'grainUtilizationRate', label: '用谷率', type: 'positive' },
+  { key: 'operationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'), type: 'positive' },
+  { key: 'peakAvoidanceRate', label: t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b'), type: 'negative' },
+  { key: 'utilizationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.f8d69e'), type: 'positive' },
+  { key: 'grainUtilizationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.b3ff49'), type: 'positive' },
 ]
 
 const metricCards = computed(() => metricDefs.map(def => {
@@ -141,7 +144,7 @@ function formatPercent(value) {
 function formatCompare(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return '--'
-  if (num === 0) return '持平'
+  if (num === 0) return t('energy.energyEnergyPeakAvoidanceDevice.23ea96')
   return `${Math.abs(num).toFixed(1).replace(/\.?0+$/, '')}%`
 }
 
@@ -283,7 +286,7 @@ async function loadData() {
   if (!baseDetail.value.id) return
   loadError.value = false
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceDrilling(buildParams()))
     drillingData.value = res?.data || {}
     renderCharts()
@@ -346,7 +349,7 @@ onReady(() => {
 <style scoped lang="scss">
 :deep(.peak-device-page) {
   background: #f2f2f2;
-  padding-bottom: 0;
+padding-bottom: 0;
 }
 
 :deep(.peak-device-page__header) {

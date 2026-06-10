@@ -4,7 +4,7 @@
       <view class="mlp-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
         <input v-model="searchKeyword" class="mlp-search-input" type="text" confirm-type="search"
-          placeholder="请输入维修负责人姓名" placeholder-class="mlp-search-ph" @input="onSearchInput"
+          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.5de19d')" placeholder-class="mlp-search-ph" @input="onSearchInput"
           @confirm="onSearchConfirm" />
       </view>
 
@@ -15,7 +15,7 @@
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="mlp-empty">
-            <u-empty mode="list" text="暂无维修负责人" margin-top="80" />
+            <u-empty mode="list" :text="$t('ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.9f1741')" margin-top="80" />
           </view>
           <template v-else>
             <view v-for="item in list" :key="item.id" class="mlp-row" hover-class="mlp-row--hover"
@@ -25,8 +25,8 @@
               </text>
             </view>
             <view v-if="list.length" class="mlp-load-more">
-              <text v-if="loadMoreLoading" class="mlp-load-more-txt">加载中...</text>
-              <text v-else-if="finished" class="mlp-load-more-txt">没有更多了</text>
+              <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76') }}</text>
+              <text v-else-if="finished" class="mlp-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147') }}</text>
             </view>
           </template>
         </view>
@@ -36,9 +36,11 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+const { t } = useI18n();
 
 const props = defineProps({
   show: {
@@ -200,7 +202,7 @@ const fetchAccountList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[maint-leader-picker] load failed', err);
-    uni.showToast({ title: '加载维修负责人失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.24a97b'), icon: 'none' });
     if (currentPage.value === 0) {
       list.value = [];
     }

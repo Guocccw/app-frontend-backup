@@ -75,11 +75,11 @@ import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user.js';
+const { t } = useI18n();
 
 // Mose 开发
 // 存储与上下文常量
 const userStore = userInfoStore();
-const { t } = useI18n();
 const chartRefs = new Map();
 
 // 页面状态

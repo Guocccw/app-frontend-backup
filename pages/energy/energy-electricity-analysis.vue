@@ -2,7 +2,7 @@
   <view class="electricity-page">
     <view class="electricity-header app-gradient-header">
       <custom-nav-bar
-        title="电量分析"
+        :title="$t('energy.energyEnergyElectricityAnalysis.1950bc')"
         :showBack="true"
         bgColor="transparent"
         tintColor="#ffffff"
@@ -17,21 +17,21 @@
 
       <view class="filter-panel">
         <view class="filter-row" @tap="openFilterPage">
-          <text class="filter-label">范围</text>
+          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.db5b61') }}</text>
           <view class="filter-value">
             <text>{{ rangeLabel }}</text>
             <uni-icons type="right" size="16" color="#9aa6b2" />
           </view>
         </view>
         <view class="filter-row" @tap="openFilterPage">
-          <text class="filter-label">粒度</text>
+          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.576451') }}</text>
           <view class="filter-value">
             <text>{{ granLabel }}</text>
             <uni-icons type="right" size="16" color="#9aa6b2" />
           </view>
         </view>
         <view class="filter-row" @tap="openFilterPage">
-          <text class="filter-label">计划日期</text>
+          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.76975a') }}</text>
           <view class="filter-value">
             <text>{{ dateRangeText }}</text>
             <uni-icons type="right" size="16" color="#9aa6b2" />
@@ -40,7 +40,7 @@
       </view>
     </view>
 
-    <energy-card title="电能消耗趋势" card-class="trend-card">
+    <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.5edf99')" card-class="trend-card">
       <view class="chart-box trend-chart">
         <l-echart ref="trendChartRef"></l-echart>
       </view>
@@ -56,13 +56,13 @@
       </view>
     </energy-card>
 
-    <energy-card title="区域平均电价排名" card-class="rank-card">
+    <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.b65bf0')" card-class="rank-card">
       <view v-if="rankList.length" class="donut-wrap">
         <view class="chart-box donut-chart">
           <l-echart ref="donutChartRef"></l-echart>
         </view>
       </view>
-      <view v-else class="empty-state">暂无排名数据</view>
+      <view v-else class="empty-state">{{ $t('energy.energyEnergyClass.df04d2') }}</view>
 
       <view class="rank-list">
         <view v-for="(item, index) in rankList" :key="item.key" class="rank-item">
@@ -75,7 +75,7 @@
 
     <custom-bottom-popup
       :show="showNodeSelector"
-      title="选择范围"
+      :title="$t('energy.energyEnergyElectricityAnalysis.bedee8')"
       :round="20"
       header-border
       max-height="74vh"
@@ -84,7 +84,7 @@
       @close="showNodeSelector = false"
     >
       <view class="node-breadcrumb">
-        <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">全部</text>
+        <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">{{ $t('energy.energyEnergyElectricityAnalysis.6354ca') }}</text>
         <text
           v-for="(item, index) in nodePath"
           :key="item.id"
@@ -100,19 +100,19 @@
           <text class="node-current__name">{{ currentPickerNode.name }}</text>
           <text class="node-current__type">{{ formatNodeType(currentPickerNode.type) }}</text>
         </view>
-        <view class="node-select-btn" @tap="selectNode(currentPickerNode)">选择</view>
+        <view class="node-select-btn" @tap="selectNode(currentPickerNode)">{{ $t('energy.energyEnergyElectricityAnalysis.7c352c') }}</view>
       </view>
 
       <scroll-view scroll-y class="node-list">
-        <view v-if="treeLoading" class="node-empty">加载中...</view>
-        <view v-else-if="!currentPickerChildren.length" class="node-empty">暂无下级节点</view>
+        <view v-if="treeLoading" class="node-empty">{{ $t('energy.energyEnergyCompareDetail.b5d12f') }}</view>
+        <view v-else-if="!currentPickerChildren.length" class="node-empty">{{ $t('energy.energyEnergyElectricityAnalysis.65fee0') }}</view>
         <view v-for="node in currentPickerChildren" :key="node.id" class="node-row">
           <view class="node-row__main" @tap="enterNode(node)">
             <text class="node-row__name">{{ node.name }}</text>
             <text class="node-row__meta">{{ formatNodeType(node.type) }}</text>
           </view>
           <view class="node-row__actions">
-            <view class="node-select-btn small" @tap.stop="selectNode(node)">选择</view>
+            <view class="node-select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.energyEnergyElectricityAnalysis.7c352c') }}</view>
             <uni-icons
               v-if="node.children.length"
               type="right"
@@ -128,33 +128,36 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, nextTick, reactive, ref } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
 import EnergyCard from '@/components/energy-card/energy-card.vue'
+const { t } = useI18n();
 
 const userStore = userInfoStore()
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '')
-const orgName = computed(() => userStore.userInfo?.orgUnit?.name || userStore.userInfo?.currentOrgName || '全厂')
+const orgName = computed(() => userStore.userInfo?.orgUnit?.name || userStore.userInfo?.currentOrgName || t('energy.energyEnergyElectricityAnalysis.e81c98'))
 
 const periodOptions = [
-  { value: 'today', label: '今天' },
-  { value: 'yesterday', label: '昨天' },
-  { value: 'last7', label: '近7天' },
-  { value: 'last30', label: '近30天' },
-  { value: 'month', label: '本月' },
-  { value: 'lastMonth', label: '上月' },
-  { value: 'custom', label: '自定义' }
+  { value: 'today', label: t('energy.energyEnergyElectricityAnalysis.a65f1f') },
+  { value: 'yesterday', label: t('energy.energyEnergyElectricityAnalysis.67da23') },
+  { value: 'last7', label: t('energy.rangeLast7') },
+  { value: 'last30', label: t('energy.rangeLast30') },
+  { value: 'month', label: t('energy.energyEnergyCompareDetail.6dd637') },
+  { value: 'lastMonth', label: t('energy.energyEnergyClass.0d28d4') },
+  { value: 'custom', label: t('energy.energyEnergyElectricityAnalysis.c65a8e') }
 ]
 
 const granOptions = [
-  { value: 'HOUR', label: '时' },
-  { value: 'SHIFT', label: '班' },
-  { value: 'DAY', label: '日' },
-  { value: 'WEEK', label: '周' },
-  { value: 'MONTH', label: '月' },
-  { value: 'QUARTER', label: '季度' },
-  { value: 'YEAR', label: '年' }
+  { value: 'HOUR', label: t('energy.granHourShort') },
+  { value: 'SHIFT', label: t('energy.granShiftShort') },
+  { value: 'DAY', label: t('energy.granDayShort') },
+  { value: 'WEEK', label: t('energy.granWeekShort') },
+  { value: 'MONTH', label: t('energy.granMonthShort') },
+  { value: 'QUARTER', label: t('energy.energyEnergyElectricityAnalysis.0460d8') },
+  { value: 'YEAR', label: t('energy.granYearShort') }
 ]
 
 const trendChartRef = ref(null)
@@ -181,7 +184,7 @@ const drillingData = reactive({
 })
 
 const rangeLabel = computed(() => {
-  return periodOptions.find(item => item.value === periodKey.value)?.label || '自定义'
+  return periodOptions.find(item => item.value === periodKey.value)?.label || t('energy.energyEnergyElectricityAnalysis.c65a8e')
 })
 
 const granLabel = computed(() => {
@@ -190,7 +193,7 @@ const granLabel = computed(() => {
 
 const scopeText = computed(() => {
   const node = currentNode.value
-  if (!node || node.type === 'ORG') return '全厂'
+  if (!node || node.type === 'ORG') return t('energy.energyEnergyElectricityAnalysis.e81c98')
   return node.name.length > 6 ? `${node.name.slice(0, 6)}...` : node.name
 })
 
@@ -216,10 +219,10 @@ const statsCards = computed(() => {
     : analysisData.avgPowerRate
 
   return [
-    { label: '总计电量', value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
-    { label: '平均电量', value: formatNumber(avgKwh), unit: 'kWh' },
-    { label: '最大电量', value: formatNumber(maxKwh), unit: 'kWh' },
-    { label: '最小电量', value: formatNumber(minKwh), unit: 'kWh' }
+    { label: t('energy.energyEnergyElectricityAnalysis.93ecd8'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
+    { label: t('energy.energyEnergyElectricityAnalysis.4ecd44'), value: formatNumber(avgKwh), unit: 'kWh' },
+    { label: t('energy.energyEnergyElectricityAnalysis.7d1c6f'), value: formatNumber(maxKwh), unit: 'kWh' },
+    { label: t('energy.energyEnergyElectricityAnalysis.80a8c1'), value: formatNumber(minKwh), unit: 'kWh' }
   ]
 })
 
@@ -227,7 +230,7 @@ const rankList = computed(() => {
   return (drillingData.electricTrendDataList || [])
     .map((item, index) => ({
       key: item.tagId || `${item.nodeCode || item.name}-${index}`,
-      name: item.name || item.nodeCode || '未命名',
+      name: item.name || item.nodeCode || t('energy.energyEnergyElectricityAnalysis.27f5a7'),
       value: Number(item.totalKwh) || 0
     }))
     .filter(item => item.value > 0)
@@ -281,7 +284,7 @@ const normalizeTreeNode = node => {
   const id = String(node.id ?? node.data?.id ?? '')
   return {
     id,
-    name: node.name || node.data?.name || orgName.value || '全厂',
+    name: node.name || node.data?.name || orgName.value || t('energy.energyEnergyElectricityAnalysis.e81c98'),
     type: node.type || node.data?.type || 'AREA',
     data: node.data || {},
     root: Boolean(node.root),
@@ -291,7 +294,7 @@ const normalizeTreeNode = node => {
 
 const buildFallbackRoot = () => ({
   id: String(orgId.value || ''),
-  name: orgName.value || '全厂',
+  name: orgName.value || t('energy.energyEnergyElectricityAnalysis.e81c98'),
   type: 'ORG',
   data: {},
   root: true,
@@ -300,7 +303,7 @@ const buildFallbackRoot = () => ({
 
 const loadElecTree = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
     return
   }
   treeLoading.value = true
@@ -313,7 +316,7 @@ const loadElecTree = async () => {
     console.error('[电量分析] 获取电力设备树失败:', error)
     treeRoot.value = buildFallbackRoot()
     currentNode.value = treeRoot.value
-    uni.showToast({ title: '范围加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.a50283'), icon: 'none' })
   } finally {
     treeLoading.value = false
   }
@@ -330,7 +333,7 @@ const buildParams = () => ({
 const loadData = async () => {
   if (!currentNode.value?.id || !startDate.value || !endDate.value) return
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const params = buildParams()
     const [analysisRes, drillingRes] = await Promise.all([
       uni.$API.energy.getElectricityAnalysis(params),
@@ -352,7 +355,7 @@ const loadData = async () => {
     refreshCharts()
   } catch (error) {
     console.error('[电量分析] 加载分析数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   } finally {
     uni.hideLoading()
   }
@@ -573,7 +576,7 @@ const selectNode = node => {
 
 const formatNodeType = type => {
   const map = { ORG: '组织', AREA: '区域', EQT: '设备' }
-  return map[type] || type || '节点'
+  return map[type] || type || t('energy.energyEnergyElectricityAnalysis.1849c5')
 }
 
 const formatNumber = value => {
@@ -614,7 +617,7 @@ onShow(() => {
 <style scoped lang="scss">
 .electricity-page {
   min-height: 100vh;
-  padding-bottom: 40rpx;
+padding-bottom: 40rpx;
   background: #f5f5f5;
   color: #202733;
   font-family: "PingFang SC", sans-serif;

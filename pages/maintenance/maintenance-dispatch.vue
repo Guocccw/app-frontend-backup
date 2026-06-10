@@ -1,11 +1,11 @@
 <template>
   <view class="dispatch-page">
-    <custom-nav-bar title="待执行保养任务" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.maintenance.maintenanceMaintenanceDispatch.f0a48c')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view class="form-row selectable" @tap="openEquipmentPanel">
-          <text class="form-label required">设备</text>
+          <text class="form-label required">{{ $t('device.repairTaskEquipment') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !selectedEquipment }">{{ equipmentLabel }}</text>
             <view class="scan-corners"></view>
@@ -13,7 +13,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openSpecialtyPanel">
-          <text class="form-label">专业</text>
+          <text class="form-label">{{ $t('device.repairTaskSpecialty') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !selectedSpecialty }">{{ specialtyLabel }}</text>
             <uni-icons type="right" size="24" color="#b8b8b8"></uni-icons>
@@ -21,7 +21,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openTeamPanel">
-          <text class="form-label">班组</text>
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.433ac0') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !selectedTeam }">{{ teamLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -29,7 +29,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openExecutorPanel">
-          <text class="form-label required">执行计划人</text>
+          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.382dd4') }}</text>
           <view class="form-value-wrap">
             <text class="form-value multi-value" :class="{ placeholder: !selectedExecutors.length }">{{ executorLabel
               }}</text>
@@ -38,7 +38,7 @@
         </view>
 
         <view class="form-row date-row">
-          <text class="form-label required">任务计划时间</text>
+          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.0ca9a2') }}</text>
           <view class="date-controls">
             <picker mode="date" :value="planDate" @change="onPlanDateChange">
               <view class="date-control">{{ planDate }}</view>
@@ -50,10 +50,10 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">保养说明</text>
+          <text class="desc-title">{{ $t('device.maintenance.maintenanceMaintenanceDetail.ec2fd2') }}</text>
           <view class="desc-input-wrap">
             <textarea v-model="form.remark" class="desc-textarea" maxlength="500"
-              placeholder="请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报" placeholder-class="desc-placeholder" :cursor-spacing="120"
+              :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.21f0a3')" placeholder-class="desc-placeholder" :cursor-spacing="120"
               :show-confirm-bar="false" />
           </view>
         </view>
@@ -62,15 +62,15 @@
       <view class="item-panel">
         <view class="panel-header">
           <view class="panel-title-wrap">
-            <text class="panel-title">保养项目列表</text>
-            <text class="panel-count">已添加{{ selectedItems.length }}项目</text>
+            <text class="panel-title">{{ $t('device.repairTaskMaintItemList') }}</text>
+            <text class="panel-count">{{ $t('device.maintenance.addedItemCount', { count: selectedItems.length }) }}</text>
           </view>
           <view class="add-item-btn primary" @tap="openItemSelector">
-            <text>选择添加项目</text>
+            <text>{{ $t('device.repairTaskSelectMaintItems') }}</text>
           </view>
         </view>
 
-        <view v-if="!selectedItems.length" class="empty-items">至少选择一条保养项目</view>
+        <view v-if="!selectedItems.length" class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.45291c') }}</view>
         <view v-else class="item-list">
           <view v-for="item in selectedItems" :key="item.localKey" class="maint-item">
             <view class="maint-item__header">
@@ -90,10 +90,10 @@
               </view>
               <view class="material-amount-wrap">
                 <input v-model="material.amount" class="material-input material-amount" type="digit"
-                  :placeholder="material.unit ? `数量(${material.unit})` : '请输入数量'" />
+                  :placeholder="material.unit ? $t('device.maintenance.quantityWithUnit', { unit: material.unit }) : $t('device.maintenance.inputQuantity')" />
               </view>
             </view>
-            <view class="add-material" @tap="openMaterialPanel(item.localKey)">+ 添加物料</view>
+            <view class="add-material" @tap="openMaterialPanel(item.localKey)">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.014f19') }}</view>
           </view>
         </view>
       </view>
@@ -104,18 +104,18 @@
     <view class="bottom-actions">
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleDispatch">
-        派工
+        {{ $t('device.maintenance.maintenanceMaintenanceDispatch.a09b09') }}
       </button>
     </view>
 
-    <custom-selector-popup v-model:show="showItemSelectorPanel" v-model:keyword="itemKeyword" title="选择项目" searchable
-      search-placeholder="输入保养项目描述" content-fit>
+    <custom-selector-popup v-model:show="showItemSelectorPanel" v-model:keyword="itemKeyword" :title="$t('device.maintenance.maintenanceMaintenanceDispatch.04e9f2')" searchable
+      :search-placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.ea8836')" content-fit>
       <template #search-extra>
-        <view class="inline-add" @tap="openCreatePanel">+ 新增项目</view>
+        <view class="inline-add" @tap="openCreatePanel">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.3d302f') }}</view>
       </template>
 
-      <view v-if="itemLoading" class="popup-empty">加载中...</view>
-      <view v-else-if="!filteredMaintItems.length" class="popup-empty">暂无保养项目</view>
+      <view v-if="itemLoading" class="popup-empty">{{ $t('device.loading') }}</view>
+      <view v-else-if="!filteredMaintItems.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
       <view v-for="item in filteredMaintItems" :key="item.localKey" class="selector-row" @tap="toggleMaintItem(item)">
         <text class="selector-name">{{ item.description || buildItemDescription(item) }}</text>
         <view class="selector-check" :class="{ checked: isMaintItemChecked(item) }">
@@ -125,13 +125,13 @@
 
       <template #footer>
         <view class="sheet-actions selector-footer-actions">
-          <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetMaintSelection">重置</button>
-          <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmMaintSelection">确认</button>
+          <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetMaintSelection">{{ $t('device.reset') }}</button>
+          <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmMaintSelection">{{ $t('device.confirm') }}</button>
         </view>
       </template>
     </custom-selector-popup>
 
-    <custom-selector-popup v-model:show="showCreatePanel" title="新增项目" content-fit>
+    <custom-selector-popup v-model:show="showCreatePanel" :title="$t('device.maintenance.maintenanceMaintenanceDispatch.73d131')" content-fit>
       <template #head-left>
         <view class="selector-back" @tap="showCreatePanel = false">
           <uni-icons type="left" size="22" color="#111111"></uni-icons>
@@ -140,35 +140,35 @@
 
       <view class="form-panel sheet-form create-selector-form">
         <view class="form-row selectable" @tap="openTypePicker">
-          <text class="form-label required">保养项目类型</text>
+          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.e4b920') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !createForm.maintItem }">{{
-              currentMaintItemType?.name || '请选择'
+              currentMaintItemType?.name || $t('device.repairTaskPleaseSelect')
               }}</text>
           </view>
         </view>
         <view class="form-row input-row">
-          <text class="form-label">部位</text>
-          <input v-model="createForm.part" class="form-input" placeholder="请输入" @input="syncCreateDescription" />
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
+          <input v-model="createForm.part" class="form-input" :placeholder="$t('device.repairTaskCooperateStaffPh')" @input="syncCreateDescription" />
         </view>
         <view class="form-row input-row">
-          <text class="form-label">保养方式</text>
-          <input v-model="createForm.method" class="form-input" placeholder="请输入" />
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d57756') }}</text>
+          <input v-model="createForm.method" class="form-input" :placeholder="$t('device.repairTaskCooperateStaffPh')" />
         </view>
         <view class="form-row input-row">
-          <text class="form-label">保养点数</text>
-          <input v-model="createForm.pointCount" class="form-input" type="number" placeholder="请输入"
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.c2d8a8') }}</text>
+          <input v-model="createForm.pointCount" class="form-input" type="number" :placeholder="$t('device.repairTaskCooperateStaffPh')"
             @input="handleCreatePointCountInput" />
         </view>
         <view class="form-row">
-          <text class="form-label">首次保养时间</text>
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b77fe8') }}</text>
           <text class="readonly-value">{{ firstTimeText }}</text>
         </view>
         <view class="desc-section create-desc">
-          <text class="desc-title required">描述</text>
+          <text class="desc-title required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.49ba9d') }}</text>
           <view class="desc-input-wrap">
             <textarea v-model="createForm.description" class="desc-textarea" maxlength="300"
-              placeholder="请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报" placeholder-class="desc-placeholder" :cursor-spacing="120"
+              :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.21f0a3')" placeholder-class="desc-placeholder" :cursor-spacing="120"
               :show-confirm-bar="false" />
           </view>
         </view>
@@ -176,9 +176,9 @@
 
       <template #footer>
         <view class="sheet-actions selector-footer-actions">
-          <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetCreateForm">重置</button>
+          <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetCreateForm">{{ $t('device.reset') }}</button>
           <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="creatingItem"
-            :disabled="creatingItem" @tap="handleCreateItem">确认</button>
+            :disabled="creatingItem" @tap="handleCreateItem">{{ $t('device.confirm') }}</button>
         </view>
       </template>
     </custom-selector-popup>
@@ -186,12 +186,12 @@
     <u-popup :show="showTypePicker" mode="bottom" round="12" @close="showTypePicker = false">
       <view class="type-panel">
         <view class="popup-header">
-          <text class="popup-cancel" @tap="showTypePicker = false">取消</text>
-          <text class="popup-title">保养项目类型</text>
+          <text class="popup-cancel" @tap="showTypePicker = false">{{ $t('device.cancel') }}</text>
+          <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.e4b920') }}</text>
           <text class="popup-action"></text>
         </view>
-        <view v-if="maintItemCatalogLoading" class="popup-empty">加载中...</view>
-        <view v-else-if="!maintItemCatalog.length" class="popup-empty">暂无保养类型</view>
+        <view v-if="maintItemCatalogLoading" class="popup-empty">{{ $t('device.loading') }}</view>
+        <view v-else-if="!maintItemCatalog.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.808e82') }}</view>
         <view v-for="item in maintItemCatalog" :key="item.id" class="popup-row" @tap="selectCreateMaintItem(item)">
           <view class="popup-row-main">
             <text class="popup-row-title">{{ item.name }}</text>
@@ -206,28 +206,28 @@
     <u-popup :show="showEquipmentPanel" mode="bottom" round="20" @close="showEquipmentPanel = false">
       <view class="popup-panel">
         <view class="popup-header">
-          <text class="popup-cancel" @tap="showEquipmentPanel = false">取消</text>
-          <text class="popup-title">选择设备</text>
-          <text class="popup-action" @tap="scanEquipment">扫码</text>
+          <text class="popup-cancel" @tap="showEquipmentPanel = false">{{ $t('device.cancel') }}</text>
+          <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.88fbb9') }}</text>
+          <text class="popup-action" @tap="scanEquipment">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b4f4e8') }}</text>
         </view>
         <view class="popup-search">
           <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-          <input v-model="equipmentKeyword" class="popup-search-input" placeholder="搜索设备编号或名称" confirm-type="search"
+          <input v-model="equipmentKeyword" class="popup-search-input" :placeholder="$t('device.searchPlaceholder')" confirm-type="search"
             @confirm="loadEquipmentList({ reset: true })" />
         </view>
         <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMoreEquipment">
-          <view v-if="equipmentLoading && !equipmentList.length" class="popup-empty">加载中...</view>
-          <view v-else-if="!equipmentList.length" class="popup-empty">暂无设备</view>
+          <view v-if="equipmentLoading && !equipmentList.length" class="popup-empty">{{ $t('device.loading') }}</view>
+          <view v-else-if="!equipmentList.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.ca34b2') }}</view>
           <view v-for="item in equipmentList" :key="item.id" class="popup-row" @tap="selectEquipment(item)">
             <view class="popup-row-main">
-              <text class="popup-row-title">【{{ item.code || '设备编号' }}】{{ item.name || '设备名称' }}</text>
+              <text class="popup-row-title">【{{ item.code || $t('device.deviceCode') }}】{{ item.name || $t('device.deviceName') }}</text>
               <text v-if="item.area?.name || item.equipmentCategory?.name" class="popup-row-sub">{{ item.area?.name ||
                 item.equipmentCategory?.name }}</text>
             </view>
             <uni-icons type="checkbox-filled" size="24" color="#1778FD"></uni-icons>
           </view>
-          <view v-if="equipmentLoading && equipmentList.length" class="load-more">加载中...</view>
-          <view v-else-if="!equipmentHasMore && equipmentList.length" class="load-more">没有更多了</view>
+          <view v-if="equipmentLoading && equipmentList.length" class="load-more">{{ $t('device.loading') }}</view>
+          <view v-else-if="!equipmentHasMore && equipmentList.length" class="load-more">{{ $t('device.repairNoMore') }}</view>
         </scroll-view>
       </view>
     </u-popup>
@@ -235,12 +235,12 @@
     <u-popup :show="showSpecialtyPanel" mode="bottom" round="20" @close="showSpecialtyPanel = false">
       <view class="popup-panel short specialty-panel">
         <view class="popup-header">
-          <text class="popup-cancel" @tap="showSpecialtyPanel = false">取消</text>
-          <text class="popup-title">选择专业</text>
+          <text class="popup-cancel" @tap="showSpecialtyPanel = false">{{ $t('device.cancel') }}</text>
+          <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b90c58') }}</text>
           <text class="popup-action"></text>
         </view>
         <view class="specialty-list">
-          <view v-if="!specialties.length" class="popup-empty">暂无可选项</view>
+          <view v-if="!specialties.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d8f292') }}</view>
           <view v-for="item in specialties" :key="item.id || item.value" class="popup-row" @tap="selectSpecialty(item)">
             <view class="popup-row-main">
               <text class="popup-row-title">{{ item.name || item.label }}</text>
@@ -255,13 +255,13 @@
     <u-popup :show="showTeamPanel" mode="bottom" round="20" @close="showTeamPanel = false">
       <view class="popup-panel short">
         <view class="popup-header">
-          <text class="popup-cancel" @tap="showTeamPanel = false">取消</text>
-          <text class="popup-title">选择班组</text>
+          <text class="popup-cancel" @tap="showTeamPanel = false">{{ $t('device.cancel') }}</text>
+          <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.0f2871') }}</text>
           <text class="popup-action"></text>
         </view>
         <scroll-view scroll-y class="popup-list">
-          <view v-if="teamLoading" class="popup-empty">加载中...</view>
-          <view v-else-if="!teams.length" class="popup-empty">暂无可选项</view>
+          <view v-if="teamLoading" class="popup-empty">{{ $t('device.loading') }}</view>
+          <view v-else-if="!teams.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d8f292') }}</view>
           <view v-for="item in teams" :key="item.id || item.value" class="popup-row" @tap="selectTeam(item)">
             <view class="popup-row-main">
               <text class="popup-row-title">{{ item.name || item.label }}</text>
@@ -279,18 +279,18 @@
     <u-popup :show="showMaterialPanel" mode="bottom" round="20" @close="showMaterialPanel = false">
       <view class="popup-panel">
         <view class="popup-header">
-          <text class="popup-cancel" @tap="showMaterialPanel = false">取消</text>
-          <text class="popup-title">选择物料</text>
-          <text class="popup-action" @tap="openCreateMaterial">新增物料</text>
+          <text class="popup-cancel" @tap="showMaterialPanel = false">{{ $t('device.cancel') }}</text>
+          <text class="popup-title">{{ $t('device.repairTaskSelectMaterialTitle') }}</text>
+          <text class="popup-action" @tap="openCreateMaterial">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.cd6d03') }}</text>
         </view>
         <view class="popup-search">
           <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-          <input v-model="materialKeyword" class="popup-search-input" placeholder="搜索物料名称" confirm-type="search"
+          <input v-model="materialKeyword" class="popup-search-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.e7b002')" confirm-type="search"
             @confirm="loadMaterialList({ reset: true })" />
         </view>
         <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMoreMaterials">
-          <view v-if="materialLoading && !materialList.length" class="popup-empty">加载中...</view>
-          <view v-else-if="!materialList.length" class="popup-empty">暂无物料</view>
+          <view v-if="materialLoading && !materialList.length" class="popup-empty">{{ $t('device.loading') }}</view>
+          <view v-else-if="!materialList.length" class="popup-empty">{{ $t('device.repairTaskSelectMaterialEmpty') }}</view>
           <view v-for="item in materialList" :key="item.id" class="popup-row" @tap="selectMaterial(item)">
             <view class="popup-row-main">
               <text class="popup-row-title">{{ item.name }}</text>
@@ -300,8 +300,8 @@
             </view>
             <uni-icons type="right" size="16" color="#c6ceda"></uni-icons>
           </view>
-          <view v-if="materialLoading && materialList.length" class="load-more">加载中...</view>
-          <view v-else-if="!materialHasMore && materialList.length" class="load-more">没有更多了</view>
+          <view v-if="materialLoading && materialList.length" class="load-more">{{ $t('device.loading') }}</view>
+          <view v-else-if="!materialHasMore && materialList.length" class="load-more">{{ $t('device.repairNoMore') }}</view>
         </scroll-view>
       </view>
     </u-popup>
@@ -309,11 +309,11 @@
     <MaintenanceMaterialCreatePopup v-model:show="showCreateMaterialPopup" :item-local-key="pendingMaterialItemKey"
       @success="handleCreatedMaterialFromPopup" />
 
-    <custom-selector-popup v-model:show="showExecutorPanel" v-model:keyword="executorKeyword" title="执行计划人" searchable
-      search-placeholder="搜索人员姓名" :lower-threshold="80" @search="loadExecutorList({ reset: true })"
+    <custom-selector-popup v-model:show="showExecutorPanel" v-model:keyword="executorKeyword" :title="$t('device.maintenance.maintenanceMaintenanceDispatch.382dd4')" searchable
+      :search-placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.f77a6d')" :lower-threshold="80" @search="loadExecutorList({ reset: true })"
       @scrolltolower="loadMoreExecutors">
-      <view v-if="executorLoading && !executors.length" class="popup-empty">加载中...</view>
-      <view v-else-if="!executors.length" class="popup-empty">暂无人员</view>
+      <view v-if="executorLoading && !executors.length" class="popup-empty">{{ $t('device.loading') }}</view>
+      <view v-else-if="!executors.length" class="popup-empty">{{ $t('device.orgAccountPickerEmpty') }}</view>
       <view v-for="item in executors" :key="item.id" class="selector-row" @tap="toggleExecutor(item)">
         <view class="popup-row-main executor-row-main">
           <text class="popup-row-title">{{ item.name }}</text>
@@ -323,13 +323,13 @@
           <uni-icons v-if="isExecutorChecked(item)" type="checkmarkempty" size="16" color="#ffffff"></uni-icons>
         </view>
       </view>
-      <view v-if="executorLoading && executors.length" class="load-more">加载中...</view>
-      <view v-else-if="!executorHasMore && executors.length" class="load-more">没有更多了</view>
+      <view v-if="executorLoading && executors.length" class="load-more">{{ $t('device.loading') }}</view>
+      <view v-else-if="!executorHasMore && executors.length" class="load-more">{{ $t('device.repairNoMore') }}</view>
 
       <template #footer>
         <view class="sheet-actions selector-footer-actions">
-          <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetExecutors">重置</button>
-          <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmExecutors">确认</button>
+          <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetExecutors">{{ $t('device.reset') }}</button>
+          <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmExecutors">{{ $t('device.confirm') }}</button>
         </view>
       </template>
     </custom-selector-popup>
@@ -337,6 +337,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
@@ -353,6 +354,7 @@ import {
   normalizeMaterialOption,
   toDayStart,
 } from './utils/equipment-maint-item.js';
+const { t } = useI18n();
 
 const ITEM_SELECTION_KEY = 'maintenanceDispatchItemSelection';
 const ITEM_DRAFT_KEY = 'maintenanceItemDraft';
@@ -431,13 +433,13 @@ const majorOptions = [
 ];
 
 const equipmentLabel = computed(() => {
-  if (!selectedEquipment.value) return '扫码/选择设备';
-  return `【${selectedEquipment.value.code || '设备编号'}】${selectedEquipment.value.name || '设备名称'}`;
+  if (!selectedEquipment.value) return t('device.repairTaskEquipmentPlaceholder');
+  return `【${selectedEquipment.value.code || t('device.deviceCode')}】${selectedEquipment.value.name || t('device.deviceName')}`;
 });
-const specialtyLabel = computed(() => selectedSpecialty.value?.name || selectedSpecialty.value?.label || '请选择');
-const teamLabel = computed(() => selectedTeam.value?.name || selectedTeam.value?.label || '请选择');
+const specialtyLabel = computed(() => selectedSpecialty.value?.name || selectedSpecialty.value?.label || t('device.repairTaskPleaseSelect'));
+const teamLabel = computed(() => selectedTeam.value?.name || selectedTeam.value?.label || t('device.repairTaskPleaseSelect'));
 const executorLabel = computed(() => {
-  if (!selectedExecutors.value.length) return '请选择';
+  if (!selectedExecutors.value.length) return t('device.repairTaskPleaseSelect');
   return selectedExecutors.value.map(item => item.name).join('，');
 });
 const filteredMaintItems = computed(() => {
@@ -602,7 +604,7 @@ async function loadEquipmentList({ reset = false } = {}) {
   const orgId = getCurrentOrgId();
   if (!orgId) {
     equipmentList.value = [];
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   if (equipmentLoading.value) return;
@@ -665,7 +667,7 @@ async function loadEquipmentList({ reset = false } = {}) {
   } catch (error) {
     console.error('[保养派工] 加载设备失败:', error);
     if (reset) equipmentList.value = [];
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.e35ea2'), icon: 'none' });
   } finally {
     equipmentLoading.value = false;
   }
@@ -693,7 +695,7 @@ function scanEquipment() {
       equipmentKeyword.value = result.result || '';
       loadEquipmentList({ reset: true });
     },
-    fail: () => uni.showToast({ title: '扫码识别失败', icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.8425d2'), icon: 'none' }),
   });
 }
 
@@ -703,7 +705,7 @@ function openSpecialtyPanel() {
 
 function openTeamPanel() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
     return;
   }
   showTeamPanel.value = true;
@@ -715,7 +717,7 @@ async function loadAnalysisTeams() {
   const orgId = payload.condition?.children?.find(item => item.property === 'orgId')?.value?.[0];
   if (!orgId) {
     teams.value = [];
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
     return;
   }
 
@@ -727,7 +729,7 @@ async function loadAnalysisTeams() {
   } catch (error) {
     console.warn('[保养派工] 获取分析班组失败:', error);
     teams.value = [];
-    uni.showToast({ title: '班组加载失败', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.ed1ce1'), icon: 'none' });
   } finally {
     teamLoading.value = false;
   }
@@ -775,7 +777,7 @@ async function loadExecutorList({ reset = false } = {}) {
   const orgUuid = getCurrentOrgUuid();
   if (!orgUuid) {
     executors.value = [];
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   if (executorLoading.value) return;
@@ -803,7 +805,7 @@ async function loadExecutorList({ reset = false } = {}) {
   } catch (error) {
     console.error('[保养派工] 加载执行计划人失败:', error);
     if (reset) executors.value = [];
-    uni.showToast({ title: '加载人员失败', icon: 'none' });
+    uni.showToast({ title: t('device.orgAccountPickerLoadFail'), icon: 'none' });
   } finally {
     executorLoading.value = false;
   }
@@ -826,7 +828,7 @@ function selectTeam(item) {
 
 async function openExecutorPanel() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
     return;
   }
   pendingExecutors.value = selectedExecutors.value.slice();
@@ -857,7 +859,7 @@ function confirmExecutors() {
 
 function openItemSelector() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
     return;
   }
   pendingMaintItems.value = selectedItems.value.map(cloneMaintItem);
@@ -869,7 +871,7 @@ async function loadMaintItems() {
   if (!selectedEquipment.value) return;
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   itemLoading.value = true;
@@ -1011,7 +1013,7 @@ function openMaterialPanel(localKey) {
 
 function openCreateMaterial() {
   if (!pendingMaterialItemKey.value) {
-    uni.showToast({ title: '未找到关联保养项目', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.11f4aa'), icon: 'none' });
     return;
   }
   showMaterialPanel.value = false;
@@ -1033,12 +1035,12 @@ function consumeCreatedMaterial() {
     row => String(row.materialId) === String(normalized.materialId)
   );
   if (isDuplicate) {
-    uni.showToast({ title: '该物料已添加', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.b5e69c'), icon: 'none' });
     return;
   }
 
   item.materialRows.push(normalized);
-  uni.showToast({ title: '物料已添加', icon: 'success' });
+  uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.854f91'), icon: 'success' });
 }
 
 function handleCreatedMaterialFromPopup(payload) {
@@ -1050,19 +1052,19 @@ function handleCreatedMaterialFromPopup(payload) {
   const normalized = normalizeMaterialOption(payload.material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: '该物料已添加', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.b5e69c'), icon: 'none' });
     return;
   }
 
   item.materialRows.push(normalized);
-  uni.showToast({ title: '物料已添加', icon: 'success' });
+  uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.854f91'), icon: 'success' });
 }
 
 async function loadMaterialList({ reset = false } = {}) {
   const orgId = getCurrentOrgId();
   if (!orgId) {
     materialList.value = [];
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   if (materialLoading.value) return;
@@ -1093,7 +1095,7 @@ async function loadMaterialList({ reset = false } = {}) {
   } catch (error) {
     console.error('[保养派工] 加载物料失败:', error);
     if (reset) materialList.value = [];
-    uni.showToast({ title: '加载物料失败', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
   } finally {
     materialLoading.value = false;
   }
@@ -1111,7 +1113,7 @@ function selectMaterial(material) {
   const normalized = normalizeMaterialOption(material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: '该物料已添加', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.b5e69c'), icon: 'none' });
     return;
   }
 
@@ -1173,13 +1175,13 @@ function handleCreatePointCountInput(e) {
 }
 
 function validateCreateForm() {
-  if (!createForm.maintItem) return '请选择保养项目类型';
-  if (!createForm.description.trim()) return '请输入描述';
+  if (!createForm.maintItem) return t('device.maintenance.maintenanceMaintenanceDispatch.777bb1');
+  if (!createForm.description.trim()) return t('device.maintenance.maintenanceMaintenanceDispatch.28ea5e');
   if (createForm.pointCount !== '' && createForm.pointCount !== null && createForm.pointCount !== undefined) {
     const raw = String(createForm.pointCount).trim();
-    if (raw && !/^\d+$/.test(raw)) return '保养点数仅支持非负整数';
+    if (raw && !/^\d+$/.test(raw)) return t('device.maintenance.maintenanceMaintenanceDispatch.307115');
     const num = raw ? Number(raw) : null;
-    if (num !== null && (!Number.isSafeInteger(num) || num < 0)) return '保养点数仅支持非负整数';
+    if (num !== null && (!Number.isSafeInteger(num) || num < 0)) return t('device.maintenance.maintenanceMaintenanceDispatch.307115');
     if (num !== null && num > MAX_POINT_COUNT) return `保养点数最大为${MAX_POINT_COUNT}`;
   }
   return '';
@@ -1195,7 +1197,7 @@ async function handleCreateItem() {
   const orgId = getCurrentOrgId();
   const equipmentId = selectedEquipment.value?.id;
   if (!equipmentId || !orgId) {
-    uni.showToast({ title: '未获取到设备或组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.e70cbe'), icon: 'none' });
     return;
   }
 
@@ -1204,7 +1206,7 @@ async function handleCreateItem() {
     item => String(item.maintItem?.id) === String(createForm.maintItem.id) && item.part === part
   );
   if (isDuplicate) {
-    uni.showToast({ title: '已存在相同设备保养项目', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.128297'), icon: 'none' });
     return;
   }
 
@@ -1247,10 +1249,10 @@ async function handleCreateItem() {
         })
       );
     }
-    uni.showToast({ title: '新增成功', icon: 'success' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.026178'), icon: 'success' });
   } catch (error) {
     console.error('[新增保养项目] 保存失败:', error);
-    uni.showToast({ title: '新增失败，请稍后重试', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.49c251'), icon: 'none' });
   } finally {
     creatingItem.value = false;
   }
@@ -1264,10 +1266,10 @@ function appendCreatedItem(item) {
 }
 
 function validateForm() {
-  if (!selectedEquipment.value) return '请选择设备';
-  if (!selectedExecutors.value.length) return '请选择执行计划人';
-  if (!planDate.value || !planTime.value) return '请选择任务计划时间';
-  if (!selectedItems.value.length) return '请至少选择一条保养项目';
+  if (!selectedEquipment.value) return t('device.repairTaskValidateEquipment');
+  if (!selectedExecutors.value.length) return t('device.maintenance.maintenanceMaintenanceDispatch.4086b8');
+  if (!planDate.value || !planTime.value) return t('device.maintenance.maintenanceMaintenanceDispatch.b18f02');
+  if (!selectedItems.value.length) return t('device.maintenance.maintenanceMaintenanceDispatch.5b6dde');
   return '';
 }
 
@@ -1294,13 +1296,13 @@ async function handleDispatch() {
   submitting.value = true;
   try {
     await API.maintenance.submitMaintTask(buildSubmitPayload());
-    uni.showToast({ title: '派工成功', icon: 'success' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.41c913'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[保养派工] 派工失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || '派工失败，请稍后重试', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('device.maintenance.maintenanceMaintenanceDispatch.b7703f'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

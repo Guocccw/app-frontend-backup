@@ -2,13 +2,13 @@
   <view class="page-container">
     <!-- 顶部蓝色背景与导航 -->
     <view class="header-bg app-gradient-header">
-      <custom-nav-bar title="能效对标" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
+      <custom-nav-bar :title="$t('energy.energyEnergyCompare.cc0273')" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
 
       <!-- 筛选区 -->
       <view class="filter-section">
         <!-- 模板选择 -->
         <view class="template-picker" @click="showTemplatePicker = true">
-          <text>{{ currentTemplateName || '请选择模板' }}</text>
+          <text>{{ currentTemplateName || $t('energy.energyEnergyCompare.747179') }}</text>
           <text class="arrow">v</text>
         </view>
 
@@ -16,9 +16,9 @@
         <view class="date-picker-wrapper">
           <view class="date-picker-inner">
             <view class="btn prev" @click="changeDate(-1)">
-              < 前一天</view>
+              < {{ $t('energy.prevDay') }}</view>
                 <view class="current-date" @click="showDatePicker = true">{{ currentDate }}</view>
-                <view class="btn next" @click="changeDate(1)">后一天 ></view>
+                <view class="btn next" @click="changeDate(1)">{{ $t('energy.nextDay') }} ></view>
             </view>
           </view>
         </view>
@@ -44,7 +44,7 @@
 
         <!-- 生产线选择 -->
         <view class="line-selector" @click="showLinePicker = true">
-          <text class="line-name">{{ currentLineName || '请选择产线' }}</text>
+          <text class="line-name">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
           <text class="arrow-right">></text>
         </view>
 
@@ -67,7 +67,7 @@
 
         <!-- 空数据提示 -->
         <view class="empty-tip" v-else>
-          <text>暂无数据</text>
+          <text>{{ $t('energy.energyEnergyClass.6141ee') }}</text>
         </view>
       </view>
 
@@ -86,6 +86,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { ref, reactive, computed } from 'vue'
 import { userInfoStore } from '@/stores/user'
 import * as echarts from 'echarts'
@@ -94,6 +96,7 @@ import {
   formatEnergyDisplayDate,
   parseEnergyPickerDate
 } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -110,7 +113,7 @@ const templateColumns = computed(() => [templateList.value.map(item => item.temp
 const currentLineName = ref('')
 const currentLineId = ref('')
 const showLinePicker = ref(false)
-const lineColumns = computed(() => [templateList.value.find(t => t.id === currentTemplateId.value)?.lines.map(l => l.areaDTO?.name || l.orgDTO?.name || '未知') || []])
+const lineColumns = computed(() => [templateList.value.find(t => t.id === currentTemplateId.value)?.lines.map(l => l.areaDTO?.name || l.orgDTO?.name || t('energy.energyEnergyCompare.8ec739')) || []])
 
 // 时间相关
 const currentDate = ref('2025-12-13')
@@ -151,7 +154,7 @@ const goBack = () => {
 // 跳转到详情页
 const goToDetail = (item) => {
   if (!item.id) {
-    uni.showToast({ title: '指标ID不存在', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompare.27fb00'), icon: 'none' })
     return
   }
 
@@ -166,7 +169,7 @@ const goToDetail = (item) => {
 // 加载模板列表
 const loadTemplateList = async () => {
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = await uni.$API.energy.getKpiComparisonTemplates({
       orgId: orgId.value,
       pageSize: 20
@@ -179,7 +182,7 @@ const loadTemplateList = async () => {
       const firstTemplate = templateList.value[0]
       if (firstTemplate.lines && firstTemplate.lines.length > 0) {
         const firstLine = firstTemplate.lines[0]
-        currentLineName.value = firstLine.areaDTO?.name || firstTemplate.lines[0].orgDTO?.name || '1#生产线'
+        currentLineName.value = firstLine.areaDTO?.name || firstTemplate.lines[0].orgDTO?.name || t('energy.energyEnergyCompare.263003')
         currentLineId.value = firstLine.id
       }
     }
@@ -187,7 +190,7 @@ const loadTemplateList = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载模板列表失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   }
 }
 
@@ -195,7 +198,7 @@ const loadTemplateList = async () => {
 const loadKpiData = async () => {
   try {
     if (!currentTemplateId.value || !currentDatetime.value) return
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = await uni.$API.energy.getKpiByDate(currentTemplateId.value, currentDatetime.value)
     rawKpiData.value = res.data || []
     processKpiData()
@@ -203,7 +206,7 @@ const loadKpiData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载KPI数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   }
 }
 
@@ -382,7 +385,7 @@ const onTemplateConfirm = (e) => {
     // 重置产线选择
     if (selectedTemplate.lines && selectedTemplate.lines.length > 0) {
       const firstLine = selectedTemplate.lines[0]
-      currentLineName.value = firstLine.areaDTO?.name || firstLine.orgDTO?.name || '1#生产线'
+      currentLineName.value = firstLine.areaDTO?.name || firstLine.orgDTO?.name || t('energy.energyEnergyCompare.263003')
       currentLineId.value = firstLine.id
     } else {
       currentLineName.value = ''
@@ -424,7 +427,7 @@ const changeDate = (offset) => {
 const onDateConfirm = (e) => {
   const selectedDate = parseEnergyPickerDate('day', e.value)
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: '日期选择无效', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
     showDatePicker.value = false
     return
   }
@@ -460,7 +463,7 @@ onLoad(async () => {
 <style scoped lang="scss">
 .page-container {
   min-height: 100vh;
-  background-color: #F5F5F5;
+background-color: #F5F5F5;
   font-family: "PingFang SC", sans-serif;
   padding-bottom: 40rpx;
 }

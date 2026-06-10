@@ -1,6 +1,6 @@
 <template>
   <view class="hdi-page" :class="{ 'hdi-page--footer': showFooter, 'hdi-page--audit': pageStatus === 'audit' }">
-    <custom-nav-bar title="隐患信息" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <view class="hdi-tabs">
       <view v-for="tab in pageTabs" :key="tab.key" class="hdi-tab"
@@ -75,11 +75,11 @@
     <view v-if="showFooter" class="hdi-footer">
       <view v-if="showWithdrawBtn" class="hdi-footer-btn hdi-footer-btn--primary" hover-class="hdi-footer-btn--active"
         :hover-stay-time="100" @click="onWithdraw">
-        <text class="hdi-footer-btn-txt">撤回</text>
+        <text class="hdi-footer-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7d0556') }}</text>
       </view>
       <view v-if="showGoBackBtn" class="hdi-footer-btn hdi-footer-btn--ghost" hover-class="hdi-footer-btn--active"
         :hover-stay-time="100" @click="onGoBack">
-        <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">退回</text>
+        <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4') }}</text>
       </view>
       <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdi-footer-btn"
         :class="isPrimaryWorkflowButton(btn) ? 'hdi-footer-btn--primary' : 'hdi-footer-btn--ghost'"
@@ -100,22 +100,23 @@
         <view class="hdi-reject-actions">
           <view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active" :hover-stay-time="100"
             @click="onCloseRejectPopup">
-            <text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">取消</text>
+            <text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.8a8eae') }}</text>
           </view>
           <view class="hdi-reject-btn hdi-reject-btn--primary" hover-class="hdi-reject-btn--active"
             :hover-stay-time="100" @click="onConfirmReject">
-            <text class="hdi-reject-btn-txt">确认</text>
+            <text class="hdi-reject-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" title="转交处理人" :default-user="transferDefaultUser"
+    <org-account-picker-popup :show="transferPickerShow" :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')" :default-user="transferDefaultUser"
       @close="transferPickerShow = false" @confirm="onTransferConfirm" />
   </view>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref, computed } from 'vue';
 import { API } from '@/api/index.js';
 import { buildBugReportOssDownloadUrl } from './utils/bug-report-attachment.js';
@@ -134,6 +135,7 @@ import {
   isPrimaryWorkflowButton,
   isWithdrawWorkflowButton
 } from './utils/bug-report-workflow.js';
+const { t } = useI18n();
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
@@ -141,8 +143,8 @@ const orgId = computed(() => userInfo?.currentOrgId || userInfo?.orgUnit?.id || 
 
 
 const pageTabs = [
-  { key: 'detail', label: '隐患详情' },
-  { key: 'progress', label: '执行进度' }
+  { key: 'detail', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.ba2dfc') },
+  { key: 'progress', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.708e2e') }
 ];
 
 /** 页面状态：决定水印样式、展示区块与底部操作 */
@@ -277,9 +279,9 @@ const showGoBackBtn = computed(() =>
 );
 const rejectPopupTitle = computed(() => {
   if (isGoBackAction.value) {
-    return '退回';
+    return t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4');
   }
-  return pendingAction.value?.operateName || '退回';
+  return pendingAction.value?.operateName || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4');
 });
 const rejectPopupPlaceholder = computed(() =>
   isGoBackAction.value ? '请输入退回原因' : '请输入处理意见'
@@ -305,18 +307,18 @@ const detailSections = computed(() => {
   const defs = {
     info: {
       key: 'info',
-      title: '隐患信息',
+      title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d'),
       expanded: exp.info,
       fields: [
-        { label: '设备', value: d.equipment, required: meta.equipmentRequired },
-        { label: '故障部位', value: d.faultPart },
-        { label: '发现人', value: d.discoverer },
-        { label: '发现时间', value: d.discoverTime },
-        { label: '发现地点', value: d.discoverPlace },
-        { label: '专业', value: d.specialty },
-        { label: '期望处理时间', value: d.expectedTime },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465'), value: d.equipment, required: meta.equipmentRequired },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823'), value: d.faultPart },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'), value: d.discoverer },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'), value: d.discoverTime },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'), value: d.discoverPlace },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: d.specialty },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'), value: d.expectedTime },
         {
-          label: '症状',
+          label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591'),
           value: d.symptom,
           block: true,
           audio: d.audioDuration ? { duration: d.audioDuration, url: d.audioUrl } : null,
@@ -326,26 +328,26 @@ const detailSections = computed(() => {
     },
     audit: {
       key: 'audit',
-      title: '隐患审核',
+      title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e'),
       expanded: exp.audit,
       fields: [
-        { label: '处理方式', value: d.processMethod, required: true, tip: true },
-        { label: '维修类型', value: d.repairType },
-        { label: '专业', value: d.auditSpecialty },
-        { label: '故障信息', value: d.faultInfo },
-        { label: '审批人', value: d.approver },
-        { label: '技术建议', value: d.techAdvice, block: true }
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.822b8e'), value: d.processMethod, required: true, tip: true },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.905dfb'), value: d.repairType },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: d.auditSpecialty },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d65956'), value: d.faultInfo },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.148a0a'), value: d.approver },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d6d3e3'), value: d.techAdvice, block: true }
       ]
     },
     process: {
       key: 'process',
-      title: '隐患处理',
+      title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.889f9c'),
       expanded: exp.process,
       fields: [
-        { label: '维修负责人', value: d.maintLeader, required: true },
-        { label: '维修人员', value: d.maintStaff },
-        { label: '处理时间', value: d.processTime },
-        { label: '处理措施', value: d.processMeasure, block: true }
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.4710e3'), value: d.maintLeader, required: true },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.08569d'), value: d.maintStaff },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.b64fd5'), value: d.processTime },
+        { label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7df067'), value: d.processMeasure, block: true }
       ]
     }
   };
@@ -387,7 +389,7 @@ const markListNeedRefresh = () => {
 };
 
 const finishWorkflowSuccess = (message) => {
-  uni.showToast({ title: message || '提交成功', icon: 'success' });
+  uni.showToast({ title: message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'), icon: 'success' });
   markListNeedRefresh();
   setTimeout(() => {
     uni.navigateBack();
@@ -403,7 +405,7 @@ const submitWorkflow = async ({ button, comment, handlers }) => {
     handlers
   });
   if (res?.status !== 'success') {
-    throw new Error(res?.message || '流程提交失败');
+    throw new Error(res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7e19df'));
   }
   return res;
 };
@@ -416,12 +418,12 @@ const onWorkflowAction = async (button) => {
 
   if (kind === 'approve' || kind === 'other') {
     isSubmitting.value = true;
-    uni.showLoading({ title: '提交中...', mask: true });
+    uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
     try {
       await submitWorkflow({ button });
-      finishWorkflowSuccess(button.operateName || '提交成功');
+      finishWorkflowSuccess(button.operateName || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'));
     } catch (err) {
-      uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+      uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'), icon: 'none' });
     } finally {
       uni.hideLoading();
       isSubmitting.value = false;
@@ -451,7 +453,7 @@ const onCloseRejectPopup = () => {
 
 const onGoBack = () => {
   if (!info.value?.id) {
-    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d8bc95'), icon: 'none' });
     return;
   }
   isGoBackAction.value = true;
@@ -463,22 +465,22 @@ const onGoBack = () => {
 const submitGoBack = async () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
-    uni.showToast({ title: '退回原因不能为空', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.c27d14'), icon: 'none' });
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
   try {
     const params = buildGoBackParams(info.value, comment);
     const res = await API.hiddenDanger.goBackReport(params);
     if (res?.status !== 'success') {
-      throw new Error(res?.message || '退回失败');
+      throw new Error(res?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.736540'));
     }
     rejectPopupShow.value = false;
     isGoBackAction.value = false;
     finishWorkflowSuccess('退回成功');
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.736540'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -497,16 +499,16 @@ const onConfirmReject = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
       comment: rejectComment.value
     });
     rejectPopupShow.value = false;
-    finishWorkflowSuccess(pendingAction.value.operateName || '已退回');
+    finishWorkflowSuccess(pendingAction.value.operateName || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.30f225'));
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.736540'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -524,15 +526,15 @@ const onTransferConfirm = async (user) => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
       handlers: [{ userIds: [user.id] }]
     });
-    finishWorkflowSuccess(pendingAction.value.operateName || '转交成功');
+    finishWorkflowSuccess(pendingAction.value.operateName || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.eb50fc'));
   } catch (err) {
-    uni.showToast({ title: err?.message || '转交失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.a58928'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -553,32 +555,32 @@ const loadWorkflow = async (report) => {
 
 const onWithdraw = () => {
   if (!info.value?.id) {
-    uni.showToast({ title: '缺少隐患记录', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d8bc95'), icon: 'none' });
     return;
   }
   uni.showModal({
-    title: '提示',
-    content: '确认撤回该隐患记录？',
+    title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
+    content: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5d4e20'),
     success: async (res) => {
       if (!res.confirm) {
         return;
       }
-      uni.showLoading({ title: '撤回中...', mask: true });
+      uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.b68695'), mask: true });
       try {
         const params = buildWithdrawParams();
         const withdrawRes = await API.hiddenDanger.goWithdraw(params);
         if (withdrawRes?.status !== 'success') {
-          uni.showToast({ title: withdrawRes?.message || '撤回隐患记录失败', icon: 'none' });
+          uni.showToast({ title: withdrawRes?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.193a1e'), icon: 'none' });
           return;
         }
-        uni.showToast({ title: '撤回成功', icon: 'success' });
+        uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.edd7b6'), icon: 'success' });
         markListNeedRefresh();
         setTimeout(() => {
           uni.navigateBack();
         }, 1500);
       } catch (err) {
         console.error('[hidden-danger-information] withdraw failed', err);
-        uni.showToast({ title: '撤回隐患记录失败', icon: 'none' });
+        uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.193a1e'), icon: 'none' });
       } finally {
         uni.hideLoading();
       }
@@ -597,15 +599,15 @@ onLoad((options) => {
 const info = ref({});
 const loadReportsInfo = async (queryStatus) => {
   if (!recordId.value) {
-    uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.886749'), icon: 'none' });
     return;
   }
 
-  uni.showLoading({ title: '加载中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76'), mask: true });
   try {
     const res = await API.hiddenDanger.getReportsInfo(recordId.value);
     if (res?.status !== 'success' || !res?.data) {
-      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      uni.showToast({ title: res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'), icon: 'none' });
       return;
     }
     if (!queryStatus || !STATUS_META[queryStatus]) {
@@ -621,7 +623,7 @@ const loadReportsInfo = async (queryStatus) => {
     // debugger
   } catch (err) {
     console.error('[hidden-danger-information] load detail failed', err);
-    uni.showToast({ title: '加载隐患详情失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'), icon: 'none' });
   } finally {
     // pageLoading.value = false;
     uni.hideLoading();

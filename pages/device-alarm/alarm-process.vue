@@ -1,6 +1,6 @@
 <template>
   <view class="alarm-process-page">
-    <custom-nav-bar title="报警处理" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.alarm.deviceAlarmAlarmProcess.ee9566')" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="alarm-process-scroll">
       <view class="alarm-process-form">
@@ -20,14 +20,14 @@
         </view>
 
         <view class="textarea-block">
-          <text class="textarea-title">说明</text>
-          <textarea v-model="form.processContent" class="textarea-input" placeholder="请输入说明"
+          <text class="textarea-title">{{ $t('device.alarm.deviceAlarmAlarmProcess.894cc1') }}</text>
+          <textarea v-model="form.processContent" class="textarea-input" :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.15aa4d')"
             placeholder-class="textarea-placeholder" :maxlength="500" :cursor-spacing="140" />
         </view>
 
         <view v-if="!isFalseAlarm" class="textarea-block textarea-block--last">
-          <text class="textarea-title">技术建议</text>
-          <textarea v-model="form.suggestion" class="textarea-input" placeholder="请输入技术建议"
+          <text class="textarea-title">{{ $t('device.alarm.deviceAlarmAlarmProcess.d7fa90') }}</text>
+          <textarea v-model="form.suggestion" class="textarea-input" :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.e0e950')"
             placeholder-class="textarea-placeholder" :maxlength="500" :cursor-spacing="140" />
         </view>
       </view>
@@ -36,11 +36,11 @@
     <view class="alarm-process-footer">
       <view class="footer-btn footer-btn--cancel" hover-class="footer-btn--hover" :hover-stay-time="100"
         @click="handleCancel">
-        <text class="footer-btn-text footer-btn-text--cancel">取消</text>
+        <text class="footer-btn-text footer-btn-text--cancel">{{ $t('device.cancel') }}</text>
       </view>
       <view class="footer-btn footer-btn--confirm" :class="{ 'footer-btn--disabled': submitting }"
         hover-class="footer-btn--hover" :hover-stay-time="100" @click="handleSubmit">
-        <text class="footer-btn-text footer-btn-text--confirm">{{ submitting ? '提交中' : '确认' }}</text>
+        <text class="footer-btn-text footer-btn-text--confirm">{{ submitting ? $t('device.repairTaskSaving') : $t('device.confirm') }}</text>
       </view>
     </view>
 
@@ -56,12 +56,12 @@
       </view>
     </custom-bottom-popup>
 
-    <custom-bottom-popup v-model:show="faultPopupShow" title="选择故障信息" :scroll="false" max-height="86vh"
+    <custom-bottom-popup v-model:show="faultPopupShow" :title="$t('device.alarm.deviceAlarmAlarmProcess.cb4808')" :scroll="false" max-height="86vh"
       body-padding="0">
       <view class="popup-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
         <input v-model="faultKeyword" class="popup-search-input" type="text" confirm-type="search"
-          placeholder="请输入故障编号或故障名称" placeholder-class="popup-search-placeholder" @input="onFaultKeywordInput"
+          :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.6e016c')" placeholder-class="popup-search-placeholder" @input="onFaultKeywordInput"
           @confirm="loadFaultList" />
       </view>
 
@@ -70,7 +70,7 @@
           <u-loading-icon mode="circle" size="40" />
         </view>
         <view v-else-if="!faultList.length" class="popup-empty">
-          <u-empty mode="list" text="暂无故障信息" margin-top="80" />
+          <u-empty mode="list" :text="$t('device.alarm.deviceAlarmAlarmProcess.0dc759')" margin-top="80" />
         </view>
         <template v-else>
           <view v-for="item in faultList" :key="item.id" class="list-row" hover-class="list-row--hover"
@@ -89,17 +89,17 @@
       <template #footer>
         <view class="popup-footer-btn" hover-class="popup-footer-btn--hover" :hover-stay-time="100"
           @click="confirmFaults">
-          <text class="popup-footer-btn-text">确认</text>
+          <text class="popup-footer-btn-text">{{ $t('device.confirm') }}</text>
         </view>
       </template>
     </custom-bottom-popup>
 
-    <custom-bottom-popup v-model:show="accountPopupShow" title="选择维修负责人" :scroll="false" max-height="86vh"
+    <custom-bottom-popup v-model:show="accountPopupShow" :title="$t('device.alarm.deviceAlarmAlarmProcess.b27bd0')" :scroll="false" max-height="86vh"
       body-padding="0">
       <view class="popup-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
         <input v-model="accountKeyword" class="popup-search-input" type="text" confirm-type="search"
-          placeholder="请输入维修负责人姓名" placeholder-class="popup-search-placeholder" @input="onAccountKeywordInput"
+          :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.7ca1e0')" placeholder-class="popup-search-placeholder" @input="onAccountKeywordInput"
           @confirm="loadAccountFirstPage" />
       </view>
 
@@ -109,7 +109,7 @@
           <u-loading-icon mode="circle" size="40" />
         </view>
         <view v-else-if="!accountList.length" class="popup-empty">
-          <u-empty mode="list" text="暂无维修负责人" margin-top="80" />
+          <u-empty mode="list" :text="$t('device.alarm.deviceAlarmAlarmProcess.2c829f')" margin-top="80" />
         </view>
         <template v-else>
           <view v-for="item in accountList" :key="item.id" class="list-row" hover-class="list-row--hover"
@@ -122,8 +122,8 @@
             <u-icon v-if="isCurrentAccount(item)" name="checkmark" size="34rpx" color="#1478ff" />
           </view>
           <view class="popup-load-more">
-            <text v-if="accountLoadingMore" class="popup-load-text">加载中...</text>
-            <text v-else-if="!accountHasMore" class="popup-load-text">没有更多了</text>
+            <text v-if="accountLoadingMore" class="popup-load-text">{{ $t('device.loading') }}</text>
+            <text v-else-if="!accountHasMore" class="popup-load-text">{{ $t('device.repairNoMore') }}</text>
           </view>
         </template>
       </scroll-view>
@@ -132,9 +132,11 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user';
+const { t } = useI18n();
 
 const PROCESS_STORAGE_KEY = 'deviceAlarmProcessItems';
 const PROCESS_RESULT_KEY = 'deviceAlarmProcessDone';
@@ -142,18 +144,18 @@ const PAGE_SIZE = 10;
 const ALARM_CONFIRM_FALSE_ALARM = 'FALSE_ALARM';
 
 const ALARM_CONFIRM_OPTIONS = [
-  { value: 'FAULT', label: '异常' },
-  { value: ALARM_CONFIRM_FALSE_ALARM, label: '误报' },
+  { value: 'FAULT', label: t('device.alarm.deviceAlarmAlarmProcess.46056a') },
+  { value: ALARM_CONFIRM_FALSE_ALARM, label: t('device.alarm.deviceAlarmAlarmProcess.acd34b') },
 ];
 
 const PROCESS_MODE_OPTIONS = [
-  { value: 'LIERUJIHUA', label: '列入计划' },
-  { value: 'LIJICHULI', label: '立即处理' },
+  { value: 'LIERUJIHUA', label: t('device.alarm.deviceAlarmAlarmProcess.603d3d') },
+  { value: 'LIJICHULI', label: t('device.alarm.deviceAlarmAlarmProcess.53aa89') },
 ];
 
 const BUG_REPAIR_TYPE_OPTIONS = [
-  { value: 'WEIXIU', label: '维修' },
-  { value: 'BAOYANG', label: '保养' },
+  { value: 'WEIXIU', label: t('device.taskStatRepair') },
+  { value: 'BAOYANG', label: t('device.taskStatTabMaintenance') },
 ];
 
 const userStore = userInfoStore();
@@ -209,15 +211,15 @@ const faultsText = computed(() => {
 const pickerRows = computed(() => [
   {
     key: 'alarmConfirm',
-    label: '报警确认',
+    label: t('device.alarm.deviceAlarmAlarmProcess.539155'),
     required: true,
-    text: alarmConfirmText.value || '请选择',
+    text: alarmConfirmText.value || t('device.repairTaskPleaseSelect'),
     placeholder: !alarmConfirmText.value,
     clickable: true,
   },
   {
     key: 'equipment',
-    label: '设备',
+    label: t('device.repairTaskEquipment'),
     required: true,
     text: equipmentText.value || '--',
     placeholder: !equipmentText.value,
@@ -225,33 +227,33 @@ const pickerRows = computed(() => [
   },
   {
     key: 'processMode',
-    label: '处理方式',
+    label: t('device.alarm.deviceAlarmAlarmProcess.bf0146'),
     required: true,
-    text: processModeText.value || '请选择',
+    text: processModeText.value || t('device.repairTaskPleaseSelect'),
     placeholder: !processModeText.value,
     clickable: true,
   },
   {
     key: 'faults',
-    label: '故障信息',
+    label: t('device.alarm.deviceAlarmAlarmProcess.a7b59b'),
     required: false,
-    text: faultsText.value || '请选择',
+    text: faultsText.value || t('device.repairTaskPleaseSelect'),
     placeholder: !faultsText.value,
     clickable: true,
   },
   {
     key: 'bugRepairType',
-    label: '维修类型',
+    label: t('device.alarm.deviceAlarmAlarmProcess.898e92'),
     required: false,
-    text: bugRepairTypeText.value || '请选择',
+    text: bugRepairTypeText.value || t('device.repairTaskPleaseSelect'),
     placeholder: !bugRepairTypeText.value,
     clickable: true,
   },
   {
     key: 'executorAccount',
-    label: '维修负责人',
+    label: t('device.repairPendingExecMaintLeader'),
     required: false,
-    text: executorText.value || '请选择',
+    text: executorText.value || t('device.repairTaskPleaseSelect'),
     placeholder: !executorText.value,
     clickable: true,
   },
@@ -273,9 +275,9 @@ const activeOptions = computed(() => {
 });
 
 const activeOptionTitle = computed(() => {
-  if (activeOptionKey.value === 'alarmConfirm') return '报警确认';
-  if (activeOptionKey.value === 'processMode') return '处理方式';
-  if (activeOptionKey.value === 'bugRepairType') return '维修类型';
+  if (activeOptionKey.value === 'alarmConfirm') return t('device.alarm.deviceAlarmAlarmProcess.539155');
+  if (activeOptionKey.value === 'processMode') return t('device.alarm.deviceAlarmAlarmProcess.bf0146');
+  if (activeOptionKey.value === 'bugRepairType') return t('device.alarm.deviceAlarmAlarmProcess.898e92');
   return '';
 });
 
@@ -361,7 +363,7 @@ function buildFaultQuery() {
 
 async function loadFaultList() {
   if (!currentOrg.value.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   faultLoading.value = true;
@@ -371,7 +373,7 @@ async function loadFaultList() {
   } catch (error) {
     console.error('[报警处理] 加载故障列表失败:', error);
     faultList.value = [];
-    uni.showToast({ title: '加载故障信息失败', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.2de062'), icon: 'none' });
   } finally {
     faultLoading.value = false;
   }
@@ -437,7 +439,7 @@ function buildAccountQuery() {
 
 async function loadAccountList({ reset = false } = {}) {
   if (!currentOrg.value.uuid) {
-    uni.showToast({ title: '未获取到组织 UUID', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.eebe86'), icon: 'none' });
     return;
   }
   if (reset) {
@@ -462,7 +464,7 @@ async function loadAccountList({ reset = false } = {}) {
     console.error('[报警处理] 加载维修负责人失败:', error);
     if (reset) accountList.value = [];
     accountHasMore.value = false;
-    uni.showToast({ title: '加载维修负责人失败', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.61dc97'), icon: 'none' });
   } finally {
     loadingKey.value = false;
   }
@@ -499,7 +501,7 @@ async function handleSubmit() {
   if (!validateForm()) return;
 
   submitting.value = true;
-  uni.showLoading({ title: '提交中...' });
+  uni.showLoading({ title: t('device.alarm.deviceAlarmAlarmProcess.2a45fa') });
   try {
     const payload = alarmItems.value.map(buildSubmitItem);
     await API.deviceAlarm.batchUpdateAlarmEvents(payload);
@@ -507,11 +509,11 @@ async function handleSubmit() {
       ids: alarmItems.value.map(item => item.id),
       time: Date.now(),
     });
-    uni.showToast({ title: '处理成功', icon: 'success' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c08a1b'), icon: 'success' });
     setTimeout(navigateBack, 500);
   } catch (error) {
     console.error('[报警处理] 提交失败:', error);
-    uni.showToast({ title: extractErrorMessage(error) || '处理失败', icon: 'none' });
+    uni.showToast({ title: extractErrorMessage(error) || t('device.alarm.deviceAlarmAlarmProcess.0cceeb'), icon: 'none' });
   } finally {
     uni.hideLoading();
     submitting.value = false;
@@ -541,34 +543,34 @@ function buildSubmitItem(item) {
 
 function validateForm() {
   if (!alarmItems.value.length) {
-    uni.showToast({ title: '缺少报警事件', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
     return false;
   }
   if (!currentOrg.value.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return false;
   }
   if (!form.alarmConfirm) {
-    uni.showToast({ title: '请选择报警确认', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.91f3d9'), icon: 'none' });
     return false;
   }
   if (isFalseAlarm.value) {
     return true;
   }
   if (!form.faultEquipment?.id) {
-    uni.showToast({ title: '请选择设备', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskValidateEquipment'), icon: 'none' });
     return false;
   }
   if (!form.processMode) {
-    uni.showToast({ title: '请选择处理方式', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.0e0842'), icon: 'none' });
     return false;
   }
   if (form.processMode === 'LIERUJIHUA' && !form.bugRepairType) {
-    uni.showToast({ title: '请选择维修类型', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.7c3625'), icon: 'none' });
     return false;
   }
   if (form.processMode === 'LIERUJIHUA' && !form.executorAccount?.id) {
-    uni.showToast({ title: '请选择维修负责人', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.b0ee2a'), icon: 'none' });
     return false;
   }
   return true;
@@ -589,7 +591,7 @@ function initPageData() {
   uni.removeStorageSync(PROCESS_STORAGE_KEY);
   alarmItems.value = rows.map(normalizeAlarmItem).filter(item => item.id);
   if (!alarmItems.value.length) {
-    uni.showToast({ title: '缺少报警事件', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
     return;
   }
   const commonEquipment = resolveCommonEquipment(alarmItems.value);

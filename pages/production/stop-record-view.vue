@@ -22,9 +22,9 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 // Mose 开发
-const { t } = useI18n();
 
 // 存储与上下文常量
 const STOP_VIEW_STORAGE_PREFIX = 'stopRecordView:';

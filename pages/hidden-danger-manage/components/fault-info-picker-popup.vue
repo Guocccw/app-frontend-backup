@@ -8,7 +8,7 @@
           class="fip-search-input"
           type="text"
           confirm-type="search"
-          placeholder="请输入故障编号或故障名称"
+          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.2daa96')"
           placeholder-class="fip-search-ph"
           @confirm="onSearchConfirm"
         />
@@ -26,7 +26,7 @@
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="fip-empty">
-            <u-empty mode="list" text="暂无故障信息" margin-top="80" />
+            <u-empty mode="list" :text="$t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.8fec8c')" margin-top="80" />
           </view>
           <template v-else>
             <view
@@ -44,8 +44,8 @@
               </view>
             </view>
             <view v-if="list.length" class="fip-load-more">
-              <text v-if="loadMoreLoading" class="fip-load-more-txt">加载中...</text>
-              <text v-else-if="finished" class="fip-load-more-txt">没有更多了</text>
+              <text v-if="loadMoreLoading" class="fip-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76') }}</text>
+              <text v-else-if="finished" class="fip-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147') }}</text>
             </view>
           </template>
         </view>
@@ -58,7 +58,7 @@
           :hover-stay-time="100"
           @click="onConfirm"
         >
-          <text class="fip-confirm-btn-txt">确认</text>
+          <text class="fip-confirm-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
         </view>
       </view>
     </view>
@@ -66,8 +66,10 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
+const { t } = useI18n();
 
 const props = defineProps({
   show: {
@@ -227,7 +229,7 @@ const fetchFaultList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[fault-info-picker] load failed', err);
-    uni.showToast({ title: '加载故障信息失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.395787'), icon: 'none' });
     if (currentPage.value === 0) {
       list.value = [];
     }

@@ -1,3 +1,4 @@
+import { $t } from '@/locale/index.js';
 import { userInfoStore } from '@/stores/user.js';
 
 const MAX_INT_32 = 2147483647;
@@ -51,10 +52,10 @@ export function toDayStart(timestamp) {
 }
 
 export function getMaterialLabelFromMaintItem(maintItem) {
-  if (!maintItem) return '保养用料';
-  if (maintItem.type === 'RUNHUA') return '保养用料';
-  if (maintItem.name === '清洗') return '保养用料+备件';
-  return '备件';
+  if (!maintItem) return $t('device.maintenance.maintenanceUtilsEquipmentMaintItem.61eca1');
+  if (maintItem.type === 'RUNHUA') return $t('device.maintenance.maintenanceUtilsEquipmentMaintItem.61eca1');
+  if (maintItem.name === '清洗') return $t('device.maintenance.maintenanceUtilsEquipmentMaintItem.f1e402');
+  return $t('device.maintenance.maintenanceUtilsEquipmentMaintItem.56a0e2');
 }
 
 export function buildEquipmentMaintItemsQuery({ orgId, equipmentId, major, page = 0, size = 200 }) {

@@ -3,7 +3,7 @@
     <view class="task-card" hover-class="task-card--hover" @click="$emit('click', task)">
       <view class="task-card__main">
         <view class="task-title">
-          <text v-if="task.overdueLevel" class="task-title__overdue">【超期】</text>
+          <text v-if="task.overdueLevel" class="task-title__overdue">{{ $t('device.maintenance.maintenanceComponentsMaintenanceTaskCard.4364c7') }}</text>
           <text class="task-title__code">[{{ task.equipmentCode }}]</text>
           <text class="task-title__name">{{ task.equipmentName }}</text>
         </view>
@@ -14,11 +14,11 @@
 
       <view class="task-meta">
         <view class="task-meta__row">
-          <text class="task-meta__label">计划时间</text>
+          <text class="task-meta__label">{{ $t('device.inspectionPlannedTime') }}</text>
           <text class="task-meta__value">{{ task.scheduleTimeText }}</text>
         </view>
         <view v-if="task.showFinishLine || task.finishTimeText" class="task-meta__row">
-          <text class="task-meta__label">完工时间</text>
+          <text class="task-meta__label">{{ $t('device.inspectionFinishTime') }}</text>
           <text class="task-meta__value">{{ task.reportFinishTimeText || task.finishTimeText }}</text>
         </view>
       </view>
@@ -27,6 +27,9 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
+
 defineProps({
   task: {
     type: Object,

@@ -1,7 +1,7 @@
 <template>
   <view class="status-detail-page">
     <view class="status-detail-header app-gradient-header">
-      <custom-nav-bar title="设备状态明细" :show-back="true" bg-color="transparent" tint-color="#ffffff" :blur="false" />
+      <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceStatusDetail.2c89c9')" :show-back="true" bg-color="transparent" tint-color="#ffffff" :blur="false" />
 
       <view class="status-detail-toolbar">
         <view
@@ -12,7 +12,7 @@
         >
           <u-icon name="search" size="34rpx" color="#999999" />
           <text class="status-detail-search__text" :class="{ 'status-detail-search__text--placeholder': !currentNode.name }">
-            {{ currentNode.name || '请选择对象' }}
+            {{ currentNode.name || $t('device.taskStatSelectObject') }}
           </text>
           <view v-if="currentNode.id" class="status-detail-search__clear" @click.stop="clearObjectFilter">
             <u-icon name="close-circle" size="28rpx" color="#b5b5b5" />
@@ -53,12 +53,12 @@
         :fixed="false"
         :auto="false"
         :default-page-size="PAGE_SIZE"
-        empty-view-text="暂无设备状态数据"
+        :empty-view-text="$t('device.alarm.deviceAlarmDeviceStatusDetail.c72aab')"
         @query="queryList"
       >
         <view v-if="listLoadError && !deviceRows.length" class="status-detail-empty">
-          <text class="status-detail-error">{{ listErrorMessage || '设备状态加载失败' }}</text>
-          <text class="status-detail-retry" @click="reloadList">点击重试</text>
+          <text class="status-detail-error">{{ listErrorMessage || $t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7') }}</text>
+          <text class="status-detail-retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a') }}</text>
         </view>
 
         <view
@@ -84,7 +84,7 @@
 
     <custom-date-single-picker
       v-model:show="showDatePicker"
-      title="选择日期"
+      :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')"
       :type="dateSelection.type"
       :date="dateSelection.date"
       min-date="2020-01-01"
@@ -95,11 +95,13 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user';
 import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
 const DEFAULT_NODE_TYPE = 'ORG';
@@ -107,18 +109,18 @@ const PAGE_SIZE = 10;
 
 const STATUS_ORDER = ['NORMAL', 'WARNING', 'ALARM', 'STOP'];
 const statusTabs = [
-  { key: 'ALL', label: '全部' },
-  { key: 'NORMAL', label: '正常' },
-  { key: 'WARNING', label: '预警' },
-  { key: 'ALARM', label: '报警' },
-  { key: 'STOP', label: '停机' },
+  { key: 'ALL', label: t('device.all') },
+  { key: 'NORMAL', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00') },
+  { key: 'WARNING', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0') },
+  { key: 'ALARM', label: t('device.taskStatTabAlarm') },
+  { key: 'STOP', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480') },
 ];
 
 const STATUS_META = {
-  NORMAL: { label: '正常', severity: 0 },
-  WARNING: { label: '预警', severity: 1 },
-  ALARM: { label: '报警', severity: 2 },
-  STOP: { label: '停机', severity: 3 },
+  NORMAL: { label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), severity: 0 },
+  WARNING: { label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), severity: 1 },
+  ALARM: { label: t('device.taskStatTabAlarm'), severity: 2 },
+  STOP: { label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), severity: 3 },
 };
 
 const userStore = userInfoStore();
@@ -206,7 +208,7 @@ function buildRequestParams(status, pageNo, pageSize) {
 function openObjectSelector() {
   const org = getOrgNode();
   if (!org.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -296,14 +298,14 @@ function getDateRangeBySelection(type, dateText) {
 }
 
 function handleFabClick() {
-  uni.showToast({ title: '新增功能待接入', icon: 'none' });
+  uni.showToast({ title: t('device.alarm.deviceAlarmDeviceStatusDetail.9a969e'), icon: 'none' });
 }
 
 async function queryList(pageNo, pageSize) {
   const org = getOrgNode();
   if (!org.id) {
     listLoadError.value = true;
-    listErrorMessage.value = '未获取到组织信息';
+    listErrorMessage.value = t('device.repairTaskOrgMissing');
     pagingRef.value?.complete(false);
     return;
   }
@@ -324,8 +326,8 @@ async function queryList(pageNo, pageSize) {
     if (currentSeq !== requestSeq) return;
     console.error('[设备状态明细] 列表加载失败:', error);
     listLoadError.value = true;
-    listErrorMessage.value = '设备状态加载失败';
-    uni.showToast({ title: '设备状态加载失败', icon: 'none' });
+    listErrorMessage.value = t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7');
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }

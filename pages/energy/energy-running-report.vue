@@ -1,9 +1,9 @@
 <template>
-  <app-page-shell title="运行报告" page-class="running-report-page" header-class="running-report-page__header"
+  <app-page-shell :title="$t('energy.energyEnergyRunningReport.eea309')" page-class="running-report-page" header-class="running-report-page__header"
     @back="goBack">
     <template #header>
       <view class="line-selector" @click="openNodeSelector">
-        <text class="line-selector__text">{{ currentNodeName || '当前组织' }}</text>
+        <text class="line-selector__text">{{ currentNodeName || $t('energy.energyEnergyNodeSelector.0763f1') }}</text>
         <text class="line-selector__arrow">⌄</text>
       </view>
     </template>
@@ -15,24 +15,24 @@
       :fixed="false"
       :auto="false"
       :default-page-size="REPORT_PAGE_SIZE"
-      empty-view-text="暂无运行报告数据"
+      :empty-view-text="$t('energy.energyEnergyRunningReport.288e45')"
       @query="queryList"
     >
       <view class="filter-card">
         <view class="filter-row" @click="openRangePanel">
-          <text class="filter-label">范围</text>
+          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.db5b61') }}</text>
           <text class="filter-value">{{ currentRangeLabel }}</text>
           <text class="filter-arrow">›</text>
         </view>
         <view class="filter-row" @click="openRangePanel">
-          <text class="filter-label">计划日期</text>
+          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.76975a') }}</text>
           <text class="filter-value">{{ planDateText }}</text>
           <text class="filter-arrow">›</text>
         </view>
       </view>
 
       <view v-if="loadError" class="report-tip">
-        <text>加载失败，请稍后重试</text>
+        <text>{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</text>
       </view>
 
       <view v-for="item in reportCards" :key="item.id" class="report-card" @click="openReportDetail(item)">
@@ -58,9 +58,9 @@
     <view v-if="showRangePanel" class="range-mask" @click="closeRangePanel">
       <view class="range-panel" @click.stop>
         <view class="range-panel__header">
-          <text class="range-panel__cancel" @click="closeRangePanel">取消</text>
-          <text class="range-panel__title">计划日期</text>
-          <text class="range-panel__confirm" @click="confirmRangePanel">确定</text>
+          <text class="range-panel__cancel" @click="closeRangePanel">{{ $t('energy.energyEnergyPeakAvoidance.e59f6e') }}</text>
+          <text class="range-panel__title">{{ $t('energy.energyEnergyElectricityAnalysis.76975a') }}</text>
+          <text class="range-panel__confirm" @click="confirmRangePanel">{{ $t('energy.energyEnergyRunningReport.b8086e') }}</text>
         </view>
 
         <view class="range-grid">
@@ -73,13 +73,13 @@
         <view v-if="pendingRangeKey === 'custom'" class="custom-range">
           <picker mode="date" :value="pendingCustomStart" @change="onCustomStartChange">
             <view class="custom-date-row">
-              <text>开始日期</text>
+              <text>{{ $t('energy.energyEnergyRunningReport.61d552') }}</text>
               <text>{{ pendingCustomStart }}</text>
             </view>
           </picker>
           <picker mode="date" :value="pendingCustomEnd" @change="onCustomEndChange">
             <view class="custom-date-row">
-              <text>结束日期</text>
+              <text>{{ $t('energy.energyEnergyRunningReport.cf4762') }}</text>
               <text>{{ pendingCustomEnd }}</text>
             </view>
           </picker>
@@ -90,11 +90,14 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, nextTick, ref } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user.js'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue'
+const { t } = useI18n();
 
 const ENERGY_NODE_SELECTION_KEY = 'energyNodeSelection'
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail'
@@ -119,17 +122,17 @@ const REPORT_PAGE_SIZE = 10
 let reportFetchSeq = 0
 
 const rangeOptions = [
-  { key: 'today', label: '今天' },
-  { key: 'yesterday', label: '昨天' },
-  { key: 'last7', label: '近 7 天' },
-  { key: 'last30', label: '近 30 天' },
-  { key: 'month', label: '本月' },
-  { key: 'lastMonth', label: '上月' },
-  { key: 'custom', label: '自定义' }
+  { key: 'today', label: t('energy.energyEnergyElectricityAnalysis.a65f1f') },
+  { key: 'yesterday', label: t('energy.energyEnergyElectricityAnalysis.67da23') },
+  { key: 'last7', label: t('energy.rangeLast7Spaced') },
+  { key: 'last30', label: t('energy.rangeLast30Spaced') },
+  { key: 'month', label: t('energy.energyEnergyCompareDetail.6dd637') },
+  { key: 'lastMonth', label: t('energy.energyEnergyClass.0d28d4') },
+  { key: 'custom', label: t('energy.energyEnergyElectricityAnalysis.c65a8e') }
 ]
 
 const currentRangeLabel = computed(() => {
-  return rangeOptions.find(item => item.key === currentRangeKey.value)?.label || '本月'
+  return rangeOptions.find(item => item.key === currentRangeKey.value)?.label || t('energy.energyEnergyCompareDetail.6dd637')
 })
 const planDateText = computed(() => {
   return `${formatDateDisplay(currentDateRange.value.start)} -${formatDateDisplay(currentDateRange.value.end)}`
@@ -139,24 +142,24 @@ const reportCards = computed(() => {
   const rows = reportList.value || []
   return rows.map(row => {
     const equipment = row.eqtOrAreaDTO?.equipmentDTO || {}
-    const name = row.eqtOrAreaDTO?.name || equipment.name || '设备名称'
+    const name = row.eqtOrAreaDTO?.name || equipment.name || t('energy.energyEnergyPeakAvoidance.dc6842')
     const stopReport = row.stopReport || {}
     const stopCount = row.stopCount || {}
     const statusRows = [
       {
-        label: '系统停止',
+        label: t('energy.energyEnergyRunningReportDetail.1dd413'),
         duration: getFirstValue(stopReport, ['sysStopDuration']),
         rate: getFirstValue(stopReport, ['sysStopRate']),
         color: '#ff5a45'
       },
       {
-        label: '有效运行',
+        label: t('energy.energyEnergyRunningReport.34a3f9'),
         duration: getFirstValue(stopReport, ['effetcRunDuration', 'effectRunDuration', 'effectiveRunDuration']),
         rate: getFirstValue(stopReport, ['effetcRunRate', 'effectRunRate', 'effectiveRunRate']),
         color: '#35c99a'
       },
       {
-        label: '无效运行',
+        label: t('energy.energyEnergyRunningReportDetail.618991'),
         duration: getFirstValue(stopReport, ['ineffetcRunDuration', 'ineffectRunDuration', 'ineffectiveRunDuration']),
         rate: getFirstValue(stopReport, ['ineffetcRunRate', 'ineffectRunRate', 'ineffectiveRunRate']),
         color: '#f5a400'
@@ -165,7 +168,7 @@ const reportCards = computed(() => {
     return {
       id: row.eqtOrAreaDTO?.id || equipment.id || name,
       type: stopCount.type || row.eqtOrAreaDTO?.type || row.type || 'EQT',
-      code: equipment.code || '设备编码',
+      code: equipment.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616'),
       name,
       raw: row,
       stopReport,
@@ -218,11 +221,11 @@ const formatPower = value => {
 
 const formatDuration = value => {
   if (value === null || value === undefined || value === '') {
-    return '0分钟'
+    return t('energy.energyEnergyPeakAvoidanceDetail.1cda98')
   }
   const numberValue = Number(value)
   if (!Number.isFinite(numberValue) || numberValue <= 0) {
-    return '0分钟'
+    return t('energy.energyEnergyPeakAvoidanceDetail.1cda98')
   }
   const totalMinutes = Math.round(numberValue / 60000)
   const hours = Math.floor(totalMinutes / 60)
@@ -261,7 +264,7 @@ const buildGaugeOption = card => {
         top: '42%',
         z: 10,
         style: {
-          text: '运转率',
+          text: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'),
           fill: '#666666',
           fontSize: 13,
           textAlign: 'center'
@@ -411,7 +414,7 @@ const ensureDefaultNode = () => {
   if (currentNodeDataId.value) return
   const org = getDefaultOrgNode()
   currentNodeDataId.value = org.id
-  currentNodeName.value = org.name || '当前组织'
+  currentNodeName.value = org.name || t('energy.energyEnergyNodeSelector.0763f1')
   currentNodeType.value = org.type
 }
 
@@ -419,7 +422,7 @@ const openNodeSelector = () => {
   const org = getDefaultOrgNode()
   const orgId = org.id || currentNodeDataId.value
   if (!orgId) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
     return
   }
   uni.navigateTo({
@@ -429,7 +432,7 @@ const openNodeSelector = () => {
 
 const openReportDetail = item => {
   if (!item?.id) {
-    uni.showToast({ title: '缺少设备信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyRunningReport.0d820a'), icon: 'none' })
     return
   }
   const payload = {
@@ -448,7 +451,7 @@ const consumeNodeSelection = () => {
   if (!selection || !selection.id) return false
   uni.removeStorageSync(ENERGY_NODE_SELECTION_KEY)
   currentNodeDataId.value = String(selection.id)
-  currentNodeName.value = selection.name || '当前组织'
+  currentNodeName.value = selection.name || t('energy.energyEnergyNodeSelector.0763f1')
   currentNodeType.value = selection.type || 'AREA'
   return true
 }
@@ -547,7 +550,7 @@ const confirmRangePanel = () => {
     const start = parseDateInput(pendingCustomStart.value)
     const end = parseDateInput(pendingCustomEnd.value, true)
     if (start.getTime() > end.getTime()) {
-      uni.showToast({ title: '开始日期不能晚于结束日期', icon: 'none' })
+      uni.showToast({ title: t('energy.energyEnergyRunningReport.e9e712'), icon: 'none' })
       return
     }
     range = { start, end }
@@ -568,7 +571,7 @@ const reloadReportList = () => {
 const queryList = async pageNo => {
   ensureDefaultNode()
   if (!currentNodeDataId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
     pagingRef.value?.complete(false)
     return
   }
@@ -578,7 +581,7 @@ const queryList = async pageNo => {
 
   try {
     if (pageNo === 1) {
-      uni.showLoading({ title: '加载中...' })
+      uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
       loadError.value = false
     }
     const res = normalizeReportResponse(
@@ -599,7 +602,7 @@ const queryList = async pageNo => {
     if (pageNo === 1) {
       loadError.value = true
     } else {
-      uni.showToast({ title: '加载更多失败', icon: 'none' })
+      uni.showToast({ title: t('energy.energyEnergyRunningReport.b23412'), icon: 'none' })
     }
     pagingRef.value?.complete(false)
     refreshGaugeCharts()
@@ -624,7 +627,7 @@ const normalizeReportResponse = res => {
 const loadReportData = async ({ append = false } = {}) => {
   ensureDefaultNode()
   if (!currentNodeDataId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
     return
   }
 
@@ -649,7 +652,7 @@ const loadReportData = async ({ append = false } = {}) => {
 
   try {
     if (!append) {
-      uni.showLoading({ title: '加载中...' })
+      uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     }
     const res = normalizeReportResponse(
       await uni.$API.energy.getShutdownReportStatus(buildReportParams(requestPageNo))
@@ -698,7 +701,7 @@ const loadReportData = async ({ append = false } = {}) => {
       reportData.value = { list: [] }
       hasMore.value = false
     } else {
-      uni.showToast({ title: '加载更多失败', icon: 'none' })
+      uni.showToast({ title: t('energy.energyEnergyRunningReport.b23412'), icon: 'none' })
     }
     refreshGaugeCharts()
   } finally {
@@ -745,7 +748,7 @@ onShow(() => {
 <style scoped lang="scss">
 :deep(.running-report-page) {
   background: #f4f4f4;
-  padding-bottom: 0;
+padding-bottom: 0;
 }
 
 :deep(.running-report-page__header) {

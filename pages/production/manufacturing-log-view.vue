@@ -26,6 +26,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
+const { t } = useI18n();
 
 // 存储与上下文常量
 const STORAGE_PREFIX = 'manufacturingLogView:';
@@ -295,4 +296,3 @@ onUnload(() => {
   background: #f5f8ff;
 }
 </style>
-const { t } = useI18n();

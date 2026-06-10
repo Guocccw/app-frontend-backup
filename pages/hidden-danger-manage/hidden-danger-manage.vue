@@ -1,16 +1,16 @@
 <template>
   <view class="hd-page">
     <view class="hd-header app-gradient-header" :class="{ 'hd-header--gap': !filterVisible }">
-      <custom-nav-bar title="隐患记录" :showBack="true" bgColor="transparent" :tint-color="'#ffffff'" :blur="false" />
+      <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.890714')" :showBack="true" bgColor="transparent" :tint-color="'#ffffff'" :blur="false" />
 
       <view class="hd-search-row">
         <view class="hd-search-box">
           <u-icon class="hd-search-icon" name="search" size="32rpx" color="#999999" />
-          <input v-model="searchKeyword" class="hd-search-input" type="text" confirm-type="search" placeholder="查询"
+          <input v-model="searchKeyword" class="hd-search-input" type="text" confirm-type="search" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.2b3946')"
             placeholder-class="hd-search-ph" @confirm="onSearchConfirm" />
           <view class="hd-search-btn" hover-class="hd-search-btn--active" :hover-stay-time="100"
             @click="onSearchConfirm">
-            <text class="hd-search-btn-txt">搜索</text>
+            <text class="hd-search-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.f4b685') }}</text>
           </view>
         </view>
         <view class="hd-scan-wrap" hover-class="hd-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
@@ -37,7 +37,7 @@
 
       <view v-if="filterVisible" class="hd-filter-panel">
         <view class="hd-filter-section">
-          <text class="hd-filter-section-title">状态</text>
+          <text class="hd-filter-section-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.e71030') }}</text>
           <view class="hd-filter-tags">
             <view v-for="opt in statusOptions" :key="opt.value" class="hd-filter-tag"
               :class="{ 'hd-filter-tag--active': isDraftStatusActive(opt.value) }" hover-class="hd-filter-tag--hover"
@@ -49,11 +49,11 @@
         <view class="hd-filter-actions">
           <view class="hd-filter-btn-reset" hover-class="hd-filter-btn-reset--active" :hover-stay-time="100"
             @click="onFilterReset">
-            <text class="hd-filter-btn-reset-txt">重置</text>
+            <text class="hd-filter-btn-reset-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.6efa45') }}</text>
           </view>
           <view class="hd-filter-btn-confirm" hover-class="hd-filter-btn-confirm--active" :hover-stay-time="100"
             @click="onFilterConfirm">
-            <text class="hd-filter-btn-confirm-txt">确认</text>
+            <text class="hd-filter-btn-confirm-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
           </view>
         </view>
       </view>
@@ -67,7 +67,7 @@
         :fixed="false"
         :auto="false"
         :default-page-size="pageSize"
-        empty-view-text="暂无隐患记录"
+        :empty-view-text="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.166114')"
         @query="queryList"
         @scroll="onListScroll"
       >
@@ -81,8 +81,8 @@
               </view>
             </view>
             <view class="hd-card-meta">
-              <text class="hd-meta-item">当前节点 {{ item.nodeName }}</text>
-              <text class="hd-meta-item">发起人 {{ item.initiatorName }}</text>
+              <text class="hd-meta-item">{{ $t('ehs.hiddenDanger.currentNode', { name: item.nodeName }) }}</text>
+              <text class="hd-meta-item">{{ $t('ehs.hiddenDanger.initiator', { name: item.initiatorName }) }}</text>
             </view>
             <view class="hd-card-divider" />
             <view class="hd-card-foot">
@@ -107,10 +107,13 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref, computed, nextTick } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
+
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
@@ -132,10 +135,10 @@ const TAB_PROCESS_TODO_MAP = {
 };
 
 const tabs = ref([
-  { key: 'inewlyCreatedNum', label: '已发起', badge: '' },
-  { key: 'waitForMeNum', label: '待我处理', badge: '' },
-  { key: 'ihaveDealtWithNum', label: '已处理', badge: '' },
-  { key: 'makeACopyForMeNum', label: '抄送', badge: '' }
+  { key: 'inewlyCreatedNum', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.4750c7'), badge: '' },
+  { key: 'waitForMeNum', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.49f3f6'), badge: '' },
+  { key: 'ihaveDealtWithNum', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.d10ba9'), badge: '' },
+  { key: 'makeACopyForMeNum', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.d39ac8'), badge: '' }
 ]);
 
 /** 当前列表对应的 processTodo，与 activeTabIndex 同步 */
@@ -150,12 +153,12 @@ const recordList = ref([
 
 /** 状态筛选项：综合表示不过滤 */
 const statusOptions = [
-  { value: 'all', label: '综合' },
-  { value: 'XINJIAN', label: '新建' },
-  { value: 'TUIHUI', label: '已退回' },
-  { value: 'DAISHENHE', label: '待审核' },
-  { value: 'YICHULI', label: '已处理' },
-  { value: 'YIYANSHOU', label: '已验收' }
+  { value: 'all', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.036aa4') },
+  { value: 'XINJIAN', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.bf707f') },
+  { value: 'TUIHUI', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.30f225') },
+  { value: 'DAISHENHE', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.73aa5b') },
+  { value: 'YICHULI', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.d10ba9') },
+  { value: 'YIYANSHOU', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.e6f26e') }
 ];
 
 /** 隐患单状态码 -> 展示文案（与后端 BugReportStatus 一致） */
@@ -362,7 +365,7 @@ const onCardClick = (item) => {
 
   const statusKey = item?.statusKey;
   if (!statusKey) {
-    uni.showToast({ title: '当前状态暂不支持查看', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.c8664d'), icon: 'none' });
     return;
   }
 
@@ -382,7 +385,7 @@ const onCreateTap = () => {
   uni.navigateTo({
     url: '/pages/hidden-danger-manage/add-hidden-danger'
   });
-  // uni.showToast({ title: '新建隐患（待接入）', icon: 'none' });
+  // uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.502fd6'), icon: 'none' });
 };
 
 const onListScroll = (event) => {
@@ -421,7 +424,7 @@ const queryList = async (pageNo, pageSize) => {
     pagingRef.value?.complete(list);
   } catch (error) {
     console.error('[隐患记录] 列表加载失败:', error);
-    uni.showToast({ title: '加载隐患记录失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.42998f'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 };

@@ -1,14 +1,14 @@
 <template>
-  <app-page-shell title="避峰明细表" page-class="peak-avoidance-detail-page"
+  <app-page-shell :title="$t('energy.energyEnergyPeakAvoidanceDetail.06098d')" page-class="peak-avoidance-detail-page"
     header-class="peak-avoidance-detail-page__header" @back="goBack">
     <template #header>
-      <view class="device-title">【{{ detail.code || '设备编码' }}】 {{ detail.name || '名称' }}</view>
+      <view class="device-title">【{{ detail.code || $t('energy.energyEnergyPeakAvoidanceDetail.c27616') }}】 {{ detail.name || $t('energy.energyEnergyPeakAvoidanceDetail.d47985') }}</view>
     </template>
 
     <scroll-view class="detail-scroll" scroll-y>
       <view class="detail-card">
         <view class="date-row" @click="showDatePicker = true">
-          <text>日期</text>
+          <text>{{ $t('energy.energyEnergyClassDetail.0691df') }}</text>
           <text>{{ dateText || '--' }}</text>
           <text class="date-arrow">›</text>
         </view>
@@ -38,10 +38,13 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyPeriodPicker from '@/components/energy-period-picker/energy-period-picker.vue'
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
 const detail = ref({})
@@ -54,37 +57,37 @@ const rate = computed(() => drillingRate.value || detail.value.rate || {})
 const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
 
 const summaryRows = computed(() => [
-  { label: '日历时长', value: formatDuration(rate.value.calendarDuration) },
-  { label: '运行时长', value: formatDuration(rate.value.runningTime) },
-  { label: '运转率', value: formatPercent(rate.value.operationRate) },
-  { label: '避峰率', value: formatPercent(rate.value.peakAvoidanceRate) },
-  { label: '用平率', value: formatPercent(rate.value.utilizationRate) },
-  { label: '用谷率', value: formatPercent(rate.value.grainUtilizationRate) },
+  { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.calendarDuration) },
+  { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.runningTime) },
+  { label: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'), value: formatPercent(rate.value.operationRate) },
+  { label: t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b'), value: formatPercent(rate.value.peakAvoidanceRate) },
+  { label: t('energy.energyEnergyPeakAvoidanceDetail.f8d69e'), value: formatPercent(rate.value.utilizationRate) },
+  { label: t('energy.energyEnergyPeakAvoidanceDetail.b3ff49'), value: formatPercent(rate.value.grainUtilizationRate) },
 ])
 
 const detailGroups = computed(() => [
   {
-    title: '峰尖',
+    title: t('energy.energyEnergyPeakAvoidanceDetail.fb31a8'),
     rows: [
-      { label: '日历时长', value: formatDuration(rate.value.peakTipCalendarDuration) },
-      { label: '运行时长', value: formatDuration(rate.value.peakTipRunningTime) },
-      { label: '差值', value: formatDuration(rate.value.peakTipDifference), warn: true },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.peakTipCalendarDuration) },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.peakTipRunningTime) },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.498393'), value: formatDuration(rate.value.peakTipDifference), warn: true },
     ],
   },
   {
     title: '谷',
     rows: [
-      { label: '日历时长', value: formatDuration(rate.value.valleyCalendarDuration) },
-      { label: '运行时长', value: formatDuration(rate.value.valleyRunningTime) },
-      { label: '差值', value: formatDuration(rate.value.valleyDifference), warn: true },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.valleyCalendarDuration) },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.valleyRunningTime) },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.498393'), value: formatDuration(rate.value.valleyDifference), warn: true },
     ],
   },
   {
     title: '平',
     rows: [
-      { label: '日历时长', value: formatDuration(rate.value.levelCalendarDuration) },
-      { label: '运行时长', value: formatDuration(rate.value.levelRunningTime) },
-      { label: '差值', value: formatDuration(rate.value.levelDifference), warn: true },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.levelCalendarDuration) },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.levelRunningTime) },
+      { label: t('energy.energyEnergyPeakAvoidanceDetail.498393'), value: formatDuration(rate.value.levelDifference), warn: true },
     ],
   },
 ])
@@ -103,7 +106,7 @@ function formatPercent(value) {
 function formatDuration(value) {
   const seconds = Number(value)
   if (!Number.isFinite(seconds)) return '--'
-  if (seconds <= 0) return '0分钟'
+  if (seconds <= 0) return t('energy.energyEnergyPeakAvoidanceDetail.1cda98')
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
@@ -132,7 +135,7 @@ function getQueryDate() {
 async function loadDrillingRate() {
   if (!detail.value.id) return
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceDrilling({
       type: detail.value.type || 'EQT',
       id: detail.value.id,
@@ -142,7 +145,7 @@ async function loadDrillingRate() {
     drillingRate.value = res?.data?.current || null
   } catch (error) {
     console.warn('[避峰明细] 加载钻取数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   } finally {
     uni.hideLoading()
   }
@@ -177,7 +180,7 @@ onLoad(() => {
 <style scoped lang="scss">
 :deep(.peak-avoidance-detail-page) {
   background: #f2f2f2;
-  padding-bottom: 0;
+padding-bottom: 0;
 }
 
 :deep(.peak-avoidance-detail-page__header) {

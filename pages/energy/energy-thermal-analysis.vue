@@ -1,13 +1,13 @@
 <template>
   <app-page-shell
-    title="热工分析"
+    :title="$t('energy.energyEnergyThermalAnalysis.e7e4b0')"
     page-class="thermal-analysis-page"
     @back="goBack"
   >
     <template #header>
       <energy-filter-bar
         :selector-text="currentConfigName"
-        selector-placeholder="请选择热工配置"
+        :selector-placeholder="$t('energy.energyEnergyThermalAnalysis.4c6813')"
         :date-text="currentDate"
         :tabs="timeTabs"
         :active-tab="activeTab"
@@ -19,8 +19,8 @@
       />
     </template>
 
-    <energy-card title="热工趋势" card-class="trend-card">
-      <view v-if="!hasRows && !loading" class="empty-state">暂无数据</view>
+    <energy-card :title="$t('energy.energyEnergyThermalAnalysis.2e5252')" card-class="trend-card">
+      <view v-if="!hasRows && !loading" class="empty-state">{{ $t('energy.energyEnergyClass.6141ee') }}</view>
       <view v-else class="chart-box">
         <l-echart ref="trendChartRef"></l-echart>
       </view>
@@ -51,9 +51,9 @@
       <scroll-view scroll-x class="table-scroll">
         <view class="thermal-table">
           <view class="table-row table-head">
-            <view class="table-cell time-cell">时间</view>
-            <view class="table-cell metric-cell">熟料台时（t/h）</view>
-            <view class="table-cell metric-cell">吨熟料散热（KJ/kg）</view>
+            <view class="table-cell time-cell">{{ $t('energy.energyEnergyThermalAnalysis.9afeda') }}</view>
+            <view class="table-cell metric-cell">{{ $t('energy.energyEnergyThermalAnalysis.ce81d6') }}</view>
+            <view class="table-cell metric-cell">{{ $t('energy.energyEnergyThermalAnalysis.9890b6') }}</view>
             <view class="table-cell action-cell"></view>
           </view>
           <view
@@ -69,7 +69,7 @@
           </view>
         </view>
       </scroll-view>
-      <view v-if="!detailRows.length && !loading" class="empty-state table-empty">暂无明细数据</view>
+      <view v-if="!detailRows.length && !loading" class="empty-state table-empty">{{ $t('energy.energyEnergyThermalAnalysis.f546d4') }}</view>
     </energy-card>
 
     <u-picker
@@ -89,6 +89,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, nextTick, ref } from 'vue'
 import * as echarts from 'echarts'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
@@ -100,6 +102,7 @@ import {
   formatEnergyDisplayDate,
   parseEnergyPickerDate
 } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 const defaultConfigId = '709429079757049857'
 const userStore = userInfoStore()
@@ -119,15 +122,15 @@ const trendChartRef = ref(null)
 const dateDefaultIndex = ref([0, 0])
 
 const statRows = [
-  { key: 'Max', label: '最大' },
-  { key: 'Min', label: '最小' },
-  { key: 'Avg', label: '平均' },
-  { key: 'Std', label: '标准差' }
+  { key: 'Max', label: t('energy.energyEnergyThermalAnalysis.9c518e') },
+  { key: 'Min', label: t('energy.energyEnergyThermalAnalysis.4de5b1') },
+  { key: 'Avg', label: t('energy.energyEnergyClassDetail.13b793') },
+  { key: 'Std', label: t('energy.energyEnergyThermalAnalysis.1c276b') }
 ]
 
 const summaryCards = [
-  { key: 'clinker', title: '熟料台时', unit: '（t/h）' },
-  { key: 'sanre_ton', title: '吨熟料散热', unit: '（KJ/kg）' }
+  { key: 'clinker', title: t('energy.energyEnergyThermalAnalysis.3d7391'), unit: '（t/h）' },
+  { key: 'sanre_ton', title: t('energy.energyEnergyThermalAnalysis.00867c'), unit: '（KJ/kg）' }
 ]
 
 const orgId = computed(() =>
@@ -479,7 +482,7 @@ const loadThermalConfigs = async () => {
     configList.value = list.map(item => ({
       ...item,
       id: String(item.id),
-      name: item.name || '未命名配置',
+      name: item.name || t('energy.energyEnergyThermalAnalysis.bb9080'),
       detailDTOS: Array.isArray(item.detailDTOS) ? item.detailDTOS : []
     }))
     const first = configList.value[0]
@@ -487,7 +490,7 @@ const loadThermalConfigs = async () => {
     currentConfigName.value = first.name
   } catch (error) {
     console.error('加载热工配置失败:', error)
-    uni.showToast({ title: '加载热工配置失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyThermalAnalysis.92cefb'), icon: 'none' })
   }
 }
 
@@ -495,7 +498,7 @@ const loadAnalyseData = async () => {
   if (!currentConfigId.value) return
   loading.value = true
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = await uni.$API.energy.getThermalConfigAnalyse({
       datetime: currentDatetime.value,
       configId: currentConfigId.value,
@@ -506,7 +509,7 @@ const loadAnalyseData = async () => {
   } catch (error) {
     console.error('加载热工分析失败:', error)
     analyseData.value = {}
-    uni.showToast({ title: '加载热工分析失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyThermalAnalysis.1383eb'), icon: 'none' })
   } finally {
     loading.value = false
     uni.hideLoading()
@@ -527,7 +530,7 @@ const onConfigConfirm = event => {
 const onDateConfirm = event => {
   const selectedDate = parseEnergyPickerDate(pickerType.value, event.value)
   if (Number.isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: '日期选择无效', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
     showDatePicker.value = false
     return
   }

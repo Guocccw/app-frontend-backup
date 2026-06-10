@@ -1,14 +1,14 @@
 <template>
-  <app-page-shell title="热工明细" page-class="thermal-detail-page" header-class="thermal-detail-header" @back="goBack">
+  <app-page-shell :title="$t('energy.energyEnergyThermalDetail.75a8dc')" page-class="thermal-detail-page" header-class="thermal-detail-header" @back="goBack">
     <view class="detail-content">
       <view class="top-card">
         <view class="info-row">
-          <text class="label">台时</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.b16185') }}</text>
           <text class="value">{{ clinker }}</text>
           <text class="unit">t/h</text>
         </view>
         <view class="info-row">
-          <text class="label">时间</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalAnalysis.9afeda') }}</text>
           <text class="value">{{ displayTime }}</text>
           <text class="unit"></text>
         </view>
@@ -16,16 +16,16 @@
 
       <view class="section-card">
         <view class="section-title">
-          <text>合计</text>
+          <text>{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
           <text>{{ totalLength }}</text>
         </view>
         <view class="info-row">
-          <text class="label">散热量</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.6772cb') }}</text>
           <text class="value">{{ totalHeat }}</text>
           <text class="unit">KJ/h</text>
         </view>
         <view class="info-row">
-          <text class="label">吨熟料散热量</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.379df5') }}</text>
           <text class="value">{{ sanreTon }}</text>
           <text class="unit">KJ/kg</text>
         </view>
@@ -37,24 +37,27 @@
           <text>{{ segment.length }}</text>
         </view>
         <view class="info-row">
-          <text class="label">温度</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.3d0b91') }}</text>
           <text class="value">{{ segment.temperature }}</text>
           <text class="unit">℃</text>
         </view>
         <view class="info-row">
-          <text class="label">散热量</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.6772cb') }}</text>
           <text class="value">{{ segment.heat }}</text>
           <text class="unit">KJ/h</text>
         </view>
       </view>
-      <view v-if="!segments.length" class="empty-state">暂无热工段数据</view>
+      <view v-if="!segments.length" class="empty-state">{{ $t('energy.energyEnergyThermalDetail.be9d23') }}</view>
     </view>
   </app-page-shell>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+const { t } = useI18n();
 
 const routeTime = ref('')
 const clinker = ref('--')

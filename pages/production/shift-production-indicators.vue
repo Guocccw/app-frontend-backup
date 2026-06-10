@@ -92,9 +92,9 @@
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
+const { t } = useI18n();
 
 // Mose 开发
-const { t } = useI18n();
 // 页面状态
 const loading = ref(false);
 const errorMessage = ref('');

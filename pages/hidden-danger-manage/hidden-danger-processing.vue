@@ -1,6 +1,6 @@
 <template>
   <view class="hdr-page" :class="{ 'hdr-page--footer': workflowButtons.length }">
-    <custom-nav-bar title="隐患审核" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <view class="hdr-tabs">
       <view v-for="tab in pageTabs" :key="tab.key" class="hdr-tab"
@@ -17,7 +17,7 @@
             @click="sectionExpanded.info = !sectionExpanded.info">
             <view class="hdr-section-title-wrap">
               <view class="hdr-section-bar" />
-              <text class="hdr-section-title">隐患信息</text>
+              <text class="hdr-section-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d') }}</text>
             </view>
             <u-icon :name="sectionExpanded.info ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
           </view>
@@ -26,14 +26,14 @@
             <view class="hdr-field">
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
-                <text class="hdr-field-label">设备</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465') }}</text>
               </view>
               <text class="hdr-field-value">{{ infoData.equipment || '—' }}</text>
             </view>
 
             <view class="hdr-field">
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">故障部位</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823') }}</text>
               </view>
               <text class="hdr-field-value" :class="{ 'hdr-field-value--empty': !infoData.faultPart }">
                 {{ infoData.faultPart || '—' }}
@@ -48,7 +48,7 @@
             </view>
 
             <view class="hdr-field hdr-field--block">
-              <text class="hdr-field-label">症状</text>
+              <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591') }}</text>
               <view class="hdr-field-block-value">
                 <text v-if="infoData.symptom" class="hdr-field-value hdr-field-value--multiline">
                   {{ infoData.symptom }}
@@ -79,7 +79,7 @@
             @click="sectionExpanded.audit = !sectionExpanded.audit">
             <view class="hdr-section-title-wrap">
               <view class="hdr-section-bar" />
-              <text class="hdr-section-title">隐患审核</text>
+              <text class="hdr-section-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e') }}</text>
             </view>
             <u-icon :name="sectionExpanded.audit ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
           </view>
@@ -89,7 +89,7 @@
               @click="openProcessMethodPicker">
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
-                <text class="hdr-field-label">处理方式</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.822b8e') }}</text>
                 <view class="hdr-tip-icon" hover-class="hdr-tip-icon--hover" :hover-stay-time="100"
                   @click.stop="onProcessMethodTip">
                   <u-icon name="question-circle" size="28rpx" color="#cccccc" />
@@ -97,7 +97,7 @@
               </view>
               <view class="hdr-field-value-row">
                 <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.processMethod }">
-                  {{ auditForm.processMethod || '请选择' }}
+                  {{ auditForm.processMethod || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
@@ -106,7 +106,7 @@
             <view class="hdr-field hdr-field--repair">
               <view class="hdr-field-label-row">
                 <text class="hdr-required">*</text>
-                <text class="hdr-field-label">维修类型</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.905dfb') }}</text>
               </view>
               <view class="hdr-repair-group">
                 <view v-for="opt in repairTypeOptions" :key="opt.value" class="hdr-repair-pill"
@@ -120,11 +120,11 @@
             <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
               @click="openAuditSpecialtyPicker">
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">专业</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae') }}</text>
               </view>
               <view class="hdr-field-value-row">
                 <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.specialty }">
-                  {{ auditForm.specialty || '请选择' }}
+                  {{ auditForm.specialty || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
@@ -133,11 +133,11 @@
             <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
               @click="onSelectFaultInfo">
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">故障信息</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d65956') }}</text>
               </view>
               <view class="hdr-field-value-row">
                 <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.faultInfo }">
-                  {{ auditForm.faultInfo || '请选择' }}
+                  {{ auditForm.faultInfo || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
@@ -146,19 +146,19 @@
             <view class="hdr-field hdr-field--select" hover-class="hdr-field--hover" :hover-stay-time="100"
               @click="onSelectMaintLeader">
               <view class="hdr-field-label-row">
-                <text class="hdr-field-label">维修负责人</text>
+                <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.4710e3') }}</text>
               </view>
               <view class="hdr-field-value-row">
                 <text class="hdr-field-placeholder" :class="{ 'hdr-field-value--filled': auditForm.maintLeader }">
-                  {{ auditForm.maintLeader || '请选择' }}
+                  {{ auditForm.maintLeader || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
             </view>
 
             <view class="hdr-field hdr-field--block">
-              <text class="hdr-field-label">技术建议</text>
-              <textarea v-model="auditForm.techAdvice" class="hdr-textarea" placeholder="请输入"
+              <text class="hdr-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d6d3e3') }}</text>
+              <textarea v-model="auditForm.techAdvice" class="hdr-textarea" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.b9018a')"
                 placeholder-class="hdr-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
             </view>
           </view>
@@ -185,23 +185,23 @@
     <u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
       @close="onCloseRejectPopup">
       <view class="hdr-reject-popup">
-        <text class="hdr-reject-title">{{ pendingAction?.operateName || '退回' }}</text>
-        <textarea v-model="rejectComment" class="hdr-reject-input" placeholder="请输入处理意见"
+        <text class="hdr-reject-title">{{ pendingAction?.operateName || $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4') }}</text>
+        <textarea v-model="rejectComment" class="hdr-reject-input" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.7929ac')"
           placeholder-class="hdr-reject-ph" maxlength="500" :show-confirm-bar="false" />
         <view class="hdr-reject-actions">
           <view class="hdr-reject-btn hdr-reject-btn--ghost" hover-class="hdr-reject-btn--active" :hover-stay-time="100"
             @click="onCloseRejectPopup">
-            <text class="hdr-reject-btn-txt hdr-reject-btn-txt--ghost">取消</text>
+            <text class="hdr-reject-btn-txt hdr-reject-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.8a8eae') }}</text>
           </view>
           <view class="hdr-reject-btn hdr-reject-btn--primary" hover-class="hdr-reject-btn--active" :hover-stay-time="100"
             @click="onConfirmReject">
-            <text class="hdr-reject-btn-txt">确认</text>
+            <text class="hdr-reject-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" title="转交处理人" :default-user="transferDefaultUser"
+    <org-account-picker-popup :show="transferPickerShow" :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')" :default-user="transferDefaultUser"
       @close="transferPickerShow = false" @confirm="onTransferConfirm" />
 
     <!-- 处理方式帮助：居中弹窗 -->
@@ -209,7 +209,7 @@
       :close-on-click-overlay="true" @close="onCloseProcessMethodTip">
       <view class="hdr-method-tip">
         <view class="hdr-method-tip-head">
-          <text class="hdr-method-tip-title">处理方式帮助提示</text>
+          <text class="hdr-method-tip-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.d5c806') }}</text>
           <view class="hdr-method-tip-close" hover-class="hdr-method-tip-close--hover" :hover-stay-time="100"
             @click="onCloseProcessMethodTip">
             <u-icon name="close" size="32rpx" color="#cccccc" />
@@ -234,7 +234,7 @@
       @close="onCloseFlowAuditPopup">
       <view class="hdr-flow-popup">
         <view class="hdr-flow-popup-head">
-          <text class="hdr-flow-popup-title">流程审核</text>
+          <text class="hdr-flow-popup-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.3b27c1') }}</text>
           <view class="hdr-flow-popup-close" hover-class="hdr-flow-popup-close--hover" :hover-stay-time="100"
             @click="onCloseFlowAuditPopup">
             <u-icon name="close" size="36rpx" color="#999999" />
@@ -243,22 +243,22 @@
 
         <view class="hdr-flow-popup-body">
           <view class="hdr-flow-audit-bar">
-            <text class="hdr-flow-audit-label">审核人</text>
+            <text class="hdr-flow-audit-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa3dfc') }}</text>
             <text class="hdr-flow-audit-add" hover-class="hdr-flow-audit-add--hover" :hover-stay-time="100"
               @click="onAddFlowAuditor">
-              + 添加审核人
+              {{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.c37849') }}
             </text>
           </view>
 
           <view v-for="item in flowAuditDraft.auditors" :key="item.id" class="hdr-flow-auditor-row"
             hover-class="hdr-flow-auditor-row--hover" :hover-stay-time="100" @click="toggleFlowAuditor(item.id)">
-            <text class="hdr-flow-auditor-txt">{{ item.name }} 部门：{{ item.dept }}</text>
+            <text class="hdr-flow-auditor-txt">{{ $t('ehs.hiddenDanger.auditorDept', { name: item.name, dept: item.dept }) }}</text>
             <view class="hdr-flow-check" :class="{ 'hdr-flow-check--on': item.selected }">
               <u-icon v-if="item.selected" name="checkbox-mark" size="22rpx" color="#ffffff" />
             </view>
           </view>
 
-          <text class="hdr-flow-opinion-label">处理意见</text>
+          <text class="hdr-flow-opinion-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.4796cc') }}</text>
           <textarea v-model="flowAuditDraft.comment" class="hdr-flow-opinion-input" placeholder=""
             placeholder-class="hdr-flow-opinion-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false" />
         </view>
@@ -266,11 +266,11 @@
         <view class="hdr-flow-popup-foot">
           <view class="hdr-flow-popup-btn hdr-flow-popup-btn--ghost" hover-class="hdr-flow-popup-btn--active"
             :hover-stay-time="100" @click="onCloseFlowAuditPopup">
-            <text class="hdr-flow-popup-btn-txt hdr-flow-popup-btn-txt--ghost">取消</text>
+            <text class="hdr-flow-popup-btn-txt hdr-flow-popup-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.8a8eae') }}</text>
           </view>
           <view class="hdr-flow-popup-btn hdr-flow-popup-btn--primary" hover-class="hdr-flow-popup-btn--active"
             :hover-stay-time="100" @click="onConfirmFlowAudit">
-            <text class="hdr-flow-popup-btn-txt">确认</text>
+            <text class="hdr-flow-popup-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
           </view>
         </view>
       </view>
@@ -279,6 +279,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api/index.js';
 import { buildBugReportOssDownloadUrl } from './utils/bug-report-attachment.js';
@@ -292,6 +293,7 @@ import {
   isPrimaryWorkflowButton
 } from './utils/bug-report-workflow.js';
 import { userInfoStore } from '@/stores/user';
+const { t } = useI18n();
 
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
@@ -308,8 +310,8 @@ const ENUM_LABEL = {
 };
 
 const pageTabs = [
-  { key: 'detail', label: '隐患详情' },
-  { key: 'progress', label: '执行进度' }
+  { key: 'detail', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.ba2dfc') },
+  { key: 'progress', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.708e2e') }
 ];
 
 const activeTabKey = ref('detail');
@@ -347,11 +349,11 @@ const infoData = ref({
 });
 
 const infoPlainRows = computed(() => [
-  { key: 'discoverer', label: '发现人', value: infoData.value.discoverer },
-  { key: 'discoverTime', label: '发现时间', value: infoData.value.discoverTime },
-  { key: 'discoverPlace', label: '发现地点', value: infoData.value.discoverPlace },
-  { key: 'specialty', label: '专业', value: infoData.value.specialty },
-  { key: 'expectedTime', label: '期望处理时间', value: infoData.value.expectedTime }
+  { key: 'discoverer', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'), value: infoData.value.discoverer },
+  { key: 'discoverTime', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'), value: infoData.value.discoverTime },
+  { key: 'discoverPlace', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'), value: infoData.value.discoverPlace },
+  { key: 'specialty', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: infoData.value.specialty },
+  { key: 'expectedTime', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'), value: infoData.value.expectedTime }
 ]);
 
 /** 审核表单：提交前校验处理方式、维修类型 */
@@ -365,8 +367,8 @@ const auditForm = reactive({
 });
 
 const repairTypeOptions = [
-  { value: 'repair', label: '维修' },
-  { value: 'maintain', label: '保养' }
+  { value: 'repair', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.04ad5c') },
+  { value: 'maintain', label: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.4be94d') }
 ];
 
 const processMethodPickerShow = ref(false);
@@ -414,7 +416,7 @@ const markListNeedRefresh = () => {
 };
 
 const finishWorkflowSuccess = (message) => {
-  uni.showToast({ title: message || '提交成功', icon: 'success' });
+  uni.showToast({ title: message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'), icon: 'success' });
   markListNeedRefresh();
   setTimeout(() => {
     uni.navigateBack();
@@ -430,7 +432,7 @@ const submitWorkflow = async ({ button, comment, handlers }) => {
     handlers
   });
   if (res?.status !== 'success') {
-    throw new Error(res?.message || '流程提交失败');
+    throw new Error(res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7e19df'));
   }
   return res;
 };
@@ -443,12 +445,12 @@ const onWorkflowAction = async (button) => {
 
   if (operateVal === 'tongyi' || operateVal === 'faqi') {
     isSubmitting.value = true;
-    uni.showLoading({ title: '提交中...', mask: true });
+    uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
     try {
       await submitWorkflow({ button });
-      finishWorkflowSuccess(button.operateName || '提交成功');
+      finishWorkflowSuccess(button.operateName || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'));
     } catch (err) {
-      uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+      uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'), icon: 'none' });
     } finally {
       uni.hideLoading();
       isSubmitting.value = false;
@@ -480,16 +482,16 @@ const onConfirmReject = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
       comment: rejectComment.value
     });
     rejectPopupShow.value = false;
-    finishWorkflowSuccess(pendingAction.value.operateName || '已退回');
+    finishWorkflowSuccess(pendingAction.value.operateName || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.30f225'));
   } catch (err) {
-    uni.showToast({ title: err?.message || '退回失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.736540'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -507,15 +509,15 @@ const onTransferConfirm = async (user) => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
   try {
     await submitWorkflow({
       button: pendingAction.value,
       handlers: [{ userIds: [user.id] }]
     });
-    finishWorkflowSuccess(pendingAction.value.operateName || '转交成功');
+    finishWorkflowSuccess(pendingAction.value.operateName || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.eb50fc'));
   } catch (err) {
-    uni.showToast({ title: err?.message || '转交失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.a58928'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -556,11 +558,11 @@ const onAuditSpecialtyConfirm = (e) => {
 };
 
 const onSelectFaultInfo = () => {
-  uni.showToast({ title: '选择故障信息（待接入）', icon: 'none' });
+  uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.f5b88c'), icon: 'none' });
 };
 
 const onSelectMaintLeader = () => {
-  uni.showToast({ title: '选择维修负责人（待接入）', icon: 'none' });
+  uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.dd41fe'), icon: 'none' });
 };
 
 const onAudioTap = () => {
@@ -578,29 +580,29 @@ const onPreviewImage = (urls, index) => {
 /** 提交审核前校验必填，避免接口侧无效请求 */
 const validateAuditForm = () => {
   if (!auditForm.processMethod) {
-    uni.showToast({ title: '请选择处理方式', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa'), icon: 'none' });
     return false;
   }
   if (!auditForm.repairType) {
-    uni.showToast({ title: '请选择维修类型', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266'), icon: 'none' });
     return false;
   }
   return true;
 };
 
 const onTransfer = () => {
-  uni.showToast({ title: '转交（待接入）', icon: 'none' });
+  uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.992002'), icon: 'none' });
 };
 
 const onReturn = () => {
   uni.showModal({
-    title: '提示',
-    content: '确认退回该隐患？',
+    title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
+    content: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.e3f1a2'),
     success: (res) => {
       if (!res.confirm) {
         return;
       }
-      uni.showToast({ title: '退回（待接入）', icon: 'none' });
+      uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.52ac50'), icon: 'none' });
     }
   });
 };
@@ -627,7 +629,7 @@ const onAddFlowAuditor = () => {
   const existsIds = flowAuditDraft.auditors.map((item) => item.id);
   const candidate = AUDITOR_CANDIDATE_POOL.find((item) => !existsIds.includes(item.id));
   if (!candidate) {
-    uni.showToast({ title: '暂无可添加的审核人', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.0b592b'), icon: 'none' });
     return;
   }
   flowAuditDraft.auditors.push({
@@ -639,7 +641,7 @@ const onAddFlowAuditor = () => {
 const validateFlowAuditDraft = () => {
   const selectedCount = flowAuditDraft.auditors.filter((item) => item.selected).length;
   if (selectedCount === 0) {
-    uni.showToast({ title: '请选择审核人', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.3fe8b8'), icon: 'none' });
     return false;
   }
   return true;
@@ -790,15 +792,15 @@ const applyPageData = (raw) => {
 
 const loadReportsInfo = async () => {
   if (!recordId.value) {
-    uni.showToast({ title: '缺少隐患记录 ID', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.886749'), icon: 'none' });
     return;
   }
 
-  uni.showLoading({ title: '加载中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76'), mask: true });
   try {
     const res = await API.hiddenDanger.getReportsInfo(recordId.value);
     if (res?.status !== 'success' || !res?.data) {
-      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      uni.showToast({ title: res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'), icon: 'none' });
       return;
     }
     applyPageData(res.data);
@@ -814,7 +816,7 @@ const loadReportsInfo = async () => {
     }
   } catch (err) {
     console.error('[hidden-danger-processing] load detail failed', err);
-    uni.showToast({ title: '加载隐患详情失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'), icon: 'none' });
   } finally {
     uni.hideLoading();
   }

@@ -1,7 +1,7 @@
 <template>
   <view class="page-container">
     <view class="header-bg app-gradient-header">
-      <custom-nav-bar title="绩效报表" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
+      <custom-nav-bar :title="$t('energy.energyEnergyClassDetail.41c6a4')" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
 
       <view class="filter-section">
         <view class="date-selector" @click="showDatePicker = true">
@@ -15,18 +15,18 @@
       <view class="report-card" v-for="(group, gIndex) in reportList" :key="gIndex">
 
         <view class="table-column-header">
-          <text class="col-item">日期</text>
-          <text class="col-item">班别</text>
-          <text class="col-item">考核项A</text>
-          <text class="col-item">考核项A</text>
-          <text class="col-item">考核项A</text>
-          <text class="col-item">考核项A</text>
+          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.0691df') }}</text>
+          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.b536b5') }}</text>
+          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
+          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
+          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
+          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
         </view>
 
         <view class="group-header-row">
           <text class="group-name">{{ group.name }}</text>
           <view class="group-info-right">
-            <text class="score-label">得分：{{ group.score }}</text>
+            <text class="score-label">{{ $t('energy.scoreValue', { score: group.score }) }}</text>
             <text class="more-toggle" @click="toggleExpand(gIndex)">
               {{ group.expanded ? '收起' : '更多' }}
             </text>
@@ -44,7 +44,7 @@
           </view>
 
           <view class="data-row average-row">
-            <text class="td-item avg-label">平均</text>
+            <text class="td-item avg-label">{{ $t('energy.energyEnergyClassDetail.13b793') }}</text>
             <text class="td-item"></text> <text class="td-item avg-val">XXXXX</text>
             <text class="td-item avg-val">XXXXX</text>
             <text class="td-item avg-val">XXXXX</text>
@@ -59,7 +59,10 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { ref, reactive } from 'vue'
+const { t } = useI18n();
 
 // 状态管理
 const currentDate = ref('2025年5月')
@@ -105,7 +108,7 @@ const onDateConfirm = (e) => {
 <style scoped lang="scss">
 .page-container {
   min-height: 100vh;
-  background-color: #F5F7FA;
+background-color: #F5F7FA;
 }
 
 /* 顶部复用样式 */

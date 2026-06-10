@@ -41,8 +41,9 @@
 // Mose 开发
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-// 存储键与页面标题映射
 const { t } = useI18n();
+
+// 存储键与页面标题映射
 const SELECTION_KEY = 'abnormalReportSelection';
 const titleMap = {
   area: 'system.abnormalSelectorArea',

@@ -1,3 +1,4 @@
+import { $t } from '@/locale/index.js';
 import { API } from '@/api/index.js';
 import {
   BUG_REPORT_BUSINESS_KEY,
@@ -171,17 +172,17 @@ export const applyAuditFormToReport = (
 export const validateAuditPayload = (auditForm, leadingAccount) => {
   const processMode = PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod];
   if (!processMode) {
-    return { ok: false, message: '请选择处理方式' };
+    return { ok: false, message: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa') };
   }
   if (
     !isDealedProcessMode(processMode) &&
     !leadingAccount?.id &&
     !auditForm.maintLeader
   ) {
-    return { ok: false, message: '请选择维修负责人' };
+    return { ok: false, message: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportWorkflow.ebcdc5') };
   }
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
-    return { ok: false, message: '请选择维修类型' };
+    return { ok: false, message: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266') };
   }
   return { ok: true };
 };

@@ -25,8 +25,10 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref } from 'vue';
 import ProductionPanelMenuNode from './components/production-panel-menu-node.vue';
+const { t } = useI18n();
 
 // Mose 开发
 // 存储与上下文常量

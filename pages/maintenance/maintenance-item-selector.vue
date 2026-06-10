@@ -1,45 +1,46 @@
 <template>
   <view class="selector-page">
-    <custom-nav-bar title="选择保养项目" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.maintenance.maintenanceMaintenanceItemSelector.01a05d')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="equipment-bar">
       <text class="equipment-title">{{ equipmentLabel }}</text>
       <view class="create-btn" @tap="openCreate">
         <uni-icons type="plus" size="16" color="#1778FD"></uni-icons>
-        <text>新增项目</text>
+        <text>{{ $t('device.maintenance.maintenanceMaintenanceDispatch.73d131') }}</text>
       </view>
     </view>
 
     <view class="search-box">
       <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-      <input v-model="keyword" class="search-input" placeholder="搜索部位、方式或描述" confirm-type="search" />
+      <input v-model="keyword" class="search-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemSelector.995b6e')" confirm-type="search" />
     </view>
 
     <scroll-view scroll-y class="item-scroll">
-      <view v-if="loading" class="empty-state">加载中...</view>
-      <view v-else-if="!filteredItems.length" class="empty-state">暂无保养项目</view>
+      <view v-if="loading" class="empty-state">{{ $t('device.loading') }}</view>
+      <view v-else-if="!filteredItems.length" class="empty-state">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
 
       <view v-for="item in filteredItems" :key="item.localKey" class="item-row" @tap="toggleItem(item)">
         <view class="item-main">
           <view class="item-head">
-            <text class="item-part">{{ item.part || '未填写部位' }}</text>
+            <text class="item-part">{{ item.part || $t('device.maintenance.maintenanceMaintenanceItemSelector.f23a11') }}</text>
             <text class="item-type">{{ item.typeLabel }}</text>
           </view>
           <text class="item-desc">{{ item.description || buildItemDescription(item) }}</text>
-          <text class="item-meta">{{ item.method || '未填写方式' }} · {{ item.materialLabel }} · {{ item.pointCount || 0 }} 点</text>
+          <text class="item-meta">{{ item.method || $t('device.maintenance.maintenanceMaintenanceItemSelector.2d62ce') }} · {{ item.materialLabel }} · {{ item.pointCount || 0 }} 点</text>
         </view>
         <uni-icons :type="isChecked(item) ? 'checkbox-filled' : 'circle'" size="20" :color="isChecked(item) ? '#1778FD' : '#c6ceda'"></uni-icons>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetSelection">重置</button>
-      <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmSelection">确认</button>
+      <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetSelection">{{ $t('device.reset') }}</button>
+      <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmSelection">{{ $t('device.confirm') }}</button>
     </view>
   </view>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import { API } from '@/api/index.js';
 import {
@@ -48,6 +49,7 @@ import {
   getCurrentOrgId,
   normalizeEquipmentMaintItem,
 } from './utils/equipment-maint-item.js';
+const { t } = useI18n();
 
 const ITEM_DRAFT_KEY = 'maintenanceItemDraft';
 const ITEM_SELECTION_KEY = 'maintenanceDispatchItemSelection';
@@ -62,8 +64,8 @@ const loading = ref(false);
 const consumedCreatedTime = ref(0);
 
 const equipmentLabel = computed(() => {
-  if (!equipment.value) return '未选择设备';
-  return `【${equipment.value.code || '设备编号'}】${equipment.value.name || '设备名称'}`;
+  if (!equipment.value) return t('device.maintenance.maintenanceMaintenanceItemSelector.3de89d');
+  return `【${equipment.value.code || t('device.deviceCode')}】${equipment.value.name || t('device.deviceName')}`;
 });
 
 const filteredItems = computed(() => {
@@ -90,7 +92,7 @@ async function loadItems() {
   if (!equipment.value) return;
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   loading.value = true;
@@ -179,7 +181,7 @@ function confirmSelection() {
 
 function openCreate() {
   if (!equipment.value) {
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
     return;
   }
   uni.setStorageSync(ITEM_DRAFT_KEY, {

@@ -1,8 +1,8 @@
 <template>
-  <app-page-shell title="班组绩效" page-class="energy-class-page" header-class="energy-class-page__header"
+  <app-page-shell :title="$t('energy.energyEnergyClass.0080c5')" page-class="energy-class-page" header-class="energy-class-page__header"
     @back="goBack">
     <template #header>
-      <energy-filter-bar :selector-text="currentDeptName" selector-placeholder="原料制备" :date-text="currentDate"
+      <energy-filter-bar :selector-text="currentDeptName" :selector-placeholder="$t('energy.energyEnergyClass.f7ce74')" :date-text="currentDate"
         :tabs="timeTabs" :active-tab="activeTab" selector-variant="ghost" time-variant="solid" :date-emphasis="true"
         @selector-click="showDeptPicker = true" @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
     </template>
@@ -17,7 +17,7 @@
       <!-- 空数据提示 -->
       <view v-if="tableData.length === 0" class="empty-state">
         <image class="empty-icon" src="/static/image/home/empty.png" mode="aspectFit" />
-        <text class="empty-text">暂无数据</text>
+        <text class="empty-text">{{ $t('energy.energyEnergyClass.6141ee') }}</text>
       </view>
 
       <view v-else class="chart-wrapper">
@@ -31,10 +31,10 @@
       <view v-if="tableData.length > 0" class="btn-group">
         <view :class="['btn-item', dateRangeType === 'lastMonth' ? 'active' : '']"
           @click="onDateRangeChange('lastMonth')">
-          上月</view>
-        <view :class="['btn-item', dateRangeType === 'month' ? 'active' : '']" @click="onDateRangeChange('month')">月数据
+          {{ $t('energy.energyEnergyClass.0d28d4') }}</view>
+        <view :class="['btn-item', dateRangeType === 'month' ? 'active' : '']" @click="onDateRangeChange('month')">{{ $t('energy.energyEnergyClass.e7d600') }}
         </view>
-        <view :class="['btn-item', dateRangeType === 'year' ? 'active' : '']" @click="onDateRangeChange('year')">年数据
+        <view :class="['btn-item', dateRangeType === 'year' ? 'active' : '']" @click="onDateRangeChange('year')">{{ $t('energy.energyEnergyClass.e29f12') }}
         </view>
       </view>
     </energy-card>
@@ -42,7 +42,7 @@
     <energy-card card-class="podium-card">
       <!-- 空数据提示 -->
       <view v-if="rankingData.length === 0" class="empty-state small">
-        <text class="empty-text">暂无排名数据</text>
+        <text class="empty-text">{{ $t('energy.energyEnergyClass.df04d2') }}</text>
       </view>
 
       <view v-else class="podium-wrapper">
@@ -61,20 +61,20 @@
     <energy-card card-class="table-card">
       <!-- 空数据提示 -->
       <view v-if="tableData.length === 0" class="empty-state small">
-        <text class="empty-text">暂无表格数据</text>
+        <text class="empty-text">{{ $t('energy.energyEnergyClass.d6d818') }}</text>
       </view>
 
       <view v-else>
         <view class="table-header">
-          <view class="th flex-2">项目</view>
+          <view class="th flex-2">{{ $t('energy.energyEnergyClass.67d3ae') }}</view>
           <view v-for="(header, index) in tableHeaders" :key="index" class="th">{{ header }}</view>
         </view>
 
         <view class="table-body">
           <view class="table-row" v-for="(item, index) in tableData" :key="index">
-            <view class="td flex-2">{{ item.project || '考核项目' }}</view>
+            <view class="td flex-2">{{ item.project || $t('energy.energyEnergyClass.351053') }}</view>
             <view v-for="(header, hIndex) in tableHeaders" :key="hIndex" class="td"
-              :class="{ 'status-text': item[header] === '未开始' || item[header] === null || item[header] === '' }">
+              :class="{ 'status-text': item[header] === t('energy.energyEnergyClass.43543c') || item[header] === null || item[header] === '' }">
               {{ item[header] || '-' }}
             </view>
           </view>
@@ -91,6 +91,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { ref, reactive, onMounted, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import { getAreaTree, getTeamPerformance } from '@/api/modules/energy.js'
@@ -100,6 +102,7 @@ import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
 import EnergyCard from '@/components/energy-card/energy-card.vue'
 import { buildEnergyDatePickerState } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 // 用户信息
 const userStore = userInfoStore()
@@ -131,9 +134,9 @@ const currentProjectIndex = ref(0)
 // 当前显示的项目名称
 const currentProjectName = computed(() => {
   if (tableData.value.length > 0) {
-    return tableData.value[currentProjectIndex.value]?.project || '考核项目'
+    return tableData.value[currentProjectIndex.value]?.project || t('energy.energyEnergyClass.351053')
   }
-  return '考核项目'
+  return t('energy.energyEnergyClass.351053')
 })
 
 // 排名数据
@@ -209,7 +212,7 @@ const initChart = () => {
 const updateChart = (data) => {
   const names = data.map(item => item.name)
   const values = data.map(item => {
-    if (item.value === '未开始' || item.value === null) {
+    if (item.value === t('energy.energyEnergyClass.43543c') || item.value === null) {
       return 0
     }
     return Number(item.value) || 0
@@ -500,7 +503,7 @@ onMounted(() => {
 <style scoped lang="scss">
 .energy-class-page {
   min-height: 100vh;
-  background-color: #F8FAFF;
+background-color: #F8FAFF;
   padding-bottom: 40rpx;
 }
 

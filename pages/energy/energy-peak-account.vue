@@ -1,7 +1,7 @@
 <template>
   <view class="page-container">
     <view class="bill-header app-gradient-header">
-      <custom-nav-bar title="电费账单" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
+      <custom-nav-bar :title="$t('energy.energyEnergyPeakAccount.3e33e1')" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
 
       <view class="header-section">
         <view class="line-info" v-if="currentLineName">
@@ -18,11 +18,11 @@
       <view class="summary-card">
         <view class="summary-header">
           <view class="summary-col">
-            <text class="label">总电量（kWh）</text>
+            <text class="label">{{ $t('energy.energyEnergyPeakAccount.dc58f0') }}</text>
             <text class="value">{{ formatNumber(summaryData.totalKwh) }}</text>
           </view>
           <view class="summary-col">
-            <text class="label">总电费（元）</text>
+            <text class="label">{{ $t('energy.energyEnergyPeakAccount.e1eddf') }}</text>
             <text class="value">{{ formatNumber(summaryData.totalExpense) }}</text>
           </view>
         </view>
@@ -47,7 +47,7 @@
       </view>
 
       <view class="trend-section">
-        <view class="section-title">峰谷电费走势</view>
+        <view class="section-title">{{ $t('energy.energyEnergyPeakAccount.031569') }}</view>
 
         <view class="chart-box">
           <l-echart ref="trendChartRef"></l-echart>
@@ -72,9 +72,11 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref, reactive, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
+const { t } = useI18n();
 
 defineOptions({
   inheritAttrs: false
@@ -102,10 +104,10 @@ const summaryData = reactive({
 
 // 峰尖谷平列表
 const peakValleyList = ref([
-  { label: '峰', kwh: 0, expense: 0, icon: '/static/image/energy-bill/peak.svg' },
-  { label: '尖', kwh: 0, expense: 0, icon: '/static/image/energy-bill/tip.svg' },
-  { label: '谷', kwh: 0, expense: 0, icon: '/static/image/energy-bill/valley.svg' },
-  { label: '平', kwh: 0, expense: 0, icon: '/static/image/energy-bill/flat.svg' }
+  { label: t('energy.periodPeak'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/peak.svg' },
+  { label: t('energy.periodTip'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/tip.svg' },
+  { label: t('energy.periodValley'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/valley.svg' },
+  { label: t('energy.periodFlat'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/flat.svg' }
 ])
 
 // 列表数据（电费账单详情）
@@ -128,7 +130,7 @@ const loadData = async () => {
     return
   }
 
-  uni.showLoading({ title: '加载中...' })
+  uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
 
   try {
     const params = {
@@ -155,10 +157,10 @@ const loadData = async () => {
 
       // 更新峰尖谷平列表
       peakValleyList.value = [
-        { label: '峰', kwh: data.ftotalKwh || 0, expense: data.ftotalExpense || 0, icon: '/static/image/energy-bill/peak.svg' },
-        { label: '尖', kwh: data.jtotalKwh || 0, expense: data.jtotalExpense || 0, icon: '/static/image/energy-bill/tip.svg' },
-        { label: '谷', kwh: data.gtotalKwh || 0, expense: data.gtotalExpense || 0, icon: '/static/image/energy-bill/valley.svg' },
-        { label: '平', kwh: data.ptotalKwh || 0, expense: data.ptotalExpense || 0, icon: '/static/image/energy-bill/flat.svg' }
+        { label: t('energy.periodPeak'), kwh: data.ftotalKwh || 0, expense: data.ftotalExpense || 0, icon: '/static/image/energy-bill/peak.svg' },
+        { label: t('energy.periodTip'), kwh: data.jtotalKwh || 0, expense: data.jtotalExpense || 0, icon: '/static/image/energy-bill/tip.svg' },
+        { label: t('energy.periodValley'), kwh: data.gtotalKwh || 0, expense: data.gtotalExpense || 0, icon: '/static/image/energy-bill/valley.svg' },
+        { label: t('energy.periodFlat'), kwh: data.ptotalKwh || 0, expense: data.ptotalExpense || 0, icon: '/static/image/energy-bill/flat.svg' }
       ]
     }
 
@@ -195,7 +197,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   }
 }
 
@@ -236,7 +238,8 @@ const initChart = () => {
           }
         }]
       };
-      chart.setOption(option);
+
+chart.setOption(option);
     });
   });
 }
@@ -296,7 +299,7 @@ onLoad(() => {
   if (currentNodeId.value) {
     loadData()
   } else {
-    uni.showToast({ title: '缺少产线信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyPeakAccount.8adc0e'), icon: 'none' })
   }
 })
 </script>

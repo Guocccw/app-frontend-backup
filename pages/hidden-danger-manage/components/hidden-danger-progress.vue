@@ -1,17 +1,17 @@
 <template>
   <view class="hdp">
     <view v-if="loading" class="hdp-state">
-      <text class="hdp-state-txt">加载中...</text>
+      <text class="hdp-state-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76') }}</text>
     </view>
     <view v-else-if="!steps.length" class="hdp-state">
-      <u-empty mode="list" text="暂无执行进度" margin-top="80" />
+      <u-empty mode="list" :text="$t('ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.f8e631')" margin-top="80" />
     </view>
     <view v-else class="hdp-panel">
       <view class="hdp-head" hover-class="hdp-head--hover" :hover-stay-time="100" @click="expanded = !expanded">
         <view class="hdp-head-icon">
           <u-icon name="clock-fill" size="32rpx" color="#ffffff" />
         </view>
-        <text class="hdp-head-title">设备隐患</text>
+        <text class="hdp-head-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.c079ef') }}</text>
         <u-icon :name="expanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
       </view>
 
@@ -46,12 +46,14 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import {
   BUG_REPORT_PROGRESS_SOURCE,
   mapWorkFlowProgressSteps,
 } from '../utils/bug-report-progress.js';
+const { t } = useI18n();
 
 const props = defineProps({
   recordId: {
@@ -88,7 +90,7 @@ const loadProgress = async () => {
   } catch (err) {
     console.error('[hidden-danger-progress] load failed', err);
     steps.value = [];
-    uni.showToast({ title: '加载执行进度失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.9c40ab'), icon: 'none' });
   } finally {
     loading.value = false;
   }

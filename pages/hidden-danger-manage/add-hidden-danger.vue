@@ -1,6 +1,6 @@
 <template>
   <view class="hda-page hda-page--footer">
-    <custom-nav-bar title="隐患登记" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <scroll-view class="hda-scroll" scroll-y :show-scrollbar="false">
       <view class="hda-content">
@@ -9,7 +9,7 @@
             @click="isSectionExpanded = !isSectionExpanded">
             <view class="hda-section-title-wrap">
               <view class="hda-section-bar" />
-              <text class="hda-section-title">基础信息</text>
+              <text class="hda-section-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453') }}</text>
             </view>
             <u-icon :name="isSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
           </view>
@@ -18,13 +18,13 @@
             <view class="hda-field hda-field--equipment">
               <view class="hda-field-label-row">
                 <text class="hda-required">*</text>
-                <text class="hda-field-label">设备</text>
+                <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465') }}</text>
               </view>
               <view class="hda-field-value-wrap">
                 <view class="hda-field-select" hover-class="hda-field--hover" :hover-stay-time="100"
                   @click="onSelectEquipment">
                   <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.equipmentLabel }">
-                    {{ form.equipmentLabel || '扫码/选择设备' }}
+                    {{ form.equipmentLabel || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9dde64') }}
                   </text>
                 </view>
                 <view class="hda-scan-btn" hover-class="hda-scan-btn--hover" :hover-stay-time="100"
@@ -39,60 +39,60 @@
               :class="{ 'hda-fields-after-equipment--locked': !hasEquipmentSelected }">
               <view class="hda-field">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">故障部位</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823') }}</text>
                 </view>
-                <input v-model="form.faultPosition" class="hda-input" type="text" placeholder="最多输入50个字"
+                <input v-model="form.faultPosition" class="hda-input" type="text" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
                   placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
               </view>
 
               <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
                 :hover-stay-time="100" @click="openDatetimePicker('findDate')">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">发现时间</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6') }}</text>
                 </view>
                 <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.findDate }">
-                  {{ form.findDate || '请输入时间' }}
+                  {{ form.findDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3001a9') }}
                 </text>
               </view>
 
               <view class="hda-field">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">发现地点</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9') }}</text>
                 </view>
 
-                <input v-model="form.findAreaName" class="hda-input" type="text" placeholder="最多输入50个字"
+                <input v-model="form.findAreaName" class="hda-input" type="text" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
                   placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
               </view>
 
               <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
                 :hover-stay-time="100" @click="openSpecialtyPicker">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">专业</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae') }}</text>
                 </view>
                 <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.specialty }">
-                  {{ form.specialty || '请选择' }}
+                  {{ form.specialty || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
                 </text>
               </view>
 
               <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
                 :hover-stay-time="100" @click="openDatetimePicker('expectDate')">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">期望处理时间</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8') }}</text>
                 </view>
                 <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.expectDate }">
-                  {{ form.expectDate || '请选择' }}
+                  {{ form.expectDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
                 </text>
               </view>
 
               <view class="hda-field hda-field--block">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label hda-field-label--block">症状</text>
-                  <text v-if="isRecording" class="hda-recording-tip">录音中...</text>
+                  <text class="hda-field-label hda-field-label--block">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591') }}</text>
+                  <text v-if="isRecording" class="hda-recording-tip">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30133c') }}</text>
                 </view>
                 <view class="hda-symptom-block">
                   <view class="hda-symptom-input">
                     <textarea v-model="form.description" class="hda-textarea"
-                      :placeholder="hasEquipmentSelected ? '请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报' : '请先选择设备'"
+                      :placeholder="hasEquipmentSelected ? $t('ehs.hiddenDanger.descPlaceholderWithMedia') : $t('ehs.hiddenDanger.selectEquipmentFirst')"
                       placeholder-class="hda-textarea-ph" maxlength="500" :show-confirm-bar="false" :auto-height="false"
                       :disabled="!hasEquipmentSelected" />
                     <view v-if="form.images.length" class="hda-images">
@@ -122,14 +122,14 @@
                     <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
                       :hover-stay-time="100" @click="onChooseImage">
                       <u-icon name="camera-fill" size="32rpx" color="#006fff" />
-                      <text class="hda-media-btn-txt">上传照片</text>
+                      <text class="hda-media-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30c707') }}</text>
                     </view>
                     <view v-if="!form.audioPath" class="hda-media-btn"
                       :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''" :hover-stay-time="100"
                       @touchstart.stop.prevent="onVoiceTouchStart" @touchend.stop.prevent="onVoiceTouchEnd"
                       @touchcancel.stop.prevent="onVoiceTouchCancel">
                       <u-icon name="mic" size="32rpx" color="#006fff" />
-                      <text class="hda-media-btn-txt">语音录入</text>
+                      <text class="hda-media-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d1c793') }}</text>
                     </view>
                   </view>
                 </view>
@@ -147,16 +147,16 @@
         :class="{ 'hda-footer-btn--disabled': !hasEquipmentSelected || isSubmitting }"
         :hover-class="hasEquipmentSelected && !isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100"
         @click="onSave">
-        <text class="hda-footer-btn-txt">保存</text>
+        <text class="hda-footer-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cc0da') }}</text>
       </view>
       <template v-else-if="showSubmitDelete">
         <view class="hda-footer-btn hda-footer-btn--ghost" hover-class="hda-footer-btn--active" :hover-stay-time="100"
           @click="onDelete">
-          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">删除</text>
+          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a39d0') }}</text>
         </view>
         <view class="hda-footer-btn hda-footer-btn--primary" :class="{ 'hda-footer-btn--disabled': isSubmitting }"
           :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100" @click="onSubmitReport">
-          <text class="hda-footer-btn-txt">{{ submitWorkflowButton?.operateName || '提交上报' }}</text>
+          <text class="hda-footer-btn-txt">{{ submitWorkflowButton?.operateName || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.c00948') }}</text>
         </view>
       </template>
     </view>
@@ -170,6 +170,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { reactive, ref, computed } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
@@ -190,6 +191,7 @@ import {
   shouldShowBugReportSave,
   shouldShowBugReportSubmit,
 } from './utils/bug-report-workflow.js';
+const { t } = useI18n();
 
 const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
@@ -265,7 +267,7 @@ const hasEquipmentSelected = computed(() => !!(selectedEquipment.value?.id || fo
 
 const ensureEquipmentSelected = () => {
   if (!hasEquipmentSelected.value) {
-    uni.showToast({ title: '请先选择设备', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.584773'), icon: 'none' });
     return false;
   }
   return true;
@@ -273,11 +275,11 @@ const ensureEquipmentSelected = () => {
 
 // u-picker columns 为「列」的二维数组；对象项用 key-name 指定展示字段
 const SPECIALTY_OPTIONS = [
-  { value: '', label: '不限' },
-  { value: 'JIXIE', label: '机械' },
-  { value: 'GONGYI', label: '工艺' },
-  { value: 'DIANQI', label: '电气' },
-  { value: 'OTHER', label: '其他' },
+  { value: '', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e76fa1') },
+  { value: 'JIXIE', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.241801') },
+  { value: 'GONGYI', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e780c5') },
+  { value: 'DIANQI', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.279ccf') },
+  { value: 'OTHER', label: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.b41ebf') },
 ];
 const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 
@@ -351,18 +353,18 @@ const loadRecordDetail = async (id) => {
   if (!id) {
     return;
   }
-  uni.showLoading({ title: '加载中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76'), mask: true });
   try {
     const res = await API.hiddenDanger.getReportsInfo(id);
     if (res?.status !== 'success' || !res?.data) {
-      uni.showToast({ title: res?.message || '加载隐患详情失败', icon: 'none' });
+      uni.showToast({ title: res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'), icon: 'none' });
       return;
     }
     applyDetailToForm(res.data);
     await loadWorkflow();
   } catch (err) {
     console.error('[add-hidden-danger] load detail failed', err);
-    uni.showToast({ title: '加载失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.33a097'), icon: 'none' });
   } finally {
     uni.hideLoading();
   }
@@ -427,7 +429,7 @@ const onSelectEquipment = () => {
   uni.navigateTo({
     url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
-      uni.showToast({ title: '打开选择设备失败', icon: 'none' });
+      uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.95e6e4'), icon: 'none' });
     },
   });
 };
@@ -474,7 +476,7 @@ const onScanEquipment = () => {
   // uni.navigateTo({
   //   url: '/pages/mine/scan/code',
   //   fail: () => {
-  //     uni.showToast({ title: '扫码（待接入）', icon: 'none' });
+  //     uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e41a72'), icon: 'none' });
   //   },
   // });
 
@@ -566,7 +568,7 @@ const audioRecorder = createBugReportAudioRecorder({
     }
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     if (durationSec < 1) {
-      uni.showToast({ title: '录音时间太短', icon: 'none' });
+      uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.14176f'), icon: 'none' });
       return;
     }
     syncFormAudio(audioRecorder.buildLocalAudioItem(res));
@@ -584,7 +586,7 @@ const onVoiceTouchStart = () => {
     return;
   }
   if (form.audioPath) {
-    uni.showToast({ title: '请先删除已有录音', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.1173de'), icon: 'none' });
     return;
   }
   audioRecorder.stopPlayback();
@@ -610,8 +612,8 @@ const onAudioTap = () => {
 
 const onDeleteAudio = () => {
   uni.showModal({
-    title: '提示',
-    content: '确认删除吗？',
+    title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
+    content: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cd0d3'),
     confirmColor: '#006fff',
     success: (res) => {
       if (!res.confirm) {
@@ -703,15 +705,15 @@ const resetForm = () => {
 
 const onDelete = () => {
   uni.showModal({
-    title: '提示',
-    content: '确定删除当前登记内容？',
+    title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
+    content: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.b5163c'),
     confirmColor: '#006fff',
     success: async (res) => {
       if (!res.confirm) {
         return;
       }
       if (recordId.value) {
-        uni.showLoading({ title: '删除中...', mask: true });
+        uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.1c6630'), mask: true });
         try {
           // const withdrawRes = await API.hiddenDanger.goWithdraw({ id: recordId.value });
           console.log('recordId.value++++是的是的是的是的___+++++', recordId.value);
@@ -719,21 +721,21 @@ const onDelete = () => {
           //  return
           const deleteRes = await API.hiddenDanger.deleteReport({ id: recordId.value });
           if (deleteRes?.status !== 'success') {
-            uni.showToast({ title: deleteRes?.message || '删除失败', icon: 'none' });
+            uni.showToast({ title: deleteRes?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.4acd9f'), icon: 'none' });
             return;
           }
-          uni.showToast({ title: '删除成功', icon: 'success' });
+          uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.6de645'), icon: 'success' });
           resetForm();
           // 回列表后由列表页 onShow 读取并刷新
           uni.setStorageSync('hiddenDangerListNeedRefresh', true);
           uni.navigateBack({
             fail: () => {
-              uni.showToast({ title: '已删除', icon: 'none' });
+              uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.286275'), icon: 'none' });
             },
           });
         } catch (err) {
           console.error('[add-hidden-danger] delete failed', err);
-          uni.showToast({ title: '删除失败', icon: 'none' });
+          uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.4acd9f'), icon: 'none' });
         } finally {
           uni.hideLoading();
         }
@@ -742,7 +744,7 @@ const onDelete = () => {
       resetForm();
       uni.navigateBack({
         fail: () => {
-          uni.showToast({ title: '已清空', icon: 'none' });
+          uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.64de26'), icon: 'none' });
         },
       });
     },
@@ -757,12 +759,12 @@ const validateForm = () => {
     const expectTs = parseDatetimeToTimestamp(form.expectDate);
     const findTs = parseDatetimeToTimestamp(form.findDate);
     if (expectTs != null && findTs != null && expectTs <= findTs) {
-      uni.showToast({ title: '期望处理时间必须大于发现时间', icon: 'none' });
+      uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.f6117e'), icon: 'none' });
       return false;
     }
   }
   if (!String(form.description || '').trim()) {
-    uni.showToast({ title: '请填写症状', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.50124a'), icon: 'none' });
     return false;
   }
   return true;
@@ -835,7 +837,7 @@ const onSave = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '保存中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d57dc5'), mask: true });
   try {
     await uploadFormAttachments();
     const params = buildFormParams('XINJIAN');
@@ -844,13 +846,13 @@ const onSave = async () => {
       : await API.hiddenDanger.createBugReport(params);
     if (res.status === 'success') {
       await applySaveSuccess(res.data);
-      uni.showToast({ title: '保存成功', icon: 'success' });
+      uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.65d6ad'), icon: 'success' });
     } else {
-      uni.showToast({ title: res?.message || '保存失败', icon: 'none' });
+      uni.showToast({ title: res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a5b62'), icon: 'none' });
     }
   } catch (err) {
     console.error('[add-hidden-danger] save failed', err);
-    uni.showToast({ title: err?.message || '保存失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a5b62'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;
@@ -863,22 +865,22 @@ const onSubmitReport = async () => {
   }
   const button = submitWorkflowButton.value;
   if (!button) {
-    uni.showToast({ title: '当前不可提交上报', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.cc3b32'), icon: 'none' });
     return;
   }
   if (!recordId.value) {
-    uni.showToast({ title: '请先保存', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.663e93'), icon: 'none' });
     return;
   }
   if (!validateForm()) {
     return;
   }
   if (!workFlowDef.value) {
-    uni.showToast({ title: '工作流未就绪，请稍后重试', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.169203'), icon: 'none' });
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: '提交中...', mask: true });
+  uni.showLoading({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
   try {
     await uploadFormAttachments();
     const params = {
@@ -895,7 +897,7 @@ const onSubmitReport = async () => {
 
     const res = await API.hiddenDanger.updateReport(params);
     if (res?.status !== 'success') {
-      uni.showToast({ title: res?.message || '提交失败', icon: 'none' });
+      uni.showToast({ title: res?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'), icon: 'none' });
       return;
     }
 
@@ -908,7 +910,7 @@ const onSubmitReport = async () => {
       report: detailItem.value,
     });
     if (wfRes?.status === 'success') {
-      uni.showToast({ title: button.operateName || '提交成功', icon: 'success' });
+      uni.showToast({ title: button.operateName || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'), icon: 'success' });
       uni.setStorageSync('hiddenDangerListNeedRefresh', true);
       uni.navigateBack({
         fail: () => {
@@ -916,11 +918,11 @@ const onSubmitReport = async () => {
         },
       });
     } else {
-      uni.showToast({ title: wfRes?.message || '流程提交失败', icon: 'none' });
+      uni.showToast({ title: wfRes?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7e19df'), icon: 'none' });
     }
   } catch (err) {
     console.error('[add-hidden-danger] submit failed', err);
-    uni.showToast({ title: err?.message || '提交失败', icon: 'none' });
+    uni.showToast({ title: err?.message || t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'), icon: 'none' });
   } finally {
     uni.hideLoading();
     isSubmitting.value = false;

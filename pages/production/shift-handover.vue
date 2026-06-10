@@ -158,11 +158,11 @@ import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
 
 // Mose 开发
 // 存储与上下文常量
 const userStore = userInfoStore();
-const { t } = useI18n();
 
 // 页面状态
 const shiftTree = ref(null);

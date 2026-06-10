@@ -219,6 +219,7 @@ import { showConfirmModal } from '@/utils/modal.js';
 import ShiftRecordTimeline from './components/shift-record-timeline.vue';
 import CustomDateRangePicker from '@/components/custom-date-range-picker/custom-date-range-picker.vue';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
+const { t } = useI18n();
 
 // Mose 开发
 defineOptions({
@@ -227,7 +228,6 @@ defineOptions({
 
 // 存储与上下文常量
 const userStore = userInfoStore();
-const { t } = useI18n();
 
 // 页面基础配置
 const tabs = [
@@ -815,7 +815,7 @@ const loadData = async () => {
     indicatorGroups.value = normalizeIndicators(planQuota.value);
   } catch (error) {
     console.error('[统计与历史] 加载统计数据失败:', error);
-    uni.showToast({ title: '加载统计数据失败', icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverLoadStatsFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

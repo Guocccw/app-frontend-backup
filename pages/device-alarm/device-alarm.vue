@@ -1,13 +1,13 @@
 <template>
   <view class="device-alarm-page" :class="{ 'device-alarm-page--batch': isEditMode }">
     <view class="alarm-header" />
-    <custom-nav-bar title="设备报警" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5')" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
     <view class="alarm-statistics-card">
       <view class="alarm-statistics-card__header">
-        <text class="alarm-statistics-card__title">设备状态统计</text>
+        <text class="alarm-statistics-card__title">{{ $t('device.alarm.deviceAlarmDeviceAlarm.352603') }}</text>
         <view class="alarm-statistics-card__monitor" hover-class="alarm-statistics-card__monitor--hover"
           :hover-stay-time="100">
-          <text class="alarm-statistics-card__monitor-text">监测对象 {{ stats.monitorCount }}</text>
+          <text class="alarm-statistics-card__monitor-text">{{ $t('device.alarm.monitorObjectCount', { count: stats.monitorCount }) }}</text>
         </view>
       </view>
       <view class="alarm-statistics-card__body">
@@ -27,11 +27,11 @@
             <image class="alarm-content__search-icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
             <text class="alarm-content__search-text"
               :class="{ 'alarm-content__search-text--placeholder': !query.search_value }">
-              {{ query.search_value || '全部对象' }}
+              {{ query.search_value || $t('device.alarm.deviceAlarmDeviceAlarm.de0ada') }}
             </text>
           </view>
           <view class="alarm-content__search-btn" hover-class="alarm-content__search-btn--hover" :hover-stay-time="100">
-            <text class="alarm-content__search-btn-text">选择</text>
+            <text class="alarm-content__search-btn-text">{{ $t('device.taskStatSelectCurrent') }}</text>
           </view>
         </view>
 
@@ -51,7 +51,7 @@
             <view class="alarm-content__checkbox" :class="{ 'alarm-content__checkbox--on': query.includeChildren }">
               <u-icon v-if="query.includeChildren" name="checkmark" size="20rpx" color="#ffffff" />
             </view>
-            <text class="alarm-content__include-text">包含下级</text>
+            <text class="alarm-content__include-text">{{ $t('device.alarmStatIncludeChildren') }}</text>
           </view>
         </view>
 
@@ -67,7 +67,7 @@
           <view v-if="!isEditMode" class="alarm-content__actions">
             <text class="alarm-content__batch" hover-class="alarm-content__batch--hover" :hover-stay-time="100"
               @click="toggleEditMode">
-              批量处理
+              {{ $t('device.alarm.deviceAlarmDeviceAlarm.f0239b') }}
             </text>
           </view>
         </view>
@@ -82,12 +82,12 @@
           :auto="false"
           :default-page-size="PAGE_SIZE"
           :refresher-enabled="!isEditMode"
-          empty-view-text="暂无报警数据"
+          :empty-view-text="$t('device.alarm.deviceAlarmDeviceAlarm.b3f93e')"
           @query="queryList"
         >
           <view v-if="listLoadError && !displayRows.length" class="alarm-content__empty">
-            <text class="alarm-content__error-text">{{ listErrorMessage || '报警数据加载失败' }}</text>
-            <text class="alarm-content__retry" @click="reloadList">点击重试</text>
+            <text class="alarm-content__error-text">{{ listErrorMessage || $t('device.alarm.deviceAlarmDeviceAlarm.e50c40') }}</text>
+            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a') }}</text>
           </view>
 
           <view v-for="item in displayRows" :key="item.id" class="alarm-content__group">
@@ -121,15 +121,15 @@
 
                 <view class="alarm-card__body">
                   <view class="alarm-card__row">
-                    <text class="alarm-card__label">持续时长</text>
+                    <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarm.1e4bc0') }}</text>
                     <text class="alarm-card__value">{{ item.duration }}</text>
                   </view>
                   <view class="alarm-card__row">
-                    <text class="alarm-card__label">报警来源</text>
+                    <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarm.d30d83') }}</text>
                     <text class="alarm-card__value">{{ item.alarmSource || '--' }}</text>
                   </view>
                   <view class="alarm-card__row alarm-card__row--desc">
-                    <text class="alarm-card__label">报警描述</text>
+                    <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.8a81ed') }}</text>
                     <text class="alarm-card__value alarm-card__value--desc">{{ item.description }}</text>
                   </view>
                 </view>
@@ -137,7 +137,7 @@
                 <view v-if="!isEditMode && canProcessAlarm(item)" class="alarm-card__foot">
                   <text class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100"
                     @click.stop="processAlarm(item)">
-                    处理 →
+                    {{ $t('device.alarm.deviceAlarmDeviceAlarm.9890ec') }}
                   </text>
                 </view>
               </view>
@@ -149,13 +149,13 @@
 
     <view v-if="isEditMode" class="alarm-batch-footer">
       <view class="alarm-batch-footer__info">
-        <text class="alarm-batch-footer__count">已选 {{ selectedCount }} 条</text>
-        <text class="alarm-batch-footer__tip">同对象同来源</text>
+        <text class="alarm-batch-footer__count">{{ $t('device.alarm.selectedCount', { count: selectedCount }) }}</text>
+        <text class="alarm-batch-footer__tip">{{ $t('device.alarm.deviceAlarmDeviceAlarm.392f3f') }}</text>
       </view>
       <view class="alarm-batch-footer__actions">
         <view class="alarm-batch-footer__btn alarm-batch-footer__btn--cancel"
           hover-class="alarm-batch-footer__btn--hover" :hover-stay-time="100" @click="toggleEditMode">
-          <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--cancel">取消</text>
+          <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--cancel">{{ $t('device.cancel') }}</text>
         </view>
         <view class="alarm-batch-footer__btn alarm-batch-footer__btn--confirm"
           :class="{ 'alarm-batch-footer__btn--disabled': !selectedCount }" hover-class="alarm-batch-footer__btn--hover"
@@ -166,16 +166,18 @@
       </view>
     </view>
 
-    <custom-date-single-picker v-model:show="showDatePicker" title="选择日期" :type="dateSelection.type"
+    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')" :type="dateSelection.type"
       :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate" @confirm="confirmDateSelection" />
   </view>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
 import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
 const DETAIL_STORAGE_KEY = 'deviceAlarmDetail';
@@ -185,10 +187,10 @@ const DEFAULT_NODE_TYPE = 'ORG';
 const PAGE_SIZE = 20;
 
 const statusTabs = [
-  { key: 'ALL', label: '全部' },
-  { key: 'PENDING', label: '待处理' },
-  { key: 'PROCESSING', label: '处理中' },
-  { key: 'COMPLETED', label: '已关闭' },
+  { key: 'ALL', label: t('device.all') },
+  { key: 'PENDING', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.94d467') },
+  { key: 'PROCESSING', label: t('device.alarm.deviceAlarmDeviceAlarm.55af21') },
+  { key: 'COMPLETED', label: t('device.alarm.deviceAlarmDeviceAlarm.be9a14') },
 ];
 
 const STATUS_API_MAP = {
@@ -205,38 +207,38 @@ const STATUS_LABEL_MAP = {
 };
 
 const levelOptions = [
-  { key: 'all', label: '报警级别' },
-  { key: 'level1', label: '一级' },
-  { key: 'level2', label: '二级' },
-  { key: 'level3', label: '三级' },
-  { key: 'level4', label: '四级' },
+  { key: 'all', label: t('device.alarm.deviceAlarmDeviceAlarm.ead4db') },
+  { key: 'level1', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332') },
+  { key: 'level2', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1') },
+  { key: 'level3', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52') },
+  { key: 'level4', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b') },
 ];
 
 const LEVEL_META_MAP = {
   LEVEL1: {
     key: 'level1',
-    label: '一级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332'),
     className: 'level-tip one-level',
     icon: '/static/image/device-alarm/level-1.png',
     color: '#ff6b6b',
   },
   LEVEL2: {
     key: 'level2',
-    label: '二级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1'),
     className: 'level-tip two-level',
     icon: '/static/image/device-alarm/level-2.png',
     color: '#ff8a30',
   },
   LEVEL3: {
     key: 'level3',
-    label: '三级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52'),
     className: 'level-tip three-level',
     icon: '/static/image/device-alarm/level-3.png',
     color: '#21d3bd',
   },
   LEVEL4: {
     key: 'level4',
-    label: '四级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b'),
     className: 'level-tip four-level',
     icon: '/static/image/device-alarm/level-3.png',
     color: '#4f8bff',
@@ -270,7 +272,7 @@ const dateSelection = ref(createDefaultDateSelection());
 
 const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
 const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
-const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || '报警级别');
+const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarm.deviceAlarmDeviceAlarm.ead4db'));
 const selectedCount = computed(() => Object.keys(selectedAlarmMap.value).length);
 
 const stats = computed(() => {
@@ -278,10 +280,10 @@ const stats = computed(() => {
   return {
     monitorCount: summary.total,
     items: [
-      { key: 'normal', label: '正常', value: summary.normal, color: '#1da2ff', status: 'NORMAL' },
-      { key: 'stop', label: '停机', value: summary.stop, color: '#7d7d7d', status: 'STOP' },
-      { key: 'warning', label: '预警', value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
-      { key: 'alarm', label: '报警', value: summary.alarm, color: '#ff5555', status: 'ALARM' },
+      { key: 'normal', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), value: summary.normal, color: '#1da2ff', status: 'NORMAL' },
+      { key: 'stop', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), value: summary.stop, color: '#7d7d7d', status: 'STOP' },
+      { key: 'warning', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
+      { key: 'alarm', label: t('device.taskStatTabAlarm'), value: summary.alarm, color: '#ff5555', status: 'ALARM' },
     ],
   };
 });
@@ -320,7 +322,7 @@ function openHealthStatusDetail(item) {
   if (!item?.status) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
 
@@ -343,7 +345,7 @@ function openHealthStatusDetail(item) {
 
 function ensureEditableAction() {
   if (!isEditMode.value) return true;
-  uni.showToast({ title: '编辑模式下不可调整筛选条件', icon: 'none' });
+  uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.d4181f'), icon: 'none' });
   return false;
 }
 
@@ -351,7 +353,7 @@ function openObjectSelector() {
   if (!ensureEditableAction()) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -462,11 +464,11 @@ function toggleAlarmSelection(item) {
     return;
   }
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
     return;
   }
   if (!canSelectForBatch(item)) {
-    uni.showToast({ title: '不是同一来源，不可以批处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.2390a1'), icon: 'none' });
     return;
   }
   selectedAlarmMap.value = {
@@ -497,7 +499,7 @@ function openAlarmDetail(item) {
 
 function processAlarm(item) {
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
     return;
   }
   openAlarmProcess([item]);
@@ -510,12 +512,12 @@ function batchProcess() {
     return;
   }
   if (!selectedCount.value) {
-    uni.showToast({ title: '请先选择告警', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.5b89e4'), icon: 'none' });
     return;
   }
   const processableItems = Object.values(selectedAlarmMap.value).filter(canProcessAlarm);
   if (!processableItems.length) {
-    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
     return;
   }
   openAlarmProcess(processableItems);
@@ -528,7 +530,7 @@ function canProcessAlarm(item) {
 function openAlarmProcess(items = []) {
   const validItems = items.filter(item => item?.id);
   if (!validItems.length) {
-    uni.showToast({ title: '缺少报警事件', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
     return;
   }
   uni.setStorageSync(PROCESS_STORAGE_KEY, {
@@ -559,8 +561,8 @@ async function queryList(pageNo, pageSize) {
   const orgId = resolveOrgId();
   if (!orgId) {
     listLoadError.value = true;
-    listErrorMessage.value = '未获取到组织信息';
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    listErrorMessage.value = t('device.repairTaskOrgMissing');
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     pagingRef.value?.complete(false);
     return;
   }
@@ -584,7 +586,7 @@ async function queryList(pageNo, pageSize) {
   requestSeq = currentSeq;
   const shouldShowLoading = reset;
   if (shouldShowLoading) {
-    uni.showLoading({ title: '加载中...' });
+    uni.showLoading({ title: t('device.loading') });
   }
 
   try {
@@ -601,11 +603,11 @@ async function queryList(pageNo, pageSize) {
     if (currentSeq !== requestSeq) return;
     console.error('加载设备报警列表失败', error);
     listLoadError.value = true;
-    listErrorMessage.value = '报警数据加载失败';
+    listErrorMessage.value = t('device.alarm.deviceAlarmDeviceAlarm.e50c40');
     if (reset) {
       healthStats.value = createDefaultHealthStats();
     }
-    uni.showToast({ title: '报警数据加载失败', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.e50c40'), icon: 'none' });
     pagingRef.value?.complete(false);
   } finally {
     if (shouldShowLoading) {
@@ -730,7 +732,7 @@ function resolveFactoryObject(row) {
   return {
     id: String(objectId || ''),
     code: String(objectCode || ''),
-    name: String(objectName || '未命名对象'),
+    name: String(objectName || t('device.alarm.deviceAlarmDeviceAlarm.5df99a')),
   };
 }
 

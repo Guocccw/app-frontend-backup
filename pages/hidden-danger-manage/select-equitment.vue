@@ -1,11 +1,11 @@
 <template>
   <view class="eqt-page">
-    <custom-nav-bar title="选择设备" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.5a29c5')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <view class="eqt-search-wrap">
       <view class="eqt-search">
         <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="eqt-search-input" type="text" placeholder="请输入设备编号或设备名称"
+        <input v-model="keyword" class="eqt-search-input" type="text" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.653851')"
           placeholder-class="eqt-search-ph" confirm-type="search" @confirm="loadList" @input="onSearchInput" />
       </view>
     </view>
@@ -18,7 +18,7 @@
       :fixed="false"
       :auto="false"
       :default-page-size="pageSize"
-      empty-view-text="暂无设备"
+      :empty-view-text="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')"
       @query="queryList"
     >
       <view v-for="item in list" :key="item.id" class="eqt-card" hover-class="eqt-card--hover" :hover-stay-time="100"
@@ -26,7 +26,7 @@
         <view class="eqt-card-row" :class="{ 'eqt-card-row--active': isSelected(item) }">
           <view class="eqt-col">
             <text class="eqt-main">{{ item.code || '—' }}</text>
-            <text class="eqt-sub">区域</text>
+            <text class="eqt-sub">{{ $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.f6f715') }}</text>
           </view>
           <view class="eqt-col eqt-col--right">
             <text class="eqt-main">{{ item.name || '—' }}</text>
@@ -40,10 +40,12 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { nextTick, ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
 
 // 与隐患登记页约定：选择结果写入本地缓存后 navigateBack
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
@@ -113,7 +115,7 @@ const buildEquipmentParams = (pageIndex = 0) => {
 
 const queryList = async (pageNo, pageSize) => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'), icon: 'none' });
     pagingRef.value?.complete(false);
     return;
   }
@@ -123,7 +125,7 @@ const queryList = async (pageNo, pageSize) => {
     pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.d291b7'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 };
@@ -171,7 +173,7 @@ onLoad(async (options) => {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'), icon: 'none' });
     return;
   }
   await nextTick();

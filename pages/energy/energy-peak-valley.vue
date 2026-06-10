@@ -1,7 +1,7 @@
 <template>
-  <app-page-shell title="峰尖谷平" @back="goBack">
+  <app-page-shell :title="$t('energy.energyEnergyPeakValley.7c5881')" @back="goBack">
     <template #header>
-      <energy-filter-bar :selector-text="currentLineName" selector-placeholder="请选择产线" :date-text="currentDate"
+      <energy-filter-bar :selector-text="currentLineName" :selector-placeholder="$t('energy.selectProductionLine')" :date-text="currentDate"
         :tabs="timeTabs" :active-tab="activeTab" @selector-click="showLinePicker = true"
         @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
     </template>
@@ -15,7 +15,7 @@
             <l-echart ref="kwhPieChartRef"></l-echart>
           </view>
           <view class="pie-center-text">
-            <text class="pie-label">总电量</text>
+            <text class="pie-label">{{ $t('energy.energyEnergyPeakValley.e6f63c') }}</text>
             <text class="pie-value">{{ formatNumber(electCostData.totalKwh) }}</text>
             <text class="pie-unit">kWh</text>
           </view>
@@ -25,7 +25,7 @@
             <l-echart ref="costPieChartRef"></l-echart>
           </view>
           <view class="pie-center-text">
-            <text class="pie-label">总电费</text>
+            <text class="pie-label">{{ $t('energy.energyEnergyPeakValley.0e0e10') }}</text>
             <text class="pie-value">{{ formatNumber(electCostData.totalExpense) }}</text>
             <text class="pie-unit">元</text>
           </view>
@@ -38,12 +38,12 @@
 
     <!-- 模块二：平均电价趋势 + 区域峰谷分析 -->
     <energy-card card-class="charts-card">
-      <view class="card-title">平均电价趋势</view>
+      <view class="card-title">{{ $t('energy.energyEnergyPeakValley.20658a') }}</view>
       <view class="chart-container trend-chart-container">
         <l-echart ref="priceTrendChartRef"></l-echart>
       </view>
 
-      <view class="card-title" style="margin-top: 32rpx;">区域峰谷分析</view>
+      <view class="card-title" style="margin-top: 32rpx;">{{ $t('energy.energyEnergyPeakValley.11a85d') }}</view>
       <view class="chart-container bar-chart-container">
         <l-echart ref="areaBarChartRef"></l-echart>
       </view>
@@ -51,7 +51,7 @@
 
     <!-- 模块三：区域平均电价排名 -->
     <energy-card card-class="price-rank-card">
-      <view class="card-title">区域平均电价排名</view>
+      <view class="card-title">{{ $t('energy.energyEnergyElectricityAnalysis.b65bf0') }}</view>
       <view class="rank-list">
         <view class="rank-item" v-for="(item, index) in priceRankList" :key="index">
           <view class="rank-number">{{ index + 1 }}</view>
@@ -84,6 +84,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { ref, reactive, computed, nextTick } from 'vue'
 import * as echarts from 'echarts'
 import { userInfoStore } from '@/stores/user'
@@ -97,6 +99,7 @@ import {
   formatEnergyDisplayDate,
   parseEnergyPickerDate
 } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 // 获取用户信息
 const userStore = userInfoStore()
@@ -428,7 +431,7 @@ const extractAreaListFromPowerTree = treeData => {
 // 加载产线列表
 const loadLineList = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
     return
   }
 
@@ -441,11 +444,11 @@ const loadLineList = async () => {
     } else {
       currentLineName.value = ''
       currentObjId.value = ''
-      uni.showToast({ title: '未查询到可选产线', icon: 'none' })
+      uni.showToast({ title: t('energy.energyEnergyPeakValley.87eafd'), icon: 'none' })
     }
   } catch (error) {
     console.error('加载产线列表失败:', error)
-    uni.showToast({ title: '加载产线失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyPeakValley.5660ac'), icon: 'none' })
   }
 }
 
@@ -465,7 +468,7 @@ const onLineConfirm = (e) => {
 const onDateConfirm = (e) => {
   const selectedDate = parseEnergyPickerDate(activePickerType.value, e.value)
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: '日期选择无效', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
     showDatePicker.value = false
     return
   }
@@ -528,7 +531,7 @@ const loadData = async () => {
   if (!currentObjId.value || !currentDatetime.value) return
 
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const params = buildQueryParams()
 
     // 并行请求所有接口
@@ -581,7 +584,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   }
 }
 
@@ -699,18 +702,18 @@ const updateStatsCardsFromRoot = (data) => {
   if (activeTab.value === 0) {
     // 日维度：显示总电量电费（作为示例）
     statsCards.value = [
-      { label: '总电量', value: formatNumber(data.totalKwh || 0), unit: 'kWh' },
-      { label: '总电费', value: formatNumber(data.totalExpense || 0), unit: '元' },
-      { label: '峰段电量', value: formatNumber(data.ftotalKwh || 0), unit: 'kWh' },
-      { label: '峰段电费', value: formatNumber(data.ftotalExpense || 0), unit: '元' }
+      { label: t('energy.energyEnergyPeakValley.e6f63c'), value: formatNumber(data.totalKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.0e0e10'), value: formatNumber(data.totalExpense || 0), unit: '元' },
+      { label: t('energy.energyEnergyPeakValley.c452d9'), value: formatNumber(data.ftotalKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.63c5d1'), value: formatNumber(data.ftotalExpense || 0), unit: '元' }
     ]
   } else {
     // 月维度：显示总电量电费（作为示例）
     statsCards.value = [
-      { label: '总电量', value: formatNumber(data.totalKwh || 0), unit: 'kWh' },
-      { label: '总电费', value: formatNumber(data.totalExpense || 0), unit: '元' },
-      { label: '谷段电量', value: formatNumber(data.gtotalKwh || 0), unit: 'kWh' },
-      { label: '谷段电费', value: formatNumber(data.gtotalExpense || 0), unit: '元' }
+      { label: t('energy.energyEnergyPeakValley.e6f63c'), value: formatNumber(data.totalKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.0e0e10'), value: formatNumber(data.totalExpense || 0), unit: '元' },
+      { label: t('energy.energyEnergyPeakValley.ef683b'), value: formatNumber(data.gtotalKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.e72d34'), value: formatNumber(data.gtotalExpense || 0), unit: '元' }
     ]
   }
 }
@@ -720,18 +723,18 @@ const updateStatsCards = (data) => {
   if (activeTab.value === 0) {
     // 日维度：昨日电量/电费、本月电量/电费
     statsCards.value = [
-      { label: '昨日电量', value: formatNumber(data.yesterdayKwh || 0), unit: 'kWh' },
-      { label: '本月电量', value: formatNumber(data.monthKwh || 0), unit: 'kWh' },
-      { label: '昨日电费', value: formatNumber(data.yesterdayExpense || 0), unit: '元' },
-      { label: '本月电费', value: formatNumber(data.monthExpense || 0), unit: '元' }
+      { label: t('energy.energyEnergyPeakValley.766757'), value: formatNumber(data.yesterdayKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.f669dd'), value: formatNumber(data.monthKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.0ee29c'), value: formatNumber(data.yesterdayExpense || 0), unit: '元' },
+      { label: t('energy.energyEnergyPeakValley.9994bf'), value: formatNumber(data.monthExpense || 0), unit: '元' }
     ]
   } else {
     // 月维度：上月电量/电费、本年电量/电费（上下结构）
     statsCards.value = [
-      { label: '上月电量', value: formatNumber(data.lastMonthKwh || 0), unit: 'kWh' },
-      { label: '本年电量', value: formatNumber(data.yearKwh || 0), unit: 'kWh' },
-      { label: '上月电费', value: formatNumber(data.lastMonthExpense || 0), unit: '元' },
-      { label: '本年电费', value: formatNumber(data.yearExpense || 0), unit: '元' }
+      { label: t('energy.energyEnergyPeakValley.c4bfb9'), value: formatNumber(data.lastMonthKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.ed8e56'), value: formatNumber(data.yearKwh || 0), unit: 'kWh' },
+      { label: t('energy.energyEnergyPeakValley.32e8a2'), value: formatNumber(data.lastMonthExpense || 0), unit: '元' },
+      { label: t('energy.energyEnergyPeakValley.ced2f9'), value: formatNumber(data.yearExpense || 0), unit: '元' }
     ]
   }
 }
@@ -820,7 +823,7 @@ onReady(() => {
 /* 全局变量和基础配置 */
 .page-container {
   min-height: 100vh;
-  background-color: #F5F5F5;
+background-color: #F5F5F5;
   font-family: "PingFang SC", sans-serif;
   padding-bottom: 40rpx;
 }
