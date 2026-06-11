@@ -80,12 +80,17 @@ export function flexGapFallbackPostcssPlugin(options = {}) {
         wrap = 'wrap';
       }
 
-      if (!/\binline-flex\b|\bflex\b/.test(display) || (!rowGap && !columnGap)) {
+      const isFlex = /\binline-flex\b|\bflex\b/.test(display);
+      const isGrid = /\binline-grid\b|\bgrid\b/.test(display);
+      if ((!isFlex && !isGrid) || (!rowGap && !columnGap)) {
         return;
       }
 
       rowGap = rowGap || columnGap;
       columnGap = columnGap || rowGap;
+      if (isZeroCssValue(rowGap) && isZeroCssValue(columnGap)) {
+        return;
+      }
       const isColumn = /^column/.test(direction);
       const isWrap = wrap !== 'nowrap';
       if (resetGap) {
@@ -97,7 +102,7 @@ export function flexGapFallbackPostcssPlugin(options = {}) {
         stats.count += 1;
       }
 
-      if (isWrap) {
+      if (isWrap || isGrid) {
         const prefixedSelector = prefixSelector(rule.selector, selectorPrefix);
         const containerRule = rule.clone({ selector: prefixedSelector, nodes: [] });
         const childRule = rule.clone({ selector: `${prefixedSelector} > *`, nodes: [] });
@@ -142,15 +147,33 @@ async function listCssFiles(dir) {
   return files.flat();
 }
 
+async function listAppPlusOutputDirs(root) {
+  const unpackageDir = path.join(root, 'unpackage');
+  const dirs = [];
+
+  async function walk(dir) {
+    const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
+    const normalized = dir.replace(/\\/g, '/');
+    const isAppPlusOutput = /\/app-plus$/.test(normalized) || /\/cache\/wgt\/[^/]+$/.test(normalized) || /\/resources\/[^/]+\/www$/.test(normalized);
+    if (isAppPlusOutput && entries.some(entry => entry.isFile() && entry.name === 'app.css')) {
+      dirs.push(dir);
+    }
+    await Promise.all(entries.map(entry => {
+      if (!entry.isDirectory()) return null;
+      return walk(path.join(dir, entry.name));
+    }));
+  }
+
+  await walk(unpackageDir);
+  return dirs;
+}
+
 export function appPlusFlexGapFallbackVitePlugin(root) {
   return {
     name: 'app-plus-flex-gap-fallback',
     apply: 'build',
     async closeBundle() {
-      const targets = [
-        path.join(root, 'unpackage/dist/dev/app-plus'),
-        path.join(root, 'unpackage/dist/build/app-plus'),
-      ];
+      const targets = await listAppPlusOutputDirs(root);
       let fileCount = 0;
       let ruleCount = 0;
 
