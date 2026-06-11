@@ -27,7 +27,7 @@ defineProps({
   margin: 0 24rpx 24rpx;
   background: #FFF;
   border-radius: 16rpx;
-  padding: 32rpx;
+  padding: 24rpx;
   box-shadow: none;
 }
 

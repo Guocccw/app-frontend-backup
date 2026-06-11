@@ -1,26 +1,21 @@
 <template>
-  <app-page-shell
-    :title="$t('energy.energyEnergyOverview.24913f')"
-    page-class="app-energy-page"
-    header-class="app-energy-page__header"
-    nav-tint-color="#2F2F2F"
-    @back="goBack"
-  >
+  <app-page-shell :title="$t('energy.energyEnergyOverview.24913f')" page-class="app-energy-page"
+    header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
+    <template #nav-right>
+      <view class="overview-line-trigger" @tap="showLinePicker = true">
+        <text class="overview-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
+        <image class="overview-line-trigger__arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+      </view>
+    </template>
+
     <template #header>
-      <energy-filter-bar
-        :selector-text="currentLineName"
-        :selector-placeholder="$t('energy.selectProductionLine')"
-        :date-text="currentDate"
-        :tabs="timeTabs"
-        :active-tab="activeTab"
-        @selector-click="showLinePicker = true"
-        @date-click="showDatePicker = true"
-        @tab-change="onTimeTabChange"
-      />
+      <energy-filter-bar :show-selector="false" :selector-placeholder="$t('energy.selectProductionLine')"
+        :date-text="currentDate" :tabs="timeTabs" :active-tab="activeTab" @selector-click="showLinePicker = true"
+        @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
     </template>
 
     <!-- 模块一：企业能耗趋势 -->
-    <energy-card :title="$t('energy.enterpriseEnergyTrend')" class="trend-card">
+    <energy-card :title="$t('energy.enterpriseEnergyTrend') + ' (kW·h/t)'" class="trend-card">
       <view class="kpi-row">
         <view class="kpi-box kpi-box-current">
           <text class="kpi-label">{{ $t('energy.currentPeriod') }}</text>
@@ -340,6 +335,27 @@ onReady(() => {
 </script>
 
 <style scoped lang="scss">
+.overview-line-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 64rpx;
+  color: #2F2F2F;
+  font-size: 30rpx;
+}
+
+.overview-line-trigger__text {
+  max-width: 220rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.overview-line-trigger__arrow {
+  width: 28rpx;
+  height: 28rpx;
+}
+
 .trend-card {
   margin-top: -30rpx;
   position: relative;
@@ -424,7 +440,7 @@ onReady(() => {
   display: flex;
   padding: 4rpx;
   background: #F8F8F8;
-  border-radius: 30rpx;
+  border-radius: 18rpx;
 }
 
 .tool-icon {
@@ -432,10 +448,10 @@ onReady(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 30rpx;
+  border-radius: 18rpx;
 
   &.active {
-    background: var(--app-energy-tab-active-bg, #e8f3ff);
+    background: #ffffff;
     box-shadow: none;
   }
 }

@@ -57,6 +57,12 @@ const mediumIconMap = {
 };
 
 export function resolveMediumIconType(medium = {}) {
+  const mediumName = String(medium.name || '').trim();
+  if (mediumName.includes('水')) return 'water';
+  if (mediumName.includes('火') || mediumName.includes('热') || mediumName.includes('气')) return 'fire';
+  if (mediumName.includes('电')) return 'electric';
+  if (mediumName.includes('工艺')) return 'technology';
+
   const candidates = [medium.icon, medium.code, medium.type, medium.name]
     .filter(Boolean)
     .map(item => String(item).trim().toUpperCase());

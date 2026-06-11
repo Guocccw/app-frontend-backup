@@ -6,7 +6,7 @@ page {
   --app-card-soft-gradient: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   --app-white-panel-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%);
   --app-energy-page-bg-image: url('/static/image/energy-class/commom-e-bg.png');
-  --app-energy-list-bg-image: url('/static/image/energy-class/list-bg.png');
+  --app-energy-list-bg-image: url('/static/image/energy-class/list-bg-2.png');
   --app-energy-page-fallback: #f8faff;
   --app-energy-tab-active-bg: #e8f3ff;
 }
@@ -55,5 +55,5 @@ page {
   background-image: var(--app-energy-list-bg-image);
   background-repeat: no-repeat;
   background-position: center;
-  background-size: 100% 100%;
+  background-size: 100% 103%;
 }

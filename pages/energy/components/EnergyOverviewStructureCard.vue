@@ -11,11 +11,9 @@
       </view>
 
       <view class="list-rate-row">
-        <image
-          class="rate-icon"
+        <image class="rate-icon"
           :src="item.isUp ? '/static/image/home-energy/energy-trend-up.svg' : '/static/image/home-energy/energy-trend-down.svg'"
-          mode="aspectFit"
-        />
+          mode="aspectFit" />
         <text :class="['rate-val', item.isUp ? 'up' : 'down']">
           {{ item.rate }}%
         </text>
@@ -80,7 +78,7 @@ defineExpose({ refreshPie });
   display: flex;
   flex-direction: column;
   gap: 24rpx;
-  padding: 32rpx;
+  padding: 24rpx;
   border-radius: 16rpx;
   margin-bottom: 24rpx;
 
