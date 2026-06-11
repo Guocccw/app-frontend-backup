@@ -10,15 +10,15 @@
   },
   "pages": [
     {
-      "path": "pages/home/home",
-      "style": {
-        "disableScroll": true
-      }
-    },
-    {
       "path": "pages/login/login",
       "style": {
         "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/home/home",
+      "style": {
+        "disableScroll": true
       }
     },
     {

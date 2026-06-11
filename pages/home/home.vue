@@ -58,6 +58,7 @@ import {
   enrichDeskMenuFeatureItem,
   navigateAppFeaturePage,
 } from '../../config/app-function-menu-registry.js';
+import { hasValidSession } from '@/router/permission.js';
 
 const { t, locale } = useI18n();
 
@@ -108,6 +109,12 @@ const LOWER_OVERLAP_RPX = 230;
 const LOWER_BASE_OFFSET_RPX = 112;
 
 const isLowerOverlapExpanded = ref(false);
+
+const ensureValidSession = () => {
+  if (hasValidSession()) return true;
+  uni.reLaunch({ url: '/pages/login/login' });
+  return false;
+};
 const activeWorkTab = ref('urgent');
 const isWorkTabsFixed = ref(false);
 const workTabsTriggerTop = ref(0);
@@ -198,6 +205,24 @@ const loadDeskMenus = async () => {
     console.warn('loadDeskMenus failed', e);
     featureList.value = mapHomeCommonFeatures([], null);
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
+  }
+
+  // TODO(test): 写死「能源概览」菜单用于本地测试，验证完成后删除
+  const hasEnergyOverview = featureList.value.some(
+    item => item?.menuNo === 'appEnergyOverview'
+  );
+  if (!hasEnergyOverview) {
+    featureList.value = [
+      enrichDeskMenuFeatureItem(
+        {
+          key: 'test-appEnergyOverview',
+          menuNo: 'appEnergyOverview',
+          label: t('system.homeFeatureEnergyOverview'),
+        },
+        t
+      ),
+      ...featureList.value,
+    ];
   }
 };
 const onCommonFeatureAction = () => {
@@ -780,12 +805,14 @@ watch(
 
 // 每次进入/回到首页都拉一次常用菜单（从更多功能保存后 navigateBack 不会走 onMounted）
 onShow(() => {
+  if (!ensureValidSession()) return;
   loadDeskMenus();
   syncMessageSummaryCounts();
 });
 
 // 首页待办首屏数据使用页面生命周期；布局测量仍保留在 mounted 阶段。
 onLoad(async () => {
+  if (!ensureValidSession()) return;
   await reloadTasksFirstPage(activeWorkTab.value);
 });
 

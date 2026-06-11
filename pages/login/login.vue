@@ -67,6 +67,7 @@ import { userInfoStore } from '@/stores/user';
 import { useConfigStore } from '@/stores/config';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
 import { showConfirmModal } from '@/utils/modal.js';
+import { hasValidSession } from '@/router/permission.js';
 
 const userStore = userInfoStore();
 const configStore = useConfigStore();
@@ -391,6 +392,9 @@ onShow(() => {
   updateScreenClass();
   loadServiceConfigListFromCache();
   applyServiceSelectionFromCache();
+  if (hasValidSession()) {
+    uni.reLaunch({ url: '/pages/home/home' });
+  }
 });
 </script>
 
