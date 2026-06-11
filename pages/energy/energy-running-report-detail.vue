@@ -474,7 +474,7 @@ onReady(() => {
 }
 
 :deep(.running-report-detail-page__header) {
-  padding-bottom: 182rpx;
+  padding-bottom: 164rpx;
 }
 
 :deep(.running-report-detail-page__header .nav-center) {
@@ -490,20 +490,20 @@ onReady(() => {
 
 .detail-scroll {
   height: calc(100vh - 252rpx);
-  margin-top: -140rpx;
+  margin-top: -120rpx;
   box-sizing: border-box;
 }
 
 .summary-card {
-  margin: 0 24rpx 32rpx;
-  padding: 22rpx 48rpx;
+  margin: 0 22rpx 20rpx;
+  padding: 20rpx 34rpx;
   border-radius: 16rpx;
-  background: linear-gradient(180deg, #d8e9ff 0%, #ffffff 100%);
+  background: #ffffff;
   box-sizing: border-box;
 }
 
 .summary-row {
-  min-height: 92rpx;
+  min-height: 84rpx;
   display: grid;
   grid-template-columns: 210rpx 1fr;
   align-items: center;
@@ -511,20 +511,20 @@ onReady(() => {
 
 .summary-label {
   color: #666666;
-  font-size: 30rpx;
+  font-size: 26rpx;
   line-height: 42rpx;
 }
 
 .summary-value {
   color: #333333;
-  font-size: 30rpx;
+  font-size: 26rpx;
   line-height: 42rpx;
   font-weight: 500;
 }
 
 .chart-card {
-  margin: 0 24rpx 32rpx;
-  padding: 28rpx 24rpx 30rpx;
+  margin: 0 22rpx 20rpx;
+  padding: 26rpx 24rpx 28rpx;
   border-radius: 16rpx;
   background: #ffffff;
   box-sizing: border-box;
@@ -533,7 +533,7 @@ onReady(() => {
 .chart-title {
   display: block;
   color: #333333;
-  font-size: 30rpx;
+  font-size: 28rpx;
   line-height: 42rpx;
   font-weight: 600;
   margin-bottom: 30rpx;
@@ -547,18 +547,18 @@ onReady(() => {
 }
 
 .metric-box {
-  min-height: 124rpx;
+  min-height: 112rpx;
   padding: 20rpx 16rpx;
-  border: 1rpx solid #dceaff;
-  border-radius: 10rpx;
-  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%);
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
 .metric-label {
   display: block;
   color: #333333;
-  font-size: 28rpx;
+  font-size: 24rpx;
   line-height: 40rpx;
   margin-bottom: 10rpx;
 }
@@ -573,7 +573,7 @@ onReady(() => {
 
 .metric-number {
   color: #333333;
-  font-size: 34rpx;
+  font-size: 30rpx;
   line-height: 44rpx;
   font-weight: 700;
 }
@@ -584,7 +584,7 @@ onReady(() => {
 
 .metric-unit {
   color: #666666;
-  font-size: 28rpx;
+  font-size: 24rpx;
   line-height: 40rpx;
 }
 

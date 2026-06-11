@@ -1,7 +1,12 @@
 <template>
-  <view class="node-selector-page">
-    <custom-nav-bar :title="$t('energy.energyEnergyElectricityAnalysis.bedee8')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
-
+  <app-page-shell
+    :title="$t('energy.energyEnergyElectricityAnalysis.bedee8')"
+    page-class="app-energy-page node-selector-page"
+    header-class="app-energy-page__header node-selector-page__header"
+    nav-tint-color="#2F2F2F"
+    nav-title-align="left"
+    @back="goBack"
+  >
     <view class="breadcrumb">
       <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ $t('energy.energyEnergyElectricityAnalysis.6354ca') }}</text>
       <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
@@ -32,13 +37,14 @@
         </view>
       </view>
     </scroll-view>
-  </view>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 const { t } = useI18n();
 const SELECTION_KEY = 'energyNodeSelection'
 
@@ -49,6 +55,10 @@ const source = ref('')
 const loading = ref(false)
 const treeRoot = ref(null)
 const pickerPath = ref([])
+
+const goBack = () => {
+  uni.navigateBack()
+}
 
 const currentNode = computed(() => {
   if (!treeRoot.value) return null
@@ -166,11 +176,13 @@ onLoad(async options => {
 </script>
 
 <style scoped lang="scss">
-.node-selector-page {
-  min-height: 100vh;
-background: #f6f7f9;
+:deep(.node-selector-page) {
+  padding-bottom: 40rpx;
   color: #222222;
-  font-family: "PingFang SC", sans-serif;
+}
+
+:deep(.node-selector-page__header) {
+  padding-bottom: 80rpx;
 }
 
 .breadcrumb {
@@ -178,9 +190,11 @@ background: #f6f7f9;
   align-items: center;
   flex-wrap: wrap;
   gap: 8rpx;
-  margin: 20rpx 24rpx 0;
+  position: relative;
+  z-index: 2;
+  margin: -50rpx 22rpx 0;
   padding: 24rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   color: #667085;
   font-size: 24rpx;
@@ -192,9 +206,9 @@ background: #f6f7f9;
 }
 
 .current-card {
-  margin: 20rpx 24rpx 0;
+  margin: 20rpx 22rpx 0;
   padding: 24rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   display: flex;
   align-items: center;
@@ -212,8 +226,8 @@ background: #f6f7f9;
 
 .current-title,
 .selector-title {
-  font-size: 30rpx;
-  line-height: 42rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
   color: #222222;
   font-weight: 600;
 }
@@ -249,17 +263,17 @@ background: #f6f7f9;
 }
 
 .selector-list {
-  height: calc(100vh - 270rpx);
+  height: calc(100vh - 300rpx);
   margin-top: 20rpx;
-  padding: 0 24rpx 32rpx;
+  padding: 0 22rpx 32rpx;
   box-sizing: border-box;
 }
 
 .selector-row {
-  min-height: 112rpx;
+  min-height: 104rpx;
   padding: 22rpx 24rpx;
   margin-bottom: 16rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   display: flex;
   align-items: center;

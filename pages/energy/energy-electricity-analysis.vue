@@ -316,7 +316,7 @@ const readStoredFilterResult = key => {
 
 const clearStoredFilterResult = key => {
   if (!key) return;
-  try { uni.removeStorageSync(`${key}:result`); } catch (e) { /* ignore */ }
+  try { uni.removeStorageSync(`${key}:result`); } catch (e) {}
 };
 
 const applyFilterResult = payload => {
@@ -354,16 +354,13 @@ onShow(() => {
 </script>
 
 <style scoped lang="scss">
-.electricity-page {
-  min-height: 100vh;
+:deep(.electricity-page) {
   padding-bottom: 40rpx;
-  background: #f5f5f5;
   color: #202733;
-  font-family: "PingFang SC", sans-serif;
 }
 
-.electricity-header {
-  padding-bottom: 28rpx;
+:deep(.electricity-header) {
+  padding-bottom: 178rpx;
 }
 
 .scope-trigger {
@@ -371,7 +368,7 @@ onShow(() => {
   display: flex;
   align-items: center;
   gap: 4rpx;
-  color: #ffffff;
+  color: #2F2F2F;
   font-size: 26rpx;
 }
 
@@ -383,11 +380,12 @@ onShow(() => {
 }
 
 .filter-panel {
-  margin: 0 24rpx;
+  position: relative;
+  z-index: 2;
+  margin: 28rpx 22rpx 0;
   padding: 6rpx 0;
-  border-radius: 14rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, #ffffff 100%);
-  box-shadow: 0 12rpx 28rpx rgba(25, 93, 172, 0.08);
+  border-radius: 16rpx;
+  background: #ffffff;
 }
 
 .filter-row {
@@ -418,6 +416,10 @@ onShow(() => {
 
 .trend-card,
 .rank-card {
+  margin-top: -128rpx;
+}
+
+.rank-card {
   margin-top: 0;
 }
 
@@ -426,7 +428,7 @@ onShow(() => {
 }
 
 .trend-chart {
-  height: 560rpx;
+  height: 460rpx;
 }
 
 .stats-grid {
@@ -437,11 +439,11 @@ onShow(() => {
 }
 
 .stats-card {
-  min-height: 104rpx;
-  padding: 20rpx 18rpx;
-  border: 1rpx solid #e7edf6;
-  border-radius: 10rpx;
-  background: linear-gradient(135deg, #f7fbff 0%, #ffffff 100%);
+  min-height: 96rpx;
+  padding: 18rpx 16rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
@@ -461,7 +463,7 @@ onShow(() => {
 
 .stats-value {
   color: #253041;
-  font-size: 32rpx;
+  font-size: 30rpx;
   line-height: 40rpx;
   font-weight: 600;
 }
@@ -486,13 +488,14 @@ onShow(() => {
 }
 
 .rank-item {
-  height: 88rpx;
-  padding: 0 28rpx;
+  height: 82rpx;
+  padding: 0 24rpx;
   display: flex;
   align-items: center;
   gap: 28rpx;
-  border-radius: 10rpx;
-  background: linear-gradient(135deg, #eef5ff 0%, #ffffff 100%);
+  border-radius: 12rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 

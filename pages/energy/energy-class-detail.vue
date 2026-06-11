@@ -1,15 +1,20 @@
 <template>
-  <view class="page-container">
-    <view class="header-bg app-gradient-header">
-      <custom-nav-bar :title="$t('energy.energyEnergyClassDetail.41c6a4')" :showBack="true" bgColor="transparent" tintColor="#ffffff" />
-
+  <app-page-shell
+    :title="$t('energy.energyEnergyClassDetail.41c6a4')"
+    page-class="app-energy-page energy-class-detail-page"
+    header-class="app-energy-page__header energy-class-detail-page__header"
+    nav-tint-color="#2F2F2F"
+    nav-title-align="left"
+    @back="goBack"
+  >
+    <template #header>
       <view class="filter-section">
         <view class="date-selector" @click="showDatePicker = true">
           <text>{{ currentDate }}</text>
-          <text class="arrow">▼</text>
+          <text class="arrow">⌄</text>
         </view>
       </view>
-    </view>
+    </template>
 
     <view class="content-area">
       <view class="report-card" v-for="(group, gIndex) in reportList" :key="gIndex">
@@ -55,21 +60,24 @@
     </view>
 
     <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
-  </view>
+  </app-page-shell>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import { ref, reactive } from 'vue'
+import { ref } from 'vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 const { t } = useI18n();
 
-// 状态管理
 const currentDate = ref('2025年5月')
 const showDatePicker = ref(false)
 const dateColumns = [['2024年', '2025年', '2026年'], ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']]
 
-// 报表数据模拟
+const goBack = () => {
+  uni.navigateBack()
+}
+
 const reportList = ref([
   {
     name: '班组甲',
@@ -93,12 +101,10 @@ const reportList = ref([
   }
 ])
 
-// 切换展开/收起
 const toggleExpand = (index) => {
   reportList.value[index].expanded = !reportList.value[index].expanded
 }
 
-// 日期确认
 const onDateConfirm = (e) => {
   currentDate.value = `${e.value[0]}${e.value[1]}`
   showDatePicker.value = false
@@ -106,57 +112,56 @@ const onDateConfirm = (e) => {
 </script>
 
 <style scoped lang="scss">
-.page-container {
-  min-height: 100vh;
-background-color: #F5F7FA;
-}
-
-/* 顶部复用样式 */
-.header-bg {
-  padding-top: var(--status-bar-height, 88rpx);
+:deep(.energy-class-detail-page) {
   padding-bottom: 40rpx;
 }
 
+:deep(.energy-class-detail-page__header) {
+  padding-bottom: 108rpx;
+}
+
 .filter-section {
-  padding: 20rpx 32rpx;
+  padding: 24rpx 28rpx 0;
 }
 
 .date-selector {
   display: inline-flex;
   align-items: center;
-  padding: 12rpx 24rpx;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 30rpx;
-  color: #FFF;
-  font-size: 28rpx;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  gap: 12rpx;
-}
-
-/* 内容区域 */
-.content-area {
+  height: 58rpx;
   padding: 0 24rpx;
-  margin-top: -20rpx;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 30rpx;
+  color: #2F2F2F;
+  font-size: 26rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.2);
+  gap: 28rpx;
 }
 
-/* 卡片容器：对应你提供的 351px 宽度样式 */
+.arrow {
+  font-size: 34rpx;
+  transform: translateY(-4rpx);
+}
+
+.content-area {
+  position: relative;
+  z-index: 2;
+  padding: 0 22rpx;
+  margin-top: -62rpx;
+}
+
 .report-card {
   display: flex;
   width: 100%;
-  /* 适配移动端使用 100% */
-  padding: 32rpx 24rpx;
+  padding: 24rpx;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  /* 内部行紧凑 */
   border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, #FFFFFF 100%);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
-  margin-bottom: 24rpx;
+  background: #FFFFFF;
+  margin-bottom: 20rpx;
   box-sizing: border-box;
 }
 
-/* 表格标题列 */
 .table-column-header {
   display: flex;
   width: 100%;
@@ -172,11 +177,9 @@ background-color: #F5F7FA;
   }
 }
 
-/* 班组概览行：对应你提供的 44px 高度和渐变背景样式 */
 .group-header-row {
   display: flex;
-  height: 88rpx;
-  /* 44px * 2 */
+  height: 82rpx;
   padding: 0 24rpx;
   justify-content: space-between;
   align-items: center;
@@ -185,7 +188,7 @@ background-color: #F5F7FA;
   background: linear-gradient(180deg, #E4EDFF 0%, rgba(255, 255, 255, 0) 100%);
 
   .group-name {
-    font-size: 28rpx;
+    font-size: 26rpx;
     font-weight: 500;
     color: #1D2129;
   }
@@ -196,22 +199,21 @@ background-color: #F5F7FA;
     gap: 20rpx;
 
     .score-label {
-      font-size: 26rpx;
+      font-size: 24rpx;
       color: #4E5969;
     }
 
     .more-toggle {
-      font-size: 26rpx;
+      font-size: 24rpx;
       color: #0095FF;
     }
   }
 }
 
-/* 明细行样式 */
 .data-row {
   display: flex;
   width: 100%;
-  height: 88rpx;
+  height: 82rpx;
   align-items: center;
   border-bottom: 1px solid #F0F0F0;
 
@@ -222,12 +224,9 @@ background-color: #F5F7FA;
     color: #4E5969;
   }
 
-  /* 中班样式：对应你提供的 CSS */
   .shift-text {
     color: #86909C;
-    font-family: "PingFang SC";
     font-size: 22rpx;
-    /* 11px */
     line-height: 32rpx;
   }
 
@@ -236,7 +235,6 @@ background-color: #F5F7FA;
   }
 }
 
-/* 平均行样式：对应你提供的 CSS */
 .average-row {
   background-color: #F8FAFF;
   border-bottom: none;

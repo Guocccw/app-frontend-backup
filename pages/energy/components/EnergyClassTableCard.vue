@@ -52,6 +52,7 @@ const tableHeaders = computed(() => {
 .table-card {
   margin-top: 0;
   padding: 0;
+  border-radius: 16rpx;
   overflow: hidden;
 }
 
@@ -64,7 +65,7 @@ const tableHeaders = computed(() => {
   min-height: 200rpx;
 
   .empty-text {
-    font-size: 28rpx;
+    font-size: 26rpx;
     color: #999;
     text-align: center;
   }
@@ -78,20 +79,20 @@ const tableHeaders = computed(() => {
   .th {
     flex: 1;
     text-align: center;
-    font-size: 26rpx;
+    font-size: 24rpx;
     color: #999;
   }
 }
 
 .table-row {
   display: flex;
-  padding: 24rpx 0;
+  padding: 22rpx 0;
   border-bottom: 1px solid #F0F0F0;
 
   .td {
     flex: 1;
     text-align: center;
-    font-size: 26rpx;
+    font-size: 24rpx;
     color: #333;
   }
 }

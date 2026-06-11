@@ -2,20 +2,24 @@
   <app-page-shell
     :title="$t('energy.energyEnergyThermalAnalysis.e7e4b0')"
     page-class="app-energy-page thermal-analysis-page"
-    header-class="app-energy-page__header"
+    header-class="app-energy-page__header thermal-analysis-page__header"
     nav-tint-color="#2F2F2F"
     @back="goBack"
   >
+    <template #nav-right>
+      <view class="nav-selector" @click="showConfigPicker = true">
+        <text class="nav-selector__text">{{ currentConfigName || $t('energy.energyEnergyThermalAnalysis.4c6813') }}</text>
+        <text class="nav-selector__arrow">⌄</text>
+      </view>
+    </template>
+
     <template #header>
       <energy-filter-bar
-        :selector-text="currentConfigName"
-        :selector-placeholder="$t('energy.energyEnergyThermalAnalysis.4c6813')"
+        :show-selector="false"
         :date-text="currentDate"
         :tabs="timeTabs"
         :active-tab="activeTab"
-        selector-variant="solid"
         time-variant="gradient"
-        @selector-click="showConfigPicker = true"
         @date-click="showDatePicker = true"
         @tab-change="onTimeTabChange"
       />
@@ -567,7 +571,6 @@ const goToDetail = row => {
   })
 }
 
-// 热工分析首屏默认月份与配置数据使用页面生命周期初始化。
 onLoad(() => {
   const now = new Date()
   currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
@@ -578,8 +581,41 @@ onLoad(() => {
 </script>
 
 <style scoped lang="scss">
+:deep(.thermal-analysis-page__header) {
+  padding-bottom: 92rpx;
+}
+
+.nav-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  max-width: 260rpx;
+  height: 56rpx;
+  padding: 0 16rpx 0 20rpx;
+  color: #2F2F2F;
+  box-sizing: border-box;
+}
+
+.nav-selector__text {
+  min-width: 0;
+  font-size: 26rpx;
+  line-height: 36rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-selector__arrow {
+  flex: none;
+  font-size: 38rpx;
+  line-height: 1;
+  transform: translateY(-6rpx);
+}
+
 .trend-card {
-  margin-top: 16rpx;
+  margin-top: -54rpx;
+  position: relative;
+  z-index: 2;
 }
 
 .chart-box {
@@ -596,10 +632,10 @@ onLoad(() => {
 
 .summary-card {
   min-width: 0;
-  padding: 24rpx 20rpx;
-  border: 1rpx solid #E6EEF8;
-  border-radius: 8rpx;
-  background: #F8FBFF;
+  padding: 20rpx 18rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
@@ -649,7 +685,7 @@ onLoad(() => {
 }
 
 .table-head {
-  min-height: 84rpx;
+  min-height: 80rpx;
   background: #F8FAFF;
   color: #333333;
   font-size: 24rpx;
@@ -673,7 +709,7 @@ onLoad(() => {
 .action-cell {
   width: 80rpx;
   color: #B8B8B8;
-  font-size: 44rpx;
+  font-size: 40rpx;
   text-align: right;
 }
 

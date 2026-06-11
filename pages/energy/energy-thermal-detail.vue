@@ -167,13 +167,13 @@ onLoad(options => {
 
 <style scoped lang="scss">
 :deep(.thermal-detail-header) {
-  padding-bottom: 0;
+  padding-bottom: 80rpx;
   box-sizing: border-box;
 }
 
 .detail-content {
-  margin-top: 0;
-  padding: 0 24rpx 40rpx;
+  margin-top: -54rpx;
+  padding: 0 22rpx 40rpx;
   position: relative;
   z-index: 2;
 }
@@ -181,12 +181,12 @@ onLoad(options => {
 .top-card,
 .section-card {
   overflow: hidden;
-  border-radius: 8rpx;
+  border-radius: 16rpx;
   background: #FFFFFF;
 }
 
 .top-card {
-  margin-bottom: 32rpx;
+  margin-bottom: 20rpx;
 }
 
 .section-card {
@@ -201,7 +201,7 @@ onLoad(options => {
   padding: 0 32rpx;
   background: linear-gradient(180deg, #E4EDFF 0%, rgba(255, 255, 255, 0) 100%);
   color: #333333;
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 500;
   box-sizing: border-box;
 }
@@ -210,21 +210,21 @@ onLoad(options => {
   display: grid;
   grid-template-columns: 190rpx minmax(0, 1fr) 96rpx;
   align-items: center;
-  min-height: 100rpx;
-  padding: 0 32rpx;
+  min-height: 92rpx;
+  padding: 0 28rpx;
   border-bottom: 1rpx solid #EEEEEE;
   box-sizing: border-box;
 }
 
 .label {
   color: #4E5969;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .value {
   min-width: 0;
   color: #3D3D3D;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .unit {

@@ -50,7 +50,8 @@ const podiumItems = computed(() => [
 
 <style scoped lang="scss">
 .podium-card {
-  padding: 0 22px 10px;
+  margin-bottom: 20rpx;
+  padding: 0 36rpx 20rpx;
   box-shadow: none;
 }
 
@@ -63,7 +64,7 @@ const podiumItems = computed(() => [
   min-height: 200rpx;
 
   .empty-text {
-    font-size: 28rpx;
+    font-size: 26rpx;
     color: #999;
     text-align: center;
   }
@@ -133,7 +134,7 @@ const podiumItems = computed(() => [
   .name {
     margin-top: calc(var(--podium-width) * 0.177);
     max-width: calc(var(--podium-width) - 13px);
-    font-size: clamp(15px, 4vw, 18px);
+    font-size: 26rpx;
     line-height: 1.4;
     color: #333333;
     text-align: center;

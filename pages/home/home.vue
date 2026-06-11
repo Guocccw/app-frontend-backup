@@ -229,7 +229,7 @@ const loadDeskMenus = async () => {
       label: t('system.homeFeatureEnergyThermalAnalysis'),
     },
     // 注册表中无 i18nKey，直接使用写死的展示名
-    { menuNo: 'appletEnergyPeakAvoidance', label: '尖峰避让' },
+    { menuNo: 'appletEnergyPeakAvoidance', label: '避峰管理' },
   ];
   const existingMenuNos = new Set(
     featureList.value.map(item => item?.menuNo).filter(Boolean)

@@ -188,7 +188,7 @@ onLoad(() => {
 }
 
 :deep(.peak-avoidance-detail-page__header) {
-  padding-bottom: 178rpx;
+  padding-bottom: 160rpx;
 }
 
 .device-title {
@@ -196,7 +196,7 @@ onLoad(() => {
   padding: 0 24rpx;
   color: #2F2F2F;
   font-family: "PingFang SC", sans-serif;
-  font-size: 32rpx;
+  font-size: 28rpx;
   font-style: normal;
   font-weight: 500;
   line-height: 44rpx;
@@ -209,15 +209,15 @@ onLoad(() => {
 
 .detail-scroll {
   height: calc(100vh - 252rpx);
-  margin-top: -128rpx;
+  margin-top: -112rpx;
   box-sizing: border-box;
 }
 
 .detail-card {
-  margin: 0 24rpx;
-  padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
+  margin: 0 22rpx;
+  padding: 22rpx 22rpx calc(24rpx + env(safe-area-inset-bottom));
   border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, #ffffff 100%);
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -236,7 +236,7 @@ onLoad(() => {
   align-items: center;
   column-gap: 16rpx;
   color: #333333;
-  font-size: 28rpx;
+  font-size: 26rpx;
   box-sizing: border-box;
 }
 
@@ -257,8 +257,8 @@ onLoad(() => {
 
 .data-row {
   width: calc(100% - 64rpx);
-  min-height: 100rpx;
-  margin: 0 32rpx;
+  min-height: 92rpx;
+  margin: 0 28rpx;
   border-bottom: 1rpx solid #e5e7eb;
   display: grid;
   grid-template-columns: 210rpx 1fr;
@@ -268,12 +268,12 @@ onLoad(() => {
 
 .data-label {
   color: #666666;
-  font-size: 30rpx;
+  font-size: 26rpx;
 }
 
 .data-value {
   color: #333333;
-  font-size: 30rpx;
+  font-size: 26rpx;
 }
 
 .data-value.warn {
@@ -286,12 +286,12 @@ onLoad(() => {
 }
 
 .group-title {
-  height: 78rpx;
+  height: 74rpx;
   padding: 0 32rpx;
   background: linear-gradient(180deg, #eef5ff 0%, #ffffff 100%);
   color: #555555;
-  font-size: 30rpx;
-  line-height: 78rpx;
+  font-size: 28rpx;
+  line-height: 74rpx;
   font-weight: 600;
 }
 

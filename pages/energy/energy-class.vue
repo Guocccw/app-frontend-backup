@@ -6,10 +6,24 @@
     nav-tint-color="#2F2F2F"
     @back="goBack"
   >
+    <template #nav-right>
+      <view class="nav-selector" @click="showDeptPicker = true">
+        <text class="nav-selector__text">{{ currentDeptName || $t('energy.energyEnergyClass.f7ce74') }}</text>
+        <text class="nav-selector__arrow">⌄</text>
+      </view>
+    </template>
+
     <template #header>
-      <energy-filter-bar :selector-text="currentDeptName" :selector-placeholder="$t('energy.energyEnergyClass.f7ce74')" :date-text="currentDate"
-        :tabs="timeTabs" :active-tab="activeTab" selector-variant="ghost" time-variant="solid" :date-emphasis="true"
-        @selector-click="showDeptPicker = true" @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
+      <energy-filter-bar
+        :show-selector="false"
+        :date-text="currentDate"
+        :tabs="timeTabs"
+        :active-tab="activeTab"
+        time-variant="solid"
+        :date-emphasis="true"
+        @date-click="showDatePicker = true"
+        @tab-change="onTimeTabChange"
+      />
     </template>
 
     <energy-card card-class="chart-card">
@@ -71,7 +85,6 @@ const userStore = userInfoStore();
 
 const goBack = () => { uni.navigateBack(); };
 
-// 状态
 const showDeptPicker = ref(false);
 const showDatePicker = ref(false);
 const currentDeptName = ref('');
@@ -99,7 +112,6 @@ const currentProjectName = computed(() => {
   return t('energy.energyEnergyClass.351053');
 });
 
-// 图表
 const barChartRef = ref(null);
 const barOption = {
   grid: { top: '10%', left: '3%', right: '3%', bottom: '10%', containLabel: true },
@@ -144,7 +156,6 @@ const updateChart = (data) => {
   });
 };
 
-// 加载区域树
 const loadAreaTree = async () => {
   try {
     const areas = await loadAreaTreeData();
@@ -159,7 +170,6 @@ const loadAreaTree = async () => {
   }
 };
 
-// 加载绩效数据
 const loadTeamPerformance = async () => {
   try {
     const result = await fetchTeamPerformance(
@@ -171,7 +181,6 @@ const loadTeamPerformance = async () => {
     if (result.tableData.length > 0) {
       tableData.value = result.tableData;
       currentProjectIndex.value = 0;
-      // 从原始接口数据中提取第一个项目的图表数据
       const firstRow = tableData.value[0];
       const headers = Object.keys(firstRow).filter(key => key !== 'project');
       const chartData = headers.map(header => ({ name: header, value: firstRow[header] }));
@@ -251,7 +260,6 @@ const onDateRangeChange = (type) => {
   loadTeamPerformance();
 };
 
-// 切换考核项目
 const switchProject = (direction) => {
   if (tableData.value.length <= 1) return;
   currentProjectIndex.value += direction;
@@ -289,25 +297,61 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .energy-class-page {
-  padding-bottom: 40rpx;
+  padding-bottom: 32rpx;
 }
 
 .energy-class-page__header {
-  padding-bottom: 60rpx;
+  padding-bottom: 92rpx;
+}
+
+:deep(.chart-card) {
+  margin-top: -54rpx;
+  margin-bottom: 20rpx;
+  border-radius: 16rpx;
+  background: #ffffff;
+  position: relative;
+  z-index: 2;
+}
+
+.nav-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  max-width: 260rpx;
+  height: 56rpx;
+  padding: 0 16rpx 0 20rpx;
+  color: #2F2F2F;
+  box-sizing: border-box;
+}
+
+.nav-selector__text {
+  min-width: 0;
+  font-size: 26rpx;
+  line-height: 36rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-selector__arrow {
+  flex: none;
+  font-size: 38rpx;
+  line-height: 1;
+  transform: translateY(-6rpx);
 }
 
 .card-title {
-  font-size: 30rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 30rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2F2F2F;
+  margin-bottom: 26rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   .project-indicator {
     font-size: 24rpx;
-    font-weight: normal;
+    font-weight: 400;
     color: #999;
     margin-left: 16rpx;
   }
@@ -329,7 +373,7 @@ onMounted(() => {
   }
 
   .empty-text {
-    font-size: 28rpx;
+    font-size: 26rpx;
     color: #999;
     text-align: center;
   }
@@ -375,10 +419,10 @@ onMounted(() => {
   margin-top: 30rpx;
 
   .btn-item {
-    padding: 12rpx 40rpx;
-    background: #F5F7FA;
+    padding: 10rpx 36rpx;
+    background: #F5F8FF;
     border-radius: 40rpx;
-    font-size: 26rpx;
+    font-size: 24rpx;
     color: #666;
 
     &.active {

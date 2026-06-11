@@ -6,7 +6,7 @@
     nav-tint-color="#2F2F2F"
     @back="goBack"
   >
-    <template #header>
+    <template #nav-right>
       <view class="line-selector" @click="openNodeSelector">
         <text class="line-selector__text">{{ currentNodeName || $t('energy.energyEnergyNodeSelector.0763f1') }}</text>
         <text class="line-selector__arrow">⌄</text>
@@ -114,7 +114,6 @@ const planDateText = computed(() => {
   return `${formatDateDisplay(currentDateRange.value.start)} -${formatDateDisplay(currentDateRange.value.end)}`;
 });
 
-// 将接口返回的报告数据转为卡片展示格式
 const reportCards = computed(() => {
   const rows = reportList.value || [];
   return rows.map(row => {
@@ -321,25 +320,28 @@ onShow(() => {
 }
 
 :deep(.running-report-page__header) {
-  padding-bottom: 146rpx;
+  padding-bottom: 86rpx;
 }
 
 .line-selector {
   display: inline-flex;
-  height: 60rpx;
-  margin: 28rpx 0 0 28rpx;
-  padding: 0 26rpx;
+  height: 56rpx;
+  max-width: 260rpx;
+  padding: 0 16rpx 0 20rpx;
   border-radius: 32rpx;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1rpx solid rgba(22, 119, 255, 0.2);
   align-items: center;
   justify-content: space-between;
+  gap: 8rpx;
   color: #2F2F2F;
   box-sizing: border-box;
 }
 
 .line-selector__text {
-  font-size: 30rpx;
+  min-width: 0;
+  font-size: 26rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .line-selector__arrow {
@@ -351,15 +353,15 @@ onShow(() => {
 
 .report-scroll {
   height: calc(100vh - 252rpx);
-  margin-top: -128rpx;
+  margin-top: -54rpx;
   box-sizing: border-box;
 }
 
 .filter-card {
-  margin: 0 24rpx 32rpx;
+  margin: 0 22rpx 20rpx;
   padding: 16rpx 0;
   border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, #ffffff 100%);
+  background: #ffffff;
 }
 
 .filter-row {
@@ -371,12 +373,12 @@ onShow(() => {
 }
 
 .filter-label {
-  font-size: 28rpx;
+  font-size: 26rpx;
   color: #666666;
 }
 
 .filter-value {
-  font-size: 30rpx;
+  font-size: 26rpx;
   color: #333333;
 }
 

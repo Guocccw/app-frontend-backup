@@ -357,7 +357,7 @@ onReady(() => {
 }
 
 :deep(.peak-device-page__header) {
-  padding-bottom: 138rpx;
+  padding-bottom: 126rpx;
 }
 
 :deep(.peak-device-page__header .main-title) {
@@ -385,7 +385,7 @@ onReady(() => {
   display: flex;
   align-items: center;
   gap: 32rpx;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .date-pill__arrow {
@@ -395,24 +395,24 @@ onReady(() => {
 
 .detail-link {
   color: #1677FF;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .device-scroll {
   height: calc(100vh - 252rpx);
-  margin-top: -88rpx;
+  margin-top: -80rpx;
 }
 
 .metric-card,
 .chart-card {
-  margin: 0 24rpx 32rpx;
-  border-radius: 14rpx;
+  margin: 0 22rpx 20rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   box-sizing: border-box;
 }
 
 .metric-card {
-  padding: 28rpx 24rpx;
+  padding: 24rpx;
 }
 
 .metric-grid {
@@ -422,12 +422,11 @@ onReady(() => {
 }
 
 .metric-item {
-  min-height: 168rpx;
+  min-height: 150rpx;
   padding: 18rpx;
-  border: 1rpx solid #edf1f7;
-  border-radius: 8rpx;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
-  box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.05);
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
@@ -498,12 +497,12 @@ onReady(() => {
 }
 
 .chart-card {
-  padding: 28rpx 24rpx 24rpx;
+  padding: 26rpx 24rpx 24rpx;
 }
 
 .chart-title {
   color: #333333;
-  font-size: 30rpx;
+  font-size: 28rpx;
   line-height: 42rpx;
   font-weight: 600;
   margin-bottom: 20rpx;

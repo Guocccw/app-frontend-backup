@@ -6,7 +6,7 @@
     nav-tint-color="#2F2F2F"
     @back="goBack"
   >
-    <template #header>
+    <template #nav-right>
       <view class="area-pill" @click="showNodePanel = true">
         <text class="area-pill__text">{{ currentNode.name || $t('energy.energyEnergyElectricityAnalysis.e81c98') }}</text>
         <text class="area-pill__arrow">⌄</text>
@@ -350,27 +350,25 @@ onReady(async () => {
 }
 
 :deep(.peak-avoidance-page__header) {
-  padding-bottom: 118rpx;
+  padding-bottom: 86rpx;
 }
 
 .area-pill {
   display: inline-flex;
   align-items: center;
-  gap: 36rpx;
-  max-width: 280rpx;
-  height: 58rpx;
-  margin: 24rpx 0 0 28rpx;
-  padding: 0 24rpx;
+  gap: 8rpx;
+  max-width: 260rpx;
+  height: 56rpx;
+  padding: 0 16rpx 0 20rpx;
   border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1rpx solid rgba(22, 119, 255, 0.2);
   color: #2F2F2F;
   box-sizing: border-box;
 }
 
 .area-pill__text {
   min-width: 0;
-  font-size: 28rpx;
+  font-size: 26rpx;
+  line-height: 36rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -378,16 +376,17 @@ onReady(async () => {
 
 .area-pill__arrow {
   flex: none;
-  font-size: 34rpx;
-  transform: translateY(-4rpx);
+  font-size: 38rpx;
+  line-height: 1;
+  transform: translateY(-6rpx);
 }
 
 .filter-bar {
-  height: 84rpx;
-  margin: -74rpx 24rpx 32rpx;
+  height: 78rpx;
+  margin: -54rpx 22rpx 20rpx;
   padding: 0 12rpx 0 64rpx;
-  border-radius: 12rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, #ffffff 100%);
+  border-radius: 16rpx;
+  background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -401,7 +400,7 @@ onReady(async () => {
   align-items: center;
   gap: 32rpx;
   color: #666666;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .month-select__arrow {
@@ -411,7 +410,7 @@ onReady(async () => {
 
 .unit-switch {
   width: 174rpx;
-  height: 60rpx;
+  height: 56rpx;
   padding: 4rpx;
   border-radius: 32rpx;
   background: #f4f4f4;
@@ -423,7 +422,7 @@ onReady(async () => {
 .unit-switch__item {
   border-radius: 28rpx;
   color: #9aa3af;
-  font-size: 28rpx;
+  font-size: 26rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -440,9 +439,9 @@ onReady(async () => {
 }
 
 .avoidance-card {
-  margin: 0 24rpx 32rpx;
-  padding: 28rpx 24rpx 26rpx;
-  border-radius: 14rpx;
+  margin: 0 22rpx 20rpx;
+  padding: 24rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   box-sizing: border-box;
 }
@@ -452,13 +451,13 @@ onReady(async () => {
   align-items: center;
   gap: 8rpx;
   color: #333333;
-  font-size: 28rpx;
+  font-size: 26rpx;
   line-height: 40rpx;
   font-weight: 600;
 }
 
 .duration-row {
-  margin-top: 34rpx;
+  margin-top: 28rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -502,7 +501,7 @@ onReady(async () => {
 }
 
 .period-cell {
-  height: 70rpx;
+  height: 64rpx;
   padding: 0 14rpx;
   border: 1rpx solid #e4edf8;
   border-radius: 8rpx;
@@ -535,7 +534,7 @@ onReady(async () => {
   padding: 80rpx 24rpx;
   color: #98a2b3;
   text-align: center;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .empty-wrap {
