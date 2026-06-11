@@ -10,15 +10,16 @@ export const useEnergyPeakValleyCharts = ({
 }) => {
   const kwhPieOption = reactive({
     tooltip: { trigger: 'item', formatter: '{b}: {c} kWh ({d}%)' },
-    color: ['#FFC900', '#1B5278', '#007DFF', '#FA5454'],
+    color: ['#FFB800', '#18C7BE', '#2388FF', '#FF514A'],
     series: [
       {
         type: 'pie',
-        radius: ['65%', '85%'],
+        radius: ['70%', '92%'],
         center: ['50%', '50%'],
         avoidLabelOverlap: false,
-        itemStyle: { borderRadius: 10 },
-        label: { show: true, formatter: '{d}%', color: '#666', fontSize: 10 },
+        // 扇区轻微圆角 + 白色描边，弱化分段生硬感
+        itemStyle: { borderRadius: 4, borderColor: '#FFF', borderWidth: 2 },
+        label: { show: false },
         labelLine: { show: false },
         data: [
           { value: 0, name: '峰' },
@@ -32,15 +33,15 @@ export const useEnergyPeakValleyCharts = ({
 
   const costPieOption = reactive({
     tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)' },
-    color: ['#FFC900', '#1B5278', '#007DFF', '#FA5454'],
+    color: ['#FFB800', '#18C7BE', '#2388FF', '#FF514A'],
     series: [
       {
         type: 'pie',
-        radius: ['65%', '85%'],
+        radius: ['70%', '92%'],
         center: ['50%', '50%'],
         avoidLabelOverlap: false,
-        itemStyle: { borderRadius: 10 },
-        label: { show: true, formatter: '{d}%', color: '#666', fontSize: 10 },
+        itemStyle: { borderRadius: 4, borderColor: '#FFF', borderWidth: 2 },
+        label: { show: false },
         labelLine: { show: false },
         data: [
           { value: 0, name: '峰' },
@@ -64,27 +65,27 @@ export const useEnergyPeakValleyCharts = ({
         return result;
       },
     },
-    legend: { data: ['平均电价', '目标电价'], bottom: 0 },
-    grid: { top: 20, right: 10, bottom: 40, left: 10, containLabel: true },
+    legend: { show: false },
+    grid: { top: 10, right: 0, bottom: 22, left: 0, containLabel: true },
     xAxis: {
       type: 'category',
       data: [],
-      axisLine: { show: false },
+      axisLine: { lineStyle: { color: '#EDEFF5' } },
       axisTick: { show: false },
-      axisLabel: { color: '#999', fontSize: 10 },
+      axisLabel: { color: '#8A8F99', fontSize: 10 },
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { type: 'dashed', color: '#eee' } },
-      axisLabel: { color: '#999', fontSize: 10 },
+      splitLine: { lineStyle: { type: 'dashed', color: '#E5E8EF' } },
+      axisLabel: { show: false },
     },
     series: [
       {
         name: '平均电价',
         type: 'line',
+        // 平滑曲线让趋势观感更柔和；目标电价为常量虚线，无需平滑
         smooth: true,
-        symbol: 'circle',
-        symbolSize: 4,
+        symbol: 'none',
         itemStyle: {
           color(params) {
             const targetPrice = electricDetail.targetPrice;
@@ -94,7 +95,20 @@ export const useEnergyPeakValleyCharts = ({
             return '#007DFF';
           },
         },
-        lineStyle: { width: 2 },
+        lineStyle: { width: 2, color: '#2388FF' },
+        areaStyle: {
+          color: {
+            type: 'linear',
+            x: 0,
+            y: 0,
+            x2: 0,
+            y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(35, 136, 255, 0.18)' },
+              { offset: 1, color: 'rgba(35, 136, 255, 0)' },
+            ],
+          },
+        },
         data: [],
       },
       {
@@ -111,15 +125,24 @@ export const useEnergyPeakValleyCharts = ({
 
   const areaBarOption = reactive({
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { data: ['峰', '谷', '平', '尖'], bottom: 0 },
-    grid: { top: 20, right: 10, bottom: 40, left: 10, containLabel: true },
+    legend: {
+      data: ['峰', '谷', '平', '尖'],
+      top: 0,
+      right: 0,
+      icon: 'circle',
+      itemWidth: 8,
+      itemHeight: 8,
+      itemGap: 14,
+      textStyle: { color: '#4B5563', fontSize: 11 },
+    },
+    grid: { top: 42, right: 0, bottom: 10, left: 0, containLabel: true },
     xAxis: {
       type: 'category',
       data: [],
-      axisLine: { show: false },
+      axisLine: { lineStyle: { color: '#EDEFF5' } },
       axisTick: { show: false },
       axisLabel: {
-        color: '#999',
+        color: '#8A8F99',
         fontSize: 10,
         formatter(value) {
           return value.length > 4
@@ -130,9 +153,9 @@ export const useEnergyPeakValleyCharts = ({
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { type: 'dashed', color: '#eee' } },
+      splitLine: { lineStyle: { type: 'dashed', color: '#DDE2EA' } },
       axisLabel: {
-        color: '#999',
+        color: '#8A8F99',
         fontSize: 10,
         formatter(value) {
           if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;
@@ -146,28 +169,33 @@ export const useEnergyPeakValleyCharts = ({
         name: '峰',
         type: 'bar',
         stack: '峰尖谷平',
-        itemStyle: { color: '#FFC900' },
+        // 用 barMaxWidth 替代固定宽度：区域数量多时柱宽自适应收窄，避免重叠
+        barMaxWidth: 28,
+        itemStyle: { color: '#FFB800' },
         data: [],
       },
       {
         name: '谷',
         type: 'bar',
         stack: '峰尖谷平',
-        itemStyle: { color: '#1B5278' },
+        barMaxWidth: 28,
+        itemStyle: { color: '#18C7BE' },
         data: [],
       },
       {
         name: '平',
         type: 'bar',
         stack: '峰尖谷平',
-        itemStyle: { color: '#007DFF' },
+        barMaxWidth: 28,
+        itemStyle: { color: '#2388FF' },
         data: [],
       },
       {
         name: '尖',
         type: 'bar',
         stack: '峰尖谷平',
-        itemStyle: { color: '#FA5454' },
+        barMaxWidth: 28,
+        itemStyle: { color: '#FF514A' },
         data: [],
       },
     ],

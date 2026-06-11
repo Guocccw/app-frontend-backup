@@ -207,23 +207,42 @@ const loadDeskMenus = async () => {
     reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
   }
 
-  // TODO(test): 写死「能源概览」菜单用于本地测试，验证完成后删除
-  const hasEnergyOverview = featureList.value.some(
-    item => item?.menuNo === 'appEnergyOverview'
+  // TODO(test): 写死能源模块全部菜单用于本地测试，验证完成后删除
+  const TEST_ENERGY_MENUS = [
+    { menuNo: 'appEnergyOverview', label: t('system.homeFeatureEnergyOverview') },
+    { menuNo: 'appEnergyCompare', label: t('system.homeFeatureEnergyCompare') },
+    {
+      menuNo: 'appEnergyElectricityAnalysis',
+      label: t('system.homeFeatureEnergyElectricityAnalysis'),
+    },
+    { menuNo: 'appEnergyPeakValley', label: t('system.homeFeatureEnergyPeakValley') },
+    {
+      menuNo: 'appEnergyRunningReport',
+      label: t('system.homeFeatureEnergyRunningReport'),
+    },
+    {
+      menuNo: 'appEnergyClassPerformance',
+      label: t('system.homeFeatureEnergyClassPerformance'),
+    },
+    {
+      menuNo: 'appEnergyThermalAnalysis',
+      label: t('system.homeFeatureEnergyThermalAnalysis'),
+    },
+    // 注册表中无 i18nKey，直接使用写死的展示名
+    { menuNo: 'appletEnergyPeakAvoidance', label: '尖峰避让' },
+  ];
+  const existingMenuNos = new Set(
+    featureList.value.map(item => item?.menuNo).filter(Boolean)
   );
-  if (!hasEnergyOverview) {
-    featureList.value = [
-      enrichDeskMenuFeatureItem(
-        {
-          key: 'test-appEnergyOverview',
-          menuNo: 'appEnergyOverview',
-          label: t('system.homeFeatureEnergyOverview'),
-        },
-        t
-      ),
-      ...featureList.value,
-    ];
-  }
+  const testItems = TEST_ENERGY_MENUS.filter(
+    item => !existingMenuNos.has(item.menuNo)
+  ).map(item =>
+    enrichDeskMenuFeatureItem(
+      { key: `test-${item.menuNo}`, menuNo: item.menuNo, label: item.label },
+      t
+    )
+  );
+  featureList.value = [...testItems, ...featureList.value];
 };
 const onCommonFeatureAction = () => {
   uni.navigateTo({

@@ -1,20 +1,20 @@
 <template>
-  <view class="electricity-page">
-    <view class="electricity-header app-gradient-header">
-      <custom-nav-bar
-        :title="$t('energy.energyEnergyElectricityAnalysis.1950bc')"
-        :showBack="true"
-        bgColor="transparent"
-        tintColor="#ffffff"
-      >
-        <template #right>
-          <view class="scope-trigger" @tap="openNodeSelector">
-            <text class="scope-trigger__text">{{ scopeText }}</text>
-            <uni-icons type="down" size="14" color="#ffffff" />
-          </view>
-        </template>
-      </custom-nav-bar>
+  <app-page-shell
+    :title="$t('energy.energyEnergyElectricityAnalysis.1950bc')"
+    page-class="app-energy-page electricity-page"
+    header-class="app-energy-page__header electricity-header"
+    nav-tint-color="#2F2F2F"
+    nav-title-align="left"
+    @back="goBack"
+  >
+    <template #nav-right>
+      <view class="scope-trigger" @tap="openNodeSelector">
+        <text class="scope-trigger__text">{{ scopeText }}</text>
+        <uni-icons type="down" size="14" color="#2F2F2F" />
+      </view>
+    </template>
 
+    <template #header>
       <view class="filter-panel">
         <view class="filter-row" @tap="openFilterPage">
           <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.db5b61') }}</text>
@@ -38,7 +38,7 @@
           </view>
         </view>
       </view>
-    </view>
+    </template>
 
     <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.5edf99')" card-class="trend-card">
       <view class="chart-box trend-chart">
@@ -80,7 +80,7 @@
       @close="showNodeSelector = false"
       @select="onNodeSelect"
     />
-  </view>
+  </app-page-shell>
 </template>
 
 <script setup>
@@ -88,6 +88,7 @@ import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user';
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyElectricityNodePicker from './components/EnergyElectricityNodePicker.vue';
 import { buildTrendOption, buildDonutOption } from './composables/useEnergyElectricityCharts.js';
@@ -100,6 +101,10 @@ const { t } = useI18n();
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 const orgName = computed(() => userStore.userInfo?.orgUnit?.name || userStore.userInfo?.currentOrgName || t('energy.energyEnergyElectricityAnalysis.e81c98'));
+
+const goBack = () => {
+  uni.navigateBack();
+};
 
 const periodOptions = [
   { value: 'today', label: t('energy.energyEnergyElectricityAnalysis.a65f1f') },

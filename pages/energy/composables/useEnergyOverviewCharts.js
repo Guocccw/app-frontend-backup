@@ -1,5 +1,5 @@
 /**
- * 能源概况 — 图表配置
+ * 能源概览 — 图表配置
  */
 import { reactive } from 'vue';
 

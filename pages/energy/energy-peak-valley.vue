@@ -4,11 +4,19 @@
     page-class="app-energy-page"
     header-class="app-energy-page__header"
     nav-tint-color="#2F2F2F"
+    nav-title-align="left"
     @back="goBack"
   >
+    <template #nav-right>
+      <view class="peak-line-trigger" @tap="showLinePicker = true">
+        <text class="peak-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
+        <image class="peak-line-trigger__arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+      </view>
+    </template>
+
     <template #header>
       <energy-filter-bar
-        :selector-text="currentLineName"
+        :show-selector="false"
         :selector-placeholder="$t('energy.selectProductionLine')"
         :date-text="currentDate"
         :tabs="timeTabs"
@@ -212,3 +220,26 @@ onReady(() => {
   initPage();
 });
 </script>
+
+<style scoped lang="scss">
+.peak-line-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 64rpx;
+  color: #2F2F2F;
+  font-size: 30rpx;
+}
+
+.peak-line-trigger__text {
+  max-width: 240rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.peak-line-trigger__arrow {
+  width: 28rpx;
+  height: 28rpx;
+}
+</style>

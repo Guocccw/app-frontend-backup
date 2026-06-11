@@ -6,7 +6,9 @@
     <view class="chart-container trend-chart-container">
       <l-echart ref="priceTrendChartRef"></l-echart>
     </view>
+  </energy-card>
 
+  <energy-card card-class="charts-card">
     <view class="card-title card-title--spaced">{{
       $t('energy.energyEnergyPeakValley.11a85d')
     }}</view>
@@ -63,24 +65,25 @@ defineExpose({
 <style scoped lang="scss">
 .card-title {
   font-size: 28rpx;
-  font-weight: 500;
-  color: #2f2f2f;
-  margin-bottom: 32rpx;
+  font-weight: 600;
+  color: #2F2F2F;
+  line-height: 40rpx;
+  margin-bottom: 24rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .card-title--spaced {
-  margin-top: 32rpx;
+  margin-top: 0;
 }
 
 .trend-chart-container {
-  height: 400rpx;
+  height: 270rpx;
 }
 
 .bar-chart-container {
-  height: 480rpx;
+  height: 330rpx;
 }
 
 .chart-container {

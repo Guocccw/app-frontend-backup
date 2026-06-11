@@ -1,96 +1,90 @@
 <template>
-  <view class="page-container">
-    <!-- 顶部蓝色背景与导航 -->
-    <view class="header-bg app-gradient-header">
-      <custom-nav-bar :title="$t('energy.energyEnergyCompare.cc0273')" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
+  <app-page-shell :title="$t('energy.energyEnergyCompare.cc0273')" page-class="app-energy-page energy-compare-page"
+    header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
+    <template #nav-right>
+      <view class="template-trigger" @tap="showTemplatePicker = true">
+        <text class="template-trigger__text">{{ currentTemplateName || $t('energy.energyEnergyCompare.747179') }}</text>
+        <image class="template-trigger__arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+      </view>
+    </template>
 
-      <!-- 筛选区 -->
-      <view class="filter-section">
-        <!-- 模板选择 -->
-        <view class="template-picker" @click="showTemplatePicker = true">
-          <text>{{ currentTemplateName || $t('energy.energyEnergyCompare.747179') }}</text>
-          <text class="arrow">v</text>
+    <template #header>
+      <view class="date-switch">
+        <view class="date-switch__btn" @tap="changeDate(-1)">
+          <text class="date-switch__chevron">‹</text>
+          <text>{{ $t('energy.prevDay') }}</text>
         </view>
-
-        <!-- 日期选择器 -->
-        <view class="date-picker-wrapper">
-          <view class="date-picker-inner">
-            <view class="btn prev" @click="changeDate(-1)">
-              < {{ $t('energy.prevDay') }}</view>
-                <view class="current-date" @click="showDatePicker = true">{{ currentDate }}</view>
-                <view class="btn next" @click="changeDate(1)">{{ $t('energy.nextDay') }} ></view>
-            </view>
-          </view>
+        <view class="date-switch__current" @tap="showDatePicker = true">{{ currentDate }}</view>
+        <view class="date-switch__btn" @tap="changeDate(1)">
+          <text>{{ $t('energy.nextDay') }}</text>
+          <text class="date-switch__chevron">›</text>
         </view>
       </view>
+    </template>
 
-      <!-- 等级统计卡片 -->
-      <view class="stats-card">
+    <view class="stats-card">
+      <view class="stats-card__inner">
         <view class="stat-item" v-for="(item, index) in statsList" :key="index">
-          <text class="val" :style="{ color: item.color }">{{ item.value }}</text>
-          <text class="label">{{ item.level }}级</text>
+          <view class="stat-item__label">
+            <image v-if="item.icon" class="stat-item__icon" :src="item.icon" mode="aspectFit" />
+            <view v-else class="stat-item__icon stat-item__icon--empty" :style="{ background: item.color }">!</view>
+            <text>{{ item.level }}级</text>
+          </view>
+          <text class="stat-item__value">{{ item.value }}</text>
         </view>
       </view>
-
-      <!-- 主卡片 -->
-      <view class="card main-card">
-        <!-- Tabs切换 -->
-        <view class="tabs">
-          <view v-for="(tab, index) in periodTabs" :key="index"
-            :class="['tab-item', activePeriod === index ? 'active' : '']" @click="onPeriodChange(index)">
-            {{ tab }}
-          </view>
-        </view>
-
-        <!-- 生产线选择 -->
-        <view class="line-selector" @click="showLinePicker = true">
-          <text class="line-name">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-          <text class="arrow-right">></text>
-        </view>
-
-        <!-- 数据网格 -->
-        <view class="data-grid" v-if="kpiDataList.length > 0">
-          <view class="data-item" v-for="(item, index) in kpiDataList" :key="index"
-            :class="{ 'is-warning': item.isWarning }" @click="goToDetail(item)">
-            <image
-              class="data-item-bg"
-              :src="item.isWarning ? '/static/image/home-energy/energy-compare-card-warning-bg.svg' : '/static/image/home-energy/energy-compare-card-bg.svg'"
-              mode="scaleToFill"
-            />
-            <view class="item-header">
-              <text class="item-title">{{ item.indicators }}</text>
-            </view>
-            <text class="item-value">{{ item.value }}</text>
-            <text class="item-unit">{{ item.unit }}</text>
-          </view>
-        </view>
-
-        <!-- 空数据提示 -->
-        <view class="empty-tip" v-else>
-          <text>{{ $t('energy.energyEnergyClass.6141ee') }}</text>
-        </view>
-      </view>
-
-      <!-- 模板选择器 -->
-      <u-picker :show="showTemplatePicker" :columns="templateColumns" @confirm="onTemplateConfirm"
-        @cancel="showTemplatePicker = false" />
-
-      <!-- 日期选择器 -->
-      <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
-        @confirm="onDateConfirm" @cancel="showDatePicker = false" />
-
-      <!-- 产线选择器 -->
-      <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm"
-        @cancel="showLinePicker = false" />
     </view>
+
+    <energy-card class="compare-card">
+      <view class="tabs">
+        <view v-for="(tab, index) in periodTabs" :key="index" :class="['tab-item', { active: activePeriod === index }]"
+          @tap="onPeriodChange(index)">
+          {{ tab }}
+        </view>
+      </view>
+
+      <view class="line-selector" @tap="showLinePicker = true">
+        <text class="line-name">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
+        <image class="line-arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+      </view>
+
+      <view class="data-grid" v-if="kpiDataList.length > 0">
+        <view class="data-item" v-for="(item, index) in kpiDataList" :key="index" @tap="goToDetail(item)">
+          <view class="item-header">
+            <text class="item-title">{{ item.indicators }}{{ item.unit ? `(${item.unit})` : '' }}</text>
+            <text class="arrow-right">›</text>
+          </view>
+          <text class="item-value">{{ item.value }}</text>
+          <image class="item-icon" :src="getKpiIcon(item, index)" mode="aspectFit" />
+        </view>
+      </view>
+
+      <view class="empty-tip" v-else>
+        <text>{{ $t('energy.energyEnergyClass.6141ee') }}</text>
+      </view>
+    </energy-card>
+
+    <u-picker :show="showTemplatePicker" :columns="templateColumns" @confirm="onTemplateConfirm"
+      @cancel="showTemplatePicker = false" />
+
+    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
+      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+
+    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
+
+    <energy-compare-detail-popup v-model:show="showDetailPopup" :kpi-id="detailPopupData.id"
+      :time="detailPopupData.time" :kpi-name="detailPopupData.kpiName" :unit="detailPopupData.unit" />
+  </app-page-shell>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import { ref, reactive, computed } from 'vue'
+import { ref, computed } from 'vue'
 import { userInfoStore } from '@/stores/user'
-import * as echarts from 'echarts'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import EnergyCard from './components/EnergyCard.vue'
+import EnergyCompareDetailPopup from './components/EnergyCompareDetailPopup.vue'
 import {
   buildEnergyDatePickerState,
   formatEnergyDisplayDate,
@@ -113,7 +107,11 @@ const templateColumns = computed(() => [templateList.value.map(item => item.temp
 const currentLineName = ref('')
 const currentLineId = ref('')
 const showLinePicker = ref(false)
-const lineColumns = computed(() => [templateList.value.find(t => t.id === currentTemplateId.value)?.lines.map(l => l.areaDTO?.name || l.orgDTO?.name || t('energy.energyEnergyCompare.8ec739')) || []])
+const lineColumns = computed(() => [
+  templateList.value
+    .find(template => template.id === currentTemplateId.value)
+    ?.lines.map(line => line.areaDTO?.name || line.orgDTO?.name || t('energy.energyEnergyCompare.8ec739')) || []
+])
 
 // 时间相关
 const currentDate = ref('2025-12-13')
@@ -135,9 +133,9 @@ const activePeriod = ref(1) // 默认今日
 
 // 统计数据
 const statsList = ref([
-  { value: 0, level: 3, color: '#10B981' },
+  { value: 0, level: 3, color: '#10B981', icon: '/static/image/energy-compare/level-3.png' },
   { value: 0, level: 2, color: '#FFAA33' },
-  { value: 0, level: 1, color: '#FC584E' }
+  { value: 0, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-1.png' }
 ])
 
 // KPI数据列表
@@ -145,6 +143,19 @@ const kpiDataList = ref([])
 
 // 原始KPI数据（包含对标信息）
 const rawKpiData = ref([])
+const showDetailPopup = ref(false)
+const detailPopupData = ref({
+  id: '',
+  time: '',
+  kpiName: '',
+  unit: '',
+})
+const kpiIcons = [
+  '/static/image/energy-compare/icon-electric-blue@2x.png',
+  '/static/image/energy-compare/icon-water-orange@2x.png',
+  '/static/image/energy-compare/icon-electric-green@2x.png',
+  '/static/image/energy-compare/icon-water-blue@2x.png'
+]
 
 // 返回上一页
 const goBack = () => {
@@ -158,12 +169,18 @@ const goToDetail = (item) => {
     return
   }
 
-  // 构建页面上下文信息（产线 + 时间）
-  const context = `${currentLineName.value} / ${currentDate.value}`
+  detailPopupData.value = {
+    id: item.id,
+    time: currentDatetime.value,
+    kpiName: item.indicators,
+    unit: item.unit,
+  }
+  showDetailPopup.value = true
+}
 
-  uni.navigateTo({
-    url: `/pages/energy/energy-compare-detail?id=${item.id}&time=${currentDatetime.value}&kpiName=${encodeURIComponent(item.indicators)}&unit=${encodeURIComponent(item.unit)}&context=${encodeURIComponent(context)}`
-  })
+const getKpiIcon = (item, index) => {
+  if (item.isWarning) return '/static/image/energy-compare/icon-water-orange@2x.png'
+  return kpiIcons[index % kpiIcons.length]
 }
 
 // 加载模板列表
@@ -215,9 +232,9 @@ const processKpiData = () => {
   if (!rawKpiData.value || rawKpiData.value.length === 0) {
     kpiDataList.value = []
     statsList.value = [
-      { value: 0, level: 3, color: '#10B981' },
+      { value: 0, level: 3, color: '#10B981', icon: '/static/image/energy-compare/level-3.png' },
       { value: 0, level: 2, color: '#FFAA33' },
-      { value: 0, level: 1, color: '#FC584E' }
+      { value: 0, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-1.png' }
     ]
     return
   }
@@ -330,9 +347,9 @@ const processKpiData = () => {
   // 计算等级统计（不随tab切换改变）
   const levelStats = disGood()
   statsList.value = [
-    { value: levelStats.companyLevelGood, level: 3, color: '#10B981' },
+    { value: levelStats.companyLevelGood, level: 3, color: '#10B981', icon: '/static/image/energy-compare/level-3.png' },
     { value: levelStats.nationLevelGood, level: 2, color: '#FFAA33' },
-    { value: levelStats.worldLevelGood, level: 1, color: '#FC584E' }
+    { value: levelStats.worldLevelGood, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-1.png' }
   ]
 
   // 处理当前tab的KPI数据展示
@@ -461,279 +478,228 @@ onLoad(async () => {
 </script>
 
 <style scoped lang="scss">
-.page-container {
-  min-height: 100vh;
-background-color: #F5F5F5;
-  font-family: "PingFang SC", sans-serif;
-  padding-bottom: 40rpx;
-}
-
-.header-bg {
-  padding-bottom: 40rpx;
-}
-
-.filter-section {
-  padding: 20rpx 24rpx;
-}
-
-.template-picker {
-  display: inline-flex;
-  align-items: center;
-  padding: 10rpx 24rpx;
-  background: #3A8DFE;
-  border-radius: 30rpx;
-  color: #FFF;
-  font-size: 28rpx;
-  margin-bottom: 24rpx;
-  gap: 16rpx;
-
-  .arrow {
-    font-size: 24rpx;
-    transform: scaleX(1.5);
-  }
-}
-
-/* 日期选择器样式 */
-.date-picker-wrapper {
-  margin-top: 24rpx;
-  padding: 0 12rpx;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.date-picker-inner {
+.template-trigger {
   display: flex;
-  height: 84rpx;
-  padding: 0 12rpx;
-  justify-content: center;
+  align-items: center;
+  gap: 10rpx;
+  height: 64rpx;
+  color: #2F2F2F;
+  font-size: 30rpx;
+}
+
+.template-trigger__text {
+  max-width: 260rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.template-trigger__arrow {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.date-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  margin: 20rpx 22rpx 0;
+  padding: 0 36rpx;
+  box-sizing: border-box;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.date-switch__btn {
+  display: flex;
   align-items: center;
   gap: 8rpx;
-  border-radius: 16rpx;
-  background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  color: #9B9B9B;
+  font-size: 28rpx;
+}
 
-  .btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 172rpx;
-    height: 64rpx;
-    border: 1rpx solid #E5E5E5;
-    color: #999;
-    font-size: 26rpx;
+.date-switch__chevron {
+  font-size: 46rpx;
+  line-height: 1;
+}
 
-    &.prev {
-      border-radius: 40rpx 8rpx 8rpx 40rpx;
-    }
-
-    &.next {
-      border-radius: 8rpx 40rpx 40rpx 8rpx;
-    }
-  }
-
-  .current-date {
-    display: flex;
-    width: 323rpx;
-    height: 64rpx;
-    padding: 16rpx 48rpx;
-    box-sizing: border-box;
-    justify-content: center;
-    align-items: center;
-    border-radius: 8rpx;
-    border: 1rpx solid #E5E5E5;
-    font-size: 28rpx;
-    font-weight: 500;
-    color: #333;
-  }
+.date-switch__current {
+  color: #2F2F2F;
+  font-size: 34rpx;
+  font-weight: 600;
 }
 
 .stats-card {
-  margin: -30rpx 24rpx 24rpx;
-  display: flex;
-  flex-direction: row;
-  padding: 32rpx 0;
-  justify-content: space-evenly;
-  align-items: center;
+  margin: -20rpx 22rpx 20rpx;
+  padding: 18rpx;
   border-radius: 16rpx;
   background: #FFF;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
   position: relative;
   z-index: 10;
-
-  .stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8rpx;
-    flex: 1;
-    position: relative;
-
-    &:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 1px;
-      height: 48rpx;
-      background: #eee;
-    }
-  }
-
-  .val {
-    font-family: "DIN-Medium", sans-serif;
-    font-size: 52rpx;
-    line-height: 48rpx;
-  }
-
-  .label {
-    color: #666666;
-    font-family: "PingFang SC";
-    font-size: 24rpx;
-    line-height: 32rpx;
-  }
 }
 
-.card {
-  margin: 0 24rpx 24rpx;
-  background: #FFF;
-  border-radius: 16rpx;
-  padding: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+.stats-card__inner {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  min-height: 118rpx;
+  border-radius: 10rpx;
+  background: linear-gradient(180deg, #F3F8FF 0%, #F8FBFF 100%);
 }
 
-.main-card {
+.stat-item {
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
+  align-items: center;
+  gap: 14rpx;
+  flex: 1;
+}
+
+.stat-item__label {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  color: #666;
+  font-size: 28rpx;
+  min-height: 80rpx;
+}
+
+.stat-item__icon {
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.stat-item__icon--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #FFF;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.stat-item__value {
+  color: #07305F;
+  font-size: 48rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.compare-card {
+  margin: 0 22rpx 24rpx;
+  padding: 34rpx 18rpx 28rpx;
 }
 
 .tabs {
   display: flex;
   width: 100%;
-  gap: 16rpx;
+  gap: 24rpx;
+}
 
-  .tab-item {
-    display: flex;
-    padding: 12rpx 8rpx;
-    justify-content: center;
-    align-items: center;
-    flex: 1;
-    border-radius: 74rpx;
-    font-size: 26rpx;
-    transition: all 0.2s;
+.tab-item {
+  display: flex;
+  flex: 1;
+  height: 56rpx;
+  justify-content: center;
+  align-items: center;
+  border-radius: 28rpx;
+  background: #F6F6F6;
+  color: #4B4B4B;
+  font-size: 28rpx;
+}
 
-    &.active {
-      background: #1778FD;
-      color: #FFF;
-    }
-
-    &:not(.active) {
-      background: #F8F8F8;
-      color: #666;
-    }
-  }
+.tab-item.active {
+  background: #1677FF;
+  color: #FFF;
+  font-weight: 600;
 }
 
 .line-selector {
-  display: flex;
-  width: 100%;
-  padding: 20rpx 0;
-  flex-direction: row;
-  justify-content: space-between;
+  display: inline-flex;
   align-items: center;
-  border-bottom: 1rpx solid #E5E5E5;
+  gap: 10rpx;
+  margin-top: 34rpx;
+  margin-bottom: 30rpx;
+  color: #2F2F2F;
+  font-size: 32rpx;
+  font-weight: 600;
+}
 
-  .line-name {
-    color: #666666;
-    font-family: "PingFang SC";
-    font-size: 28rpx;
-  }
+.line-name {
+  max-width: 560rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
-  .arrow-right {
-    color: #ccc;
-    font-size: 28rpx;
-  }
+.line-arrow {
+  width: 28rpx;
+  height: 28rpx;
 }
 
 .data-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: 24rpx;
   width: 100%;
-  margin-top: 8rpx;
+}
 
-  .data-item {
-    display: flex;
-    width: calc(50% - 8rpx);
-    min-height: 144rpx;
-    padding: 18rpx 24rpx 16rpx;
-    box-sizing: border-box;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8rpx;
-    border-radius: 12rpx;
-    background-color: #fff9f3;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
-    transition: all 0.2s;
+.data-item {
+  position: relative;
+  width: calc(50% - 12rpx);
+  min-height: 146rpx;
+  padding: 28rpx 24rpx 22rpx;
+  box-sizing: border-box;
+  border-radius: 10rpx;
+  background: linear-gradient(180deg, #F6FAFF 0%, #F3F7FA 100%);
+  overflow: hidden;
+}
 
-    .data-item-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
+.data-item:active {
+  opacity: 0.72;
+}
 
-    &:active {
-      opacity: 0.7;
-      transform: scale(0.98);
-    }
+.item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8rpx;
+  min-height: 42rpx;
+}
 
-    .item-header {
-      display: flex;
-      width: 100%;
-      align-items: flex-start;
-      position: relative;
-      z-index: 1;
-    }
+.item-title {
+  flex: 1;
+  color: #8A8A8A;
+  font-size: 25rpx;
+  line-height: 36rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
-    .item-title {
-      color: #2f2f2f;
-      font-family: "PingFang SC";
-      font-size: 24rpx;
-      line-height: 34rpx;
-      word-break: break-all;
-    }
+.arrow-right {
+  color: #777;
+  font-size: 42rpx;
+  line-height: 32rpx;
+}
 
-    .item-value {
-      font-family: "DIN-Medium", sans-serif;
-      font-size: 36rpx;
-      color: #333;
-      position: relative;
-      z-index: 1;
-    }
+.item-value {
+  display: block;
+  margin-top: 20rpx;
+  color: #07305F;
+  font-size: 38rpx;
+  font-weight: 600;
+  line-height: 1;
+}
 
-    .item-unit {
-      font-size: 22rpx;
-      color: #999;
-      position: relative;
-      z-index: 1;
-    }
-
-    &.is-warning {
-      .item-title {
-        padding-right: 44rpx;
-      }
-
-      .item-value {
-        color: #ff8d1a;
-      }
-    }
-  }
+.item-icon {
+  position: absolute;
+  right: 26rpx;
+  bottom: 24rpx;
+  width: 52rpx;
+  height: 52rpx;
 }
 
 .empty-tip {

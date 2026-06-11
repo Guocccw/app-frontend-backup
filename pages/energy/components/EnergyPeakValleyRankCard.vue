@@ -2,27 +2,20 @@
   <energy-card card-class="price-rank-card">
     <view class="card-title">{{
       $t('energy.energyEnergyElectricityAnalysis.b65bf0')
-    }}</view>
+      }}</view>
     <view class="rank-list">
-      <view
-        v-for="(item, index) in priceRankList"
-        :key="index"
-        class="rank-item"
-      >
-        <view class="rank-number">{{ index + 1 }}</view>
+      <view v-for="(item, index) in priceRankList" :key="index" class="rank-item">
+        <view :class="['rank-number', `rank-number--${index + 1}`]">{{ index + 1 }}</view>
         <view class="rank-content">
           <view class="rank-header">
             <text class="rank-name">{{ item.name }}</text>
             <view class="rank-value-row">
               <text class="rank-value">{{ formatNumber(item.price) }}</text>
-              <text class="rank-unit">元/kWh</text>
+              <text class="rank-unit">元</text>
             </view>
           </view>
           <view class="rank-progress">
-            <view
-              class="rank-progress-bar"
-              :style="{ width: item.percent + '%' }"
-            ></view>
+            <view class="rank-progress-bar" :style="{ width: item.percent + '%' }"></view>
           </view>
         </view>
       </view>
@@ -48,7 +41,7 @@ defineProps({
 <style scoped lang="scss">
 .card-title {
   font-size: 28rpx;
-  font-weight: 500;
+  font-weight: 600;
   color: #2f2f2f;
   margin-bottom: 32rpx;
   display: flex;
@@ -59,16 +52,16 @@ defineProps({
 .rank-list {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 18rpx;
   width: 100%;
 }
 
 .rank-item {
   display: flex;
   align-items: center;
-  gap: 32rpx;
+  gap: 24rpx;
   width: 100%;
-  min-height: 158rpx;
+  min-height: 128rpx;
   padding: 32rpx;
   box-sizing: border-box;
   border-radius: 16rpx;
@@ -90,13 +83,25 @@ defineProps({
   align-items: center;
   flex-shrink: 0;
   border-radius: 8rpx;
-  background: #d1e0ff;
-  color: #2f2f2f;
+  background: #2FB8FF;
+  color: #FFF;
   font-family: 'YouSheBiaoTiHei';
   font-size: 28rpx;
   font-style: normal;
   font-weight: 400;
   line-height: 40rpx;
+}
+
+.rank-number--1 {
+  background: #FF6A55;
+}
+
+.rank-number--2 {
+  background: #FFC04D;
+}
+
+.rank-number--3 {
+  background: #2FB8FF;
 }
 
 .rank-content {
@@ -115,7 +120,7 @@ defineProps({
 .rank-name {
   color: #2f2f2f;
   font-family: 'PingFang SC';
-  font-size: 24rpx;
+  font-size: 26rpx;
   font-style: normal;
   font-weight: 500;
   line-height: 40rpx;
@@ -136,26 +141,28 @@ defineProps({
 .rank-value {
   font-size: 28rpx;
   font-weight: 600;
-  color: #255cf4;
+  color: #2F2F2F;
 }
 
 .rank-unit {
-  font-size: 20rpx;
-  color: #999;
+  font-size: 22rpx;
+  color: #8A8F99;
 }
 
 .rank-progress {
   height: 12rpx;
   width: 100%;
-  background: rgba(37, 92, 244, 0.08);
+  background: #EEF2FF;
   border-radius: 8rpx;
   overflow: hidden;
 }
 
 .rank-progress-bar {
   height: 100%;
-  background: #255cf4;
+  /* 渐变进度条 + 最小宽度，保证占比极小时仍可见 */
+  background: linear-gradient(90deg, #7AA0FF 0%, #255CF4 100%);
   border-radius: 8rpx;
+  min-width: 12rpx;
   transition: width 0.3s ease;
 }
 </style>
