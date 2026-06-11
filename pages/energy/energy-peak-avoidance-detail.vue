@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyPeakAvoidanceDetail.06098d')" page-class="peak-avoidance-detail-page"
-    header-class="peak-avoidance-detail-page__header" @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyPeakAvoidanceDetail.06098d')"
+    page-class="app-energy-page peak-avoidance-detail-page"
+    header-class="app-energy-page__header peak-avoidance-detail-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <view class="device-title">【{{ detail.code || $t('energy.energyEnergyPeakAvoidanceDetail.c27616') }}】 {{ detail.name || $t('energy.energyEnergyPeakAvoidanceDetail.d47985') }}</view>
     </template>
@@ -179,8 +184,7 @@ onLoad(() => {
 
 <style scoped lang="scss">
 :deep(.peak-avoidance-detail-page) {
-  background: #f2f2f2;
-padding-bottom: 0;
+  padding-bottom: 0;
 }
 
 :deep(.peak-avoidance-detail-page__header) {
@@ -190,7 +194,7 @@ padding-bottom: 0;
 .device-title {
   margin: 24rpx 24rpx 0;
   padding: 0 24rpx;
-  color: #ffffff;
+  color: #2F2F2F;
   font-family: "PingFang SC", sans-serif;
   font-size: 32rpx;
   font-style: normal;

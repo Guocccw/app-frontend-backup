@@ -4,7 +4,7 @@
       <l-echart ref="pieChartRef"></l-echart>
     </view>
 
-    <view class="list-card" v-for="(item, index) in listData" :key="index">
+    <view class="list-card app-energy-list-item" v-for="(item, index) in listData" :key="index">
       <view class="list-header">
         <text class="list-title">{{ item.name }}</text>
         <text class="list-unit">{{ item.unit || $t('energy.unit') }}</text>
@@ -82,9 +82,6 @@ defineExpose({ refreshPie });
   gap: 24rpx;
   padding: 32rpx;
   border-radius: 16rpx;
-  border: 2rpx solid #FFF;
-  background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFF 100%);
-  box-shadow: 0 8rpx 20rpx 0 rgba(0, 0, 0, 0.04);
   margin-bottom: 24rpx;
 
   &:last-child {
@@ -121,7 +118,7 @@ defineExpose({ refreshPie });
   }
 
   .rate-val {
-    font-size: 32rpx;
+    font-size: 36rpx;
     font-weight: 500;
   }
 
@@ -152,7 +149,7 @@ defineExpose({ refreshPie });
 
 .progress-bg {
   flex: 1;
-  height: 12rpx;
+  height: 16rpx;
   background: rgba(0, 0, 0, 0.05);
   border-radius: 8rpx;
   margin: 0 24rpx;

@@ -1,7 +1,9 @@
 <template>
   <app-page-shell
     :title="$t('energy.energyEnergyThermalAnalysis.e7e4b0')"
-    page-class="thermal-analysis-page"
+    page-class="app-energy-page thermal-analysis-page"
+    header-class="app-energy-page__header"
+    nav-tint-color="#2F2F2F"
     @back="goBack"
   >
     <template #header>
@@ -576,10 +578,6 @@ onLoad(() => {
 </script>
 
 <style scoped lang="scss">
-.thermal-analysis-page {
-  background: #F5F5F5;
-}
-
 .trend-card {
   margin-top: 16rpx;
 }

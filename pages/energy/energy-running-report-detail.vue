@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="pageTitle" page-class="running-report-detail-page" header-class="running-report-detail-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="pageTitle"
+    page-class="app-energy-page running-report-detail-page"
+    header-class="app-energy-page__header running-report-detail-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <scroll-view class="detail-scroll" scroll-y>
       <view class="summary-card">
         <view v-for="item in summaryRows" :key="item.label" class="summary-row">
@@ -465,8 +470,7 @@ onReady(() => {
 
 <style scoped lang="scss">
 :deep(.running-report-detail-page) {
-  background: #f4f4f4;
-padding-bottom: 0;
+  padding-bottom: 0;
 }
 
 :deep(.running-report-detail-page__header) {

@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="pageTitle" page-class="peak-device-page" header-class="peak-device-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="pageTitle"
+    page-class="app-energy-page peak-device-page"
+    header-class="app-energy-page__header peak-device-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <view class="header-row">
         <view class="date-pill" @click="showDatePicker = true">
@@ -348,8 +353,7 @@ onReady(() => {
 
 <style scoped lang="scss">
 :deep(.peak-device-page) {
-  background: #f2f2f2;
-padding-bottom: 0;
+  padding-bottom: 0;
 }
 
 :deep(.peak-device-page__header) {
@@ -375,8 +379,9 @@ padding-bottom: 0;
   height: 58rpx;
   padding: 0 24rpx;
   border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(22, 119, 255, 0.2);
+  color: #2F2F2F;
   display: flex;
   align-items: center;
   gap: 32rpx;
@@ -389,7 +394,7 @@ padding-bottom: 0;
 }
 
 .detail-link {
-  color: #ffffff;
+  color: #1677FF;
   font-size: 28rpx;
 }
 

@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyPeakAvoidance.91ca15')" page-class="peak-avoidance-page" header-class="peak-avoidance-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyPeakAvoidance.91ca15')"
+    page-class="app-energy-page peak-avoidance-page"
+    header-class="app-energy-page__header peak-avoidance-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <view class="area-pill" @click="showNodePanel = true">
         <text class="area-pill__text">{{ currentNode.name || $t('energy.energyEnergyElectricityAnalysis.e81c98') }}</text>
@@ -341,7 +346,6 @@ onReady(async () => {
 
 <style scoped lang="scss">
 :deep(.peak-avoidance-page) {
-  background: #f2f2f2;
   padding-bottom: 0;
 }
 
@@ -358,8 +362,9 @@ onReady(async () => {
   margin: 24rpx 0 0 28rpx;
   padding: 0 24rpx;
   border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(22, 119, 255, 0.2);
+  color: #2F2F2F;
   box-sizing: border-box;
 }
 

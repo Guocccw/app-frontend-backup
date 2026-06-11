@@ -124,9 +124,9 @@ const onTabClick = index => {
 }
 
 .energy-filter-bar__selector--ghost {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: #FFF;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(22, 119, 255, 0.2);
+  color: #2F2F2F;
 }
 
 .energy-filter-bar__arrow {
@@ -186,9 +186,9 @@ const onTabClick = index => {
 }
 
 .energy-filter-bar__tab--active {
-  background: #FFF;
+  background: var(--app-energy-tab-active-bg, #e8f3ff);
   color: #1677FF;
   font-weight: 500;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  box-shadow: none;
 }
 </style>

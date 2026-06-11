@@ -1,5 +1,11 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyThermalDetail.75a8dc')" page-class="thermal-detail-page" header-class="thermal-detail-header" @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyThermalDetail.75a8dc')"
+    page-class="app-energy-page thermal-detail-page"
+    header-class="app-energy-page__header thermal-detail-header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <view class="detail-content">
       <view class="top-card">
         <view class="info-row">
@@ -160,19 +166,13 @@ onLoad(options => {
 </script>
 
 <style scoped lang="scss">
-.thermal-detail-page {
-  background: #F5F5F5;
-}
-
 :deep(.thermal-detail-header) {
-  min-height: 442rpx;
   padding-bottom: 0;
-  background: linear-gradient(180deg, #1677FF 57%, rgba(255, 255, 255, 0) 100%);
   box-sizing: border-box;
 }
 
 .detail-content {
-  margin-top: -320rpx;
+  margin-top: 0;
   padding: 0 24rpx 40rpx;
   position: relative;
   z-index: 2;

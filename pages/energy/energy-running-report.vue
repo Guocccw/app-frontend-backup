@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyRunningReport.eea309')" page-class="running-report-page" header-class="running-report-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyRunningReport.eea309')"
+    page-class="app-energy-page running-report-page"
+    header-class="app-energy-page__header running-report-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <view class="line-selector" @click="openNodeSelector">
         <text class="line-selector__text">{{ currentNodeName || $t('energy.energyEnergyNodeSelector.0763f1') }}</text>
@@ -312,7 +317,6 @@ onShow(() => {
 
 <style scoped lang="scss">
 :deep(.running-report-page) {
-  background: #f4f4f4;
   padding-bottom: 0;
 }
 
@@ -326,10 +330,11 @@ onShow(() => {
   margin: 28rpx 0 0 28rpx;
   padding: 0 26rpx;
   border-radius: 32rpx;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(22, 119, 255, 0.2);
   align-items: center;
   justify-content: space-between;
-  color: #ffffff;
+  color: #2F2F2F;
   box-sizing: border-box;
 }
 

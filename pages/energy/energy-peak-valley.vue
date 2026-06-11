@@ -1,6 +1,9 @@
 <template>
   <app-page-shell
     :title="$t('energy.energyEnergyPeakValley.7c5881')"
+    page-class="app-energy-page"
+    header-class="app-energy-page__header"
+    nav-tint-color="#2F2F2F"
     @back="goBack"
   >
     <template #header>

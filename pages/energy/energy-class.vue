@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyClass.0080c5')" page-class="energy-class-page" header-class="energy-class-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyClass.0080c5')"
+    page-class="app-energy-page energy-class-page"
+    header-class="app-energy-page__header energy-class-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <energy-filter-bar :selector-text="currentDeptName" :selector-placeholder="$t('energy.energyEnergyClass.f7ce74')" :date-text="currentDate"
         :tabs="timeTabs" :active-tab="activeTab" selector-variant="ghost" time-variant="solid" :date-emphasis="true"
@@ -284,8 +289,6 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .energy-class-page {
-  min-height: 100vh;
-  background-color: #F8FAFF;
   padding-bottom: 40rpx;
 }
 

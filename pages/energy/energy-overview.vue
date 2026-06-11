@@ -1,5 +1,11 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyOverview.24913f')" @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyOverview.24913f')"
+    page-class="app-energy-page"
+    header-class="app-energy-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <energy-filter-bar
         :selector-text="currentLineName"
@@ -352,7 +358,7 @@ onReady(() => {
   padding: 16rpx;
   gap: 8rpx;
   border-radius: 12rpx;
-  border: 1rpx solid rgba(20, 86, 240, 0.08);
+  border: 1rpx solid rgba(20, 86, 240, 0.05);
   background: var(--app-card-soft-gradient, linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%));
 }
 
@@ -368,7 +374,7 @@ onReady(() => {
 }
 
 .kpi-val-current {
-  font-size: 36rpx;
+  font-size: 40rpx;
   font-weight: 600;
   color: #1677FF;
 }
@@ -429,8 +435,8 @@ onReady(() => {
   border-radius: 30rpx;
 
   &.active {
-    background: #FFF;
-    box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.05);
+    background: var(--app-energy-tab-active-bg, #e8f3ff);
+    box-shadow: none;
   }
 }
 
