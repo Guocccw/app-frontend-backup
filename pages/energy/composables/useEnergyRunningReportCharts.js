@@ -1,9 +1,3 @@
-/**
- * 运行报告 — 仪表盘图表逻辑
- * 负责构建 gauge + pie 环形图表配置并驱动渲染
- */
-import { nextTick } from 'vue';
-import * as echarts from 'echarts';
 import { normalizeRateNumber } from '../utils/energy-running-report.js';
 
 /**
@@ -114,24 +108,4 @@ export function buildGaugeOption(card, t) {
       }
     ]
   };
-}
-
-/**
- * 批量刷新仪表盘图表
- * @param {Array} cards - reportCards 列表
- * @param {Map} gaugeChartRefs - chartRef 映射
- * @param {Function} t - i18n 翻译函数
- */
-export function refreshGaugeCharts(cards, gaugeChartRefs, t) {
-  nextTick(() => {
-    setTimeout(() => {
-      cards.forEach(card => {
-        const chartRef = gaugeChartRefs.get(String(card.id));
-        if (!chartRef) return;
-        chartRef.init(echarts, chart => {
-          chart.setOption(buildGaugeOption(card, t), true);
-        });
-      });
-    }, 100);
-  });
 }

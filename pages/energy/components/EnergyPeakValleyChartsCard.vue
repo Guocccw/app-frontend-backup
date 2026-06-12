@@ -4,7 +4,7 @@
       $t('energy.energyEnergyPeakValley.20658a')
     }}</view>
     <view class="chart-container trend-chart-container">
-      <l-echart ref="priceTrendChartRef"></l-echart>
+      <app-echart :option="priceTrendChartOption"></app-echart>
     </view>
   </energy-card>
 
@@ -13,46 +13,31 @@
       $t('energy.energyEnergyPeakValley.11a85d')
     }}</view>
     <view class="chart-container bar-chart-container">
-      <l-echart ref="areaBarChartRef"></l-echart>
+      <app-echart :option="areaBarChartOption"></app-echart>
     </view>
   </energy-card>
 </template>
 
 <script setup>
-import { nextTick, ref } from 'vue';
+import { ref } from 'vue';
 
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyCard from './EnergyCard.vue';
 
-const priceTrendChartRef = ref(null);
-const areaBarChartRef = ref(null);
+const priceTrendChartOption = ref({});
+const areaBarChartOption = ref({});
 
-const initPriceTrendChart = (echarts, priceTrendOption, delay = 100) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (priceTrendChartRef.value) {
-        priceTrendChartRef.value.init(echarts, chart => {
-          chart.setOption(priceTrendOption);
-        });
-      }
-    }, delay);
-  });
+const initPriceTrendChart = (_unused, priceTrendOption) => {
+  priceTrendChartOption.value = JSON.parse(JSON.stringify(priceTrendOption));
 };
 
-const initAreaBarChart = (echarts, areaBarOption, delay = 100) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (areaBarChartRef.value) {
-        areaBarChartRef.value.init(echarts, chart => {
-          chart.setOption(areaBarOption);
-        });
-      }
-    }, delay);
-  });
+const initAreaBarChart = (_unused, areaBarOption) => {
+  areaBarChartOption.value = JSON.parse(JSON.stringify(areaBarOption));
 };
 
-const initCharts = (echarts, priceTrendOption, areaBarOption, delay = 300) => {
-  initPriceTrendChart(echarts, priceTrendOption, delay);
-  initAreaBarChart(echarts, areaBarOption, delay);
+const initCharts = (_unused, priceTrendOption, areaBarOption) => {
+  initPriceTrendChart(null, priceTrendOption);
+  initAreaBarChart(null, areaBarOption);
 };
 
 defineExpose({

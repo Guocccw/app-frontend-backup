@@ -40,7 +40,7 @@
       <view v-else class="chart-wrapper">
         <text v-if="tableData.length > 1" class="nav-arrow left" @click="() => switchProject(-1)">&lt;</text>
         <view class="chart-container">
-          <l-echart ref="barChartRef"></l-echart>
+          <app-echart :option="barChartOption"></app-echart>
         </view>
         <text v-if="tableData.length > 1" class="nav-arrow right" @click="() => switchProject(1)">&gt;</text>
       </view>
@@ -68,11 +68,11 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { ref, computed, nextTick, onMounted } from 'vue';
-import * as echarts from 'echarts';
+import { ref, computed } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyClassPodiumCard from './components/EnergyClassPodiumCard.vue';
@@ -112,7 +112,6 @@ const currentProjectName = computed(() => {
   return t('energy.energyEnergyClass.351053');
 });
 
-const barChartRef = ref(null);
 const barOption = {
   grid: { top: '10%', left: '3%', right: '3%', bottom: '10%', containLabel: true },
   xAxis: {
@@ -134,14 +133,7 @@ const barOption = {
     itemStyle: { color: '#4A90E2', borderRadius: [4, 4, 0, 0] }
   }]
 };
-
-const initChart = () => {
-  nextTick(() => {
-    if (barChartRef.value) {
-      barChartRef.value.init(echarts, chart => { chart.setOption(barOption); });
-    }
-  });
-};
+const barChartOption = ref(barOption);
 
 const updateChart = (data) => {
   barOption.xAxis.data = data.map(item => item.name);
@@ -149,11 +141,7 @@ const updateChart = (data) => {
     if (item.value === t('energy.energyEnergyClass.43543c') || item.value === null) return 0;
     return Number(item.value) || 0;
   });
-  nextTick(() => {
-    if (barChartRef.value) {
-      barChartRef.value.init(echarts, chart => { chart.setOption(barOption); });
-    }
-  });
+  barChartOption.value = JSON.parse(JSON.stringify(barOption));
 };
 
 const loadAreaTree = async () => {
@@ -290,9 +278,6 @@ onLoad(() => {
   loadAreaTree().then(() => { loadTeamPerformance(); });
 });
 
-onMounted(() => {
-  initChart();
-});
 </script>
 
 <style scoped lang="scss">

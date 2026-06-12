@@ -28,7 +28,7 @@
     <energy-card :title="$t('energy.energyEnergyThermalAnalysis.2e5252')" card-class="trend-card">
       <view v-if="!hasRows && !loading" class="empty-state">{{ $t('energy.energyEnergyClass.6141ee') }}</view>
       <view v-else class="chart-box">
-        <l-echart ref="trendChartRef"></l-echart>
+        <app-echart :option="trendChartOption"></app-echart>
       </view>
 
       <view class="summary-grid">
@@ -97,9 +97,9 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import { computed, nextTick, ref } from 'vue'
-import * as echarts from 'echarts'
+import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import { userInfoStore } from '@/stores/user.js'
@@ -124,7 +124,7 @@ const showConfigPicker = ref(false)
 const showDatePicker = ref(false)
 const loading = ref(false)
 const analyseData = ref({})
-const trendChartRef = ref(null)
+const trendChartOption = ref({})
 const dateDefaultIndex = ref([0, 0])
 
 const statRows = [
@@ -421,11 +421,7 @@ const renderTrendChart = () => {
     CLINKER_VALUE_KEYS
   )
 
-  nextTick(() => {
-    setTimeout(() => {
-      if (!trendChartRef.value) return
-      trendChartRef.value.init(echarts, chart => {
-        chart.setOption({
+  trendChartOption.value = {
           grid: {
             left: '2%',
             right: '2%',
@@ -471,10 +467,7 @@ const renderTrendChart = () => {
               lineStyle: { color: '#FF9B45', width: 2 }
             }
           ]
-        }, true)
-      })
-    }, 80)
-  })
+        }
 }
 
 const loadThermalConfigs = async () => {

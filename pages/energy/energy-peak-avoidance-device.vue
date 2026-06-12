@@ -28,7 +28,7 @@
             </view>
             <view class="metric-body">
               <view class="sparkline-wrap">
-                <l-echart class="sparkline" :ref="el => setSparkRef(el, item.key)"></l-echart>
+                <app-echart class="sparkline" :option="item.option"></app-echart>
               </view>
               <view class="compare">
                 <text class="compare-label">{{ compareLabel }}</text>
@@ -45,7 +45,7 @@
       <view class="chart-card">
         <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.bcdb75') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
-          <l-echart ref="runningChartRef"></l-echart>
+          <app-echart :option="runningChartOption"></app-echart>
         </view>
         <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
       </view>
@@ -53,7 +53,7 @@
       <view class="chart-card">
         <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.e87ab4') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
-          <l-echart ref="performanceChartRef"></l-echart>
+          <app-echart :option="performanceChartOption"></app-echart>
         </view>
         <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
       </view>
@@ -69,9 +69,9 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import { computed, nextTick, ref } from 'vue'
-import * as echarts from 'echarts'
+import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
 import EnergyPeriodPicker from './components/EnergyPeriodPicker.vue';
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
@@ -86,9 +86,8 @@ const gran = ref('MONTH')
 const loadError = ref(false)
 const showDatePicker = ref(false)
 const hasReady = ref(false)
-const sparkRefs = new Map()
-const runningChartRef = ref(null)
-const performanceChartRef = ref(null)
+const runningChartOption = ref({})
+const performanceChartOption = ref({})
 
 const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616')}】 ${baseDetail.value.name || t('energy.energyEnergyPeakAvoidanceDetail.d47985')}`)
 const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
@@ -109,13 +108,17 @@ const metricDefs = [
 const metricCards = computed(() => metricDefs.map(def => {
   const compare = qoq.value?.[def.key]
   const trend = getTrend(compare, def.type)
-  return {
+  const item = {
     ...def,
     value: formatPercent(current.value?.[def.key]),
     compareText: formatCompare(compare),
     trendClass: trend.className,
     arrow: trend.arrow,
     data: trendList.value.map(item => toNumber(item?.[def.key])),
+  }
+  return {
+    ...item,
+    option: buildSparkOption(item),
   }
 }))
 
@@ -185,11 +188,6 @@ function buildParams() {
     date: getQueryDate(),
     gran: gran.value,
   }
-}
-
-function setSparkRef(el, key) {
-  if (!el) return
-  sparkRefs.set(key, el)
 }
 
 function axisLabels() {
@@ -269,22 +267,8 @@ function buildPerformanceChartOption() {
 
 function renderCharts() {
   if (!hasReady.value) return
-  nextTick(() => {
-    setTimeout(() => {
-      metricCards.value.forEach(item => {
-        const ref = sparkRefs.get(item.key)
-        if (ref) {
-          ref.init(echarts, chart => chart.setOption(buildSparkOption(item), true))
-        }
-      })
-      if (runningChartRef.value && hasTrendData.value) {
-        runningChartRef.value.init(echarts, chart => chart.setOption(buildRunningChartOption(), true))
-      }
-      if (performanceChartRef.value && hasTrendData.value) {
-        performanceChartRef.value.init(echarts, chart => chart.setOption(buildPerformanceChartOption(), true))
-      }
-    }, 100)
-  })
+  runningChartOption.value = hasTrendData.value ? buildRunningChartOption() : {}
+  performanceChartOption.value = hasTrendData.value ? buildPerformanceChartOption() : {}
 }
 
 async function loadData() {

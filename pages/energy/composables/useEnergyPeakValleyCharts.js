@@ -1,7 +1,6 @@
 import { reactive } from 'vue';
 
 export const useEnergyPeakValleyCharts = ({
-  echarts,
   electCostData,
   electricDetail,
   sourceSpanCode,
@@ -54,17 +53,7 @@ export const useEnergyPeakValleyCharts = ({
   });
 
   const priceTrendOption = reactive({
-    tooltip: {
-      trigger: 'axis',
-      formatter(params) {
-        if (!params || params.length === 0) return '';
-        let result = params[0].axisValue + '\n';
-        params.forEach(item => {
-          result += `${item.marker} ${item.seriesName}: ${item.value} 元/kWh\n`;
-        });
-        return result;
-      },
-    },
+    tooltip: { trigger: 'axis' },
     legend: { show: false },
     grid: { top: 10, right: 0, bottom: 22, left: 0, containLabel: true },
     xAxis: {
@@ -86,15 +75,7 @@ export const useEnergyPeakValleyCharts = ({
         // 平滑曲线让趋势观感更柔和；目标电价为常量虚线，无需平滑
         smooth: true,
         symbol: 'none',
-        itemStyle: {
-          color(params) {
-            const targetPrice = electricDetail.targetPrice;
-            if (targetPrice && params.value) {
-              return params.value > targetPrice ? '#FA5454' : '#3DC99C';
-            }
-            return '#007DFF';
-          },
-        },
+        itemStyle: { color: '#2388FF' },
         lineStyle: { width: 2, color: '#2388FF' },
         areaStyle: {
           color: {
@@ -216,7 +197,7 @@ export const useEnergyPeakValleyCharts = ({
       { value: electCostData.jtotalExpense, name: '尖' },
     ];
 
-    summaryCardRef.value?.initCharts(echarts, kwhPieOption, costPieOption);
+    summaryCardRef.value?.initCharts(null, kwhPieOption, costPieOption);
   };
 
   const updatePriceTrendChart = data => {
@@ -238,7 +219,7 @@ export const useEnergyPeakValleyCharts = ({
       electricDetail.targetPrice || 0
     );
 
-    chartsCardRef.value?.initPriceTrendChart(echarts, priceTrendOption);
+    chartsCardRef.value?.initPriceTrendChart(null, priceTrendOption);
   };
 
   const updateAreaBarChart = () => {
@@ -258,13 +239,13 @@ export const useEnergyPeakValleyCharts = ({
       item => (item.data || {}).jtotalKwh || 0
     );
 
-    chartsCardRef.value?.initAreaBarChart(echarts, areaBarOption);
+    chartsCardRef.value?.initAreaBarChart(null, areaBarOption);
   };
 
   const initCharts = () => {
-    summaryCardRef.value?.initCharts(echarts, kwhPieOption, costPieOption, 300);
+    summaryCardRef.value?.initCharts(null, kwhPieOption, costPieOption, 300);
     chartsCardRef.value?.initCharts(
-      echarts,
+      null,
       priceTrendOption,
       areaBarOption,
       300

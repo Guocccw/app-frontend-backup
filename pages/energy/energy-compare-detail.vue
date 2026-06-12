@@ -53,14 +53,14 @@
       <view class="chart-card">
         <text class="chart-title">{{ $t('energy.energyEnergyCompareDetail.49fe5d') }}</text>
         <view class="chart-box">
-          <l-echart ref="dailyChartRef"></l-echart>
+          <app-echart :option="dailyChartOption"></app-echart>
         </view>
       </view>
 
       <view class="chart-card">
         <text class="chart-title">{{ $t('energy.energyEnergyCompareDetail.e67810') }}</text>
         <view class="chart-box">
-          <l-echart ref="monthlyChartRef"></l-echart>
+          <app-echart :option="monthlyChartOption"></app-echart>
         </view>
       </view>
 
@@ -72,8 +72,8 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import { ref, nextTick } from 'vue'
-import * as echarts from 'echarts'
+import { ref } from 'vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
 const { t } = useI18n();
 
 // 页面参数
@@ -94,8 +94,8 @@ const tableData = ref({
 })
 
 // 图表实例引用
-const dailyChartRef = ref(null)
-const monthlyChartRef = ref(null)
+const dailyChartOption = ref({})
+const monthlyChartOption = ref({})
 
 // 返回上一页
 const goBack = () => {
@@ -199,10 +199,7 @@ const loadData = async () => {
 
 // 渲染日对标趋势图
 const renderDailyChart = (xData, yData) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (dailyChartRef.value) {
-        const option = {
+  dailyChartOption.value = {
           grid: {
             left: '0%',
             right: '2%',
@@ -249,21 +246,11 @@ const renderDailyChart = (xData, yData) => {
             }
           ]
         }
-
-        dailyChartRef.value.init(echarts, chart => {
-          chart.setOption(option)
-        })
-      }
-    }, 100)
-  })
 }
 
 // 渲染月对标趋势图
 const renderMonthlyChart = (xData, yData) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (monthlyChartRef.value) {
-        const option = {
+  monthlyChartOption.value = {
           grid: {
             left: '0%',
             right: '2%',
@@ -310,13 +297,6 @@ const renderMonthlyChart = (xData, yData) => {
             }
           ]
         }
-
-        monthlyChartRef.value.init(echarts, chart => {
-          chart.setOption(option)
-        })
-      }
-    }, 100)
-  })
 }
 
 onReady(() => {

@@ -1,7 +1,7 @@
 <template>
   <energy-card :title="$t('energy.enterpriseEnergyStructure')" class="energy-struct-card">
     <view class="pie-container">
-      <l-echart ref="pieChartRef"></l-echart>
+      <app-echart :option="chartOption"></app-echart>
     </view>
 
     <view class="list-card app-energy-list-item" v-for="(item, index) in listData" :key="index">
@@ -40,29 +40,18 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue';
-import * as echarts from 'echarts';
+import { ref } from 'vue';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyCard from './EnergyCard.vue';
 
 defineProps({
   listData: { type: Array, default: () => [] }
 });
 
-const pieChartRef = ref(null);
+const chartOption = ref({});
 
-/**
- * 供父组件调用，刷新饼图
- */
 const refreshPie = (pieOption) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (pieChartRef.value) {
-        pieChartRef.value.init(echarts, chart => {
-          chart.setOption(pieOption);
-        });
-      }
-    }, 100);
-  });
+  chartOption.value = JSON.parse(JSON.stringify(pieOption));
 };
 
 defineExpose({ refreshPie });

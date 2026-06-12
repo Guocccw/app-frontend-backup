@@ -57,16 +57,16 @@
       </view>
 
       <view class="chart-box">
-        <l-echart ref="chartRef"></l-echart>
+        <app-echart :option="chartOption"></app-echart>
       </view>
     </view>
   </custom-bottom-popup>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import * as echarts from 'echarts';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import CustomBottomPopup from '@/components/custom-bottom-popup/custom-bottom-popup.vue';
 
 const props = defineProps({
@@ -109,7 +109,7 @@ const chartData = ref({
   month: { xData: [], yData: [] },
 });
 const activeChart = ref('day');
-const chartRef = ref(null);
+const chartOption = ref({});
 const currentUnit = ref('');
 
 const titleText = computed(() => {
@@ -161,11 +161,7 @@ const buildSeries = data => {
 
 const renderChart = () => {
   const data = chartData.value[activeChart.value];
-  nextTick(() => {
-    setTimeout(() => {
-      if (!chartRef.value) return;
-      chartRef.value.init(echarts, chart => {
-        chart.setOption({
+  chartOption.value = {
           grid: {
             left: '0%',
             right: '2%',
@@ -210,10 +206,7 @@ const renderChart = () => {
               data: data.yData,
             },
           ],
-        });
-      });
-    }, 120);
-  });
+        };
 };
 
 const switchChart = type => {

@@ -42,7 +42,7 @@
 
     <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.5edf99')" card-class="trend-card">
       <view class="chart-box trend-chart">
-        <l-echart ref="trendChartRef"></l-echart>
+        <app-echart :option="trendChartOption"></app-echart>
       </view>
 
       <view class="stats-grid">
@@ -59,7 +59,7 @@
     <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.b65bf0')" card-class="rank-card">
       <view v-if="rankList.length" class="donut-wrap">
         <view class="chart-box donut-chart">
-          <l-echart ref="donutChartRef"></l-echart>
+          <app-echart :option="donutChartOption"></app-echart>
         </view>
       </view>
       <view v-else class="empty-state">{{ $t('energy.energyEnergyClass.df04d2') }}</view>
@@ -85,10 +85,10 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { computed, nextTick, reactive, ref } from 'vue';
-import * as echarts from 'echarts';
+import { computed, reactive, ref } from 'vue';
 import { userInfoStore } from '@/stores/user';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyElectricityNodePicker from './components/EnergyElectricityNodePicker.vue';
 import { buildTrendOption, buildDonutOption } from './composables/useEnergyElectricityCharts.js';
@@ -126,8 +126,8 @@ const granOptions = [
   { value: 'YEAR', label: t('energy.granYearShort') }
 ];
 
-const trendChartRef = ref(null);
-const donutChartRef = ref(null);
+const trendChartOption = ref({});
+const donutChartOption = ref({});
 const showNodeSelector = ref(false);
 const treeLoading = ref(false);
 const treeRoot = ref(null);
@@ -260,20 +260,8 @@ const loadData = async () => {
 };
 
 const refreshCharts = () => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (trendChartRef.value) {
-        trendChartRef.value.init(echarts, chart => {
-          chart.setOption(buildTrendOption(analysisData, drillingData), true);
-        });
-      }
-      if (donutChartRef.value && rankList.value.length) {
-        donutChartRef.value.init(echarts, chart => {
-          chart.setOption(buildDonutOption(rankList.value), true);
-        });
-      }
-    }, 80);
-  });
+  trendChartOption.value = buildTrendOption(analysisData, drillingData);
+  donutChartOption.value = rankList.value.length ? buildDonutOption(rankList.value) : {};
 };
 
 const openNodeSelector = async () => {

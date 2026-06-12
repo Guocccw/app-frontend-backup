@@ -17,14 +17,7 @@ export function createTrendOption() {
       backgroundColor: 'rgba(0, 0, 0, 0.75)',
       textStyle: { color: '#fff', fontSize: 12 },
       padding: [8, 12],
-      formatter: function (params) {
-        if (!params || params.length === 0) return '';
-        let result = params[0].axisValue + '\n';
-        params.forEach(item => {
-          result += item.marker + ' ' + item.seriesName + ': ' + item.value + '\n';
-        });
-        return result;
-      }
+      formatter: '{b}'
     },
     grid: { top: 30, right: 0, bottom: 20, left: 10, containLabel: true },
     xAxis: {

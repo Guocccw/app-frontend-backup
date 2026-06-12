@@ -3,7 +3,7 @@
     <view class="pie-row">
       <view class="pie-wrapper">
         <view class="chart-container pie-container">
-          <l-echart ref="kwhPieChartRef"></l-echart>
+          <app-echart :option="kwhChartOption"></app-echart>
         </view>
         <view class="pie-center-text">
           <text class="pie-label">{{
@@ -17,7 +17,7 @@
       </view>
       <view class="pie-wrapper">
         <view class="chart-container pie-container">
-          <l-echart ref="costPieChartRef"></l-echart>
+          <app-echart :option="costChartOption"></app-echart>
         </view>
         <view class="pie-center-text">
           <text class="pie-label">{{
@@ -36,8 +36,9 @@
 </template>
 
 <script setup>
-import { nextTick, ref } from 'vue';
+import { ref } from 'vue';
 
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyCard from './EnergyCard.vue';
 import EnergyStatGrid from './EnergyStatGrid.vue';
 
@@ -56,24 +57,12 @@ defineProps({
   },
 });
 
-const kwhPieChartRef = ref(null);
-const costPieChartRef = ref(null);
+const kwhChartOption = ref({});
+const costChartOption = ref({});
 
-const initCharts = (echarts, kwhPieOption, costPieOption, delay = 100) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (kwhPieChartRef.value) {
-        kwhPieChartRef.value.init(echarts, chart => {
-          chart.setOption(kwhPieOption);
-        });
-      }
-      if (costPieChartRef.value) {
-        costPieChartRef.value.init(echarts, chart => {
-          chart.setOption(costPieOption);
-        });
-      }
-    }, delay);
-  });
+const initCharts = (_unused, kwhPieOption, costPieOption) => {
+  kwhChartOption.value = JSON.parse(JSON.stringify(kwhPieOption));
+  costChartOption.value = JSON.parse(JSON.stringify(costPieOption));
 };
 
 defineExpose({

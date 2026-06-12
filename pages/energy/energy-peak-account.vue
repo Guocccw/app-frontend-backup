@@ -55,7 +55,7 @@
         </view>
 
         <view class="chart-box">
-          <l-echart ref="trendChartRef"></l-echart>
+          <app-echart :option="trendChartOption"></app-echart>
         </view>
 
         <view class="data-list">
@@ -82,9 +82,9 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { ref, reactive, nextTick } from 'vue'
-import * as echarts from 'echarts'
+import { ref, reactive } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
 const { t } = useI18n();
 
 defineOptions({
@@ -93,7 +93,7 @@ defineOptions({
 
 const showDatePicker = ref(false)
 const currentMonthText = ref('2025年5月')
-const trendChartRef = ref(null)
+const trendChartOption = ref({})
 
 const currentNodeId = ref('')
 const currentNodeType = ref('AREA')
@@ -194,37 +194,29 @@ const loadData = async () => {
 }
 
 const initChart = () => {
-  nextTick(() => {
-    if (!trendChartRef.value) return
+  const rows = dailyList.value.slice().reverse()
+  const dates = rows.map(item => item.date)
 
-    trendChartRef.value.init(echarts, chart => {
-      const rows = dailyList.value.slice().reverse()
-      const dates = rows.map(item => item.date)
-
-      const option = {
-        grid: { top: 22, left: 0, right: 0, bottom: 10, containLabel: false },
-        xAxis: {
-          type: 'category',
-          data: dates,
-          axisLine: { show: false },
-          axisTick: { show: false },
-          axisLabel: { show: false }
-        },
-        yAxis: {
-          type: 'value',
-          splitLine: { lineStyle: { type: 'dashed', color: '#E8E8E8' } },
-          axisLabel: { show: false }
-        },
-        series: [
-          buildLineSeries(rows.map(item => item.peakExpense), '#287DFF', 'rgba(40, 125, 255, 0.14)'),
-          buildLineSeries(rows.map(item => item.tipExpense), '#FF7A21', 'rgba(255, 122, 33, 0.12)'),
-          buildLineSeries(rows.map(item => item.flatExpense), '#18C7C7', 'rgba(24, 199, 199, 0.12)')
-        ]
-      }
-
-      chart.setOption(option, true)
-    })
-  })
+  trendChartOption.value = {
+    grid: { top: 22, left: 0, right: 0, bottom: 10, containLabel: false },
+    xAxis: {
+      type: 'category',
+      data: dates,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      splitLine: { lineStyle: { type: 'dashed', color: '#E8E8E8' } },
+      axisLabel: { show: false }
+    },
+    series: [
+      buildLineSeries(rows.map(item => item.peakExpense), '#287DFF', 'rgba(40, 125, 255, 0.14)'),
+      buildLineSeries(rows.map(item => item.tipExpense), '#FF7A21', 'rgba(255, 122, 33, 0.12)'),
+      buildLineSeries(rows.map(item => item.flatExpense), '#18C7C7', 'rgba(24, 199, 199, 0.12)')
+    ]
+  }
 }
 
 const buildLineSeries = (data, color, areaColor) => ({
@@ -234,10 +226,17 @@ const buildLineSeries = (data, color, areaColor) => ({
   symbol: 'none',
   lineStyle: { color, width: 2 },
   areaStyle: {
-    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-      { offset: 0, color: areaColor },
-      { offset: 1, color: 'rgba(255, 255, 255, 0)' }
-    ])
+    color: {
+      type: 'linear',
+      x: 0,
+      y: 0,
+      x2: 0,
+      y2: 1,
+      colorStops: [
+        { offset: 0, color: areaColor },
+        { offset: 1, color: 'rgba(255, 255, 255, 0)' }
+      ]
+    }
   }
 })
 

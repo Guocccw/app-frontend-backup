@@ -52,7 +52,7 @@
       </view>
 
       <view class="chart-container">
-        <l-echart ref="trendChartRef"></l-echart>
+        <app-echart :option="trendChartOption"></app-echart>
       </view>
     </energy-card>
 
@@ -70,10 +70,10 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { ref, reactive, computed, nextTick, onBeforeUnmount } from 'vue';
-import * as echarts from 'echarts';
+import { ref, reactive, computed } from 'vue';
 import { userInfoStore } from '@/stores/user';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyOverviewStructureCard from './components/EnergyOverviewStructureCard.vue';
@@ -133,12 +133,10 @@ const kpiData = reactive({
 const listData = reactive([]);
 
 // 图表
-const trendChartRef = ref(null);
 const structureCardRef = ref(null);
 const trendOption = createTrendOption();
+const trendChartOption = ref(trendOption);
 const pieOption = createPieOption();
-let trendChart = null;
-let isTrendChartIniting = false;
 
 const goBack = () => { uni.navigateBack(); };
 
@@ -261,25 +259,7 @@ const updateListAndPie = (parts) => {
 };
 
 const refreshTrendChart = () => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (!trendChartRef.value) return;
-      if (trendChart) {
-        trendChart.setOption(trendOption, true);
-        trendChart.resize();
-        return;
-      }
-      if (isTrendChartIniting) return;
-      isTrendChartIniting = true;
-      trendChartRef.value.init(echarts, { devicePixelRatio: 1 }, chart => {
-        trendChart = chart;
-        isTrendChartIniting = false;
-        chart.setOption(trendOption, true);
-      }).catch(() => {
-        isTrendChartIniting = false;
-      });
-    }, 100);
-  });
+  trendChartOption.value = JSON.parse(JSON.stringify(trendOption));
 };
 
 const setDefaultDate = () => {
@@ -339,11 +319,6 @@ const initPage = async () => {
 
 onReady(() => {
   initPage();
-});
-
-onBeforeUnmount(() => {
-  trendChart?.dispose?.();
-  trendChart = null;
 });
 </script>
 

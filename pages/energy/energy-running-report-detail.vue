@@ -35,7 +35,7 @@
           </view>
         </view>
         <view v-if="durationData.timeList.length" class="combo-chart">
-          <l-echart ref="invalidChartRef"></l-echart>
+          <app-echart :option="invalidChartOption"></app-echart>
         </view>
         <view v-else class="empty-chart">{{ $t('energy.energyEnergyRunningReportDetail.e61b8a') }}</view>
       </view>
@@ -61,7 +61,7 @@
           </view>
         </view>
         <view v-if="hasStopReasonData" class="donut-chart">
-          <l-echart ref="stopReasonChartRef"></l-echart>
+          <app-echart :option="stopReasonChartOption"></app-echart>
         </view>
         <view v-else class="empty-chart">{{ $t('energy.energyEnergyRunningReportDetail.46f29c') }}</view>
       </view>
@@ -74,9 +74,9 @@
 <script setup>
 import { useI18n } from 'vue-i18n';
 
-import { computed, nextTick, ref } from 'vue'
-import * as echarts from 'echarts'
+import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
 const { t } = useI18n();
 
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail'
@@ -95,8 +95,8 @@ const durationData = ref({
   kwhList: [],
   durationList: []
 })
-const invalidChartRef = ref(null)
-const stopReasonChartRef = ref(null)
+const invalidChartOption = ref({})
+const stopReasonChartOption = ref({})
 const hasReady = ref(false)
 
 const pageTitle = computed(() => {
@@ -254,16 +254,7 @@ const buildInvalidChartOption = () => {
     },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'line' },
-      formatter(params) {
-        const title = params?.[0]?.axisValue || ''
-        const rows = params.map(item => {
-          const unit = item.seriesName === t('energy.energyEnergyRunningReportDetail.fbdf85') ? '小时' : 'kWh'
-          const value = item.value === null || item.value === undefined ? '-' : item.value
-          return `${item.marker}${item.seriesName}: ${value} ${unit}`
-        })
-        return [title, ...rows].join('<br/>')
-      }
+      axisPointer: { type: 'line' }
     },
     xAxis: {
       type: 'category',
@@ -389,26 +380,12 @@ const buildStopReasonChartOption = () => {
 
 const renderInvalidChart = () => {
   if (!hasReady.value || !durationData.value.timeList.length) return
-  nextTick(() => {
-    setTimeout(() => {
-      if (!invalidChartRef.value) return
-      invalidChartRef.value.init(echarts, chart => {
-        chart.setOption(buildInvalidChartOption(), true)
-      })
-    }, 100)
-  })
+  invalidChartOption.value = buildInvalidChartOption()
 }
 
 const renderStopReasonChart = () => {
   if (!hasReady.value || !hasStopReasonData.value) return
-  nextTick(() => {
-    setTimeout(() => {
-      if (!stopReasonChartRef.value) return
-      stopReasonChartRef.value.init(echarts, chart => {
-        chart.setOption(buildStopReasonChartOption(), true)
-      })
-    }, 100)
-  })
+  stopReasonChartOption.value = buildStopReasonChartOption()
 }
 
 const loadDurationData = async () => {

@@ -6,7 +6,7 @@
     </view>
 
     <view class="gauge">
-      <l-echart class="gauge-chart" :ref="el => $emit('bindChart', el, item.id)"></l-echart>
+      <app-echart class="gauge-chart" :option="item.chartOption"></app-echart>
     </view>
 
     <view class="status-list">
@@ -19,11 +19,13 @@
 </template>
 
 <script setup>
+import AppEchart from '@/components/app-echart/app-echart.vue';
+
 defineProps({
   item: { type: Object, required: true }
 });
 
-defineEmits(['click', 'bindChart']);
+defineEmits(['click']);
 </script>
 
 <style scoped lang="scss">

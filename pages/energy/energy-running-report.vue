@@ -45,7 +45,6 @@
         :key="item.id"
         :item="item"
         @click="openReportDetail"
-        @bind-chart="setGaugeChartRef"
       />
 
       <view class="safe-area-bottom"></view>
@@ -70,7 +69,7 @@ import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import EnergyRunningReportCard from './components/EnergyRunningReportCard.vue';
 import EnergyRunningReportRangePanel from './components/EnergyRunningReportRangePanel.vue';
-import { refreshGaugeCharts } from './composables/useEnergyRunningReportCharts.js';
+import { buildGaugeOption } from './composables/useEnergyRunningReportCharts.js';
 import {
   createRangeByKey, formatDateInput, formatDateDisplay,
   getFirstValue, formatPercent, formatPower, formatDuration
@@ -93,7 +92,6 @@ const loadError = ref(false);
 const hasReady = ref(false);
 const currentRangeKey = ref('month');
 const currentDateRange = ref(createRangeByKey('month'));
-const gaugeChartRefs = new Map();
 let reportFetchSeq = 0;
 
 const rangeOptions = [
@@ -140,7 +138,7 @@ const reportCards = computed(() => {
         color: '#f5a400'
       }
     ];
-    return {
+    const card = {
       id: row.eqtOrAreaDTO?.id || equipment.id || name,
       type: (row.stopCount || {}).type || row.eqtOrAreaDTO?.type || row.type || 'EQT',
       code: equipment.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616'),
@@ -157,13 +155,12 @@ const reportCards = computed(() => {
         valueText: `${formatDuration(item.duration, t)}${formatPercent(item.rate)}`
       }))
     };
+    return {
+      ...card,
+      chartOption: buildGaugeOption(card, t)
+    };
   });
 });
-
-const setGaugeChartRef = (el, id) => {
-  if (!el || id === undefined || id === null) return;
-  gaugeChartRefs.set(String(id), el);
-};
 
 const buildReportParams = pageNo => ({
   startTime: currentDateRange.value.start.getTime(),
@@ -279,7 +276,6 @@ const queryList = async pageNo => {
     const data = res?.data || {};
     const list = Array.isArray(data.list) ? data.list : [];
     pagingRef.value?.complete(list);
-    refreshGaugeCharts(reportCards.value, gaugeChartRefs, t);
   } catch (error) {
     console.warn('加载运行报告失败:', error);
     if (fetchSeq !== reportFetchSeq) return;
@@ -289,7 +285,6 @@ const queryList = async pageNo => {
       uni.showToast({ title: t('energy.energyEnergyRunningReport.b23412'), icon: 'none' });
     }
     pagingRef.value?.complete(false);
-    refreshGaugeCharts(reportCards.value, gaugeChartRefs, t);
   } finally {
     if (pageNo === 1 && fetchSeq === reportFetchSeq) {
       uni.hideLoading();

@@ -66,7 +66,6 @@
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue';
-import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
@@ -134,7 +133,6 @@ const {
 });
 
 const charts = useEnergyPeakValleyCharts({
-  echarts,
   electCostData,
   electricDetail,
   sourceSpanCode,
