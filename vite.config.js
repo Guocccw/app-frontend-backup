@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Buffer } from 'node:buffer';
 import { pathToFileURL } from 'node:url';
+import { transform as esbuildTransform } from 'esbuild';
 import { appPlusFlexGapFallbackVitePlugin, flexGapFallbackPostcssPlugin } from './config/flex-gap-fallback.js';
 
 const HBUILDERX_UNI_PLUGIN_REL = path.join(
@@ -135,6 +136,31 @@ function transformI18nJsonModules(root) {
   };
 }
 
+function chrome79DevTransform() {
+  const JS_RE = /\.(?:js|mjs|ts|vue)(?:$|\?)/;
+
+  return {
+    name: 'chrome79-dev-transform',
+    enforce: 'post',
+    apply: 'serve',
+    async transform(code, id) {
+      if (!JS_RE.test(id) || id.includes('\0')) {
+        return null;
+      }
+      const result = await esbuildTransform(code, {
+        target: 'chrome79',
+        format: 'esm',
+        loader: 'js',
+        sourcemap: true,
+      });
+      return {
+        code: result.code,
+        map: result.map,
+      };
+    },
+  };
+}
+
 async function loadUniPlugin(bundledPluginPath) {
   const pluginModule = bundledPluginPath
     ? await import(pathToFileURL(bundledPluginPath).href)
@@ -154,6 +180,9 @@ export default async ({ mode }) => {
   const proxyTarget = env.VITE_PROXY_URL;
 
   return {
+    esbuild: {
+      target: 'chrome79',
+    },
     plugins: [
       transformI18nJsonModules(projectRoot),
       AutoImport({
@@ -180,11 +209,13 @@ export default async ({ mode }) => {
         },
       }),
       uni(),
+      chrome79DevTransform(),
       appPlusFlexGapFallbackVitePlugin(projectRoot),
       // 仅 CLI + rolldown-vite 需要；HBuilderX 自带 vite 无此选项
       ...(hbuilderxUniPluginPath ? [] : [stripUnsupportedRolldownOutputOptions()]),
     ],
     server: {
+      host: '0.0.0.0',
       proxy: {
         [proxyBase]: {
           target: proxyTarget,
@@ -192,6 +223,14 @@ export default async ({ mode }) => {
           secure: false,
           rewrite: path => path.replace(new RegExp(`^${proxyBase}`), ''),
         },
+      },
+    },
+    build: {
+      target: 'chrome79',
+    },
+    optimizeDeps: {
+      esbuildOptions: {
+        target: 'chrome79',
       },
     },
     css: {
