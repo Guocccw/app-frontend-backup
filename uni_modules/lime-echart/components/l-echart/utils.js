@@ -118,8 +118,13 @@ export function wrapTouch(event) {
 	}
 	return event;
 }
-// export const devicePixelRatio = uni.getSystemInfoSync().pixelRatio
-export const devicePixelRatio = getWindowInfo().pixelRatio;
+const pixelRatio = getWindowInfo().pixelRatio || 1;
+export const devicePixelRatio = (() => {
+	// #ifdef APP-PLUS
+	return 1;
+	// #endif
+	return pixelRatio;
+})();
 // #endif
 // #ifdef APP-NVUE
 export function base64ToPath(base64) {
