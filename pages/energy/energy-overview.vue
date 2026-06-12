@@ -70,7 +70,7 @@
 
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { ref, reactive, computed, nextTick } from 'vue';
+import { ref, reactive, computed, nextTick, onBeforeUnmount } from 'vue';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
@@ -88,7 +88,7 @@ import { formatAxisLabel, generateXAxisData, getMediumIcon } from './utils/energ
 const { t } = useI18n();
 
 const userStore = userInfoStore();
-const orgId = computed(() => userStore.userInfo?.currentOrgId || '');
+const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgId || userStore.userInfo?.orgUnit?.id || '');
 
 // 产线相关
 const lineList = ref([]);
@@ -137,12 +137,15 @@ const trendChartRef = ref(null);
 const structureCardRef = ref(null);
 const trendOption = createTrendOption();
 const pieOption = createPieOption();
+let trendChart = null;
+let isTrendChartIniting = false;
 
 const goBack = () => { uni.navigateBack(); };
 
 // 加载产线列表
 const loadLineList = async () => {
   try {
+    if (!orgId.value) return;
     const res = await uni.$API.energy.getAllLineAndGyd(orgId.value);
     lineList.value = res.data || [];
     if (lineList.value.length > 0) {
@@ -160,9 +163,7 @@ const loadMediumList = async () => {
     if (!currentObjId.value) return;
     const res = await uni.$API.energy.getMediumByObj(currentObjId.value, 'AREA');
     mediumList.value = res.data || [];
-    if (mediumList.value.length > 0) {
-      currentMediumId.value = mediumList.value[0].id;
-    }
+    currentMediumId.value = mediumList.value[0]?.id || '';
   } catch (error) {
     console.error('加载介质列表失败:', error);
   }
@@ -183,19 +184,26 @@ const loadEnergyOverview = async () => {
     };
 
     const res = await uni.$API.energy.getEnergyOverview(params);
-    const data = res.data;
+    const data = res?.data || {};
 
-    // 更新 KPI 数据
+    kpiData.current = 0;
+    kpiData.previous = 0;
+    kpiData.previousRate = 0;
+    kpiData.yearOneYear = 0;
+    kpiData.yearRate = 0;
     if (data.whole && data.whole.total) {
       const total = data.whole.total;
-      kpiData.current = total.current != null ? Number(total.current.toFixed(2)) : 0;
-      kpiData.previous = total.previous != null ? Number(total.previous.toFixed(2)) : 0;
-      kpiData.yearOneYear = total.yearOneYear != null ? Number(total.yearOneYear.toFixed(2)) : 0;
-      if (total.previous && total.previous !== 0) {
-        kpiData.previousRate = Number((((total.current - total.previous) / total.previous) * 100).toFixed(2));
+      const current = Number(total.current) || 0;
+      const previous = Number(total.previous) || 0;
+      const yearOneYear = Number(total.yearOneYear) || 0;
+      kpiData.current = Number(current.toFixed(2));
+      kpiData.previous = Number(previous.toFixed(2));
+      kpiData.yearOneYear = Number(yearOneYear.toFixed(2));
+      if (previous !== 0) {
+        kpiData.previousRate = Number((((current - previous) / previous) * 100).toFixed(2));
       }
-      if (total.yearOneYear && total.yearOneYear !== 0) {
-        kpiData.yearRate = Number((((total.current - total.yearOneYear) / total.yearOneYear) * 100).toFixed(2));
+      if (yearOneYear !== 0) {
+        kpiData.yearRate = Number((((current - yearOneYear) / yearOneYear) * 100).toFixed(2));
       }
     }
 
@@ -213,10 +221,10 @@ const updateChartData = (data) => {
       return formatAxisLabel(new Date(item.gathertime), sourceSpanCode.value);
     });
     trendOption.series[0].data = data.whole.list.map(item =>
-      item.value.current != null ? Number(item.value.current.toFixed(2)) : 0
+      Number((Number(item.value?.current) || 0).toFixed(2))
     );
     trendOption.series[1].data = data.whole.list.map(item =>
-      item.value.previous != null ? Number(item.value.previous.toFixed(2)) : 0
+      Number((Number(item.value?.previous) || 0).toFixed(2))
     );
   } else {
     trendOption.xAxis.data = generateXAxisData(sourceSpanCode.value);
@@ -228,40 +236,48 @@ const updateChartData = (data) => {
 
 // 更新列表与饼图
 const updateListAndPie = (parts) => {
-  if (parts && parts.length > 0) {
-    listData.splice(0, listData.length, ...parts.map(item => {
-      const current = item.partData?.current != null ? Number(item.partData.current.toFixed(2)) : 0;
-      const previous = item.partData?.previous != null ? Number(item.partData.previous.toFixed(2)) : 0;
-      const maxVal = Math.max(current, previous, 1);
-      return {
-        name: item.partName,
-        rate: previous !== 0 ? Number((((current - previous) / previous) * 100).toFixed(2)) : 0,
-        isUp: current > previous,
-        current,
-        prev: previous,
-        currentPercent: (current / maxVal * 100).toFixed(0),
-        prevPercent: (previous / maxVal * 100).toFixed(0),
-        unit: item.unit || ''
-      };
-    }));
+  const rows = Array.isArray(parts) ? parts : [];
+  listData.splice(0, listData.length, ...rows.map(item => {
+    const current = Number(item.partData?.current) || 0;
+    const previous = Number(item.partData?.previous) || 0;
+    const maxVal = Math.max(current, previous, 1);
+    return {
+      name: item.partName,
+      rate: previous !== 0 ? Number((((current - previous) / previous) * 100).toFixed(2)) : 0,
+      isUp: current > previous,
+      current: Number(current.toFixed(2)),
+      prev: Number(previous.toFixed(2)),
+      currentPercent: (current / maxVal * 100).toFixed(0),
+      prevPercent: (previous / maxVal * 100).toFixed(0),
+      unit: item.unit || ''
+    };
+  }));
 
-    // 更新饼图
-    pieOption.series[0].data = parts.map(item => ({
-      value: item.partData?.current != null ? Number(item.partData.current.toFixed(2)) : 0,
-      name: item.partName
-    }));
-    structureCardRef.value?.refreshPie(pieOption);
-  }
+  pieOption.series[0].data = rows.map(item => ({
+    value: Number((Number(item.partData?.current) || 0).toFixed(2)),
+    name: item.partName
+  }));
+  structureCardRef.value?.refreshPie(pieOption);
 };
 
 const refreshTrendChart = () => {
   nextTick(() => {
     setTimeout(() => {
-      if (trendChartRef.value) {
-        trendChartRef.value.init(echarts, chart => {
-          chart.setOption(trendOption);
-        });
+      if (!trendChartRef.value) return;
+      if (trendChart) {
+        trendChart.setOption(trendOption, true);
+        trendChart.resize();
+        return;
       }
+      if (isTrendChartIniting) return;
+      isTrendChartIniting = true;
+      trendChartRef.value.init(echarts, { devicePixelRatio: 1 }, chart => {
+        trendChart = chart;
+        isTrendChartIniting = false;
+        chart.setOption(trendOption, true);
+      }).catch(() => {
+        isTrendChartIniting = false;
+      });
     }, 100);
   });
 };
@@ -315,22 +331,19 @@ const onMediumChange = (medium) => {
 };
 
 const initPage = async () => {
+  setDefaultDate();
   await loadLineList();
   await loadMediumList();
-  setDefaultDate();
-  // 初始化趋势图
-  nextTick(() => {
-    setTimeout(() => {
-      if (trendChartRef.value) {
-        trendChartRef.value.init(echarts, chart => { chart.setOption(trendOption); });
-      }
-    }, 300);
-  });
   await loadEnergyOverview();
 };
 
 onReady(() => {
   initPage();
+});
+
+onBeforeUnmount(() => {
+  trendChart?.dispose?.();
+  trendChart = null;
 });
 </script>
 
