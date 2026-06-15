@@ -1,4 +1,11 @@
-import { POST } from '../service.js';
+import { GET, POST } from '../service.js';
+
+const PROCESS_TYPE_ORDER_FIELD = {
+  0: 'taskToTime',
+  1: 'startTime',
+  2: 'actualTime',
+  3: 'taskToTime',
+};
 
 /**
  * 获取待办任务列表（分页）
@@ -10,12 +17,13 @@ import { POST } from '../service.js';
  */
 export const getTodoTaskList = async (params = {}) => {
   const { page = 0, size = 10, processType = 0 } = params;
+  const orderField = PROCESS_TYPE_ORDER_FIELD[processType] || 'taskToTime';
 
   const requestData = {
     page: {
       orders: [
         {
-          property: 'startTime',
+          property: orderField,
           direction: 'DESC',
         },
       ],
@@ -47,3 +55,22 @@ export const getTodoTaskList = async (params = {}) => {
   );
 };
 
+export const getFormVariable = async (params = {}) => {
+  return await POST('/leapower-workflow/w/wfTask/getFormVariable', {
+    businessKey: '',
+    processInstId: params.processInstId,
+    taskId: params.taskId,
+  });
+};
+
+export const getRepairDetail = async (id) => {
+  return await GET(`/imom-business-equipment/w/tasks/${id}/get`);
+};
+
+export const getBugDetail = async (id) => {
+  return await GET(`/imom-business-equipment/w/bugReports/${id}/get`);
+};
+
+export const getHiDangerDetail = async (id) => {
+  return await GET(`/imom-business-hse/w/dangerManagers/${id}/get`);
+};

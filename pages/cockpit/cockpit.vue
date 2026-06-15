@@ -6,7 +6,13 @@
       </template>
     </custom-nav-bar>
     <scroll-view class="cockpit-scroll" scroll-y>
-      <view class="cockpit-list">
+      <view v-if="loading" class="cockpit-state">
+        <u-loading-icon color="#1677ff" size="30"></u-loading-icon>
+      </view>
+      <view v-else-if="cockpitList.length === 0" class="cockpit-state">
+        <u-empty mode="list" :text="$t('system.homeDashboardListEmpty')"></u-empty>
+      </view>
+      <view v-else class="cockpit-list">
         <view v-for="(item, index) in cockpitList" :key="item.id" class="cockpit-card" hover-class="cockpit-card--hover"
           @click="openCockpit(item)">
           <view class="cockpit-card-icon" :class="`cockpit-card-icon--${index}`">
@@ -24,65 +30,116 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useConfigStore } from '@/stores/config';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
+const configStore = useConfigStore();
 
-const demoUrl = 'https://www.baidu.com';
+const APP_OVERVIEW_MENU_NO = 'appOverview';
 
-const cockpitList = computed(() => [
-  {
-    id: 'composite',
-    name: t('system.cockpitCompositeName'),
-    shortName: t('system.cockpitCompositeShort'),
-    desc: t('system.cockpitCompositeDesc'),
-    url: demoUrl,
-  },
-  {
-    id: 'production',
-    name: t('system.cockpitProductionName'),
-    shortName: t('system.cockpitProductionShort'),
-    desc: t('system.cockpitProductionDesc'),
-    url: demoUrl,
-  },
-  {
-    id: 'equipment',
-    name: t('system.cockpitEquipmentName'),
-    shortName: t('system.cockpitEquipmentShort'),
-    desc: t('system.cockpitEquipmentDesc'),
-    url: demoUrl,
-  },
-  {
-    id: 'quality',
-    name: t('system.cockpitQualityName'),
-    shortName: t('system.cockpitQualityShort'),
-    desc: t('system.cockpitQualityDesc'),
-    url: demoUrl,
-  },
-  {
-    id: 'safety',
-    name: t('system.cockpitSafetyName'),
-    shortName: t('system.cockpitSafetyShort'),
-    desc: t('system.cockpitSafetyDesc'),
-    url: demoUrl,
-  },
-  {
-    id: 'environmental',
-    name: t('system.cockpitEnvironmentalName'),
-    shortName: t('system.cockpitEnvironmentalShort'),
-    desc: t('system.cockpitEnvironmentalDesc'),
-    url: demoUrl,
-  },
-]);
+const cockpitList = ref([]);
+const loading = ref(false);
+
+const normalizeApiRows = result => {
+  if (Array.isArray(result)) return result;
+  if (typeof result === 'string') {
+    const s = result.trim();
+    if (!s || !/^[\[{]/.test(s)) return [];
+    try {
+      return normalizeApiRows(JSON.parse(s));
+    } catch (e) {
+      return [];
+    }
+  }
+  if (Array.isArray(result?.data)) return result.data;
+  if (Array.isArray(result?.records)) return result.records;
+  if (Array.isArray(result?.list)) return result.list;
+  if (Array.isArray(result?.rows)) return result.rows;
+  if (Array.isArray(result?.data?.records)) return result.data.records;
+  if (Array.isArray(result?.data?.list)) return result.data.list;
+  return [];
+};
+
+const findMenuNode = (nodes, menuNo) => {
+  for (const node of nodes || []) {
+    const data = node?.data || {};
+    if (String(node?.id || data.menuNo || '').trim() === menuNo) return node;
+    const found = findMenuNode(node?.children || [], menuNo);
+    if (found) return found;
+  }
+  return null;
+};
+
+const normalizeMenuName = item => {
+  const key = String(item?.internationalKey || '').trim();
+  if (key && te(key)) return t(key);
+  return String(item?.menuName || item?.shortName || item?.menuNo || '').trim();
+};
+
+const getApiBase = () => {
+  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  return String(base || '').replace(/\/$/, '');
+};
+
+const buildFrameUrl = item => {
+  const href = String(item?.menuHref || '').trim();
+  if (!href) return '';
+  if (/^https?:\/\//i.test(href)) return href;
+  return `${getApiBase()}${href.startsWith('/') ? '' : '/'}${href}`;
+};
+
+const mapCockpitNode = node => {
+  const data = node?.data || {};
+  const name = normalizeMenuName(data) || String(node?.name || '').trim();
+  return {
+    id: String(data.id || data.uuid || data.menuNo || node?.id || name),
+    name,
+    shortName: String(data.shortName || name.slice(0, 1)),
+    desc: String(data.menuDescribe || ''),
+    url: buildFrameUrl(data),
+    order: data.displayOrder ?? 0,
+  };
+};
+
+const loadCockpitMenus = async () => {
+  if (loading.value) return;
+  loading.value = true;
+  try {
+    const res = await uni.$API.login.getAuthorizedMenus4App();
+    const root = findMenuNode(normalizeApiRows(res), APP_OVERVIEW_MENU_NO);
+    cockpitList.value = (root?.children || [])
+      .map(mapCockpitNode)
+      .filter(item => item.name)
+      .sort((a, b) => a.order - b.order);
+  } catch (e) {
+    cockpitList.value = [];
+    uni.showToast({
+      title: e?.message || e?.msg || t('system.homeDashboardDataLoadFail'),
+      icon: 'none',
+      duration: 3000,
+    });
+  } finally {
+    loading.value = false;
+  }
+};
 
 const openCockpit = item => {
+  if (!item.url) {
+    uni.showToast({ title: t('system.reportMenuNoUrl'), icon: 'none' });
+    return;
+  }
   const title = encodeURIComponent(item.name);
   const url = encodeURIComponent(item.url);
   uni.navigateTo({
     url: `/pages/cockpit/cockpit-frame?title=${title}&url=${url}`,
   });
 };
+
+onLoad(() => {
+  loadCockpitMenus();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -125,6 +182,13 @@ const openCockpit = item => {
 .cockpit-list {
   box-sizing: border-box;
   padding: 24rpx 16rpx 32rpx;
+}
+
+.cockpit-state {
+  min-height: 360rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cockpit-card {
