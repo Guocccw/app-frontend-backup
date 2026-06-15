@@ -1,5 +1,9 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
+import {
+  getFixedProductionBaseUrl,
+  isFixedProductionEnvSelected,
+} from '@/utils/server-config';
 
 // Storage Key 常量
 const SERVER_URL_KEY = 'SERVER_URL';
@@ -153,8 +157,11 @@ export const useConfigStore = defineStore('config', () => {
    */
   const getRequestBaseUrl = () => {
     // #ifdef H5
-    // H5 环境：开发走代理，生产走配置
+    // H5 环境：开发走代理，生产走配置；选中固定生产环境时直连该地址
     if (import.meta.env.DEV) {
+      if (isFixedProductionEnvSelected()) {
+        return getFixedProductionBaseUrl();
+      }
       // 开发环境：使用 Vite Proxy 代理路径
       return import.meta.env.VITE_PROXY_H5_API || '';
     }

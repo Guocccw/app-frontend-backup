@@ -17,7 +17,7 @@
                         <view @click.stop="testServerConnection(item, index)" class="connect">
                             {{ $t('system.serviceConfigConnect') }}
                         </view>
-                        <view @click.stop="deleteServerConfig(index)" class="delete-icon">
+                        <view @click.stop="deleteServerConfig(index)" v-if="!item.isFixed" class="delete-icon">
                             <up-icon name="trash" color="#ff4d4f" size="36rpx"></up-icon>
                         </view>
                     </view>
@@ -82,6 +82,11 @@ import { ref, computed, nextTick } from 'vue';
 import { $t } from '@/locale';
 import { useConfigStore } from '@/stores/config';
 import { showConfirmModal } from '@/utils/modal.js';
+import {
+  mergeWithFixedProductionConfig,
+  isFixedProductionEnv,
+  getFixedProductionBaseUrl,
+} from '@/utils/server-config';
 
 
 const configStore = useConfigStore();
@@ -186,7 +191,9 @@ const normalizeListItem = row => {
 
 const persistServiceConfigList = () => {
     try {
-        uni.setStorageSync(SERVICE_CONFIG_LIST_KEY, JSON.stringify(serviceConfigList.value));
+        // 固定生产环境不落盘，每次加载时自动注入
+        const toSave = serviceConfigList.value.filter(x => !isFixedProductionEnv(x));
+        uni.setStorageSync(SERVICE_CONFIG_LIST_KEY, JSON.stringify(toSave));
     } catch (e) {
         console.log(e);
     }
@@ -211,33 +218,33 @@ const loadServiceConfigList = () => {
         }
         if (raw == null || raw === '') {
             // 如果没有配置，则添加默认配置
-            serviceConfigList.value = [{
+            serviceConfigList.value = mergeWithFixedProductionConfig([{
                 id: generateUUID(),
                 name: '', // 企业名称，连接成功后更新
                 serverIp: '192.168.13.103',
                 serverPort: '30091',
                 ip: '192.168.13.103:30091',
-            }];
+            }]);
             persistServiceConfigList();
             return;
         }
         const list = typeof raw === 'string' ? JSON.parse(raw) : raw;
         if (Array.isArray(list) && list.length) {
-            serviceConfigList.value = list.map(normalizeListItem);
+            serviceConfigList.value = mergeWithFixedProductionConfig(list.map(normalizeListItem));
         } else {
             // 如果解析后为空数组，也添加默认配置
-            serviceConfigList.value = [{
+            serviceConfigList.value = mergeWithFixedProductionConfig([{
                 id: generateUUID(),
                 name: '', // 企业名称，连接成功后更新
                 serverIp: '192.168.13.103',
                 serverPort: '30091',
                 ip: '192.168.13.103:30091',
-            }];
+            }]);
             persistServiceConfigList();
         }
     } catch (e) {
         console.log(e);
-        serviceConfigList.value = [];
+        serviceConfigList.value = mergeWithFixedProductionConfig([]);
     }
 };
 
@@ -255,9 +262,9 @@ const openAddServerDialog = () => {
     showServerAddressDialog.value = true;
 };
 
-/** 编辑：带入当前项数据 */
+/** 编辑：带入当前项数据（固定生产环境不可编辑） */
 const openEditServerDialog = item => {
-    if (!item) {
+    if (!item || isFixedProductionEnv(item)) {
         return;
     }
     const n = normalizeListItem(item);
@@ -374,8 +381,8 @@ const testServerConnection = (item, index, showSuccessToast = true) => {
         const apiPath = '/leapower-user/w/accountMains/connectServerTesting';
         // const apiPath = '/leapower-user/w/accountMains/connectTesting';
         // #ifdef H5
-        if (import.meta.env.DEV) {
-            // H5 开发环境：走 Vite 代理
+        if (import.meta.env.DEV && !isFixedProductionEnv(item)) {
+            // H5 开发环境：非固定生产环境走 Vite 代理
             const testUrl = "/lapi" + apiPath;
             console.log('[连接测试] H5 开发环境，使用代理路径:', testUrl);
             console.log('[连接测试] 目标服务器:', { host: serverIp, port: serverPort });
@@ -393,9 +400,12 @@ const testServerConnection = (item, index, showSuccessToast = true) => {
                 fail: (err) => handleTestError(err, showSuccessToast, resolve),
             });
         } else {
-            // H5 生产环境：使用完整 URL
-            const testUrl = `http://${serverIp}:${serverPort}${apiPath}`;
-            console.log('[连接测试] H5 生产环境，请求URL:', testUrl);
+            // H5 生产环境或固定生产环境：使用完整 URL
+            const baseUrl = isFixedProductionEnv(item)
+                ? getFixedProductionBaseUrl()
+                : `http://${serverIp}:${serverPort}`;
+            const testUrl = `${baseUrl}${apiPath}`;
+            console.log('[连接测试] H5 直连环境，请求URL:', testUrl);
 
             uni.request({
                 url: testUrl,
@@ -489,6 +499,11 @@ const handleTestError = (err, showSuccessToast, resolve) => {
  * @param {number} index - 列表索引
  */
 const deleteServerConfig = (index) => {
+    const item = serviceConfigList.value[index];
+    if (isFixedProductionEnv(item)) {
+        uni.showToast({ title: $t('system.serviceConfigFixedEnvNoDelete'), icon: 'none' });
+        return;
+    }
     showConfirmModal({
         title: $t('system.message'),
         content: $t('system.serviceConfigDeleteConfirm'),

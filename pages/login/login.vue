@@ -68,6 +68,7 @@ import { useConfigStore } from '@/stores/config';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
 import { showConfirmModal } from '@/utils/modal.js';
 import { hasValidSession } from '@/router/permission.js';
+import { mergeWithFixedProductionConfig } from '@/utils/server-config';
 
 const userStore = userInfoStore();
 const configStore = useConfigStore();
@@ -159,14 +160,14 @@ const loadServiceConfigListFromCache = () => {
   try {
     const raw = uni.getStorageSync(SERVICE_CONFIG_LIST_KEY);
     if (!raw) {
-      serviceConfigList.value = [];
+      serviceConfigList.value = mergeWithFixedProductionConfig([]);
       return;
     }
     const list = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    serviceConfigList.value = Array.isArray(list) ? list : [];
+    serviceConfigList.value = mergeWithFixedProductionConfig(Array.isArray(list) ? list : []);
   } catch (e) {
     console.log(e);
-    serviceConfigList.value = [];
+    serviceConfigList.value = mergeWithFixedProductionConfig([]);
   }
 };
 

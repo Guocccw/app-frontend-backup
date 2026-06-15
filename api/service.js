@@ -1,5 +1,9 @@
 import { $t } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
+import {
+  getFixedProductionBaseUrl,
+  isFixedProductionEnvSelected,
+} from '@/utils/server-config';
 
 const LOGIN_PATH = '/pages/login/login';
 let isRedirectingToLogin = false;
@@ -77,8 +81,13 @@ function rejectUnauthorized(reject, payload) {
  */
 function getBaseUrl() {
   // #ifdef H5
-  // H5 环境：开发走代理，生产走配置
+  // H5 环境：开发走代理，生产走配置；选中固定生产环境时直连该地址
   if (import.meta.env.DEV) {
+    if (isFixedProductionEnvSelected()) {
+      const fixedUrl = getFixedProductionBaseUrl();
+      console.log('[Request] H5 开发环境，已选固定生产环境:', fixedUrl);
+      return fixedUrl;
+    }
     console.log(
       '[Request] H5 开发环境，使用 Vite Proxy:',
       import.meta.env.VITE_PROXY_H5_API || ''
