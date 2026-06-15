@@ -1,6 +1,10 @@
 <template>
   <view class="cockpit-page">
-    <custom-nav-bar :title="$t('system.cockpitTitle')" :show-back="false" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :show-back="false" bg-color="transparent" :blur="false">
+      <template #center>
+        <text class="cockpit-nav-title">{{ $t('system.cockpitTitle') }}</text>
+      </template>
+    </custom-nav-bar>
     <scroll-view class="cockpit-scroll" scroll-y>
       <view class="cockpit-list">
         <view v-for="(item, index) in cockpitList" :key="item.id" class="cockpit-card" hover-class="cockpit-card--hover"
@@ -105,6 +109,13 @@ const openCockpit = item => {
   font-size: 34rpx;
   font-weight: 600;
   line-height: 48rpx;
+}
+
+.cockpit-nav-title {
+  color: $textColor;
+  font-size: 36rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
 }
 
 .cockpit-scroll {
