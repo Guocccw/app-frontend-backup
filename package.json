@@ -13,7 +13,8 @@
   "scripts": {
     "dev:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni -p h5",
     "build:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni build -p h5",
-    "build:apk": "sh ./scripts/build-apk.sh"
+    "build:apk": "./scripts/build-apk.sh",
+    "install:apk": "./scripts/install-apk.sh"
   },
   "dcloudext": {
     "sale": {

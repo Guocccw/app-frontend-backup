@@ -227,6 +227,11 @@ export default async ({ mode }) => {
     },
     build: {
       target: 'chrome79',
+      terserOptions: {
+        compress: {
+          drop_console: false,
+        },
+      },
     },
     optimizeDeps: {
       esbuildOptions: {
