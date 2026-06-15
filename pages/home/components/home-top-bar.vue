@@ -7,7 +7,7 @@
           src="/static/image/topbar/company.svg"
           mode="aspectFit"
         ></image>
-        <text class="brand-name">{{ $t('system.homeTopbarBrandName') }}</text>
+        <text class="brand-name">{{ brandName }}</text>
       </view>
       <view class="search-box" @click="onSearchClick">
         <image
@@ -31,9 +31,45 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { $t } from '@/locale';
+import { userInfoStore } from '@/stores/user';
 
 const emit = defineEmits(['search-click']);
+const userStore = userInfoStore();
+
+const pickFirst = (source, paths) => {
+  for (const path of paths) {
+    const value = path.split('.').reduce((acc, key) => acc?.[key], source);
+    if (value !== null && value !== undefined && value !== '') return value;
+  }
+  return '';
+};
+
+const getSelectedServiceName = () => {
+  try {
+    const raw = uni.getStorageSync('login_selected_service_config_item');
+    const selected = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const listRaw = uni.getStorageSync('serviceConfigList');
+    const list = typeof listRaw === 'string' ? JSON.parse(listRaw) : listRaw;
+    const current = Array.isArray(list) ? list.find(item => String(item.id) === String(selected?.id)) : null;
+    return current?.name || selected?.name || '';
+  } catch (e) {
+    return '';
+  }
+};
+
+const brandName = computed(() =>
+  getSelectedServiceName() ||
+  pickFirst(userStore.userInfo || {}, [
+    'currentOrgName',
+    'orgName',
+    'orgUnit.orgName',
+    'orgUnit.name',
+    'org.name',
+  ]) ||
+  $t('system.homeTopbarBrandName')
+);
 
 const onSearchClick = () => {
   emit('search-click');

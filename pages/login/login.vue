@@ -200,7 +200,7 @@ const applyServiceSelectionFromCache = () => {
       const match = list.find(x => String(x.id) === String(saved?.id));
       if (match) {
         loginForm.serviceConfig = match.id;
-        // 同步到 configStore
+        persistSelectedServiceConfigItem();
         syncSelectedServiceToConfigStore();
         return;
       }
