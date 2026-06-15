@@ -939,7 +939,6 @@ const onScanTap = () => {
 		scanType: ['qrCode'],
 		success: (res) => {
 			console.log(res.result);
-			// debugger
 			searchKeyword.value = res.result;
 			getRepairList(true);
 		},

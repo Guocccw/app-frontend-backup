@@ -1,6 +1,7 @@
 <template>
   <view class="hda-page hda-page--footer">
-    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883')" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883')" :show-back="true"
+      bg-color="#ffffff" :blur="false" />
 
     <scroll-view class="hda-scroll" scroll-y :show-scrollbar="false">
       <view class="hda-content">
@@ -9,7 +10,8 @@
             @click="isSectionExpanded = !isSectionExpanded">
             <view class="hda-section-title-wrap">
               <view class="hda-section-bar" />
-              <text class="hda-section-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453') }}</text>
+              <text class="hda-section-title">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453')
+                }}</text>
             </view>
             <u-icon :name="isSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
           </view>
@@ -18,7 +20,8 @@
             <view class="hda-field hda-field--equipment">
               <view class="hda-field-label-row">
                 <text class="hda-required">*</text>
-                <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465') }}</text>
+                <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465')
+                  }}</text>
               </view>
               <view class="hda-field-value-wrap">
                 <view class="hda-field-select" hover-class="hda-field--hover" :hover-stay-time="100"
@@ -39,16 +42,19 @@
               :class="{ 'hda-fields-after-equipment--locked': !hasEquipmentSelected }">
               <view class="hda-field">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823') }}</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823')
+                    }}</text>
                 </view>
-                <input v-model="form.faultPosition" class="hda-input" type="text" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
+                <input v-model="form.faultPosition" class="hda-input" type="text"
+                  :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
                   placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
               </view>
 
               <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
                 :hover-stay-time="100" @click="openDatetimePicker('findDate')">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6') }}</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6')
+                    }}</text>
                 </view>
                 <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.findDate }">
                   {{ form.findDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3001a9') }}
@@ -57,17 +63,20 @@
 
               <view class="hda-field">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9') }}</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9')
+                    }}</text>
                 </view>
 
-                <input v-model="form.findAreaName" class="hda-input" type="text" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
+                <input v-model="form.findAreaName" class="hda-input" type="text"
+                  :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
                   placeholder-class="hda-input-ph" :disabled="!hasEquipmentSelected" />
               </view>
 
               <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
                 :hover-stay-time="100" @click="openSpecialtyPicker">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae') }}</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae')
+                    }}</text>
                 </view>
                 <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.specialty }">
                   {{ form.specialty || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
@@ -77,7 +86,8 @@
               <view class="hda-field hda-field--select" :hover-class="hasEquipmentSelected ? 'hda-field--hover' : ''"
                 :hover-stay-time="100" @click="openDatetimePicker('expectDate')">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8') }}</text>
+                  <text class="hda-field-label">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8')
+                    }}</text>
                 </view>
                 <text class="hda-field-placeholder" :class="{ 'hda-field-value--filled': form.expectDate }">
                   {{ form.expectDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
@@ -86,8 +96,10 @@
 
               <view class="hda-field hda-field--block">
                 <view class="hda-field-label-row">
-                  <text class="hda-field-label hda-field-label--block">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591') }}</text>
-                  <text v-if="isRecording" class="hda-recording-tip">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30133c') }}</text>
+                  <text class="hda-field-label hda-field-label--block">{{
+                    $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591') }}</text>
+                  <text v-if="isRecording" class="hda-recording-tip">{{
+                    $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30133c') }}</text>
                 </view>
                 <view class="hda-symptom-block">
                   <view class="hda-symptom-input">
@@ -106,7 +118,8 @@
                     </view>
                     <view v-if="form.audioPath" class="hda-audio" @click="onAudioTap">
                       <view class="hda-audio-wave">
-                        <view v-for="n in 5" :key="n" class="hda-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+                        <view v-for="n in 5" :key="n" class="hda-audio-bar"
+                          :style="{ height: audioBarHeights[n - 1] }" />
                       </view>
                       <text class="hda-audio-duration">{{ form.audioDuration }}</text>
                       <view class="hda-audio-play">
@@ -122,14 +135,16 @@
                     <view class="hda-media-btn" :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''"
                       :hover-stay-time="100" @click="onChooseImage">
                       <u-icon name="camera-fill" size="32rpx" color="#006fff" />
-                      <text class="hda-media-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30c707') }}</text>
+                      <text class="hda-media-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30c707')
+                        }}</text>
                     </view>
                     <view v-if="!form.audioPath" class="hda-media-btn"
                       :hover-class="hasEquipmentSelected ? 'hda-media-btn--hover' : ''" :hover-stay-time="100"
                       @touchstart.stop.prevent="onVoiceTouchStart" @touchend.stop.prevent="onVoiceTouchEnd"
                       @touchcancel.stop.prevent="onVoiceTouchCancel">
                       <u-icon name="mic" size="32rpx" color="#006fff" />
-                      <text class="hda-media-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d1c793') }}</text>
+                      <text class="hda-media-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d1c793')
+                        }}</text>
                     </view>
                   </view>
                 </view>
@@ -152,11 +167,13 @@
       <template v-else-if="showSubmitDelete">
         <view class="hda-footer-btn hda-footer-btn--ghost" hover-class="hda-footer-btn--active" :hover-stay-time="100"
           @click="onDelete">
-          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a39d0') }}</text>
+          <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{
+            $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a39d0') }}</text>
         </view>
         <view class="hda-footer-btn hda-footer-btn--primary" :class="{ 'hda-footer-btn--disabled': isSubmitting }"
           :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''" :hover-stay-time="100" @click="onSubmitReport">
-          <text class="hda-footer-btn-txt">{{ submitWorkflowButton?.operateName || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.c00948') }}</text>
+          <text class="hda-footer-btn-txt">{{ submitWorkflowButton?.operateName ||
+            $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.c00948') }}</text>
         </view>
       </template>
     </view>
@@ -448,7 +465,6 @@ const consumeEquipmentSelection = () => {
 
   selectedEquipment.value = item;
   // console.log('刚刚航航刚好取到了', selectedEquipment.value);
-  // debugger
   form.equipmentLabel = label;
   form.equipment.id = item.id;
   form.equipment.name = item.name;
@@ -462,7 +478,6 @@ const fetchProcessSectionById = async (id) => {
     // console.log(res.data);
     form.findAreaName = res.data.name;
 
-    // debugger
     // return res.data;
   }
   // return null;

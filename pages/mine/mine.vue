@@ -198,7 +198,6 @@ const navigateToScan = () => {
 
 const tabGrid = (item) => {
   console.log(item)
-  // debugger
   if (item.action === 'onlineCourse') {
     uni.navigateTo({
       url: '/pages/mine/online-course/online-course'

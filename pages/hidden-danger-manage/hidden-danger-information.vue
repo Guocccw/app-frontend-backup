@@ -1,6 +1,7 @@
 <template>
   <view class="hdi-page" :class="{ 'hdi-page--footer': showFooter, 'hdi-page--audit': pageStatus === 'audit' }">
-    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d')" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d')" :show-back="true"
+      bg-color="#ffffff" :blur="false" />
 
     <view class="hdi-tabs">
       <view v-for="tab in pageTabs" :key="tab.key" class="hdi-tab"
@@ -75,11 +76,13 @@
     <view v-if="showFooter" class="hdi-footer">
       <view v-if="showWithdrawBtn" class="hdi-footer-btn hdi-footer-btn--primary" hover-class="hdi-footer-btn--active"
         :hover-stay-time="100" @click="onWithdraw">
-        <text class="hdi-footer-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7d0556') }}</text>
+        <text class="hdi-footer-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7d0556')
+          }}</text>
       </view>
       <view v-if="showGoBackBtn" class="hdi-footer-btn hdi-footer-btn--ghost" hover-class="hdi-footer-btn--active"
         :hover-stay-time="100" @click="onGoBack">
-        <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4') }}</text>
+        <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">{{
+          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4') }}</text>
       </view>
       <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="hdi-footer-btn"
         :class="isPrimaryWorkflowButton(btn) ? 'hdi-footer-btn--primary' : 'hdi-footer-btn--ghost'"
@@ -100,18 +103,21 @@
         <view class="hdi-reject-actions">
           <view class="hdi-reject-btn hdi-reject-btn--ghost" hover-class="hdi-reject-btn--active" :hover-stay-time="100"
             @click="onCloseRejectPopup">
-            <text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.8a8eae') }}</text>
+            <text class="hdi-reject-btn-txt hdi-reject-btn-txt--ghost">{{
+              $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.8a8eae') }}</text>
           </view>
           <view class="hdi-reject-btn hdi-reject-btn--primary" hover-class="hdi-reject-btn--active"
             :hover-stay-time="100" @click="onConfirmReject">
-            <text class="hdi-reject-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
+            <text class="hdi-reject-btn-txt">{{
+              $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')" :default-user="transferDefaultUser"
-      @close="transferPickerShow = false" @confirm="onTransferConfirm" />
+    <org-account-picker-popup :show="transferPickerShow"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')"
+      :default-user="transferDefaultUser" @close="transferPickerShow = false" @confirm="onTransferConfirm" />
   </view>
 </template>
 
@@ -618,9 +624,7 @@ const loadReportsInfo = async (queryStatus) => {
     detailData.value = mapBugReportToDetail(res.data);
     await loadWorkflow(res.data);
     // console.log('res.data++++是的是的是的是的___+++++', res.data);
-    // debugger
     // console.log('detailData.value++++是的是的是的是的___+++++', detailData.value);
-    // debugger
   } catch (err) {
     console.error('[hidden-danger-information] load detail failed', err);
     uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'), icon: 'none' });

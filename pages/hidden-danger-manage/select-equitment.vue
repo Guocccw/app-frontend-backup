@@ -1,26 +1,20 @@
 <template>
   <view class="eqt-page">
-    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.5a29c5')" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.5a29c5')" :show-back="true"
+      bg-color="#ffffff" :blur="false" />
 
     <view class="eqt-search-wrap">
       <view class="eqt-search">
         <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="eqt-search-input" type="text" :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.653851')"
+        <input v-model="keyword" class="eqt-search-input" type="text"
+          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.653851')"
           placeholder-class="eqt-search-ph" confirm-type="search" @confirm="loadList" @input="onSearchInput" />
       </view>
     </view>
 
     <!-- 仅列表区域滚动；搜索框固定在导航栏下方 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      class="eqt-list"
-      :fixed="false"
-      :auto="false"
-      :default-page-size="pageSize"
-      :empty-view-text="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')"
-      @query="queryList"
-    >
+    <z-paging ref="pagingRef" v-model="list" class="eqt-list" :fixed="false" :auto="false" :default-page-size="pageSize"
+      :empty-view-text="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')" @query="queryList">
       <view v-for="item in list" :key="item.id" class="eqt-card" hover-class="eqt-card--hover" :hover-stay-time="100"
         @click="onSelectItem(item)">
         <view class="eqt-card-row" :class="{ 'eqt-card-row--active': isSelected(item) }">
@@ -151,7 +145,6 @@ const formatEquipmentLabel = (item) => {
   }
   console.log(code, name)
   console.log(code || name || '')
-  debugger
   return code || name || '';
 };
 
