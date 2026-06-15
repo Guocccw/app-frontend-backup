@@ -640,15 +640,16 @@ onLoad(async () => {
 }
 
 .data-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24rpx;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24rpx;
+  row-gap: 24rpx;
   width: 100%;
 }
 
 .data-item {
   position: relative;
-  width: calc(50% - 12rpx);
+  width: 100%;
   min-height: 146rpx;
   padding: 28rpx 24rpx 22rpx;
   box-sizing: border-box;

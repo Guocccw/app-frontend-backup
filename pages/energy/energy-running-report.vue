@@ -4,6 +4,7 @@
     page-class="app-energy-page running-report-page"
     header-class="app-energy-page__header running-report-page__header"
     nav-tint-color="#2F2F2F"
+    nav-title-align="left"
     @back="goBack"
   >
     <template #nav-right>
@@ -146,6 +147,7 @@ const reportCards = computed(() => {
       raw: row,
       stopReport,
       stopCount: row.stopCount || {},
+      gaugeLabel: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'),
       runRateText: formatPercent(getFirstValue(stopReport, ['runRate'])),
       idlePower: formatPower(getFirstValue(stopReport, ['ineffectiveElectricConsumption'])),
       statusRows: statusRows.map(item => ({
@@ -157,7 +159,7 @@ const reportCards = computed(() => {
     };
     return {
       ...card,
-      chartOption: buildGaugeOption(card, t)
+      chartOption: buildGaugeOption(card)
     };
   });
 });

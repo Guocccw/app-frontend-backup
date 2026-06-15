@@ -208,9 +208,12 @@ const initPage = async () => {
 
 // 悬浮图片点击事件
 const onFloatImageClick = () => {
-  // 跳转到详情页，传递产线信息
+  if (!currentObjId.value) {
+    uni.showToast({ title: t('energy.selectProductionLine'), icon: 'none' });
+    return;
+  }
   uni.navigateTo({
-    url: `/pages/energy/energy-peak-account?nodeId=${currentObjId.value}&nodeType=AREA&lineName=${encodeURIComponent(currentLineName.value)}`,
+    url: `/pages/energy/energy-peak-account?nodeId=${encodeURIComponent(currentObjId.value)}&nodeType=AREA&lineName=${encodeURIComponent(currentLineName.value)}`,
   });
 };
 

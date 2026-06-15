@@ -39,12 +39,12 @@ export function formatShortDate(timestamp) {
   return `${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()}`;
 }
 
-export function formatNumber(value) {
+export function formatNumber(value, digits = 1) {
   const number = Number(value);
-  if (!Number.isFinite(number)) return '0.00';
+  if (!Number.isFinite(number)) return Number(0).toFixed(digits);
   return number.toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
   });
 }
 

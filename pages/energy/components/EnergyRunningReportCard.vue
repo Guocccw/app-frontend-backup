@@ -7,6 +7,11 @@
 
     <view class="gauge">
       <app-echart class="gauge-chart" :option="item.chartOption"></app-echart>
+      <view class="gauge-text">
+        <text class="gauge-text__label">{{ item.gaugeLabel }}</text>
+        <text class="gauge-text__value">{{ item.runRateText }}</text>
+        <text class="gauge-text__sub">空载耗电  {{ item.idlePower }} kWh</text>
+      </view>
     </view>
 
     <view class="status-list">
@@ -57,6 +62,39 @@ defineEmits(['click']);
 
 .gauge-chart {
   position: absolute;
+}
+
+.gauge-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 116rpx;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.gauge-text__label {
+  font-size: 26rpx;
+  line-height: 36rpx;
+  color: #666666;
+}
+
+.gauge-text__value {
+  margin-top: 8rpx;
+  font-size: 44rpx;
+  line-height: 56rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.gauge-text__sub {
+  margin-top: 26rpx;
+  font-size: 26rpx;
+  line-height: 36rpx;
+  color: #777777;
 }
 
 .status-list {

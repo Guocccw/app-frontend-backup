@@ -3,9 +3,8 @@ import { normalizeRateNumber } from '../utils/energy-running-report.js';
 /**
  * 构建单张报告卡片的半环仪表盘 option
  * @param {object} card - reportCards 中的单项
- * @param {Function} t - i18n 翻译函数
  */
-export function buildGaugeOption(card, t) {
+export function buildGaugeOption(card) {
   const sysStopRate = normalizeRateNumber(card.statusRows[0]?.rate);
   const effectRunRate = normalizeRateNumber(card.statusRows[1]?.rate);
   const ineffectiveRunRate = normalizeRateNumber(card.statusRows[2]?.rate);
@@ -17,45 +16,6 @@ export function buildGaugeOption(card, t) {
   return {
     animation: false,
     backgroundColor: 'transparent',
-    graphic: [
-      {
-        type: 'text',
-        left: 'center',
-        top: '42%',
-        z: 10,
-        style: {
-          text: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'),
-          fill: '#666666',
-          fontSize: 13,
-          textAlign: 'center'
-        }
-      },
-      {
-        type: 'text',
-        left: 'center',
-        top: '56%',
-        z: 10,
-        style: {
-          text: card.runRateText,
-          fill: '#333333',
-          fontSize: 22,
-          fontWeight: 600,
-          textAlign: 'center'
-        }
-      },
-      {
-        type: 'text',
-        left: 'center',
-        top: '76%',
-        z: 10,
-        style: {
-          text: `空载耗电  ${card.idlePower} kWh`,
-          fill: '#777777',
-          fontSize: 13,
-          textAlign: 'center'
-        }
-      }
-    ],
     series: [
       {
         type: 'gauge',

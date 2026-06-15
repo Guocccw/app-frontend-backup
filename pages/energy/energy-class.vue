@@ -268,8 +268,9 @@ const updateCurrentProjectChart = () => {
 };
 
 const onFloatImageClick = () => {
-  uni.navigateTo({
-    url: `/pages/energy/energy-class-detail?nodeId=${currentDeptId.value}&nodeType=AREA&lineName=${encodeURIComponent(currentDeptName.value)}`
+  uni.showToast({
+    title: '帆软报表待引入',
+    icon: 'none'
   });
 };
 

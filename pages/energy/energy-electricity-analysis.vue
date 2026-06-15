@@ -166,13 +166,15 @@ const statsCards = computed(() => {
   const trendRows = drillingData.electricTrendDataList || [];
   const maxKwh = trendRows.length ? Math.max(...trendRows.map(item => Number(item.maxKwh) || 0)) : 0;
   const minKwh = trendRows.length ? Math.min(...trendRows.map(item => Number(item.minKwh) || 0)) : 0;
-  const avgKwh = trendRows.length
-    ? trendRows.reduce((sum, item) => sum + (Number(item.avgKwh) || 0), 0) / trendRows.length
-    : analysisData.avgPowerRate;
+  const avgKwh = Number(analysisData.avgPowerRate) || (
+    trendRows.length
+      ? trendRows.reduce((sum, item) => sum + (Number(item.avgKwh) || 0), 0) / trendRows.length
+      : 0
+  );
 
   return [
     { label: t('energy.energyEnergyElectricityAnalysis.93ecd8'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
-    { label: t('energy.energyEnergyElectricityAnalysis.4ecd44'), value: formatNumber(avgKwh), unit: 'kWh' },
+    { label: t('energy.energyEnergyElectricityAnalysis.4ecd44'), value: formatNumber(avgKwh, 1), unit: 'kWh' },
     { label: t('energy.energyEnergyElectricityAnalysis.7d1c6f'), value: formatNumber(maxKwh), unit: 'kWh' },
     { label: t('energy.energyEnergyElectricityAnalysis.80a8c1'), value: formatNumber(minKwh), unit: 'kWh' }
   ];
@@ -416,7 +418,7 @@ onShow(() => {
 }
 
 .trend-chart {
-  height: 460rpx;
+  height: 360rpx;
 }
 
 .stats-grid {

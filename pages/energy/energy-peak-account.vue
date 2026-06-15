@@ -76,15 +76,26 @@
       </view>
     </view>
 
-    <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <u-picker
+      :key="currentDatetime"
+      :show="showDatePicker"
+      :columns="dateColumns"
+      :defaultIndex="dateDefaultIndex"
+      @confirm="onDateConfirm"
+      @cancel="showDatePicker = false"
+    />
   </app-page-shell>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
-import { ref, reactive } from 'vue'
+import { computed, ref, reactive } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import AppEchart from '@/components/app-echart/app-echart.vue'
+import {
+  buildEnergyDatePickerState,
+  parseEnergyPickerDate,
+} from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
 defineOptions({
@@ -94,6 +105,7 @@ defineOptions({
 const showDatePicker = ref(false)
 const currentMonthText = ref('2025年5月')
 const trendChartOption = ref({})
+const currentDatetime = ref(Date.now())
 
 const currentNodeId = ref('')
 const currentNodeType = ref('AREA')
@@ -115,10 +127,9 @@ const dailyList = ref([])
 const startDate = ref(0)
 const endDate = ref(0)
 
-const dateColumns = reactive([
-  ['2024年', '2025年', '2026年'],
-  ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
-])
+const pickerState = computed(() => buildEnergyDatePickerState('month', new Date(currentDatetime.value)))
+const dateColumns = computed(() => pickerState.value.columns)
+const dateDefaultIndex = computed(() => pickerState.value.defaultIndex)
 
 const loadData = async () => {
   if (!currentNodeId.value) {
@@ -240,15 +251,30 @@ const buildLineSeries = (data, color, areaColor) => ({
   }
 })
 
+const formatMonthText = date => `${date.getFullYear()}年${date.getMonth() + 1}月`
+
 const onDateConfirm = (e) => {
-  currentMonthText.value = `${e.value[0]}${e.value[1]}`
+  const value = Array.isArray(e.value) ? e.value : []
+  const fallbackValue = [
+    dateColumns.value[0]?.[dateDefaultIndex.value[0]],
+    dateColumns.value[1]?.[dateDefaultIndex.value[1]]
+  ]
+  const selectedDate = parseEnergyPickerDate('month', [
+    value[0] || fallbackValue[0],
+    value[1] || fallbackValue[1]
+  ])
   showDatePicker.value = false
 
-  const year = parseInt(e.value[0].replace('年', ''))
-  const month = parseInt(e.value[1].replace('月', ''))
+  if (Number.isNaN(selectedDate.getTime())) {
+    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
+    return
+  }
 
-  const start = new Date(year, month - 1, 1)
-  const end = new Date(year, month, 0, 23, 59, 59)
+  currentDatetime.value = selectedDate.getTime()
+  currentMonthText.value = formatMonthText(selectedDate)
+
+  const start = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
+  const end = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0, 23, 59, 59)
 
   startDate.value = start.getTime()
   endDate.value = end.getTime()
@@ -290,7 +316,9 @@ onLoad(() => {
   const year = now.getFullYear()
   const month = now.getMonth()
 
-  currentMonthText.value = `${year}年${month + 1}月`
+  const selectedDate = new Date(year, month, 1)
+  currentDatetime.value = selectedDate.getTime()
+  currentMonthText.value = formatMonthText(selectedDate)
 
   startDate.value = new Date(year, month, 1).getTime()
   endDate.value = new Date(year, month + 1, 0, 23, 59, 59).getTime()
