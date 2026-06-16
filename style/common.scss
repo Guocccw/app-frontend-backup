@@ -20,6 +20,13 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'DingTalk JinBuTi';
+  src: url('/static/fonts/DingTalk JinBuTi.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 .footer {
   // 适配苹果x等刘海屏
   padding-bottom: calc(constant(safe-area-inset-bottom) - 10px);
