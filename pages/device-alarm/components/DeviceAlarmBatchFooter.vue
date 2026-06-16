@@ -1,22 +1,22 @@
 <template>
   <view class="alarm-batch-footer">
     <view class="alarm-batch-footer__info">
+      <view class="alarm-batch-footer__select" hover-class="alarm-batch-footer__select--hover" :hover-stay-time="100" @click="$emit('select-all')">
+        <view class="alarm-batch-footer__checkbox" :class="{ 'alarm-batch-footer__checkbox--on': allSelected }">
+          <u-icon v-if="allSelected" name="checkmark" size="20rpx" color="#ffffff" />
+        </view>
+        <text class="alarm-batch-footer__select-text">{{ $t('device.repairBatchSelectAll') }}</text>
+      </view>
       <text class="alarm-batch-footer__count">{{ $t('device.alarm.selectedCount', { count: selectedCount }) }}</text>
-      <text class="alarm-batch-footer__tip">{{ $t('device.alarm.deviceAlarmDeviceAlarm.392f3f') }}</text>
     </view>
-    <view class="alarm-batch-footer__actions">
-      <view class="alarm-batch-footer__btn alarm-batch-footer__btn--cancel" hover-class="alarm-batch-footer__btn--hover" :hover-stay-time="100" @click="$emit('cancel')">
-        <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--cancel">{{ $t('device.cancel') }}</text>
-      </view>
-      <view
-        class="alarm-batch-footer__btn alarm-batch-footer__btn--confirm"
-        :class="{ 'alarm-batch-footer__btn--disabled': !selectedCount }"
-        hover-class="alarm-batch-footer__btn--hover"
-        :hover-stay-time="100"
-        @click="$emit('confirm')"
-      >
-        <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--confirm">确认({{ selectedCount }})</text>
-      </view>
+    <view
+      class="alarm-batch-footer__btn"
+      :class="{ 'alarm-batch-footer__btn--disabled': !selectedCount }"
+      hover-class="alarm-batch-footer__btn--hover"
+      :hover-stay-time="100"
+      @click="$emit('confirm')"
+    >
+      <text class="alarm-batch-footer__btn-text">{{ $t('device.alarm.deviceAlarmDeviceAlarm.f0239b') }}</text>
     </view>
   </view>
 </template>
@@ -27,9 +27,13 @@ defineProps({
     type: Number,
     default: 0,
   },
+  allSelected: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-defineEmits(['cancel', 'confirm']);
+defineEmits(['select-all', 'confirm']);
 </script>
 
 <style lang="scss" scoped>
@@ -41,69 +45,72 @@ defineEmits(['cancel', 'confirm']);
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 20rpx;
-  min-height: 120rpx;
-  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 142rpx;
+  padding: 22rpx 24rpx calc(22rpx + env(safe-area-inset-bottom));
   background: #ffffff;
-  box-shadow: 0 -4rpx 24rpx #00000014;
+  border-top: 1rpx solid #e8e8e8;
   box-sizing: border-box;
 
   &__info {
     flex: 1;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    gap: 4rpx;
+    align-items: center;
+    gap: 34rpx;
   }
 
-  &__count {
-    font-size: 30rpx;
-    font-weight: 600;
-    color: #111111;
-    line-height: 42rpx;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__tip {
-    font-size: 24rpx;
-    color: #8c8c8c;
-    line-height: 34rpx;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__actions {
-    flex-shrink: 0;
+  &__select {
     display: flex;
     align-items: center;
     gap: 16rpx;
+    flex-shrink: 0;
   }
 
-  &__btn {
-    min-width: 132rpx;
-    height: 72rpx;
-    padding: 0 24rpx;
-    border-radius: 16rpx;
+  &__select--hover {
+    opacity: 0.82;
+  }
+
+  &__checkbox {
+    width: 36rpx;
+    height: 36rpx;
+    border: 2rpx solid #c8c8c8;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
+    background: #ffffff;
   }
 
-  &__btn--cancel {
-    background: #f5f7fa;
+  &__checkbox--on {
+    border-color: #1677ff;
+    background: #1677ff;
   }
 
-  &__btn--confirm {
-    min-width: 164rpx;
-    background: #1da2ff;
+  &__select-text,
+  &__count {
+    color: #333333;
+    font-size: 30rpx;
+    line-height: 42rpx;
+    white-space: nowrap;
+  }
+
+  &__btn {
+    width: 216rpx;
+    height: 68rpx;
+    border-radius: 8rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background: #1677ff;
   }
 
   &__btn--disabled {
-    opacity: 0.45;
+    background: #e7e7e7;
   }
 
   &__btn--hover {
@@ -111,18 +118,15 @@ defineEmits(['cancel', 'confirm']);
   }
 
   &__btn-text {
-    font-size: 28rpx;
+    font-size: 30rpx;
     font-weight: 500;
     line-height: 40rpx;
     white-space: nowrap;
-  }
-
-  &__btn-text--cancel {
-    color: #333333;
-  }
-
-  &__btn-text--confirm {
     color: #ffffff;
+  }
+
+  &__btn--disabled &__btn-text {
+    color: #999999;
   }
 }
 </style>

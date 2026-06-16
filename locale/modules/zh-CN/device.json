@@ -379,6 +379,7 @@
   "device.alarm.deviceAlarmDeviceAlarm.b3f93e": "暂无报警数据",
   "device.alarm.deviceAlarmDeviceAlarm.8f0ffc": "选择日期",
   "device.alarm.deviceAlarmDeviceAlarm.352603": "设备状态统计",
+  "device.alarm.deviceAlarmDeviceAlarm.statusFilter": "设备状态",
   "device.alarm.deviceAlarmDeviceAlarm.f0239b": "批量处理",
   "device.alarm.deviceAlarmDeviceAlarm.dd2a1a": "点击重试",
   "device.alarm.deviceAlarmDeviceAlarm.1e4bc0": "持续时长",

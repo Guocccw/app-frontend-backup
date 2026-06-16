@@ -379,6 +379,7 @@
   "device.alarm.deviceAlarmDeviceAlarm.b3f93e": "No alarm data",
   "device.alarm.deviceAlarmDeviceAlarm.8f0ffc": "Select Date",
   "device.alarm.deviceAlarmDeviceAlarm.352603": "Device Status Statistics",
+  "device.alarm.deviceAlarmDeviceAlarm.statusFilter": "Device Status",
   "device.alarm.deviceAlarmDeviceAlarm.f0239b": "Batch Process",
   "device.alarm.deviceAlarmDeviceAlarm.dd2a1a": "Tap to retry",
   "device.alarm.deviceAlarmDeviceAlarm.1e4bc0": "Duration",

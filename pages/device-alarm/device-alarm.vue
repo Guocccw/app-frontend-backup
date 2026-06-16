@@ -1,64 +1,74 @@
 <template>
   <view class="device-alarm-page" :class="{ 'device-alarm-page--batch': isEditMode }">
     <view class="alarm-header" />
-    <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5')" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5')" :show-back="true" bg-color="transparent"
+      tint-color="#111111" :blur="false" title-align="left" body-padding-left="24rpx" body-padding-right="24rpx">
+      <template #center>
+        <text class="alarm-nav-title">{{ $t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5') }}</text>
+      </template>
+      <template #right>
+        <view class="alarm-nav-select" :class="{ 'alarm-nav-select--disabled': isEditMode }"
+          hover-class="alarm-nav-select--hover" :hover-stay-time="100" @click="openObjectSelector">
+          <image class="alarm-nav-select__icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
+          <text class="alarm-nav-select__text">
+            {{ query.search_value || $t('device.taskStatSelectObject') }}
+          </text>
+        </view>
+      </template>
+    </custom-nav-bar>
     <DeviceAlarmStatsCard :stats="stats" @status-click="openHealthStatusDetail" />
 
     <view class="alarm-content">
-      <DeviceAlarmFilterPanel
-        :search-value="query.search_value"
-        :date-text="dateSelectionText"
-        :level-text="levelText"
-        :include-children="query.includeChildren"
-        :status-tabs="statusTabs"
-        :status="query.status"
-        :is-edit-mode="isEditMode"
-        @select-object="openObjectSelector"
-        @select-date="openDateRangePicker"
-        @select-level="openLevelPicker"
-        @toggle-children="toggleIncludeChildren"
-        @status-change="handleStatusChange"
-        @toggle-edit="toggleEditMode"
-      />
+      <DeviceAlarmFilterPanel :date-text="dateSelectionText" :level-text="levelText"
+        :include-children="query.includeChildren" :status-text="statusText" :is-edit-mode="isEditMode"
+        @select-date="openDateRangePicker" @select-level="openLevelPicker" @select-status="openStatusPicker"
+        @toggle-children="toggleIncludeChildren" />
 
       <view class="alarm-content__body">
-        <z-paging
-          ref="pagingRef"
-          v-model="rawAlarmList"
-          class="alarm-content__scroll"
-          :fixed="false"
-          :auto="false"
-          :default-page-size="PAGE_SIZE"
-          :refresher-enabled="!isEditMode"
-          :empty-view-text="$t('device.alarm.deviceAlarmDeviceAlarm.b3f93e')"
-          @query="queryList"
-        >
+        <z-paging ref="pagingRef" v-model="rawAlarmList" class="alarm-content__scroll" :fixed="false" :auto="false"
+          :default-page-size="PAGE_SIZE" :refresher-enabled="!isEditMode"
+          :empty-view-text="$t('device.alarm.deviceAlarmDeviceAlarm.b3f93e')" @query="queryList">
           <view v-if="listLoadError && !displayRows.length" class="alarm-content__empty">
-            <text class="alarm-content__error-text">{{ listErrorMessage || $t('device.alarm.deviceAlarmDeviceAlarm.e50c40') }}</text>
-            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a') }}</text>
+            <text class="alarm-content__error-text">{{ listErrorMessage ||
+              $t('device.alarm.deviceAlarmDeviceAlarm.e50c40')
+              }}</text>
+            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a')
+              }}</text>
           </view>
 
           <view v-for="item in displayRows" :key="item.id" class="alarm-content__group">
-            <view v-if="item.showObjectTitle" class="alarm-content__object-title">
+            <view v-if="item.showObjectTitle" class="alarm-content__object-title"
+              hover-class="alarm-content__object-title--hover" :hover-stay-time="100"
+              @click="toggleObjectCollapse(item.objectId)">
               <text class="alarm-content__object-name">{{ item.objectTitle }}</text>
+              <view class="alarm-content__object-toggle"
+                :class="{ 'alarm-content__object-toggle--collapsed': item.collapsed }">
+                <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
+              </view>
             </view>
-            <DeviceAlarmListCard
-              :item="item"
-              :is-edit-mode="isEditMode"
-              :selected="isSelected(item.id)"
-              :processable="canProcessAlarm(item)"
-              @card-click="handleAlarmItemClick"
-              @process="processAlarm"
-            />
+            <view v-if="!item.collapsed" class="alarm-content__row alarm-content__row--editable">
+              <view class="alarm-content__selector" hover-class="alarm-content__selector--hover" :hover-stay-time="100"
+                @click.stop="toggleAlarmSelection(item)">
+                <view class="alarm-content__checkbox-round"
+                  :class="{ 'alarm-content__checkbox-round--on': isSelected(item.id) }">
+                  <u-icon v-if="isSelected(item.id)" name="checkmark" size="20rpx" color="#ffffff" />
+                </view>
+              </view>
+              <DeviceAlarmListCard class="alarm-content__card" :item="item" :is-edit-mode="isEditMode"
+                :selected="isSelected(item.id)" :processable="canProcessAlarm(item)" @card-click="handleAlarmItemClick"
+                @process="processAlarm" />
+            </view>
           </view>
         </z-paging>
       </view>
     </view>
 
-    <DeviceAlarmBatchFooter v-if="isEditMode" :selected-count="selectedCount" @cancel="toggleEditMode" @confirm="batchProcess" />
+    <DeviceAlarmBatchFooter :selected-count="selectedCount" :all-selected="allProcessableSelected"
+      @select-all="toggleSelectAll" @confirm="batchProcess" />
 
-    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')" :type="dateSelection.type"
-      :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate" @confirm="confirmDateSelection" />
+    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')"
+      :type="dateSelection.type" :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate"
+      @confirm="confirmDateSelection" />
   </view>
 </template>
 
@@ -147,6 +157,8 @@ const listLoadError = ref(false);
 const listErrorMessage = ref('');
 const rawAlarmList = ref([]);
 const selectedAlarmMap = ref({});
+// 中文说明：记录被折叠的工厂对象分组，按 objectId 维度控制其下报警卡片的展开/收起。
+const collapsedObjectMap = ref({});
 const healthStats = ref(createDefaultHealthStats());
 
 const query = reactive({
@@ -168,17 +180,23 @@ const dateSelection = ref(createDefaultDateSelection());
 const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
 const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
 const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarm.deviceAlarmDeviceAlarm.ead4db'));
+const statusText = computed(() => {
+  if (query.status === 'ALL') return t('device.alarm.deviceAlarmDeviceAlarm.statusFilter');
+  return statusTabs.find(item => item.key === query.status)?.label || t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00');
+});
 const selectedCount = computed(() => Object.keys(selectedAlarmMap.value).length);
+const processableRows = computed(() => displayRows.value.filter(canProcessAlarm));
+const allProcessableSelected = computed(() => processableRows.value.length > 0 && processableRows.value.every(item => isSelected(item.id)));
 
 const stats = computed(() => {
   const summary = healthStats.value;
   return {
     monitorCount: summary.total,
     items: [
-      { key: 'normal', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), value: summary.normal, color: '#1da2ff', status: 'NORMAL' },
-      { key: 'stop', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), value: summary.stop, color: '#7d7d7d', status: 'STOP' },
-      { key: 'warning', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
       { key: 'alarm', label: t('device.taskStatTabAlarm'), value: summary.alarm, color: '#ff5555', status: 'ALARM' },
+      { key: 'warning', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
+      { key: 'normal', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), value: summary.normal, color: '#333333', status: 'NORMAL' },
+      { key: 'stop', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), value: summary.stop, color: '#333333', status: 'STOP' },
     ],
   };
 });
@@ -190,6 +208,7 @@ const displayRows = computed(() => {
     return {
       ...item,
       showObjectTitle: index === 0 || prevItem?.objectId !== item.objectId,
+      collapsed: Boolean(collapsedObjectMap.value[item.objectId]),
     };
   });
 });
@@ -305,11 +324,17 @@ function openLevelPicker() {
   });
 }
 
-function handleStatusChange(statusKey) {
+function openStatusPicker() {
   if (!ensureEditableAction()) return;
-  if (query.status === statusKey) return;
-  query.status = statusKey;
-  reloadList();
+  uni.showActionSheet({
+    itemList: statusTabs.map(item => item.label),
+    success: ({ tapIndex }) => {
+      const selected = statusTabs[tapIndex];
+      if (!selected || query.status === selected.key) return;
+      query.status = selected.key;
+      reloadList();
+    },
+  });
 }
 
 function toggleIncludeChildren() {
@@ -318,14 +343,16 @@ function toggleIncludeChildren() {
   reloadList();
 }
 
-function toggleEditMode() {
-  if (!isEditMode.value) {
-    isEditMode.value = true;
-    clearSelection();
-    return;
+function toggleObjectCollapse(objectId) {
+  const key = String(objectId || '');
+  if (!key) return;
+  const nextMap = { ...collapsedObjectMap.value };
+  if (nextMap[key]) {
+    delete nextMap[key];
+  } else {
+    nextMap[key] = true;
   }
-  isEditMode.value = false;
-  clearSelection();
+  collapsedObjectMap.value = nextMap;
 }
 
 function clearSelection() {
@@ -372,6 +399,28 @@ function toggleAlarmSelection(item) {
   };
 }
 
+function toggleSelectAll() {
+  if (allProcessableSelected.value) {
+    clearSelection();
+    return;
+  }
+  const nextMap = {};
+  processableRows.value.forEach(item => {
+    if (!Object.keys(nextMap).length || canSelectWithMap(item, nextMap)) {
+      nextMap[item.id] = item;
+    }
+  });
+  selectedAlarmMap.value = nextMap;
+}
+
+function canSelectWithMap(item, selectedMap) {
+  const selectedItems = Object.values(selectedMap);
+  if (!selectedItems.length) return true;
+  const first = selectedItems[0];
+  return normalizeBatchKey(first.alarmSource) === normalizeBatchKey(item.alarmSource)
+    && normalizeBatchKey(first.objectId) === normalizeBatchKey(item.objectId);
+}
+
 function handleAlarmItemClick(item) {
   if (isEditMode.value) {
     toggleAlarmSelection(item);
@@ -401,11 +450,6 @@ function processAlarm(item) {
 }
 
 function batchProcess() {
-  if (!isEditMode.value) {
-    isEditMode.value = true;
-    clearSelection();
-    return;
-  }
   if (!selectedCount.value) {
     uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.5b89e4'), icon: 'none' });
     return;
@@ -576,7 +620,7 @@ function normalizeAlarmRow(row, index) {
     objectId: String(objectMeta.id || `unknown-object-${index}`),
     objectCode: objectMeta.code,
     objectName: objectMeta.name,
-    objectTitle: objectMeta.code ? `【${objectMeta.code}】${objectMeta.name || objectMeta.code}` : objectMeta.name,
+    objectTitle: objectMeta.code ? `${objectMeta.code} ${objectMeta.name || objectMeta.code}` : objectMeta.name,
     alarmSource: String(pickFirst(row, ['alarmSource', 'source', 'eventSource']) || ''),
     levelKey: levelMeta.key,
     level: levelMeta.label,
@@ -833,22 +877,19 @@ onLoad(async () => {
 
 <style lang="scss" scoped>
 .device-alarm-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
   font-family: "PingFang SC", sans-serif;
   box-sizing: border-box;
 
-  &.device-alarm-page--batch {
-    padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
-  }
-
   .alarm-header {
     width: 100%;
-    height: calc(var(--status-bar-height) + 404rpx);
+    height: calc(var(--status-bar-height) + 430rpx);
     flex-shrink: 0;
-    background: linear-gradient(188deg, #1DA2FF -2.12%, #a4deff99 43.58%, #ffffff00 83.03%);
+    background: linear-gradient(180deg, #34a4ff 0%, #82ceff 43%, #ffffff00 100%);
     box-sizing: border-box;
     position: absolute;
     z-index: 1;
@@ -856,31 +897,74 @@ onLoad(async () => {
     left: 0;
   }
 
+  .alarm-nav-title {
+    color: #111111;
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 48rpx;
+  }
+
+  .alarm-nav-select {
+    display: flex;
+    align-items: center;
+    max-width: 300rpx;
+
+    &--hover {
+      opacity: 0.8;
+    }
+
+    &--disabled {
+      opacity: 0.58;
+    }
+
+    &__icon {
+      width: 36rpx;
+      height: 36rpx;
+      margin-right: 10rpx;
+      flex-shrink: 0;
+    }
+
+    &__text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #2f2f2f;
+      font-size: 28rpx;
+      line-height: 40rpx;
+    }
+  }
+
   .alarm-content {
     position: relative;
     z-index: 2;
     display: flex;
+    flex: 1;
+    min-height: 0;
     flex-direction: column;
-    gap: 0;
-    top: -64rpx;
-    padding: 14px 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    border-radius: 16px 16px 0 0;
-    background: #FFF;
-    box-shadow: 0 -4rpx 20rpx 0 #00000014;
+    top: -24rpx;
+    padding: 22rpx 24rpx calc(160rpx + env(safe-area-inset-bottom));
+    align-items: stretch;
+    gap: 24rpx;
+    border-radius: 32rpx 32rpx 0 0;
+    background: #ffffff;
+    box-shadow: none;
 
     &__body {
       width: 100%;
       box-sizing: border-box;
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      gap: 0;
     }
 
-    &__body {
-      display: flex;
-      flex-direction: column;
-      gap: 24rpx;
-      padding-bottom: 32rpx;
+    &__scroll {
+      flex: 1;
+      height: 0;
+      min-height: 0;
+      overflow: hidden;
     }
 
     &__empty {
@@ -907,17 +991,93 @@ onLoad(async () => {
     &__group {
       display: flex;
       flex-direction: column;
-      gap: 16rpx;
+      gap: 18rpx;
       margin-bottom: 16rpx;
     }
 
+    &__object-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16rpx;
+    }
+
+    &__object-title--hover {
+      opacity: 0.78;
+    }
+
     &__object-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       color: #2f2f2f;
       font-family: "PingFang SC", sans-serif;
-      font-size: 28rpx;
+      font-size: 30rpx;
       font-style: normal;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 44rpx;
+    }
+
+    &__object-toggle {
+      flex-shrink: 0;
+      width: 40rpx;
+      height: 40rpx;
+      border-radius: 50%;
+      border: 1rpx solid #dcdcdc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      transition: transform 0.2s ease;
+    }
+
+    &__object-toggle--collapsed {
+      transform: rotate(-180deg);
+    }
+
+    // 中文说明：编辑态下选择框置于卡片左侧外部，卡片本身保持白底不被选中态着色。
+    &__row {
+      display: flex;
+      align-items: stretch;
+    }
+
+    &__row--editable {
+      gap: 16rpx;
+    }
+
+    &__selector {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &__selector--hover {
+      opacity: 0.78;
+    }
+
+    &__checkbox-round {
+      width: 40rpx;
+      height: 40rpx;
+      border: 2rpx solid #c8d0da;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+
+    &__checkbox-round--on {
+      border-color: #1677ff;
+      background: #1677ff;
+    }
+
+    &__card {
+      flex: 1;
+      min-width: 0;
     }
   }
 }

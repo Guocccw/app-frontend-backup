@@ -36,17 +36,18 @@ defineEmits(['status-click']);
 <style lang="scss" scoped>
 .alarm-statistics-card {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
-  padding: 24rpx 32rpx;
+  padding: 28rpx 32rpx 22rpx;
   flex-direction: column;
-  border-radius: 24rpx;
+  border-radius: 28rpx;
   border: 1px solid #FFF;
-  background: linear-gradient(95deg, #ffffff99 31.53%, #ebf1ff99 88.27%);
-  box-shadow: 0 4rpx 20rpx 0 #00000014;
-  height: 232rpx;
+  background: #ffffff66;
+  box-shadow: none;
+  height: 248rpx;
   flex-shrink: 0;
-  margin: 12rpx 24rpx;
+  margin: 8rpx 24rpx 0;
+  box-sizing: border-box;
 
   &__header {
     display: flex;
@@ -71,9 +72,9 @@ defineEmits(['status-click']);
   }
 
   &__monitor-text {
-    font-size: 26rpx;
+    font-size: 28rpx;
     font-weight: 500;
-    color: #1da2ff;
+    color: #1677ff;
     line-height: 36rpx;
   }
 
@@ -96,15 +97,15 @@ defineEmits(['status-click']);
   }
 
   &__value {
-    font-size: 48rpx;
+    font-size: 52rpx;
     font-weight: 600;
-    line-height: 56rpx;
+    line-height: 60rpx;
   }
 
   &__label {
     margin-top: 8rpx;
-    font-size: 24rpx;
-    color: #8c8c8c;
+    font-size: 26rpx;
+    color: #666666;
     line-height: 34rpx;
   }
 }
