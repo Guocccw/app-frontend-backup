@@ -1051,7 +1051,10 @@ onShow(() => {
 	getRepairList(true);
 });
 
-onLoad(() => {
+onLoad(options => {
+	if (options?.keyword) {
+		searchKeyword.value = decodeURIComponent(options.keyword);
+	}
 	fetchRepairTaskCount();
 	getRepairList(true);
 });

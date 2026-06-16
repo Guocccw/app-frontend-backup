@@ -62,9 +62,7 @@ const createBarcode = (top, height) => {
     })
 
     barcode.onmarked = (type, result) => {
-      uni.vibrateShort()
-      uni.showToast({ title: $t('mine.scanSuccess') })
-      setTimeout(() => closeScan(), 800)
+      handleScanResult(result)
     }
 
     currentWebview.append(barcode)
@@ -80,6 +78,23 @@ const closeScan = () => {
     barcode = null
   }
   uni.navigateBack()
+}
+
+const handleScanResult = (result) => {
+  const code = String(result || '').trim()
+  if (!code) return
+  uni.vibrateShort()
+  if (/signature/i.test(code)) {
+    uni.showToast({ title: '签名流程暂未接入', icon: 'none' })
+    return
+  }
+  if (barcode) {
+    barcode.close()
+    barcode = null
+  }
+  uni.redirectTo({
+    url: `/pages/mine/scan/result?code=${encodeURIComponent(code)}`
+  })
 }
 
 const goQuickReport = () => {

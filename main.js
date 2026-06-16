@@ -32,6 +32,10 @@ if (typeof document !== 'undefined') {
 }
 
 /* #ifdef H5 */
+if (typeof window !== 'undefined' && window.location.hash === '#/login') {
+  window.location.replace(`${window.location.pathname}${window.location.search}#/pages/login/login`);
+}
+
 // H5 滚动边界阶段（cancelable=false）若仍调用 preventDefault，会触发 Intervention 警告。
 // 这里做统一兜底：仅在事件可取消时才执行原生 preventDefault，避免无效调用刷警告。
 if (

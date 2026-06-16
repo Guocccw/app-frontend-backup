@@ -11,6 +11,7 @@
   "pages": [
     {
       "path": "pages/login/login",
+      "aliasPath": "/login",
       "style": {
         "navigationBarTitleText": "登录"
       }
@@ -251,6 +252,13 @@
       "path": "pages/mine/scan/code",
       "style": {
         "navigationBarTitleText": "扫码"
+      }
+    },
+    {
+      "path": "pages/mine/scan/result",
+      "style": {
+        "navigationBarTitleText": "扫一扫",
+        "disableScroll": true
       }
     },
     {

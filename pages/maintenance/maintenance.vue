@@ -145,6 +145,9 @@ onLoad(async options => {
   if (options?.tab === 'report') {
     activeTab.value = 'report';
   }
+  if (options?.keyword) {
+    keyword.value = decodeURIComponent(options.keyword);
+  }
   await nextTick();
   pagingRef.value?.reload();
 });

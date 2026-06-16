@@ -110,61 +110,27 @@ const userName = computed(() => userStore.userInfo?.personName || t('common.unkn
 const userRole = computed(() => userStore.userInfo?.jobName || '');
 
 // 宫格数据
-const gridList = ref([{
-  action: 'myExam',
-  nameKey: 'mine.myExam',
-  icon: '/static/image/mine/my-exam.png'
-},
-{
-  action: 'historyExam',
-  nameKey: 'mine.historyExam',
-  icon: '/static/image/mine/history-exam.png'
-},
-{
-  action: 'allCourses',
-  nameKey: 'mine.allCourses',
-  icon: '/static/image/mine/all-courses.png'
-},
-{
-  action: 'myCourses',
-  nameKey: 'mine.myCourses',
-  icon: '/static/image/mine/my-courses.png'
-},
-{
-  action: 'myPoints',
-  nameKey: 'mine.myPoints',
-  icon: '/static/image/mine/points.png'
-},
-{
-  action: 'pointsQuery',
-  nameKey: 'mine.pointsQuery',
-  icon: '/static/image/mine/points-query.png'
-},
-{
-  action: 'myFavorites',
-  nameKey: 'mine.myFavorites',
-  icon: '/static/image/mine/favorites.png'
-},
-{
-  action: 'onlineCourse',
-  nameKey: 'mine.onlineCourse',
-  icon: '/static/image/mine/icon-training-onlinecourse.png'
-},
-{
-  action: 'learningCenter',
-  nameKey: 'mine.learningCenter',
-  icon: '/static/image/mine/icon-training-study.png'
-},
-{
-  action: 'gradingTask',
-  nameKey: 'mine.gradingTask',
-  icon: '/static/image/mine/grading-task.png'
-},
-{
-  action: 'trainingRecords',
-  nameKey: 'mine.trainingArchives',
-  icon: '/static/image/mine/icon-training-archives.png'
-},
+const gridList = ref([
+  {
+    action: 'onlineCourse',
+    nameKey: 'mine.onlineCourse',
+    icon: '/static/image/mine/icon-training-onlinecourse.png'
+  },
+  {
+    action: 'learningCenter',
+    nameKey: 'mine.learningCenter',
+    icon: '/static/image/mine/icon-training-study.png'
+  },
+  {
+    action: 'gradingTask',
+    nameKey: 'mine.gradingTask',
+    icon: '/static/image/mine/grading-task.png'
+  },
+  {
+    action: 'trainingRecords',
+    nameKey: 'mine.trainingArchives',
+    icon: '/static/image/mine/icon-training-archives.png'
+  },
 ]);
 
 // 列表数据
