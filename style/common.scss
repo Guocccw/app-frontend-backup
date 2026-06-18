@@ -27,6 +27,13 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'SFMono';
+  src: url('/static/fonts/SFMono-Regular.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 .footer {
   // 适配苹果x等刘海屏
   padding-bottom: calc(constant(safe-area-inset-bottom) - 10px);

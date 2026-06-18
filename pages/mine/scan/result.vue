@@ -1,6 +1,28 @@
 <template>
   <view class="scan-result-page">
-    <custom-nav-bar title="扫一扫" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <view class="device-card-wrap">
+      <custom-nav-bar title="扫一扫" bg-color="transparent" tint-color="#111111" :blur="false" />
+      <view class="device-card">
+        <view class="device-main">
+          <view class="device-title-row">
+            <text class="device-title">{{ deviceTitle }}</text>
+            <text class="status-tag" :class="`status-tag--${runningStatusClass}`">{{ runningStatusText }}</text>
+          </view>
+          <text class="device-model">设备型号：{{ equipment.model || '--' }}</text>
+        </view>
+        <image class="device-image" :src="equipment.imageUrl || fallbackImage" mode="aspectFill" />
+      </view>
+      <view class="quick-card">
+        <view v-for="item in quickActions" :key="item.key" class="quick-item" hover-class="quick-item--hover"
+          :hover-stay-time="100" @tap="openQuickAction(item)">
+          <view class="quick-icon">
+            <image class="quick-icon-image" :src="item.icon" mode="aspectFit" />
+          </view>
+          <text class="quick-label">{{ item.label }}</text>
+        </view>
+      </view>
+    </view>
+
 
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="40" />
@@ -8,26 +30,8 @@
 
     <scroll-view v-else class="page-scroll" scroll-y :show-scrollbar="false">
       <view class="content-wrap">
-        <view class="device-card">
-          <view class="device-main">
-            <view class="device-title-row">
-              <text class="device-title">{{ deviceTitle }}</text>
-              <text class="status-tag" :class="`status-tag--${runningStatusClass}`">{{ runningStatusText }}</text>
-            </view>
-            <text class="device-model">设备型号：{{ equipment.model || '--' }}</text>
-          </view>
-          <image class="device-image" :src="equipment.imageUrl || fallbackImage" mode="aspectFill" />
-        </view>
 
-        <view class="quick-card">
-          <view v-for="item in quickActions" :key="item.key" class="quick-item" hover-class="quick-item--hover"
-            :hover-stay-time="100" @tap="showPending(item.label)">
-            <view class="quick-icon">
-              <u-icon :name="item.icon" size="44rpx" color="#1677ff" />
-            </view>
-            <text class="quick-label">{{ item.label }}</text>
-          </view>
-        </view>
+
 
         <view class="section-head">
           <view class="section-bar" />
@@ -69,9 +73,10 @@ import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import { buildScanDeviceQuery } from './utils/scan-device.js';
 
 const userStore = userInfoStore();
-const fallbackImage = '/static/image/image.png';
+const fallbackImage = '/static/image/mine/scan/default-device.png';
 const loading = ref(true);
 const currentCode = ref('');
 const runningStatus = ref('');
@@ -88,11 +93,13 @@ const equipment = reactive({
   raw: null,
 });
 
-const quickActions = [
-  { key: 'inspection', label: '快速巡检', icon: 'scan' },
-  { key: 'maintenance', label: '快速保养', icon: 'setting' },
-  { key: 'repair', label: '快速报修', icon: 'edit-pen' },
+const QUICK_ACTIONS = [
+  { key: 'inspection', label: '快速巡检', icon: '/static/image/mine/scan/quick-inspection.png', url: '/pages/mine/scan/quick-inspection' },
+  { key: 'maintenance', label: '快速保养', icon: '/static/image/mine/scan/quick-maintenance.png', url: '/pages/mine/scan/quick-maintenance' },
+  { key: 'repair', label: '快速报修', icon: '/static/image/mine/scan/quick-repair.png', url: '/pages/mine/scan/quick-repair' },
 ];
+
+const quickActions = computed(() => QUICK_ACTIONS.filter(canShowQuickAction));
 
 const deviceTitle = computed(() => {
   if (!equipment.code && !equipment.name) return '--';
@@ -106,32 +113,38 @@ const runningStatusText = computed(() => {
 
 const runningStatusClass = computed(() => (runningStatusText.value === '停止' ? 'stop' : 'run'));
 
-const infoRows = computed(() => [
-  {
-    key: 'patrol',
-    label: '最近巡检',
-    person: pickFirst(stas.value, ['latestPatrolPerson', 'latestPatrolAccountName', 'patrolPerson', 'patrolAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestPatrolTime', 'latestPatrolDate', 'patrolTime'])),
-  },
-  {
-    key: 'maint',
-    label: '最近保养',
-    person: pickFirst(stas.value, ['latestMaintPerson', 'latestMaintAccountName', 'maintPerson', 'maintAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestMaintTime', 'latestMaintDate', 'maintTime'])),
-  },
-  {
-    key: 'bug',
-    label: '最近隐患',
-    person: pickFirst(stas.value, ['latestBugPerson', 'latestBugAccountName', 'bugPerson', 'bugAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestBugTime', 'latestBugDate', 'bugTime'])),
-  },
-  {
-    key: 'repair',
-    label: '最近维修',
-    person: pickFirst(stas.value, ['latestRepairPerson', 'latestRepairAccountName', 'repairPerson', 'repairAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestRepairTime', 'latestRepairDate', 'repairTime'])),
-  },
-]);
+const infoRows = computed(() => {
+  const patrolData = stas.value.patrolData || {};
+  const taskMap = stas.value.taskForStatusStatisMap || {};
+  const bugMap = stas.value.bugReportForStatusStatisMap || {};
+
+  return [
+    {
+      key: 'patrol',
+      label: '最近巡检',
+      person: patrolData.lastActualPatrolMan || '',
+      time: formatDateTime(patrolData.lastPatrolTime),
+    },
+    {
+      key: 'maint',
+      label: '最近保养',
+      person: readByPath(taskMap, 'lastMaintTaskExecutorAccount.personName') || '',
+      time: formatDateTime(taskMap.lastMaintTaskEndDate),
+    },
+    {
+      key: 'bug',
+      label: '最近隐患',
+      person: readByPath(bugMap, 'finderAccount.personName') || '',
+      time: formatDateTime(bugMap.lastFindDate),
+    },
+    {
+      key: 'repair',
+      label: '最近维修',
+      person: readByPath(taskMap, 'lastInspectTaskExecutorAccount.personName') || '',
+      time: formatDateTime(taskMap.lastInspectTaskEndDate),
+    },
+  ];
+});
 
 const taskRows = computed(() => [
   { key: 'inspection', label: '巡检任务', count: toNumber(pickFirst(pendingNums.value, ['inspectTaskNum', 'patrolTaskNum', 'inspectionTaskNum'])), url: '/pages/stat-analysis/inspection-list' },
@@ -190,13 +203,26 @@ async function loadExtraData() {
 }
 
 function buildStasParams() {
+  const { startDate, endDate } = buildStasDateRange();
+  // 与旧版 eqttask.js / comprehensiveStas 契约一致：用 levelCode 定位设备树节点，不传 id/eqtId
   return {
-    id: equipment.id,
-    eqtId: equipment.id,
-    orgId: equipment.orgId || getOrgId(),
+    levelCode: equipment.levelCode,
+    additionFlag: true,
     nodeType: 'EQT',
-    levelCode: equipment.levelCode || null,
-    hasChild: false,
+    hasChild: true,
+    startDate,
+    endDate,
+    orgId: getOrgId() || equipment.orgId,
+  };
+}
+
+// 统计周期取当年 1 月 1 日至今，避免旧版写死 2021 测试区间导致查不到数据
+function buildStasDateRange() {
+  const now = new Date();
+  const year = now.getFullYear();
+  return {
+    startDate: new Date(year, 0, 1, 0, 0, 0, 0).getTime(),
+    endDate: new Date(year, now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime(),
   };
 }
 
@@ -221,7 +247,7 @@ function setEquipment(row) {
   equipment.id = String(pickFirst(row, ['id', 'equipmentId', 'eqtId']) || '');
   equipment.code = String(pickFirst(row, ['code', 'equipmentCode', 'eqtCode', 'uuid']) || '');
   equipment.name = String(pickFirst(row, ['name', 'equipmentName', 'eqtName']) || '');
-  equipment.model = stringifyLabel(pickFirst(row, ['model', 'spec', 'equipmentModel.name', 'equipmentModel', 'modelNo']));
+  equipment.model = String(pickFirst(row, ['equipmentModel.code', 'eqt.equipmentModel.code']) || '');
   equipment.levelCode = String(pickFirst(row, ['levelCode', 'factoryObject.levelCode', 'area.levelCode']) || '');
   equipment.orgId = String(pickFirst(row, ['orgId', 'org.id', 'orgUnit.id']) || getOrgId() || '');
   equipment.imageUrl = resolveImageUrl(row);
@@ -264,11 +290,23 @@ function scanAgain() {
   });
 }
 
-function showPending(label) {
-  uni.showToast({ title: `${label}暂未开放`, icon: 'none' });
+function openQuickAction(item) {
+  if (!canShowQuickAction(item)) {
+    uni.showToast({ title: '暂无操作权限', icon: 'none' });
+    return;
+  }
+  const query = buildScanDeviceQuery(equipment, currentCode.value, runningStatusText.value);
+  uni.navigateTo({
+    url: query ? `${item.url}?${query}` : item.url,
+    fail: () => uni.showToast({ title: '页面打开失败', icon: 'none' }),
+  });
 }
 
 function openTask(item) {
+  if (item.key === 'inspection' && item.count <= 0) {
+    uni.showToast({ title: '没有可执行的巡检任务！', icon: 'none' });
+    return;
+  }
   const keyword = encodeURIComponent(equipment.code || currentCode.value);
   const url = item.key === 'inspection'
     ? `${item.url}?keyword=${keyword}`
@@ -277,6 +315,27 @@ function openTask(item) {
     url,
     fail: () => uni.showToast({ title: '页面打开失败', icon: 'none' }),
   });
+}
+
+function canShowQuickAction(item) {
+  if (item.key !== 'inspection') return true;
+  return hasMenuNo('opPatrolTask');
+}
+
+function hasMenuNo(menuNo) {
+  const rows = Array.isArray(userStore.menuPermissions) && userStore.menuPermissions.length
+    ? userStore.menuPermissions
+    : readStorageObject('menuPermissions');
+  if (!Array.isArray(rows) || !rows.length) return true;
+  return rows.some(row => menuNodeHasMenuNo(row, menuNo));
+}
+
+function menuNodeHasMenuNo(node, menuNo) {
+  if (!node || typeof node !== 'object') return false;
+  const data = node.data || {};
+  if (String(node.menuNo || data.menuNo || node.id || data.id || '') === menuNo) return true;
+  const children = node.children || data.children || [];
+  return Array.isArray(children) && children.some(child => menuNodeHasMenuNo(child, menuNo));
 }
 
 function toastAndBack(title) {
@@ -338,6 +397,7 @@ function stringifyLabel(value) {
 
 function resolveImageUrl(row) {
   const direct = pickFirst(row, [
+    'photo.attachments.0.url',
     'imageUrl',
     'picUrl',
     'photoUrl',
@@ -350,7 +410,9 @@ function resolveImageUrl(row) {
     'image.url',
   ]);
   if (direct) return buildOssDownloadUrl(direct);
+  // 设备图片优先取 photo.attachments[0].no，经 OSS 下载前缀拼成可展示 URL
   const no = pickFirst(row, [
+    'photo.attachments.0.no',
     'attachmentPackage.attachments.0.no',
     'images.attachments.0.no',
     'imagePackage.attachments.0.no',
@@ -399,12 +461,19 @@ function readStorageObject(key) {
 <style lang="scss" scoped>
 .scan-result-page {
   min-height: 100vh;
-  background:
-    linear-gradient(180deg, #dceeff 0%, rgba(238, 243, 247, 0) 300rpx),
-    $appBgColor;
+  // background-color: $appBgColor;
   box-sizing: border-box;
   font-family: "PingFang SC", sans-serif;
   overflow: hidden;
+  background: url('/static/image/mine/scan/background.png') no-repeat center center;
+  background-size: 100% auto;
+  background-position: top center;
+}
+
+.device-card-wrap {
+  padding: 0 24rpx 24rpx;
+  box-sizing: border-box;
+
 }
 
 .loading-wrap {
@@ -422,6 +491,9 @@ function readStorageObject(key) {
 .content-wrap {
   padding: 24rpx 24rpx 150rpx;
   box-sizing: border-box;
+  background-color: #EEF3F9;
+  border-radius: 14rpx 14rpx 0 0;
+  height: calc(100vh - 176rpx);
 }
 
 .device-card,
@@ -470,22 +542,22 @@ function readStorageObject(key) {
 }
 
 .status-tag {
-  min-width: 64rpx;
-  height: 36rpx;
-  margin-left: 16rpx;
-  padding: 0 12rpx;
-  border-radius: 4rpx;
   display: flex;
+  padding: 0 8px;
   align-items: center;
-  justify-content: center;
-  font-size: 24rpx;
-  line-height: 36rpx;
-  box-sizing: border-box;
+  gap: 4rpx;
+  border-radius: 4rpx;
+  background: #1778fd1a;
+  margin-left: 24rpx;
+
+  span {
+    line-height: 34rpx;
+  }
 }
 
 .status-tag--run {
   color: #1677ff;
-  background: rgba(22, 119, 255, 0.12);
+  background: #1778fd1a;
 }
 
 .status-tag--stop {
@@ -539,6 +611,11 @@ function readStorageObject(key) {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.quick-icon-image {
+  width: 54rpx;
+  height: 54rpx;
 }
 
 .quick-label {
@@ -605,12 +682,15 @@ function readStorageObject(key) {
   flex: 1;
   min-width: 0;
   color: #999999;
-  font-size: 28rpx;
+  font-size: 26rpx;
   line-height: 40rpx;
-  text-align: right;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-family: "SFMono";
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  text-align: right;
 }
 
 .task-card {

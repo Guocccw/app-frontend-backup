@@ -68,6 +68,14 @@ export const getEquipmentMaintItems = async data => {
   return POST('/imom-business-equipment/w/equipmentMaintItems', data);
 };
 
+export const getEquipmentMaintItemsByEqtId = async id => {
+  return GET(`/imom-business-equipment/w/equipmentMaintItems/${id}/get`);
+};
+
+export const quickMaintenance = async data => {
+  return POST('/imom-business-equipment/w/tasks/quickMaintenance', data);
+};
+
 export const getMaintItemCatalog = async data => {
   return POST('/imom-business-equipment/w/maintItems', data);
 };
