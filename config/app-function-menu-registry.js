@@ -155,10 +155,15 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureDeviceRepair',
     pagePath: '/pages/repair/repair',
   },
-  appEquipmentStatAnalysis: {
+  appEquipmentStatistics: {
     iconFile: 'feature-10',
     i18nKey: 'system.homeFeatureStatAnalysis',
     pagePath: '/pages/stat-analysis/stat-analysis',
+  },
+  appEquipmentInspectionTask: {
+    iconFile: 'feature-5',
+    i18nKey: 'system.homeFeatureInspectionTask',
+    pagePath: '/pages/inspection-task/inspection-task',
   },
 };
 

@@ -179,20 +179,24 @@ export function fetch(options) {
     if (method === 'POST' && Array.isArray(requestData)) {
       requestData = JSON.stringify(requestData);
     }
+    const requestHeader = {
+      'Terminal-Type': 'APP',
+      'Content-Type': ContentType,
+      ...(token ? { Authentication: token } : {}),
+      ...(options?.settings?.header || {}),
+      // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
+      // 'X-Solution-Id': uni.getStorageSync('solutionId')
+    };
+    const acceptLanguage =
+      requestHeader['Accept-Language'] || requestHeader['accept-language'] || '未设置';
+    console.log('[Request] Accept-Language:', acceptLanguage, options.url);
 
     uni.request({
       url: BASE_URL + options.url,
       method,
       data: requestData,
       responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
-      header: {
-        'Terminal-Type': 'APP',
-        'Content-Type': ContentType,
-        ...(token ? { Authentication: token } : {}),
-        ...(options?.settings?.header || {}),
-        // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
-        // 'X-Solution-Id': uni.getStorageSync('solutionId')
-      },
+      header: requestHeader,
       timeout: options.settings?.timeout || TIEM_OUT,
       complete: res => {
         // to do
