@@ -131,6 +131,44 @@ export function buildUploadFiles(paths = []) {
   }));
 }
 
+export function useScanPhotos(limit = 9) {
+  const photos = ref([]);
+
+  function chooseImage() {
+    uni.chooseImage({
+      count: Math.max(1, limit - photos.value.length),
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      success: res => {
+        const paths = Array.isArray(res.tempFilePaths) ? res.tempFilePaths : [];
+        photos.value = photos.value.concat(paths.filter(Boolean)).slice(0, limit);
+      },
+    });
+  }
+
+  function previewPhoto(index) {
+    uni.previewImage({
+      current: photos.value[index],
+      urls: photos.value,
+    });
+  }
+
+  function removePhoto(index) {
+    photos.value.splice(index, 1);
+  }
+
+  return {
+    photos,
+    chooseImage,
+    previewPhoto,
+    removePhoto,
+  };
+}
+
+export function showVoiceUnavailable() {
+  uni.showToast({ title: '语音录入暂未开放', icon: 'none' });
+}
+
 export function normalizeUploadAttachments(res, paths = []) {
   const data = unwrapData(res);
   const rows = Array.isArray(data)

@@ -38,7 +38,7 @@ const props = defineProps({
   },
   imagePlacement: {
     type: String,
-    default: 'right',
+    default: 'left',
   },
 });
 
@@ -48,20 +48,30 @@ const statusClassName = computed(() => (props.statusClass === 'stop' ? 'status-t
 
 <style lang="scss" scoped>
 .device-card {
+  position: relative;
   min-height: 172rpx;
-  padding: 34rpx 24rpx 28rpx 40rpx;
+  padding: 32rpx 28rpx 28rpx 32rpx;
   background:
-    linear-gradient(154deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 250, 255, 0.98) 58%, rgba(232, 243, 255, 0.94) 100%),
+    linear-gradient(158deg, rgba(255, 255, 255, 0.98) 0%, rgba(249, 251, 255, 0.98) 58%, rgba(239, 247, 255, 0.96) 100%),
     #ffffff;
   border-radius: 14rpx;
   box-shadow: 0 6rpx 18rpx rgba(31, 67, 124, 0.08);
   display: flex;
   align-items: center;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.device-card--image-left {
-  padding: 32rpx 24rpx 28rpx 32rpx;
+.device-card::after {
+  position: absolute;
+  right: -80rpx;
+  bottom: -70rpx;
+  width: 420rpx;
+  height: 150rpx;
+  border-radius: 50%;
+  background: rgba(220, 239, 255, 0.45);
+  content: '';
+  pointer-events: none;
 }
 
 .device-card--image-left .device-image {
@@ -73,6 +83,8 @@ const statusClassName = computed(() => (props.statusClass === 'stop' ? 'status-t
 }
 
 .device-main {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
   padding-right: 24rpx;
@@ -98,17 +110,18 @@ const statusClassName = computed(() => (props.statusClass === 'stop' ? 'status-t
 }
 
 .status-tag {
-  min-width: 64rpx;
-  height: 36rpx;
-  margin-left: 16rpx;
-  padding: 0 12rpx;
+  min-width: 80rpx;
+  height: 40rpx;
+  margin-left: 20rpx;
+  padding: 0 16rpx;
   border-radius: 4rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24rpx;
-  line-height: 36rpx;
+  font-size: 26rpx;
+  line-height: 40rpx;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .status-tag--run {
@@ -133,6 +146,8 @@ const statusClassName = computed(() => (props.statusClass === 'stop' ? 'status-t
 }
 
 .device-image {
+  position: relative;
+  z-index: 1;
   width: 104rpx;
   height: 104rpx;
   border-radius: 52rpx;
