@@ -1,6 +1,6 @@
 <template>
   <view class="abnormal-report-view-page">
-    <custom-nav-bar title="异常填报" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.abnormalReportViewTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="detail-panel">
@@ -12,8 +12,8 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="bottom-btn" hover-class="btn-hover" :disabled="deleting" @tap="handleDelete">删除</button>
-      <button class="bottom-btn" hover-class="btn-hover" @tap="handleEdit">编辑</button>
+      <button class="bottom-btn" hover-class="btn-hover" :disabled="deleting" @tap="handleDelete">{{ t('common.delete') }}</button>
+      <button class="bottom-btn" hover-class="btn-hover" @tap="handleEdit">{{ t('common.edit') }}</button>
     </view>
 
     <custom-global-modal />
@@ -23,8 +23,10 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
+const { t } = useI18n();
 
 // 存储与上下文常量
 const STORAGE_PREFIX = 'abnormalReportView:';
@@ -39,10 +41,10 @@ const deleting = ref(false);
 
 // 字典映射
 const stopReasonTypeMap = {
-  MECHANICS: '机械',
-  ELECTRICAL: '电气',
-  SAFETYEP: '安环',
-  TECHNOLOGY: '工艺',
+  MECHANICS: t('system.abnormalReportReasonMechanics'),
+  ELECTRICAL: t('system.abnormalReportReasonElectrical'),
+  SAFETYEP: t('system.abnormalReportReasonSafety'),
+  TECHNOLOGY: t('system.abnormalReportReasonTechnology'),
 };
 
 // 工具函数
@@ -50,7 +52,7 @@ const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickFirst = (source, keys) => {
@@ -76,7 +78,7 @@ const parseBoolean = value => {
   return Boolean(value);
 };
 
-const formatYesNo = value => (parseBoolean(value) ? '是' : '否');
+const formatYesNo = value => (parseBoolean(value) ? t('common.yes') : t('common.no'));
 
 const normalizeTimestamp = value => {
   if (!value && value !== 0) return null;
@@ -88,7 +90,7 @@ const normalizeTimestamp = value => {
 
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -112,9 +114,9 @@ const formatDuration = value => {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  if (hours > 0) return `${hours}小时${minutes}分`;
-  if (minutes > 0) return `${minutes}分${seconds}秒`;
-  return `${seconds}秒`;
+  if (hours > 0) return t('common.durationHourMinute', { hours, minutes });
+  if (minutes > 0) return t('common.durationMinuteSecond', { minutes, seconds });
+  return t('common.durationSecond', { seconds });
 };
 
 const parseJsonOption = value => {
@@ -159,7 +161,7 @@ const hazardLabel = computed(() => valueOrFallback(
   ''
 ));
 
-const hasHazard = computed(() => hazardLabel.value !== '未填写');
+const hasHazard = computed(() => hazardLabel.value !== t('system.production.productionAbnormalReportView.e452ca'));
 
 const hasStop = computed(() => parseBoolean(pickFirst(record.value, ['exceptionCauseStop', 'causeStop', 'isStop', 'hasStop'])));
 
@@ -187,21 +189,21 @@ const operatorLabel = computed(() => valueOrFallback(
 ));
 
 const detailItems = computed(() => [
-  { key: 'path', label: '工艺段', value: pathLabel.value },
+  { key: 'path', label: t('system.manufacturingLogFieldPath'), value: pathLabel.value },
   {
     key: 'time',
-    label: '异常时间',
+    label: t('system.shiftHandoverFieldAbnormalTime'),
     value: formatDateTime(pickFirst(record.value, ['insertTime', 'createdDate', 'lastModifiedDate', 'createdTime', 'reportTime'])),
   },
-  { key: 'area', label: '异常区域', value: pathLabel.value },
-  { key: 'equipment', label: '异常设备', value: equipmentLabel.value },
-  { key: 'hazard', label: '隐患单号', value: hazardLabel.value, hidden: !hasHazard.value },
-  { key: 'handled', label: '现场已处理', value: formatYesNo(pickFirst(record.value, ['exceptionSceneHandled', 'sceneHandled', 'isHandled', 'handled'])) },
-  { key: 'stop', label: '是否停机', value: formatYesNo(hasStop.value) },
-  { key: 'stopTime', label: '停机时间', value: stopTimeLabel.value, hidden: !hasStop.value },
-  { key: 'reason', label: '停机原因', value: stopReasonLabel.value, hidden: !hasStop.value },
-  { key: 'desc', label: '异常描述/停机说明', value: descriptionLabel.value },
-  { key: 'operator', label: '操作员', value: operatorLabel.value },
+  { key: 'area', label: t('system.abnormalStopTimeArea'), value: pathLabel.value },
+  { key: 'equipment', label: t('system.abnormalStopTimeEquipment'), value: equipmentLabel.value },
+  { key: 'hazard', label: t('system.production.productionAbnormalReportView.8770d4'), value: hazardLabel.value, hidden: !hasHazard.value },
+  { key: 'handled', label: t('system.production.productionAbnormalReportView.bc52b3'), value: formatYesNo(pickFirst(record.value, ['exceptionSceneHandled', 'sceneHandled', 'isHandled', 'handled'])) },
+  { key: 'stop', label: t('system.shiftHandoverFieldHasStop'), value: formatYesNo(hasStop.value) },
+  { key: 'stopTime', label: t('system.shiftHandoverFieldStopTime'), value: stopTimeLabel.value, hidden: !hasStop.value },
+  { key: 'reason', label: t('system.stopRecordSplitReason'), value: stopReasonLabel.value, hidden: !hasStop.value },
+  { key: 'desc', label: t('system.production.productionAbnormalReportView.3da5eb'), value: descriptionLabel.value },
+  { key: 'operator', label: t('system.manufacturingLogFieldOperator'), value: operatorLabel.value },
 ]);
 
 const visibleDetailItems = computed(() => detailItems.value.filter(item => !item.hidden));
@@ -217,7 +219,7 @@ const hydrateFromStorage = key => {
 
 const handleEdit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.productionPanelNoOrg'), icon: 'none' });
     return;
   }
   uni.setStorageSync(EDIT_RECORD_KEY, {
@@ -232,14 +234,14 @@ const handleEdit = () => {
 const handleDelete = async () => {
   const recordId = String(record.value?.id || '');
   if (!recordId) {
-    uni.showToast({ title: '未获取到记录ID', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoRecordId'), icon: 'none' });
     return;
   }
   if (deleting.value) return;
 
   const res = await showConfirmModal({
-    title: '确认删除',
-    content: '确定要删除该异常填报记录吗？',
+    title: t('system.production.productionAbnormalReportView.0ab2b4'),
+    content: t('system.production.productionAbnormalReportView.7efbac'),
     cancelText: '取消',
     confirmText: '删除',
     confirmColor: '#e5484d',
@@ -247,19 +249,19 @@ const handleDelete = async () => {
   if (!res.confirm) return;
 
   deleting.value = true;
-  uni.showLoading({ title: '删除中', mask: true });
+  uni.showLoading({ title: t('system.production.productionAbnormalReportView.602397'), mask: true });
   try {
     await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: '删除成功', icon: 'success' });
+    uni.showToast({ title: t('system.serviceConfigDeleteSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[异常填报查看] 删除失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: getErrorMessage(error) || '删除失败', icon: 'none' });
+    uni.showToast({ title: getErrorMessage(error) || t('system.production.productionAbnormalReportView.8db77c'), icon: 'none' });
   } finally {
     deleting.value = false;
   }

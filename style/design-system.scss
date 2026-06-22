@@ -5,6 +5,10 @@ page {
   --app-page-header-gradient: linear-gradient(180deg, #1677ff 57%, rgba(255, 255, 255, 0) 100%);
   --app-card-soft-gradient: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   --app-white-panel-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%);
+  --app-energy-page-bg-image: url('/static/image/energy-class/commom-e-bg.png');
+  --app-energy-list-bg-image: url('/static/image/energy-class/list-bg-2.png');
+  --app-energy-page-fallback: #f8faff;
+  --app-energy-tab-active-bg: #e8f3ff;
 }
 
 .app-page {
@@ -23,4 +27,33 @@ page {
 
 .app-white-gradient-panel {
   background: var(--app-white-panel-gradient, linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%));
+}
+
+// 能源模块统一页面背景：顶部渐变图 + 浅蓝底色
+// 使用 .app-page-shell 组合选择器，覆盖 shell 组件 scoped 背景色
+.app-page-shell.app-energy-page,
+.app-energy-page {
+  background-color: var(--app-energy-page-fallback, #f8faff);
+  background-image: var(--app-energy-page-bg-image);
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% auto;
+}
+
+.app-page-shell.app-energy-page .app-gradient-header,
+.app-energy-page .app-gradient-header {
+  background: transparent;
+}
+
+.app-energy-page__header {
+  padding-bottom: 40rpx;
+}
+
+// 能源列表项统一背景图
+.app-energy-list-item {
+  background-color: #ffffff;
+  background-image: var(--app-energy-list-bg-image);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 103%;
 }

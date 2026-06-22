@@ -137,6 +137,7 @@ export const APP_FUNCTION_MENU_REGISTRY = {
   },
   appletEnergyPeakAvoidance: {
     iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyPeakAvoidance',
     pagePath: '/pages/energy/energy-peak-avoidance',
   },
   appletOverviewSafety: {

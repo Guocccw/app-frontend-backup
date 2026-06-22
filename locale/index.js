@@ -50,7 +50,6 @@ const messages = {
 const TAB_BAR_LABEL_KEYS = [
   'common.home',
   'common.todo',
-  'common.ai',
   'common.cockpit',
   'common.my',
 ];

@@ -34,6 +34,8 @@ export default { name: 'ProductionPanelMenuNode' };
 
 <script setup>
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
 // mose 开发
 // 组件入参
@@ -49,7 +51,7 @@ const emit = defineEmits({
 
 // 节点展示状态
 const hasChildren = computed(() => Array.isArray(props.node?.children) && props.node.children.length > 0);
-const nodeTitle = computed(() => props.node?.menuName || props.node?.shortName || props.node?.menuNo || '未命名菜单');
+const nodeTitle = computed(() => props.node?.menuName || props.node?.shortName || props.node?.menuNo || t('system.productionPanelUnnamedMenu'));
 const rowStyle = computed(() => ({
   paddingLeft: `${16 + props.level * 18}px`,
 }));

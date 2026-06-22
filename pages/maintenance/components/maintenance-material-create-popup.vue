@@ -3,48 +3,48 @@
     <view class="sheet-panel create-sheet" @tap.stop>
       <view class="sheet-header">
         <uni-icons type="left" size="22" color="#111111" @tap="handleClose"></uni-icons>
-        <text class="sheet-title">新增物料</text>
+        <text class="sheet-title">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.cd6d03') }}</text>
         <uni-icons type="closeempty" size="24" color="#111111" @tap="handleClose"></uni-icons>
       </view>
 
       <scroll-view scroll-y class="create-scroll">
         <view class="form-panel sheet-form">
           <view class="form-row input-row">
-            <text class="form-label required">料件编号</text>
+            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.61a225') }}</text>
             <input v-model="form.code" class="form-input" :disabled="!codeEditable"
-              :placeholder="codeEditable ? '请输入料件编号' : '自动生成'" />
+              :placeholder="codeEditable ? $t('device.maintenance.inputMaterialCode') : $t('device.maintenance.autoGenerate')" />
           </view>
 
           <view class="form-row input-row">
-            <text class="form-label required">料件名称</text>
-            <input v-model="form.name" class="form-input" placeholder="请输入料件名称" />
+            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.4d80da') }}</text>
+            <input v-model="form.name" class="form-input" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.14b8c1')" />
           </view>
 
           <view class="form-row input-row">
-            <text class="form-label">规格</text>
-            <input v-model="form.spec" class="form-input" placeholder="请输入规格" />
+            <text class="form-label">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.bf918a') }}</text>
+            <input v-model="form.spec" class="form-input" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.a515ee')" />
           </view>
 
           <view class="form-row input-row">
-            <text class="form-label">单价</text>
-            <input v-model="form.price" class="form-input" type="digit" placeholder="请输入单价" />
+            <text class="form-label">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.f54ac2') }}</text>
+            <input v-model="form.price" class="form-input" type="digit" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.4c0cee')" />
           </view>
 
           <view class="form-row selectable" @tap="openCategoryPicker">
-            <text class="form-label required">料件类别</text>
+            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.d42bd0') }}</text>
             <view class="form-value-wrap">
               <text class="form-value" :class="{ placeholder: !form.materialCategory }">
-                {{ form.materialCategory?.name || '请选择' }}
+                {{ form.materialCategory?.name || $t('device.repairTaskPleaseSelect') }}
               </text>
               <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
             </view>
           </view>
 
           <view class="form-row selectable" @tap="openUnitPicker">
-            <text class="form-label required">单位</text>
+            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.6fcdc2') }}</text>
             <view class="form-value-wrap">
               <text class="form-value" :class="{ placeholder: !form.unit }">
-                {{ form.unit?.name || '请选择' }}
+                {{ form.unit?.name || $t('device.repairTaskPleaseSelect') }}
               </text>
               <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
             </view>
@@ -54,23 +54,23 @@
 
       <view class="sheet-actions">
         <button class="action-btn reset-btn" hover-class="btn-hover" :disabled="submitting" @tap="handleClose">
-          取消
+          {{ $t('device.cancel') }}
         </button>
         <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting"
           :disabled="submitting || initLoading" @tap="handleSave">
-          保存
+          {{ $t('device.repairTaskSave') }}
         </button>
       </view>
     </view>
   </u-popup>
 
-  <custom-bottom-popup :show="showCategoryPicker" title="料件类别" :round="20" :show-close="false" header-border
+  <custom-bottom-popup :show="showCategoryPicker" :title="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.d42bd0')" :round="20" :show-close="false" header-border
     max-height="68vh" body-padding="0" @close="showCategoryPicker = false">
     <template #header-left>
-      <text class="picker-action" @tap="showCategoryPicker = false">取消</text>
+      <text class="picker-action" @tap="showCategoryPicker = false">{{ $t('device.cancel') }}</text>
     </template>
-    <view v-if="categoryLoading" class="picker-empty">加载中...</view>
-    <view v-else-if="!categories.length" class="picker-empty">暂无料件类别</view>
+    <view v-if="categoryLoading" class="picker-empty">{{ $t('device.loading') }}</view>
+    <view v-else-if="!categories.length" class="picker-empty">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.9d8067') }}</view>
     <scroll-view v-else scroll-y class="picker-list">
       <view v-for="item in categories" :key="item.id" class="picker-row" @tap="selectCategory(item)">
         <view>
@@ -82,17 +82,17 @@
     </scroll-view>
   </custom-bottom-popup>
 
-  <custom-bottom-popup :show="showUnitPicker" title="单位" :round="20" :show-close="false" header-border max-height="68vh"
+  <custom-bottom-popup :show="showUnitPicker" :title="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.6fcdc2')" :round="20" :show-close="false" header-border max-height="68vh"
     body-padding="0" @close="showUnitPicker = false">
     <template #header-left>
-      <text class="picker-action" @tap="showUnitPicker = false">取消</text>
+      <text class="picker-action" @tap="showUnitPicker = false">{{ $t('device.cancel') }}</text>
     </template>
     <view class="picker-search">
       <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-      <input v-model="unitKeyword" class="picker-search-input" placeholder="搜索单位名称" />
+      <input v-model="unitKeyword" class="picker-search-input" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.8bbdd2')" />
     </view>
-    <view v-if="unitLoading && !units.length" class="picker-empty">加载中...</view>
-    <view v-else-if="!filteredUnits.length" class="picker-empty">暂无单位</view>
+    <view v-if="unitLoading && !units.length" class="picker-empty">{{ $t('device.loading') }}</view>
+    <view v-else-if="!filteredUnits.length" class="picker-empty">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.a0c7c8') }}</view>
     <scroll-view v-else scroll-y class="picker-list" lower-threshold="80" @scrolltolower="loadMoreUnits">
       <view v-for="item in filteredUnits" :key="item.id" class="picker-row" @tap="selectUnit(item)">
         <view>
@@ -101,13 +101,14 @@
         </view>
         <uni-icons v-if="form.unit?.id === item.id" type="checkbox-filled" size="18" color="#1778FD" />
       </view>
-      <view v-if="unitLoading && units.length" class="picker-load-more">加载中...</view>
-      <view v-else-if="!unitHasMore && units.length" class="picker-load-more">没有更多了</view>
+      <view v-if="unitLoading && units.length" class="picker-load-more">{{ $t('device.loading') }}</view>
+      <view v-else-if="!unitHasMore && units.length" class="picker-load-more">{{ $t('device.repairNoMore') }}</view>
     </scroll-view>
   </custom-bottom-popup>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import {
@@ -119,6 +120,7 @@ import {
   resolveMaterialCodeConfig,
 } from '../utils/material-form.js';
 import { getCurrentOrgId } from '../utils/equipment-maint-item.js';
+const { t } = useI18n();
 
 const props = defineProps({
   show: {
@@ -194,7 +196,7 @@ function resetForm() {
 async function initFormMeta() {
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
 
@@ -227,7 +229,7 @@ async function loadCategories() {
   } catch (error) {
     console.warn('[新增物料弹框] 料件类别加载失败:', error);
     categories.value = [];
-    uni.showToast({ title: '加载料件类别失败', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.9d0116'), icon: 'none' });
   } finally {
     categoryLoading.value = false;
   }
@@ -255,7 +257,7 @@ async function loadUnits({ reset = false } = {}) {
   } catch (error) {
     console.warn('[新增物料弹框] 单位加载失败:', error);
     if (reset) units.value = [];
-    uni.showToast({ title: '加载单位失败', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.4737f5'), icon: 'none' });
   } finally {
     unitLoading.value = false;
   }
@@ -292,10 +294,10 @@ function selectUnit(item) {
 }
 
 function validateForm() {
-  if (!form.code.trim()) return '请输入料件编号';
-  if (!form.name.trim()) return '请输入料件名称';
-  if (!form.materialCategory) return '请选择料件类别';
-  if (!form.unit) return '请选择单位';
+  if (!form.code.trim()) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.635da7');
+  if (!form.name.trim()) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.14b8c1');
+  if (!form.materialCategory) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.47cb7c');
+  if (!form.unit) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.e407c3');
   return '';
 }
 
@@ -308,7 +310,7 @@ async function handleSave() {
 
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
 
@@ -332,12 +334,12 @@ async function handleSave() {
       time: Date.now(),
     });
 
-    uni.showToast({ title: '新增成功', icon: 'success' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.026178'), icon: 'success' });
     emit('update:show', false);
     emit('close');
   } catch (error) {
     console.error('[新增物料弹框] 保存失败:', error);
-    uni.showToast({ title: error?.errors?.[0]?.errmsg || '新增失败，请稍后重试', icon: 'none' });
+    uni.showToast({ title: error?.errors?.[0]?.errmsg || t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.49c251'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

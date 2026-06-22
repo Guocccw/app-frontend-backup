@@ -1,27 +1,24 @@
 <template>
   <view class="record-page">
-    <custom-nav-bar title="上报记录" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('mine.scanReportRecord')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
-    <scroll-view
-      scroll-y
+    <z-paging
+      ref="pagingRef"
+      v-model="records"
       class="record-scroll"
-      refresher-enabled
-      :refresher-triggered="refreshing"
-      @refresherrefresh="refreshList"
-      @refresherrestore="refreshing = false"
-      @scrolltolower="loadMore"
+      :fixed="false"
+      :auto="false"
+      :default-page-size="pageSize"
+      :empty-view-text="t('mine.scanNoReportRecord')"
+      :loading-more-no-more-text="t('mine.scanNoMore')"
+      :loading-more-loading-text="t('mine.scanLoadingMore')"
+      @query="queryList"
     >
-      <view v-if="loading && !records.length" class="state-wrap">
-        <u-loading-icon mode="circle" size="40"></u-loading-icon>
-      </view>
-
-      <u-empty v-else-if="!records.length" mode="list" text="暂无上报记录" margin-top="160"></u-empty>
-
-      <view v-else class="record-list">
+      <view class="record-list">
         <view v-for="item in records" :key="item.id" class="record-card">
           <view class="card-top">
             <view class="title-group">
-              <text class="type-label">上报类型</text>
+              <text class="type-label">{{ t('mine.scanReportType') }}</text>
               <text class="card-title">{{ item.reportTypeName }}</text>
               <text class="status-tag" :class="item.statusClass">{{ item.statusLabel }}</text>
             </view>
@@ -32,8 +29,8 @@
           </view>
 
           <view class="description-box">
-            <text class="description-label">问题描述</text>
-            <text class="description-text">{{ item.description || '未填写' }}</text>
+            <text class="description-label">{{ t('mine.scanIssueDescription') }}</text>
+            <text class="description-text">{{ item.description || t('mine.scanNotFilled') }}</text>
           </view>
 
           <view class="card-bottom">
@@ -42,8 +39,8 @@
                 <uni-icons type="location-filled" color="#1778fd" size="16" />
               </view>
               <view class="area-copy">
-                <text class="area-label">发现区域</text>
-                <text class="area-text">{{ item.areaText || '未填写' }}</text>
+                <text class="area-label">{{ t('mine.scanDiscoveryArea') }}</text>
+                <text class="area-text">{{ item.areaText || t('mine.scanNotFilled') }}</text>
               </view>
             </view>
 
@@ -62,109 +59,104 @@
             </view>
           </view>
         </view>
-
-        <view class="load-more-wrap">
-          <text v-if="loadingMore" class="load-more-text">加载中...</text>
-          <text v-else-if="noMore" class="load-more-text">没有更多了</text>
-        </view>
       </view>
-    </scroll-view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { API } from '@/api'
-import { userInfoStore } from '@/stores/user.js'
-import { useConfigStore } from '@/stores/config'
+import { nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { API } from '@/api';
+import { userInfoStore } from '@/stores/user.js';
+import { useConfigStore } from '@/stores/config';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
-const userStore = userInfoStore()
-const configStore = useConfigStore()
+const userStore = userInfoStore();
+const configStore = useConfigStore();
+const { t } = useI18n();
 
-const records = ref([])
-const loading = ref(false)
-const loadingMore = ref(false)
-const refreshing = ref(false)
-const noMore = ref(false)
-const page = ref(0)
-const pageSize = 10
+const records = ref([]);
+const pagingRef = ref(null);
+const pageSize = 10;
 
 const reportTypeMap = {
-  pitfall: '隐患',
-  violation: '违章',
-}
+  pitfall: 'mine.scanReportTypePitfall',
+  violation: 'mine.scanReportTypeViolation',
+};
 
 const wfStatusMap = {
-  0: { label: '待处理', className: 'status-pending' },
-  1: { label: '处理中', className: 'status-running' },
-  2: { label: '已处理', className: 'status-done' },
-  3: { label: '已关闭', className: 'status-closed' },
-  4: { label: '已驳回', className: 'status-rejected' },
-}
+  0: { labelKey: 'mine.scanStatusPending', className: 'status-pending' },
+  1: { labelKey: 'mine.scanStatusRunning', className: 'status-running' },
+  2: { labelKey: 'mine.scanStatusDone', className: 'status-done' },
+  3: { labelKey: 'mine.scanStatusClosed', className: 'status-closed' },
+  4: { labelKey: 'mine.scanStatusRejected', className: 'status-rejected' },
+};
 
 const pickFirst = (source, keys) => {
   for (const key of keys) {
-    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source)
-    if (value !== undefined && value !== null && value !== '') return value
+    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
+    if (value !== undefined && value !== null && value !== '') return value;
   }
-  return ''
-}
+  return '';
+};
 
 const resolveOrgId = () => {
-  const info = userStore.userInfo || {}
-  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || ''
-}
+  const info = userStore.userInfo || {};
+  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+};
 
 const resolveReporterAccountId = () => {
-  const info = userStore.userInfo || {}
-  return pickFirst(info, ['accountId', 'id', 'userId'])
-}
+  const info = userStore.userInfo || {};
+  return pickFirst(info, ['accountId', 'id', 'userId']);
+};
 
 const getRequestBaseUrl = () => {
-  const url = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || ''
-  return url.replace(/\/$/, '')
-}
+  const url = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  return url.replace(/\/$/, '');
+};
 
 const buildImageCandidates = attachment => {
-  if (!attachment) return []
-  const directUrl = attachment.url || attachment.path
-  if (directUrl) return [directUrl]
-  if (!attachment.no) return []
+  if (!attachment) return [];
+  const directUrl = attachment.url || attachment.path;
+  if (directUrl) return [directUrl];
+  if (!attachment.no) return [];
 
-  const baseUrl = getRequestBaseUrl()
-  const no = encodeURIComponent(attachment.no)
+  const baseUrl = getRequestBaseUrl();
+  const no = encodeURIComponent(attachment.no);
   return [
     `${baseUrl}/file/leapower-oss/download/leapower-workorder/opTakePicture?no=${no}`,
     `${baseUrl}/file/leapower-oss/download/${no}`,
     `${baseUrl}/file/leapower-oss/preview/${no}`,
-  ].filter(Boolean)
-}
+  ].filter(Boolean);
+};
 
 const formatDateTime = value => {
-  if (!value && value !== 0) return '--'
-  const date = new Date(Number(value))
-  if (Number.isNaN(date.getTime())) return String(value)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  const hour = String(date.getHours()).padStart(2, '0')
-  const minute = String(date.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hour}:${minute}`
-}
+  if (!value && value !== 0) return '--';
+  const date = new Date(Number(value));
+  if (Number.isNaN(date.getTime())) return String(value);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+};
 
 const normalizeRecord = item => {
-  const attachments = Array.isArray(item.images?.attachments) ? item.images.attachments : []
-  const imageCandidates = buildImageCandidates(attachments[0])
-  const reportTypeName = reportTypeMap[item.reportType] || item.reportType || '上报'
+  const attachments = Array.isArray(item.images?.attachments) ? item.images.attachments : [];
+  const imageCandidates = buildImageCandidates(attachments[0]);
+  const reportTypeName = reportTypeMap[item.reportType] ? t(reportTypeMap[item.reportType]) : item.reportType || t('mine.scanReportFallback');
   const status = wfStatusMap[String(item.wfStatus)] || {
-    label: item.nodeName || '待处理',
+    labelKey: '',
+    label: item.nodeName || t('mine.scanStatusPending'),
     className: 'status-pending',
-  }
+  };
 
   return {
     id: item.id,
     reportTypeName,
-    statusLabel: status.label,
+    statusLabel: status.labelKey ? t(status.labelKey) : status.label,
     statusClass: status.className,
     reportTimeLabel: formatDateTime(item.reportTime || item.createdDate),
     description: item.description || '',
@@ -173,86 +165,56 @@ const normalizeRecord = item => {
     imageIndex: 0,
     currentImageUrl: imageCandidates[0] || '',
     raw: item,
-  }
-}
+  };
+};
 
-const fetchRecords = async (reset = false) => {
-  const orgId = resolveOrgId()
-  const reporterAccountId = resolveReporterAccountId()
+const queryList = async (pageNo, pageSize) => {
+  const orgId = resolveOrgId();
+  const reporterAccountId = resolveReporterAccountId();
   if (!orgId || !reporterAccountId) {
-    uni.showToast({ title: !orgId ? '未获取到组织信息' : '未获取到用户信息', icon: 'none' })
-    records.value = []
-    noMore.value = true
-    loading.value = false
-    loadingMore.value = false
-    refreshing.value = false
-    return
+    uni.showToast({ title: !orgId ? t('mine.scanOrgMissing') : t('mine.scanUserMissing'), icon: 'none' });
+    pagingRef.value?.complete([]);
+    return;
   }
 
-  if (reset) {
-    page.value = 0
-    noMore.value = false
-  }
-
-  loading.value = reset || page.value === 0
   try {
     const res = await API.scan.getQuickReportRecords({
-      page: page.value,
+      page: pageNo - 1,
       size: pageSize,
       orgId,
       reporterAccountId,
-    })
-    const list = Array.isArray(res?.data) ? res.data.map(normalizeRecord) : []
-    records.value = reset || page.value === 0 ? list : [...records.value, ...list]
-
-    const pageable = res?.pageable || {}
-    const totalPages = pageable.totalPages || 0
-    noMore.value = totalPages ? page.value >= totalPages - 1 : list.length < pageSize
+    });
+    const list = Array.isArray(res?.data) ? res.data.map(normalizeRecord) : [];
+    pagingRef.value?.complete(list);
   } catch (error) {
-    console.error('获取上报记录失败', error)
-    uni.showToast({ title: error?.message || '加载上报记录失败', icon: 'none' })
-    if (page.value === 0) records.value = []
-    noMore.value = true
-  } finally {
-    loading.value = false
-    loadingMore.value = false
-    refreshing.value = false
+    console.error('获取上报记录失败', error);
+    uni.showToast({ title: error?.message || t('mine.scanLoadReportRecordFail'), icon: 'none' });
+    pagingRef.value?.complete(false);
   }
-}
-
-const refreshList = async () => {
-  refreshing.value = true
-  await fetchRecords(true)
-}
-
-const loadMore = async () => {
-  if (loading.value || loadingMore.value || noMore.value) return
-  loadingMore.value = true
-  page.value += 1
-  await fetchRecords()
-}
+};
 
 const handleImageError = item => {
-  const nextIndex = item.imageIndex + 1
+  const nextIndex = item.imageIndex + 1;
   if (nextIndex >= item.imageCandidates.length) {
-    item.currentImageUrl = ''
-    return
+    item.currentImageUrl = '';
+    return;
   }
-  item.imageIndex = nextIndex
-  item.currentImageUrl = item.imageCandidates[nextIndex]
-}
+  item.imageIndex = nextIndex;
+  item.currentImageUrl = item.imageCandidates[nextIndex];
+};
 
 const previewImage = item => {
-  if (!item.currentImageUrl) return
+  if (!item.currentImageUrl) return;
   uni.previewImage({
     urls: [item.currentImageUrl],
     current: item.currentImageUrl,
-  })
-}
+  });
+};
 
-onLoad(() => {
-  fetchRecords(true)
-})
+onLoad(async () => {
+  await nextTick();
+  pagingRef.value?.reload();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -268,147 +230,106 @@ onLoad(() => {
   height: calc(100vh - var(--status-bar-height) - 88rpx);
 }
 
-.state-wrap {
-  min-height: 360rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .record-list {
-  padding: 20rpx 24rpx 32rpx;
+  padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .record-card {
-  position: relative;
-  overflow: hidden;
-  background: #ffffff;
-  border-radius: 14rpx;
+  margin-bottom: 24rpx;
   padding: 28rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 8rpx 22rpx rgba(22, 34, 51, 0.07);
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 6rpx;
-    height: 100%;
-    background: #1778fd;
-  }
+  border-radius: 20rpx;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.04);
 }
 
 .card-top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 16rpx;
-  margin-bottom: 22rpx;
 }
 
 .title-group {
-  flex: 1;
-  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 12rpx;
   flex-wrap: wrap;
+  gap: 12rpx;
 }
 
 .type-label {
-  flex: none;
-  height: 36rpx;
-  line-height: 36rpx;
-  padding: 0 12rpx;
-  border-radius: 6rpx;
-  color: #5b6678;
-  background: #f0f3f7;
-  font-size: 22rpx;
-  font-weight: 500;
+  color: #667085;
+  font-size: 24rpx;
 }
 
 .card-title {
-  color: #111827;
-  font-size: 32rpx;
+  flex: 1;
+  min-width: 0;
+  color: #1f2937;
+  font-size: 30rpx;
   font-weight: 600;
-  line-height: 42rpx;
 }
 
 .status-tag {
-  flex: none;
-  height: 36rpx;
-  line-height: 36rpx;
-  padding: 0 14rpx;
-  border-radius: 6rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
   font-size: 22rpx;
-  font-weight: 500;
 }
 
 .status-pending {
-  color: #0f8a4b;
-  background: #e8f7ef;
+  color: #d97706;
+  background: #fff7ed;
 }
 
 .status-running {
-  color: #1765d1;
-  background: #e8f2ff;
+  color: #2563eb;
+  background: #eff6ff;
 }
 
 .status-done {
-  color: #0f8a4b;
-  background: #e8f7ef;
+  color: #059669;
+  background: #ecfdf5;
 }
 
 .status-closed {
-  color: #667085;
-  background: #eef1f5;
+  color: #6b7280;
+  background: #f3f4f6;
 }
 
 .status-rejected {
-  color: #c2413d;
-  background: #fff0f0;
+  color: #dc2626;
+  background: #fef2f2;
 }
 
 .time-row {
-  flex: none;
   display: flex;
   align-items: center;
-  gap: 4rpx;
-  padding-top: 3rpx;
+  gap: 8rpx;
 }
 
 .time-text {
-  color: #8f98a8;
-  font-size: 22rpx;
-  line-height: 32rpx;
+  color: #98a2b3;
+  font-size: 24rpx;
 }
 
 .description-box {
-  padding: 20rpx 22rpx;
-  border-radius: 10rpx;
+  margin-top: 24rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
   background: #f8fafc;
-  border: 1rpx solid #eef2f7;
 }
 
 .description-label {
   display: block;
-  margin-bottom: 10rpx;
-  color: #8b95a5;
-  font-size: 23rpx;
-  line-height: 32rpx;
+  color: #667085;
+  font-size: 24rpx;
 }
 
 .description-text {
-  display: -webkit-box;
-  color: #263244;
-  font-size: 28rpx;
-  line-height: 42rpx;
-  word-break: break-all;
-  overflow: hidden;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  display: block;
+  margin-top: 8rpx;
+  color: #334155;
+  font-size: 26rpx;
+  line-height: 40rpx;
 }
 
 .card-bottom {
@@ -416,87 +337,63 @@ onLoad(() => {
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
-  margin-top: 22rpx;
-  padding-top: 22rpx;
-  border-top: 1rpx solid #edf1f6;
+  margin-top: 24rpx;
 }
 
 .area-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
 }
 
 .area-icon {
-  flex: none;
   width: 48rpx;
   height: 48rpx;
-  border-radius: 10rpx;
-  background: #eaf3ff;
+  border-radius: 12rpx;
+  background: #edf5ff;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .area-copy {
-  flex: 1;
   min-width: 0;
 }
 
 .area-label {
   display: block;
-  color: #98a2b3;
+  color: #667085;
   font-size: 22rpx;
-  line-height: 30rpx;
-  margin-bottom: 4rpx;
 }
 
 .area-text {
   display: block;
-  color: #303846;
-  font-size: 27rpx;
+  margin-top: 4rpx;
+  color: #1f2937;
+  font-size: 26rpx;
   line-height: 36rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .thumb-wrap {
-  flex: none;
-  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+  flex-shrink: 0;
 }
 
 .record-image,
 .image-placeholder {
-  width: 124rpx;
-  height: 124rpx;
-  border-radius: 10rpx;
-  background: #f0f3f8;
-}
-
-.record-image {
-  display: block;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
 }
 
 .image-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid #e1e7ef;
-  box-sizing: border-box;
-}
-
-.load-more-wrap {
-  min-height: 72rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.load-more-text {
-  color: #98a2b3;
-  font-size: 24rpx;
+  background: #eef2f7;
 }
 </style>

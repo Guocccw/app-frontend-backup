@@ -1,8 +1,18 @@
 <template>
   <view class="cockpit-page">
-    <custom-nav-bar title="驾驶舱" :show-back="false" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :show-back="false" bg-color="transparent" :blur="false">
+      <template #center>
+        <text class="cockpit-nav-title">{{ $t('system.cockpitTitle') }}</text>
+      </template>
+    </custom-nav-bar>
     <scroll-view class="cockpit-scroll" scroll-y>
-      <view class="cockpit-list">
+      <view v-if="loading" class="cockpit-state">
+        <u-loading-icon color="#1677ff" size="30"></u-loading-icon>
+      </view>
+      <view v-else-if="cockpitList.length === 0" class="cockpit-state">
+        <u-empty mode="list" :text="$t('system.homeDashboardListEmpty')"></u-empty>
+      </view>
+      <view v-else class="cockpit-list">
         <view v-for="(item, index) in cockpitList" :key="item.id" class="cockpit-card" hover-class="cockpit-card--hover"
           @click="openCockpit(item)">
           <view class="cockpit-card-icon" :class="`cockpit-card-icon--${index}`">
@@ -20,60 +30,116 @@
 </template>
 
 <script setup>
-const demoUrl = 'https://www.baidu.com';
+import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useConfigStore } from '@/stores/config';
 
-const cockpitList = [
-  {
-    id: 'composite',
-    name: '综合管理驾驶舱',
-    shortName: '综',
-    desc: '综合经营、生产、设备、质量等关键指标',
-    url: demoUrl,
-  },
-  {
-    id: 'production',
-    name: '生产能源驾驶舱',
-    shortName: '产',
-    desc: '生产运行与能源消耗数据总览',
-    url: demoUrl,
-  },
-  {
-    id: 'equipment',
-    name: '设备管理驾驶舱',
-    shortName: '设',
-    desc: '设备状态、巡检与维护数据总览',
-    url: demoUrl,
-  },
-  {
-    id: 'quality',
-    name: '质量管理驾驶舱',
-    shortName: '质',
-    desc: '质量过程、检验结果与异常数据总览',
-    url: demoUrl,
-  },
-  {
-    id: 'safety',
-    name: '安全管理驾驶舱',
-    shortName: '安',
-    desc: '安全事件、隐患治理与风险数据总览',
-    url: demoUrl,
-  },
-  {
-    id: 'environmental',
-    name: '环保管理驾驶舱',
-    shortName: '环',
-    desc: '环保排放、监测与治理数据总览',
-    url: demoUrl,
-  },
-];
+const { t, te } = useI18n();
+const configStore = useConfigStore();
+
+const APP_OVERVIEW_MENU_NO = 'appOverview';
+
+const cockpitList = ref([]);
+const loading = ref(false);
+
+const normalizeApiRows = result => {
+  if (Array.isArray(result)) return result;
+  if (typeof result === 'string') {
+    const s = result.trim();
+    if (!s || !/^[\[{]/.test(s)) return [];
+    try {
+      return normalizeApiRows(JSON.parse(s));
+    } catch (e) {
+      return [];
+    }
+  }
+  if (Array.isArray(result?.data)) return result.data;
+  if (Array.isArray(result?.records)) return result.records;
+  if (Array.isArray(result?.list)) return result.list;
+  if (Array.isArray(result?.rows)) return result.rows;
+  if (Array.isArray(result?.data?.records)) return result.data.records;
+  if (Array.isArray(result?.data?.list)) return result.data.list;
+  return [];
+};
+
+const findMenuNode = (nodes, menuNo) => {
+  for (const node of nodes || []) {
+    const data = node?.data || {};
+    if (String(node?.id || data.menuNo || '').trim() === menuNo) return node;
+    const found = findMenuNode(node?.children || [], menuNo);
+    if (found) return found;
+  }
+  return null;
+};
+
+const normalizeMenuName = item => {
+  const key = String(item?.internationalKey || '').trim();
+  if (key && te(key)) return t(key);
+  return String(item?.menuName || item?.shortName || item?.menuNo || '').trim();
+};
+
+const getApiBase = () => {
+  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  return String(base || '').replace(/\/$/, '');
+};
+
+const buildFrameUrl = item => {
+  const href = String(item?.menuHref || '').trim();
+  if (!href) return '';
+  if (/^https?:\/\//i.test(href)) return href;
+  return `${getApiBase()}${href.startsWith('/') ? '' : '/'}${href}`;
+};
+
+const mapCockpitNode = node => {
+  const data = node?.data || {};
+  const name = normalizeMenuName(data) || String(node?.name || '').trim();
+  return {
+    id: String(data.id || data.uuid || data.menuNo || node?.id || name),
+    name,
+    shortName: String(data.shortName || name.slice(0, 1)),
+    desc: String(data.menuDescribe || ''),
+    url: buildFrameUrl(data),
+    order: data.displayOrder ?? 0,
+  };
+};
+
+const loadCockpitMenus = async () => {
+  if (loading.value) return;
+  loading.value = true;
+  try {
+    const res = await uni.$API.login.getAuthorizedMenus4App();
+    const root = findMenuNode(normalizeApiRows(res), APP_OVERVIEW_MENU_NO);
+    cockpitList.value = (root?.children || [])
+      .map(mapCockpitNode)
+      .filter(item => item.name)
+      .sort((a, b) => a.order - b.order);
+  } catch (e) {
+    cockpitList.value = [];
+    uni.showToast({
+      title: e?.message || e?.msg || t('system.homeDashboardDataLoadFail'),
+      icon: 'none',
+      duration: 3000,
+    });
+  } finally {
+    loading.value = false;
+  }
+};
 
 const openCockpit = item => {
+  if (!item.url) {
+    uni.showToast({ title: t('system.reportMenuNoUrl'), icon: 'none' });
+    return;
+  }
   const title = encodeURIComponent(item.name);
   const url = encodeURIComponent(item.url);
   uni.navigateTo({
     url: `/pages/cockpit/cockpit-frame?title=${title}&url=${url}`,
   });
 };
+
+onLoad(() => {
+  loadCockpitMenus();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -102,6 +168,13 @@ const openCockpit = item => {
   line-height: 48rpx;
 }
 
+.cockpit-nav-title {
+  color: $textColor;
+  font-size: 36rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
 .cockpit-scroll {
   height: calc(100vh - 104rpx - var(--status-bar-height) - 120rpx - env(safe-area-inset-bottom));
 }
@@ -109,6 +182,13 @@ const openCockpit = item => {
 .cockpit-list {
   box-sizing: border-box;
   padding: 24rpx 16rpx 32rpx;
+}
+
+.cockpit-state {
+  min-height: 360rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cockpit-card {

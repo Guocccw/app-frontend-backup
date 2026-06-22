@@ -27,13 +27,13 @@ defineProps({
   margin: 0 24rpx 24rpx;
   background: #FFF;
   border-radius: 16rpx;
-  padding: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+  padding: 24rpx;
+  box-shadow: none;
 }
 
 .energy-card__title {
   font-size: 28rpx;
-  font-weight: 500;
+  font-weight: 600;
   color: #2F2F2F;
   margin-bottom: 32rpx;
   display: flex;

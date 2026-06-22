@@ -8,20 +8,19 @@
         v-for="(item, index) in tabList"
         :key="item.pagePath"
         class="tab-item"
-        :class="{ active: selected === index }"
+        :class="{ active: selected === index && !item.placeholder, 'tab-item--placeholder': item.placeholder }"
         @click="switchTab(index)"
       >
         <view class='tab-icon' :class="`tab-icon-${index}`">
           <image v-if='index === 0' class='icon-image' src='/static/image/tabbar/home-active.svg' mode='aspectFit'></image>
           <image v-if='index === 1' class='icon-image' src='/static/image/tabbar/todo.svg' mode='aspectFit'></image>
-          <image v-if='index === 2' class='icon-ai' src='/static/image/tabbar/ai-center.png' mode='aspectFit'></image>
           <view v-if='index === 3' class='cockpit-combo'>
             <image class='icon-image' src='/static/image/tabbar/cockpit-ring.svg' mode='aspectFit'></image>
             <image class='icon-dot' src='/static/image/tabbar/cockpit-dot.svg' mode='aspectFit'></image>
           </view>
           <image v-if='index === 4' class='icon-image' src='/static/image/tabbar/mine.svg' mode='aspectFit'></image>
         </view>
-        <text class="tab-text">{{ item.text }}</text>
+        <text v-if="!item.placeholder" class="tab-text">{{ item.text }}</text>
       </view>
     </view>
   </view>
@@ -35,8 +34,8 @@ export default {
       tabList: [
         { pagePath: '/pages/home/home', text: '首页' },
         { pagePath: '/pages/todo/todo', text: '待办' },
-        { pagePath: '/pages/ai/ai', text: 'AI' },
-        { pagePath: '/pages/cockpit/cockpit', text: '驾驶舱2' },
+        { pagePath: '__mid_button__', text: '', placeholder: true },
+        { pagePath: '/pages/cockpit/cockpit', text: '驾驶舱' },
         { pagePath: '/pages/mine/mine', text: '我的' }
       ]
     };
@@ -50,6 +49,9 @@ export default {
       this.selected = idx > -1 ? idx : 0;
     },
     switchTab(index) {
+      if (this.tabList[index]?.placeholder) {
+        return;
+      }
       if (this.selected === index) {
         return;
       }

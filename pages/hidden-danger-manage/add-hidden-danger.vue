@@ -1,7 +1,7 @@
 <template>
   <view class="hda-page hda-page--footer">
     <custom-nav-bar
-      :title="$t('device.hazardManage.registerTitle')"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"

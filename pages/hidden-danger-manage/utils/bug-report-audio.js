@@ -1,3 +1,4 @@
+import { $t } from '@/locale/index.js';
 /** 隐患登记录音：App/小程序用 uni.getRecorderManager，H5 用 MediaRecorder 降级 */
 
 import { $t } from '@/locale';
@@ -86,7 +87,12 @@ function createUniRecorderBackend({ onStarted, onStopped, onError }) {
     });
     recorderManager.onError(err => {
       onError(err);
-      uni.showToast({ title: $t('device.hazardManage.recordFail'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.380540'
+        ),
+        icon: 'none',
+      });
     });
     return recorderManager;
   };
@@ -148,7 +154,9 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
       }
       if (!canUseH5Recorder()) {
         uni.showToast({
-          title: $t('device.hazardManage.recordUnsupported'),
+          title: $t(
+            'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.a12430'
+          ),
           icon: 'none',
         });
         onError(new Error('h5 recorder unsupported'));
@@ -200,7 +208,12 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
           cleanupStream();
           mediaRecorder = null;
           onError(event);
-          uni.showToast({ title: $t('device.hazardManage.recordFail'), icon: 'none' });
+          uni.showToast({
+            title: $t(
+              'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.380540'
+            ),
+            icon: 'none',
+          });
         };
         mediaRecorder.start();
         onStarted();
@@ -213,7 +226,12 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
         starting = false;
         cleanupStream();
         onError(error);
-        uni.showToast({ title: $t('device.hazardManage.micDenied'), icon: 'none' });
+        uni.showToast({
+          title: $t(
+            'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.266d2d'
+          ),
+          icon: 'none',
+        });
       }
     },
     stop() {
@@ -264,7 +282,12 @@ function createUniPlayerBackend({ onPlayStateChange }) {
     innerAudioContext.onError(() => {
       playing = false;
       onPlayStateChange(false);
-      uni.showToast({ title: $t('device.hazardManage.playFail'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.75f45a'
+        ),
+        icon: 'none',
+      });
     });
     return innerAudioContext;
   };
@@ -330,7 +353,12 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
     htmlAudio.addEventListener('error', () => {
       playing = false;
       onPlayStateChange(false);
-      uni.showToast({ title: $t('device.hazardManage.playFail'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.75f45a'
+        ),
+        icon: 'none',
+      });
     });
     return htmlAudio;
   };
@@ -360,7 +388,12 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
         .catch(() => {
           playing = false;
           onPlayStateChange(false);
-          uni.showToast({ title: $t('device.hazardManage.playFail'), icon: 'none' });
+          uni.showToast({
+            title: $t(
+              'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.75f45a'
+            ),
+            icon: 'none',
+          });
         });
     },
     stop() {
@@ -431,7 +464,12 @@ export function createBugReportAudioRecorder(options = {}) {
       return;
     }
     if (!useUniRecorder && !canUseH5Recorder()) {
-      uni.showToast({ title: '当前环境不支持录音', icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.a12430'
+        ),
+        icon: 'none',
+      });
       return;
     }
     recorderBackend.start();

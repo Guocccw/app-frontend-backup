@@ -21,7 +21,9 @@
               <view class="atom-ring atom-ring-b"></view>
             </view>
           </view>
-          <view class="search-btn" @click="onSearch">{{ $t('system.aiSearchSearch') }}</view>
+          <view class="search-btn" @click="onSearch">
+            <text class="search-btn-txt">{{ $t('system.aiSearchSearch') }}</text>
+          </view>
         </view>
       </view>
     </view>
@@ -248,13 +250,17 @@ onLoad(() => {
   height: 58rpx;
   border-radius: 32rpx;
   background: linear-gradient(112deg, #20afff 0%, #1d64ff 100%);
-  color: #fff;
-  font-size: 26rpx;
-  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 12rpx 24rpx rgba(29, 103, 255, 0.22);
+}
+
+.search-btn-txt {
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 26rpx;
 }
 
 .tabs {

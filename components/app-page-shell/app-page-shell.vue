@@ -6,8 +6,13 @@
         :showBack="showBack"
         :bgColor="navBgColor"
         :tintColor="navTintColor"
+        :titleAlign="navTitleAlign"
         @back="onBack"
-      />
+      >
+        <template #right>
+          <slot name="nav-right"></slot>
+        </template>
+      </custom-nav-bar>
       <slot name="header"></slot>
     </view>
 
@@ -32,6 +37,10 @@ defineProps({
   navTintColor: {
     type: String,
     default: '#ffffff',
+  },
+  navTitleAlign: {
+    type: String,
+    default: 'center',
   },
   pageClass: {
     type: [String, Array, Object],

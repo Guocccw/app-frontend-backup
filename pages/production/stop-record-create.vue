@@ -1,32 +1,32 @@
 <template>
   <view class="stop-record-page">
-    <custom-nav-bar title="停机记录" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.shiftHandoverStopRecordTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view class="form-row">
-          <text class="form-label">工艺段</text>
+          <text class="form-label">{{ t('system.stopRecordSplitPath') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value">{{ pathLabel }}</text>
           </view>
         </view>
 
         <view class="form-row">
-          <text class="form-label">停机位置</text>
+          <text class="form-label">{{ t('system.stopRecordSplitEquipment') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value">{{ equipmentLabel }}</text>
           </view>
         </view>
 
         <view class="form-row-compact">
-          <text class="form-label">停机时长</text>
+          <text class="form-label">{{ t('system.stopRecordSplitDuration') }}</text>
           <view class="form-value-wrap time-value-wrap">
             <text v-for="(line, index) in stopTimeLines" :key="index" class="form-value time-value">{{ line }}</text>
           </view>
         </view>
 
         <view class="form-row selectable">
-          <text class="form-label">停机原因</text>
+          <text class="form-label">{{ t('system.stopRecordSplitReason') }}</text>
           <picker class="reason-picker" mode="selector" :range="reasonLabels" :value="reasonIndex"
             :disabled="dictStore.loading || !reasonItems.length" @change="handleReasonChange">
             <view class="form-value-wrap">
@@ -37,7 +37,7 @@
         </view>
 
         <view v-if="stopType === 'exception'" class="form-row selectable">
-          <text class="form-label">停机说明</text>
+          <text class="form-label">{{ t('system.stopRecordSplitExplain') }}</text>
           <picker class="reason-picker" mode="selector" :range="explainLabels" :value="explainIndex"
             :disabled="explainLoading || !explainItems.length" @change="handleExplainChange">
             <view class="form-value-wrap">
@@ -48,18 +48,18 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">停机说明</text>
-          <textarea v-model="form.remark" class="desc-textarea" maxlength="500" placeholder="请输入停机说明..."
+          <text class="desc-title">{{ t('system.stopRecordSplitExplain') }}</text>
+          <textarea v-model="form.remark" class="desc-textarea" maxlength="500" :placeholder="t('system.stopRecordSplitExplainPlaceholder')"
             placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
         </view>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">取消</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">{{ t('common.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleSubmit">
-        保存
+        {{ t('common.save') }}
       </button>
     </view>
   </view>
@@ -67,10 +67,13 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
+const { t } = useI18n();
 
 // Mose 开发
+
 // 存储与上下文常量
 const STOP_RECORD_STORAGE_PREFIX = 'stopRecordCreate:';
 const STOP_LOG_TYPE = '2';
@@ -107,9 +110,9 @@ const reasonIndex = computed(() => {
   return index >= 0 ? index : 0;
 });
 const reasonText = computed(() => {
-  if (dictStore.loading) return '加载中...';
-  if (!reasonItems.value.length) return '暂无停机原因';
-  return selectedReason.value ? getReasonLabel(selectedReason.value) : '请选择停机原因';
+  if (dictStore.loading) return t('common.loadingMore');
+  if (!reasonItems.value.length) return t('system.abnormalSelectorEmptyStopReason');
+  return selectedReason.value ? getReasonLabel(selectedReason.value) : t('system.stopRecordChooseReason');
 });
 
 const explainItems = computed(() => {
@@ -128,14 +131,14 @@ const explainIndex = computed(() => {
 });
 
 const explainText = computed(() => {
-  if (explainLoading.value) return '加载中...';
-  if (!explainItems.value.length) return '暂无停机说明';
-  return selectedExplain.value?.stopRemark ? selectedExplain.value.stopRemark : '请选择停机说明';
+  if (explainLoading.value) return t('common.loadingMore');
+  if (!explainItems.value.length) return t('system.stopRecordEmptyExplain');
+  return selectedExplain.value?.stopRemark ? selectedExplain.value.stopRemark : t('system.stopRecordChooseExplain');
 });
 
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' > ');
-  return areaNode.value?.name || '未填写';
+  return areaNode.value?.name || t('common.notFilled');
 });
 
 const equipmentLabel = computed(() => {
@@ -155,8 +158,9 @@ const stopTimeLines = computed(() => {
   const duration = pickFirst(stopRecord.value, ['duration', 'stopDuration']);
   const startText = formatDateTimeShort(start);
   const endText = end ? formatDateTimeShort(end) : formatDateTimeShort(calcEndTime(start, duration));
-  if (!start && !end && !duration) return ['未填写'];
-  if (startText !== '未填写' && endText !== '未填写') return [`${startText} 至`, endText];
+  const notFilled = t('common.notFilled');
+  if (!start && !end && !duration) return [notFilled];
+  if (startText !== notFilled && endText !== notFilled) return [`${startText} ${t('common.timeTo')}`, endText];
   return [`${startText} ${formatDuration(duration)}`];
 });
 
@@ -165,7 +169,7 @@ const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickFirst = (source, keys) => {
@@ -176,7 +180,7 @@ const pickFirst = (source, keys) => {
   return '';
 };
 
-const getReasonLabel = item => item?.value || item?.text || item?.key || '未命名原因';
+const getReasonLabel = item => item?.value || item?.text || item?.key || t('system.stopRecordUnnamedReason');
 
 const parseJsonOption = value => {
   if (!value) return null;
@@ -202,7 +206,7 @@ const normalizeTimestamp = value => {
 
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -215,7 +219,7 @@ const formatDateTime = value => {
 
 const formatDateTimeShort = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -241,15 +245,17 @@ const calcEndTime = (start, duration) => {
 
 const formatDuration = value => {
   const totalSeconds = Math.floor(normalizeDurationMs(value) / 1000);
-  if (!totalSeconds) return '未填写';
+  if (!totalSeconds) return t('common.notFilled');
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  if (days > 0) return `${days}d${hours}h${minutes}m`;
-  if (hours > 0) return `${hours}h${minutes}m${seconds}s`;
-  if (minutes > 0) return `${minutes}m${seconds}s`;
-  return `${seconds}s`;
+  const parts = [];
+  if (days > 0) parts.push(t('common.durationCompactDay', { days }));
+  if (hours > 0) parts.push(t('common.durationCompactHour', { hours }));
+  if (minutes > 0) parts.push(t('common.durationCompactMinute', { minutes }));
+  if (seconds > 0 || !parts.length) parts.push(t('common.durationCompactSecond', { seconds }));
+  return parts.join('');
 };
 
 const resolveInsertMan = () => {
@@ -327,19 +333,19 @@ const buildPayload = () => {
 // 业务函数
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return false;
   }
   if (!stopRecord.value?.id) {
-    uni.showToast({ title: '未获取到停机记录', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordNoRecord'), icon: 'none' });
     return false;
   }
   if (!selectedReason.value) {
-    uni.showToast({ title: '请选择停机原因', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordChooseReason'), icon: 'none' });
     return false;
   }
   if (!resolveInsertMan()) {
-    uni.showToast({ title: '未获取到用户信息', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordNoUser'), icon: 'none' });
     return false;
   }
   return true;
@@ -374,7 +380,7 @@ const loadExceptionExplains = async () => {
   } catch (error) {
     console.error('[停机记录] 加载停机异常说明失败:', error);
     explainList.value = [];
-    uni.showToast({ title: '加载停机说明失败', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
   } finally {
     explainLoading.value = false;
   }
@@ -387,20 +393,20 @@ const handleCancel = () => {
 const handleSubmit = async () => {
   if (submitting.value || !validateForm()) return;
   submitting.value = true;
-  uni.showLoading({ title: '保存中', mask: true });
+  uni.showLoading({ title: t('common.saving'), mask: true });
   try {
     await uni.$API.shiftHandover.batchUpdateStopDurations([normalizeStopDurationDTO()]);
     uni.setStorageSync('manufacturingLogCreated', true);
     if (storageKey.value) uni.removeStorageSync(storageKey.value);
     uni.hideLoading();
-    uni.showToast({ title: '保存成功', icon: 'success' });
+    uni.showToast({ title: t('common.saveSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[停机记录] 保存失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || '保存失败', icon: 'none' });
+    uni.showToast({ title: error?.message || t('common.saveFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -437,7 +443,7 @@ onLoad(async options => {
     await loadExceptionExplains();
   } catch (error) {
     console.error('[停机记录] 加载停机原因字典失败:', error);
-    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+    uni.showToast({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
   }
 });
 </script>

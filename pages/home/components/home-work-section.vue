@@ -1,20 +1,11 @@
 <template>
   <view id="work-tabs-anchor"></view>
   <view v-if="isWorkTabsFixed" class="work-tabs-placeholder"></view>
-  <view
-    id="work-tabs-sticky"
-    class="work-tabs-sticky"
-    :class="{ 'work-tabs-fixed': isWorkTabsFixed }"
-    :style="workTabsFixedStyle"
-  >
+  <view id="work-tabs-sticky" class="work-tabs-sticky" :class="{ 'work-tabs-fixed': isWorkTabsFixed }"
+    :style="workTabsFixedStyle">
     <view class="work-tabs" :style="workTabsBgStyle">
-      <view
-        class="work-tab"
-        :class="{ active: activeWorkTab === tab.key }"
-        v-for="tab in workTabs"
-        :key="tab.key"
-        @click="onTabClick(tab.key)"
-      >
+      <view class="work-tab" :class="{ active: activeWorkTab === tab.key }" v-for="tab in workTabs" :key="tab.key"
+        @click="onTabClick(tab.key)">
         <text class="work-tab-label">{{ tab.label }}</text>
         <view v-if="shouldShowTabCount(tab.count)" class="badge">{{ formatCount(tab.count) }}</view>
       </view>
@@ -22,13 +13,8 @@
   </view>
   <view class="work-region">
     <view v-if="showMessageFilters" class="message-filter-tabs">
-      <view
-        class="message-filter-tab"
-        :class="{ active: activeMessageFilter === item.key }"
-        v-for="item in messageFilterTabs"
-        :key="item.key"
-        @click="onMessageFilterClick(item.key)"
-      >
+      <view class="message-filter-tab" :class="{ active: activeMessageFilter === item.key }"
+        v-for="item in messageFilterTabs" :key="item.key" @click="onMessageFilterClick(item.key)">
         <text>{{ item.label }}</text>
       </view>
     </view>
@@ -59,13 +45,9 @@
       </view>
     </view>
     <view class="task-loadmore" v-if="!isFirstPageLoading">
-      <u-loadmore
-        :status="loadMoreStatus"
-        :loadmore-text="$t('system.homeTaskLoadMore')"
-        :loading-text="$t('system.homeTaskLoading')"
-        :nomore-text="$t('system.homeTaskNoMore')"
-        @loadmore="onLoadMore"
-      />
+      <u-loadmore :status="loadMoreStatus" :loadmore-text="$t('system.homeTaskLoadMore')"
+        :loading-text="$t('system.homeTaskLoading')" :nomore-text="$t('system.homeTaskNoMore')"
+        @loadmore="onLoadMore" />
     </view>
     <view v-if="isFirstPageLoading" class="task-skeleton-mask">
       <view class="task-list task-list-mask">
@@ -168,15 +150,18 @@ const shouldShowTabCount = value => {
   padding: 0;
   background: #eef3f7;
 }
+
 .work-tabs-fixed {
   position: fixed;
   left: 0rpx;
   right: 0rpx;
   z-index: 1000;
 }
+
 .work-tabs-placeholder {
   height: 80rpx;
 }
+
 .work-tabs {
   display: flex;
   align-items: center;
@@ -187,6 +172,7 @@ const shouldShowTabCount = value => {
   width: 100%;
   box-sizing: border-box;
 }
+
 .work-tab {
   position: relative;
   flex: 1 1 0;
@@ -202,15 +188,18 @@ const shouldShowTabCount = value => {
   margin-left: 0;
   z-index: 1;
 }
+
 .work-tab:first-child {
   margin-left: 0;
 }
+
 .work-tab.active {
   background: transparent;
   color: $textColor;
   font-weight: 500;
   z-index: 3;
 }
+
 .work-tab::after {
   content: '';
   position: absolute;
@@ -222,9 +211,11 @@ const shouldShowTabCount = value => {
   border-radius: 8rpx;
   background: transparent;
 }
+
 .work-tab.active::after {
   background: $mainColor;
 }
+
 .badge {
   position: relative;
   min-width: 48rpx;
@@ -241,13 +232,16 @@ const shouldShowTabCount = value => {
   justify-content: center;
   flex-shrink: 0;
 }
+
 .work-tab-label {
   line-height: 32rpx;
   white-space: nowrap;
 }
+
 .work-region {
   position: relative;
 }
+
 .message-filter-tabs {
   display: flex;
   align-items: center;
@@ -255,6 +249,7 @@ const shouldShowTabCount = value => {
   padding: 20rpx 48rpx 0;
   background: #eef3f7;
 }
+
 .message-filter-tab {
   min-width: 96rpx;
   height: 44rpx;
@@ -267,30 +262,37 @@ const shouldShowTabCount = value => {
   text-align: center;
   box-sizing: border-box;
 }
+
 .message-filter-tab.active {
   border-color: #2f7ff7;
   color: #2f7ff7;
   background: #ffffff;
 }
+
 .task-list {
   padding: 20rpx 20rpx 0;
 }
+
 .task-loadmore {
   padding: 16rpx 20rpx 0;
 }
+
 .task-skeleton-mask {
   position: absolute;
   inset: 0;
   background: #eef3f7;
   z-index: 5;
 }
+
 .task-list-mask {
   padding-top: 20rpx;
 }
+
 .task-card-skeleton {
   height: auto;
   min-height: 224rpx;
 }
+
 .task-card {
   margin-bottom: 20rpx;
   min-height: 198rpx;
@@ -304,16 +306,19 @@ const shouldShowTabCount = value => {
   box-shadow: 0 8rpx 20rpx 0 #0000000a;
   box-sizing: border-box;
 }
+
 .task-title-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .task-title {
   color: $textColor;
   font-size: 30rpx;
   font-weight: 600;
 }
+
 .task-tag {
   position: absolute;
   top: 0;
@@ -326,18 +331,22 @@ const shouldShowTabCount = value => {
   background-repeat: no-repeat;
   background-position: center;
 }
+
 .task-meta {
   margin-top: 16rpx;
   font-size: 24rpx;
   display: flex;
   gap: 40rpx;
 }
+
 .task-meta-label {
   color: #666666;
 }
+
 .task-meta-value {
   color: #333333;
 }
+
 .task-divider {
   margin-top: 24rpx;
   margin-bottom: 22rpx;
@@ -345,6 +354,7 @@ const shouldShowTabCount = value => {
   height: 2rpx;
   background: #eeeeee80;
 }
+
 .task-time {
   display: flex;
   align-items: center;
@@ -353,6 +363,7 @@ const shouldShowTabCount = value => {
   color: #666666;
   font-size: 24rpx;
 }
+
 .task-time-text {
   line-height: 24rpx;
   display: flex;
@@ -360,10 +371,12 @@ const shouldShowTabCount = value => {
   justify-content: center;
   gap: 10rpx;
 }
+
 .task-time-icon {
   color: #333333;
   font-size: 26rpx;
 }
+
 .task-time-text-value {
   color: #666666;
   font-size: 24rpx;

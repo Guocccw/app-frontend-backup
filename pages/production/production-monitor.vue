@@ -10,7 +10,7 @@
       <view class="monitor-back" @click="goBack">
         <u-icon name="arrow-left" color="#1f2d4d" size="20"></u-icon>
       </view>
-      <text class="monitor-title">生产监控</text>
+      <text class="monitor-title">{{ t('system.productionMonitorTitle') }}</text>
       <view class="monitor-refresh" @click="loadMenus">
         <u-icon name="reload" color="#52627a" size="18"></u-icon>
       </view>
@@ -20,7 +20,7 @@
       <scroll-view scroll-x class="breadcrumb-scroll" :show-scrollbar="false">
         <view class="breadcrumb-list">
           <view class="breadcrumb-item" hover-class="breadcrumb-item--hover" @click="backToRoot">
-            <text class="breadcrumb-text">生产监控</text>
+            <text class="breadcrumb-text">{{ t('system.productionMonitorTitle') }}</text>
           </view>
           <template v-for="(item, index) in navList" :key="item.key">
             <text class="breadcrumb-separator">/</text>
@@ -34,11 +34,11 @@
 
     <view v-if="loading" class="state-panel">
       <u-loading-icon color="#1677ff" size="30"></u-loading-icon>
-      <text class="state-text">正在加载菜单...</text>
+      <text class="state-text">{{ t('system.productionMonitorLoading') }}</text>
     </view>
 
     <view v-else-if="list.length === 0" class="state-panel">
-      <u-empty mode="list" text="暂无生产监控菜单"></u-empty>
+      <u-empty mode="list" :text="t('system.productionMonitorEmpty')"></u-empty>
     </view>
 
     <scroll-view v-else scroll-y class="monitor-scroll">
@@ -51,8 +51,7 @@
           </view>
           <view class="monitor-row-body">
             <text class="monitor-row-title">{{ item.name }}</text>
-            <text class="monitor-row-subtitle">{{ hasChildren(item) ? `${item.children.length} 个子项` : '点击打开监控画面'
-              }}</text>
+            <text class="monitor-row-subtitle">{{ hasChildren(item) ? t('system.productionMonitorChildrenCount', { count: item.children.length }) : t('system.productionMonitorOpenFrame') }}</text>
           </view>
           <u-icon name="arrow-right" color="#9aa8c7" size="18"></u-icon>
         </view>
@@ -200,11 +199,11 @@ const buildMonitorUrl = item => {
 const openMonitorFrame = item => {
   const url = buildMonitorUrl(item);
   if (!url) {
-    uni.showToast({ title: '未配置监控画面地址', icon: 'none' });
+    uni.showToast({ title: t('system.productionMonitorNoUrl'), icon: 'none' });
     return;
   }
   uni.navigateTo({
-    url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.name || '监控画面')}&url=${encodeURIComponent(url)}&showBall=false`,
+    url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.name || t('system.productionMonitorFallbackTitle'))}&url=${encodeURIComponent(url)}&showBall=false`,
   });
 };
 
@@ -233,7 +232,7 @@ const loadMenus = async () => {
     list.value = [];
     navList.value = [];
     uni.showToast({
-      title: e?.message || e?.msg || '生产监控菜单加载失败',
+      title: e?.message || e?.msg || t('system.productionMonitorLoadFail'),
       icon: 'none',
       duration: 3000,
     });

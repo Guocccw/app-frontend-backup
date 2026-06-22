@@ -14,7 +14,11 @@
           class="fip-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('device.hazardManage.faultSearchPh')"
+          :placeholder="
+            $t(
+              'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.2daa96'
+            )
+          "
           placeholder-class="fip-search-ph"
           @confirm="onSearchConfirm"
         />
@@ -34,7 +38,11 @@
           <view v-else-if="!list.length && finished" class="fip-empty">
             <u-empty
               mode="list"
-              :text="$t('device.hazardManage.faultEmpty')"
+              :text="
+                $t(
+                  'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.8fec8c'
+                )
+              "
               margin-top="80"
             />
           </view>
@@ -63,10 +71,12 @@
             </view>
             <view v-if="list.length" class="fip-load-more">
               <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
-                $t('device.loading')
+                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
               }}</text>
               <text v-else-if="finished" class="fip-load-more-txt">{{
-                $t('device.repairNoMore')
+                $t(
+                  'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147'
+                )
               }}</text>
             </view>
           </template>
@@ -80,7 +90,11 @@
           :hover-stay-time="100"
           @click="onConfirm"
         >
-          <text class="fip-confirm-btn-txt">{{ $t('common.confirm') }}</text>
+          <text class="fip-confirm-btn-txt">{{
+            $t(
+              'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5'
+            )
+          }}</text>
         </view>
       </view>
     </view>
@@ -88,9 +102,10 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
-import { $t } from '@/locale';
+const { t } = useI18n();
 
 const props = defineProps({
   show: {
@@ -251,7 +266,9 @@ const fetchFaultList = async (isRefresh = false) => {
   } catch (err) {
     console.error('[fault-info-picker] load failed', err);
     uni.showToast({
-      title: $t('device.hazardManage.faultLoadFail'),
+      title: t(
+        'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.395787'
+      ),
       icon: 'none',
     });
     if (currentPage.value === 0) {

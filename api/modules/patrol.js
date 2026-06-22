@@ -1,56 +1,36 @@
-import { GET, POST } from '../service.js';
+import { GET, POST, UPLOAD } from '../service.js';
 
-/** 待检/已检/漏检分组列表（按巡检计划分组） */
-export const queryOpexPatrolList = async (data = {}) => {
-  return POST('/imom-business-patrol/w/patrolTasks/queryOpexPatrolList', data);
-};
-
-/** 待检/漏检等 OPEX 任务数量统计 */
-export const countPatrolOpex = async (data = {}) => {
-  return POST('/imom-business-patrol/w/stas/countPatrolOpex', data);
-};
-
-/** 按计划与设备查询巡检任务列表（详情页多方案分组） */
-export const listPatrolByParams = async (data = {}) => {
-  return POST('/imom-business-patrol/w/patrolTasks/listPatrolByParams', data);
-};
-
-/** 设备待检任务（无计划维度） */
-export const listTopatrolByEqt = async (eqtId, query = {}) => {
-  const params = new URLSearchParams({
-    isNow: 'true',
-    isSort: 'true',
-    ...query,
-  });
+export const getEqtPatrolSchemes = async id => {
   return GET(
-    `/imom-business-patrol/w/patrolTasks/${eqtId}/listTopatrolByEqt?${params.toString()}`
+    `/imom-business-patrol/w/eqtPatrolSchemes/${id}/listEqtPatrolSchemeByEqt`
   );
 };
 
-/** 巡检任务详情 */
-export const getPatrolTask = async id => {
-  return GET(`/imom-business-patrol/w/patrolTasks/${id}/get`);
-};
-
-/** 设备运行状态 */
-export const findEqtRunningStatus = async eqtId => {
+export const getTopatrolByEqt = async id => {
   return GET(
-    `/imom-business-equipment/w/factoryObjectParams/${eqtId}/findEqtRunningStatus`
+    `/imom-business-patrol/w/patrolTasks/${id}/listTopatrolByEqt?isNow=true&isSort=true`
   );
 };
 
-/** 隐患/在途工单警告类型 */
-export const queryBugReportViewType = async eqtId => {
-  return POST(
-    `/imom-business-equipment/w/bugReports/queryBugReportViewType/${eqtId}`,
-    {}
-  );
+export const submitPatrolTask = async (data = {}) => {
+  return POST('/imom-business-patrol/w/patrolTasks/pda/submitTask', data);
 };
 
-/** 隐患/在途工单警告明细 */
-export const queryBugReportRecent = async (eqtId, bugReportViewTypeEnum) => {
-  return POST(
-    `/imom-business-equipment/w/bugReports/queryBugReportRecent/${eqtId}/${bugReportViewTypeEnum}/3`,
-    {}
+export const getRealTimeByObjParam = async (data = []) => {
+  return POST('/imom-business-datacenter/w/fetchData/realTimeByObjParam', data);
+};
+
+export const uploadPatrolTaskAttachment = async (params = {}) => {
+  return UPLOAD(
+    '/file/leapower-oss/upload/imom-business-patrol/opPatrolTask?',
+    params,
+    {
+      timeout: 120000,
+      hideLoading: true,
+      header: {
+        'terminal-type': 'OPEX',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    }
   );
 };

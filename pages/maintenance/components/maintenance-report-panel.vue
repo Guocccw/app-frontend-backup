@@ -28,8 +28,10 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 import * as echarts from 'echarts';
+const { t } = useI18n();
 
 const props = defineProps({
   stat: {
@@ -48,17 +50,17 @@ const reportCounts = computed(() => ({
 }));
 
 const legend = computed(() => [
-  { key: 'SOON', label: '即将到期', value: reportCounts.value.soon, color: '#1ec7c3' },
-  { key: 'EXPIRED', label: '已到期', value: reportCounts.value.expired, color: '#7d6df2' },
-  { key: 'FINISHED', label: '已完工', value: reportCounts.value.finished, color: '#2d7cff' },
+  { key: 'SOON', label: t('device.maintStatSoonExpired'), value: reportCounts.value.soon, color: '#1ec7c3' },
+  { key: 'EXPIRED', label: t('device.maintStatExpired'), value: reportCounts.value.expired, color: '#7d6df2' },
+  { key: 'FINISHED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), value: reportCounts.value.finished, color: '#2d7cff' },
 ]);
 
 const summaryCards = computed(() => {
   const { total, expired, soon } = reportCounts.value;
   return [
-    { key: 'ALL', label: '全部', value: total },
-    { key: 'EXPIRED', label: '已过期', value: expired },
-    { key: 'SOON', label: '即将到期', value: soon },
+    { key: 'ALL', label: t('device.all'), value: total },
+    { key: 'EXPIRED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.352e3c'), value: expired },
+    { key: 'SOON', label: t('device.maintStatSoonExpired'), value: soon },
   ];
 });
 

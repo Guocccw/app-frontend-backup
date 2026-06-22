@@ -1,6 +1,6 @@
 <template>
   <view class="manufacturing-log-view-page">
-    <custom-nav-bar title="生产记事" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="t('system.manufacturingLogViewTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="detail-panel">
@@ -12,8 +12,8 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="bottom-btn" hover-class="btn-hover" :disabled="deleting" @tap="handleDelete">删除</button>
-      <button class="bottom-btn" hover-class="btn-hover" @tap="handleEdit">编辑</button>
+      <button class="bottom-btn" hover-class="btn-hover" :disabled="deleting" @tap="handleDelete">{{ t('common.delete') }}</button>
+      <button class="bottom-btn" hover-class="btn-hover" @tap="handleEdit">{{ t('common.edit') }}</button>
     </view>
 
     <custom-global-modal />
@@ -23,8 +23,10 @@
 <script setup>
 // Mose 开发
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
+const { t } = useI18n();
 
 // 存储与上下文常量
 const STORAGE_PREFIX = 'manufacturingLogView:';
@@ -42,7 +44,7 @@ const valueOrFallback = (...values) => {
   for (const value of values) {
     if (value !== undefined && value !== null && value !== '') return value;
   }
-  return '未填写';
+  return t('common.notFilled');
 };
 
 const pickFirst = (source, keys) => {
@@ -63,7 +65,7 @@ const normalizeTimestamp = value => {
 
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
-  if (timestamp === null) return '未填写';
+  if (timestamp === null) return t('common.notFilled');
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -76,11 +78,11 @@ const formatDateTime = value => {
 
 const formatRecordType = value => {
   const dict = {
-    '1': '生产记事',
-    '3': '异常填报',
+    '1': t('system.manufacturingLogRecordTypeShift'),
+    '3': t('system.manufacturingLogRecordTypeAbnormal'),
   };
   const key = value !== undefined && value !== null ? String(value) : '';
-  return dict[key] || valueOrFallback(value, '生产记事');
+  return dict[key] || valueOrFallback(value, t('system.manufacturingLogRecordTypeShift'));
 };
 
 const parseJsonOption = value => {
@@ -118,15 +120,15 @@ const contentLabel = computed(() => valueOrFallback(
 ));
 
 const detailItems = computed(() => [
-  { key: 'path', label: '工艺段', value: pathLabel.value },
+  { key: 'path', label: t('system.manufacturingLogFieldPath'), value: pathLabel.value },
   {
     key: 'time',
-    label: '生产记事时间',
+    label: t('system.manufacturingLogFieldTime'),
     value: formatDateTime(pickFirst(record.value, ['shiftTime', 'handoverTime', 'createTime', 'insertTime', 'updateTime', 'createdDate'])),
   },
-  { key: 'type', label: '生产记事类型', value: formatRecordType(record.value?.recordType ?? record.value?.logType) },
-  { key: 'content', label: '生产记事内容', value: contentLabel.value },
-  { key: 'operator', label: '操作员', value: operatorLabel.value },
+  { key: 'type', label: t('system.manufacturingLogFieldType'), value: formatRecordType(record.value?.recordType ?? record.value?.logType) },
+  { key: 'content', label: t('system.manufacturingLogFieldContent'), value: contentLabel.value },
+  { key: 'operator', label: t('system.manufacturingLogFieldOperator'), value: operatorLabel.value },
 ]);
 
 // 业务函数
@@ -140,7 +142,7 @@ const hydrateFromStorage = key => {
 
 const handleEdit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return;
   }
   uni.setStorageSync(EDIT_RECORD_KEY, {
@@ -155,34 +157,34 @@ const handleEdit = () => {
 const handleDelete = async () => {
   const recordId = String(record.value?.id || '');
   if (!recordId) {
-    uni.showToast({ title: '未获取到记录ID', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoRecordId'), icon: 'none' });
     return;
   }
   if (deleting.value) return;
 
   const res = await showConfirmModal({
-    title: '确认删除',
-    content: '确定要删除该生产记事记录吗？',
-    cancelText: '取消',
-    confirmText: '删除',
+    title: t('common.confirmDelete'),
+    content: t('system.manufacturingLogDeleteConfirm'),
+    cancelText: t('common.cancel'),
+    confirmText: t('common.delete'),
     confirmColor: '#e5484d',
   });
   if (!res.confirm) return;
 
   deleting.value = true;
-  uni.showLoading({ title: '删除中', mask: true });
+  uni.showLoading({ title: t('common.deleting'), mask: true });
   try {
     await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: '删除成功', icon: 'success' });
+    uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[生产记事查看] 删除失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: getErrorMessage(error) || '删除失败', icon: 'none' });
+    uni.showToast({ title: getErrorMessage(error) || t('common.deleteFail'), icon: 'none' });
   } finally {
     deleting.value = false;
   }

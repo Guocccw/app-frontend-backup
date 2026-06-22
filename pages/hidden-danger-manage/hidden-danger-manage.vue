@@ -1,14 +1,35 @@
 <template>
   <view class="hd-page">
-    <hidden-danger-list-header v-model:search-keyword="searchKeyword" :tabs="tabs" :active-tab-index="activeTabIndex"
-      :filter-visible="filterVisible" :status-options="statusOptions" :is-status-active="isDraftStatusActive"
-      @search="onSearchConfirm" @scan="onScanTap" @tab-change="onTabChange" @filter-open="onFilterTap"
-      @select-status="onSelectStatus" @filter-reset="onFilterReset" @filter-confirm="onFilterConfirm" />
+    <hidden-danger-list-header
+      v-model:search-keyword="searchKeyword"
+      :tabs="tabs"
+      :active-tab-index="activeTabIndex"
+      :filter-visible="filterVisible"
+      :status-options="statusOptions"
+      :is-status-active="isDraftStatusActive"
+      @search="onSearchConfirm"
+      @scan="onScanTap"
+      @tab-change="onTabChange"
+      @filter-open="onFilterTap"
+      @select-status="onSelectStatus"
+      @filter-reset="onFilterReset"
+      @filter-confirm="onFilterConfirm"
+    />
 
-    <hidden-danger-list-panel :record-list="recordList" :loading="loading" :load-more-loading="loadMoreLoading"
-      :no-more="noMore" :refresher-triggered="refresherTriggered" :filter-visible="filterVisible"
-      :get-status-label="getStatusLabel" @load-more="loadMore" @refresh="onPullRefresh"
-      @refresh-restore="onRefreshRestore" @card-click="onCardClick" @close-filter="closeFilter" />
+    <hidden-danger-list-panel
+      :record-list="recordList"
+      :loading="loading"
+      :load-more-loading="loadMoreLoading"
+      :no-more="noMore"
+      :refresher-triggered="refresherTriggered"
+      :filter-visible="filterVisible"
+      :get-status-label="getStatusLabel"
+      @load-more="loadMore"
+      @refresh="onPullRefresh"
+      @refresh-restore="onRefreshRestore"
+      @card-click="onCardClick"
+      @close-filter="closeFilter"
+    />
 
     <hidden-danger-create-fab v-if="showCreateFab" @create="onCreateTap" />
   </view>

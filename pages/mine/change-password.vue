@@ -74,7 +74,7 @@ const userStore = userInfoStore();
 
 
 // 用户名
-const userName = computed(() => userStore.userInfo?.personName || '未知用户');
+const userName = computed(() => userStore.userInfo?.personName || $t('common.unknownUser'));
 
 // 表单数据
 const form = reactive({

@@ -1,7 +1,9 @@
+import { $t } from '@/locale/index.js';
+
 /** 工作流进度来源标识，与旧版 prohistorywf 一致 */
 export const BUG_REPORT_PROGRESS_SOURCE = 'BUGREPORT';
 
-const MODULE_TITLE = '设备隐患';
+const MODULE_TITLE = $t('ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.c079ef');
 
 /** 格式化为 yyyy/MM/dd HH:mm */
 export const formatProgressTime = value => {

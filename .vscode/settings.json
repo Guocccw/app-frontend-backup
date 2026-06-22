@@ -9,6 +9,9 @@
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
   "files.insertFinalNewline": true,
+  "loccy.sourceLocale": "zh-CN",
+  "loccy.annotations.previewLocale": "zh-CN",
+  "loccy.annotations.minMissingLocalesToDisplay": 0,
 
   "prettier.configPath": ".prettierrc",
   "prettier.useEditorConfig": true,
@@ -20,7 +23,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[vue]": {
-    "editor.defaultFormatter": "Vue.volar"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
@@ -38,4 +41,3 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   }
 }
-

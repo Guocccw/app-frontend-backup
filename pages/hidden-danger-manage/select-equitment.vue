@@ -77,12 +77,13 @@
       </template>
 
       <view class="eqt-list-bottom" />
-    </scroll-view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { nextTick, ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { $t } from '@/locale';
@@ -91,15 +92,11 @@ import { $t } from '@/locale';
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
 const userStore = userInfoStore();
+const pagingRef = ref(null);
 const pageSize = 10;
 
 const keyword = ref('');
 const list = ref([]);
-const currentPage = ref(0);
-const noMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
 const selectedId = ref('');
 const orgId = ref('');
 
@@ -123,7 +120,7 @@ const normalizeItem = row => ({
   areaName: row.areaName || row.area?.name || '',
 });
 
-const buildEquipmentParams = () => {
+const buildEquipmentParams = (pageIndex = 0) => {
   const children = [
     {
       property: 'orgId',
@@ -169,7 +166,7 @@ const buildEquipmentParams = () => {
   return {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
-      page: currentPage.value,
+      page: pageIndex,
       size: pageSize,
     },
     condition: {
@@ -186,8 +183,8 @@ const buildEquipmentParams = () => {
     },
   };
 };
-/** @param {boolean} isRefresh  true：首屏/搜索/下拉刷新；false：触底加载下一页 */
-const fetchList = async (isRefresh = false) => {
+
+const queryList = async (pageNo, pageSize) => {
   if (!orgId.value) {
     uni.showToast({
       title: $t('device.repairTaskOrgMissing'),
@@ -201,35 +198,12 @@ const fetchList = async (isRefresh = false) => {
   } else if (noMore.value || loadMoreLoading.value || listLoading.value) {
     return;
   }
-
-  if (isRefresh) {
-    listLoading.value = !isRefreshing.value;
-  } else {
-    loadMoreLoading.value = true;
-  }
-
   try {
     const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(
       buildEquipmentParams()
     );
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
-    if (isRefresh || currentPage.value === 0) {
-      list.value = rows;
-    } else {
-      list.value = [...list.value, ...rows];
-    }
-    const pageable = res.pageable || {};
-    const totalPages = pageable.totalPages ?? 0;
-    noMore.value =
-      pageable.last === true ||
-      rows.length < pageSize ||
-      (totalPages > 0 && currentPage.value >= totalPages - 1);
-    // 用接口返回的当前页同步下一页，避免 loadMore 预自增导致跳页/重复
-    if (Number.isFinite(Number(pageable.number))) {
-      currentPage.value = Number(pageable.number) + 1;
-    } else if (rows.length >= pageSize) {
-      currentPage.value += 1;
-    }
+    pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
     if (isRefresh) {
@@ -257,16 +231,9 @@ const onRefresh = async () => {
   }
 };
 
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-  await fetchList(false);
-};
+// const loadList = () => {
+//   pagingRef.value?.reload();
+// };
 
 const onSearchInput = () => {
   if (searchTimer) {

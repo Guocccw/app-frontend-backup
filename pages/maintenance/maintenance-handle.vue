@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    title="待完工保养任务"
+    :title="$t('device.maintenance.maintenanceMaintenanceHandle.25a363')"
     page-class="maintenance-handle-page"
     header-class="maintenance-handle-header"
     nav-bg-color="#ffffff"
@@ -11,21 +11,21 @@
       <view class="task-panel">
         <view class="equipment-title">{{ equipmentTitle }}</view>
         <view class="info-row">
-          <text class="info-label">任务编号</text>
+          <text class="info-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.5e4bb9') }}</text>
           <text class="info-value">{{ displayTask.code }}</text>
         </view>
         <view class="info-row clickable" @click="openFinishTimePicker">
-          <text class="info-label required">完工时间</text>
+          <text class="info-label required">{{ $t('device.inspectionFinishTime') }}</text>
           <text class="info-value">{{ finishTime }}</text>
           <uni-icons type="right" size="18" color="#b7b7b7" />
         </view>
 
         <view class="desc-field">
-          <text class="desc-title">完工说明</text>
+          <text class="desc-title">{{ $t('device.repairBatchCompleteDesc') }}</text>
           <textarea
             v-model="completeDesc"
             class="desc-textarea"
-            placeholder="请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报"
+            :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.21f0a3')"
             placeholder-class="desc-placeholder"
             maxlength="500"
             auto-height
@@ -35,11 +35,11 @@
         <view class="quick-actions">
           <button class="quick-button" @click="chooseImage">
             <uni-icons type="camera-filled" size="18" color="#2378ff" />
-            <text>上传照片</text>
+            <text>{{ $t('device.repairPendingExecUploadPhoto') }}</text>
           </button>
           <button class="quick-button" @click="recordVoice">
             <uni-icons type="mic-filled" size="18" color="#2378ff" />
-            <text>语音录入</text>
+            <text>{{ $t('device.repairPendingExecVoiceInput') }}</text>
           </button>
         </view>
 
@@ -53,23 +53,23 @@
         </view>
       </view>
 
-      <view class="section-title">保养项目列表</view>
+      <view class="section-title">{{ $t('device.repairTaskMaintItemList') }}</view>
 
       <view v-if="maintItems.length" class="item-list">
         <view v-for="(item, index) in maintItems" :key="item.localKey || index" class="maint-item">
           <view class="item-row item-head">
             <view class="dot-label">
               <text class="blue-dot"></text>
-              <text class="item-label">保养项目</text>
+              <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceHandle.e47549') }}</text>
             </view>
             <text class="item-value">{{ item.name }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">部位</text>
+            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
             <text class="item-value">{{ item.part }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">润滑点数</text>
+            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.0e3cd8') }}</text>
             <text class="item-value">{{ item.pointCount }}</text>
           </view>
           <view
@@ -77,20 +77,20 @@
             :key="material.localKey || materialIndex"
             class="material-row"
           >
-            <text class="material-label">物料{{ materialIndex + 1 }}</text>
+            <text class="material-label">{{ $t('device.maintenance.materialIndex', { index: materialIndex + 1 }) }}</text>
             <view class="material-content">
-              <text :class="['material-name', { muted: !material.name }]">{{ material.name || '请选择' }}</text>
+              <text :class="['material-name', { muted: !material.name }]">{{ material.name || $t('device.repairTaskPleaseSelect') }}</text>
               <input
                 v-model="material.amount"
                 class="material-dose-input"
                 type="digit"
-                :placeholder="material.unit ? `数量(${material.unit})` : '请输入数量'"
+                :placeholder="material.unit ? $t('device.maintenance.quantityWithUnit', { unit: material.unit }) : $t('device.maintenance.inputQuantity')"
               />
             </view>
           </view>
         </view>
       </view>
-      <view v-else class="empty-items">暂无保养项目</view>
+      <view v-else class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
 
       <view class="bottom-spacer"></view>
     </scroll-view>
@@ -112,9 +112,11 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import { API } from '@/api';
+const { t } = useI18n();
 
 const taskId = ref('');
 const rawTask = ref({});
@@ -148,7 +150,7 @@ async function loadDetail() {
     console.warn('[待完工保养任务] 加载详情失败:', error);
     rawTask.value = {};
     maintItems.value = [];
-    uni.showToast({ title: '任务详情加载失败', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDetail.594599'), icon: 'none' });
   }
 }
 
@@ -235,16 +237,16 @@ function removePhoto(index) {
 }
 
 function recordVoice() {
-  uni.showToast({ title: '语音录入待接入', icon: 'none' });
+  uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.e15cf2'), icon: 'none' });
 }
 
 async function completeTask() {
   if (!taskId.value) {
-    uni.showToast({ title: '缺少任务ID', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.bfc92a'), icon: 'none' });
     return;
   }
   if (!finishTime.value) {
-    uni.showToast({ title: '请选择完工时间', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.31d336'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -264,11 +266,11 @@ async function completeTask() {
         },
       });
     }
-    uni.showToast({ title: '完工成功', icon: 'success' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.8f8764'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
     console.error('[待完工保养任务] 完工失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || '完工失败，请稍后重试', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('device.maintenance.maintenanceMaintenanceHandle.eace1c'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

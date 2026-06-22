@@ -7,7 +7,9 @@
     }"
   >
     <custom-nav-bar
-      :title="$t('device.hazardManage.infoTitle')"
+      :title="
+        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d')
+      "
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"

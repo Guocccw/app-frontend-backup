@@ -12,7 +12,9 @@
   ],
   "scripts": {
     "dev:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni -p h5",
-    "build:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni build -p h5"
+    "build:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni build -p h5",
+    "build:apk": "./scripts/build-apk.sh",
+    "install:apk": "./scripts/install-apk.sh"
   },
   "dcloudext": {
     "sale": {
@@ -110,7 +112,9 @@
   "devDependencies": {
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-1000920260514001",
     "cross-env": "^7.0.3",
+    "prettier": "^3.8.4",
     "sass": "^1.79.6",
+    "unplugin-auto-import": "^21.0.0",
     "vite": "^8.0.16"
   }
 }

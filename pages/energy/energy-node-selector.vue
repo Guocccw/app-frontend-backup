@@ -1,9 +1,14 @@
 <template>
-  <view class="node-selector-page">
-    <custom-nav-bar title="选择范围" bg-color="#ffffff" tint-color="#111111" :blur="false" />
-
+  <app-page-shell
+    :title="$t('energy.energyEnergyElectricityAnalysis.bedee8')"
+    page-class="app-energy-page node-selector-page"
+    header-class="app-energy-page__header node-selector-page__header"
+    nav-tint-color="#2F2F2F"
+    nav-title-align="left"
+    @back="goBack"
+  >
     <view class="breadcrumb">
-      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">全部</text>
+      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ $t('energy.energyEnergyElectricityAnalysis.6354ca') }}</text>
       <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
         / {{ node.name }}
       </text>
@@ -12,31 +17,35 @@
     <view v-if="currentNode" class="current-card">
       <view class="current-main">
         <text class="current-title">{{ currentNode.name }}</text>
-        <text class="current-subtitle">当前层级 · {{ currentNode.type || 'ORG' }}</text>
+        <text class="current-subtitle">{{ $t('energy.currentLevel', { type: currentNode.type || 'ORG' }) }}</text>
       </view>
-      <view class="select-btn" @tap="selectNode(currentNode)">选择此节点</view>
+      <view class="select-btn" @tap="selectNode(currentNode)">{{ $t('energy.energyEnergyNodeSelector.3583cc') }}</view>
     </view>
 
     <scroll-view scroll-y class="selector-list">
-      <view v-if="loading" class="empty-state">加载中...</view>
-      <view v-else-if="!currentChildren.length" class="empty-state">暂无下级节点</view>
+      <view v-if="loading" class="empty-state">{{ $t('energy.energyEnergyCompareDetail.b5d12f') }}</view>
+      <view v-else-if="!currentChildren.length" class="empty-state">{{ $t('energy.energyEnergyElectricityAnalysis.65fee0') }}</view>
 
       <view v-for="node in currentChildren" :key="node.id" class="selector-row">
         <view class="selector-main" @tap="enterNode(node)">
           <text class="selector-title">{{ node.name }}</text>
-          <text class="selector-subtitle">{{ node.children?.length ? '点击进入下一级' : '无下级节点' }}</text>
+          <text class="selector-subtitle">{{ node.children?.length ? $t('energy.enterNextLevel') : $t('energy.noChildNode') }}</text>
         </view>
         <view class="row-actions">
-          <view class="select-btn small" @tap.stop="selectNode(node)">选择</view>
+          <view class="select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.energyEnergyElectricityAnalysis.7c352c') }}</view>
           <uni-icons v-if="node.children?.length" type="right" size="18" color="#98a2b3" @tap="enterNode(node)" />
         </view>
       </view>
     </scroll-view>
-  </view>
+  </app-page-shell>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, ref } from 'vue'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+const { t } = useI18n();
 const SELECTION_KEY = 'energyNodeSelection'
 
 const orgId = ref('')
@@ -46,6 +55,10 @@ const source = ref('')
 const loading = ref(false)
 const treeRoot = ref(null)
 const pickerPath = ref([])
+
+const goBack = () => {
+  uni.navigateBack()
+}
 
 const currentNode = computed(() => {
   if (!treeRoot.value) return null
@@ -65,7 +78,7 @@ const normalizeTree = node => {
   const type = normalizeNodeType(node.type || node.nodeType || node.data?.type || node.data?.nodeType)
   return {
     id: String(node.id ?? node.data?.id ?? ''),
-    name: node.name || node.data?.name || orgName.value || '当前组织',
+    name: node.name || node.data?.name || orgName.value || t('energy.energyEnergyNodeSelector.0763f1'),
     type: type || (node.root ? 'ORG' : 'AREA'),
     data: node.data || {},
     root: Boolean(node.root),
@@ -86,7 +99,7 @@ const findNodePath = (node, targetId, path = []) => {
 
 const loadTree = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
     return
   }
   loading.value = true
@@ -97,7 +110,7 @@ const loadTree = async () => {
     const root = normalizeTree(res?.data)
     treeRoot.value = root || {
       id: String(orgId.value),
-      name: orgName.value || '当前组织',
+      name: orgName.value || t('energy.energyEnergyNodeSelector.0763f1'),
       type: 'ORG',
       root: true,
       data: {},
@@ -107,7 +120,7 @@ const loadTree = async () => {
       treeRoot.value.id = String(orgId.value)
     }
     if (!treeRoot.value.name) {
-      treeRoot.value.name = orgName.value || '当前组织'
+      treeRoot.value.name = orgName.value || t('energy.energyEnergyNodeSelector.0763f1')
     }
     const path = findNodePath(treeRoot.value, currentNodeId.value)
     pickerPath.value = path
@@ -115,13 +128,13 @@ const loadTree = async () => {
     console.error('[能源节点选择] 加载树失败:', error)
     treeRoot.value = {
       id: String(orgId.value),
-      name: orgName.value || '当前组织',
+      name: orgName.value || t('energy.energyEnergyNodeSelector.0763f1'),
       type: 'ORG',
       root: true,
       data: {},
       children: []
     }
-    uni.showToast({ title: '加载范围失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyNodeSelector.b6c8ac'), icon: 'none' })
   } finally {
     loading.value = false
   }
@@ -163,11 +176,13 @@ onLoad(async options => {
 </script>
 
 <style scoped lang="scss">
-.node-selector-page {
-  min-height: 100vh;
-  background: #f6f7f9;
+:deep(.node-selector-page) {
+  padding-bottom: 40rpx;
   color: #222222;
-  font-family: "PingFang SC", sans-serif;
+}
+
+:deep(.node-selector-page__header) {
+  padding-bottom: 80rpx;
 }
 
 .breadcrumb {
@@ -175,9 +190,11 @@ onLoad(async options => {
   align-items: center;
   flex-wrap: wrap;
   gap: 8rpx;
-  margin: 20rpx 24rpx 0;
+  position: relative;
+  z-index: 2;
+  margin: -50rpx 22rpx 0;
   padding: 24rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   color: #667085;
   font-size: 24rpx;
@@ -189,9 +206,9 @@ onLoad(async options => {
 }
 
 .current-card {
-  margin: 20rpx 24rpx 0;
+  margin: 20rpx 22rpx 0;
   padding: 24rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   display: flex;
   align-items: center;
@@ -209,8 +226,8 @@ onLoad(async options => {
 
 .current-title,
 .selector-title {
-  font-size: 30rpx;
-  line-height: 42rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
   color: #222222;
   font-weight: 600;
 }
@@ -246,17 +263,17 @@ onLoad(async options => {
 }
 
 .selector-list {
-  height: calc(100vh - 270rpx);
+  height: calc(100vh - 300rpx);
   margin-top: 20rpx;
-  padding: 0 24rpx 32rpx;
+  padding: 0 22rpx 32rpx;
   box-sizing: border-box;
 }
 
 .selector-row {
-  min-height: 112rpx;
+  min-height: 104rpx;
   padding: 22rpx 24rpx;
   margin-bottom: 16rpx;
-  border-radius: 12rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   display: flex;
   align-items: center;

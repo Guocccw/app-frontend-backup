@@ -10,15 +10,16 @@
   },
   "pages": [
     {
-      "path": "pages/home/home",
+      "path": "pages/login/login",
+      "aliasPath": "/login",
       "style": {
-        "disableScroll": true
+        "navigationBarTitleText": "登录"
       }
     },
     {
-      "path": "pages/login/login",
+      "path": "pages/home/home",
       "style": {
-        "navigationBarTitleText": "登录"
+        "disableScroll": true
       }
     },
     {
@@ -251,6 +252,34 @@
       "path": "pages/mine/scan/code",
       "style": {
         "navigationBarTitleText": "扫码"
+      }
+    },
+    {
+      "path": "pages/mine/scan/result",
+      "style": {
+        "navigationBarTitleText": "扫一扫",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-inspection",
+      "style": {
+        "navigationBarTitleText": "快速巡检",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-maintenance",
+      "style": {
+        "navigationBarTitleText": "快速保养",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-repair",
+      "style": {
+        "navigationBarTitleText": "快速报修",
+        "disableScroll": true
       }
     },
     {

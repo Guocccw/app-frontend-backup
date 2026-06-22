@@ -14,7 +14,11 @@
           class="mlp-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('device.hazardManage.maintLeaderSearchPh')"
+          :placeholder="
+            $t(
+              'ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.5de19d'
+            )
+          "
           placeholder-class="mlp-search-ph"
           @input="onSearchInput"
           @confirm="onSearchConfirm"
@@ -35,7 +39,11 @@
           <view v-else-if="!list.length && finished" class="mlp-empty">
             <u-empty
               mode="list"
-              :text="$t('device.hazardManage.maintLeaderEmpty')"
+              :text="
+                $t(
+                  'ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.9f1741'
+                )
+              "
               margin-top="80"
             />
           </view>
@@ -57,10 +65,12 @@
             </view>
             <view v-if="list.length" class="mlp-load-more">
               <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{
-                $t('device.loading')
+                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
               }}</text>
               <text v-else-if="finished" class="mlp-load-more-txt">{{
-                $t('device.repairNoMore')
+                $t(
+                  'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147'
+                )
               }}</text>
             </view>
           </template>
@@ -71,10 +81,11 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
-import { $t } from '@/locale';
+const { t } = useI18n();
 
 const props = defineProps({
   show: {
@@ -233,7 +244,9 @@ const fetchAccountList = async (isRefresh = false) => {
   } catch (err) {
     console.error('[maint-leader-picker] load failed', err);
     uni.showToast({
-      title: $t('device.hazardManage.maintLeaderLoadFail'),
+      title: t(
+        'ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.24a97b'
+      ),
       icon: 'none',
     });
     if (currentPage.value === 0) {

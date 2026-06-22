@@ -1,7 +1,9 @@
 <template>
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
     <custom-nav-bar
-      :title="$t('device.hazardManage.reviewTitle')"
+      :title="
+        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e')
+      "
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"

@@ -1,7 +1,7 @@
 <template>
   <view class="page-container">
     <view class="header-bg app-gradient-header">
-      <custom-nav-bar title="对标分析" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
+      <custom-nav-bar :title="$t('energy.energyEnergyCompareDetail.84f08b')" :showBack="true" bgColor="transparent" tintColor="#ffffff" @back="goBack" />
     </view>
     <view class="content-wrapper">
       <view class="detail-wrapper">
@@ -15,24 +15,24 @@
           </view>
 
           <view class="data-row">
-            <text class="label">本月</text>
+            <text class="label">{{ $t('energy.energyEnergyCompareDetail.6dd637') }}</text>
             <text class="value">{{ formatValue(tableData.thisMonth) }}</text>
           </view>
           <view class="data-row">
-            <text class="label">本年</text>
+            <text class="label">{{ $t('energy.energyEnergyCompareDetail.43da8e') }}</text>
             <text class="value">{{ formatValue(tableData.thisYear) }}</text>
           </view>
           <view class="data-row">
-            <text class="label">上月</text>
+            <text class="label">{{ $t('energy.energyEnergyClass.0d28d4') }}</text>
             <text class="value">{{ formatValue(tableData.lastMonth) }}</text>
           </view>
           <view class="data-row">
-            <text class="label">去年同期</text>
+            <text class="label">{{ $t('energy.samePeriodLastYear') }}</text>
             <text class="value">{{ formatValue(tableData.stly) }}</text>
           </view>
 
           <view class="data-row">
-            <text class="label">环比</text>
+            <text class="label">{{ $t('energy.energyEnergyCompareDetail.8e3b6c') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.qoq, tableData.calcType)">
               <image v-if="getTrendIcon(tableData.qoq)" class="trend-icon" :src="getTrendIcon(tableData.qoq)"
                 mode="aspectFit" />
@@ -40,7 +40,7 @@
             </view>
           </view>
           <view class="data-row">
-            <text class="label">同比</text>
+            <text class="label">{{ $t('energy.energyEnergyCompareDetail.3625c1') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.yoy, tableData.calcType)">
               <image v-if="getTrendIcon(tableData.yoy)" class="trend-icon" :src="getTrendIcon(tableData.yoy)"
                 mode="aspectFit" />
@@ -51,16 +51,16 @@
       </view>
 
       <view class="chart-card">
-        <text class="chart-title">日对标趋势</text>
+        <text class="chart-title">{{ $t('energy.energyEnergyCompareDetail.49fe5d') }}</text>
         <view class="chart-box">
-          <l-echart ref="dailyChartRef"></l-echart>
+          <app-echart :option="dailyChartOption"></app-echart>
         </view>
       </view>
 
       <view class="chart-card">
-        <text class="chart-title">月对标趋势</text>
+        <text class="chart-title">{{ $t('energy.energyEnergyCompareDetail.e67810') }}</text>
         <view class="chart-box">
-          <l-echart ref="monthlyChartRef"></l-echart>
+          <app-echart :option="monthlyChartOption"></app-echart>
         </view>
       </view>
 
@@ -70,8 +70,11 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue'
-import * as echarts from 'echarts'
+import { useI18n } from 'vue-i18n';
+
+import { ref } from 'vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
+const { t } = useI18n();
 
 // 页面参数
 const kpiId = ref('')
@@ -91,8 +94,8 @@ const tableData = ref({
 })
 
 // 图表实例引用
-const dailyChartRef = ref(null)
-const monthlyChartRef = ref(null)
+const dailyChartOption = ref({})
+const monthlyChartOption = ref({})
 
 // 返回上一页
 const goBack = () => {
@@ -156,7 +159,7 @@ const formatAxisTime = (timestamp, type = 'day') => {
 // 加载数据
 const loadData = async () => {
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = await uni.$API.energy.getKpiDrilling({
       id: kpiId.value,
       time: queryTime.value || new Date().getTime()
@@ -190,16 +193,13 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载详情数据失败:', error)
-    uni.showToast({ title: '加载失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
   }
 }
 
 // 渲染日对标趋势图
 const renderDailyChart = (xData, yData) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (dailyChartRef.value) {
-        const option = {
+  dailyChartOption.value = {
           grid: {
             left: '0%',
             right: '2%',
@@ -246,21 +246,11 @@ const renderDailyChart = (xData, yData) => {
             }
           ]
         }
-
-        dailyChartRef.value.init(echarts, chart => {
-          chart.setOption(option)
-        })
-      }
-    }, 100)
-  })
 }
 
 // 渲染月对标趋势图
 const renderMonthlyChart = (xData, yData) => {
-  nextTick(() => {
-    setTimeout(() => {
-      if (monthlyChartRef.value) {
-        const option = {
+  monthlyChartOption.value = {
           grid: {
             left: '0%',
             right: '2%',
@@ -307,13 +297,6 @@ const renderMonthlyChart = (xData, yData) => {
             }
           ]
         }
-
-        monthlyChartRef.value.init(echarts, chart => {
-          chart.setOption(option)
-        })
-      }
-    }, 100)
-  })
 }
 
 onReady(() => {
@@ -324,7 +307,7 @@ onReady(() => {
 <style scoped lang="scss">
 .page-container {
   min-height: 100vh;
-  background-color: #F5F5F5;
+background-color: #F5F5F5;
   font-family: "PingFang SC", sans-serif;
   padding-bottom: 40rpx;
 }

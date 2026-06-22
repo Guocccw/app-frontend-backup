@@ -1,16 +1,18 @@
 <template>
-  <app-page-shell title="新增保养任务" @back="goBack">
+  <app-page-shell :title="$t('device.maintenance.maintenanceMaintenanceCreate.521d53')" @back="goBack">
     <view class="detail-placeholder">
       <view class="placeholder-card">
-        <text class="placeholder-title">新增保养任务</text>
-        <text class="placeholder-text">这里预留新增保养任务表单。</text>
+        <text class="placeholder-title">{{ $t('device.maintenance.maintenanceMaintenanceCreate.521d53') }}</text>
+        <text class="placeholder-text">{{ $t('device.maintenance.maintenanceMaintenanceCreate.9f7ba2') }}</text>
       </view>
     </view>
   </app-page-shell>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
+const { t } = useI18n();
 
 function goBack() {
   uni.navigateBack();

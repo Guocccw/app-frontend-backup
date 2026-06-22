@@ -1,42 +1,42 @@
 <template>
   <view class="create-page">
-    <custom-nav-bar title="新增保养项目" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.maintenance.maintenanceMaintenanceItemCreate.0ff312')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view class="form-row selectable" @tap="openTypePicker">
-          <text class="form-label required">保养项目类型</text>
+          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.e4b920') }}</text>
           <view class="form-value-wrap">
-            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || '请选择'
+            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || $t('device.repairTaskPleaseSelect')
               }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
 
         <view class="form-row input-row">
-          <text class="form-label required">部位</text>
-          <input v-model="form.part" class="form-input" placeholder="请输入保养部位" @input="syncDescription" />
+          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
+          <input v-model="form.part" class="form-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.5c5f1a')" @input="syncDescription" />
         </view>
 
         <view class="form-row input-row">
-          <text class="form-label">保养方式</text>
-          <input v-model="form.method" class="form-input" placeholder="请输入润滑/清洗方式" />
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d57756') }}</text>
+          <input v-model="form.method" class="form-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.ca16c5')" />
         </view>
 
         <view class="form-row input-row">
-          <text class="form-label">保养点数</text>
-          <input v-model="form.pointCount" class="form-input" type="number" placeholder="请输入点数" />
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.c2d8a8') }}</text>
+          <input v-model="form.pointCount" class="form-input" type="number" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.529564')" />
         </view>
 
         <view class="form-row">
-          <text class="form-label">首次保养时间</text>
+          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b77fe8') }}</text>
           <text class="readonly-value">{{ firstTimeText }}</text>
         </view>
 
         <view class="desc-section">
-          <text class="desc-title required">描述</text>
+          <text class="desc-title required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.49ba9d') }}</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.description" class="desc-textarea" maxlength="300" placeholder="自动生成后可手动修改"
+            <textarea v-model="form.description" class="desc-textarea" maxlength="300" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.0c65c0')"
               placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
             <text class="word-count">{{ form.description.length }}/300</text>
           </view>
@@ -45,18 +45,18 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="goBack">取消</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="goBack">{{ $t('device.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting" :disabled="submitting"
-        @tap="handleSave">保存</button>
+        @tap="handleSave">{{ $t('device.repairTaskSave') }}</button>
     </view>
 
-    <custom-bottom-popup :show="showTypePicker" title="保养项目类型" :round="20" :show-close="false" header-border
+    <custom-bottom-popup :show="showTypePicker" :title="$t('device.maintenance.maintenanceMaintenanceDispatch.e4b920')" :round="20" :show-close="false" header-border
       body-padding="0" @close="showTypePicker = false">
       <template #header-left>
-        <text class="type-action" @tap="showTypePicker = false">取消</text>
+        <text class="type-action" @tap="showTypePicker = false">{{ $t('device.cancel') }}</text>
       </template>
-      <view v-if="catalogLoading" class="type-empty">加载中...</view>
-      <view v-else-if="!maintItemCatalog.length" class="type-empty">暂无保养类型</view>
+      <view v-if="catalogLoading" class="type-empty">{{ $t('device.loading') }}</view>
+      <view v-else-if="!maintItemCatalog.length" class="type-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.808e82') }}</view>
       <view v-for="item in maintItemCatalog" :key="item.id" class="type-row" @tap="selectMaintItem(item)">
         <view>
           <text class="type-name">{{ item.name }}</text>
@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api/index.js';
 import {
@@ -80,6 +81,7 @@ import {
   normalizeEquipmentMaintItem,
   toDayStart,
 } from './utils/equipment-maint-item.js';
+const { t } = useI18n();
 
 const ITEM_DRAFT_KEY = 'maintenanceItemDraft';
 const CREATED_ITEM_KEY = 'maintenanceCreatedItem';
@@ -151,9 +153,9 @@ function syncDescription() {
 }
 
 function validateForm() {
-  if (!form.maintItem) return '请选择保养项目类型';
-  if (!form.part.trim()) return '请输入保养部位';
-  if (!form.description.trim()) return '请输入描述';
+  if (!form.maintItem) return t('device.maintenance.maintenanceMaintenanceDispatch.777bb1');
+  if (!form.part.trim()) return t('device.maintenance.maintenanceMaintenanceItemCreate.5c5f1a');
+  if (!form.description.trim()) return t('device.maintenance.maintenanceMaintenanceDispatch.28ea5e');
   return '';
 }
 
@@ -167,7 +169,7 @@ async function handleSave() {
   const orgId = getCurrentOrgId();
   const equipmentId = equipment.value?.id;
   if (!equipmentId || !orgId) {
-    uni.showToast({ title: '未获取到设备或组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.e70cbe'), icon: 'none' });
     return;
   }
 
@@ -182,7 +184,7 @@ async function handleSave() {
       row => String(row.maintItem?.id) === String(form.maintItem.id) && row.lubriPosition === part
     );
     if (isDuplicate) {
-      uni.showToast({ title: '已存在相同设备保养项目', icon: 'none' });
+      uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.128297'), icon: 'none' });
       return;
     }
 
@@ -217,11 +219,11 @@ async function handleSave() {
       item: normalizeEquipmentMaintItem(created),
       time: Date.now(),
     });
-    uni.showToast({ title: '新增成功', icon: 'success' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.026178'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 400);
   } catch (error) {
     console.error('[新增保养项目] 保存失败:', error);
-    uni.showToast({ title: '新增失败，请稍后重试', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.49c251'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

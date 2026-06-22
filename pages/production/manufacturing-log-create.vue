@@ -5,7 +5,7 @@
     <view class="page-body">
       <view class="form-panel">
         <view class="form-row selectable" @tap="openAreaSelector">
-          <text class="form-label">工艺段</text>
+          <text class="form-label">{{ t('system.manufacturingLogFieldPath') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value">{{ pathLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -13,15 +13,15 @@
         </view>
 
         <view class="form-row">
-          <text class="form-label">生产记事类型</text>
+          <text class="form-label">{{ t('system.manufacturingLogFieldType') }}</text>
           <view class="form-value-wrap">
-            <text class="form-value">生产记事</text>
+            <text class="form-value">{{ t('system.manufacturingLogRecordTypeShift') }}</text>
           </view>
         </view>
 
         <view class="log-section">
-          <text class="log-title">生产操作记录</text>
-          <textarea v-model="form.log" class="log-textarea" maxlength="500" placeholder="请输入生产操作记录"
+          <text class="log-title">{{ t('system.manufacturingLogContentTitle') }}</text>
+          <textarea v-model="form.log" class="log-textarea" maxlength="500" :placeholder="t('system.manufacturingLogContentPlaceholder')"
             placeholder-class="log-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
         </view>
       </view>
@@ -29,25 +29,25 @@
 
     <view class="assist-row">
       <view class="ai-summary" @tap="handleAiSummary">
-        <text>AI智能总结</text>
+        <text>{{ t('system.manufacturingLogAiSummary') }}</text>
         <uni-icons type="gear" size="13" color="#3f4254"></uni-icons>
       </view>
       <text class="word-count">{{ form.log.length }}/500</text>
     </view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">取消</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">{{ t('common.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleSubmit">
-        确定
+        {{ t('common.confirm') }}
       </button>
     </view>
 
-    <custom-selector-popup v-model:show="showAreaPicker" title="选择工艺段">
+    <custom-selector-popup v-model:show="showAreaPicker" :title="t('system.manufacturingLogSelectPath')">
       <template #prefix>
         <view class="selector-breadcrumb">
           <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">
-            全部
+            {{ t('common.all') }}
           </text>
           <text v-for="(node, index) in pickerPath" :key="node.id" class="selector-crumb" @tap="backToLevel(index)">
             / {{ node.name }}
@@ -55,13 +55,13 @@
         </view>
       </template>
 
-      <view v-if="treeLoading" class="selector-empty">加载工艺段中...</view>
-      <view v-else-if="!currentPickerNodes.length" class="selector-empty">暂无可选工艺段</view>
+      <view v-if="treeLoading" class="selector-empty">{{ t('system.manufacturingLogPathLoading') }}</view>
+      <view v-else-if="!currentPickerNodes.length" class="selector-empty">{{ t('system.manufacturingLogPathEmpty') }}</view>
       <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
         <view class="selector-row-main">
           <text class="selector-row-title">{{ node.name }}</text>
-          <text v-if="node.children && node.children.length" class="selector-row-tip">继续选择下一级</text>
-          <text v-else class="selector-row-tip">点击选为工艺段</text>
+          <text v-if="node.children && node.children.length" class="selector-row-tip">{{ t('system.manufacturingLogPathDeeper') }}</text>
+          <text v-else class="selector-row-tip">{{ t('system.manufacturingLogPathChoose') }}</text>
         </view>
         <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
           :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
@@ -73,8 +73,9 @@
 <script setup>
 // Mose 开发
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
-
+const { t } = useI18n();
 
 // 存储与上下文常量
 const userStore = userInfoStore();
@@ -112,11 +113,11 @@ const SHIFT_RECORD_TYPE = {
 
 // 派生状态
 const isEditMode = computed(() => pageMode.value === 'edit');
-const pageTitle = computed(() => (isEditMode.value ? '编辑生产记事' : '生产记事'));
+const pageTitle = computed(() => (isEditMode.value ? t('system.manufacturingLogEditTitle') : t('system.manufacturingLogCreateTitle')));
 
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' › ');
-  return areaNode.value?.name || '请选择工艺段';
+  return areaNode.value?.name || t('system.manufacturingLogChoosePath');
 });
 
 const currentPickerNodes = computed(() => {
@@ -219,12 +220,12 @@ const loadShiftTree = async () => {
       }
     } else {
       shiftTree.value = null;
-      uni.showToast({ title: '加载工艺段失败', icon: 'none' });
+      uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
     }
   } catch (error) {
     console.error('[生产记事] 加载工艺段失败:', error);
     shiftTree.value = null;
-    uni.showToast({ title: '加载工艺段失败', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
   }
@@ -232,7 +233,7 @@ const loadShiftTree = async () => {
 
 const openAreaSelector = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return;
   }
   showAreaPicker.value = true;
@@ -267,24 +268,24 @@ const handleCancel = () => {
 };
 
 const handleAiSummary = () => {
-  uni.showToast({ title: 'AI智能总结待接入', icon: 'none' });
+  uni.showToast({ title: t('system.manufacturingLogAiPending'), icon: 'none' });
 };
 
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
     return false;
   }
   if (!buildAreaDTO()) {
-    uni.showToast({ title: '未获取到工艺段信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoArea'), icon: 'none' });
     return false;
   }
   if (!resolvePayloadInsertMan()) {
-    uni.showToast({ title: '未获取到用户信息', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogNoUser'), icon: 'none' });
     return false;
   }
   if (!form.log.trim()) {
-    uni.showToast({ title: '请输入生产操作记录', icon: 'none' });
+    uni.showToast({ title: t('system.manufacturingLogContentRequired'), icon: 'none' });
     return false;
   }
   return true;
@@ -335,7 +336,7 @@ const handleSubmit = async () => {
   const payload = buildPayload();
 
   submitting.value = true;
-  uni.showLoading({ title: '提交中', mask: true });
+  uni.showLoading({ title: t('common.submitting'), mask: true });
   try {
     if (isEditMode.value) {
       await uni.$API.shiftHandover.updateManufacturingLog(payload.id, payload);
@@ -344,14 +345,14 @@ const handleSubmit = async () => {
     }
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: '提交成功', icon: 'success' });
+    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[生产记事] 提交失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || '提交失败', icon: 'none' });
+    uni.showToast({ title: error?.message || t('common.submitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

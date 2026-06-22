@@ -11,24 +11,24 @@
         </view>
 
         <view class="info-row">
-          <text class="info-label">任务编号</text>
+          <text class="info-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.5e4bb9') }}</text>
           <text class="info-value">{{ displayTask.code }}</text>
         </view>
         <view class="info-row">
-          <text class="info-label">保养说明</text>
+          <text class="info-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.ec2fd2') }}</text>
           <text class="info-value">{{ displayTask.maintDesc }}</text>
         </view>
         <view class="info-row">
-          <text class="info-label">计划时间</text>
+          <text class="info-label">{{ $t('device.inspectionPlannedTime') }}</text>
           <text class="info-value">{{ displayTask.planTime }}</text>
         </view>
         <view class="info-row">
-          <text class="info-label">完工时间</text>
+          <text class="info-label">{{ $t('device.inspectionFinishTime') }}</text>
           <text class="info-value">{{ displayTask.finishTime }}</text>
         </view>
 
         <view class="complete-block">
-          <text class="info-label">完工说明</text>
+          <text class="info-label">{{ $t('device.repairBatchCompleteDesc') }}</text>
           <view class="complete-content">
             <text class="complete-desc">{{ displayTask.completeDesc }}</text>
             <view v-if="audioList.length" class="audio-list">
@@ -49,7 +49,7 @@
         </view>
       </view>
 
-      <view class="section-title">保养项目列表</view>
+      <view class="section-title">{{ $t('device.repairTaskMaintItemList') }}</view>
 
       <view v-if="maintItems.length" class="item-list">
         <view v-for="(item, index) in maintItems" :key="item.localKey || index" class="maint-item">
@@ -58,11 +58,11 @@
             <text class="item-name">{{ item.name }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">部位</text>
+            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
             <text class="item-value">{{ item.part }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">润滑点数</text>
+            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.0e3cd8') }}</text>
             <text class="item-value">{{ item.pointCount }}</text>
           </view>
           <view class="material-list">
@@ -74,7 +74,7 @@
           </view>
         </view>
       </view>
-      <view v-else class="empty-items">暂无保养项目</view>
+      <view v-else class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
 
       <view class="bottom-spacer"></view>
     </scroll-view>
@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import { API } from '@/api';
@@ -89,15 +90,16 @@ import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import {
   MAINTENANCE_OVERDUE_STAMP_SRC,
 } from '@/pages/maintenance/utils/maintenance-assets.js';
+const { t } = useI18n();
 
 const STATUS_MAP = {
-  DAIZHIXING: { text: '待完工', group: 'todo' },
-  DAIWANCHENG: { text: '待完工', group: 'todo' },
-  YIZHIXING: { text: '已完工', group: 'done' },
-  YIWANCHENG: { text: '已完工', group: 'done' },
-  FINISHED: { text: '已完工', group: 'done' },
-  OVERDUE: { text: '待完工', group: 'expired' },
-  EXPIRED: { text: '待完工', group: 'expired' },
+  DAIZHIXING: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
+  DAIWANCHENG: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
+  YIZHIXING: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  YIWANCHENG: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  FINISHED: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  OVERDUE: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'expired' },
+  EXPIRED: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'expired' },
 };
 
 const taskId = ref('');
@@ -134,7 +136,7 @@ async function loadDetail() {
   } catch (error) {
     console.warn('[保养详情] 加载详情失败:', error);
     rawTask.value = {};
-    uni.showToast({ title: '任务详情加载失败', icon: 'none' });
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDetail.594599'), icon: 'none' });
   }
 }
 
@@ -153,12 +155,12 @@ function normalizeTask(task) {
 }
 
 function resolveStatus(task) {
-  if (statusGroup.value === 'expired') return { text: '待完工', group: 'expired' };
-  if (statusGroup.value === 'done') return { text: '已完工', group: 'done' };
+  if (statusGroup.value === 'expired') return { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'expired' };
+  if (statusGroup.value === 'done') return { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' };
   const rawStatus = task.status || task.statusCode || task.maintTaskStatus || task.taskStatus || '';
   const mapped = STATUS_MAP[String(rawStatus).toUpperCase()];
   if (mapped) return mapped;
-  return { text: '已完工', group: 'done' };
+  return { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' };
 }
 
 function normalizeTaskItems(task) {

@@ -1,7 +1,7 @@
 <template>
   <view class="rfid-management-container">
     <!-- 自定义导航栏 -->
-    <custom-nav-bar title="RFID管理"></custom-nav-bar>
+    <custom-nav-bar :title="$t('device.rfidManagement')"></custom-nav-bar>
 
     <!-- 页面内容 -->
     <view class="page-content">
@@ -47,7 +47,7 @@
             </view>
             <view class="unbind-btn" hover-class="unbind-btn-hover" :hover-start-time="0" :hover-stay-time="100"
               @tap="handleUnbind(item)">
-              解绑
+              {{ $t('device.unbind') }}
             </view>
           </view>
         </view>
@@ -60,8 +60,8 @@
         <text class="nfc-symbol">📡</text>
       </view>
       <view class="nfc-hint-content">
-        <text class="nfc-hint-title">请将NFC标签靠近手机背部</text>
-        <text class="nfc-hint-desc">读取成功后将自动绑定</text>
+        <text class="nfc-hint-title">{{ $t('device.nfcPleaseNearPhone') }}</text>
+        <text class="nfc-hint-desc">{{ $t('device.nfcAutoBindAfterRead') }}</text>
       </view>
     </view>
 
@@ -124,7 +124,7 @@ onLoad((options) => {
     // 检查是否已绑定
     if (boundTokens.value.includes(tagId)) {
       uni.showToast({
-        title: '该RFID已绑定',
+        title: $t('device.rfidAlreadyBound'),
         icon: 'none',
       });
       return;
@@ -133,7 +133,7 @@ onLoad((options) => {
     // 检查数量限制
     if (boundTokens.value.length >= 3) {
       uni.showToast({
-        title: '最多只能绑定3个RFID',
+        title: $t('device.rfidMaxBindLimit'),
         icon: 'none',
       });
       return;
@@ -212,7 +212,7 @@ const loadRfidList = async () => {
 const handleBindRfid = async (rfidValue) => {
   log('开始绑定RFID,rfidValue:', rfidValue);
   try {
-    uni.showLoading({ title: '绑定中...' });
+    uni.showLoading({ title: $t('device.rfidBinding') });
 
     // 合并已绑定的和新读取的RFID
     const allTokens = [...boundTokens.value, rfidValue];
@@ -224,7 +224,7 @@ const handleBindRfid = async (rfidValue) => {
 
     if (res.status === 'success') {
       uni.showToast({
-        title: '绑定成功',
+        title: $t('device.bindSuccess'),
         icon: 'success',
       });
       log('绑定RFID成功,刷新列表');
@@ -233,7 +233,7 @@ const handleBindRfid = async (rfidValue) => {
       log('绑定RFID失败,响应状态:', res.status);
       const errmsg = res?.errors?.[0]?.errmsg || res?.message;
       uni.showToast({
-        title: errmsg || '绑定失败',
+        title: errmsg || $t('device.bindFail'),
         icon: 'none',
       });
     }
@@ -256,10 +256,10 @@ const handleUnbind = async (item) => {
   log('点击解绑RFID,item:', item);
 
   const res = await showConfirmModal({
-    title: '确认解绑',
-    content: `确定要解绑RFID ${item.cardNo} 吗？`,
-    cancelText: '取消',
-    confirmText: '确定',
+    title: $t('device.unbindConfirmTitle'),
+    content: $t('device.unbindConfirmContentWithCard', { cardNo: item.cardNo }),
+    cancelText: $t('device.cancel'),
+    confirmText: $t('device.confirm'),
   });
 
   if (res.confirm) {
@@ -273,7 +273,7 @@ const handleUnbind = async (item) => {
 const handleUnbindRfid = async (cardNo) => {
   log('开始解绑RFID,cardNo:', cardNo);
   try {
-    uni.showLoading({ title: '解绑中...' });
+    uni.showLoading({ title: $t('device.rfidUnbinding') });
 
     const currentBoundTokens = boundTokens.value;
     log('当前绑定的RFID列表:', currentBoundTokens);
@@ -296,7 +296,7 @@ const handleUnbindRfid = async (cardNo) => {
 
     if (res.status === 'success') {
       uni.showToast({
-        title: '解绑成功',
+        title: $t('device.unbindSuccess'),
         icon: 'success',
       });
       log('RFID解绑成功,刷新列表');
@@ -304,7 +304,7 @@ const handleUnbindRfid = async (cardNo) => {
     } else {
       log('RFID解绑失败,响应状态:', res.status);
       uni.showToast({
-        title: res.message || '解绑失败',
+        title: res.message || $t('device.unbindFail'),
         icon: 'none',
       });
     }
@@ -348,10 +348,10 @@ const checkNFCAvailable = () => {
     if (!enabled) {
       log('5. NFC未开启，弹出引导设置弹窗');
       uni.showModal({
-        title: 'NFC未开启',
-        content: 'NFC功能未开启，是否前往设置开启？',
-        confirmText: '去设置',
-        cancelText: '取消',
+        title: $t('device.nfcDisabledTitle'),
+        content: $t('device.nfcDisabledContent'),
+        confirmText: $t('device.nfcGoSettings'),
+        cancelText: $t('device.cancel'),
         success: (res) => {
           log('6. NFC设置弹窗用户选择:', res.confirm ? '确认去设置' : '取消');
           if (res.confirm) {

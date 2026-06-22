@@ -1,3 +1,4 @@
+import { $t } from '@/locale/index.js';
 import { API } from '@/api/index.js';
 import { $t } from '@/locale';
 import {
@@ -106,9 +107,7 @@ export const createDefaultAuditForm = raw => {
   return {
     processMethod: processMethod || '',
     repairType:
-      getBugRepairTypeCodeByLabel(repairType) ||
-      raw?.bugRepairType ||
-      'WEIXIU',
+      getBugRepairTypeCodeByLabel(repairType) || raw?.bugRepairType || 'WEIXIU',
     specialty:
       getMajorCodeByLabel(enumLabel(raw?.major, majorLabelMap)) ||
       raw?.major ||
@@ -175,7 +174,12 @@ export const applyAuditFormToReport = (
 export const validateAuditPayload = (auditForm, leadingAccount) => {
   const processMode = getProcessModeCodeByLabel(auditForm.processMethod);
   if (!processMode) {
-    return { ok: false, message: $t('device.hazardManage.validateProcessMode') };
+    return {
+      ok: false,
+      message: $t(
+        'ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa'
+      ),
+    };
   }
   if (
     !isDealedProcessMode(processMode) &&
@@ -184,13 +188,17 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   ) {
     return {
       ok: false,
-      message: $t('device.hazardManage.validateMaintLeader'),
+      message: $t(
+        'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportWorkflow.ebcdc5'
+      ),
     };
   }
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
     return {
       ok: false,
-      message: $t('device.hazardManage.validateRepairType'),
+      message: $t(
+        'ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266'
+      ),
     };
   }
   return { ok: true };

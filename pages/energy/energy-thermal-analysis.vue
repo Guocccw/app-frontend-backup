@@ -1,28 +1,34 @@
 <template>
   <app-page-shell
-    title="热工分析"
-    page-class="thermal-analysis-page"
+    :title="$t('energy.energyEnergyThermalAnalysis.e7e4b0')"
+    page-class="app-energy-page thermal-analysis-page"
+    header-class="app-energy-page__header thermal-analysis-page__header"
+    nav-tint-color="#2F2F2F"
     @back="goBack"
   >
+    <template #nav-right>
+      <view class="nav-selector" @click="showConfigPicker = true">
+        <text class="nav-selector__text">{{ currentConfigName || $t('energy.energyEnergyThermalAnalysis.4c6813') }}</text>
+        <text class="nav-selector__arrow">⌄</text>
+      </view>
+    </template>
+
     <template #header>
       <energy-filter-bar
-        :selector-text="currentConfigName"
-        selector-placeholder="请选择热工配置"
+        :show-selector="false"
         :date-text="currentDate"
         :tabs="timeTabs"
         :active-tab="activeTab"
-        selector-variant="solid"
         time-variant="gradient"
-        @selector-click="showConfigPicker = true"
         @date-click="showDatePicker = true"
         @tab-change="onTimeTabChange"
       />
     </template>
 
-    <energy-card title="热工趋势" card-class="trend-card">
-      <view v-if="!hasRows && !loading" class="empty-state">暂无数据</view>
+    <energy-card :title="$t('energy.energyEnergyThermalAnalysis.2e5252')" card-class="trend-card">
+      <view v-if="!hasRows && !loading" class="empty-state">{{ $t('energy.energyEnergyClass.6141ee') }}</view>
       <view v-else class="chart-box">
-        <l-echart ref="trendChartRef"></l-echart>
+        <app-echart :option="trendChartOption"></app-echart>
       </view>
 
       <view class="summary-grid">
@@ -51,9 +57,9 @@
       <scroll-view scroll-x class="table-scroll">
         <view class="thermal-table">
           <view class="table-row table-head">
-            <view class="table-cell time-cell">时间</view>
-            <view class="table-cell metric-cell">熟料台时（t/h）</view>
-            <view class="table-cell metric-cell">吨熟料散热（KJ/kg）</view>
+            <view class="table-cell time-cell">{{ $t('energy.energyEnergyThermalAnalysis.9afeda') }}</view>
+            <view class="table-cell metric-cell">{{ $t('energy.energyEnergyThermalAnalysis.ce81d6') }}</view>
+            <view class="table-cell metric-cell">{{ $t('energy.energyEnergyThermalAnalysis.9890b6') }}</view>
             <view class="table-cell action-cell"></view>
           </view>
           <view
@@ -69,7 +75,7 @@
           </view>
         </view>
       </scroll-view>
-      <view v-if="!detailRows.length && !loading" class="empty-state table-empty">暂无明细数据</view>
+      <view v-if="!detailRows.length && !loading" class="empty-state table-empty">{{ $t('energy.energyEnergyThermalAnalysis.f546d4') }}</view>
     </energy-card>
 
     <u-picker
@@ -89,17 +95,20 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
-import * as echarts from 'echarts'
+import { useI18n } from 'vue-i18n';
+
+import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
-import EnergyFilterBar from '@/components/energy-filter-bar/energy-filter-bar.vue'
-import EnergyCard from '@/components/energy-card/energy-card.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
+import EnergyFilterBar from './components/EnergyFilterBar.vue';
+import EnergyCard from './components/EnergyCard.vue';
 import { userInfoStore } from '@/stores/user.js'
 import {
   buildEnergyDatePickerState,
   formatEnergyDisplayDate,
   parseEnergyPickerDate
 } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 const defaultConfigId = '709429079757049857'
 const userStore = userInfoStore()
@@ -115,19 +124,19 @@ const showConfigPicker = ref(false)
 const showDatePicker = ref(false)
 const loading = ref(false)
 const analyseData = ref({})
-const trendChartRef = ref(null)
+const trendChartOption = ref({})
 const dateDefaultIndex = ref([0, 0])
 
 const statRows = [
-  { key: 'Max', label: '最大' },
-  { key: 'Min', label: '最小' },
-  { key: 'Avg', label: '平均' },
-  { key: 'Std', label: '标准差' }
+  { key: 'Max', label: t('energy.energyEnergyThermalAnalysis.9c518e') },
+  { key: 'Min', label: t('energy.energyEnergyThermalAnalysis.4de5b1') },
+  { key: 'Avg', label: t('energy.energyEnergyClassDetail.13b793') },
+  { key: 'Std', label: t('energy.energyEnergyThermalAnalysis.1c276b') }
 ]
 
 const summaryCards = [
-  { key: 'clinker', title: '熟料台时', unit: '（t/h）' },
-  { key: 'sanre_ton', title: '吨熟料散热', unit: '（KJ/kg）' }
+  { key: 'clinker', title: t('energy.energyEnergyThermalAnalysis.3d7391'), unit: '（t/h）' },
+  { key: 'sanre_ton', title: t('energy.energyEnergyThermalAnalysis.00867c'), unit: '（KJ/kg）' }
 ]
 
 const orgId = computed(() =>
@@ -412,11 +421,7 @@ const renderTrendChart = () => {
     CLINKER_VALUE_KEYS
   )
 
-  nextTick(() => {
-    setTimeout(() => {
-      if (!trendChartRef.value) return
-      trendChartRef.value.init(echarts, chart => {
-        chart.setOption({
+  trendChartOption.value = {
           grid: {
             left: '2%',
             right: '2%',
@@ -462,10 +467,7 @@ const renderTrendChart = () => {
               lineStyle: { color: '#FF9B45', width: 2 }
             }
           ]
-        }, true)
-      })
-    }, 80)
-  })
+        }
 }
 
 const loadThermalConfigs = async () => {
@@ -479,7 +481,7 @@ const loadThermalConfigs = async () => {
     configList.value = list.map(item => ({
       ...item,
       id: String(item.id),
-      name: item.name || '未命名配置',
+      name: item.name || t('energy.energyEnergyThermalAnalysis.bb9080'),
       detailDTOS: Array.isArray(item.detailDTOS) ? item.detailDTOS : []
     }))
     const first = configList.value[0]
@@ -487,7 +489,7 @@ const loadThermalConfigs = async () => {
     currentConfigName.value = first.name
   } catch (error) {
     console.error('加载热工配置失败:', error)
-    uni.showToast({ title: '加载热工配置失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyThermalAnalysis.92cefb'), icon: 'none' })
   }
 }
 
@@ -495,7 +497,7 @@ const loadAnalyseData = async () => {
   if (!currentConfigId.value) return
   loading.value = true
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = await uni.$API.energy.getThermalConfigAnalyse({
       datetime: currentDatetime.value,
       configId: currentConfigId.value,
@@ -506,7 +508,7 @@ const loadAnalyseData = async () => {
   } catch (error) {
     console.error('加载热工分析失败:', error)
     analyseData.value = {}
-    uni.showToast({ title: '加载热工分析失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyThermalAnalysis.1383eb'), icon: 'none' })
   } finally {
     loading.value = false
     uni.hideLoading()
@@ -527,7 +529,7 @@ const onConfigConfirm = event => {
 const onDateConfirm = event => {
   const selectedDate = parseEnergyPickerDate(pickerType.value, event.value)
   if (Number.isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: '日期选择无效', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
     showDatePicker.value = false
     return
   }
@@ -562,7 +564,7 @@ const goToDetail = row => {
   })
 }
 
-onMounted(() => {
+onLoad(() => {
   const now = new Date()
   currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   loadThermalConfigs().finally(() => {
@@ -572,12 +574,41 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.thermal-analysis-page {
-  background: #F5F5F5;
+:deep(.thermal-analysis-page__header) {
+  padding-bottom: 92rpx;
+}
+
+.nav-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  max-width: 260rpx;
+  height: 56rpx;
+  padding: 0 16rpx 0 20rpx;
+  color: #2F2F2F;
+  box-sizing: border-box;
+}
+
+.nav-selector__text {
+  min-width: 0;
+  font-size: 26rpx;
+  line-height: 36rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-selector__arrow {
+  flex: none;
+  font-size: 38rpx;
+  line-height: 1;
+  transform: translateY(-6rpx);
 }
 
 .trend-card {
-  margin-top: 16rpx;
+  margin-top: -54rpx;
+  position: relative;
+  z-index: 2;
 }
 
 .chart-box {
@@ -594,10 +625,10 @@ onMounted(() => {
 
 .summary-card {
   min-width: 0;
-  padding: 24rpx 20rpx;
-  border: 1rpx solid #E6EEF8;
-  border-radius: 8rpx;
-  background: #F8FBFF;
+  padding: 20rpx 18rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
@@ -647,7 +678,7 @@ onMounted(() => {
 }
 
 .table-head {
-  min-height: 84rpx;
+  min-height: 80rpx;
   background: #F8FAFF;
   color: #333333;
   font-size: 24rpx;
@@ -671,7 +702,7 @@ onMounted(() => {
 .action-cell {
   width: 80rpx;
   color: #B8B8B8;
-  font-size: 44rpx;
+  font-size: 40rpx;
   text-align: right;
 }
 

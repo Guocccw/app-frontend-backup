@@ -32,7 +32,7 @@
           </picker>
         </view>
 
-        <view class="section-label">粒度</view>
+        <view class="section-label">{{ granSectionLabel }}</view>
         <view class="button-grid button-grid--gran">
           <view
             v-for="item in granOptions"
@@ -49,44 +49,48 @@
     </scroll-view>
 
     <view class="footer">
-      <view class="footer-btn footer-btn--ghost" @click="onCancel">取消</view>
-      <view class="footer-btn footer-btn--primary" @click="onConfirm">确定</view>
+      <view class="footer-btn footer-btn--ghost" @click="onCancel">{{ t('common.cancel') }}</view>
+      <view class="footer-btn footer-btn--primary" @click="onConfirm">{{ t('common.confirm') }}</view>
     </view>
   </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
-// Mose 开发
-// 周期与粒度配置
-const periodOptions = [
-  { value: 'today', label: '今天' },
-  { value: 'yesterday', label: '昨天' },
-  { value: 'last7', label: '近7天' },
-  { value: 'last30', label: '近30天' },
-  { value: 'month', label: '本月' },
-  { value: 'lastMonth', label: '上月' },
-  { value: 'custom', label: '自定义' },
-];
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
-const granOptions = [
-  { value: 'HOUR', label: '时' },
-  { value: 'SHIFT', label: '班' },
-  { value: 'DAY', label: '日' },
-  { value: 'WEEK', label: '周' },
-  { value: 'MONTH', label: '月' },
-  { value: 'QUARTER', label: '季度' },
-  { value: 'YEAR', label: '年' },
-];
+// Mose 开发
+
+const periodOptions = computed(() => [
+  { value: 'today', label: t('system.productionPanelPeriodToday') },
+  { value: 'yesterday', label: t('system.productionPanelPeriodYesterday') },
+  { value: 'last7', label: t('system.productionPanelPeriodLast7') },
+  { value: 'last30', label: t('system.productionPanelPeriodLast30') },
+  { value: 'month', label: t('system.productionPanelPeriodMonth') },
+  { value: 'lastMonth', label: t('system.productionPanelPeriodLastMonth') },
+  { value: 'custom', label: t('system.productionPanelPeriodCustom') },
+]);
+
+const granOptions = computed(() => [
+  { value: 'HOUR', label: t('system.productionPanelGranHour') },
+  { value: 'SHIFT', label: t('system.productionPanelGranShift') },
+  { value: 'DAY', label: t('system.productionPanelGranDay') },
+  { value: 'WEEK', label: t('system.productionPanelGranWeek') },
+  { value: 'MONTH', label: t('system.productionPanelGranMonth') },
+  { value: 'QUARTER', label: t('system.productionPanelGranQuarter') },
+  { value: 'YEAR', label: t('system.productionPanelGranYear') },
+]);
 
 // 页面状态
 const periodKey = ref('last7');
 const gran = ref('DAY');
 const startDate = ref(createDefaultStartDate());
 const endDate = ref(createDefaultEndDate());
-const pageTitle = ref('查询条件');
-const periodSectionLabel = ref('周期');
-const rangeSectionLabel = ref('时间');
+const pageTitle = ref(t('system.productionPanelQueryTitle'));
+const periodSectionLabel = ref(t('system.productionPanelPeriodSection'));
+const rangeSectionLabel = ref(t('system.productionPanelRangeSection'));
+const granSectionLabel = ref(t('system.productionPanelGranSection'));
 let eventChannel = null;
 let stateKey = '';
 
@@ -250,9 +254,10 @@ function clearStoragePayload(key) {
 // 生命周期
 onLoad(options => {
   stateKey = String(options?.stateKey || '').trim();
-  pageTitle.value = decodeURIComponent(options?.title || '') || '查询条件';
-  periodSectionLabel.value = decodeURIComponent(options?.periodLabel || '') || '周期';
-  rangeSectionLabel.value = decodeURIComponent(options?.rangeLabel || '') || '时间';
+  pageTitle.value = decodeURIComponent(options?.title || '') || t('system.productionPanelQueryTitle');
+  periodSectionLabel.value = decodeURIComponent(options?.periodLabel || '') || t('system.productionPanelPeriodSection');
+  rangeSectionLabel.value = decodeURIComponent(options?.rangeLabel || '') || t('system.productionPanelRangeSection');
+  granSectionLabel.value = t('system.productionPanelGranSection');
   const state = readStoragePayload(stateKey) || {};
   eventChannel = typeof getOpenerEventChannel === 'function'
     ? getOpenerEventChannel()
