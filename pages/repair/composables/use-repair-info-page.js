@@ -108,6 +108,7 @@ export function useRepairInfoPage() {
   };
 
   const persistTask = async () => {
+    // debugger;
     const payload = formApi.buildSavePayload();
     const res = await API.repair.updateRepairTask(taskId.value, payload);
     if (res?.status !== 'success') {
@@ -157,7 +158,8 @@ export function useRepairInfoPage() {
     } catch (error) {
       console.error('[维修任务详情] 工作流提交失败:', error);
       uni.showToast({
-        title: error?.message || error?.msg || $t('device.repairTaskSavePending'),
+        title:
+          error?.message || error?.msg || $t('device.repairTaskSavePending'),
         icon: 'none',
       });
     } finally {
@@ -228,7 +230,8 @@ export function useRepairInfoPage() {
     } catch (error) {
       console.error('[维修任务详情] 保存失败:', error);
       uni.showToast({
-        title: error?.message || error?.msg || $t('device.repairTaskSavePending'),
+        title:
+          error?.message || error?.msg || $t('device.repairTaskSavePending'),
         icon: 'none',
       });
     } finally {

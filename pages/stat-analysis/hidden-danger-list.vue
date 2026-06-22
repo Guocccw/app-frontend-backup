@@ -181,6 +181,8 @@ import {
   normalizeHazardItem,
   parseHazardRows,
 } from './utils/hazard-search.js';
+import { navigateToBugReportDetail } from '@/pages/hidden-danger-manage/utils/hidden-danger-list-nav.js';
+import { BUG_REPORT_STATUS_KEY } from '@/pages/hidden-danger-manage/utils/hidden-danger-list-constants.js';
 
 const SYMPTOM_DISPLAY_MAX = 16;
 
@@ -370,7 +372,16 @@ function loadMore() {
 
 function onCardClick(item) {
   if (!item?.id) return;
-  console.log('[隐患列表] 点击记录:', item.id);
+  const statusCode = String(item.status || '').toUpperCase();
+  navigateToBugReportDetail(
+    {
+      id: item.id,
+      status: statusCode,
+      statusKey: BUG_REPORT_STATUS_KEY[statusCode] || '',
+    },
+    // 统计分析下钻为只读查看，按「已处理」视角跳转详情
+    '2'
+  );
 }
 
 function applyRouteOptions(options = {}) {
@@ -455,7 +466,12 @@ export default {
       rgba(232, 224, 255, 0.72) 0,
       rgba(232, 224, 255, 0) 40%
     ),
-    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
     padding-bottom: 8rpx;
@@ -548,6 +564,7 @@ export default {
 }
 
 .hl-tabs-inner {
+  width: 100%;
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -564,6 +581,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .hl-tab-txt {

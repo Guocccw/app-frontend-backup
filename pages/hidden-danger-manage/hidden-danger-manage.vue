@@ -86,7 +86,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: $appBgColor;
+  background-color: #f5f5f5;
   box-sizing: border-box;
 }
 </style>

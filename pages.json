@@ -641,6 +641,20 @@
 			"navigationBarTitleText": "",
 			"disableScroll": true
 		}
+	},
+	{
+		"path": "pages/inspection-task/inspection-task",
+		"style": {
+			"navigationBarTitleText": "",
+			"disableScroll": true
+		}
+	},
+	{
+		"path": "pages/inspection-task/inspection-task-detail",
+		"style": {
+			"navigationBarTitleText": "",
+			"disableScroll": true
+		}
 	}
   ],
   "tabBar": {

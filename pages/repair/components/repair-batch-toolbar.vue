@@ -8,12 +8,7 @@
       @click="$emit('check-all')"
     >
       <view class="rp-check-box" :class="{ 'rp-check-box--on': checkAll }">
-        <u-icon
-          v-if="checkAll"
-          name="checkmark"
-          size="24rpx"
-          color="#ffffff"
-        />
+        <u-icon v-if="checkAll" name="checkmark" size="24rpx" color="#ffffff" />
       </view>
       <text class="rp-batch-check-all-txt">{{
         $t('device.repairBatchSelectAll')
@@ -81,6 +76,8 @@ defineEmits(['check-all', 'enter', 'confirm', 'cancel']);
   padding: 16rpx 24rpx;
   background-color: #ffffff;
   box-sizing: border-box;
+  margin-top: -140rpx;
+  margin-bottom: 150rpx;
 }
 
 .rp-batch-spacer {

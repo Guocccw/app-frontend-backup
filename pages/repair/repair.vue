@@ -1,14 +1,19 @@
 <template>
-  <view class="rp-page" :class="{ 'rp-page--create': showCreateBar }">
+  <view class="rp-page">
     <repair-list-header
       v-model:search-keyword="searchKeyword"
       :tabs="tabs"
       :active-tab-index="activeTabIndex"
       :filter-visible="filterVisible"
+      :status-options="statusFilterOptions"
+      :is-status-active="isDraftStatusActive"
       @search="onSearchConfirm"
       @scan="onScanTap"
       @tab-change="onTabChange"
       @filter-open="onFilterTap"
+      @select-status="onSelectStatus"
+      @filter-reset="onFilterReset"
+      @filter-confirm="onFilterConfirm"
     />
 
     <repair-batch-toolbar
@@ -28,21 +33,14 @@
       :no-more="noMore"
       :refresher-triggered="refresherTriggered"
       :batch-flag="batchFlag"
+      :filter-visible="filterVisible"
       :is-item-selected="isItemSelected"
       @load-more="loadMore"
       @refresh="onPullRefresh"
       @refresh-restore="onRefreshRestore"
       @card-click="onCardClick"
       @toggle-select="toggleItemSelect"
-    />
-
-    <repair-filter-popup
-      :show="filterVisible"
-      :status-options="statusFilterOptions"
-      :is-status-active="isDraftStatusActive"
-      @cancel="onFilterCancel"
-      @confirm="onFilterConfirm"
-      @select-status="onSelectStatus"
+      @close-filter="closeFilter"
     />
 
     <repair-batch-dialog
@@ -98,7 +96,6 @@ import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import RepairListHeader from './components/repair-list-header.vue';
 import RepairBatchToolbar from './components/repair-batch-toolbar.vue';
 import RepairListPanel from './components/repair-list-panel.vue';
-import RepairFilterPopup from './components/repair-filter-popup.vue';
 import RepairBatchDialog from './components/repair-batch-dialog.vue';
 import RepairCreateBar from './components/repair-create-bar.vue';
 import { useRepairBatch } from './composables/use-repair-batch.js';
@@ -137,9 +134,10 @@ const {
   onSearchConfirm,
   onScanTap,
   onFilterTap,
-  onFilterCancel,
   onSelectStatus,
+  onFilterReset,
   onFilterConfirm,
+  closeFilter,
   onCardClick,
   onCreateTap,
   onPullRefresh,
@@ -212,15 +210,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: $appBgColor;
+  background-color: #f5f5f5;
   box-sizing: border-box;
-}
-
-.rp-page--create {
-  --rp-bottom-bar-height: calc(120rpx + env(safe-area-inset-bottom));
-
-  :deep(.rp-body) {
-    padding-bottom: var(--rp-bottom-bar-height);
-  }
 }
 </style>

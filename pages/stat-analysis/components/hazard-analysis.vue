@@ -10,12 +10,14 @@
           $t('device.hazardStatDistributionTitle')
         }}</text>
         <view class="distribution-panel">
-          <StatDonutChart
-            variant="hazard-distribution"
-            :segments="filterVisibleSegments(distributionStat.items)"
-            height="380rpx"
-            @segment-click="onDistributionSegmentClick"
-          />
+          <view class="distribution-panel__chart">
+            <StatDonutChart
+              variant="hazard-distribution"
+              :segments="filterVisibleSegments(distributionStat.items)"
+              height="360rpx"
+              @segment-click="onDistributionSegmentClick"
+            />
+          </view>
           <view class="distribution-legend">
             <view
               v-for="item in distributionStat.items"
@@ -58,7 +60,18 @@
             :hover-stay-time="100"
             @click="onDeviceItemClick(item)"
           >
-            <text class="device-item__name">{{ item.name }}</text>
+            <view class="device-item__head">
+              <view class="device-item__rank">
+                <image
+                  v-if="getDeviceRankMedal(index)"
+                  class="device-item__rank-medal"
+                  :src="getDeviceRankMedal(index)"
+                  mode="aspectFit"
+                />
+                <text v-else class="device-item__rank-num">{{ index + 1 }}</text>
+              </view>
+              <text class="device-item__name">{{ item.name }}</text>
+            </view>
             <view class="device-item__row">
               <view class="device-bar-track">
                 <view
@@ -93,6 +106,12 @@ import {
   resolveHazardMajorFilter,
 } from '../utils/hazard-search.js';
 
+const DEVICE_RANK_MEDALS = [
+  '/static/image/energy-class/medal-gold.png',
+  '/static/image/energy-class/medal-silver.png',
+  '/static/image/energy-class/medal-bronze.png',
+];
+
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
@@ -105,6 +124,10 @@ const {
   filterVisibleSegments,
   resetLegendToggle,
 } = useStatLegendToggle();
+
+function getDeviceRankMedal(index) {
+  return DEVICE_RANK_MEDALS[index] || '';
+}
 
 function createEmptyDistributionStat() {
   return {
@@ -286,25 +309,30 @@ watch(
 .distribution-panel {
   display: flex;
   align-items: center;
-  gap: 8rpx;
-  margin-top: 28rpx;
-  min-height: 380rpx;
+  gap: 4rpx;
+  margin-top: 24rpx;
+  min-height: 360rpx;
+}
+
+.distribution-panel__chart {
+  flex: 1;
+  min-width: 0;
 }
 
 .distribution-legend {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 28rpx;
+  gap: 32rpx;
   flex-shrink: 0;
-  width: 216rpx;
-  padding: 8rpx 0 8rpx 4rpx;
+  width: 196rpx;
+  padding: 8rpx 0;
 }
 
 .distribution-legend__item {
   display: flex;
   align-items: center;
-  gap: 14rpx;
+  gap: 12rpx;
 }
 
 .distribution-legend__item--hover {
@@ -332,8 +360,7 @@ watch(
 }
 
 .distribution-legend__content {
-  // flex: 1;
-  width: 140rpx;
+  flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -343,17 +370,16 @@ watch(
 
 .distribution-legend__label {
   font-size: 24rpx;
-  color: #999999;
+  color: #666666;
   line-height: 34rpx;
   white-space: nowrap;
 }
 
 .distribution-legend__value {
   flex-shrink: 0;
-  font-size: 26rpx;
-  font-weight: 500;
-  color: #333333;
-  line-height: 36rpx;
+  font-size: 24rpx;
+  color: #666666;
+  line-height: 34rpx;
   text-align: right;
 }
 
@@ -361,7 +387,7 @@ watch(
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 28rpx;
   margin-top: 28rpx;
 }
 
@@ -369,39 +395,75 @@ watch(
   opacity: 0.92;
 }
 
+.device-item__head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.device-item__rank {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.device-item__rank-medal {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.device-item__rank-num {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #999999;
+  line-height: 40rpx;
+}
+
 .device-item__name {
-  display: block;
-  margin-bottom: 12rpx;
-  font-size: 26rpx;
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 500;
   color: #333333;
-  line-height: 36rpx;
+  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .device-item__row {
   display: flex;
   align-items: center;
   gap: 16rpx;
+  padding-left: 60rpx;
 }
 
 .device-bar-track {
   flex: 1;
   min-width: 0;
+  height: 20rpx;
+  border-radius: 999rpx;
+  background: #eef1f6;
+  overflow: hidden;
 }
 
 .device-bar {
-  height: 20rpx;
+  height: 100%;
   border-radius: 999rpx;
   min-width: 16rpx;
-  background: linear-gradient(90deg, #6db8ff 0%, #1677ff 100%);
+  background: linear-gradient(90deg, #4d9bff 0%, #2b7cff 100%);
   transition: width 0.3s ease;
 }
 
 .device-item__value {
   flex-shrink: 0;
-  min-width: 40rpx;
+  min-width: 56rpx;
   font-size: 26rpx;
-  font-weight: 600;
-  color: #333333;
+  color: #999999;
   line-height: 36rpx;
   text-align: right;
 }

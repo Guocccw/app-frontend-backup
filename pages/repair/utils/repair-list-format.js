@@ -29,6 +29,39 @@ export const formatOrderDate = value => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
+/** 列表卡片时间：与设计稿一致 YYYY.M.D HH:mm:ss */
+export const formatCardDatetime = value => {
+  if (!value) {
+    return '--';
+  }
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return `${value}`;
+  }
+  const pad = num => String(num).padStart(2, '0');
+  return `${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+};
+
+const TASK_TYPE_LABEL = {
+  WEIXIU: $t('device.repairTaskTypeRepair'),
+  BAOYANG: $t('device.repairTaskTypeMaint'),
+};
+
+export const getTaskTypeLabel = taskType => {
+  const code = taskType ? String(taskType).toUpperCase() : '';
+  return TASK_TYPE_LABEL[code] || '';
+};
+
+export const formatExecutorText = item => {
+  const names = (item?.accountList || [])
+    .map(row => row?.personName || row?.name || '')
+    .filter(Boolean);
+  if (names.length) {
+    return names.join('、');
+  }
+  return item?.accountNames || '--';
+};
+
 /** 批量弹窗时间展示：YYYY/MM/DD HH:mm */
 export const formatDisplayDatetime = value => {
   if (!value) {
@@ -58,7 +91,7 @@ export const normalizeRepairItem = item => {
   const equipmentCode = equipment.code || '';
   const equipmentName = equipment.name || '';
   const equipmentTitle = equipmentCode
-    ? `[${equipmentCode}]${equipmentName}`
+    ? `[${equipmentCode}] ${equipmentName}`
     : equipmentName || '--';
   const descText = (
     item?.maintDesc ||
@@ -75,6 +108,10 @@ export const normalizeRepairItem = item => {
     ...item,
     equipmentTitle,
     orderDateText: formatOrderDate(item?.createdDate),
+    executorText: formatExecutorText(item),
+    planTimeText: formatCardDatetime(item?.scheduleStartDate),
+    completeTimeText: formatCardDatetime(item?.maintTaskEndDate),
+    taskTypeLabel: getTaskTypeLabel(item?.taskType),
     descText,
     checkLabel,
     tagClass: getStatusTagClass(item?.status),

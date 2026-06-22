@@ -69,9 +69,13 @@
           </view>
         </view>
 
-        <view v-if="!oilStat.items.length" class="empty-text">{{
-          $t('device.taskStatNoData')
-        }}</view>
+        <view v-if="!oilStat.items.length" class="empty-text">
+          <image
+            style="width: 100%"
+            src="/static/image/stat-analysis/no-oil-consumption-moment.png"
+            mode="aspectFit"
+          />
+        </view>
         <view v-else class="oil-list">
           <view
             v-for="(item, index) in oilStat.items"
@@ -418,7 +422,7 @@ watch(
   display: flex;
   align-items: center;
   gap: 4rpx;
-  margin-top: 24rpx;
+  // margin-top: 24rpx;
   min-height: 360rpx;
 }
 

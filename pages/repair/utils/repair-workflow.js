@@ -94,6 +94,7 @@ export const resolveRepairWorkflowDef = ({ workFlowDef, task, listTabKey }) => {
   if (!workFlowDef) {
     return null;
   }
+  // console.log('workFlowDef', workFlowDef);
   const buttons = workFlowDef.operateInfoList || [];
   if (
     task?.status === REPAIR_TASK_STATUS.DAIZHIXING &&

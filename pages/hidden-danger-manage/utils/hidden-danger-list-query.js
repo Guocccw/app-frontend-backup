@@ -1,10 +1,13 @@
-import { HIDDEN_DANGER_LIST_PAGE_SIZE } from './hidden-danger-list-constants.js';
+import {
+  HIDDEN_DANGER_LIST_PAGE_SIZE,
+  TAB_PROCESS_TODO_MAP,
+} from './hidden-danger-list-constants.js';
 import { buildListOrders } from './hidden-danger-list-format.js';
 
 /** 组装列表/统计查询条件（与旧版 bugmain 一致：processTodo + 可选状态/搜索） */
 export function buildListConditionChildren({
   orgId,
-  activeProcessTodo,
+  activeTabKey,
   appliedStatuses = [],
   searchKeyword = '',
   includeProcessTodo = true,
@@ -26,13 +29,16 @@ export function buildListConditionChildren({
     },
   ];
   if (includeProcessTodo) {
-    children.push({
-      property: 'processTodo',
-      value: [activeProcessTodo],
-      operator: 'IN',
-      connect: 'SINGLE',
-      children: null,
-    });
+    const processTodo = TAB_PROCESS_TODO_MAP[activeTabKey];
+    if (processTodo != null) {
+      children.push({
+        property: 'processTodo',
+        value: [processTodo],
+        operator: 'IN',
+        connect: 'SINGLE',
+        children: null,
+      });
+    }
   }
   if (appliedStatuses.length > 0) {
     children.push({

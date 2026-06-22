@@ -1,23 +1,22 @@
 <template>
   <view
-    class="hd-header app-gradient-header"
-    :class="{ 'hd-header--gap': !filterVisible }"
+    class="hd-header"
+    :class="{ 'hd-header--filter-open': filterVisible }"
   >
     <custom-nav-bar
       :title="$t('device.hazardManage.pageTitle')"
       :show-back="true"
       bg-color="transparent"
-      :tint-color="'#ffffff'"
+      tint-color="#1f1f1f"
       :blur="false"
     />
 
     <view class="hd-search-row">
       <view class="hd-search-box">
-        <u-icon
+        <image
           class="hd-search-icon"
-          name="search"
-          size="32rpx"
-          color="#999999"
+          src="/static/image/stat-analysis/search.png"
+          mode="aspectFit"
         />
         <input
           :value="searchKeyword"
@@ -35,9 +34,7 @@
           :hover-stay-time="100"
           @click="$emit('search')"
         >
-          <text class="hd-search-btn-txt">{{
-            $t('device.repairSearch')
-          }}</text>
+          <text class="hd-search-btn-txt">{{ $t('device.repairSearch') }}</text>
         </view>
       </view>
       <view
@@ -48,52 +45,54 @@
       >
         <image
           class="scan-icon"
-          src="/static/image/topbar/scan.svg"
+          src="/static/image/stat-analysis/scan-code.png"
           mode="aspectFit"
         />
       </view>
     </view>
 
-    <view class="hd-tabs-bar">
-      <scroll-view class="hd-tabs-scroll" scroll-x :show-scrollbar="false">
-        <view class="hd-tabs-inner">
-          <view
-            v-for="(tab, index) in tabs"
-            :key="tab.key"
-            class="hd-tab"
-            :class="{ 'hd-tab--active': activeTabIndex === index }"
-            hover-class="hd-tab--hover"
-            :hover-stay-time="100"
-            @click="$emit('tab-change', tab, index)"
-          >
-            <text class="hd-tab-txt">{{ tab.label }}</text>
-            <view v-if="tab.badge" class="hd-tab-badge">{{ tab.badge }}</view>
+    <view class="hd-tabs-wrap">
+      <view class="hd-tabs-bar">
+        <scroll-view class="hd-tabs-scroll" scroll-x :show-scrollbar="false">
+          <view class="hd-tabs-inner">
+            <view
+              v-for="(tab, index) in tabs"
+              :key="tab.key"
+              class="hd-tab"
+              :class="{ 'hd-tab--active': activeTabIndex === index }"
+              hover-class="hd-tab--hover"
+              :hover-stay-time="100"
+              @click="$emit('tab-change', tab, index)"
+            >
+              <text class="hd-tab-txt">{{ tab.label }}</text>
+              <view v-if="tab.badge" class="hd-tab-badge">{{ tab.badge }}</view>
+            </view>
           </view>
+        </scroll-view>
+        <view
+          class="hd-filter-btn"
+          :class="{ 'hd-filter-btn--open': filterVisible }"
+          hover-class="hd-filter-btn--active"
+          :hover-stay-time="100"
+          @click="$emit('filter-open')"
+        >
+          <image
+            class="filter-icon"
+            src="/static/image/stat-analysis/filter.png"
+            mode="aspectFit"
+          />
         </view>
-      </scroll-view>
-      <view
-        class="hd-filter-btn"
-        :class="{ 'hd-filter-btn--open': filterVisible }"
-        hover-class="hd-filter-btn--active"
-        :hover-stay-time="100"
-        @click="$emit('filter-open')"
-      >
-        <image
-          class="filter-icon"
-          src="/static/image/hidden-danger-manage/filter-box.png"
-          mode="aspectFit"
-        />
       </view>
-    </view>
 
-    <hidden-danger-list-filter-panel
-      v-if="filterVisible"
-      :status-options="statusOptions"
-      :is-status-active="isStatusActive"
-      @select-status="$emit('select-status', $event)"
-      @reset="$emit('filter-reset')"
-      @confirm="$emit('filter-confirm')"
-    />
+      <hidden-danger-list-filter-panel
+        v-if="filterVisible"
+        :status-options="statusOptions"
+        :is-status-active="isStatusActive"
+        @select-status="$emit('select-status', $event)"
+        @reset="$emit('filter-reset')"
+        @confirm="$emit('filter-confirm')"
+      />
+    </view>
   </view>
 </template>
 
@@ -126,14 +125,6 @@ const onSearchInput = event => {
 </script>
 
 <style lang="scss" scoped>
-.hd-header {
-  flex-shrink: 0;
-  padding-bottom: 0;
-
-  &--gap {
-    padding-bottom: 32rpx;
-  }
-}
-
 @import '../utils/hidden-danger-list-shared.scss';
 </style>
+

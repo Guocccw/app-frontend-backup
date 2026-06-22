@@ -27,8 +27,9 @@ export function normalizeBugReportItem(item) {
   const equipment = item?.equipment || {};
   const equipmentCode = equipment.code || '';
   const equipmentName = equipment.name || '';
-  const equipmentTitle =
-    [equipmentCode, equipmentName].filter(Boolean).join(' ') || '--';
+  const equipmentTitle = equipmentCode
+    ? `[${equipmentCode}]${equipmentName}`
+    : equipmentName || '--';
   const finderName =
     item?.finderAccount?.personName || item?.submitAccount?.personName || '--';
   const nodeName = item?.bugProcess?.businessStatus || item?.nodeName || '--';
@@ -58,7 +59,9 @@ export function formatFindDate(value) {
 }
 
 export function formatTabBadge(num) {
-  return num > 0 ? String(num) : '';
+  const value = Number(num) || 0;
+  if (value <= 0) return '';
+  return value > 99 ? '99+' : String(value);
 }
 
 /** 解析分页列表：兼容 data 为数组或 Page.content */

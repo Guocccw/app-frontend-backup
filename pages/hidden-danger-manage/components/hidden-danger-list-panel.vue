@@ -35,7 +35,9 @@
             <view class="hd-card-head">
               <text class="hd-card-title">{{ item.equipmentTitle }}</text>
               <view class="hd-tag" :class="item.tagClass">
-                <text class="hd-tag-txt">{{ getStatusLabel(item.status) }}</text>
+                <text class="hd-tag-txt">{{
+                  getStatusLabel(item.status)
+                }}</text>
               </view>
             </view>
             <view class="hd-card-meta">
@@ -80,7 +82,11 @@
         />
       </view>
     </scroll-view>
-    <view v-if="filterVisible" class="hd-filter-mask" @click="$emit('close-filter')" />
+    <view
+      v-if="filterVisible"
+      class="hd-filter-mask"
+      @click="$emit('close-filter')"
+    />
   </view>
 </template>
 
@@ -113,6 +119,7 @@ defineEmits([
   position: relative;
   display: flex;
   flex-direction: column;
+  margin-top: -150rpx;
 }
 
 @import '../utils/hidden-danger-list-shared.scss';

@@ -248,6 +248,7 @@ defineExpose({
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
+// .rwf-footer--multi .rwf-footer-btn
 
 .rwf-footer--single {
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
@@ -269,6 +270,8 @@ defineExpose({
     flex: 1;
     min-width: 0;
     height: 80rpx;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .rwf-footer-btn-txt {

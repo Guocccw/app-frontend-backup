@@ -454,7 +454,12 @@ export default {
       rgba(232, 224, 255, 0.72) 0,
       rgba(232, 224, 255, 0) 40%
     ),
-    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
     padding-bottom: 8rpx;
@@ -553,6 +558,8 @@ export default {
   height: 88rpx;
   padding: 0 24rpx;
   box-sizing: border-box;
+  width: 100%;
+  // justify-content: center;
 }
 
 .il-tab {
@@ -563,6 +570,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .il-tab-txt {

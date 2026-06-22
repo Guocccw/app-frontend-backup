@@ -5,7 +5,7 @@
     :hover-stay-time="100"
     @click="$emit('create')"
   >
-    <u-icon name="plus" color="#ffffff" size="48rpx" />
+    <u-icon name="plus" color="#ffffff" size="52rpx" />
   </view>
 </template>
 

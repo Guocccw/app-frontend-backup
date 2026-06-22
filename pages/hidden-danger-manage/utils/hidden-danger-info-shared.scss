@@ -29,13 +29,12 @@
 .hdi-tab--active::after {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: 80rpx;
-  height: 6rpx;
+  left: 0;
+  right: 0;
+  bottom: -1rpx;
+  height: 3rpx;
   background-color: $mainColor;
-  border-radius: 6rpx 6rpx 0 0;
+  // border-radius: 6rpx 6rpx 0 0;
 }
 
 .hdi-tab--hover {

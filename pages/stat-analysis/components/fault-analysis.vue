@@ -10,15 +10,15 @@
           {{ $t('device.faultStatDistributionTitle') }}
           {{ $t('device.faultStatTopN') }}
         </text>
-
         <view class="distribution-panel">
-          <StatDonutChart
-            variant="fault-distribution"
-            :segments="filterVisibleSegments(distributionStat.items)"
-            height="380rpx"
-            @segment-click="onDistributionSegmentClick"
-          />
-
+          <view class="distribution-panel__chart">
+            <StatDonutChart
+              variant="fault-distribution"
+              :segments="filterVisibleSegments(distributionStat.items)"
+              height="360rpx"
+              @segment-click="onDistributionSegmentClick"
+            />
+          </view>
           <view class="distribution-legend">
             <view
               v-for="item in distributionStat.items"
@@ -35,7 +35,6 @@
                 class="distribution-legend__dot"
                 :style="{ backgroundColor: item.color }"
               />
-
               <view class="distribution-legend__content">
                 <text class="distribution-legend__label">{{ item.label }}</text>
                 <text class="distribution-legend__value">{{ item.count }}</text>
@@ -47,13 +46,12 @@
 
       <view class="card card--last">
         <text class="card-title">
-          {{ $t('device.faultStatRankTitle') }} {{ $t('device.faultStatTopN') }}
+          {{ $t('device.faultStatRankTitle') }}
+          {{ $t('device.faultStatTopN') }}
         </text>
-
         <view v-if="!rankStat.items.length" class="empty-text">{{
           $t('device.faultStatRankEmpty')
         }}</view>
-
         <view v-else class="rank-list">
           <view
             v-for="(item, index) in rankStat.items"
@@ -63,8 +61,18 @@
             :hover-stay-time="100"
             @click="onRankItemClick(item)"
           >
-            <text class="rank-item__name">{{ item.name }}</text>
-
+            <view class="rank-item__head">
+              <view class="rank-item__rank">
+                <image
+                  v-if="getRankMedal(index)"
+                  class="rank-item__rank-medal"
+                  :src="getRankMedal(index)"
+                  mode="aspectFit"
+                />
+                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
+              </view>
+              <text class="rank-item__name">{{ item.name }}</text>
+            </view>
             <view class="rank-item__row">
               <view class="rank-bar-track">
                 <view
@@ -72,7 +80,6 @@
                   :style="buildBarStyle(item.count, rankStat.maxValue)"
                 />
               </view>
-
               <text class="rank-item__value">{{ item.count }}</text>
             </view>
           </view>
@@ -84,36 +91,30 @@
 
 <script setup>
 import { inject, ref, watch } from 'vue';
-
 import { useI18n } from 'vue-i18n';
-
 import { API } from '@/api/index.js';
-
 import { calcPercent } from '@/utils/stat-date.js';
-
 import {
   STAT_QUERY_KEY,
   STAT_HAZARD_LIST_CONTEXT_KEY,
 } from '../composables/use-stat-query.js';
-
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
-
 import StatContentScroll from './stat-content-scroll.vue';
-
 import StatDonutChart from './stat-donut-chart.vue';
-
 import { STAT_FAULT_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
 
-const { t } = useI18n();
+const RANK_MEDALS = [
+  '/static/image/energy-class/medal-gold.png',
+  '/static/image/energy-class/medal-silver.png',
+  '/static/image/energy-class/medal-bronze.png',
+];
 
+const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
-
 const distributionStat = ref({ items: [] });
-
 const rankStat = ref({ items: [], maxValue: 1 });
-
 const {
   isLegendHidden,
   toggleLegend,
@@ -121,54 +122,44 @@ const {
   resetLegendToggle,
 } = useStatLegendToggle();
 
+function getRankMedal(index) {
+  return RANK_MEDALS[index] || '';
+}
+
 function mapFaultStat(data) {
   const faultNums = data?.faultNums;
-
   if (!faultNums?.dimensions?.length) {
     distributionStat.value = { items: [] };
-
     rankStat.value = { items: [], maxValue: 1 };
-
     return;
   }
 
   const allItems = faultNums.dimensions.map((label, index) => {
     const count = Number(faultNums.source?.[index] || 0);
-
     return {
       key: `${index}`,
-
       label,
-
       count,
-
       percent: 0,
-
       value: count,
-
       color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
     };
   });
 
   const topItems = allItems.slice(0, 5);
-
   const total = topItems.reduce((sum, item) => sum + item.count, 0);
-
   topItems.forEach(item => {
     item.percent = calcPercent(item.count, total);
-
     item.value = item.count;
   });
 
   distributionStat.value = { items: topItems };
-
   rankStat.value = {
     items: topItems.map(item => ({
       name: item.label,
       count: item.count,
       faultName: item.label,
     })),
-
     maxValue: Math.max(...topItems.map(item => item.count), 1),
   };
 }
@@ -206,24 +197,17 @@ function onRankItemClick(item) {
 
 async function loadData() {
   if (!statQuery) return;
-
   loading.value = true;
-
   resetLegendToggle();
-
   try {
     const res = await API.statAnalysis.getBugFaultAnalysis(
       statQuery.buildTypeLevelParams()
     );
-
     mapFaultStat(res?.data);
   } catch (error) {
     console.error('[故障分析] 加载失败:', error);
-
     distributionStat.value = { items: [] };
-
     rankStat.value = { items: [], maxValue: 1 };
-
     uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
@@ -232,11 +216,9 @@ async function loadData() {
 
 watch(
   () => statQuery?.refreshToken.value,
-
   () => {
     loadData();
   },
-
   { immediate: true }
 );
 </script>
@@ -244,31 +226,20 @@ watch(
 <style lang="scss" scoped>
 .empty-text {
   display: flex;
-
   justify-content: center;
-
   padding: 120rpx 0;
-
   font-size: 26rpx;
-
   color: #999999;
 }
 
 .card {
   flex: 1 1 auto;
-
   display: flex;
-
   flex-direction: column;
-
   margin-bottom: 24rpx;
-
   padding: 28rpx 24rpx 32rpx;
-
   border-radius: 16rpx;
-
   background: #ffffff;
-
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
@@ -278,44 +249,38 @@ watch(
 
 .card-title {
   font-size: 30rpx;
-
   font-weight: 600;
-
   color: #333333;
-
   line-height: 42rpx;
 }
 
 .distribution-panel {
   display: flex;
-
   align-items: center;
+  gap: 4rpx;
+  margin-top: 24rpx;
+  min-height: 360rpx;
+}
 
-  gap: 8rpx;
-
-  margin-top: 28rpx;
-
-  min-height: 380rpx;
+.distribution-panel__chart {
+  flex: 1;
+  min-width: 0;
 }
 
 .distribution-legend {
-  // background: red;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 28rpx;
+  gap: 32rpx;
   flex-shrink: 0;
-
-  width: 216rpx;
-
-  padding: 8rpx 0 8rpx 4rpx;
+  width: 196rpx;
+  padding: 8rpx 0;
 }
 
 .distribution-legend__item {
   display: flex;
   align-items: center;
-  gap: 14rpx;
-  // background: blue;
+  gap: 12rpx;
 }
 
 .distribution-legend__item--hover {
@@ -337,17 +302,13 @@ watch(
 
 .distribution-legend__dot {
   width: 12rpx;
-
   height: 12rpx;
-
   border-radius: 50%;
-
   flex-shrink: 0;
 }
 
 .distribution-legend__content {
-  // flex: 1;
-  width: 140rpx;
+  flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -356,38 +317,29 @@ watch(
 }
 
 .distribution-legend__label {
+  flex: 1;
+  min-width: 0;
   font-size: 24rpx;
-
-  color: #999999;
-
+  color: #666666;
   line-height: 34rpx;
-
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .distribution-legend__value {
   flex-shrink: 0;
-
-  font-size: 26rpx;
-
-  font-weight: 500;
-
-  color: #333333;
-
-  line-height: 36rpx;
-
+  font-size: 24rpx;
+  color: #666666;
+  line-height: 34rpx;
   text-align: right;
 }
 
 .rank-list {
   flex: 1;
-
   display: flex;
-
   flex-direction: column;
-
-  gap: 32rpx;
-
+  gap: 28rpx;
   margin-top: 28rpx;
 }
 
@@ -395,57 +347,77 @@ watch(
   opacity: 0.92;
 }
 
+.rank-item__head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.rank-item__rank {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-item__rank-medal {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.rank-item__rank-num {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #999999;
+  line-height: 40rpx;
+}
+
 .rank-item__name {
-  display: block;
-
-  margin-bottom: 12rpx;
-
-  font-size: 26rpx;
-
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 500;
   color: #333333;
-
-  line-height: 36rpx;
+  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rank-item__row {
   display: flex;
-
   align-items: center;
-
   gap: 16rpx;
+  padding-left: 60rpx;
 }
 
 .rank-bar-track {
   flex: 1;
-
   min-width: 0;
+  height: 20rpx;
+  border-radius: 999rpx;
+  background: #eef1f6;
+  overflow: hidden;
 }
 
 .rank-bar {
-  height: 20rpx;
-
+  height: 100%;
   border-radius: 999rpx;
-
   min-width: 16rpx;
-
-  background: linear-gradient(90deg, #6db8ff 0%, #1677ff 100%);
-
+  background: linear-gradient(90deg, #4d9bff 0%, #2b7cff 100%);
   transition: width 0.3s ease;
 }
 
 .rank-item__value {
   flex-shrink: 0;
-
-  min-width: 40rpx;
-
+  min-width: 56rpx;
   font-size: 26rpx;
-
-  font-weight: 600;
-
-  color: #333333;
-
+  color: #999999;
   line-height: 36rpx;
-
   text-align: right;
 }
 </style>
+

@@ -51,11 +51,12 @@ function buildDonutTooltipFormatter() {
   };
 }
 
+// 隐患分布环形图配色：机械 / 工艺 / 电器 / 其他
 export const STAT_HAZARD_DIST_COLORS = [
-  '#14c9c9',
-  '#8e70fa',
-  '#1677ff',
-  '#ffb800',
+  '#50D4FF',
+  '#8E71D1',
+  '#2B7CFF',
+  '#81E364',
 ];
 
 const HAZARD_DIST_CHART_ORDER = ['2', '1', '0', '3'];
@@ -171,17 +172,37 @@ function buildDistributionDonutOption(segments, options = {}) {
 }
 
 export function buildHazardDistributionDonutOption(segments, options = {}) {
-  return buildDistributionDonutOption(segments, {
+  const option = buildDistributionDonutOption(segments, {
     ...options,
     sortSegments: sortHazardDistSegments,
+    center: ['44%', '50%'],
+    radius: ['50%', '70%'],
   });
+  const series = option.series?.[0];
+  if (series?.data?.length) {
+    series.data = series.data.map(item => ({
+      ...item,
+      labelLine: { lineStyle: { color: '#D9D9D9' } },
+    }));
+  }
+  return option;
 }
 
 export function buildFaultDistributionDonutOption(segments, options = {}) {
-  return buildDistributionDonutOption(segments, {
+  const option = buildDistributionDonutOption(segments, {
     ...options,
     sortSegments: sortFaultDistSegments,
+    center: ['44%', '50%'],
+    radius: ['50%', '70%'],
   });
+  const series = option.series?.[0];
+  if (series?.data?.length) {
+    series.data = series.data.map(item => ({
+      ...item,
+      labelLine: { lineStyle: { color: '#D9D9D9' } },
+    }));
+  }
+  return option;
 }
 
 export const STAT_FAULT_DIST_COLORS = STAT_HAZARD_DIST_COLORS;

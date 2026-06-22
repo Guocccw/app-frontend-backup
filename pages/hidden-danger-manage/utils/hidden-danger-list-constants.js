@@ -1,12 +1,13 @@
 import { $t } from '@/locale';
 import { getHazardStatusLabelMap } from './bug-report-enum.js';
 
-/** tab.key -> processTodo：0 待我处理 / 1 已发起 / 2 已处理 / 3 抄送 */
+/** tab.key -> processTodo：0 待我处理 / 1 已发起 / 2 已处理 / 3 抄送；全部 Tab 不传 processTodo */
 export const TAB_PROCESS_TODO_MAP = {
   waitForMeNum: '0',
   inewlyCreatedNum: '1',
   ihaveDealtWithNum: '2',
   makeACopyForMeNum: '3',
+  all: null,
 };
 
 export const HIDDEN_DANGER_LIST_PAGE_SIZE = 15;
@@ -36,13 +37,13 @@ export const INFO_NAV_STATUS_KEYS = ['accepted'];
 export function createDefaultHiddenDangerTabs() {
   return [
     {
-      key: 'inewlyCreatedNum',
-      label: $t('device.hazardManage.tabInitiated'),
+      key: 'waitForMeNum',
+      label: $t('device.repairTabWaitForMe'),
       badge: '',
     },
     {
-      key: 'waitForMeNum',
-      label: $t('device.repairTabWaitForMe'),
+      key: 'inewlyCreatedNum',
+      label: $t('device.hazardManage.tabInitiated'),
       badge: '',
     },
     {
@@ -53,6 +54,11 @@ export function createDefaultHiddenDangerTabs() {
     {
       key: 'makeACopyForMeNum',
       label: $t('device.hazardManage.tabCc'),
+      badge: '',
+    },
+    {
+      key: 'all',
+      label: $t('device.repairTabAll'),
       badge: '',
     },
   ];

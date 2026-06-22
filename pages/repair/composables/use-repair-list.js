@@ -199,13 +199,12 @@ export function useRepairList(orgId, batchCtx) {
   };
 
   const onFilterTap = () => {
+    if (filterVisible.value) {
+      closeFilter();
+      return;
+    }
     draftStatuses.value = [...appliedStatuses.value];
     filterVisible.value = true;
-  };
-
-  const onFilterCancel = () => {
-    draftStatuses.value = [...appliedStatuses.value];
-    filterVisible.value = false;
   };
 
   const onSelectStatus = value => {
@@ -227,6 +226,14 @@ export function useRepairList(orgId, batchCtx) {
     appliedStatuses.value = [...draftStatuses.value];
     filterVisible.value = false;
     getRepairList(true);
+  };
+
+  const onFilterReset = () => {
+    draftStatuses.value = [];
+  };
+
+  const closeFilter = () => {
+    filterVisible.value = false;
   };
 
   const onCardClick = item => {
@@ -333,9 +340,10 @@ export function useRepairList(orgId, batchCtx) {
     onSearchConfirm,
     onScanTap,
     onFilterTap,
-    onFilterCancel,
     onSelectStatus,
     onFilterConfirm,
+    onFilterReset,
+    closeFilter,
     onCardClick,
     onCreateTap,
     onPullRefresh,

@@ -28,13 +28,13 @@ export function useHiddenDangerList(orgId) {
 
   const searchKeyword = ref('');
   const activeTabIndex = ref(0);
+  const activeTabKey = ref('waitForMeNum');
   const refresherTriggered = ref(false);
   const filterVisible = ref(false);
   const draftStatuses = ref([]);
   const appliedStatuses = ref([]);
 
   const tabs = ref(createDefaultHiddenDangerTabs());
-  const activeProcessTodo = ref('1');
   const recordList = ref([]);
   const loading = ref(false);
   const loadMoreLoading = ref(false);
@@ -42,7 +42,7 @@ export function useHiddenDangerList(orgId) {
   const currentPage = ref(0);
 
   const statusOptions = createHiddenDangerStatusFilterOptions();
-  const showCreateFab = computed(() => activeProcessTodo.value === '1');
+  const showCreateFab = computed(() => true);
 
   const isDraftStatusActive = value => {
     if (value === 'all') {
@@ -53,7 +53,7 @@ export function useHiddenDangerList(orgId) {
 
   const getQueryContext = () => ({
     orgId: orgId.value,
-    activeProcessTodo: activeProcessTodo.value,
+    activeTabKey: activeTabKey.value,
     searchKeyword: searchKeyword.value,
     appliedStatuses: appliedStatuses.value,
   });
@@ -136,7 +136,7 @@ export function useHiddenDangerList(orgId) {
       return;
     }
     activeTabIndex.value = index;
-    activeProcessTodo.value = TAB_PROCESS_TODO_MAP[tab.key] || '0';
+    activeTabKey.value = tab.key;
     getHiddenDangerList(true);
   };
 
@@ -162,6 +162,7 @@ export function useHiddenDangerList(orgId) {
       closeFilter();
       return;
     }
+
     draftStatuses.value = [...appliedStatuses.value];
     filterVisible.value = true;
   };
@@ -196,7 +197,8 @@ export function useHiddenDangerList(orgId) {
   };
 
   const onCardClick = item => {
-    navigateToBugReportDetail(item, activeProcessTodo.value);
+    const processTodo = TAB_PROCESS_TODO_MAP[activeTabKey.value];
+    navigateToBugReportDetail(item, processTodo ?? '2');
   };
 
   const onCreateTap = () => {
@@ -272,3 +274,4 @@ export function useHiddenDangerList(orgId) {
     refreshHiddenDangerListIfNeeded,
   };
 }
+

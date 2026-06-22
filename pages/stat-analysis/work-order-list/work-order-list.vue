@@ -1,33 +1,67 @@
 <template>
   <view class="wol-page">
     <view class="wol-header wol-header--gap">
-      <custom-nav-bar :title="$t('device.workOrderListTitle')" :show-back="true" bg-color="transparent" :blur="false"
-        @back="goBack" />
+      <custom-nav-bar
+        :title="$t('device.workOrderListTitle')"
+        :show-back="true"
+        bg-color="transparent"
+        :blur="false"
+        @back="goBack"
+      />
 
       <view class="wol-search-row">
         <view class="wol-search-box">
-          <image class="wol-search-icon" src="/static/image/stat-analysis/search.png" mode="aspectFit" />
-          <input v-model="searchKeyword" class="wol-search-input" type="text" confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')" placeholder-class="wol-search-ph"
-            @confirm="onSearchConfirm" />
-          <view class="wol-search-btn" hover-class="wol-search-btn--active" :hover-stay-time="100"
-            @click="onSearchConfirm">
+          <image
+            class="wol-search-icon"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
+          />
+          <input
+            v-model="searchKeyword"
+            class="wol-search-input"
+            type="text"
+            confirm-type="search"
+            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            placeholder-class="wol-search-ph"
+            @confirm="onSearchConfirm"
+          />
+          <view
+            class="wol-search-btn"
+            hover-class="wol-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
             <text class="wol-search-btn-txt">{{
               $t('device.repairSearch')
             }}</text>
           </view>
         </view>
-        <view class="wol-scan-wrap" hover-class="wol-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="wol-scan-icon" src="/static/image/stat-analysis/scan-code.png" mode="aspectFit" />
+        <view
+          class="wol-scan-wrap"
+          hover-class="wol-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="wol-scan-icon"
+            src="/static/image/stat-analysis/scan-code.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
       <view class="wol-tabs-bar">
         <scroll-view class="wol-tabs-scroll" scroll-x :show-scrollbar="false">
           <view class="wol-tabs-inner">
-            <view v-for="tab in tabs" :key="tab.key" class="wol-tab"
-              :class="{ 'wol-tab--active': activeTypeTab === tab.key }" hover-class="wol-tab--hover"
-              :hover-stay-time="100" @click="onTypeTabChange(tab.key)">
+            <view
+              v-for="tab in tabs"
+              :key="tab.key"
+              class="wol-tab"
+              :class="{ 'wol-tab--active': activeTypeTab === tab.key }"
+              hover-class="wol-tab--hover"
+              :hover-stay-time="100"
+              @click="onTypeTabChange(tab.key)"
+            >
               <text class="wol-tab-txt">{{ tab.label }}</text>
             </view>
           </view>
@@ -39,27 +73,49 @@
           :hover-stay-time="100"
           @click="onFilterTap"
         >
-          <image class="wol-filter-icon" src="/static/image/stat-analysis/filter.png" mode="aspectFit" />
+          <image
+            class="wol-filter-icon"
+            src="/static/image/stat-analysis/filter.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
     </view>
 
     <view class="wol-body">
-      <scroll-view class="wol-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-        :refresher-triggered="refresherTriggered" @scrolltolower="loadMore" @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore">
+      <scroll-view
+        class="wol-list-scroll"
+        scroll-y
+        :show-scrollbar="false"
+        :lower-threshold="120"
+        refresher-enabled
+        :refresher-triggered="refresherTriggered"
+        @scrolltolower="loadMore"
+        @refresherrefresh="onPullRefresh"
+        @refresherrestore="onRefreshRestore"
+      >
         <view class="wol-list-pad">
           <view v-if="loading" class="loading-wrap">
             <u-loading-icon mode="circle" size="40" />
           </view>
 
           <view v-else-if="recordList.length === 0" class="wol-empty">
-            <u-empty mode="list" :text="$t('device.workOrderEmptyList')" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="$t('device.workOrderEmptyList')"
+              margin-top="80"
+            />
           </view>
 
           <template v-else>
-            <view v-for="item in recordList" :key="item.id" class="wol-card" hover-class="wol-card--hover"
-              :hover-stay-time="100" @click="onCardClick(item)">
+            <view
+              v-for="item in recordList"
+              :key="item.id"
+              class="wol-card"
+              hover-class="wol-card--hover"
+              :hover-stay-time="100"
+              @click="onCardClick(item)"
+            >
               <view class="wol-card-head">
                 <view class="wol-card-title-wrap">
                   <text class="wol-card-title">{{ item.equipmentTitle }}</text>
@@ -108,7 +164,12 @@
     </view>
   </view>
 
-  <u-popup :show="filterVisible" mode="bottom" round="24" @close="onFilterCancel">
+  <u-popup
+    :show="filterVisible"
+    mode="bottom"
+    round="24"
+    @close="onFilterCancel"
+  >
     <view class="wol-filter-popup">
       <view class="wol-filter-popup-header">
         <text class="wol-filter-popup-title">{{
@@ -323,10 +384,10 @@ async function fetchList(isRefresh = false) {
 
     const request = isMaintAnalysisDrillQuery(queryContext)
       ? buildMaintAnalysisWorkOrderRequest(
-        queryContext,
-        currentPage.value,
-        pageSize
-      )
+          queryContext,
+          currentPage.value,
+          pageSize
+        )
       : buildWorkOrderSearchRequest(queryContext, currentPage.value, pageSize);
 
     if (!request) {
@@ -544,13 +605,22 @@ export default {
 .wol-header {
   flex-shrink: 0;
   background:
-    radial-gradient(circle at 8% 0%,
+    radial-gradient(
+      circle at 8% 0%,
       rgba(203, 235, 255, 0.72) 0,
-      rgba(203, 235, 255, 0) 38%),
-    radial-gradient(circle at 92% 0%,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
       rgba(232, 224, 255, 0.72) 0,
-      rgba(232, 224, 255, 0) 40%),
-    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
     padding-bottom: 8rpx;
@@ -658,6 +728,7 @@ export default {
   height: 88rpx;
   padding: 0 8rpx 0 24rpx;
   box-sizing: border-box;
+  width: 100%;
 }
 
 .wol-tab {
@@ -668,6 +739,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .wol-tab-txt {

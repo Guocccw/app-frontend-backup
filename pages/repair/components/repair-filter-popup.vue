@@ -34,10 +34,7 @@
             @click="$emit('select-status', opt.value)"
           >
             <text class="rp-filter-tag-txt">{{ opt.label }}</text>
-            <view
-              v-if="isStatusActive(opt.value)"
-              class="rp-filter-tag-check"
-            >
+            <view v-if="isStatusActive(opt.value)" class="rp-filter-tag-check">
               <u-icon name="checkmark" size="20rpx" color="#ffffff" />
             </view>
           </view>
@@ -208,6 +205,8 @@ defineEmits(['cancel', 'confirm', 'select-status']);
   gap: 24rpx;
   padding: 0 32rpx;
   box-sizing: border-box;
+
+  // background: red;
 }
 
 .rp-filter-btn-cancel,

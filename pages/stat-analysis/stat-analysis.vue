@@ -199,7 +199,9 @@
                 :segments="filterVisibleSegments(chart.segments)"
                 :center-title="chart.title"
                 :center-value="sumVisibleSegments(chart.segments)"
-                @segment-click="payload => onMaintRepairSegmentClick(chart.key, payload)"
+                @segment-click="
+                  payload => onMaintRepairSegmentClick(chart.key, payload)
+                "
               />
             </view>
           </view>
@@ -652,7 +654,10 @@ const WORK_ORDER_TYPE_TAB_MAP = {
   maintenance: 'maintenance',
 };
 
-function navigateToWorkOrderList({ typeTab = 'all', taskStatsStatusKey = '' } = {}) {
+function navigateToWorkOrderList({
+  typeTab = 'all',
+  taskStatsStatusKey = '',
+} = {}) {
   uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
     selectedObject: selectedObject.value,
     curSpan: curSpan.value,
@@ -773,7 +778,12 @@ export default {
       rgba(232, 224, 255, 0.72) 0,
       rgba(232, 224, 255, 0) 40%
     ),
-    linear-gradient(180deg, #ecf6ff 0%, #f7fbff 58%, rgba(247, 251, 255, 0) 100%);
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
     padding-bottom: 100rpx;
@@ -849,6 +859,8 @@ export default {
   height: 88rpx;
   padding: 0 24rpx;
   white-space: nowrap;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .tab-item {
@@ -859,6 +871,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .tab-item__text {
@@ -879,7 +892,8 @@ export default {
   left: 50%;
   bottom: 10rpx;
   transform: translateX(-50%);
-  width: 56rpx;
+  // width: 56rpx;
+  width: 70%;
   height: 6rpx;
   border-radius: 6rpx;
   background: #333333;
@@ -887,11 +901,11 @@ export default {
 
 .tab-scroll--accent-blue {
   .tab-item--active .tab-item__text {
-    color: #1677ff;
+    // color: #1677ff;
   }
 
   .tab-item--active::after {
-    background: #1677ff;
+    // background: #1677ff;
   }
 }
 
