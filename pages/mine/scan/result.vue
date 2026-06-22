@@ -2,16 +2,8 @@
   <view class="scan-result-page">
     <view class="device-card-wrap">
       <custom-nav-bar title="扫一扫" bg-color="transparent" tint-color="#111111" :blur="false" />
-      <view class="device-card">
-        <view class="device-main">
-          <view class="device-title-row">
-            <text class="device-title">{{ deviceTitle }}</text>
-            <text class="status-tag" :class="`status-tag--${runningStatusClass}`">{{ runningStatusText }}</text>
-          </view>
-          <text class="device-model">设备型号：{{ equipment.model || '--' }}</text>
-        </view>
-        <image class="device-image" :src="equipment.imageUrl || fallbackImage" mode="aspectFill" />
-      </view>
+      <scan-device-card class="result-device-card" :title="deviceTitle" :model="equipment.model"
+        :image-url="equipment.imageUrl" :status-text="runningStatusText" :status-class="runningStatusClass" />
       <view class="quick-card">
         <view v-for="item in quickActions" :key="item.key" class="quick-item" hover-class="quick-item--hover"
           :hover-stay-time="100" @tap="openQuickAction(item)">
@@ -33,10 +25,7 @@
 
 
 
-        <view class="section-head">
-          <view class="section-bar" />
-          <text class="section-title">设备信息</text>
-        </view>
+        <scan-section-head title="设备信息" />
         <view class="info-card">
           <view v-for="item in infoRows" :key="item.key" class="info-row">
             <text class="info-label">{{ item.label }}</text>
@@ -45,10 +34,7 @@
           </view>
         </view>
 
-        <view class="section-head">
-          <view class="section-bar" />
-          <text class="section-title">设备任务</text>
-        </view>
+        <scan-section-head title="设备任务" />
         <view class="task-card">
           <view v-for="item in taskRows" :key="item.key" class="task-row" hover-class="task-row--hover"
             :hover-stay-time="100" @tap="openTask(item)">
@@ -62,9 +48,9 @@
       </view>
     </scroll-view>
 
-    <view class="scan-fab" hover-class="scan-fab--hover" :hover-stay-time="100" @tap="scanAgain">
+    <!-- <view class="scan-fab" hover-class="scan-fab--hover" :hover-stay-time="100" @tap="scanAgain">
       <u-icon name="scan" color="#ffffff" size="48rpx" />
-    </view>
+    </view> -->
   </view>
 </template>
 
@@ -73,10 +59,11 @@ import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import ScanDeviceCard from './components/scan-device-card.vue';
+import ScanSectionHead from './components/scan-section-head.vue';
 import { buildScanDeviceQuery } from './utils/scan-device.js';
 
 const userStore = userInfoStore();
-const fallbackImage = '/static/image/mine/scan/default-device.png';
 const loading = ref(true);
 const currentCode = ref('');
 const runningStatus = ref('');
@@ -270,25 +257,25 @@ function resetData() {
   });
 }
 
-function scanAgain() {
-  uni.scanCode({
-    scanType: ['qrCode', 'barCode'],
-    success: res => {
-      const code = String(res.result || '').trim();
-      if (!code) return;
-      if (/signature/i.test(code)) {
-        uni.showToast({ title: '签名流程暂未接入', icon: 'none' });
-        return;
-      }
-      loadByCode(code);
-    },
-    fail: error => {
-      if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
-      }
-    },
-  });
-}
+// function scanAgain() {
+//   uni.scanCode({
+//     scanType: ['qrCode', 'barCode'],
+//     success: res => {
+//       const code = String(res.result || '').trim();
+//       if (!code) return;
+//       if (/signature/i.test(code)) {
+//         uni.showToast({ title: '签名流程暂未接入', icon: 'none' });
+//         return;
+//       }
+//       loadByCode(code);
+//     },
+//     fail: error => {
+//       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
+//         uni.showToast({ title: error.errMsg, icon: 'none' });
+//       }
+//     },
+//   });
+// }
 
 function openQuickAction(item) {
   if (!canShowQuickAction(item)) {
@@ -473,7 +460,6 @@ function readStorageObject(key) {
 .device-card-wrap {
   padding: 0 24rpx 24rpx;
   box-sizing: border-box;
-
 }
 
 .loading-wrap {
@@ -484,104 +470,24 @@ function readStorageObject(key) {
 }
 
 .page-scroll {
-  height: calc(100vh - 88rpx);
+  height: calc(100vh - 542rpx);
   box-sizing: border-box;
 }
 
 .content-wrap {
-  padding: 24rpx 24rpx 150rpx;
+  min-height: 100%;
+  padding: 24rpx 24rpx 160rpx;
   box-sizing: border-box;
   background-color: #EEF3F9;
   border-radius: 14rpx 14rpx 0 0;
-  height: calc(100vh - 176rpx);
 }
 
-.device-card,
 .quick-card,
 .info-card,
 .task-card {
   background-color: #ffffff;
   border-radius: 14rpx;
   box-shadow: 0 6rpx 18rpx rgba(31, 67, 124, 0.08);
-}
-
-.device-card {
-  min-height: 172rpx;
-  padding: 34rpx 24rpx 28rpx 40rpx;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  background:
-    linear-gradient(154deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 250, 255, 0.98) 58%, rgba(232, 243, 255, 0.94) 100%),
-    #ffffff;
-}
-
-.device-main {
-  flex: 1;
-  min-width: 0;
-  padding-right: 24rpx;
-  box-sizing: border-box;
-}
-
-.device-title-row {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.device-title {
-  min-width: 0;
-  max-width: 360rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: #111111;
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 44rpx;
-}
-
-.status-tag {
-  display: flex;
-  padding: 0 8px;
-  align-items: center;
-  gap: 4rpx;
-  border-radius: 4rpx;
-  background: #1778fd1a;
-  margin-left: 24rpx;
-
-  span {
-    line-height: 34rpx;
-  }
-}
-
-.status-tag--run {
-  color: #1677ff;
-  background: #1778fd1a;
-}
-
-.status-tag--stop {
-  color: #ff4d4f;
-  background: rgba(255, 77, 79, 0.12);
-}
-
-.device-model {
-  display: block;
-  margin-top: 10rpx;
-  color: #333333;
-  font-size: 24rpx;
-  line-height: 34rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.device-image {
-  width: 104rpx;
-  height: 104rpx;
-  border-radius: 4rpx;
-  background: #eef3f7;
-  flex-shrink: 0;
 }
 
 .quick-card {
@@ -623,28 +529,6 @@ function readStorageObject(key) {
   color: #333333;
   font-size: 24rpx;
   line-height: 34rpx;
-}
-
-.section-head {
-  height: 96rpx;
-  display: flex;
-  align-items: center;
-}
-
-.section-bar {
-  width: 6rpx;
-  height: 30rpx;
-  border-radius: 3rpx;
-  background: #1677ff;
-  flex-shrink: 0;
-}
-
-.section-title {
-  margin-left: 12rpx;
-  color: #111111;
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 44rpx;
 }
 
 .info-card {
@@ -730,22 +614,22 @@ function readStorageObject(key) {
   box-sizing: border-box;
 }
 
-.scan-fab {
-  position: fixed;
-  right: 66rpx;
-  bottom: calc(66rpx + env(safe-area-inset-bottom));
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 56rpx;
-  background: #3d91ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10rpx 22rpx rgba(22, 119, 255, 0.32);
-  z-index: 50;
-}
+// .scan-fab {
+//   position: fixed;
+//   right: 66rpx;
+//   bottom: calc(66rpx + env(safe-area-inset-bottom));
+//   width: 112rpx;
+//   height: 112rpx;
+//   border-radius: 56rpx;
+//   background: #3d91ff;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   box-shadow: 0 10rpx 22rpx rgba(22, 119, 255, 0.32);
+//   z-index: 50;
+// }
 
-.scan-fab--hover {
-  opacity: 0.88;
-}
+// .scan-fab--hover {
+//   opacity: 0.88;
+// }
 </style>

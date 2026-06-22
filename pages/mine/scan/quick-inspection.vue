@@ -1,142 +1,129 @@
 <template>
-  <view class="scan-action-page">
-    <custom-nav-bar title="快速巡检" bg-color="transparent" tint-color="#111111" :blur="false" />
+  <scan-action-shell title="快速巡检" :loading="deviceLoading || pageLoading">
+    <template #device>
+      <scan-device-card :title="deviceTitle" :model="device.model" :image-url="device.imageUrl"
+        :status-text="runningStatusText" :status-class="runningStatusClass" />
+    </template>
 
-    <view v-if="deviceLoading || pageLoading" class="loading-wrap">
-      <u-loading-icon mode="circle" size="40" />
-    </view>
+    <scan-section-head title="巡检项目" />
 
-    <scroll-view v-else class="page-scroll" scroll-y :show-scrollbar="false">
-      <view class="content-wrap">
-        <scan-device-card :title="deviceTitle" :model="device.model" :image-url="device.imageUrl" image-placement="left"
-          :status-text="runningStatusText" :status-class="runningStatusClass" />
+    <view v-if="!tasks.length" class="empty-card">没有可执行的巡检任务！</view>
 
-        <view class="section-head">
-          <view class="section-bar" />
-          <text class="section-title">巡检项目</text>
-        </view>
-
-        <view v-if="!tasks.length" class="empty-card">没有可执行的巡检任务！</view>
-
-        <view v-for="(task, taskIndex) in tasks" :key="task.localKey || task.id" class="inspection-card">
-          <view class="item-head">
-            <view class="item-title">
-              <text class="blue-dot" />
-              <text class="item-title-text">{{ task.patrolSchemeName }}</text>
-            </view>
-            <view class="delete-btn" hover-class="delete-btn--hover" :hover-stay-time="100"
-              @tap.stop="removeTask(taskIndex)">
-              <u-icon name="trash" size="36rpx" color="#ff4d4f" />
-            </view>
-          </view>
-
-          <view v-for="(item, itemIndex) in task.taskItemList" :key="item.id" class="inspection-item">
-            <view class="inspection-row" hover-class="inspection-row--hover" :hover-stay-time="100">
-              <view class="row-main">
-                <text class="row-label">{{ getItemTitle(item) }}</text>
-                <text v-if="item.guide" class="row-guide">巡检标准：{{ item.guide }}</text>
+    <view v-for="(task, taskIndex) in tasks" :key="task.localKey || task.id" class="inspection-card">
+            <view class="item-head">
+              <view class="item-title">
+                <text class="blue-dot" />
+                <text class="item-title-text">{{ task.patrolSchemeName }}</text>
               </view>
-
-              <view class="row-right">
-                <view v-if="isBinarySelectItem(item)" class="auto-switch" @tap="toggleSelectItem(item)">
-                </view>
-                <view v-else-if="isSelectItem(item)" class="row-value-wrap" @tap="openSelectItem(item)">
-                  <text class="row-value" :class="{ 'row-value--muted': !hasValue(item.patrolValue) }">{{
-                    displayPatrolValue(item) }}</text>
-                  <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
-                </view>
-                <view v-else-if="isOpcItem(item)" class="row-value-wrap" @tap="fetchItemValue(item)">
-                  <text class="row-value" :class="{ 'row-value--muted': !hasValue(item.patrolValue) }">{{
-                    displayPatrolValue(item) }}</text>
-                  <u-icon name="reload" size="28rpx" color="#b5b5b5" />
-                </view>
-                <view v-else-if="isMeasureItem(item)" class="row-value-wrap" @tap="handleMeasureMainTap(item)">
-                  <text class="row-value" :class="{ 'row-value--muted': !hasValue(item.patrolValue) }">{{
-                    displayPatrolValue(item) }}</text>
-                  <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
-                </view>
-                <input v-else-if="isInputItem(item)" class="row-input" :type="isNumberInput(item) ? 'digit' : 'text'"
-                  :value="item.patrolValue || ''" placeholder="点击输入" placeholder-class="row-input-placeholder"
-                  @input="onItemInput(item, $event)" @blur="formatItemInput(item)" />
-                <view v-if="showMeasureButton(item)" class="measure-btn" @tap.stop="openMeasureAction(item)">
-                  <text class="measure-btn-text">{{ getMeasureButtonText(item) }}</text>
-                </view>
-                <text class="decide-text" :class="getDecideClass(item.patrolDecide)">{{ getDecideText(item.patrolDecide)
-                  }}</text>
+              <view class="delete-btn" hover-class="delete-btn--hover" :hover-stay-time="100"
+                @tap.stop="removeTask(taskIndex)">
+                <u-icon name="trash" size="36rpx" color="#ff4d4f" />
               </view>
             </view>
 
-            <view v-if="isAbnormalItem(item)" class="bug-panel">
-              <view class="bug-head">
-                <view class="bug-title">
-                  <text class="red-dot" />
-                  <text class="bug-title-text">隐患信息</text>
+            <view v-for="(item, itemIndex) in task.taskItemList" :key="item.id" class="inspection-item">
+              <view class="inspection-row" hover-class="inspection-row--hover" :hover-stay-time="100">
+                <view class="row-main">
+                  <text class="row-label">{{ getItemTitle(item) }}</text>
+                  <text v-if="item.guide" class="row-guide">巡检标准：{{ item.guide }}</text>
                 </view>
-                <view class="treated-row" @tap="toggleTreated(item)">
-                  <view class="treated-check" :class="{ 'treated-check--active': item.submitStatus === 'TREATED' }">
-                    <u-icon v-if="item.submitStatus === 'TREATED'" name="checkbox-mark" size="24rpx" color="#ffffff" />
+
+                <view class="row-right">
+                  <view v-if="isSelectItem(item)" class="row-value-wrap" @tap="openSelectItem(item)">
+                    <text class="row-value" :class="getPatrolValueClass(item)">{{
+                      displayPatrolValue(item) }}</text>
+                    <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
                   </view>
-                  <text class="treated-text">现场已处理</text>
+                  <view v-else-if="isOpcItem(item)" class="row-value-wrap row-value-wrap--button" @tap="fetchItemValue(item)">
+                    <text class="row-value" :class="getPatrolValueClass(item)">{{
+                      displayPatrolValue(item) }}</text>
+                    <u-icon name="reload" size="28rpx" color="#1677ff" />
+                  </view>
+                  <view v-else-if="isMeasureItem(item)" class="row-value-wrap" @tap="handleMeasureMainTap(item)">
+                    <text class="row-value" :class="getPatrolValueClass(item)">{{
+                      displayPatrolValue(item) }}</text>
+                    <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
+                  </view>
+                  <input v-else-if="isInputItem(item)" class="row-input" :type="isNumberInput(item) ? 'digit' : 'text'"
+                    :value="item.patrolValue || ''" placeholder="点击输入" placeholder-class="row-input-placeholder"
+                    @input="onItemInput(item, $event)" @blur="formatItemInput(item)" />
+                  <view v-if="showMeasureButton(item)" class="measure-btn" @tap.stop="openMeasureAction(item)">
+                    <text class="measure-btn-text">{{ getMeasureButtonText(item) }}</text>
+                  </view>
+                  <text v-if="shouldShowDecideText(item)" class="decide-text" :class="getDecideClass(item.patrolDecide)">{{ getDecideText(item.patrolDecide)
+                    }}</text>
                 </view>
               </view>
-              <textarea v-model="item.treatDesc" class="bug-textarea" placeholder="请输入完工说明"
-                placeholder-class="bug-placeholder" maxlength="200" :show-confirm-bar="false" :auto-height="false"
-                @input="saveLocalTasks" />
-              <view v-if="item.localAudio?.url || item.localPhotos.length" class="bug-media">
-                <view v-if="item.localAudio?.url" class="audio-chip" @tap="playAudio(item)">
-                  <image class="audio-wave" src="/static/image/mine/scan/audio-wave.png" mode="aspectFit" />
-                  <text class="audio-duration">{{ item.localAudio.duration || '60\"' }}</text>
-                  <image class="audio-play" src="/static/image/mine/scan/audio-play.png" mode="aspectFit" />
-                  <view class="audio-delete" @tap.stop="removeAudio(item)">
-                    <u-icon name="close" size="18rpx" color="#ffffff" />
+
+              <view v-if="isAbnormalItem(item)" class="bug-panel">
+                <view class="bug-head">
+                  <view class="bug-title">
+                    <text class="red-dot" />
+                    <text class="bug-title-text">隐患信息</text>
+                  </view>
+                  <view class="treated-row" @tap="toggleTreated(item)">
+                    <view class="treated-check" :class="{ 'treated-check--active': item.submitStatus === 'TREATED' }">
+                      <u-icon v-if="item.submitStatus === 'TREATED'" name="checkbox-mark" size="24rpx" color="#ffffff" />
+                    </view>
+                    <text class="treated-text">现场已处理</text>
                   </view>
                 </view>
-                <view v-if="item.localPhotos.length" class="photo-list">
-                  <view v-for="(photo, photoIndex) in item.localPhotos" :key="photo" class="photo-item">
-                    <image class="photo-thumb" :src="photo" mode="aspectFill" @tap="previewPhoto(item, photoIndex)" />
-                    <view class="photo-remove" @tap.stop="removePhoto(item, photoIndex)">
+                <textarea v-model="item.treatDesc" class="bug-textarea" placeholder="请输入完工说明"
+                  placeholder-class="bug-placeholder" maxlength="200" :show-confirm-bar="false" :auto-height="false"
+                  @input="saveLocalTasks" />
+                <view v-if="item.localAudio?.url || item.localPhotos.length" class="bug-media">
+                  <view v-if="item.localAudio?.url" class="audio-chip" @tap="playAudio(item)">
+                    <image class="audio-wave" src="/static/image/mine/scan/audio-wave.png" mode="aspectFit" />
+                    <text class="audio-duration">{{ item.localAudio.duration || '60\"' }}</text>
+                    <image class="audio-play" src="/static/image/mine/scan/audio-play.png" mode="aspectFit" />
+                    <view class="audio-delete" @tap.stop="removeAudio(item)">
                       <u-icon name="close" size="18rpx" color="#ffffff" />
                     </view>
                   </view>
+                  <view v-if="item.localPhotos.length" class="photo-list">
+                    <view v-for="(photo, photoIndex) in item.localPhotos" :key="photo" class="photo-item">
+                      <image class="photo-thumb" :src="photo" mode="aspectFill" @tap="previewPhoto(item, photoIndex)" />
+                      <view class="photo-remove" @tap.stop="removePhoto(item, photoIndex)">
+                        <u-icon name="close" size="18rpx" color="#ffffff" />
+                      </view>
+                    </view>
+                  </view>
                 </view>
-              </view>
-              <view class="media-actions">
-                <view v-if="item.localPhotos.length < 3" class="media-btn" @tap="chooseItemImage(taskIndex, itemIndex)">
-                  <u-icon name="camera-fill" size="30rpx" color="#1677ff" />
-                  <text class="media-text">上传照片</text>
-                </view>
-                <view v-if="!item.localAudio?.url" class="media-btn" @touchstart.stop.prevent="onAudioPressStart(item)"
-                  @touchend.stop.prevent="onAudioPressEnd" @touchcancel.stop.prevent="onAudioPressCancel">
-                  <u-icon name="mic" size="30rpx" color="#1677ff" />
-                  <text class="media-text">{{ isRecording && recordingItem === item ? '录音中' : '语音录入' }}</text>
+                <view class="media-actions">
+                  <view v-if="item.localPhotos.length < 3" class="media-btn" @tap="chooseItemImage(taskIndex, itemIndex)">
+                    <u-icon name="camera-fill" size="30rpx" color="#1677ff" />
+                    <text class="media-text">上传照片</text>
+                  </view>
+                  <view v-if="!item.localAudio?.url" class="media-btn" @touchstart.stop.prevent="onAudioPressStart(item)"
+                    @touchend.stop.prevent="onAudioPressEnd" @touchcancel.stop.prevent="onAudioPressCancel">
+                    <u-icon name="mic" size="30rpx" color="#1677ff" />
+                    <text class="media-text">{{ isRecording && recordingItem === item ? '录音中' : '语音录入' }}</text>
+                  </view>
                 </view>
               </view>
             </view>
+    </view>
+
+    <template #overlay>
+      <view v-if="waveVisible" class="wave-mask" @tap="closeWave">
+        <view class="wave-panel" @tap.stop>
+          <view class="wave-head">
+            <text class="wave-title">振动图表</text>
+            <view class="wave-close" @tap="closeWave">
+              <u-icon name="close" size="28rpx" color="#333333" />
+            </view>
+          </view>
+          <view class="wave-chart-wrap">
+            <app-echart :option="waveOption" />
           </view>
         </view>
       </view>
-    </scroll-view>
+    </template>
 
-    <view v-if="waveVisible" class="wave-mask" @tap="closeWave">
-      <view class="wave-panel" @tap.stop>
-        <view class="wave-head">
-          <text class="wave-title">振动图表</text>
-          <view class="wave-close" @tap="closeWave">
-            <u-icon name="close" size="28rpx" color="#333333" />
-          </view>
-        </view>
-        <view class="wave-chart-wrap">
-          <app-echart :option="waveOption" />
-        </view>
-      </view>
-    </view>
-
-    <view class="bottom-bar">
-      <button class="submit-btn" :disabled="submitting" hover-class="submit-btn--hover" @tap="submitInspection">
-        {{ submitting ? '提交中...' : '提交' }}
-      </button>
-    </view>
-  </view>
+    <template #footer>
+      <scan-submit-bar :text="submitting ? '提交中...' : '提交'" :disabled="submitting" @submit="submitInspection" />
+    </template>
+  </scan-action-shell>
 </template>
 
 <script setup>
@@ -144,7 +131,10 @@ import { computed, ref } from 'vue';
 import { API } from '@/api';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils/bug-report-audio.js';
+import ScanActionShell from './components/scan-action-shell.vue';
 import ScanDeviceCard from './components/scan-device-card.vue';
+import ScanSectionHead from './components/scan-section-head.vue';
+import ScanSubmitBar from './components/scan-submit-bar.vue';
 import {
   buildUploadFiles,
   getUserContext,
@@ -397,10 +387,6 @@ function isSelectItem(item) {
   return getValueMethod(item) === 'SELECT';
 }
 
-function isBinarySelectItem(item) {
-  return isSelectItem(item) && getSelectOptions(item).length === 2;
-}
-
 function isInputItem(item) {
   return getValueMethod(item) === 'INPUT';
 }
@@ -469,15 +455,6 @@ function openSelectItem(item) {
       saveLocalTasks();
     },
   });
-}
-
-function toggleSelectItem(item) {
-  const options = getSelectOptions(item);
-  if (options.length < 2) return;
-  const firstValue = getOptionValue(options[0]);
-  item.patrolValue = item.patrolValue === firstValue ? getOptionValue(options[1]) : firstValue;
-  judgeItemDecide(item);
-  saveLocalTasks();
 }
 
 function onItemInput(item, event) {
@@ -1025,6 +1002,19 @@ function getDecideClass(decide) {
   };
 }
 
+function getPatrolValueClass(item) {
+  return {
+    'row-value--muted': !hasValue(item.patrolValue),
+    'row-value--normal': item.patrolDecide === 'NORMAL',
+    'row-value--light': item.patrolDecide === 'LIGHT',
+    'row-value--serival': item.patrolDecide === 'SERIVAL',
+  };
+}
+
+function shouldShowDecideText(item) {
+  return !!getDecideText(item.patrolDecide) && !isSelectItem(item);
+}
+
 function buildLocalItemMap() {
   return new Map(readLocalItems().map(item => [String(item.draftKey || item.id), item]));
 }
@@ -1141,55 +1131,6 @@ function toastAndBack(title) {
 </script>
 
 <style lang="scss" scoped>
-.scan-action-page {
-  min-height: 100vh;
-  background:
-    linear-gradient(180deg, #dceeff 0%, rgba(238, 243, 247, 0) 300rpx),
-    $appBgColor;
-  box-sizing: border-box;
-  font-family: "PingFang SC", sans-serif;
-  overflow: hidden;
-}
-
-.loading-wrap {
-  height: 70vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.page-scroll {
-  height: calc(100vh - 88rpx);
-  box-sizing: border-box;
-}
-
-.content-wrap {
-  padding: 24rpx 24rpx 150rpx;
-  box-sizing: border-box;
-}
-
-.section-head {
-  height: 96rpx;
-  display: flex;
-  align-items: center;
-}
-
-.section-bar {
-  width: 6rpx;
-  height: 30rpx;
-  border-radius: 3rpx;
-  background: #1677ff;
-  flex-shrink: 0;
-}
-
-.section-title {
-  margin-left: 12rpx;
-  color: #111111;
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 44rpx;
-}
-
 .inspection-card,
 .empty-card {
   margin-bottom: 30rpx;
@@ -1303,17 +1244,12 @@ function toastAndBack(title) {
   justify-content: flex-end;
 }
 
-.auto-text {
-  color: #ffffff;
-  font-size: 22rpx;
-  line-height: 32rpx;
-}
-
-.auto-dot {
-  width: 28rpx;
-  height: 28rpx;
-  border-radius: 14rpx;
-  background: #ffffff;
+.row-value-wrap--button {
+  height: 56rpx;
+  padding: 0 16rpx 0 20rpx;
+  border-radius: 6rpx;
+  background: #eef6ff;
+  box-sizing: border-box;
 }
 
 .measure-btn {
@@ -1337,7 +1273,7 @@ function toastAndBack(title) {
 
 .row-value,
 .row-input {
-  max-width: 150rpx;
+  max-width: 170rpx;
   min-width: 96rpx;
   color: #333333;
   font-size: 28rpx;
@@ -1355,6 +1291,17 @@ function toastAndBack(title) {
 .row-value--muted,
 .row-input-placeholder {
   color: #999999;
+}
+
+.row-value--normal {
+  color: #333333;
+  font-weight: 600;
+}
+
+.row-value--light,
+.row-value--serival {
+  color: #ff4d4f;
+  font-weight: 600;
 }
 
 .decide-text {
@@ -1379,7 +1326,7 @@ function toastAndBack(title) {
 }
 
 .bug-panel {
-  margin: 10rpx 0 18rpx;
+  margin: 12rpx 0 20rpx;
   padding: 32rpx 26rpx 28rpx;
   background: #f6f9fd;
   border-radius: 16rpx;
@@ -1617,32 +1564,5 @@ function toastAndBack(title) {
 
 .wave-chart-wrap {
   height: 450rpx;
-}
-
-.bottom-bar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 26rpx 24rpx calc(26rpx + env(safe-area-inset-bottom));
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.submit-btn {
-  height: 88rpx;
-  border-radius: 8rpx;
-  background: #1677ff;
-  color: #ffffff;
-  font-size: 32rpx;
-  line-height: 88rpx;
-}
-
-.submit-btn::after {
-  border: 0;
-}
-
-.submit-btn--hover {
-  opacity: 0.9;
 }
 </style>
