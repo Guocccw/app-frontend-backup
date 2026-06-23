@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import { API } from '@/api/index.js';
 import { $t } from '@/locale';
 import {
@@ -19,13 +19,12 @@ import {
 } from '../utils/repair-list-query.js';
 
 /**
- * 维修列表页：Tab、搜索、筛选、分页与列表加载
+ * 维修列表页：Tab、搜索、筛选与 z-paging 分页加载
  * @param {import('vue').ComputedRef<string>} orgId
  * @param {object} batchCtx 批量模式上下文（与 useRepairBatch 共享状态）
  */
 export function useRepairList(orgId, batchCtx) {
   const searchKeyword = ref('');
-  const refresherTriggered = ref(false);
   const filterVisible = ref(false);
   const draftStatuses = ref([]);
   const appliedStatuses = ref([]);
@@ -34,10 +33,10 @@ export function useRepairList(orgId, batchCtx) {
   const activeTabKey = ref('waitForMeNum');
   const activeTabIndex = ref(1);
   const recordList = ref([]);
-  const loading = ref(false);
-  const loadMoreLoading = ref(false);
-  const noMore = ref(false);
-  const currentPage = ref(0);
+  const listReady = ref(false);
+  const pagingKey = ref(0);
+  const pagingRef = ref(null);
+  const pageSize = PAGE_SIZE;
 
   const showBatchToolbar = computed(
     () => activeTabKey.value === 'waitForMeNum'
@@ -65,6 +64,28 @@ export function useRepairList(orgId, batchCtx) {
     batchStatusFilter: batchCtx.batchStatusFilter.value,
     appliedStatuses: appliedStatuses.value,
   });
+
+  const getPagingInstance = () => {
+    const paging = pagingRef.value;
+    return paging && typeof paging.reload === 'function' ? paging : null;
+  };
+
+  const reloadPaging = () => {
+    nextTick(() => {
+      const paging = getPagingInstance();
+      if (paging) {
+        paging.reload().catch(() => {});
+        return;
+      }
+      pagingKey.value += 1;
+    });
+  };
+
+  const completePaging = rows => {
+    const paging = pagingRef.value;
+    if (!paging || typeof paging.complete !== 'function') return;
+    paging.complete(rows);
+  };
 
   const fetchRepairTaskCount = async () => {
     if (!orgId.value) {
@@ -100,28 +121,23 @@ export function useRepairList(orgId, batchCtx) {
     }
   };
 
-  const getRepairList = async (isRefresh = false) => {
+  const queryList = async (pageNo, pageSizeParam) => {
     if (!orgId.value) {
-      recordList.value = [];
+      completePaging([]);
       return;
     }
-    if (isRefresh) {
-      currentPage.value = 0;
-      noMore.value = false;
-    } else if (loading.value || loadMoreLoading.value || noMore.value) {
-      return;
+
+    // 首屏/下拉刷新时同步 Tab 角标
+    if (pageNo === 1) {
+      fetchRepairTaskCount();
     }
-    if (currentPage.value === 0) {
-      loading.value = true;
-    } else {
-      loadMoreLoading.value = true;
-    }
+
     try {
       const params = {
         page: {
           orders: buildListOrders(activeTabKey.value),
-          page: currentPage.value,
-          size: PAGE_SIZE,
+          page: pageNo - 1,
+          size: pageSizeParam || pageSize,
         },
         condition: {
           property: null,
@@ -139,35 +155,17 @@ export function useRepairList(orgId, batchCtx) {
       const res = await API.repair.getRepairTasks(params);
       const rawList = parseRepairRows(res);
       const list = rawList.map(normalizeRepairItem);
-      if (isRefresh || currentPage.value === 0) {
-        recordList.value = list;
-      } else {
-        recordList.value = [...recordList.value, ...list];
-      }
-      const pageable = res.pageable || {};
-      const totalPages = pageable.totalPages ?? 0;
-      noMore.value =
-        pageable.last === true ||
-        list.length < PAGE_SIZE ||
-        (totalPages > 0 && currentPage.value >= totalPages - 1);
-      if (Number.isFinite(Number(pageable.number))) {
-        currentPage.value = Number(pageable.number) + 1;
-      } else if (list.length >= PAGE_SIZE) {
-        currentPage.value += 1;
-      }
-      batchCtx.syncCheckAllState?.(recordList.value);
+      completePaging(list);
+      nextTick(() => {
+        batchCtx.syncCheckAllState?.(recordList.value);
+      });
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
       uni.showToast({ title: $t('device.repairLoadFailed'), icon: 'none' });
-      if (currentPage.value === 0) {
-        recordList.value = [];
+      const paging = pagingRef.value;
+      if (paging && typeof paging.complete === 'function') {
+        paging.complete(false);
       }
-      if (isRefresh) {
-        noMore.value = true;
-      }
-    } finally {
-      loading.value = false;
-      loadMoreLoading.value = false;
     }
   };
 
@@ -178,11 +176,11 @@ export function useRepairList(orgId, batchCtx) {
     batchCtx.resetBatchState?.();
     activeTabIndex.value = index;
     activeTabKey.value = tab.key;
-    getRepairList(true);
+    reloadPaging();
   };
 
   const onSearchConfirm = () => {
-    getRepairList(true);
+    reloadPaging();
   };
 
   const onScanTap = () => {
@@ -190,7 +188,7 @@ export function useRepairList(orgId, batchCtx) {
       scanType: ['qrCode'],
       success: res => {
         searchKeyword.value = res.result;
-        getRepairList(true);
+        reloadPaging();
       },
       fail: error => {
         uni.showToast({ title: error.errMsg, icon: 'none' });
@@ -225,7 +223,7 @@ export function useRepairList(orgId, batchCtx) {
   const onFilterConfirm = () => {
     appliedStatuses.value = [...draftStatuses.value];
     filterVisible.value = false;
-    getRepairList(true);
+    reloadPaging();
   };
 
   const onFilterReset = () => {
@@ -283,43 +281,21 @@ export function useRepairList(orgId, batchCtx) {
     });
   };
 
-  const onPullRefresh = async () => {
-    refresherTriggered.value = true;
-    try {
-      await Promise.all([fetchRepairTaskCount(), getRepairList(true)]);
-    } finally {
-      refresherTriggered.value = false;
-    }
-  };
-
-  const onRefreshRestore = () => {
-    refresherTriggered.value = false;
-  };
-
-  const loadMore = async () => {
-    if (noMore.value || loadMoreLoading.value || loading.value) {
-      return;
-    }
-    await getRepairList(false);
-  };
-
   function refreshRepairPage() {
     if (!uni.getStorageSync(REPAIR_LIST_REFRESH_KEY)) {
       return;
     }
     uni.removeStorageSync(REPAIR_LIST_REFRESH_KEY);
     fetchRepairTaskCount();
-    getRepairList(true);
+    reloadPaging();
   }
 
   function initRepairPage() {
-    fetchRepairTaskCount();
-    getRepairList(true);
+    listReady.value = true;
   }
 
   return {
     searchKeyword,
-    refresherTriggered,
     filterVisible,
     draftStatuses,
     appliedStatuses,
@@ -327,15 +303,17 @@ export function useRepairList(orgId, batchCtx) {
     activeTabKey,
     activeTabIndex,
     recordList,
-    loading,
-    loadMoreLoading,
-    noMore,
+    listReady,
+    pagingKey,
+    pagingRef,
+    pageSize,
     showBatchToolbar,
     showCreateBar,
     statusFilterOptions,
     isDraftStatusActive,
     fetchRepairTaskCount,
-    getRepairList,
+    reloadPaging,
+    queryList,
     onTabChange,
     onSearchConfirm,
     onScanTap,
@@ -346,9 +324,6 @@ export function useRepairList(orgId, batchCtx) {
     closeFilter,
     onCardClick,
     onCreateTap,
-    onPullRefresh,
-    onRefreshRestore,
-    loadMore,
     initRepairPage,
     refreshRepairPage,
   };

@@ -10,12 +10,12 @@ import { formatDisplayDatetime } from '../utils/repair-list-format.js';
 export function useRepairBatch(orgId) {
   /** 由 repair.vue 在 useRepairList 初始化后 bindList，避免 composable 循环依赖 */
   let recordListRef = null;
-  let getRepairListFn = null;
+  let reloadPagingFn = null;
   let fetchRepairTaskCountFn = null;
 
-  const bindList = ({ recordList, getRepairList, fetchRepairTaskCount }) => {
+  const bindList = ({ recordList, reloadPaging, fetchRepairTaskCount }) => {
     recordListRef = recordList;
-    getRepairListFn = getRepairList;
+    reloadPagingFn = reloadPaging;
     fetchRepairTaskCountFn = fetchRepairTaskCount;
   };
   const batchFlag = ref(false);
@@ -116,12 +116,12 @@ export function useRepairBatch(orgId) {
     selectedIds.value = [];
     checkAll.value = false;
     batchStatusFilter.value = type === 'dispatch' ? ['XINJIAN'] : ['DAIZHIXING'];
-    getRepairListFn?.(true);
+    reloadPagingFn?.();
   };
 
   const onBatchCancel = () => {
     resetBatchState();
-    getRepairListFn?.(true);
+    reloadPagingFn?.();
   };
 
   const onBatchOpenDialog = () => {
@@ -252,10 +252,8 @@ export function useRepairBatch(orgId) {
     uni.showToast({ title: message, icon: 'none' });
     batchDialogShow.value = false;
     resetBatchState();
-    await Promise.all([
-      fetchRepairTaskCountFn?.(),
-      getRepairListFn?.(true),
-    ]);
+    await fetchRepairTaskCountFn?.();
+    reloadPagingFn?.();
   };
 
   const onBatchDialogConfirm = async () => {

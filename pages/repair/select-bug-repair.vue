@@ -17,31 +17,31 @@
           :placeholder="$t('device.repairTaskBugNoSearchPh')"
           placeholder-class="sbr-search-ph"
           confirm-type="search"
-          @confirm="loadList"
+          @confirm="reloadPaging"
           @input="onSearchInput"
         />
       </view>
     </view>
 
-    <scroll-view
-      class="sbr-list"
-      scroll-y
-      :show-scrollbar="false"
-      :lower-threshold="120"
-      refresher-enabled
-      :refresher-triggered="isRefreshing"
-      @refresherrefresh="onRefresh"
-      @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore"
+    <z-paging
+      v-if="listReady"
+      :key="pagingKey"
+      ref="pagingRef"
+      v-model="list"
+      class="sbr-list-paging"
+      :fixed="false"
+      :auto="true"
+      :default-page-size="pageSize"
+      :safe-area-inset-bottom="true"
+      :loading-more-default-text="$t('common.loading')"
+      :loading-more-no-more-text="$t('device.repairTaskBugNoNoMore')"
+      @query="queryList"
     >
-      <view v-if="listLoading && !list.length" class="sbr-empty">{{
-        $t('common.loading')
-      }}</view>
-      <view v-else-if="!list.length" class="sbr-empty">{{
-        $t('device.repairTaskBugNoEmpty')
-      }}</view>
+      <template #empty>
+        <view class="sbr-empty">{{ $t('device.repairTaskBugNoEmpty') }}</view>
+      </template>
 
-      <template v-else>
+      <view class="sbr-list-pad">
         <view
           class="sbr-card"
           v-for="item in list"
@@ -83,24 +83,13 @@
             }}</text>
           </view>
         </view>
-
-        <view v-if="list.length" class="sbr-load-more">
-          <text v-if="noMore" class="sbr-load-more-txt">{{
-            $t('device.repairTaskBugNoNoMore')
-          }}</text>
-          <text v-else-if="loadMoreLoading" class="sbr-load-more-txt">{{
-            $t('common.loading')
-          }}</text>
-        </view>
-      </template>
-
-      <view class="sbr-list-bottom" />
-    </scroll-view>
+      </view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
@@ -115,11 +104,9 @@ const pageSize = 10;
 
 const keyword = ref('');
 const list = ref([]);
-const currentPage = ref(0);
-const noMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const selectedId = ref('');
 const orgId = ref('');
 
@@ -213,7 +200,7 @@ const parseBugReportRows = res => {
   return [];
 };
 
-const buildListParams = () => {
+const buildListParams = pageNo => {
   const children = [
     {
       property: 'orgId',
@@ -287,7 +274,7 @@ const buildListParams = () => {
   return {
     page: {
       orders: [{ property: 'code', direction: 'DESC' }],
-      page: currentPage.value,
+      page: pageNo,
       size: pageSize,
     },
     condition: {
@@ -302,79 +289,57 @@ const buildListParams = () => {
   };
 };
 
-const fetchList = async (isRefresh = false) => {
+const getPagingInstance = () => {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+};
+
+const reloadPaging = () => {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+};
+
+const completePaging = rows => {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+};
+
+const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
     uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    completePaging([]);
     return;
-  }
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  } else if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-
-  if (isRefresh) {
-    listLoading.value = !isRefreshing.value;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
-    const res = await API.shiftHandover.getBugReports(buildListParams());
+    const params = buildListParams(pageNo - 1);
+    const res = await API.shiftHandover.getBugReports({
+      ...params,
+      page: {
+        ...params.page,
+        size: pageSizeParam || pageSize,
+      },
+    });
     const rows = parseBugReportRows(res).map(normalizeItem);
-    if (isRefresh || currentPage.value === 0) {
-      list.value = rows;
-    } else {
-      list.value = [...list.value, ...rows];
-    }
-    const pageable = res.pageable || {};
-    const totalPages = pageable.totalPages ?? 0;
-    noMore.value =
-      pageable.last === true ||
-      rows.length < pageSize ||
-      (totalPages > 0 && currentPage.value >= totalPages - 1);
-    if (Number.isFinite(Number(pageable.number))) {
-      currentPage.value = Number(pageable.number) + 1;
-    } else if (rows.length >= pageSize) {
-      currentPage.value += 1;
-    }
+    completePaging(rows);
   } catch (error) {
     console.error('[选择隐患单号] 加载失败:', error);
-    if (isRefresh) {
-      list.value = [];
-      noMore.value = true;
-    }
     uni.showToast({
       title: $t('device.repairTaskBugNoLoadFail'),
       icon: 'none',
     });
-  } finally {
-    listLoading.value = false;
-    loadMoreLoading.value = false;
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
+    }
   }
-};
-
-const loadList = () => fetchList(true);
-
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  try {
-    await fetchList(true);
-  } finally {
-    isRefreshing.value = false;
-  }
-};
-
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-  await fetchList(false);
 };
 
 const onSearchInput = () => {
@@ -382,7 +347,7 @@ const onSearchInput = () => {
     clearTimeout(searchTimer);
   }
   searchTimer = setTimeout(() => {
-    loadList();
+    reloadPaging();
   }, 300);
 };
 
@@ -403,7 +368,7 @@ function initSelectBugRepairPage(options) {
     uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
-  fetchList(true);
+  listReady.value = true;
 }
 
 selectBugRepairPageApi.initSelectBugRepairPage = initSelectBugRepairPage;
@@ -460,11 +425,15 @@ export default {
   font-size: 28rpx;
 }
 
-.sbr-list {
+.sbr-list-paging {
   flex: 1;
+  width: 100%;
   height: 0;
   min-height: 0;
-  padding: 0 24rpx;
+}
+
+.sbr-list-pad {
+  padding: 0 24rpx calc(24rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -558,19 +527,4 @@ export default {
   -webkit-line-clamp: 2;
 }
 
-.sbr-load-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24rpx 0 8rpx;
-}
-
-.sbr-load-more-txt {
-  color: #999999;
-  font-size: 24rpx;
-}
-
-.sbr-list-bottom {
-  height: calc(24rpx + env(safe-area-inset-bottom));
-}
 </style>

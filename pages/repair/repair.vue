@@ -26,22 +26,44 @@
       @cancel="onBatchCancel"
     />
 
-    <repair-list-panel
-      :record-list="recordList"
-      :loading="loading"
-      :load-more-loading="loadMoreLoading"
-      :no-more="noMore"
-      :refresher-triggered="refresherTriggered"
-      :batch-flag="batchFlag"
-      :filter-visible="filterVisible"
-      :is-item-selected="isItemSelected"
-      @load-more="loadMore"
-      @refresh="onPullRefresh"
-      @refresh-restore="onRefreshRestore"
-      @card-click="onCardClick"
-      @toggle-select="toggleItemSelect"
-      @close-filter="closeFilter"
-    />
+    <view class="rp-body">
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="rp-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        bg-color="transparent"
+        :empty-view-fixed="true"
+        :loading-more-default-text="$t('device.loading')"
+        :loading-more-no-more-text="$t('device.repairNoMore')"
+        @query="queryList"
+      >
+        <template #empty>
+          <view class="rp-empty">
+            <u-empty
+              mode="list"
+              :text="$t('device.repairEmptyList')"
+              margin-top="80"
+            />
+          </view>
+        </template>
+
+        <repair-list-panel
+          :record-list="recordList"
+          :batch-flag="batchFlag"
+          :is-item-selected="isItemSelected"
+          @card-click="onCardClick"
+          @toggle-select="toggleItemSelect"
+        />
+      </z-paging>
+
+      <view v-if="filterVisible" class="rp-filter-mask" @click="closeFilter" />
+    </view>
 
     <repair-batch-dialog
       :show="batchDialogShow"
@@ -112,24 +134,25 @@ const list = useRepairList(orgId, batch.batchCtx);
 
 batch.bindList({
   recordList: list.recordList,
-  getRepairList: list.getRepairList,
+  reloadPaging: list.reloadPaging,
   fetchRepairTaskCount: list.fetchRepairTaskCount,
 });
 
 const {
   searchKeyword,
-  refresherTriggered,
   filterVisible,
   tabs,
   activeTabIndex,
   recordList,
-  loading,
-  loadMoreLoading,
-  noMore,
+  listReady,
+  pagingKey,
+  pagingRef,
+  pageSize,
   showBatchToolbar,
   showCreateBar,
   statusFilterOptions,
   isDraftStatusActive,
+  queryList,
   onTabChange,
   onSearchConfirm,
   onScanTap,
@@ -140,9 +163,6 @@ const {
   closeFilter,
   onCardClick,
   onCreateTap,
-  onPullRefresh,
-  onRefreshRestore,
-  loadMore,
   initRepairPage,
   refreshRepairPage,
 } = list;
@@ -212,5 +232,46 @@ export default {
   overflow: hidden;
   background-color: #f5f5f5;
   box-sizing: border-box;
+}
+
+.rp-body {
+  // flex: 1;
+  // min-height: 0;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: -150rpx;
+  overflow: hidden;
+}
+
+.rp-list-paging {
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+}
+
+.rp-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400rpx;
+}
+
+.rp-filter-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 80;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+:deep(.z-paging-content),
+:deep(.zp-scroll-view-super),
+:deep(.zp-scroll-view) {
+  background: transparent !important;
 }
 </style>
