@@ -35,10 +35,9 @@ import ScanDeviceCard from './components/scan-device-card.vue';
 import ScanSectionHead from './components/scan-section-head.vue';
 import ScanSubmitBar from './components/scan-submit-bar.vue';
 import {
-  buildUploadFiles,
   getUserContext,
-  normalizeUploadAttachments,
   showVoiceUnavailable,
+  uploadScanPhotos,
   useScanPhotos,
   useScanDevice,
 } from './utils/scan-device.js';
@@ -108,14 +107,6 @@ async function submitRepair() {
 }
 
 async function uploadPhotos() {
-  if (!photos.value.length) return [];
-  const res = await API.hiddenDanger.uploadBugReportAttachments({
-    files: buildUploadFiles(photos.value),
-    formData: {
-      name: '附件包',
-      filename: '附件包',
-    },
-  });
-  return normalizeUploadAttachments(res, photos.value);
+  return uploadScanPhotos(payload => API.hiddenDanger.uploadBugReportAttachments(payload), photos.value);
 }
 </script>

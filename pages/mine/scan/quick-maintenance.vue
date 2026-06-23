@@ -28,7 +28,7 @@
         <text class="detail-label">保养部位</text>
         <text class="detail-value">{{ item.part }}</text>
       </view>
-      <view class="detail-row detail-row--link" hover-class="detail-row--hover" :hover-stay-time="100" @tap="showMaterialPicker">
+      <view class="detail-row detail-row--link" hover-class="detail-row--hover" :hover-stay-time="100" @tap="showMaterialPicker(index)">
         <text class="detail-label">保养物料</text>
         <view class="detail-right">
           <text class="detail-value">{{ item.material }}</text>
@@ -74,16 +74,18 @@ import ScanDeviceCard from './components/scan-device-card.vue';
 import ScanSectionHead from './components/scan-section-head.vue';
 import ScanSubmitBar from './components/scan-submit-bar.vue';
 import {
-  buildUploadFiles,
   formatDateTime,
   getUserContext,
-  normalizeUploadAttachments,
   pickFirst,
   showVoiceUnavailable,
+  uploadScanPhotos,
   unwrapData,
   useScanPhotos,
   useScanDevice,
 } from './utils/scan-device.js';
+
+const MATERIAL_SELECTION_KEY = 'maintenanceTaskMaterialSelection';
+const SCAN_RESULT_MAINTENANCE_REFRESH_KEY = 'scanResultMaintenanceNeedRefresh';
 
 const {
   loading: deviceLoading,
@@ -109,7 +111,12 @@ const recordVoice = showVoiceUnavailable;
 
 onLoad(async options => {
   await init(options);
+  consumeMaterialSelection();
   await loadMaintItems();
+});
+
+onShow(() => {
+  consumeMaterialSelection();
 });
 
 async function loadMaintItems() {
@@ -132,8 +139,18 @@ function removeItem(index) {
   maintItems.value.splice(index, 1);
 }
 
-function showMaterialPicker() {
-  uni.showToast({ title: '保养物料暂未开放', icon: 'none' });
+function showMaterialPicker(index) {
+  const item = maintItems.value[index];
+  if (!item) return;
+  const firstMaterial = item.materials?.[0] || {};
+  const selectedId = firstMaterial?.material?.id || firstMaterial?.materialDTO?.id || firstMaterial?.id || '';
+  const orgId = resolveOrgId();
+  uni.navigateTo({
+    url: `/pages/maintenance/select-material?orgId=${encodeURIComponent(String(orgId))}&matIndex=${index}&selectedId=${encodeURIComponent(String(selectedId))}`,
+    fail() {
+      uni.showToast({ title: '打开物料选择失败', icon: 'none' });
+    },
+  });
 }
 
 function openFinishTimePicker() {
@@ -165,6 +182,7 @@ async function submitMaint() {
         attachments,
       },
     });
+    markScanResultMaintenanceNeedRefresh();
     uni.showToast({ title: '提交成功', icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
@@ -175,15 +193,15 @@ async function submitMaint() {
 }
 
 async function uploadPhotos() {
-  if (!photos.value.length) return [];
-  const res = await API.maintenance.submitMaintanceComplete({
-    files: buildUploadFiles(photos.value),
-    formData: {
-      name: '附件包',
-      filename: '附件包',
-    },
-  });
-  return normalizeUploadAttachments(res, photos.value);
+  return uploadScanPhotos(payload => API.maintenance.submitMaintanceComplete(payload), photos.value);
+}
+
+function markScanResultMaintenanceNeedRefresh() {
+  uni.setStorageSync(SCAN_RESULT_MAINTENANCE_REFRESH_KEY, JSON.stringify({
+    id: device.id,
+    code: device.code,
+    time: Date.now(),
+  }));
 }
 
 function normalizeMaintItems(data) {
@@ -197,7 +215,7 @@ function normalizeMaintItems(data) {
       title: [pickFirst(maintItem, ['name', 'code']) || row.maintItemName || row.name || '保养', row.lubriTypeName || row.lubriTypeText || row.lubriType].filter(Boolean).join(' '),
       part: row.lubriPosition || row.part || row.position || 'XXXXXXXXXX',
       material: formatMaterial(materials[0]),
-      materials,
+      materials: normalizeMaterials(materials),
     };
   });
 }
@@ -207,7 +225,15 @@ function formatMaterial(row = {}) {
   const name = pickFirst(material, ['name', 'code']) || row.materialName || '油脂';
   const amount = row.realUsage || row.standardUsage || row.amount || row.quantity || 1;
   const unit = row.unitName || row.unit || row.dosageUnit || material.unit?.name || 'g';
-  return `${amount}${unit}${name}`;
+  return [`${amount}${unit}`, name].filter(Boolean).join(' ');
+}
+
+function normalizeMaterials(rows = []) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map(row => ({
+    ...row,
+    material: row.material || row.materialDTO || row,
+  }));
 }
 
 function buildTaskItemPayload(item) {
@@ -235,6 +261,37 @@ function normalizeMaterialPayload(rows = []) {
   }));
 }
 
+function consumeMaterialSelection() {
+  const payload = uni.getStorageSync(MATERIAL_SELECTION_KEY);
+  if (!payload) return;
+  uni.removeStorageSync(MATERIAL_SELECTION_KEY);
+  const index = Number(payload.matIndex);
+  if (!Number.isInteger(index) || index < 0 || index >= maintItems.value.length) return;
+  const item = maintItems.value[index];
+  if (!item) return;
+  const rows = normalizeMaterialPayload(item.materials);
+  const selected = payload.item || {};
+  const selectedId = String(selected.id || '');
+  const nextMaterial = {
+    material: selected,
+    realUsage: Number(payload.amount || selected.amount || 1),
+    standardUsage: Number(payload.amount || selected.amount || 1),
+  };
+  const existingIndex = rows.findIndex(row => String(row.material?.id || row.materialId || '') === selectedId);
+  if (existingIndex >= 0) {
+    rows.splice(existingIndex, 1, nextMaterial);
+  } else if (selectedId) {
+    rows.push(nextMaterial);
+  }
+  item.materials = rows;
+  item.material = formatMaterial(nextMaterial);
+}
+
+function resolveOrgId() {
+  const user = getUserContext();
+  return user.orgId || uni.getStorageSync('currentOrgId') || uni.getStorageSync('orgId') || '';
+}
+
 function parseDateTime(value) {
   const time = new Date(String(value || '').replace(/-/g, '/')).getTime();
   return Number.isNaN(time) ? Date.now() : time;
@@ -257,6 +314,30 @@ function toastAndBack(title) {
   border-radius: 14rpx;
   box-shadow: 0 6rpx 18rpx rgba(31, 67, 124, 0.08);
   box-sizing: border-box;
+}
+
+.detail-row--link {
+  min-width: 0;
+}
+
+.detail-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  min-width: 0;
+  padding-left: 20rpx;
+  box-sizing: border-box;
+}
+
+.detail-right .detail-value {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 36rpx);
+  margin-right: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .empty-card {
@@ -333,12 +414,6 @@ function toastAndBack(title) {
   font-size: 28rpx;
   line-height: 40rpx;
   flex-shrink: 0;
-}
-
-.detail-right {
-  min-width: 0;
-  display: flex;
-  align-items: center;
 }
 
 .detail-value {

@@ -131,6 +131,18 @@ export function buildUploadFiles(paths = []) {
   }));
 }
 
+export async function uploadScanPhotos(uploadRequest, paths = []) {
+  if (!paths.length || typeof uploadRequest !== 'function') return [];
+  const res = await uploadRequest({
+    files: buildUploadFiles(paths),
+    formData: {
+      name: '附件包',
+      filename: '附件包',
+    },
+  });
+  return normalizeUploadAttachments(res, paths);
+}
+
 export function useScanPhotos(limit = 9) {
   const photos = ref([]);
 
@@ -181,7 +193,7 @@ export function normalizeUploadAttachments(res, paths = []) {
           ? [data]
           : [];
   return rows.map((item, index) => ({
-    id: item?.id || null,
+    id: null,
     name: item?.name || item?.fileName || String(paths[index] || '').split('/').pop() || `附件${index + 1}`,
     no: item?.no || item?.fileNo || item?.ossNo || item?.url || '',
     type: item?.type || 'picture',
