@@ -2,7 +2,7 @@
   <view class="function-list-page">
     <!-- 自定义导航栏 -->
     <custom-nav-bar :title="t('system.homeFunctionListNavTitle')" :show-back="!isEditing" :custom-left="isEditing"
-      @back="onNavBack">
+      bg-color="transparent" :blur="false" @back="onNavBack">
       <template #left>
         <text v-if="isEditing" class="nav-cancel-text" @click="onCancelEdit">{{ t('common.cancel') }}</text>
       </template>
@@ -16,6 +16,9 @@
     </view>
 
     <scroll-view v-else class="page-scroll" :scroll-y="!isDragging">
+      <!-- 编辑模式提示文字 -->
+      <text v-if="isEditing" class="edit-hint">{{ t('system.homeFunctionListDragHint') }}</text>
+
       <!-- 常用功能区域 -->
       <view class="common-section" id="common-section">
         <view class="section-header">
@@ -23,8 +26,6 @@
           <text v-if="!isEditing" class="section-action" @click="onEnterEdit">{{ t('system.homeFunctionListEdit')
             }}</text>
         </view>
-        <!-- 编辑模式提示文字 -->
-        <text v-if="isEditing" class="edit-hint">{{ t('system.homeFunctionListDragHint') }}</text>
         <view class="common-card">
           <template v-for="(item, index) in commonFeatures" :key="item.key">
             <view :id="'common-slot-' + item.key" class="feature-item" :class="{
@@ -700,11 +701,15 @@ onLoad(() => {
 
 <style lang="scss" scoped>
 .function-list-page {
+  --function-nav-bg-height: calc(var(--status-bar-height, 44px) + 44px);
   min-height: 100vh;
-  background: #f5f5f5;
+  background: linear-gradient(180deg,
+      #C1D8FB 0,
+      #F6F6F6 var(--function-nav-bg-height),
+      #F6F6F6 100%);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
 }
 
 .page-loading-wrap {
@@ -721,24 +726,48 @@ onLoad(() => {
 
 // 导航栏文字样式
 .nav-cancel-text {
-  color: #2f2f2f;
-  font-family: 'PingFangSC';
-  font-size: 28rpx;
+  color: #7d8bbb;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
   font-weight: 400;
-  padding: 16rpx;
+  line-height: 22px;
 }
 
 .nav-save-text {
-  color: #006fff;
-  font-family: 'PingFangSC';
-  font-size: 28rpx;
+  display: inline-flex;
+  padding: 2px 10px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 100px;
+  border: 1px solid #1778FD;
+  background: #1778FD;
+  color: #fff;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
   font-weight: 400;
-  padding: 16rpx;
+  line-height: 22px;
 }
 
 .page-scroll {
   flex: 1;
   height: 0; // 重要：flex 子项需要设置 height: 0 才能正确收缩
+  background: #F6F6F6;
+}
+
+.edit-hint {
+  display: block;
+  color: #999999;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+  margin: 12px 0;
 }
 
 // 常用功能区域
@@ -767,24 +796,18 @@ onLoad(() => {
     }
 
     .section-action {
-      color: #006fff;
-      font-family: 'PingFangSC';
+      display: inline-flex;
+      padding: 2px 10px;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid #d6deef;
+      border-radius: 100px;
+      color: #7d8bbb;
+      font-family: "PingFang SC";
       font-size: 14px;
       font-weight: 400;
+      line-height: 22px;
     }
-  }
-
-  // 编辑提示文字
-  .edit-hint {
-    align-self: stretch;
-    color: #999999;
-    text-align: center;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 22px;
-    margin-bottom: 12px;
   }
 
   // 顶部对齐：避免同行某格两行文案拉高后，其它格被交叉轴居中导致图标不齐
@@ -993,7 +1016,7 @@ onLoad(() => {
           bottom: 0;
           left: 50%;
           transform: translateX(-50%);
-          width: 24px;
+          width: 40px;
           height: 3px;
           background: #006fff;
           border-radius: 2px;
