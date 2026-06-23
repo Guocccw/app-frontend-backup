@@ -684,6 +684,13 @@
 			"navigationBarTitleText": "",
 			"disableScroll": true
 		}
+	},
+	{
+		"path": "pages/inspection-task/waveform-spectrum-analysis/waveform-spectrum-analysis",
+		"style": {
+			"navigationBarTitleText": "",
+			"disableScroll": true
+		}
 	}
   ],
   "tabBar": {

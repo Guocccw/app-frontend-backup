@@ -1,0 +1,127 @@
+.it-card-list {
+  // padding: 8rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.it-card {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 28rpx 24rpx;
+  border-radius: 24rpx;
+  background-color: #ffffff;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
+}
+
+.it-card--hover {
+  opacity: 0.96;
+}
+
+.it-card-check {
+  flex-shrink: 0;
+  margin-right: 20rpx;
+}
+
+.it-card-check-box {
+  width: 32rpx;
+  height: 32rpx;
+  border: 2rpx solid #d9d9d9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-color: #ffffff;
+}
+
+.it-card-check-box--checked {
+  border-color: #1778fd;
+  background-color: #1778fd;
+}
+
+.it-card-check-mark {
+  font-size: 20rpx;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.it-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.it-card-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.it-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+  line-height: 44rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it-card-tag {
+  flex-shrink: 0;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  background: #00b7ff1f;
+}
+
+.it-card-tag-txt {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #00b7ff;
+  line-height: 32rpx;
+  white-space: nowrap;
+}
+
+.it-card-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 8rpx;
+}
+
+.it-card-row-label {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: #888888;
+  line-height: 38rpx;
+}
+
+.it-card-row-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: #888888;
+  line-height: 38rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it-card-arrow {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+

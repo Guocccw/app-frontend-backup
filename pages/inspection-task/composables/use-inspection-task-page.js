@@ -1,0 +1,484 @@
+import { computed, nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user.js';
+import {
+  buildDoneTabFilters,
+  buildMissedTabFilters,
+  buildOpexPatrolListRequest,
+  buildPatrolCountRequest,
+  collectSelectedTaskIds,
+  createDefaultDoneFilterRange,
+  getLastDayRange,
+  isSameAccountSelection,
+  mapGroupsWithSelection,
+  mergeBoundaryGroups,
+  mergeGroupsWithinPage,
+  parseOpexPatrolGroups,
+  parsePatrolCount,
+  resolveCurrentUserAccount,
+} from '../utils/inspection-task-list.js';
+
+const PAGE_SIZE = 10;
+
+function createEmptyTabFilter() {
+  return {
+    accounts: [],
+    dateRange: null,
+  };
+}
+
+export function useInspectionTaskPage() {
+  const { t } = useI18n();
+  const userStore = userInfoStore();
+
+  const orgId = computed(
+    () =>
+      userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+  );
+
+  const currentUserAccount = computed(() =>
+    resolveCurrentUserAccount(userStore.userInfo || {})
+  );
+
+  const activeTabKey = ref('pending');
+  const listReady = ref(false);
+  const pagingKey = ref(0);
+  const pagingRef = ref(null);
+  const groupList = ref([]);
+  const pendingCount = ref(0);
+  const missedCount = ref(0);
+
+  const myPatroled = ref(false);
+  const doneFilter = ref(createEmptyTabFilter());
+  const timeRangePopupShow = ref(false);
+
+  const myLoss = ref(false);
+  const missedFilter = ref(createEmptyTabFilter());
+  const batchMode = ref(false);
+  const checkAll = ref(false);
+  const batchLossDialogShow = ref(false);
+  const batchLossDesc = ref('');
+
+  const tabs = computed(() => [
+    {
+      key: 'pending',
+      label: t('inspectionTask.tabPending'),
+      badge: pendingCount.value,
+    },
+    {
+      key: 'done',
+      label: t('inspectionTask.tabDoneToday'),
+      badge: 0,
+    },
+    {
+      key: 'missed',
+      label: t('inspectionTask.tabMissedToday'),
+      badge: missedCount.value,
+    },
+  ]);
+
+  const doneFilterDateRange = computed(() => {
+    if (doneFilter.value.dateRange?.length === 2) {
+      return doneFilter.value.dateRange;
+    }
+    return createDefaultDoneFilterRange();
+  });
+
+  const missedFilterDateRange = computed(() => {
+    if (missedFilter.value.dateRange?.length === 2) {
+      return missedFilter.value.dateRange;
+    }
+    return createDefaultDoneFilterRange();
+  });
+
+  const activeFilterDateRange = computed(() => {
+    if (activeTabKey.value === 'missed') {
+      return missedFilterDateRange.value;
+    }
+    return doneFilterDateRange.value;
+  });
+
+  function getPagingInstance() {
+    const paging = pagingRef.value;
+    return paging && typeof paging.reload === 'function' ? paging : null;
+  }
+
+  function reloadPaging() {
+    nextTick(() => {
+      const paging = getPagingInstance();
+      if (paging) {
+        paging.reload().catch(() => {});
+        return;
+      }
+      pagingKey.value += 1;
+    });
+  }
+
+  function completePaging(rows) {
+    const paging = pagingRef.value;
+    if (!paging || typeof paging.complete !== 'function') return;
+    paging.complete(rows);
+  }
+
+  function resetDoneFilter() {
+    myPatroled.value = false;
+    doneFilter.value = createEmptyTabFilter();
+  }
+
+  function resetMissedFilter() {
+    myLoss.value = false;
+    missedFilter.value = createEmptyTabFilter();
+    exitBatchMode();
+  }
+
+  function syncMyPatroledByAccounts(accounts) {
+    myPatroled.value = isSameAccountSelection(accounts, currentUserAccount.value);
+  }
+
+  function syncMyLossByAccounts(accounts) {
+    myLoss.value = isSameAccountSelection(accounts, currentUserAccount.value);
+  }
+
+  function exitBatchMode() {
+    batchMode.value = false;
+    checkAll.value = false;
+    batchLossDialogShow.value = false;
+    batchLossDesc.value = '';
+    groupList.value = mapGroupsWithSelection(groupList.value, false);
+  }
+
+  async function refreshTabCounts() {
+    if (!orgId.value) {
+      pendingCount.value = 0;
+      missedCount.value = 0;
+      return;
+    }
+
+    try {
+      const [pendingRes, missedRes] = await Promise.all([
+        API.inspectionTask.countPatrolOpex(
+          buildPatrolCountRequest(orgId.value, 'pending')
+        ),
+        API.inspectionTask.countPatrolOpex(
+          buildPatrolCountRequest(orgId.value, 'missed', {
+            dateRange: getLastDayRange(),
+          })
+        ),
+      ]);
+      pendingCount.value = parsePatrolCount(pendingRes);
+      missedCount.value = parsePatrolCount(missedRes);
+    } catch (error) {
+      console.error('[巡检任务] 统计数量失败:', error);
+    }
+  }
+
+  async function queryList(pageNo, pageSizeParam) {
+    if (!orgId.value) {
+      completePaging([]);
+      return;
+    }
+
+    try {
+      let filters = {};
+      if (activeTabKey.value === 'done') {
+        filters = buildDoneTabFilters(doneFilter.value);
+      } else if (activeTabKey.value === 'missed') {
+        filters = buildMissedTabFilters(missedFilter.value);
+      }
+
+      const request = buildOpexPatrolListRequest({
+        orgId: orgId.value,
+        tabKey: activeTabKey.value,
+        pageNo: pageNo - 1,
+        pageSize: pageSizeParam || PAGE_SIZE,
+        filters,
+      });
+
+      const res = await API.inspectionTask.queryOpexPatrolList(request);
+      let groups = mergeGroupsWithinPage(
+        parseOpexPatrolGroups(res),
+        t('inspectionTask.noPlan')
+      );
+
+      if (batchMode.value && activeTabKey.value === 'missed') {
+        groups = mapGroupsWithSelection(groups, false);
+      }
+
+      if (pageNo > 1) {
+        groups = mergeBoundaryGroups(groupList.value, groups);
+      }
+
+      completePaging(groups);
+
+      if (pageNo === 1) {
+        refreshTabCounts();
+      }
+    } catch (error) {
+      console.error('[巡检任务] 加载列表失败:', error);
+      uni.showToast({
+        title: t('inspectionTask.loadListFailed'),
+        icon: 'none',
+      });
+      const paging = pagingRef.value;
+      if (paging && typeof paging.complete === 'function') {
+        paging.complete(false);
+      }
+    }
+  }
+
+  function onTabChange(key) {
+    if (activeTabKey.value === key) return;
+    activeTabKey.value = key;
+    if (key === 'done') {
+      resetDoneFilter();
+    }
+    if (key === 'missed') {
+      resetMissedFilter();
+    }
+    reloadPaging();
+  }
+
+  function toggleMyPatroled() {
+    myPatroled.value = !myPatroled.value;
+    if (myPatroled.value) {
+      doneFilter.value = {
+        ...doneFilter.value,
+        accounts: currentUserAccount.value ? [currentUserAccount.value] : [],
+      };
+    } else {
+      doneFilter.value = {
+        ...doneFilter.value,
+        accounts: [],
+      };
+    }
+    reloadPaging();
+  }
+
+  function openTimeRangePopup() {
+    timeRangePopupShow.value = true;
+  }
+
+  function closeTimeRangePopup() {
+    timeRangePopupShow.value = false;
+  }
+
+  function confirmTimeRangeFilter(payload = {}) {
+    const dateRange =
+      Array.isArray(payload.dateRange) && payload.dateRange.length === 2
+        ? payload.dateRange
+        : createDefaultDoneFilterRange();
+
+    if (activeTabKey.value === 'missed') {
+      missedFilter.value = {
+        ...missedFilter.value,
+        dateRange,
+      };
+    } else {
+      doneFilter.value = {
+        ...doneFilter.value,
+        dateRange,
+      };
+    }
+
+    timeRangePopupShow.value = false;
+    reloadPaging();
+  }
+
+  function toggleMyLoss() {
+    myLoss.value = !myLoss.value;
+    if (myLoss.value) {
+      missedFilter.value = {
+        ...missedFilter.value,
+        accounts: currentUserAccount.value ? [currentUserAccount.value] : [],
+      };
+    } else {
+      missedFilter.value = {
+        ...missedFilter.value,
+        accounts: [],
+      };
+    }
+    reloadPaging();
+  }
+
+  function startBatchMode() {
+    batchMode.value = true;
+    checkAll.value = false;
+    groupList.value = mapGroupsWithSelection(groupList.value, false);
+  }
+
+  function cancelBatchMode() {
+    exitBatchMode();
+  }
+
+  function toggleCheckAll() {
+    checkAll.value = !checkAll.value;
+    groupList.value = mapGroupsWithSelection(groupList.value, checkAll.value);
+  }
+
+  function onItemCheckChange(checked) {
+    if (!checked) {
+      checkAll.value = false;
+    }
+  }
+
+  function openBatchLossDialog() {
+    const taskIds = collectSelectedTaskIds(groupList.value);
+    if (!taskIds.length) {
+      uni.showToast({
+        title: t('inspectionTask.selectLossEquipment'),
+        icon: 'none',
+      });
+      return;
+    }
+    batchLossDesc.value = '';
+    batchLossDialogShow.value = true;
+  }
+
+  function closeBatchLossDialog() {
+    batchLossDialogShow.value = false;
+    batchLossDesc.value = '';
+  }
+
+  async function confirmBatchLoss() {
+    const lossDesc = batchLossDesc.value.trim();
+    if (!lossDesc) {
+      uni.showToast({
+        title: t('inspectionTask.fillLossDesc'),
+        icon: 'none',
+      });
+      return;
+    }
+
+    const taskIds = collectSelectedTaskIds(groupList.value);
+    if (!taskIds.length) {
+      uni.showToast({
+        title: t('inspectionTask.selectLossEquipment'),
+        icon: 'none',
+      });
+      return;
+    }
+
+    try {
+      await API.inspectionTask.submitPatrolLoss(
+        taskIds.map(id => ({
+          id,
+          lossDesc,
+        }))
+      );
+      uni.showToast({
+        title: t('inspectionTask.batchLossSuccess'),
+        icon: 'none',
+      });
+      exitBatchMode();
+      reloadPaging();
+    } catch (error) {
+      console.error('[巡检任务] 批量漏检说明失败:', error);
+      uni.showToast({
+        title: t('inspectionTask.batchLossFailed'),
+        icon: 'none',
+      });
+    }
+  }
+
+  function onItemClick(item) {
+    const eqtCode =
+      item?.eqtCode || item?.code || item?.equipmentCode || item?.equipment?.code || '';
+    if (!eqtCode) {
+      uni.showToast({
+        title: t('inspectionTask.missingEquipmentCode'),
+        icon: 'none',
+      });
+      return;
+    }
+
+    if (activeTabKey.value === 'missed') {
+      if (batchMode.value) return;
+
+      const query = [
+        `code=${encodeURIComponent(eqtCode)}`,
+        `planId=${encodeURIComponent(item.planId ?? '')}`,
+        `status=LOSS`,
+      ].join('&');
+
+      uni.navigateTo({
+        url: `/pages/inspection-task/inspection-task-detail?${query}`,
+      });
+      return;
+    }
+
+    const status = activeTabKey.value === 'done' ? 'PATROLED' : 'TOPATROL';
+    const query = [
+      `code=${encodeURIComponent(eqtCode)}`,
+      `planId=${encodeURIComponent(item.planId ?? '')}`,
+      `status=${status}`,
+    ].join('&');
+
+    uni.navigateTo({
+      url: `/pages/inspection-task/inspection-task-detail?${query}`,
+    });
+  }
+
+  function initInspectionTaskPage(options = {}) {
+    const tab = options.tab || options.status;
+    if (tab && ['pending', 'done', 'missed'].includes(tab)) {
+      activeTabKey.value = tab;
+    } else if (tab === 'TOPATROL') {
+      activeTabKey.value = 'pending';
+    } else if (tab === 'PATROLED') {
+      activeTabKey.value = 'done';
+    } else if (tab === 'LOSS') {
+      activeTabKey.value = 'missed';
+    }
+
+    if (activeTabKey.value === 'done') {
+      resetDoneFilter();
+    }
+    if (activeTabKey.value === 'missed') {
+      resetMissedFilter();
+    }
+
+    listReady.value = true;
+    refreshTabCounts();
+  }
+
+  return {
+    activeTabKey,
+    listReady,
+    pagingKey,
+    pagingRef,
+    groupList,
+    tabs,
+    pageSize: PAGE_SIZE,
+    myPatroled,
+    doneFilter,
+    doneFilterDateRange,
+    timeRangePopupShow,
+    activeFilterDateRange,
+    myLoss,
+    missedFilter,
+    missedFilterDateRange,
+    batchMode,
+    checkAll,
+    batchLossDialogShow,
+    batchLossDesc,
+    initInspectionTaskPage,
+    queryList,
+    onTabChange,
+    onItemClick,
+    refreshTabCounts,
+    toggleMyPatroled,
+    openTimeRangePopup,
+    closeTimeRangePopup,
+    confirmTimeRangeFilter,
+    toggleMyLoss,
+    startBatchMode,
+    cancelBatchMode,
+    toggleCheckAll,
+    onItemCheckChange,
+    openBatchLossDialog,
+    closeBatchLossDialog,
+    confirmBatchLoss,
+  };
+}
+
