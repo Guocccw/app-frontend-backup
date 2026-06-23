@@ -25,11 +25,11 @@
           <text class="task-title">{{ item.title }}</text>
         </view>
         <view class="task-meta">
-          <view>
+          <view class="task-meta-item">
             <text class="task-meta-label">{{ $t('system.homeTaskCurrentNode') }} </text>
             <text class="task-meta-value">{{ item.node }}</text>
           </view>
-          <view>
+          <view class="task-meta-item">
             <text class="task-meta-label">{{ $t('system.homeTaskInitiator') }} </text>
             <text class="task-meta-value">{{ item.owner }}</text>
           </view>
@@ -37,10 +37,14 @@
         <view class="task-divider"></view>
         <view class="task-time">
           <view class="task-time-text">
-            <text class="task-time-icon">◷</text>
+            <view class="task-time-icon">
+              <u-icon name="clock" size="24rpx" color="#333333"></u-icon>
+            </view>
             <text class="task-time-text-value">{{ item.time }}</text>
           </view>
-          <up-icon name="arrow-right" color="#666666" size="12"></up-icon>
+          <view class="task-time-arrow">
+            <up-icon name="arrow-right" color="#666666" size="12"></up-icon>
+          </view>
         </view>
       </view>
     </view>
@@ -261,6 +265,10 @@ const shouldShowTabCount = value => {
   line-height: 44rpx;
   text-align: center;
   box-sizing: border-box;
+
+  span {
+    transform: translateY(-1rpx);
+  }
 }
 
 .message-filter-tab.active {
@@ -297,7 +305,7 @@ const shouldShowTabCount = value => {
   margin-bottom: 20rpx;
   min-height: 198rpx;
   border-radius: 16rpx;
-  padding: 14rpx 32rpx 32rpx;
+  padding: 32rpx 32rpx 20rpx;
   position: relative;
   background-image: url('/static/image/home/card-item-bg.png');
   background-size: 100% 100%;
@@ -308,15 +316,20 @@ const shouldShowTabCount = value => {
 }
 
 .task-title-row {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 16rpx;
 }
 
 .task-title {
+  width: 100%;
+  display: block;
   color: $textColor;
   font-size: 30rpx;
   font-weight: 600;
+  line-height: 38rpx;
 }
 
 .task-tag {
@@ -333,23 +346,42 @@ const shouldShowTabCount = value => {
 }
 
 .task-meta {
-  margin-top: 16rpx;
+  margin-top: 14rpx;
   font-size: 24rpx;
+  line-height: 32rpx;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24rpx;
+  align-items: center;
+}
+
+.task-meta-item {
+  min-width: 0;
   display: flex;
-  gap: 40rpx;
+  align-items: center;
+  white-space: nowrap;
+  gap: 8rpx;
 }
 
 .task-meta-label {
   color: #666666;
+  flex-shrink: 0;
 }
 
 .task-meta-value {
   color: #333333;
+  flex: 1;
+  display: block;
+  width: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .task-divider {
-  margin-top: 24rpx;
-  margin-bottom: 22rpx;
+  margin-top: 18rpx;
+  margin-bottom: 14rpx;
   width: 100%;
   height: 2rpx;
   background: #eeeeee80;
@@ -362,23 +394,40 @@ const shouldShowTabCount = value => {
   gap: 8rpx;
   color: #666666;
   font-size: 24rpx;
+  line-height: 32rpx;
 }
 
 .task-time-text {
-  line-height: 24rpx;
+  flex: 1;
+  min-width: 0;
+  height: 32rpx;
+  line-height: 32rpx;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10rpx;
 }
 
-.task-time-icon {
-  color: #333333;
-  font-size: 26rpx;
+.task-time-icon,
+.task-time-arrow {
+  width: 32rpx;
+  height: 32rpx;
+  line-height: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .task-time-text-value {
   color: #666666;
+  flex: 1;
+  display: block;
+  min-width: 0;
   font-size: 24rpx;
+  line-height: 32rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

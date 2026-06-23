@@ -3,11 +3,7 @@
     <view class="dashboard-card">
       <view class="dashboard-header">
         <view class="dashboard-title-group">
-          <image
-            class="dashboard-robot"
-            src="/static/image/home/rabote.png"
-            mode="aspectFit"
-          ></image>
+          <image class="dashboard-robot" src="/static/image/home/rabote.png" mode="aspectFit"></image>
           <view class="title-wrap" @click="onOpenDashboardDrawer">
             <text class="title-text">{{ dashboardTitle }}</text>
             <text class="title-arrow">▼</text>
@@ -71,45 +67,49 @@ const resolveMetricLabel = item => {
 .top-hero {
   position: relative;
   z-index: 1;
-  padding: 12rpx 0 14rpx;
   flex: none;
 }
+
 .dashboard-card {
   border-radius: 24rpx;
   width: 100%;
   height: auto;
   max-height: 560rpx;
   min-height: 0;
-  padding: 20rpx 50rpx 100rpx;
+  padding: 22rpx 50rpx 130rpx;
   overflow: hidden;
   box-sizing: border-box;
   background-image: url('/static/image/home/dashboard-bg.png');
-  background-size: 100% auto;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
-  background-color: #1f86f4;
 }
+
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .dashboard-title-group {
   display: flex;
   align-items: center;
   gap: 8rpx;
 }
+
 .dashboard-robot {
   width: 80rpx;
   height: 80rpx;
   flex-shrink: 0;
 }
+
 .title-wrap {
   display: flex;
   align-items: center;
   gap: 8rpx;
   cursor: pointer;
 }
+
 .title-text {
   color: $appLightBgColor;
   font-size: 30rpx;
@@ -117,10 +117,12 @@ const resolveMetricLabel = item => {
   letter-spacing: -1rpx;
   font-family: 'DingTalk JinBuTi';
 }
+
 .title-arrow {
   color: $appLightBgColor;
   font-size: 24rpx;
 }
+
 .view-more {
   color: #ffffff;
   font-size: 24rpx;
@@ -133,26 +135,32 @@ const resolveMetricLabel = item => {
   gap: 2rpx;
   opacity: 0.7;
 }
+
 .main-metrics {
   margin-top: 20rpx;
   display: flex;
   align-items: flex-start;
 }
+
 .metric-item {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
+
 .metric-item:nth-child(1) {
   text-align: left;
 }
+
 .metric-item:nth-child(2) {
   text-align: center;
 }
+
 .metric-item:nth-child(3) {
   text-align: right;
 }
+
 .metric-label {
   color: #ffffff;
   font-size: 24rpx;
@@ -161,6 +169,7 @@ const resolveMetricLabel = item => {
   opacity: 0.8;
   display: block;
 }
+
 .metric-value {
   margin-top: 10rpx;
   color: $appLightBgColor;
@@ -171,10 +180,12 @@ const resolveMetricLabel = item => {
   line-height: 44rpx;
   display: block;
 }
+
 .extra-metrics-wrap {
   overflow: visible;
   opacity: 1;
 }
+
 .extra-metrics {
   margin-top: 60rpx;
   display: grid;
@@ -182,35 +193,42 @@ const resolveMetricLabel = item => {
   column-gap: 36rpx;
   row-gap: 42rpx;
 }
+
 .extra-item {
-  display: flex;
-  flex-direction: row;
-  gap: 24rpx;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130rpx;
+  column-gap: 8rpx;
   align-items: center;
 }
+
 .extra-item:nth-child(odd) {
-  justify-self: start;
-  justify-content: flex-start;
+  justify-self: stretch;
   text-align: left;
 }
+
 .extra-item:nth-child(even) {
-  justify-self: end;
-  justify-content: flex-end;
-  text-align: right;
+  justify-self: stretch;
+  text-align: left;
 }
+
 .extra-label {
   color: rgba(255, 255, 255, 0.75);
   font-size: 24rpx;
   line-height: 30rpx;
   white-space: nowrap;
   display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
 .extra-value {
-  margin-top: 2rpx;
   color: $appLightBgColor;
   font-size: 28rpx;
   line-height: 32rpx;
   font-weight: 500;
+  white-space: nowrap;
   display: block;
 }
 </style>

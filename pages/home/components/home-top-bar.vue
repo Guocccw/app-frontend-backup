@@ -89,7 +89,7 @@ const onScanClick = () => {
 .brand-wrap {
   width: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 4rpx;
   flex-shrink: 0;
 }
@@ -106,8 +106,9 @@ const onScanClick = () => {
 
 .brand-name {
   color: $appLightBgColor;
+  font-family: 'AlimamaShuHeiTi', 'PingFang SC', sans-serif;
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: bold;
   line-height: 32rpx;
   display: inline-block;
   max-width: 6em;

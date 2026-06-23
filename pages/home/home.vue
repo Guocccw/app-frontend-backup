@@ -822,7 +822,10 @@ onMounted(() => {
 .home-page {
   position: relative;
   height: calc(100vh - var(--window-bottom));
-  background: linear-gradient(180deg, #1f86f4 0%, #2f7ff7 18%, #eef3f7 34%, #eef3f7 100%);
+  background-color: #ffffff;
+  background-image: linear-gradient(180deg, #1779FF 0%, #35E7FC 50%, #ffffff 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 400px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
