@@ -218,55 +218,6 @@ const loadDeskMenus = async () => {
     featureList.value = mapHomeCommonFeatures([], null);
     reportList.value = mapHomeReportItems();
   }
-
-  // TODO(test): 写死能源模块全部菜单用于本地测试，验证完成后删除
-  const TEST_ENERGY_MENUS = [
-    { menuNo: 'appEnergyOverview', label: t('system.homeFeatureEnergyOverview') },
-    { menuNo: 'appEnergyCompare', label: t('system.homeFeatureEnergyCompare') },
-    {
-      menuNo: 'appEnergyElectricityAnalysis',
-      label: t('system.homeFeatureEnergyElectricityAnalysis'),
-    },
-    { menuNo: 'appEnergyPeakValley', label: t('system.homeFeatureEnergyPeakValley') },
-    {
-      menuNo: 'appEnergyRunningReport',
-      label: t('system.homeFeatureEnergyRunningReport'),
-    },
-    {
-      menuNo: 'appEnergyClassPerformance',
-      label: t('system.homeFeatureEnergyClassPerformance'),
-    },
-    {
-      menuNo: 'appEnergyThermalAnalysis',
-      label: t('system.homeFeatureEnergyThermalAnalysis'),
-    },
-    { menuNo: 'appletEnergyPeakAvoidance', label: t('system.homeFeatureEnergyPeakAvoidance') },
-    {
-      menuNo: 'appDeviceAlarm',
-      label: t('system.homeFeatureDeviceAlarm'),
-    },
-    {
-      menuNo: 'appEquipmentLedger',
-      label: t('system.homeFeatureEquipmentLedger'),
-    },
-    // TODO(test): 设备巡检快捷入口，验证完成后删除
-    {
-      menuNo: 'appEquipmentInspectionTask',
-      label: t('device.repairFlowSourcePatrol'),
-    },
-  ];
-  const existingMenuNos = new Set(
-    featureList.value.map(item => item?.menuNo).filter(Boolean)
-  );
-  const testItems = TEST_ENERGY_MENUS.filter(
-    item => !existingMenuNos.has(item.menuNo)
-  ).map(item =>
-    enrichDeskMenuFeatureItem(
-      { key: `test-${item.menuNo}`, menuNo: item.menuNo, label: item.label },
-      t
-    )
-  );
-  featureList.value = [...testItems, ...featureList.value];
 };
 const onCommonFeatureAction = () => {
   uni.navigateTo({
