@@ -318,6 +318,23 @@ export const getSubmitReportWorkflowButton = workFlowDef => {
   );
 };
 
+/** 登记页底部主按钮文案：发起节点后端可能返回英文 Initiate，前端统一展示「保存」 */
+export const getSubmitReportButtonLabel = btn => {
+  if (!btn) {
+    return '';
+  }
+  const operateVal = String(btn.operateVal || '');
+  const operateName = String(btn.operateName || '');
+  if (
+    operateVal === 'faqi' ||
+    /^initiate$/i.test(operateName) ||
+    operateName.includes('发起')
+  ) {
+    return $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cc0da');
+  }
+  return $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.c00948');
+};
+
 /** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */
 export const shouldShowBugReportSave = workFlowDef => {
   return !getSubmitReportWorkflowButton(workFlowDef);

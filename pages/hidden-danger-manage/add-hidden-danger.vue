@@ -14,7 +14,7 @@
       :show-submit-delete="showSubmitDelete"
       :has-equipment-selected="hasEquipmentSelected"
       :is-submitting="isSubmitting"
-      :submit-button-label="submitWorkflowButton?.operateName"
+      :submit-button-label="submitReportButtonLabel"
       @save="onSave"
       @delete="onDelete"
       @submit="onSubmitReport"
@@ -38,7 +38,7 @@ const {
   isSubmitting,
   showSaveBtn,
   showSubmitDelete,
-  submitWorkflowButton,
+  submitReportButtonLabel,
   hasEquipmentSelected,
   initAddHiddenDangerPage,
   refreshAddHiddenDangerPage,

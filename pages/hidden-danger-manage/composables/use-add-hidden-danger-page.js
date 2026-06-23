@@ -7,6 +7,7 @@ import {
   actWorkflowButton,
   fetchBugReportWorkflow,
   getCurrentAccountId,
+  getSubmitReportButtonLabel,
   getSubmitReportWorkflowButton,
   shouldShowBugReportSave,
   shouldShowBugReportSubmit,
@@ -42,6 +43,10 @@ export function useAddHiddenDangerPage() {
 
   const submitWorkflowButton = computed(() =>
     getSubmitReportWorkflowButton(workFlowDef.value)
+  );
+
+  const submitReportButtonLabel = computed(() =>
+    getSubmitReportButtonLabel(submitWorkflowButton.value)
   );
 
   const showSaveBtn = computed(() => shouldShowBugReportSave(workFlowDef.value));
@@ -410,6 +415,7 @@ export function useAddHiddenDangerPage() {
     showSaveBtn,
     showSubmitDelete,
     submitWorkflowButton,
+    submitReportButtonLabel,
     hasEquipmentSelected: formApi.hasEquipmentSelected,
     initAddHiddenDangerPage,
     refreshAddHiddenDangerPage,
