@@ -8,7 +8,7 @@
       @click="$emit('withdraw')"
     >
       <text class="hdi-footer-btn-txt">{{
-        $t('device.hazardManage.withdraw')
+        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7d0556')
       }}</text>
     </view>
     <view
@@ -19,7 +19,7 @@
       @click="$emit('go-back')"
     >
       <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">{{
-        $t('device.hazardManage.goBack')
+        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4')
       }}</text>
     </view>
     <view

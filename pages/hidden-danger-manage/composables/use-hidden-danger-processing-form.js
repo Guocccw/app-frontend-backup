@@ -92,14 +92,14 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const onSelectFaultInfo = () => {
     uni.showToast({
-      title: $t('device.hazardManage.selectFaultInfoPending'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.f5b88c'),
       icon: 'none',
     });
   };
 
   const onSelectMaintLeader = () => {
     uni.showToast({
-      title: $t('device.hazardManage.selectMaintLeaderPending'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.dd41fe'),
       icon: 'none',
     });
   };
@@ -108,8 +108,8 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     isAudioPlaying.value = !isAudioPlaying.value;
     uni.showToast({
       title: isAudioPlaying.value
-        ? $t('device.hazardManage.voicePlayPending')
-        : $t('device.hazardManage.paused'),
+        ? $t('ehs.hiddenDanger.voicePlayPending')
+        : $t('ehs.hiddenDanger.paused'),
       icon: 'none',
     });
   };
@@ -142,7 +142,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     );
     if (!candidate) {
       uni.showToast({
-        title: $t('device.hazardManage.noAuditorToAdd'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.0b592b'),
         icon: 'none',
       });
       return;
@@ -162,7 +162,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
       item => item.selected
     );
     uni.showToast({
-      title: $t('device.hazardManage.submittedWithAuditors', {
+      title: $t('ehs.hiddenDanger.submittedWithAuditorCount', {
         count: selectedAuditors.length,
       }),
       icon: 'none',

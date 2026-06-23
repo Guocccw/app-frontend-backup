@@ -5,6 +5,11 @@ export const queryOpexPatrolList = async (data = {}) => {
   return POST('/imom-business-patrol/w/patrolTasks/queryOpexPatrolList', data);
 };
 
+/** 批量提交漏检说明 */
+export const submitPatrolLoss = async (data = []) => {
+  return POST('/imom-business-patrol/w/patrolTasks/loss', data);
+};
+
 /** 待检/漏检等 OPEX 任务数量统计 */
 export const countPatrolOpex = async (data = {}) => {
   return POST('/imom-business-patrol/w/stas/countPatrolOpex', data);
@@ -37,6 +42,11 @@ export const findEqtRunningStatus = async eqtId => {
   return GET(
     `/imom-business-equipment/w/factoryObjectParams/${eqtId}/findEqtRunningStatus`
   );
+};
+
+/** 巡检任务项振动波形/频谱 */
+export const getPatrolTaskVibra = async taskItemId => {
+  return GET(`/imom-business-patrol/w/patrolTasks/${taskItemId}/getVibra`);
 };
 
 /** 隐患/在途工单警告类型 */

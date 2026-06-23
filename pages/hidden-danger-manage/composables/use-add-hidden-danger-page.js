@@ -89,12 +89,12 @@ export function useAddHiddenDangerPage() {
     if (!id) {
       return;
     }
-    uni.showLoading({ title: $t('device.loading'), mask: true });
+    uni.showLoading({ title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76'), mask: true });
     try {
       const res = await API.hiddenDanger.getReportsInfo(id);
       if (res?.status !== 'success' || !res?.data) {
         uni.showToast({
-          title: res?.message || $t('device.hazardManage.loadDetailFail'),
+          title: res?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'),
           icon: 'none',
         });
         return;
@@ -104,7 +104,7 @@ export function useAddHiddenDangerPage() {
     } catch (err) {
       console.error('[add-hidden-danger] load detail failed', err);
       uni.showToast({
-        title: $t('device.hazardManage.loadFail'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.33a097'),
         icon: 'none',
       });
     } finally {
@@ -186,7 +186,7 @@ export function useAddHiddenDangerPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('ehs.hiddenDanger.saving'), mask: true });
     try {
       await formApi.uploadFormAttachments(
         API.hiddenDanger.uploadBugReportAttachments
@@ -211,14 +211,14 @@ export function useAddHiddenDangerPage() {
         uni.showToast({ title: $t('common.saveSuccess'), icon: 'success' });
       } else {
         uni.showToast({
-          title: res?.message || $t('device.hazardManage.saveFail'),
+          title: res?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a5b62'),
           icon: 'none',
         });
       }
     } catch (err) {
       console.error('[add-hidden-danger] save failed', err);
       uni.showToast({
-        title: err?.message || $t('device.hazardManage.saveFail'),
+        title: err?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a5b62'),
         icon: 'none',
       });
     } finally {
@@ -234,14 +234,14 @@ export function useAddHiddenDangerPage() {
     const button = submitWorkflowButton.value;
     if (!button) {
       uni.showToast({
-        title: $t('device.hazardManage.submitNotAllowed'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.cc3b32'),
         icon: 'none',
       });
       return;
     }
     if (!recordId.value) {
       uni.showToast({
-        title: $t('device.hazardManage.saveFirst'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.663e93'),
         icon: 'none',
       });
       return;
@@ -251,14 +251,14 @@ export function useAddHiddenDangerPage() {
     }
     if (!workFlowDef.value) {
       uni.showToast({
-        title: $t('device.hazardManage.workflowNotReady'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.169203'),
         icon: 'none',
       });
       return;
     }
     isSubmitting.value = true;
     uni.showLoading({
-      title: $t('device.hazardManage.submitting'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'),
       mask: true,
     });
     try {
@@ -281,7 +281,7 @@ export function useAddHiddenDangerPage() {
       const res = await API.hiddenDanger.updateReport(params);
       if (res?.status !== 'success') {
         uni.showToast({
-          title: res?.message || $t('device.hazardManage.submitFail'),
+          title: res?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'),
           icon: 'none',
         });
         return;
@@ -297,7 +297,7 @@ export function useAddHiddenDangerPage() {
       });
       if (wfRes?.status === 'success') {
         uni.showToast({
-          title: button.operateName || $t('device.hazardManage.submitSuccess'),
+          title: button.operateName || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'),
           icon: 'success',
         });
         uni.setStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY, true);
@@ -309,14 +309,14 @@ export function useAddHiddenDangerPage() {
       } else {
         uni.showToast({
           title:
-            wfRes?.message || $t('device.hazardManage.workflowSubmitFail'),
+            wfRes?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7e19df'),
           icon: 'none',
         });
       }
     } catch (err) {
       console.error('[add-hidden-danger] submit failed', err);
       uni.showToast({
-        title: err?.message || $t('device.hazardManage.submitFail'),
+        title: err?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'),
         icon: 'none',
       });
     } finally {
@@ -327,8 +327,8 @@ export function useAddHiddenDangerPage() {
 
   const onDelete = () => {
     uni.showModal({
-      title: $t('device.hazardManage.tip'),
-      content: $t('device.hazardManage.confirmDeleteDraft'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
+      content: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.b5163c'),
       confirmColor: '#006fff',
       success: async res => {
         if (!res.confirm) {
@@ -336,7 +336,7 @@ export function useAddHiddenDangerPage() {
         }
         if (recordId.value) {
           uni.showLoading({
-            title: $t('device.hazardManage.deleting'),
+            title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.1c6630'),
             mask: true,
           });
           try {
@@ -346,13 +346,13 @@ export function useAddHiddenDangerPage() {
             if (deleteRes?.status !== 'success') {
               uni.showToast({
                 title:
-                  deleteRes?.message || $t('device.hazardManage.deleteFail'),
+                  deleteRes?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.4acd9f'),
                 icon: 'none',
               });
               return;
             }
             uni.showToast({
-              title: $t('device.deleteSuccess'),
+              title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.6de645'),
               icon: 'success',
             });
             resetPageState();
@@ -360,7 +360,7 @@ export function useAddHiddenDangerPage() {
             uni.navigateBack({
               fail: () => {
                 uni.showToast({
-                  title: $t('device.hazardManage.deleted'),
+                  title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.286275'),
                   icon: 'none',
                 });
               },
@@ -368,7 +368,7 @@ export function useAddHiddenDangerPage() {
           } catch (err) {
             console.error('[add-hidden-danger] delete failed', err);
             uni.showToast({
-              title: $t('device.hazardManage.deleteFail'),
+              title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.4acd9f'),
               icon: 'none',
             });
           } finally {
@@ -380,7 +380,7 @@ export function useAddHiddenDangerPage() {
         uni.navigateBack({
           fail: () => {
             uni.showToast({
-              title: $t('device.hazardManage.cleared'),
+              title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.64de26'),
               icon: 'none',
             });
           },

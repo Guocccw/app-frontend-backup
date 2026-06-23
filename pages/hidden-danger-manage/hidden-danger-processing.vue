@@ -30,7 +30,7 @@
     <hidden-danger-info-reject-popup
       :show="rejectPopupShow"
       :title="rejectPopupTitle"
-      :placeholder="$t('device.hazardManage.commentPh')"
+      :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.7929ac')"
       :comment="rejectComment"
       @update:comment="rejectComment = $event"
       @close="onCloseRejectPopup"
@@ -39,7 +39,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('device.hazardManage.transferHandler')"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

@@ -69,106 +69,96 @@
     </view>
 
     <view class="hl-body">
-      <scroll-view
-        class="hl-list-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore"
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="hl-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        :loading-more-default-text="$t('device.repairLoadingMore')"
+        :loading-more-no-more-text="$t('device.repairNoMore')"
+        @query="queryList"
       >
-        <view class="hl-list-pad">
-          <view v-if="loading" class="loading-wrap">
-            <u-loading-icon mode="circle" size="40" />
-          </view>
-
-          <view v-else-if="recordList.length === 0" class="hl-empty">
+        <template #empty>
+          <view class="hl-empty">
             <u-empty
               mode="list"
               :text="$t('device.hazardEmptyList')"
               margin-top="80"
             />
           </view>
+        </template>
 
-          <template v-else>
-            <view
-              v-for="item in recordList"
-              :key="item.id"
-              class="hl-card"
-              hover-class="hl-card--hover"
-              :hover-stay-time="100"
-              @click="onCardClick(item)"
-            >
-              <view class="hl-card-head">
-                <text class="hl-card-title">{{ item.equipmentTitle }}</text>
+        <view class="hl-list-pad">
+          <view
+            v-for="item in recordList"
+            :key="item.id"
+            class="hl-card"
+            hover-class="hl-card--hover"
+            :hover-stay-time="100"
+            @click="onCardClick(item)"
+          >
+            <view class="hl-card-head">
+              <text class="hl-card-title">{{ item.equipmentTitle }}</text>
+              <view
+                v-if="item.statusLabel"
+                class="hl-tag"
+                :class="item.statusTagClass"
+              >
+                <text class="hl-tag-txt">{{ item.statusLabel }}</text>
+              </view>
+            </view>
+
+            <view class="hl-card-row">
+              <text class="hl-row-label">{{
+                $t('device.hazardDiscoverer')
+              }}</text>
+              <text class="hl-row-value">{{ item.discoverer }}</text>
+            </view>
+
+            <view class="hl-card-row">
+              <text class="hl-row-label">{{
+                $t('device.hazardDiscoverTime')
+              }}</text>
+              <text class="hl-row-value">{{ item.discoverTimeText }}</text>
+            </view>
+
+            <view class="hl-card-row">
+              <text class="hl-row-label">{{
+                $t('device.hazardSymptomTime')
+              }}</text>
+              <view class="hl-row-value-wrap">
+                <text class="hl-row-value">{{
+                  getSymptomDisplay(item)
+                }}</text>
                 <view
-                  v-if="item.statusLabel"
-                  class="hl-tag"
-                  :class="item.statusTagClass"
+                  v-if="shouldShowSymptomToggle(item)"
+                  class="hl-row-expand"
+                  hover-class="hl-row-expand--hover"
+                  :hover-stay-time="100"
+                  @click.stop="toggleSymptomExpand(item.id)"
                 >
-                  <text class="hl-tag-txt">{{ item.statusLabel }}</text>
-                </view>
-              </view>
-
-              <view class="hl-card-row">
-                <text class="hl-row-label">{{
-                  $t('device.hazardDiscoverer')
-                }}</text>
-                <text class="hl-row-value">{{ item.discoverer }}</text>
-              </view>
-
-              <view class="hl-card-row">
-                <text class="hl-row-label">{{
-                  $t('device.hazardDiscoverTime')
-                }}</text>
-                <text class="hl-row-value">{{ item.discoverTimeText }}</text>
-              </view>
-
-              <view class="hl-card-row">
-                <text class="hl-row-label">{{
-                  $t('device.hazardSymptomTime')
-                }}</text>
-                <view class="hl-row-value-wrap">
-                  <text class="hl-row-value">{{
-                    getSymptomDisplay(item)
-                  }}</text>
-                  <view
-                    v-if="shouldShowSymptomToggle(item)"
-                    class="hl-row-expand"
-                    hover-class="hl-row-expand--hover"
-                    :hover-stay-time="100"
-                    @click.stop="toggleSymptomExpand(item.id)"
-                  >
-                    <image
-                      class="hl-row-expand-icon"
-                      :src="getSymptomToggleIcon(item)"
-                      mode="aspectFit"
-                    />
-                  </view>
+                  <image
+                    class="hl-row-expand-icon"
+                    :src="getSymptomToggleIcon(item)"
+                    mode="aspectFit"
+                  />
                 </view>
               </view>
             </view>
-
-            <view v-if="recordList.length" class="hl-load-more">
-              <text v-if="noMore" class="hl-load-more-txt">{{
-                $t('device.repairNoMore')
-              }}</text>
-              <text v-else-if="loadMoreLoading" class="hl-load-more-txt">{{
-                $t('device.repairLoadingMore')
-              }}</text>
-            </view>
-          </template>
+          </view>
         </view>
-      </scroll-view>
+      </z-paging>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
@@ -199,11 +189,9 @@ const orgId = computed(
 const searchKeyword = ref('');
 const activeTabKey = ref('processed');
 const recordList = ref([]);
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const refresherTriggered = ref(false);
-const currentPage = ref(0);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const pageSize = 15;
 const expandedSymptomIds = ref({});
 const hazardMajor = ref(null);
@@ -248,6 +236,28 @@ function getSymptomDisplay(item) {
   return `${text.slice(0, SYMPTOM_DISPLAY_MAX)}...`;
 }
 
+function getPagingInstance() {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+}
+
+function reloadPaging() {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+}
+
+function completePaging(rows) {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+}
+
 function toggleSymptomExpand(id) {
   expandedSymptomIds.value = {
     ...expandedSymptomIds.value,
@@ -255,23 +265,14 @@ function toggleSymptomExpand(id) {
   };
 }
 
-async function fetchList(isRefresh = false) {
+async function queryList(pageNo, pageSizeParam) {
   if (!orgId.value) {
-    recordList.value = [];
-    noMore.value = true;
+    completePaging([]);
     return;
   }
 
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
+  if (pageNo === 1) {
     expandedSymptomIds.value = {};
-  }
-
-  if (isRefresh || currentPage.value === 0) {
-    loading.value = true;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
@@ -286,39 +287,25 @@ async function fetchList(isRefresh = false) {
         equipmentCode: equipmentCode.value,
         faultName: faultName.value,
       },
-      currentPage.value,
-      pageSize
+      pageNo - 1,
+      pageSizeParam || pageSize
     );
 
     if (!request) {
-      recordList.value = [];
-      noMore.value = true;
+      completePaging([]);
       return;
     }
 
     const res = await API.shiftHandover.getBugReports(request);
     const rows = parseHazardRows(res).map(item => normalizeHazardItem(item, t));
-
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = rows;
-    } else {
-      recordList.value = [...recordList.value, ...rows];
-    }
-
-    noMore.value = rows.length < pageSize;
-    if (!noMore.value) {
-      currentPage.value += 1;
-    }
+    completePaging(rows);
   } catch (error) {
     console.error('[隐患列表] 加载失败:', error);
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = [];
-    }
-    noMore.value = true;
     uni.showToast({ title: t('device.hazardLoadListFailed'), icon: 'none' });
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
+    }
   }
 }
 
@@ -332,11 +319,11 @@ function onTabChange(key) {
   if (activeTabKey.value === key) return;
   clearHazardDrillContext();
   activeTabKey.value = key;
-  fetchList(true);
+  reloadPaging();
 }
 
 function onSearchConfirm() {
-  fetchList(true);
+  reloadPaging();
 }
 
 function onScanTap() {
@@ -344,7 +331,7 @@ function onScanTap() {
     scanType: ['qrCode', 'barCode'],
     success: res => {
       searchKeyword.value = res.result || '';
-      fetchList(true);
+      reloadPaging();
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
@@ -352,22 +339,6 @@ function onScanTap() {
       }
     },
   });
-}
-
-function onPullRefresh() {
-  refresherTriggered.value = true;
-  fetchList(true).finally(() => {
-    refresherTriggered.value = false;
-  });
-}
-
-function onRefreshRestore() {
-  refresherTriggered.value = false;
-}
-
-function loadMore() {
-  if (loading.value || loadMoreLoading.value || noMore.value) return;
-  fetchList(false);
 }
 
 function onCardClick(item) {
@@ -425,7 +396,7 @@ function readHazardListContext() {
 function initStatHiddenDangerListPage(options) {
   applyRouteOptions(options || {});
   readHazardListContext();
-  fetchList(true);
+  listReady.value = true;
 }
 
 statHiddenDangerListPageApi.initStatHiddenDangerListPage =
@@ -621,7 +592,7 @@ export default {
   overflow: hidden;
 }
 
-.hl-list-scroll {
+.hl-list-paging {
   flex: 1;
   width: 100%;
   height: 100%;
@@ -633,7 +604,6 @@ export default {
   box-sizing: border-box;
 }
 
-.loading-wrap,
 .hl-empty {
   display: flex;
   align-items: center;
@@ -765,15 +735,5 @@ export default {
 
 .hl-row-expand--hover {
   opacity: 0.75;
-}
-
-.hl-load-more {
-  padding: 16rpx 0 8rpx;
-  text-align: center;
-}
-
-.hl-load-more-txt {
-  font-size: 24rpx;
-  color: #999999;
 }
 </style>

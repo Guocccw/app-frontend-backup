@@ -65,27 +65,27 @@ export function buildInfoPlainRows(infoData) {
   return [
     {
       key: 'discoverer',
-      label: $t('device.hazardDiscoverer'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'),
       value: infoData.discoverer,
     },
     {
       key: 'discoverTime',
-      label: $t('device.hazardDiscoverTime'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'),
       value: infoData.discoverTime,
     },
     {
       key: 'discoverPlace',
-      label: $t('device.hazardManage.discoverPlace'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'),
       value: infoData.discoverPlace,
     },
     {
       key: 'specialty',
-      label: $t('device.repairTaskSpecialty'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'),
       value: infoData.specialty,
     },
     {
       key: 'expectedTime',
-      label: $t('device.hazardManage.expectedHandleTime'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'),
       value: infoData.expectedTime,
     },
   ];
@@ -131,14 +131,14 @@ export function mapProcessingPageState(raw) {
 export function validateAuditForm(auditForm) {
   if (!auditForm.processMethod) {
     uni.showToast({
-      title: $t('device.hazardManage.validateProcessMode'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa'),
       icon: 'none',
     });
     return false;
   }
   if (!auditForm.repairType) {
     uni.showToast({
-      title: $t('device.hazardManage.validateRepairType'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266'),
       icon: 'none',
     });
     return false;
@@ -166,7 +166,7 @@ export function validateFlowAuditDraft(flowAuditDraft) {
   ).length;
   if (selectedCount === 0) {
     uni.showToast({
-      title: $t('device.hazardManage.selectAuditor'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.3fe8b8'),
       icon: 'none',
     });
     return false;

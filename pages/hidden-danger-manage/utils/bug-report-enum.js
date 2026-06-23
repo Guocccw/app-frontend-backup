@@ -14,31 +14,31 @@ export const BUG_REPAIR_TYPE_CODES = ['WEIXIU', 'BAOYANG'];
 export const MAJOR_CODES = ['JIXIE', 'DIANQI', 'YIBIAO', 'GONGYI'];
 
 export const getProcessModeLabelMap = () => ({
-  LIJICHULI: $t('device.hazardManage.enum.processImmediate'),
-  LIERUJIHUA: $t('device.hazardManage.enum.processPlan'),
-  HULVE: $t('device.hazardManage.enum.processIgnore'),
-  XIANCHANGYICHULI: $t('device.hazardManage.enum.processOnSite'),
+  LIJICHULI: $t('ehs.hiddenDanger.processModeImmediate'),
+  LIERUJIHUA: $t('ehs.hiddenDanger.processModePlan'),
+  HULVE: $t('ehs.hiddenDanger.processModeIgnore'),
+  XIANCHANGYICHULI: $t('ehs.hiddenDanger.processModeOnSite'),
 });
 
 export const getBugRepairTypeLabelMap = () => ({
-  WEIXIU: $t('device.hazardManage.enum.repair'),
-  BAOYANG: $t('device.hazardManage.enum.maintain'),
+  WEIXIU: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.04ad5c'),
+  BAOYANG: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.4be94d'),
 });
 
 export const getMajorLabelMap = () => ({
-  JIXIE: $t('device.hazardStatMechanical'),
-  DIANQI: $t('device.hazardManage.majorElectrical'),
-  YIBIAO: $t('device.hazardManage.enum.majorInstrument'),
-  GONGYI: $t('device.hazardStatProcess'),
+  JIXIE: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.241801'),
+  DIANQI: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.279ccf'),
+  YIBIAO: $t('ehs.hiddenDanger.majorInstrument'),
+  GONGYI: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e780c5'),
 });
 
 export const getHazardStatusLabelMap = () => ({
-  DAISHENHE: $t('device.hazardStatusPendingAudit'),
-  XINJIAN: $t('device.hazardStatusNew'),
-  TUIHUI: $t('device.hazardStatusReturned'),
-  YICHULI: $t('device.taskStatProcessed'),
-  YIYANSHOU: $t('device.repairStatusAccepted'),
-  YISHENHE: $t('device.hazardStatusInProgress'),
+  DAISHENHE: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.73aa5b'),
+  XINJIAN: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.bf707f'),
+  TUIHUI: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.30f225'),
+  YICHULI: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.d10ba9'),
+  YIYANSHOU: $t('ehs.hiddenDanger.statusCompleted'),
+  YISHENHE: $t('ehs.hiddenDanger.statusProcessing'),
 });
 
 const resolveCodeByLabel = (label, getMap) => {

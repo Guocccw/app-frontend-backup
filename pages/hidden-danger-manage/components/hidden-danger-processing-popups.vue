@@ -10,7 +10,7 @@
     <view class="hdr-method-tip">
       <view class="hdr-method-tip-head">
         <text class="hdr-method-tip-title">{{
-          $t('device.hazardManage.processMethodHelpTitle')
+          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.d5c806')
         }}</text>
         <view
           class="hdr-method-tip-close"
@@ -59,7 +59,7 @@
     <view class="hdr-flow-popup">
       <view class="hdr-flow-popup-head">
         <text class="hdr-flow-popup-title">{{
-          $t('device.hazardManage.flowAuditTitle')
+          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.3b27c1')
         }}</text>
         <view
           class="hdr-flow-popup-close"
@@ -74,7 +74,7 @@
       <view class="hdr-flow-popup-body">
         <view class="hdr-flow-audit-bar">
           <text class="hdr-flow-audit-label">{{
-            $t('device.hazardManage.auditor')
+            $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa3dfc')
           }}</text>
           <text
             class="hdr-flow-audit-add"
@@ -82,7 +82,7 @@
             :hover-stay-time="100"
             @click="onAddFlowAuditor"
           >
-            {{ $t('device.hazardManage.addAuditor') }}
+            {{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.c37849') }}
           </text>
         </view>
 
@@ -95,7 +95,7 @@
           @click="toggleFlowAuditor(item.id)"
         >
           <text class="hdr-flow-auditor-txt"
-            >{{ item.name }} {{ $t('device.hazardManage.deptLabel')
+            >{{ item.name }} {{ $t('ehs.hiddenDanger.deptLabel')
             }}{{ item.dept }}</text
           >
           <view
@@ -112,7 +112,7 @@
         </view>
 
         <text class="hdr-flow-opinion-label">{{
-          $t('device.hazardManage.commentLabel')
+          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.4796cc')
         }}</text>
         <textarea
           v-model="flowAuditDraft.comment"

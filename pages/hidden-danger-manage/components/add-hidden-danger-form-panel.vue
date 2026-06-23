@@ -11,7 +11,7 @@
           <view class="hda-section-title-wrap">
             <view class="hda-section-bar" />
             <text class="hda-section-title">{{
-              $t('device.hazardManage.basicInfo')
+              $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453')
             }}</text>
           </view>
           <u-icon
@@ -26,7 +26,7 @@
             <view class="hda-field-label-row">
               <text class="hda-required">*</text>
               <text class="hda-field-label">{{
-                $t('device.repairTaskEquipment')
+                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465')
               }}</text>
             </view>
             <view class="hda-field-value-wrap">
@@ -42,7 +42,7 @@
                 >
                   {{
                     form.equipmentLabel ||
-                    $t('device.repairTaskEquipmentPlaceholder')
+                    $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9dde64')
                   }}
                 </text>
               </view>
@@ -70,14 +70,14 @@
             <view class="hda-field">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('device.hazardManage.faultPosition')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823')
                 }}</text>
               </view>
               <input
                 v-model="form.faultPosition"
                 class="hda-input"
                 type="text"
-                :placeholder="$t('device.hazardManage.inputMax50')"
+                :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
                 placeholder-class="hda-input-ph"
                 :disabled="!hasEquipmentSelected"
               />
@@ -91,28 +91,28 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('device.hazardDiscoverTime')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.findDate }"
               >
-                {{ form.findDate || $t('device.hazardManage.inputTime') }}
+                {{ form.findDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3001a9') }}
               </text>
             </view>
 
             <view class="hda-field">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('device.hazardManage.discoverPlace')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9')
                 }}</text>
               </view>
               <input
                 v-model="form.findAreaName"
                 class="hda-input"
                 type="text"
-                :placeholder="$t('device.hazardManage.inputMax50')"
+                :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
                 placeholder-class="hda-input-ph"
                 :disabled="!hasEquipmentSelected"
               />
@@ -126,14 +126,14 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('device.repairTaskSpecialty')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.specialty }"
               >
-                {{ form.specialty || $t('device.repairTaskPleaseSelect') }}
+                {{ form.specialty || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
               </text>
             </view>
 
@@ -145,24 +145,24 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('device.hazardManage.expectedHandleTime')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.expectDate }"
               >
-                {{ form.expectDate || $t('device.repairTaskPleaseSelect') }}
+                {{ form.expectDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
               </text>
             </view>
 
             <view class="hda-field hda-field--block">
               <view class="hda-field-label-row">
                 <text class="hda-field-label hda-field-label--block">{{
-                  $t('device.hazardManage.symptom')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591')
                 }}</text>
                 <text v-if="isRecording" class="hda-recording-tip">{{
-                  $t('device.hazardManage.recording')
+                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30133c')
                 }}</text>
               </view>
               <view class="hda-symptom-block">
@@ -172,8 +172,8 @@
                     class="hda-textarea"
                     :placeholder="
                       hasEquipmentSelected
-                        ? $t('device.hazardManage.symptomPh')
-                        : $t('device.hazardManage.selectEquipmentFirst')
+                        ? $t('ehs.hiddenDanger.descPlaceholderWithMedia')
+                        : $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.584773')
                     "
                     placeholder-class="hda-textarea-ph"
                     maxlength="500"
@@ -241,7 +241,7 @@
                   >
                     <u-icon name="camera-fill" size="32rpx" color="#006fff" />
                     <text class="hda-media-btn-txt">{{
-                      $t('device.repairPendingExecUploadPhoto')
+                      $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30c707')
                     }}</text>
                   </view>
                   <view
@@ -257,7 +257,7 @@
                   >
                     <u-icon name="mic" size="32rpx" color="#006fff" />
                     <text class="hda-media-btn-txt">{{
-                      $t('device.repairPendingExecVoiceInput')
+                      $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d1c793')
                     }}</text>
                   </view>
                 </view>

@@ -38,27 +38,27 @@ export function createDefaultHiddenDangerTabs() {
   return [
     {
       key: 'waitForMeNum',
-      label: $t('device.repairTabWaitForMe'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.49f3f6'),
       badge: '',
     },
     {
       key: 'inewlyCreatedNum',
-      label: $t('device.hazardManage.tabInitiated'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.4750c7'),
       badge: '',
     },
     {
       key: 'ihaveDealtWithNum',
-      label: $t('device.repairTabProcessed'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.d10ba9'),
       badge: '',
     },
     {
       key: 'makeACopyForMeNum',
-      label: $t('device.hazardManage.tabCc'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.d39ac8'),
       badge: '',
     },
     {
       key: 'all',
-      label: $t('device.repairTabAll'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.036aa4'),
       badge: '',
     },
   ];
@@ -67,7 +67,7 @@ export function createDefaultHiddenDangerTabs() {
 export function createHiddenDangerStatusFilterOptions() {
   const hazardStatusLabel = getHazardStatusLabelMap();
   return [
-    { value: 'all', label: $t('device.repairFilterAll') },
+    { value: 'all', label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.036aa4') },
     { value: 'XINJIAN', label: hazardStatusLabel.XINJIAN },
     { value: 'TUIHUI', label: hazardStatusLabel.TUIHUI },
     { value: 'DAISHENHE', label: hazardStatusLabel.DAISHENHE },

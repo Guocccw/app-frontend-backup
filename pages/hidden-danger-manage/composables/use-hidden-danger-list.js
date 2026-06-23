@@ -118,7 +118,7 @@ export function useHiddenDangerList(orgId) {
       }
     } catch (error) {
       console.error('[隐患记录] 列表加载失败:', error);
-      uni.showToast({ title: $t('device.hazardLoadListFailed'), icon: 'none' });
+      uni.showToast({ title: $t('ehs.hiddenDanger.loadListFailed'), icon: 'none' });
       if (currentPage.value === 0) {
         recordList.value = [];
       }

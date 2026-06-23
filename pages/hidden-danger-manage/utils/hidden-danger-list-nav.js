@@ -38,7 +38,7 @@ export function navigateToBugReportDetail(item, activeProcessTodo) {
   const statusKey = item?.statusKey;
   if (!statusKey) {
     uni.showToast({
-      title: $t('device.hazardManage.statusViewUnsupported'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.c8664d'),
       icon: 'none',
     });
     return;

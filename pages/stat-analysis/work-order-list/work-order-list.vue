@@ -83,84 +83,74 @@
     </view>
 
     <view class="wol-body">
-      <scroll-view
-        class="wol-list-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore"
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="wol-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        :loading-more-default-text="$t('device.repairLoadingMore')"
+        :loading-more-no-more-text="$t('device.taskStatNoMore')"
+        @query="queryList"
       >
-        <view class="wol-list-pad">
-          <view v-if="loading" class="loading-wrap">
-            <u-loading-icon mode="circle" size="40" />
-          </view>
-
-          <view v-else-if="recordList.length === 0" class="wol-empty">
+        <template #empty>
+          <view class="wol-empty">
             <u-empty
               mode="list"
               :text="$t('device.workOrderEmptyList')"
               margin-top="80"
             />
           </view>
+        </template>
 
-          <template v-else>
-            <view
-              v-for="item in recordList"
-              :key="item.id"
-              class="wol-card"
-              hover-class="wol-card--hover"
-              :hover-stay-time="100"
-              @click="onCardClick(item)"
-            >
-              <view class="wol-card-head">
-                <view class="wol-card-title-wrap">
-                  <text class="wol-card-title">{{ item.equipmentTitle }}</text>
-                  <text v-if="item.categoryTag" class="wol-category-tag">{{
-                    item.categoryTag
-                  }}</text>
-                </view>
-                <view class="wol-tag" :class="item.statusTagClass">
-                  <text class="wol-tag-txt">{{ item.statusLabel }}</text>
-                </view>
-              </view>
-
-              <view class="wol-card-row">
-                <text class="wol-row-label">{{
-                  $t('device.taskStatExecutor')
+        <view class="wol-list-pad">
+          <view
+            v-for="item in recordList"
+            :key="item.id"
+            class="wol-card"
+            hover-class="wol-card--hover"
+            :hover-stay-time="100"
+            @click="onCardClick(item)"
+          >
+            <view class="wol-card-head">
+              <view class="wol-card-title-wrap">
+                <text class="wol-card-title">{{ item.equipmentTitle }}</text>
+                <text v-if="item.categoryTag" class="wol-category-tag">{{
+                  item.categoryTag
                 }}</text>
-                <text class="wol-row-value">{{ item.executorName }}</text>
               </view>
-
-              <view class="wol-card-row">
-                <text class="wol-row-label">{{
-                  $t('device.inspectionPlannedTime')
-                }}</text>
-                <text class="wol-row-value">{{ item.plannedTimeText }}</text>
-              </view>
-
-              <view class="wol-card-row">
-                <text class="wol-row-label">{{
-                  $t('device.inspectionFinishTime')
-                }}</text>
-                <text class="wol-row-value">{{ item.finishTimeText }}</text>
+              <view class="wol-tag" :class="item.statusTagClass">
+                <text class="wol-tag-txt">{{ item.statusLabel }}</text>
               </view>
             </view>
 
-            <view v-if="recordList.length" class="wol-load-more">
-              <text v-if="noMore" class="wol-load-more-txt">{{
-                $t('device.taskStatNoMore')
+            <view class="wol-card-row">
+              <text class="wol-row-label">{{
+                $t('device.taskStatExecutor')
               }}</text>
-              <text v-else-if="loadMoreLoading" class="wol-load-more-txt">{{
-                $t('device.repairLoadingMore')
-              }}</text>
+              <text class="wol-row-value">{{ item.executorName }}</text>
             </view>
-          </template>
+
+            <view class="wol-card-row">
+              <text class="wol-row-label">{{
+                $t('device.inspectionPlannedTime')
+              }}</text>
+              <text class="wol-row-value">{{ item.plannedTimeText }}</text>
+            </view>
+
+            <view class="wol-card-row">
+              <text class="wol-row-label">{{
+                $t('device.inspectionFinishTime')
+              }}</text>
+              <text class="wol-row-value">{{ item.finishTimeText }}</text>
+            </view>
+          </view>
         </view>
-      </scroll-view>
+      </z-paging>
     </view>
   </view>
 
@@ -270,7 +260,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
@@ -303,11 +293,9 @@ const draftTypeFilter = ref('');
 const draftStatusFilter = ref('');
 const filterVisible = ref(false);
 const recordList = ref([]);
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const refresherTriggered = ref(false);
-const currentPage = ref(0);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const pageSize = 15;
 const maintReminderKey = ref('');
 const materialCode = ref('');
@@ -350,22 +338,32 @@ function goBack() {
   });
 }
 
-async function fetchList(isRefresh = false) {
+function getPagingInstance() {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+}
+
+function reloadPaging() {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+}
+
+function completePaging(rows) {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+}
+
+async function queryList(pageNo, pageSizeParam) {
   if (!orgId.value) {
-    recordList.value = [];
-    noMore.value = true;
+    completePaging([]);
     return;
-  }
-
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  }
-
-  if (isRefresh || currentPage.value === 0) {
-    loading.value = true;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
@@ -385,14 +383,17 @@ async function fetchList(isRefresh = false) {
     const request = isMaintAnalysisDrillQuery(queryContext)
       ? buildMaintAnalysisWorkOrderRequest(
           queryContext,
-          currentPage.value,
-          pageSize
+          pageNo - 1,
+          pageSizeParam || pageSize
         )
-      : buildWorkOrderSearchRequest(queryContext, currentPage.value, pageSize);
+      : buildWorkOrderSearchRequest(
+          queryContext,
+          pageNo - 1,
+          pageSizeParam || pageSize
+        );
 
     if (!request) {
-      recordList.value = [];
-      noMore.value = true;
+      completePaging([]);
       return;
     }
 
@@ -400,27 +401,14 @@ async function fetchList(isRefresh = false) {
     const rows = parseWorkOrderRows(res).map(item =>
       normalizeWorkOrderItem(item, t)
     );
-
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = rows;
-    } else {
-      recordList.value = [...recordList.value, ...rows];
-    }
-
-    noMore.value = rows.length < pageSize;
-    if (!noMore.value) {
-      currentPage.value += 1;
-    }
+    completePaging(rows);
   } catch (error) {
     console.error('[工单列表] 加载失败:', error);
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = [];
-    }
-    noMore.value = true;
     uni.showToast({ title: t('device.taskStatLoadListFailed'), icon: 'none' });
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
+    }
   }
 }
 
@@ -435,11 +423,11 @@ function onTypeTabChange(key) {
   if (activeTypeTab.value === key) return;
   clearMaintDrillContext();
   activeTypeTab.value = key;
-  fetchList(true);
+  reloadPaging();
 }
 
 function onSearchConfirm() {
-  fetchList(true);
+  reloadPaging();
 }
 
 function onScanTap() {
@@ -447,7 +435,7 @@ function onScanTap() {
     scanType: ['qrCode', 'barCode'],
     success: res => {
       searchKeyword.value = res.result || '';
-      fetchList(true);
+      reloadPaging();
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
@@ -491,23 +479,7 @@ function onFilterConfirm() {
   clearMaintDrillContext();
   activeTypeTab.value = nextTypeTab;
   statusFilter.value = nextStatus;
-  fetchList(true);
-}
-
-function onPullRefresh() {
-  refresherTriggered.value = true;
-  fetchList(true).finally(() => {
-    refresherTriggered.value = false;
-  });
-}
-
-function onRefreshRestore() {
-  refresherTriggered.value = false;
-}
-
-function loadMore() {
-  if (loading.value || loadMoreLoading.value || noMore.value) return;
-  fetchList(false);
+  reloadPaging();
 }
 
 function onCardClick(item) {
@@ -575,7 +547,7 @@ function readWorkOrderListContext() {
 function initWorkOrderListPage(options) {
   applyRouteOptions(options || {});
   readWorkOrderListContext();
-  fetchList(true);
+  listReady.value = true;
 }
 
 workOrderListPageApi.initWorkOrderListPage = initWorkOrderListPage;
@@ -797,7 +769,7 @@ export default {
   overflow: hidden;
 }
 
-.wol-list-scroll {
+.wol-list-paging {
   flex: 1;
   width: 100%;
   height: 100%;
@@ -809,7 +781,6 @@ export default {
   box-sizing: border-box;
 }
 
-.loading-wrap,
 .wol-empty {
   display: flex;
   align-items: center;
@@ -920,16 +891,6 @@ export default {
   color: #333333;
   line-height: 38rpx;
   word-break: break-all;
-}
-
-.wol-load-more {
-  padding: 16rpx 0 8rpx;
-  text-align: center;
-}
-
-.wol-load-more-txt {
-  font-size: 24rpx;
-  color: #999999;
 }
 
 .wol-filter-popup {

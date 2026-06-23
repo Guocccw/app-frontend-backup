@@ -2,7 +2,7 @@
   <view class="hd-filter-panel">
     <view class="hd-filter-section">
       <text class="hd-filter-section-title">{{
-        $t('device.repairFilterStatus')
+        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.e71030')
       }}</text>
       <view class="hd-filter-tags">
         <view
@@ -26,7 +26,7 @@
         @click="$emit('reset')"
       >
         <text class="hd-filter-btn-reset-txt">{{
-          $t('device.repairReset')
+          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.6efa45')
         }}</text>
       </view>
       <view

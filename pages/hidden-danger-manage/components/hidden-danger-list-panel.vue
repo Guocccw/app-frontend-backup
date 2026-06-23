@@ -18,7 +18,7 @@
         <view v-else-if="recordList.length === 0" class="hd-empty">
           <u-empty
             mode="list"
-            :text="$t('device.hazardEmptyList')"
+            :text="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.166114')"
             margin-top="80"
           />
         </view>
@@ -41,14 +41,14 @@
               </view>
             </view>
             <view class="hd-card-meta">
-              <text class="hd-meta-item"
-                >{{ $t('device.hazardManage.currentNode') }}
-                {{ item.nodeName }}</text
-              >
-              <text class="hd-meta-item"
-                >{{ $t('device.hazardManage.initiator') }}
-                {{ item.initiatorName }}</text
-              >
+              <text class="hd-meta-item">{{
+                $t('ehs.hiddenDanger.currentNode', { name: item.nodeName || '' })
+              }}</text>
+              <text class="hd-meta-item">{{
+                $t('ehs.hiddenDanger.initiator', {
+                  name: item.initiatorName || '',
+                })
+              }}</text>
             </view>
             <view class="hd-card-divider" />
             <view class="hd-card-foot">
@@ -68,10 +68,10 @@
           </view>
           <view v-if="recordList.length" class="hd-load-more">
             <text v-if="noMore" class="hd-load-more-txt">{{
-              $t('device.repairNoMore')
+              $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
             }}</text>
             <text v-else-if="loadMoreLoading" class="hd-load-more-txt">{{
-              $t('device.loading')
+              $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
             }}</text>
           </view>
         </template>

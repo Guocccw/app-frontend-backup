@@ -9,7 +9,7 @@
       <u-empty
         mode="list"
         :text="
-          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProgress.f8e631')
+          $t('ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.f8e631')
         "
         margin-top="80"
       />

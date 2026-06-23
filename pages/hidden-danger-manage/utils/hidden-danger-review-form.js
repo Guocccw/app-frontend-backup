@@ -30,27 +30,27 @@ export function buildReviewInfoPlainRows(detailData) {
   return [
     {
       key: 'discoverer',
-      label: $t('device.hazardDiscoverer'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'),
       value: detailData.discoverer,
     },
     {
       key: 'discoverTime',
-      label: $t('device.hazardDiscoverTime'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'),
       value: detailData.discoverTime,
     },
     {
       key: 'discoverPlace',
-      label: $t('device.hazardManage.discoverPlace'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'),
       value: detailData.discoverPlace,
     },
     {
       key: 'specialty',
-      label: $t('device.repairTaskSpecialty'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'),
       value: detailData.specialty,
     },
     {
       key: 'expectedTime',
-      label: $t('device.hazardManage.expectedHandleTime'),
+      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'),
       value: detailData.expectedTime,
     },
   ];

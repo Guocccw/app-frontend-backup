@@ -1,4 +1,4 @@
-﻿{
+{
   "ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883": "隐患登记",
   "ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657": "最多输入50个字",
   "ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453": "基础信息",
@@ -143,5 +143,29 @@
   "ehs.hiddenDanger.selectEquipmentFirst": "Please select equipment first",
   "ehs.hiddenDanger.currentNode": "Current node {name}",
   "ehs.hiddenDanger.initiator": "Initiator {name}",
-  "ehs.hiddenDanger.auditorDept": "{name} Dept: {dept}"
+  "ehs.hiddenDanger.auditorDept": "{name} Dept: {dept}",
+  "ehs.hiddenDanger.majorInstrument": "Instrument",
+  "ehs.hiddenDanger.statusInProgress": "In review",
+  "ehs.hiddenDanger.attachmentUploadFail": "Attachment upload failed",
+  "ehs.hiddenDanger.fieldTipPending": "{label} help (coming soon)",
+  "ehs.hiddenDanger.voicePlayPending": "Voice playback (coming soon)",
+  "ehs.hiddenDanger.paused": "Paused",
+  "ehs.hiddenDanger.submittedWithAuditors": "Submitted. Auditors: {names}",
+  "ehs.hiddenDanger.maxImages": "Up to {count} images",
+  "ehs.hiddenDanger.goBackReasonPh": "Please enter return reason",
+  "ehs.hiddenDanger.processMethodTip1": "Immediate: schedule repair as soon as possible.",
+  "ehs.hiddenDanger.processMethodTip2": "Plan: include in maintenance or repair plan.",
+  "ehs.hiddenDanger.processMethodTip3": "Ignore: no action required after assessment.",
+  "ehs.hiddenDanger.processMethodTip4": "On-site done: handled on site, record for reference.",
+  "ehs.hiddenDanger.processModeImmediate": "Immediate",
+  "ehs.hiddenDanger.processModePlan": "Planned",
+  "ehs.hiddenDanger.processModeIgnore": "Ignore",
+  "ehs.hiddenDanger.processModeOnSite": "Handled on site",
+  "ehs.hiddenDanger.loadListFailed": "Failed to load hazard list",
+  "ehs.hiddenDanger.deptLabel": "Dept: ",
+  "ehs.hiddenDanger.goBackSuccess": "Returned successfully",
+  "ehs.hiddenDanger.statusCompleted": "Completed",
+  "ehs.hiddenDanger.statusProcessing": "In progress",
+  "ehs.hiddenDanger.submittedWithAuditorCount": "Submitted ({count} reviewers)",
+  "ehs.hiddenDanger.saving": "Saving"
 }

@@ -1,6 +1,5 @@
-import { $t } from '@/locale/index.js';
-import { API } from '@/api/index.js';
 import { $t } from '@/locale';
+import { API } from '@/api/index.js';
 import {
   BUG_REPORT_BUSINESS_KEY,
   BUG_REPORT_PAGE_KEY,
@@ -103,7 +102,7 @@ export const createDefaultAuditForm = raw => {
   const processMethod = enumLabel(raw?.processMode, processModeLabelMap);
   const repairType =
     enumLabel(raw?.bugRepairType, bugRepairTypeLabelMap) ||
-    $t('device.hazardManage.enum.repair');
+    $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.04ad5c');
   return {
     processMethod: processMethod || '',
     repairType:

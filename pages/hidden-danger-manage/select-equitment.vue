@@ -1,7 +1,7 @@
 <template>
   <view class="eqt-page">
     <custom-nav-bar
-      :title="$t('device.hazardManage.selectEquipmentTitle')"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.5a29c5')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -14,7 +14,7 @@
           v-model="keyword"
           class="eqt-search-input"
           type="text"
-          :placeholder="$t('device.repairSearchPlaceholder')"
+          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.2b3946')"
           placeholder-class="eqt-search-ph"
           confirm-type="search"
           @confirm="loadList"
@@ -36,10 +36,10 @@
       @scrolltolower="loadMore"
     >
       <view v-if="listLoading && !list.length" class="eqt-empty">{{
-        $t('device.loading')
+        $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
       }}</view>
       <view v-else-if="!list.length" class="eqt-empty">{{
-        $t('device.hazardManage.noEquipment')
+        $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')
       }}</view>
 
       <template v-else>
@@ -57,7 +57,7 @@
           >
             <view class="eqt-col">
               <text class="eqt-main">{{ item.code || '—' }}</text>
-              <text class="eqt-sub">{{ $t('device.hazardManage.area') }}</text>
+              <text class="eqt-sub">{{ $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.f6f715') }}</text>
             </view>
             <view class="eqt-col eqt-col--right">
               <text class="eqt-main">{{ item.name || '—' }}</text>
@@ -68,22 +68,21 @@
 
         <view v-if="list.length" class="eqt-load-more">
           <text v-if="noMore" class="eqt-load-more-text">{{
-            $t('device.repairNoMore')
+            $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
           }}</text>
           <text v-else-if="loadMoreLoading" class="eqt-load-more-text">{{
-            $t('device.loading')
+            $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
           }}</text>
         </view>
       </template>
 
       <view class="eqt-list-bottom" />
-    </z-paging>
+    </scroll-view>
   </view>
 </template>
 
 <script setup>
-import { useI18n } from 'vue-i18n';
-import { nextTick, ref } from 'vue';
+import { ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { $t } from '@/locale';
@@ -92,11 +91,15 @@ import { $t } from '@/locale';
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
 const userStore = userInfoStore();
-const pagingRef = ref(null);
 const pageSize = 10;
 
 const keyword = ref('');
 const list = ref([]);
+const currentPage = ref(0);
+const noMore = ref(false);
+const listLoading = ref(false);
+const loadMoreLoading = ref(false);
+const isRefreshing = ref(false);
 const selectedId = ref('');
 const orgId = ref('');
 
@@ -120,7 +123,7 @@ const normalizeItem = row => ({
   areaName: row.areaName || row.area?.name || '',
 });
 
-const buildEquipmentParams = (pageIndex = 0) => {
+const buildEquipmentParams = () => {
   const children = [
     {
       property: 'orgId',
@@ -166,7 +169,7 @@ const buildEquipmentParams = (pageIndex = 0) => {
   return {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
-      page: pageIndex,
+      page: currentPage.value,
       size: pageSize,
     },
     condition: {
@@ -184,10 +187,11 @@ const buildEquipmentParams = (pageIndex = 0) => {
   };
 };
 
-const queryList = async (pageNo, pageSize) => {
+/** @param {boolean} isRefresh true：首屏/搜索/下拉刷新；false：触底加载下一页 */
+const fetchList = async (isRefresh = false) => {
   if (!orgId.value) {
     uni.showToast({
-      title: $t('device.repairTaskOrgMissing'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'),
       icon: 'none',
     });
     return;
@@ -198,12 +202,35 @@ const queryList = async (pageNo, pageSize) => {
   } else if (noMore.value || loadMoreLoading.value || listLoading.value) {
     return;
   }
+
+  if (isRefresh) {
+    listLoading.value = !isRefreshing.value;
+  } else {
+    loadMoreLoading.value = true;
+  }
+
   try {
     const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(
       buildEquipmentParams()
     );
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
-    pagingRef.value?.complete(rows);
+    if (isRefresh || currentPage.value === 0) {
+      list.value = rows;
+    } else {
+      list.value = [...list.value, ...rows];
+    }
+    const pageable = res.pageable || {};
+    const totalPages = pageable.totalPages ?? 0;
+    noMore.value =
+      pageable.last === true ||
+      rows.length < pageSize ||
+      (totalPages > 0 && currentPage.value >= totalPages - 1);
+    // 用接口返回的当前页同步下一页，避免 loadMore 预自增导致跳页/重复
+    if (Number.isFinite(Number(pageable.number))) {
+      currentPage.value = Number(pageable.number) + 1;
+    } else if (rows.length >= pageSize) {
+      currentPage.value += 1;
+    }
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
     if (isRefresh) {
@@ -211,7 +238,7 @@ const queryList = async (pageNo, pageSize) => {
       noMore.value = true;
     }
     uni.showToast({
-      title: $t('device.hazardManage.loadEquipmentFail'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.d291b7'),
       icon: 'none',
     });
   } finally {
@@ -231,9 +258,16 @@ const onRefresh = async () => {
   }
 };
 
-// const loadList = () => {
-//   pagingRef.value?.reload();
-// };
+const onRefreshRestore = () => {
+  isRefreshing.value = false;
+};
+
+const loadMore = async () => {
+  if (noMore.value || loadMoreLoading.value || listLoading.value) {
+    return;
+  }
+  await fetchList(false);
+};
 
 const onSearchInput = () => {
   if (searchTimer) {
@@ -250,16 +284,11 @@ const formatEquipmentLabel = item => {
   if (code && name) {
     return `【${code}】${name}`;
   }
-  console.log(code, name);
-  console.log(code || name || '');
-  debugger;
   return code || name || '';
 };
 
 const onSelectItem = item => {
   selectedId.value = item.id;
-
-  console.log(item);
 
   uni.setStorageSync(SELECTION_KEY, {
     item: item,
@@ -274,7 +303,7 @@ function initSelectEquipmentPage(options) {
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
     uni.showToast({
-      title: $t('device.repairTaskOrgMissing'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'),
       icon: 'none',
     });
     return;

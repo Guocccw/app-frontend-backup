@@ -2,7 +2,7 @@
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
     <!-- :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e')" -->
     <custom-nav-bar
-      :title="$t('device.hazardManage.reviewTitle')"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -42,7 +42,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('device.hazardManage.transferHandler')"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

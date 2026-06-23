@@ -90,31 +90,31 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
   const defs = {
     info: {
       key: 'info',
-      title: $t('device.hazardManage.sectionInfo'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d'),
       expanded: exp.info,
       fields: [
         {
-          label: $t('device.repairTaskEquipment'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465'),
           value: d.equipment,
           required: pageMeta.equipmentRequired,
         },
         {
-          label: $t('device.hazardManage.faultPosition'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823'),
           value: d.faultPart,
         },
-        { label: $t('device.hazardDiscoverer'), value: d.discoverer },
-        { label: $t('device.hazardDiscoverTime'), value: d.discoverTime },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'), value: d.discoverer },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'), value: d.discoverTime },
         {
-          label: $t('device.hazardManage.discoverPlace'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'),
           value: d.discoverPlace,
         },
-        { label: $t('device.repairTaskSpecialty'), value: d.specialty },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: d.specialty },
         {
-          label: $t('device.hazardManage.expectedHandleTime'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'),
           value: d.expectedTime,
         },
         {
-          label: $t('device.hazardManage.symptom'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591'),
           value: d.symptom,
           block: true,
           audio: d.audioDuration
@@ -126,24 +126,24 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     audit: {
       key: 'audit',
-      title: $t('device.hazardManage.sectionAudit'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e'),
       expanded: exp.audit,
       fields: [
         {
-          label: $t('device.hazardManage.processMethod'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.822b8e'),
           value: d.processMethod,
           required: true,
           tip: true,
         },
         {
-          label: $t('device.hazardManage.repairType'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.905dfb'),
           value: d.repairType,
         },
-        { label: $t('device.repairTaskSpecialty'), value: d.auditSpecialty },
-        { label: $t('device.hazardManage.faultInfo'), value: d.faultInfo },
-        { label: $t('device.hazardManage.approver'), value: d.approver },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: d.auditSpecialty },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d65956'), value: d.faultInfo },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.148a0a'), value: d.approver },
         {
-          label: $t('device.hazardManage.techAdvice'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d6d3e3'),
           value: d.techAdvice,
           block: true,
         },
@@ -151,18 +151,18 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     process: {
       key: 'process',
-      title: $t('device.hazardManage.sectionProcess'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.889f9c'),
       expanded: exp.process,
       fields: [
         {
-          label: $t('device.repairPendingExecMaintLeader'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.4710e3'),
           value: d.maintLeader,
           required: true,
         },
-        { label: $t('device.hazardManage.maintStaff'), value: d.maintStaff },
-        { label: $t('device.hazardManage.processTime'), value: d.processTime },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.08569d'), value: d.maintStaff },
+        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.b64fd5'), value: d.processTime },
         {
-          label: $t('device.hazardManage.processMeasure'),
+          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7df067'),
           value: d.processMeasure,
           block: true,
         },

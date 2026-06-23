@@ -16,10 +16,10 @@ export const AUDITOR_CANDIDATE_POOL = [
 
 export function createProcessMethodTips() {
   return [
-    $t('device.hazardManage.processMethodTip1'),
-    $t('device.hazardManage.processMethodTip2'),
-    $t('device.hazardManage.processMethodTip3'),
-    $t('device.hazardManage.processMethodTip4'),
+    $t('ehs.hiddenDanger.processMethodTip1'),
+    $t('ehs.hiddenDanger.processMethodTip2'),
+    $t('ehs.hiddenDanger.processMethodTip3'),
+    $t('ehs.hiddenDanger.processMethodTip4'),
   ];
 }
 

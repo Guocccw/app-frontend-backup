@@ -68,7 +68,7 @@ export function useAddHiddenDangerForm(orgId) {
   const ensureEquipmentSelected = () => {
     if (!hasEquipmentSelected.value) {
       uni.showToast({
-        title: $t('device.hazardManage.selectEquipmentFirst'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.584773'),
         icon: 'none',
       });
       return false;
@@ -119,7 +119,7 @@ export function useAddHiddenDangerForm(orgId) {
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: $t('device.repairTaskOpenEquipmentFail'),
+          title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.95e6e4'),
           icon: 'none',
         });
       },
@@ -206,7 +206,7 @@ export function useAddHiddenDangerForm(orgId) {
       const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
       if (durationSec < 1) {
         uni.showToast({
-          title: $t('device.hazardManage.recordingTooShort'),
+          title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.14176f'),
           icon: 'none',
         });
         return;
@@ -227,7 +227,7 @@ export function useAddHiddenDangerForm(orgId) {
     }
     if (form.audioPath) {
       uni.showToast({
-        title: $t('device.hazardManage.deleteExistingRecording'),
+        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.1173de'),
         icon: 'none',
       });
       return;
@@ -255,8 +255,8 @@ export function useAddHiddenDangerForm(orgId) {
 
   const onDeleteAudio = () => {
     uni.showModal({
-      title: $t('device.hazardManage.tip'),
-      content: $t('device.hazardManage.confirmDelete'),
+      title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
+      content: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cd0d3'),
       confirmColor: '#006fff',
       success: res => {
         if (!res.confirm) {
@@ -280,7 +280,7 @@ export function useAddHiddenDangerForm(orgId) {
     const remain = ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
       uni.showToast({
-        title: $t('device.hazardManage.maxImages', {
+        title: $t('ehs.hiddenDanger.maxImages', {
           count: ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT,
         }),
         icon: 'none',
@@ -293,7 +293,10 @@ export function useAddHiddenDangerForm(orgId) {
       sourceType: ['album', 'camera'],
       success: res => {
         const tempFiles = Array.isArray(res.tempFiles) ? res.tempFiles : [];
-        const paths = collectChooseImagePaths(res, remain);
+        let paths = collectChooseImagePaths(res, remain);
+        if (!paths.length && Array.isArray(res.tempFilePaths)) {
+          paths = res.tempFilePaths.filter(Boolean).slice(0, remain);
+        }
         const newItems = paths.map((path, index) => {
           const file = tempFiles[index];
           return createLocalImageItem(path, file?.name);

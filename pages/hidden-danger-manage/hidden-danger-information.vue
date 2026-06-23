@@ -49,7 +49,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('device.hazardManage.transferHandler')"
+      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

@@ -1,4 +1,4 @@
-﻿{
+{
   "ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883": "隐患登记",
   "ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657": "最多输入50个字",
   "ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453": "基础信息",
@@ -143,5 +143,29 @@
   "ehs.hiddenDanger.selectEquipmentFirst": "请先选择设备",
   "ehs.hiddenDanger.currentNode": "当前节点 {name}",
   "ehs.hiddenDanger.initiator": "发起人 {name}",
-  "ehs.hiddenDanger.auditorDept": "{name} 部门：{dept}"
+  "ehs.hiddenDanger.auditorDept": "{name} 部门：{dept}",
+  "ehs.hiddenDanger.majorInstrument": "仪表",
+  "ehs.hiddenDanger.statusInProgress": "审核中",
+  "ehs.hiddenDanger.attachmentUploadFail": "附件上传失败",
+  "ehs.hiddenDanger.fieldTipPending": "{label}说明（待接入）",
+  "ehs.hiddenDanger.voicePlayPending": "语音播放（待接入）",
+  "ehs.hiddenDanger.paused": "已暂停",
+  "ehs.hiddenDanger.submittedWithAuditors": "已提交，审核人：{names}",
+  "ehs.hiddenDanger.maxImages": "最多上传{count}张图片",
+  "ehs.hiddenDanger.goBackReasonPh": "请输入退回原因",
+  "ehs.hiddenDanger.processMethodTip1": "立即处理：需尽快安排维修处理。",
+  "ehs.hiddenDanger.processMethodTip2": "列入计划：纳入保养或维修计划统一安排。",
+  "ehs.hiddenDanger.processMethodTip3": "忽略：经评估可暂不处理。",
+  "ehs.hiddenDanger.processMethodTip4": "现场已处理：现场已完成处置，登记备案。",
+  "ehs.hiddenDanger.processModeImmediate": "立即处理",
+  "ehs.hiddenDanger.processModePlan": "列入计划",
+  "ehs.hiddenDanger.processModeIgnore": "忽略",
+  "ehs.hiddenDanger.processModeOnSite": "现场已处理",
+  "ehs.hiddenDanger.loadListFailed": "加载隐患列表失败",
+  "ehs.hiddenDanger.deptLabel": "部门：",
+  "ehs.hiddenDanger.goBackSuccess": "退回成功",
+  "ehs.hiddenDanger.statusCompleted": "已完成",
+  "ehs.hiddenDanger.statusProcessing": "处理中",
+  "ehs.hiddenDanger.submittedWithAuditorCount": "已提交（{count}人审核）",
+  "ehs.hiddenDanger.saving": "保存中"
 }

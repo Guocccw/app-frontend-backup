@@ -1,4 +1,3 @@
-import { $t } from '@/locale/index.js';
 /** 隐患登记录音：App/小程序用 uni.getRecorderManager，H5 用 MediaRecorder 降级 */
 
 import { $t } from '@/locale';

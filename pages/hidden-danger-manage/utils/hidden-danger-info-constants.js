@@ -8,8 +8,8 @@ export const API_STATUS_TO_PAGE = {
 
 export function createHiddenDangerInfoTabs() {
   return [
-    { key: 'detail', label: $t('device.hazardManage.tabDetail') },
-    { key: 'progress', label: $t('device.hazardManage.tabProgress') },
+    { key: 'detail', label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.ba2dfc') },
+    { key: 'progress', label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.708e2e') },
   ];
 }
 
@@ -17,13 +17,13 @@ export function createHiddenDangerInfoTabs() {
 export function createStatusMeta() {
   return {
     audit: {
-      stampText: $t('device.hazardManage.statusPendingAudit'),
+      stampText: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.73aa5b'),
       sectionKeys: ['info'],
       showWithdraw: true,
       equipmentRequired: true,
     },
     accepted: {
-      stampText: $t('device.hazardManage.statusAccepted'),
+      stampText: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.e6f26e'),
       sectionKeys: ['info', 'audit', 'process'],
       showWithdraw: false,
       equipmentRequired: true,
