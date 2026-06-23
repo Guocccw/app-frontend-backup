@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { HIDDEN_DANGER_LIST_REFRESH_KEY } from '../utils/add-hidden-danger-constants.js';
@@ -6,6 +6,7 @@ import {
   TAB_PROCESS_TODO_MAP,
   createDefaultHiddenDangerTabs,
   createHiddenDangerStatusFilterOptions,
+  HIDDEN_DANGER_LIST_PAGE_SIZE,
 } from '../utils/hidden-danger-list-constants.js';
 import {
   formatTabBadge,
@@ -22,24 +23,23 @@ import {
   navigateToCreateBugReport,
 } from '../utils/hidden-danger-list-nav.js';
 
-/** 隐患列表页：Tab、搜索、筛选、分页与列表加载 */
+/** 隐患列表页：Tab、搜索、筛选与 z-paging 分页加载 */
 export function useHiddenDangerList(orgId) {
   const { t: $t } = useI18n();
 
   const searchKeyword = ref('');
   const activeTabIndex = ref(0);
   const activeTabKey = ref('waitForMeNum');
-  const refresherTriggered = ref(false);
   const filterVisible = ref(false);
   const draftStatuses = ref([]);
   const appliedStatuses = ref([]);
 
   const tabs = ref(createDefaultHiddenDangerTabs());
   const recordList = ref([]);
-  const loading = ref(false);
-  const loadMoreLoading = ref(false);
-  const noMore = ref(false);
-  const currentPage = ref(0);
+  const listReady = ref(false);
+  const pagingKey = ref(0);
+  const pagingRef = ref(null);
+  const pageSize = HIDDEN_DANGER_LIST_PAGE_SIZE;
 
   const statusOptions = createHiddenDangerStatusFilterOptions();
   const showCreateFab = computed(() => true);
@@ -57,6 +57,28 @@ export function useHiddenDangerList(orgId) {
     searchKeyword: searchKeyword.value,
     appliedStatuses: appliedStatuses.value,
   });
+
+  const getPagingInstance = () => {
+    const paging = pagingRef.value;
+    return paging && typeof paging.reload === 'function' ? paging : null;
+  };
+
+  const reloadPaging = () => {
+    nextTick(() => {
+      const paging = getPagingInstance();
+      if (paging) {
+        paging.reload().catch(() => {});
+        return;
+      }
+      pagingKey.value += 1;
+    });
+  };
+
+  const completePaging = rows => {
+    const paging = pagingRef.value;
+    if (!paging || typeof paging.complete !== 'function') return;
+    paging.complete(rows);
+  };
 
   const fetchBugReportWorkFlowCountStateNum = async () => {
     if (!orgId.value) {
@@ -76,58 +98,39 @@ export function useHiddenDangerList(orgId) {
     }
   };
 
-  const getHiddenDangerList = async (isRefresh = false) => {
+  const queryList = async (pageNo, pageSizeParam) => {
     if (!orgId.value) {
-      recordList.value = [];
+      completePaging([]);
       return;
     }
-    if (isRefresh) {
-      currentPage.value = 0;
-      noMore.value = false;
-    } else if (loading.value || loadMoreLoading.value || noMore.value) {
-      return;
+
+    // 首屏/下拉刷新时同步 Tab 角标
+    if (pageNo === 1) {
+      fetchBugReportWorkFlowCountStateNum();
     }
-    if (currentPage.value === 0) {
-      loading.value = true;
-    } else {
-      loadMoreLoading.value = true;
-    }
+
     try {
       const params = buildBugReportListParams(
         getQueryContext(),
-        currentPage.value
+        pageNo - 1
       );
-      const res = await API.shiftHandover.getBugReports(params);
+      const res = await API.shiftHandover.getBugReports({
+        ...params,
+        page: {
+          ...params.page,
+          size: pageSizeParam || pageSize,
+        },
+      });
       const rawList = parseBugReportRows(res);
       const list = rawList.map(normalizeBugReportItem);
-      if (isRefresh || currentPage.value === 0) {
-        recordList.value = list;
-      } else {
-        recordList.value = [...recordList.value, ...list];
-      }
-      const pageable = res.pageable || {};
-      const totalPages = pageable.totalPages ?? 0;
-      noMore.value =
-        pageable.last === true ||
-        list.length < params.page.size ||
-        (totalPages > 0 && currentPage.value >= totalPages - 1);
-      if (Number.isFinite(Number(pageable.number))) {
-        currentPage.value = Number(pageable.number) + 1;
-      } else if (list.length >= params.page.size) {
-        currentPage.value += 1;
-      }
+      completePaging(list);
     } catch (error) {
       console.error('[隐患记录] 列表加载失败:', error);
       uni.showToast({ title: $t('ehs.hiddenDanger.loadListFailed'), icon: 'none' });
-      if (currentPage.value === 0) {
-        recordList.value = [];
+      const paging = pagingRef.value;
+      if (paging && typeof paging.complete === 'function') {
+        paging.complete(false);
       }
-      if (isRefresh) {
-        noMore.value = true;
-      }
-    } finally {
-      loading.value = false;
-      loadMoreLoading.value = false;
     }
   };
 
@@ -137,11 +140,11 @@ export function useHiddenDangerList(orgId) {
     }
     activeTabIndex.value = index;
     activeTabKey.value = tab.key;
-    getHiddenDangerList(true);
+    reloadPaging();
   };
 
   const onSearchConfirm = () => {
-    getHiddenDangerList(true);
+    reloadPaging();
   };
 
   const onScanTap = () => {
@@ -149,7 +152,7 @@ export function useHiddenDangerList(orgId) {
       scanType: ['qrCode'],
       success: res => {
         searchKeyword.value = res.result;
-        getHiddenDangerList(true);
+        reloadPaging();
       },
       fail: error => {
         uni.showToast({ title: error.errMsg, icon: 'none' });
@@ -193,7 +196,7 @@ export function useHiddenDangerList(orgId) {
   const onFilterConfirm = () => {
     appliedStatuses.value = [...draftStatuses.value];
     filterVisible.value = false;
-    getHiddenDangerList(true);
+    reloadPaging();
   };
 
   const onCardClick = item => {
@@ -205,32 +208,8 @@ export function useHiddenDangerList(orgId) {
     navigateToCreateBugReport();
   };
 
-  const onPullRefresh = async () => {
-    refresherTriggered.value = true;
-    try {
-      await Promise.all([
-        fetchBugReportWorkFlowCountStateNum(),
-        getHiddenDangerList(true),
-      ]);
-    } finally {
-      refresherTriggered.value = false;
-    }
-  };
-
-  const onRefreshRestore = () => {
-    refresherTriggered.value = false;
-  };
-
-  const loadMore = async () => {
-    if (noMore.value || loadMoreLoading.value || loading.value) {
-      return;
-    }
-    await getHiddenDangerList(false);
-  };
-
   const initHiddenDangerListPage = () => {
-    fetchBugReportWorkFlowCountStateNum();
-    getHiddenDangerList(true);
+    listReady.value = true;
   };
 
   const refreshHiddenDangerListIfNeeded = () => {
@@ -240,23 +219,24 @@ export function useHiddenDangerList(orgId) {
     }
     uni.removeStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY);
     fetchBugReportWorkFlowCountStateNum();
-    getHiddenDangerList(true);
+    reloadPaging();
   };
 
   return {
     searchKeyword,
     activeTabIndex,
-    refresherTriggered,
     filterVisible,
     tabs,
     recordList,
-    loading,
-    loadMoreLoading,
-    noMore,
+    listReady,
+    pagingKey,
+    pagingRef,
+    pageSize,
     statusOptions,
     showCreateFab,
     isDraftStatusActive,
     getStatusLabel,
+    queryList,
     onTabChange,
     onSearchConfirm,
     onScanTap,
@@ -267,11 +247,7 @@ export function useHiddenDangerList(orgId) {
     onFilterConfirm,
     onCardClick,
     onCreateTap,
-    onPullRefresh,
-    onRefreshRestore,
-    loadMore,
     initHiddenDangerListPage,
     refreshHiddenDangerListIfNeeded,
   };
 }
-

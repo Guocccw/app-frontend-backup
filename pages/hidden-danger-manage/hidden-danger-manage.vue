@@ -16,20 +16,50 @@
       @filter-confirm="onFilterConfirm"
     />
 
-    <hidden-danger-list-panel
-      :record-list="recordList"
-      :loading="loading"
-      :load-more-loading="loadMoreLoading"
-      :no-more="noMore"
-      :refresher-triggered="refresherTriggered"
-      :filter-visible="filterVisible"
-      :get-status-label="getStatusLabel"
-      @load-more="loadMore"
-      @refresh="onPullRefresh"
-      @refresh-restore="onRefreshRestore"
-      @card-click="onCardClick"
-      @close-filter="closeFilter"
-    />
+    <view class="hd-body">
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="hd-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        bg-color="transparent"
+        :empty-view-fixed="true"
+        :loading-more-default-text="
+          $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
+        "
+        :loading-more-no-more-text="
+          $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
+        "
+        @query="queryList"
+      >
+        <template #empty>
+          <view class="hd-empty">
+            <u-empty
+              mode="list"
+              :text="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.166114')"
+              margin-top="80"
+            />
+          </view>
+        </template>
+
+        <hidden-danger-list-panel
+          :record-list="recordList"
+          :get-status-label="getStatusLabel"
+          @card-click="onCardClick"
+        />
+      </z-paging>
+
+      <view
+        v-if="filterVisible"
+        class="hd-filter-mask"
+        @click="closeFilter"
+      />
+    </view>
 
     <hidden-danger-create-fab v-if="showCreateFab" @create="onCreateTap" />
   </view>
@@ -54,17 +84,18 @@ const list = useHiddenDangerList(orgId);
 const {
   searchKeyword,
   activeTabIndex,
-  refresherTriggered,
   filterVisible,
   tabs,
   recordList,
-  loading,
-  loadMoreLoading,
-  noMore,
+  listReady,
+  pagingKey,
+  pagingRef,
+  pageSize,
   statusOptions,
   showCreateFab,
   isDraftStatusActive,
   getStatusLabel,
+  queryList,
   onTabChange,
   onSearchConfirm,
   onScanTap,
@@ -75,9 +106,6 @@ const {
   onFilterConfirm,
   onCardClick,
   onCreateTap,
-  onPullRefresh,
-  onRefreshRestore,
-  loadMore,
   initHiddenDangerListPage,
   refreshHiddenDangerListIfNeeded,
 } = list;
@@ -109,5 +137,45 @@ export default {
   overflow: hidden;
   background-color: #f5f5f5;
   box-sizing: border-box;
+}
+
+.hd-body {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: -150rpx;
+  overflow: hidden;
+}
+
+.hd-list-paging {
+  flex: 1;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+}
+
+.hd-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400rpx;
+}
+
+.hd-filter-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 80;
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+:deep(.z-paging-content),
+:deep(.zp-scroll-view-super),
+:deep(.zp-scroll-view) {
+  background: transparent !important;
 }
 </style>

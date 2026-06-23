@@ -17,32 +17,37 @@
           :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.2b3946')"
           placeholder-class="eqt-search-ph"
           confirm-type="search"
-          @confirm="loadList"
+          @confirm="reloadPaging"
           @input="onSearchInput"
         />
       </view>
     </view>
 
-    <!-- 仅列表区域滚动；搜索框固定在导航栏下方 -->
-    <scroll-view
-      class="eqt-list"
-      scroll-y
-      :show-scrollbar="true"
-      :lower-threshold="120"
-      refresher-enabled
-      :refresher-triggered="isRefreshing"
-      @refresherrefresh="onRefresh"
-      @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore"
-    >
-      <view v-if="listLoading && !list.length" class="eqt-empty">{{
+    <z-paging
+      v-if="listReady"
+      :key="pagingKey"
+      ref="pagingRef"
+      v-model="list"
+      class="eqt-list-paging"
+      :fixed="false"
+      :auto="true"
+      :default-page-size="pageSize"
+      :safe-area-inset-bottom="true"
+      :loading-more-default-text="
         $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
-      }}</view>
-      <view v-else-if="!list.length" class="eqt-empty">{{
-        $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')
-      }}</view>
+      "
+      :loading-more-no-more-text="
+        $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
+      "
+      @query="queryList"
+    >
+      <template #empty>
+        <view class="eqt-empty">{{
+          $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')
+        }}</view>
+      </template>
 
-      <template v-else>
+      <view class="eqt-list-pad">
         <view
           v-for="item in list"
           :key="item.id"
@@ -57,7 +62,9 @@
           >
             <view class="eqt-col">
               <text class="eqt-main">{{ item.code || '—' }}</text>
-              <text class="eqt-sub">{{ $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.f6f715') }}</text>
+              <text class="eqt-sub">{{
+                $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.f6f715')
+              }}</text>
             </view>
             <view class="eqt-col eqt-col--right">
               <text class="eqt-main">{{ item.name || '—' }}</text>
@@ -65,24 +72,13 @@
             </view>
           </view>
         </view>
-
-        <view v-if="list.length" class="eqt-load-more">
-          <text v-if="noMore" class="eqt-load-more-text">{{
-            $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
-          }}</text>
-          <text v-else-if="loadMoreLoading" class="eqt-load-more-text">{{
-            $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
-          }}</text>
-        </view>
-      </template>
-
-      <view class="eqt-list-bottom" />
-    </scroll-view>
+      </view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import { $t } from '@/locale';
@@ -95,11 +91,9 @@ const pageSize = 10;
 
 const keyword = ref('');
 const list = ref([]);
-const currentPage = ref(0);
-const noMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const selectedId = ref('');
 const orgId = ref('');
 
@@ -123,7 +117,29 @@ const normalizeItem = row => ({
   areaName: row.areaName || row.area?.name || '',
 });
 
-const buildEquipmentParams = () => {
+const getPagingInstance = () => {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+};
+
+const reloadPaging = () => {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+};
+
+const completePaging = rows => {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+};
+
+const buildEquipmentParams = pageNo => {
   const children = [
     {
       property: 'orgId',
@@ -169,7 +185,7 @@ const buildEquipmentParams = () => {
   return {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
-      page: currentPage.value,
+      page: pageNo,
       size: pageSize,
     },
     condition: {
@@ -187,86 +203,34 @@ const buildEquipmentParams = () => {
   };
 };
 
-/** @param {boolean} isRefresh true：首屏/搜索/下拉刷新；false：触底加载下一页 */
-const fetchList = async (isRefresh = false) => {
+const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
-    uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'),
-      icon: 'none',
-    });
+    completePaging([]);
     return;
-  }
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  } else if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-
-  if (isRefresh) {
-    listLoading.value = !isRefreshing.value;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
-    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(
-      buildEquipmentParams()
-    );
+    const params = buildEquipmentParams(pageNo - 1);
+    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode({
+      ...params,
+      page: {
+        ...params.page,
+        size: pageSizeParam || pageSize,
+      },
+    });
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
-    if (isRefresh || currentPage.value === 0) {
-      list.value = rows;
-    } else {
-      list.value = [...list.value, ...rows];
-    }
-    const pageable = res.pageable || {};
-    const totalPages = pageable.totalPages ?? 0;
-    noMore.value =
-      pageable.last === true ||
-      rows.length < pageSize ||
-      (totalPages > 0 && currentPage.value >= totalPages - 1);
-    // 用接口返回的当前页同步下一页，避免 loadMore 预自增导致跳页/重复
-    if (Number.isFinite(Number(pageable.number))) {
-      currentPage.value = Number(pageable.number) + 1;
-    } else if (rows.length >= pageSize) {
-      currentPage.value += 1;
-    }
+    completePaging(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
-    if (isRefresh) {
-      list.value = [];
-      noMore.value = true;
-    }
     uni.showToast({
       title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.d291b7'),
       icon: 'none',
     });
-  } finally {
-    listLoading.value = false;
-    loadMoreLoading.value = false;
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
+    }
   }
-};
-
-const loadList = () => fetchList(true);
-
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  try {
-    await fetchList(true);
-  } finally {
-    isRefreshing.value = false;
-  }
-};
-
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-  await fetchList(false);
 };
 
 const onSearchInput = () => {
@@ -274,7 +238,7 @@ const onSearchInput = () => {
     clearTimeout(searchTimer);
   }
   searchTimer = setTimeout(() => {
-    loadList();
+    reloadPaging();
   }, 300);
 };
 
@@ -308,7 +272,7 @@ function initSelectEquipmentPage(options) {
     });
     return;
   }
-  fetchList(true);
+  listReady.value = true;
 }
 
 selectEquipmentPageApi.initSelectEquipmentPage = initSelectEquipmentPage;
@@ -365,11 +329,15 @@ export default {
   font-size: 28rpx;
 }
 
-.eqt-list {
+.eqt-list-paging {
   flex: 1;
+  width: 100%;
   height: 0;
   min-height: 0;
-  padding: 0 24rpx;
+}
+
+.eqt-list-pad {
+  padding: 0 24rpx calc(24rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -434,21 +402,5 @@ export default {
 .eqt-card-row--active .eqt-main,
 .eqt-card-row--active .eqt-sub {
   color: #006fff;
-}
-
-.eqt-load-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24rpx 0 8rpx;
-}
-
-.eqt-load-more-text {
-  color: #999999;
-  font-size: 24rpx;
-}
-
-.eqt-list-bottom {
-  height: calc(24rpx + env(safe-area-inset-bottom));
 }
 </style>
