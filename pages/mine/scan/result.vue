@@ -22,9 +22,6 @@
 
     <scroll-view v-else class="page-scroll" scroll-y :show-scrollbar="false">
       <view class="content-wrap">
-
-
-
         <scan-section-head title="设备信息" />
         <view class="info-card">
           <view v-for="item in infoRows" :key="item.key" class="info-row">
@@ -64,7 +61,10 @@ import ScanSectionHead from './components/scan-section-head.vue';
 import { buildScanDeviceQuery } from './utils/scan-device.js';
 
 const userStore = userInfoStore();
+const SCAN_RESULT_PATROL_REFRESH_KEY = 'scanResultPatrolNeedRefresh';
+const SCAN_RESULT_MAINTENANCE_REFRESH_KEY = 'scanResultMaintenanceNeedRefresh';
 const loading = ref(true);
+const hasShownOnce = ref(false);
 const currentCode = ref('');
 const runningStatus = ref('');
 const stas = ref({});
@@ -148,6 +148,14 @@ onLoad(options => {
   loadByCode(code);
 });
 
+onShow(() => {
+  if (!hasShownOnce.value) {
+    hasShownOnce.value = true;
+    return;
+  }
+  refreshAfterQuickAction();
+});
+
 async function loadByCode(code) {
   currentCode.value = code;
   loading.value = true;
@@ -187,6 +195,39 @@ async function loadExtraData() {
   if (numRes.status === 'fulfilled') {
     pendingNums.value = unwrapData(numRes.value) || {};
   }
+}
+
+async function refreshAfterQuickAction() {
+  const refreshInfo = readQuickActionRefreshInfo();
+  if (!refreshInfo || !equipment.id) return;
+  if (refreshInfo.id && String(refreshInfo.id) !== String(equipment.id)) {
+    removeQuickActionRefreshKeys();
+    return;
+  }
+  removeQuickActionRefreshKeys();
+  await loadExtraData();
+}
+
+function readQuickActionRefreshInfo() {
+  return readRefreshInfo(SCAN_RESULT_PATROL_REFRESH_KEY) || readRefreshInfo(SCAN_RESULT_MAINTENANCE_REFRESH_KEY);
+}
+
+function readRefreshInfo(key) {
+  const value = uni.getStorageSync(key);
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch (error) {
+      return {};
+    }
+  }
+  return value;
+}
+
+function removeQuickActionRefreshKeys() {
+  uni.removeStorageSync(SCAN_RESULT_PATROL_REFRESH_KEY);
+  uni.removeStorageSync(SCAN_RESULT_MAINTENANCE_REFRESH_KEY);
 }
 
 function buildStasParams() {

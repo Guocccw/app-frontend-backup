@@ -25,7 +25,6 @@
               <view class="inspection-row" hover-class="inspection-row--hover" :hover-stay-time="100">
                 <view class="row-main">
                   <text class="row-label">{{ getItemTitle(item) }}</text>
-                  <text v-if="item.guide" class="row-guide">巡检标准：{{ item.guide }}</text>
                 </view>
 
                 <view class="row-right">
@@ -39,12 +38,7 @@
                       displayPatrolValue(item) }}</text>
                     <u-icon name="reload" size="28rpx" color="#1677ff" />
                   </view>
-                  <view v-else-if="isMeasureItem(item)" class="row-value-wrap" @tap="handleMeasureMainTap(item)">
-                    <text class="row-value" :class="getPatrolValueClass(item)">{{
-                      displayPatrolValue(item) }}</text>
-                    <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
-                  </view>
-                  <input v-else-if="isInputItem(item)" class="row-input" :type="isNumberInput(item) ? 'digit' : 'text'"
+                  <input v-else-if="isManualEntryItem(item)" class="row-input" :type="isNumberInput(item) ? 'digit' : 'text'"
                     :value="item.patrolValue || ''" placeholder="点击输入" placeholder-class="row-input-placeholder"
                     @input="onItemInput(item, $event)" @blur="formatItemInput(item)" />
                   <view v-if="showMeasureButton(item)" class="measure-btn" @tap.stop="openMeasureAction(item)">
@@ -71,7 +65,7 @@
                 <textarea v-model="item.treatDesc" class="bug-textarea" placeholder="请输入完工说明"
                   placeholder-class="bug-placeholder" maxlength="200" :show-confirm-bar="false" :auto-height="false"
                   @input="saveLocalTasks" />
-                <view v-if="item.localAudio?.url || item.localPhotos.length" class="bug-media">
+                <view v-if="item.localAudio?.url || getItemPhotoList(item).length" class="bug-media">
                   <view v-if="item.localAudio?.url" class="audio-chip" @tap="playAudio(item)">
                     <image class="audio-wave" src="/static/image/mine/scan/audio-wave.png" mode="aspectFit" />
                     <text class="audio-duration">{{ item.localAudio.duration || '60\"' }}</text>
@@ -80,9 +74,9 @@
                       <u-icon name="close" size="18rpx" color="#ffffff" />
                     </view>
                   </view>
-                  <view v-if="item.localPhotos.length" class="photo-list">
-                    <view v-for="(photo, photoIndex) in item.localPhotos" :key="photo" class="photo-item">
-                      <image class="photo-thumb" :src="photo" mode="aspectFill" @tap="previewPhoto(item, photoIndex)" />
+                  <view v-if="getItemPhotoList(item).length" class="photo-list">
+                    <view v-for="(photo, photoIndex) in getItemPhotoList(item)" :key="photo.key" class="photo-item">
+                      <image class="photo-thumb" :src="photo.url" mode="aspectFill" @tap="previewPhoto(item, photoIndex)" />
                       <view class="photo-remove" @tap.stop="removePhoto(item, photoIndex)">
                         <u-icon name="close" size="18rpx" color="#ffffff" />
                       </view>
@@ -90,7 +84,7 @@
                   </view>
                 </view>
                 <view class="media-actions">
-                  <view v-if="item.localPhotos.length < 3" class="media-btn" @tap="chooseItemImage(taskIndex, itemIndex)">
+                  <view v-if="getItemPhotoList(item).length < 3" class="media-btn" @tap="chooseItemImage(taskIndex, itemIndex)">
                     <u-icon name="camera-fill" size="30rpx" color="#1677ff" />
                     <text class="media-text">上传照片</text>
                   </view>
@@ -131,6 +125,7 @@ import { computed, ref } from 'vue';
 import { API } from '@/api';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils/bug-report-audio.js';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import ScanActionShell from './components/scan-action-shell.vue';
 import ScanDeviceCard from './components/scan-device-card.vue';
 import ScanSectionHead from './components/scan-section-head.vue';
@@ -145,7 +140,10 @@ import {
 } from './utils/scan-device.js';
 
 const LOCAL_KEY = 'localPatrolItems';
+const SCAN_RESULT_PATROL_REFRESH_KEY = 'scanResultPatrolNeedRefresh';
 const MANUAL_TASK_MODE = 'MANUAL';
+const TREAT_MODE_FAULT = 'FAULT';
+const TREAT_MODE_SITING = 'SITING';
 const {
   loading: deviceLoading,
   device,
@@ -199,11 +197,8 @@ async function loadTasks() {
   if (!device.id) return;
   pageLoading.value = true;
   try {
-    tasks.value = await loadManualTasksFromPlan();
-    if (!tasks.value.length) {
-      const res = await API.patrol.getEqtPatrolSchemes(device.id);
-      tasks.value = normalizeSchemes(unwrapData(res));
-    }
+    const res = await API.patrol.getEqtPatrolSchemes(device.id);
+    tasks.value = normalizeSchemes(unwrapData(res));
     if (!tasks.value.length) {
       toastAndBack('没有可执行的巡检任务！');
       return;
@@ -222,23 +217,6 @@ function removeTask(index) {
   saveLocalTasks();
 }
 
-async function loadManualTasksFromPlan() {
-  try {
-    const res = await API.patrol.getTopatrolByEqt(device.id);
-    return normalizePlannedTasks(unwrapData(res));
-  } catch (error) {
-    return [];
-  }
-}
-
-function normalizePlannedTasks(data) {
-  const rows = normalizeRows(data).filter(row => isTaskForCurrentDevice(row) && isTaskForCurrentUser(row));
-  const localMap = buildLocalItemMap();
-  return rows
-    .map((task, index) => buildManualTaskFromTask(task, index, localMap))
-    .filter(task => task.taskItemList.length);
-}
-
 function normalizeSchemes(data) {
   const rows = normalizeRows(data);
   const localMap = buildLocalItemMap();
@@ -252,42 +230,6 @@ function normalizeRows(data) {
   if (Array.isArray(data?.records)) return data.records;
   if (Array.isArray(data?.data)) return data.data;
   return [];
-}
-
-function isTaskForCurrentDevice(task) {
-  const eqtId = pickFirst(task, ['equipment.id', 'eqt.id', 'equipmentId', 'eqtId']);
-  return !eqtId || String(eqtId) === String(device.id);
-}
-
-function isTaskForCurrentUser(task) {
-  const user = getUserContext();
-  const accountId = pickFirst(task, [
-    'actualAccount.id',
-    'patrolAccount.id',
-    'executorAccount.id',
-    'account.id',
-    'user.id',
-    'accountId',
-    'actualAccountId',
-    'patrolAccountId',
-  ]);
-  return !accountId || !user.accountId || String(accountId) === String(user.accountId);
-}
-
-function buildManualTaskFromTask(source, index, localMap) {
-  const scheme = source.eqtPatrolScheme || source.patrolScheme || source.scheme || {};
-  const schemeId = pickFirst(source, ['eqtPatrolScheme.id', 'patrolScheme.id', 'scheme.id', 'patrolSchemeId', 'schemeId']) || `plan-${index}`;
-  const schemeName = pickFirst(source, ['patrolSchemeName', 'eqtPatrolScheme.name', 'patrolScheme.name', 'scheme.name']) || '巡检方案';
-  const task = buildRapidTask({
-    id: schemeId,
-    name: schemeName,
-    orgId: source.orgId,
-    equipment: source.equipment || { id: device.id },
-    schemeItemList: source.taskItemList || source.items || [],
-    eqtPatrolScheme: scheme,
-  }, index, localMap);
-  task.sourcePatrolTaskId = source.id || null;
-  return task;
 }
 
 function buildRapidTask(scheme, schemeIndex, localMap) {
@@ -363,10 +305,12 @@ function applyInitialValue(item, localItem) {
     item.patrolValue = localItem.patrolValue;
     item.patrolDecide = localItem.patrolDecide;
     item.treatDesc = localItem.treatDesc;
-    item.treatMode = localItem.treatMode;
+    item.treatMode = normalizeTreatMode(localItem.treatMode);
     item.submitStatus = localItem.submitStatus;
     item.localPhotos = Array.isArray(localItem.localPhotos) ? localItem.localPhotos : [];
     item.localAudio = localItem.localAudio || null;
+    item.patrolItemPic = localItem.patrolItemPic || null;
+    item.patrolItemAudio = localItem.patrolItemAudio || null;
     return;
   }
   if (!item.resultRequired) {
@@ -391,6 +335,10 @@ function isInputItem(item) {
   return getValueMethod(item) === 'INPUT';
 }
 
+function isManualEntryItem(item) {
+  return isInputItem(item) || isMeasureItem(item);
+}
+
 function isOpcItem(item) {
   return getValueMethod(item) === 'OPC';
 }
@@ -412,12 +360,12 @@ function isNumberInput(item) {
 }
 
 function showMeasureButton(item) {
-  return (isTemperatureItem(item) && isS60.value) || isVibrationItem(item);
+  return isMeasureItem(item);
 }
 
 function getMeasureButtonText(item) {
-  if (isTemperatureItem(item)) return '热像';
-  if (isVibrationItem(item)) return '更多';
+  if (isTemperatureItem(item)) return isS60.value ? '热像' : '获取';
+  if (isVibrationItem(item)) return item.vibra ? '更多' : '获取';
   return '获取';
 }
 
@@ -486,19 +434,13 @@ function detectThermalDevice() {
   isS60.value = modelText.includes('S60') || modelText.includes('S61') || modelText.includes('FLIR') || modelText.includes('THERMAL');
 }
 
-async function handleMeasureMainTap(item) {
-  if (isTemperatureItem(item)) {
-    await readBluetoothTemperature(item);
-    return;
-  }
-  if (isVibrationItem(item)) {
-    await readVibrationValue(item);
-  }
-}
-
 async function openMeasureAction(item) {
   if (isTemperatureItem(item)) {
-    await readThermalTemperature(item);
+    if (isS60.value) {
+      await readThermalTemperature(item);
+    } else {
+      await readBluetoothTemperature(item);
+    }
     return;
   }
   if (!item.vibra) {
@@ -751,7 +693,7 @@ function chooseItemImage(taskIndex, itemIndex) {
   const item = tasks.value[taskIndex]?.taskItemList?.[itemIndex];
   if (!item) return;
   uni.chooseImage({
-    count: Math.max(1, 3 - item.localPhotos.length),
+    count: Math.max(1, 3 - getItemPhotoList(item).length),
     sizeType: ['compressed'],
     sourceType: ['album', 'camera'],
     success: res => {
@@ -762,25 +704,57 @@ function chooseItemImage(taskIndex, itemIndex) {
   });
 }
 
+function getItemPhotoList(item) {
+  const localRows = item.localPhotos.map((url, index) => ({
+    key: `local-${url}`,
+    type: 'local',
+    index,
+    url,
+  }));
+  const attachmentRows = (item.patrolItemPic?.attachments || [])
+    .map((attachment, index) => ({
+      key: `attachment-${attachment.id || attachment.no || index}`,
+      type: 'attachment',
+      index,
+      url: buildAttachmentUrl(attachment),
+    }))
+    .filter(row => row.url);
+  return localRows.concat(attachmentRows).slice(0, 3);
+}
+
+function buildAttachmentUrl(attachment) {
+  return buildOssDownloadUrl(pickFirst(attachment, ['url', 'no', 'fileNo', 'ossNo']));
+}
+
 function previewPhoto(item, index) {
+  const photos = getItemPhotoList(item).map(row => row.url);
   uni.previewImage({
-    current: item.localPhotos[index],
-    urls: item.localPhotos,
+    current: photos[index],
+    urls: photos,
   });
 }
 
 function removePhoto(item, index) {
-  item.localPhotos.splice(index, 1);
+  const photo = getItemPhotoList(item)[index];
+  if (!photo) return;
+  if (photo.type === 'attachment') {
+    item.patrolItemPic?.attachments?.splice(photo.index, 1);
+    if (!item.patrolItemPic?.attachments?.length) {
+      item.patrolItemPic = null;
+    }
+  } else {
+    item.localPhotos.splice(photo.index, 1);
+  }
   saveLocalTasks();
 }
 
 function toggleTreated(item) {
   if (item.submitStatus === 'TREATED') {
     item.submitStatus = 'TOREPORT';
-    item.treatMode = 'FAULT';
+    item.treatMode = TREAT_MODE_FAULT;
   } else {
     item.submitStatus = 'TREATED';
-    item.treatMode = 'XIANCHANGYICHULI';
+    item.treatMode = TREAT_MODE_SITING;
   }
   saveLocalTasks();
 }
@@ -826,11 +800,14 @@ async function submitInspection() {
   }
   submitting.value = true;
   const failedTasks = [];
+  const errorMessages = [];
   const submitTasks = [...tasks.value];
   let okNum = 0;
   for (let i = 0; i < submitTasks.length; i += 1) {
-    if (validateTask(submitTasks[i])) {
+    const validateMessage = validateTask(submitTasks[i]);
+    if (validateMessage) {
       failedTasks.push(submitTasks[i]);
+      errorMessages.push(validateMessage);
       continue;
     }
     try {
@@ -839,6 +816,8 @@ async function submitInspection() {
       okNum += 1;
     } catch (error) {
       failedTasks.push(submitTasks[i]);
+      const message = getSubmitErrorMessage(error);
+      if (message) errorMessages.push(message);
     }
   }
   submitting.value = false;
@@ -846,59 +825,94 @@ async function submitInspection() {
     clearLocalTasks(getTaskDraftKeys(submitTasks));
     tasks.value = failedTasks;
     saveLocalTasks();
+    const errorMessage = errorMessages.find(Boolean);
     uni.showToast({
-      title: okNum > 0
-        ? `${okNum}条任务成功提交，${failedTasks.length}条任务未提交，请检查项目填写情况！`
-        : `${failedTasks.length}条任务未提交，请检查项目填写情况！`,
+      title: errorMessage || (okNum > 0
+        ? `${okNum}条任务提交成功，${failedTasks.length}条提交失败`
+        : '提交失败，请稍后重试'),
       icon: 'none',
+      duration: errorMessage ? 5000 : 3000,
     });
     return;
   }
   allowSaveDraft = false;
   clearLocalTasks();
+  markScanResultPatrolNeedRefresh();
   uni.showToast({ title: '提交成功', icon: 'success' });
   setTimeout(() => uni.navigateBack(), 500);
+}
+
+function markScanResultPatrolNeedRefresh() {
+  uni.setStorageSync(SCAN_RESULT_PATROL_REFRESH_KEY, JSON.stringify({
+    id: device.id,
+    code: device.code,
+    time: Date.now(),
+  }));
 }
 
 function validateTask(task) {
   for (let i = 0; i < task.taskItemList.length; i += 1) {
     const item = task.taskItemList[i];
     if (!hasValue(item.patrolValue)) return `请填写${getItemTitle(item)}`;
-    if (isAbnormalItem(item) && !hasItemPhotos(item)) return `请上传${getItemTitle(item)}隐患照片`;
   }
   return '';
+}
+
+function getSubmitErrorMessage(error) {
+  const data = unwrapData(error);
+  const message = pickFirst(data, [
+    'message',
+    'msg',
+    'error',
+    'data.message',
+    'data.msg',
+    'data.error',
+  ]);
+  return message ? String(message) : '';
 }
 
 async function buildSubmitPayload(task) {
   const user = getUserContext();
   const abnormalItemIds = [];
   const taskItemList = [];
+  let hasAbnormal = false;
   for (let i = 0; i < task.taskItemList.length; i += 1) {
     const item = task.taskItemList[i];
     judgeItemDecide(item);
     if (!item.patrolDecide) item.patrolDecide = 'NORMAL';
     if (isAbnormalItem(item)) {
+      hasAbnormal = true;
       if (item.submitStatus !== 'TREATED') {
-        item.treatMode = 'FAULT';
+        item.treatMode = TREAT_MODE_FAULT;
+        item.submitStatus = item.submitStatus || 'TOREPORT';
+      } else {
+        item.treatMode = TREAT_MODE_SITING;
       }
-      item.submitStatus = item.submitStatus || 'TOREPORT';
       abnormalItemIds.push(item.id || item.patrolTaskItemTempId);
       await uploadItemMedia(item);
     }
     taskItemList.push(cleanSubmitItem(item));
   }
-  return {
-    ...task,
+  const approveStatus = abnormalItemIds.length ? 'APPROVED' : task.approveStatus;
+  const payload = {
     orgId: task.orgId || user.orgId,
     equipment: task.equipment || { id: device.id },
-    patrolResult: abnormalItemIds.length ? 'EXCEPTION' : 'NORMAL',
+    eqtPatrolScheme: task.eqtPatrolScheme,
+    patrolTaskMode: task.patrolTaskMode,
+    taskMode: task.taskMode,
+    patrolResult: hasAbnormal ? 'EXCEPTION' : 'NORMAL',
     patrolStatus: 'PATROLED',
     actualEndTime: Date.now(),
     actualAccount: { id: user.accountId },
-    approveStatus: abnormalItemIds.length ? 'APPROVED' : task.approveStatus,
+    patrolSchemeName: task.patrolSchemeName,
     abnormalItemIds,
+    isTreat: task.isTreat,
     taskItemList,
+    ...(approveStatus ? { approveStatus } : {}),
   };
+  if (hasValue(task.id)) payload.id = task.id;
+  if (hasValue(task.code)) payload.code = task.code;
+  return payload;
 }
 
 async function uploadItemMedia(item) {
@@ -916,20 +930,33 @@ async function uploadItemMedia(item) {
   const photoAttachments = attachments.slice(0, item.localPhotos.length);
   const audioAttachment = audioPath ? attachments[item.localPhotos.length] : null;
   if (photoAttachments.length) {
+    const currentAttachments = item.patrolItemPic?.attachments || [];
     item.patrolItemPic = {
       id: item.patrolItemPic?.id || null,
       orgId: item.orgId || getUserContext().orgId,
-      attachments: photoAttachments.map(row => ({ ...row, type: row.type || 'picture' })),
+      attachments: currentAttachments.concat(photoAttachments.map(row => normalizeSubmitAttachment(row, 'picture'))).slice(0, 3),
     };
+    item.localPhotos = [];
   }
   if (audioAttachment) {
-    item.localAudio.attachment = { ...audioAttachment, type: 'audio' };
+    item.localAudio.attachment = normalizeSubmitAttachment(audioAttachment, 'audio');
     item.patrolItemAudio = {
       id: item.patrolItemAudio?.id || null,
       orgId: item.orgId || getUserContext().orgId,
       attachments: [item.localAudio.attachment],
     };
   }
+}
+
+function normalizeSubmitAttachment(attachment, fallbackType = 'picture') {
+  return {
+    id: null,
+    name: attachment?.name || attachment?.fileName || '',
+    no: attachment?.no || attachment?.fileNo || attachment?.ossNo || attachment?.url || '',
+    type: attachment?.type || attachment?.objectType || fallbackType,
+    size: attachment?.size || attachment?.fileSize || 0,
+    status: attachment?.status || 'success',
+  };
 }
 
 function cleanSubmitItem(item) {
@@ -949,27 +976,38 @@ function cleanSubmitItem(item) {
     halarm: item.halarm,
     patrolValue: item.patrolValue,
     patrolDecide: item.patrolDecide,
-    treatMode: item.treatMode,
+    treatMode: normalizeTreatMode(item.treatMode),
     major: item.major,
     treatDesc: item.treatDesc,
     submitStatus: item.submitStatus,
     bugReportId: item.bugReportId,
     bugReportCode: item.bugReportCode,
     vibra: item.vibra,
-    patrolItemPic: item.patrolItemPic,
-    patrolItemAudio: item.patrolItemAudio,
+    patrolItemPic: cleanAttachmentPackage(item.patrolItemPic, 'picture'),
+    patrolItemAudio: cleanAttachmentPackage(item.patrolItemAudio, 'audio'),
     id: Number(item.id) < 0 ? null : item.id,
     patrolTaskItemTempId: item.patrolTaskItemTempId,
   };
   return payload;
 }
 
-function hasItemPhotos(item) {
-  return item.localPhotos.length > 0 || (item.patrolItemPic?.attachments || []).length > 0;
+function cleanAttachmentPackage(packageValue, fallbackType = 'picture') {
+  if (!packageValue?.attachments?.length) return null;
+  return {
+    id: null,
+    orgId: packageValue.orgId || getUserContext().orgId,
+    attachments: packageValue.attachments.map(row => normalizeSubmitAttachment(row, fallbackType)),
+  };
 }
 
 function isAbnormalItem(item) {
   return item.patrolDecide === 'LIGHT' || item.patrolDecide === 'SERIVAL';
+}
+
+function normalizeTreatMode(value) {
+  if (value === 'XIANCHANGYICHULI') return TREAT_MODE_SITING;
+  if (value === TREAT_MODE_SITING || value === TREAT_MODE_FAULT || value === 'TODO') return value;
+  return value || null;
 }
 
 function hasValue(value) {
@@ -1036,7 +1074,7 @@ function saveLocalTasks() {
   const rows = readLocalItems().filter(item => !currentKeys.has(String(item.draftKey)));
   tasks.value.forEach(task => {
     task.taskItemList.forEach(item => {
-      if (hasValue(item.patrolValue) || item.localPhotos.length || item.localAudio?.url) {
+      if (shouldPersistLocalItem(item)) {
         rows.push({
           id: item.id,
           draftKey: item.draftKey,
@@ -1047,6 +1085,8 @@ function saveLocalTasks() {
           submitStatus: item.submitStatus,
           localPhotos: item.localPhotos,
           localAudio: item.localAudio,
+          patrolItemPic: item.patrolItemPic,
+          patrolItemAudio: item.patrolItemAudio,
         });
       }
     });
@@ -1056,6 +1096,14 @@ function saveLocalTasks() {
   } else {
     clearLocalTasks();
   }
+}
+
+function shouldPersistLocalItem(item) {
+  return hasValue(item.patrolValue)
+    || item.localPhotos.length
+    || !!item.localAudio?.url
+    || (item.patrolItemPic?.attachments || []).length > 0
+    || (item.patrolItemAudio?.attachments || []).length > 0;
 }
 
 function clearLocalTasks(keys = getCurrentDraftKeys()) {
@@ -1221,14 +1269,6 @@ function toastAndBack(title) {
   color: #333333;
   font-size: 28rpx;
   line-height: 40rpx;
-}
-
-.row-guide {
-  display: block;
-  margin-top: 6rpx;
-  color: #999999;
-  font-size: 24rpx;
-  line-height: 34rpx;
 }
 
 .row-right {
