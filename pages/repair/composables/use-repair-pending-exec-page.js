@@ -58,7 +58,7 @@ export function useRepairPendingExecPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: $t('device.repairTaskIdMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -83,7 +83,7 @@ export function useRepairPendingExecPage() {
     } catch (error) {
       console.error('[维修任务待执行] 加载失败:', error);
       uni.showToast({
-        title: $t('device.repairTaskLoadDetailFail'),
+        title: $t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);
@@ -106,7 +106,7 @@ export function useRepairPendingExecPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || $t('device.repairTaskSaveSuccess'),
+      title: message || $t('repair.repairTaskSaveSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -149,13 +149,13 @@ export function useRepairPendingExecPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       await persistTaskBeforeWorkflow();
       await submitRepairWorkflow({ button });
       debugger;
       finishWorkflowSuccess(
-        button.operateName || $t('device.repairTaskSaveSuccess')
+        button.operateName || $t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 工作流提交失败:', error);
@@ -163,7 +163,7 @@ export function useRepairPendingExecPage() {
         title:
           error?.message ||
           error?.msg ||
-          $t('device.repairPendingExecSubmitPending'),
+          $t('repair.repairPendingExecSubmitPending'),
         icon: 'none',
       });
     } finally {
@@ -177,16 +177,16 @@ export function useRepairPendingExecPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({ button, comment });
       finishWorkflowSuccess(
-        button.operateName || $t('device.repairTaskSaveSuccess')
+        button.operateName || $t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 退回失败:', error);
       uni.showToast({
-        title: error?.message || $t('device.repairSubmitFail'),
+        title: error?.message || $t('repair.repairSubmitFail'),
         icon: 'none',
       });
     } finally {
@@ -200,19 +200,19 @@ export function useRepairPendingExecPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({
         button,
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        button.operateName || $t('device.repairTransferSuccess')
+        button.operateName || $t('repair.repairTransferSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 转交失败:', error);
       uni.showToast({
-        title: error?.message || $t('device.repairTransferFail'),
+        title: error?.message || $t('repair.repairTransferFail'),
         icon: 'none',
       });
     } finally {
@@ -226,7 +226,7 @@ export function useRepairPendingExecPage() {
       return;
     }
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
       return;
     }
     transferPickerShow.value = true;
@@ -240,7 +240,7 @@ export function useRepairPendingExecPage() {
     const selectedUsers = (users || []).filter(item => item?.id);
     if (!selectedUsers.length) {
       uni.showToast({
-        title: $t('device.repairTaskValidateMaintainer'),
+        title: $t('repair.repairTaskValidateMaintainer'),
         icon: 'none',
       });
       return;
@@ -250,7 +250,7 @@ export function useRepairPendingExecPage() {
       return;
     }
     isTransferring.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       const res = await API.repair.changeRepairTaskPersons({
         id: taskId.value,
@@ -259,7 +259,7 @@ export function useRepairPendingExecPage() {
       if (res?.status === 'success') {
         uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
         uni.showToast({
-          title: $t('device.repairTransferSuccess'),
+          title: $t('repair.repairTransferSuccess'),
           icon: 'success',
         });
         await fetchDetail();
@@ -269,7 +269,7 @@ export function useRepairPendingExecPage() {
     } catch (error) {
       console.error('[维修任务待执行] 转交失败:', error);
       uni.showToast({
-        title: error?.message || error?.msg || $t('device.repairTransferFail'),
+        title: error?.message || error?.msg || $t('repair.repairTransferFail'),
         icon: 'none',
       });
     } finally {

@@ -144,28 +144,28 @@ export function mapDetailToRepairInfoState(data) {
 export function validateRepairInfoForm(form, maintainerList) {
   if (!form.equipmentId && !form.equipmentLabel) {
     uni.showToast({
-      title: $t('device.repairTaskValidateEquipment'),
+      title: $t('repair.repairTaskValidateEquipment'),
       icon: 'none',
     });
     return false;
   }
   if (!String(form.maintDesc || '').trim()) {
     uni.showToast({
-      title: $t('device.repairTaskValidateMaintDesc'),
+      title: $t('repair.repairTaskValidateMaintDesc'),
       icon: 'none',
     });
     return false;
   }
   if (!form.inOutValue) {
     uni.showToast({
-      title: $t('device.repairTaskValidateInOut'),
+      title: $t('repair.repairTaskValidateInOut'),
       icon: 'none',
     });
     return false;
   }
   if (!maintainerList.length) {
     uni.showToast({
-      title: $t('device.repairTaskValidateMaintainer'),
+      title: $t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
     });
     return false;

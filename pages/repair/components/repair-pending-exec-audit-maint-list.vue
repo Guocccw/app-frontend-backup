@@ -3,7 +3,7 @@
     <view class="rpea-maint-bar">
       <view class="rpea-maint-bar-left">
         <text class="rpea-maint-bar-title">{{
-          $t('device.repairPendingExecMaintItemSection')
+          $t('repair.repairPendingExecMaintItemSection')
         }}</text>
         <text class="rpea-maint-bar-count">{{ maintItemCountText }}</text>
       </view>
@@ -14,7 +14,7 @@
         @click="onAddMaintItem"
       >
         <text class="rpea-maint-add-btn-txt">{{
-          $t('device.repairTaskSelectMaintItems')
+          $t('repair.repairTaskSelectMaintItems')
         }}</text>
       </view>
     </view>
@@ -29,7 +29,7 @@
           <view class="rpea-maint-card-label-row">
             <text class="rpea-required">*</text>
             <text class="rpea-maint-card-label">{{
-              $t('device.repairTaskMaintItemName')
+              $t('repair.repairTaskMaintItemName')
             }}</text>
           </view>
           <view class="rpea-maint-card-input-row">
@@ -38,7 +38,7 @@
               class="rpea-maint-card-input"
               type="text"
               maxlength="100"
-              :placeholder="$t('device.repairTaskPleaseEnter')"
+              :placeholder="$t('repair.repairTaskPleaseEnter')"
               placeholder-class="rpea-input-ph"
             />
             <view
@@ -53,40 +53,40 @@
         </view>
         <view class="rpea-maint-card-field">
           <text class="rpea-maint-card-label">{{
-            $t('device.repairTaskMaintItemQaStandard')
+            $t('repair.repairTaskMaintItemQaStandard')
           }}</text>
           <input
             v-model="item.qaStandard"
             class="rpea-maint-card-input"
             type="text"
             maxlength="200"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rpea-input-ph"
           />
         </view>
         <view class="rpea-maint-card-field">
           <text class="rpea-maint-card-label">{{
-            $t('device.repairTaskMaintItemWorkerCount')
+            $t('repair.repairTaskMaintItemWorkerCount')
           }}</text>
           <input
             v-model="item.workerCount"
             class="rpea-maint-card-input"
             type="digit"
             maxlength="10"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rpea-input-ph"
           />
         </view>
         <view class="rpea-maint-card-field">
           <text class="rpea-maint-card-label">{{
-            $t('device.repairTaskMaintItemWorkHour')
+            $t('repair.repairTaskMaintItemWorkHour')
           }}</text>
           <input
             v-model="item.workHour"
             class="rpea-maint-card-input"
             type="digit"
             maxlength="10"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rpea-input-ph"
           />
         </view>
@@ -108,7 +108,7 @@
             class="rpea-material-input"
             type="text"
             maxlength="100"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rpea-input-ph"
           />
           <input
@@ -116,7 +116,7 @@
             class="rpea-material-qty"
             type="text"
             maxlength="30"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rpea-input-ph"
           />
         </view>
@@ -126,7 +126,7 @@
           :hover-stay-time="100"
           @click="onAddMaterial(itemIdx)"
         >
-          + {{ $t('device.repairTaskMaintItemAddMaterial') }}
+          + {{ $t('repair.repairTaskMaintItemAddMaterial') }}
         </text>
       </view>
     </view>

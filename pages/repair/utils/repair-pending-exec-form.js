@@ -25,7 +25,7 @@ export const getInOutLabel = value => ENTRUST_TYPE_LABEL[value] || '';
 
 export const getMajorLabel = value => {
   if (!value) {
-    return $t('device.repairTaskSpecialtyAny');
+    return $t('repair.repairTaskSpecialtyAny');
   }
   return MAJOR_LABEL[value] || value;
 };
@@ -153,21 +153,21 @@ export function mapDetailToPendingExecState(data) {
 export function validatePendingExecForm(form, maintItems) {
   if (!String(form.completeDesc || '').trim()) {
     uni.showToast({
-      title: $t('device.repairPendingExecValidateCompleteDesc'),
+      title: $t('repair.repairPendingExecValidateCompleteDesc'),
       icon: 'none',
     });
     return false;
   }
   if (!form.actualStartTime) {
     uni.showToast({
-      title: $t('device.repairBatchValidateActualStart'),
+      title: $t('repair.repairBatchValidateActualStart'),
       icon: 'none',
     });
     return false;
   }
   if (!form.actualEndTime) {
     uni.showToast({
-      title: $t('device.repairBatchValidateActualEnd'),
+      title: $t('repair.repairBatchValidateActualEnd'),
       icon: 'none',
     });
     return false;
@@ -176,7 +176,7 @@ export function validatePendingExecForm(form, maintItems) {
   const endTs = parseDisplayDatetime(form.actualEndTime);
   if (startTs && endTs && startTs >= endTs) {
     uni.showToast({
-      title: $t('device.repairBatchValidateTimeOrder'),
+      title: $t('repair.repairBatchValidateTimeOrder'),
       icon: 'none',
     });
     return false;
@@ -185,7 +185,7 @@ export function validatePendingExecForm(form, maintItems) {
     const item = maintItems[i];
     if (!String(item.itemName || '').trim()) {
       uni.showToast({
-        title: `${$t('device.repairTaskMaintItemName')}: ${$t('device.repairTaskMaintItemValidateName')}`,
+        title: `${$t('repair.repairTaskMaintItemName')}: ${$t('repair.repairTaskMaintItemValidateName')}`,
         icon: 'none',
       });
       return false;

@@ -50,7 +50,7 @@
           $t('common.loading')
         }}</view>
         <view v-else-if="!displayList.length" class="sdp-empty">{{
-          $t('device.serviceDeptPickerEmpty')
+          $t('repair.serviceDeptPickerEmpty')
         }}</view>
         <view v-else class="sdp-list">
           <view
@@ -76,7 +76,7 @@
               @click.stop="onDrillDown(item)"
             >
               <text class="sdp-cell-next-txt">{{
-                $t('device.serviceDeptPickerNextLevel')
+                $t('repair.serviceDeptPickerNextLevel')
               }}</text>
               <u-icon name="arrow-right" size="24rpx" color="#98a2b3" />
             </view>
@@ -141,9 +141,9 @@ const isDeptMode = computed(() => props.mode === 'dept');
 
 const headTitle = computed(() => {
   if (isDeptMode.value) {
-    return orgName.value || $t('device.orgAccountPickerOrgRoot');
+    return orgName.value || $t('repair.orgAccountPickerOrgRoot');
   }
-  return $t('device.repairTaskServiceDept');
+  return $t('repair.repairTaskServiceDept');
 });
 
 /** 扁平部门列表组装为树（与旧版 treemix.findDataByParent 一致） */
@@ -213,7 +213,7 @@ const initDeptNav = () => {
   navList.value = [
     {
       menuId: 0,
-      name: orgName.value || $t('device.orgAccountPickerOrgRoot'),
+      name: orgName.value || $t('repair.orgAccountPickerOrgRoot'),
     },
   ];
   displayList.value = oriTree.value;
@@ -238,7 +238,7 @@ const loadDeptTree = async () => {
     oriTree.value = [];
     displayList.value = [];
     uni.showToast({
-      title: $t('device.serviceDeptPickerLoadFail'),
+      title: $t('repair.serviceDeptPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -301,7 +301,7 @@ const loadSuppliers = async () => {
     console.warn('[service-dept-picker] loadSuppliers failed:', error);
     displayList.value = [];
     uni.showToast({
-      title: $t('device.serviceDeptPickerLoadFail'),
+      title: $t('repair.serviceDeptPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -382,7 +382,7 @@ watch(
     if (visible) {
       if (!orgId.value) {
         uni.showToast({
-          title: $t('device.repairTaskOrgMissing'),
+          title: $t('repair.repairTaskOrgMissing'),
           icon: 'none',
         });
         emit('close');

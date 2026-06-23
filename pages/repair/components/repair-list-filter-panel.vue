@@ -2,7 +2,7 @@
   <view class="rp-filter-panel">
     <view class="rp-filter-section">
       <text class="rp-filter-section-title">{{
-        $t('device.repairFilterStatus')
+        $t('repair.repairFilterStatus')
       }}</text>
       <view class="rp-filter-tags">
         <view
@@ -26,7 +26,7 @@
         @click="$emit('reset')"
       >
         <text class="rp-filter-btn-reset-txt">{{
-          $t('device.repairReset')
+          $t('repair.repairReset')
         }}</text>
       </view>
       <view

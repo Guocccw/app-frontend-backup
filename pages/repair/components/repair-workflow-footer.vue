@@ -66,7 +66,7 @@
             @click="onConfirmReject"
           >
             <text class="rwf-reject-btn-txt">{{
-              $t('device.repairConfirm')
+              $t('repair.repairConfirm')
             }}</text>
           </view>
         </view>
@@ -125,7 +125,7 @@ const pendingTransferButton = ref(null);
 const transferDefaultUser = ref([]);
 
 const transferPickerTitle = computed(
-  () => props.transferLabel || $t('device.repairPendingExecTransferMaintainer')
+  () => props.transferLabel || $t('repair.repairPendingExecTransferMaintainer')
 );
 
 const visible = computed(
@@ -153,11 +153,11 @@ const footerLayoutClass = computed(() =>
 const rejectPopupTitle = computed(
   () =>
     pendingRejectButton.value?.operateName ||
-    $t('device.repairPendingExecSubmitAudit')
+    $t('repair.repairPendingExecSubmitAudit')
 );
 
 const rejectPopupPlaceholder = computed(() =>
-  $t('device.repairWorkflowCommentRequired')
+  $t('repair.repairWorkflowCommentRequired')
 );
 
 /** 由页面在点击退回/撤回类按钮时调用 */
@@ -183,7 +183,7 @@ const onConfirmReject = () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
     uni.showToast({
-      title: $t('device.repairWorkflowCommentRequired'),
+      title: $t('repair.repairWorkflowCommentRequired'),
       icon: 'none',
     });
     return;

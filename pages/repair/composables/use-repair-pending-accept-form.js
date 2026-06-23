@@ -35,7 +35,7 @@ export function useRepairPendingAcceptForm(taskDetail) {
   const form = reactive(createEmptyAcceptForm());
 
   const maintItemCountText = computed(() =>
-    $t('device.repairTaskMaintItemAdded', { count: maintItems.value.length })
+    $t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
   );
 
   const applyDetailToForm = data => {
@@ -74,26 +74,26 @@ export function useRepairPendingAcceptForm(taskDetail) {
     if (row?.personName) {
       return row.personName;
     }
-    return $t('device.repairPendingExecRepairerLabel', { index: index + 1 });
+    return $t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
   };
 
   const onRiskControl = () => {
     openRiskControlShow(riskList.value, {
-      failToast: $t('device.repairTaskRiskOpenFail'),
+      failToast: $t('repair.repairTaskRiskOpenFail'),
     });
   };
 
   const onCompletionAudioTap = () => {
     if (!completionAudioUrl.value) {
       uni.showToast({
-        title: $t('device.repairPendingExecVoicePending'),
+        title: $t('repair.repairPendingExecVoicePending'),
         icon: 'none',
       });
       return;
     }
     isCompletionAudioPlaying.value = !isCompletionAudioPlaying.value;
     uni.showToast({
-      title: $t('device.repairPendingExecVoicePending'),
+      title: $t('repair.repairPendingExecVoicePending'),
       icon: 'none',
     });
   };
@@ -109,7 +109,7 @@ export function useRepairPendingAcceptForm(taskDetail) {
     const remain = PENDING_ACCEPT_MAX_IMAGE_COUNT - form.acceptImages.length;
     if (remain <= 0) {
       uni.showToast({
-        title: $t('device.repairUploadMaxCount', {
+        title: $t('repair.repairUploadMaxCount', {
           count: PENDING_ACCEPT_MAX_IMAGE_COUNT,
         }),
         icon: 'none',
@@ -128,7 +128,7 @@ export function useRepairPendingAcceptForm(taskDetail) {
       },
       fail: () => {
         uni.showToast({
-          title: $t('device.repairPendingExecUploadPending'),
+          title: $t('repair.repairPendingExecUploadPending'),
           icon: 'none',
         });
       },
@@ -137,7 +137,7 @@ export function useRepairPendingAcceptForm(taskDetail) {
 
   const onRecordAcceptVoice = () => {
     uni.showToast({
-      title: $t('device.repairPendingExecVoicePending'),
+      title: $t('repair.repairPendingExecVoicePending'),
       icon: 'none',
     });
   };

@@ -1,6 +1,6 @@
 <template>
   <view class="ar-page ar-page--footer">
-    <custom-nav-bar :title="$t('device.repairTaskAddTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('repair.repairTaskAddTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <scroll-view class="ar-scroll" scroll-y :show-scrollbar="false">
       <view class="ar-content">
@@ -11,7 +11,7 @@
             <view class="ar-section-title-wrap">
               <view class="ar-section-bar" />
               <text class="ar-section-title">{{
-                $t('device.repairTaskHazardSection')
+                $t('repair.repairTaskHazardSection')
               }}</text>
             </view>
             <u-icon :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -21,7 +21,7 @@
             <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
               @click="onSelectBugReport">
               <text class="ar-field-label">{{
-                $t('device.repairTaskBugNo')
+                $t('repair.repairTaskBugNo')
               }}</text>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.bugReportLabel }">
@@ -35,7 +35,7 @@
               <view class="ar-field-label-row">
                 <text class="ar-required">*</text>
                 <text class="ar-field-label">{{
-                  $t('device.repairTaskEquipment')
+                  $t('repair.repairTaskEquipment')
                 }}</text>
               </view>
               <view class="ar-field-value-wrap">
@@ -44,7 +44,7 @@
                   <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.equipmentLabel }">
                     {{
                       form.equipmentLabel ||
-                      $t('device.repairTaskEquipmentPlaceholder')
+                      $t('repair.repairTaskEquipmentPlaceholder')
                     }}
                   </text>
                 </view>
@@ -60,12 +60,12 @@
                 <view class="ar-field-label-row">
                   <text class="ar-required">*</text>
                   <text class="ar-field-label">{{
-                    $t('device.repairTaskMaintDesc')
+                    $t('repair.repairTaskMaintDesc')
                   }}</text>
                 </view>
                 <repair-risk-control-entry @click="onRiskControl" />
               </view>
-              <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('device.repairTaskMaintDescPh')"
+              <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('repair.repairTaskMaintDescPh')"
                 placeholder-class="ar-textarea-ph" maxlength="200" :show-confirm-bar="false" :auto-height="false" />
             </view>
           </view>
@@ -78,7 +78,7 @@
             <view class="ar-section-title-wrap">
               <view class="ar-section-bar" />
               <text class="ar-section-title">{{
-                $t('device.repairTaskRepairSection')
+                $t('repair.repairTaskRepairSection')
               }}</text>
             </view>
             <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -90,12 +90,12 @@
               <view class="ar-field-label-row">
                 <text class="ar-required">*</text>
                 <text class="ar-field-label">{{
-                  $t('device.repairTaskInOut')
+                  $t('repair.repairTaskInOut')
                 }}</text>
               </view>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.inOutLabel }">
-                  {{ form.inOutLabel || $t('device.repairTaskPleaseSelect') }}
+                  {{ form.inOutLabel || $t('repair.repairTaskPleaseSelect') }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
@@ -104,12 +104,12 @@
             <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
               @click="onSelectDepartment">
               <text class="ar-field-label">{{
-                $t('device.repairTaskServiceDept')
+                $t('repair.repairTaskServiceDept')
               }}</text>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.serviceDeptLabel }">
                   {{
-                    form.serviceDeptLabel || $t('device.repairTaskPleaseSelect')
+                    form.serviceDeptLabel || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -119,12 +119,12 @@
             <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
               @click="openSpecialtyPicker">
               <text class="ar-field-label">{{
-                $t('device.repairTaskSpecialty')
+                $t('repair.repairTaskSpecialty')
               }}</text>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.specialtyLabel }">
                   {{
-                    form.specialtyLabel || $t('device.repairTaskPleaseSelect')
+                    form.specialtyLabel || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -136,13 +136,13 @@
               <view class="ar-field-label-row">
                 <text class="ar-required">*</text>
                 <text class="ar-field-label">{{
-                  $t('device.repairTaskMaintainer')
+                  $t('repair.repairTaskMaintainer')
                 }}</text>
               </view>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.maintainerLabel }">
                   {{
-                    form.maintainerLabel || $t('device.repairTaskPleaseSelect')
+                    form.maintainerLabel || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -152,13 +152,13 @@
             <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
               @click="onSelectSafetyLeader">
               <text class="ar-field-label">{{
-                $t('device.repairTaskSafetyLeader')
+                $t('repair.repairTaskSafetyLeader')
               }}</text>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }">
                   {{
                     form.safetyLeaderLabel ||
-                    $t('device.repairTaskPleaseSelect')
+                    $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -167,21 +167,21 @@
 
             <view class="ar-field">
               <text class="ar-field-label">{{
-                $t('device.repairTaskCooperateStaff')
+                $t('repair.repairTaskCooperateStaff')
               }}</text>
               <input v-model="form.cooperateStaff" class="ar-input" type="text" maxlength="20"
-                :placeholder="$t('device.repairTaskCooperateStaffPh')" placeholder-class="ar-input-ph" />
+                :placeholder="$t('repair.repairTaskCooperateStaffPh')" placeholder-class="ar-input-ph" />
             </view>
 
             <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
               @click="openDatetimePicker('planStartTime')">
               <text class="ar-field-label">{{
-                $t('device.repairTaskPlanStart')
+                $t('repair.repairTaskPlanStart')
               }}</text>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planStartTime }">
                   {{
-                    form.planStartTime || $t('device.repairTaskPleaseSelect')
+                    form.planStartTime || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -191,11 +191,11 @@
             <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
               @click="openDatetimePicker('planEndTime')">
               <text class="ar-field-label">{{
-                $t('device.repairTaskPlanEnd')
+                $t('repair.repairTaskPlanEnd')
               }}</text>
               <view class="ar-field-right">
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planEndTime }">
-                  {{ form.planEndTime || $t('device.repairTaskPleaseSelect') }}
+                  {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
                 </text>
                 <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
               </view>
@@ -208,14 +208,14 @@
           <view class="ar-maint-bar">
             <view class="ar-maint-bar-left">
               <text class="ar-maint-bar-title">{{
-                $t('device.repairTaskMaintItemList')
+                $t('repair.repairTaskMaintItemList')
               }}</text>
               <text class="ar-maint-bar-count">{{ maintItemCountText }}</text>
             </view>
             <view class="ar-maint-add-btn" hover-class="ar-maint-add-btn--hover" :hover-stay-time="100"
               @click="onAddMaintItems">
               <text class="ar-maint-add-btn-txt">{{
-                $t('device.repairTaskSelectMaintItems')
+                $t('repair.repairTaskSelectMaintItems')
               }}</text>
             </view>
           </view>
@@ -229,13 +229,13 @@
                   item.qaStandard
                 }}</text>
                 <text class="ar-maint-item-meta">
-                  {{ $t('device.repairTaskMaintItemWorkerCount') }}
+                  {{ $t('repair.repairTaskMaintItemWorkerCount') }}
                   {{ item.workerCount || '1' }} ·
-                  {{ $t('device.repairTaskMaintItemWorkHour') }}
+                  {{ $t('repair.repairTaskMaintItemWorkHour') }}
                   {{ item.workHour || '—' }}
                   <template v-if="item.taskMaterialList && item.taskMaterialList.length">
                     · {{ item.taskMaterialList.length
-                    }}{{ $t('device.repairTaskMaintItemMaterialUnit') }}
+                    }}{{ $t('repair.repairTaskMaintItemMaterialUnit') }}
                   </template>
                 </text>
               </view>
@@ -250,7 +250,7 @@
 
     <view class="ar-footer">
       <view class="ar-footer-btn" hover-class="ar-footer-btn--active" :hover-stay-time="100" @click="onSave">
-        <text class="ar-footer-btn-txt">{{ $t('device.repairTaskSave') }}</text>
+        <text class="ar-footer-btn-txt">{{ $t('repair.repairTaskSave') }}</text>
       </view>
     </view>
 
@@ -270,7 +270,7 @@
     <org-account-picker-popup :show="safetyLeaderPickerShow" :default-user="safetyLeaderDefaultUser"
       @close="safetyLeaderPickerShow = false" @confirm="onSafetyLeaderConfirm" />
 
-    <org-account-picker-popup :show="maintainerPickerShow" :title="$t('device.repairTaskMaintainer')" multiple
+    <org-account-picker-popup :show="maintainerPickerShow" :title="$t('repair.repairTaskMaintainer')" multiple
       :default-user="maintainerDefaultUsers" @close="maintainerPickerShow = false" @confirm="onMaintainerConfirm" />
 
     <service-dept-picker-popup :show="serviceDeptPickerShow" :mode="serviceDeptPickerMode"
@@ -341,7 +341,7 @@ const form = reactive({
 });
 
 const maintItemCountText = computed(() => {
-  return $t('device.repairTaskMaintItemAdded', {
+  return $t('repair.repairTaskMaintItemAdded', {
     count: maintItems.value.length,
   });
 });
@@ -356,17 +356,17 @@ const maintainerPickerShow = ref(false);
 const serviceDeptPickerShow = ref(false);
 
 const IN_OUT_OPTIONS = [
-  { value: 'NEIBU', label: $t('device.repairInOutInternal') },
-  { value: 'WAIBU', label: $t('device.repairInOutExternal') },
+  { value: 'NEIBU', label: $t('repair.repairInOutInternal') },
+  { value: 'WAIBU', label: $t('repair.repairInOutExternal') },
 ];
 const inOutPickerColumns = [IN_OUT_OPTIONS];
 
 const SPECIALTY_OPTIONS = [
-  { value: '', label: $t('device.repairTaskSpecialtyAny') },
-  { value: 'JIXIE', label: $t('device.hazardStatMechanical') },
-  { value: 'GONGYI', label: $t('device.hazardStatProcess') },
-  { value: 'DIANQI', label: $t('device.repairTaskSpecialtyElectrical') },
-  { value: 'OTHER', label: $t('device.hazardStatOther') },
+  { value: '', label: $t('repair.repairTaskSpecialtyAny') },
+  { value: 'JIXIE', label: $t('repair.hazardStatMechanical') },
+  { value: 'GONGYI', label: $t('repair.hazardStatProcess') },
+  { value: 'DIANQI', label: $t('repair.repairTaskSpecialtyElectrical') },
+  { value: 'OTHER', label: $t('repair.hazardStatOther') },
 ];
 const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 
@@ -399,7 +399,7 @@ const syncMaintainerLabel = () => {
 
 const onSelectBugReport = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   const selectedId = form.bugReportId || '';
@@ -407,7 +407,7 @@ const onSelectBugReport = () => {
     url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
       uni.showToast({
-        title: $t('device.repairTaskOpenBugNoFail'),
+        title: $t('repair.repairTaskOpenBugNoFail'),
         icon: 'none',
       });
     },
@@ -420,7 +420,7 @@ const onSelectEquipment = () => {
     url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
       uni.showToast({
-        title: $t('device.repairTaskOpenEquipmentFail'),
+        title: $t('repair.repairTaskOpenEquipmentFail'),
         icon: 'none',
       });
     },
@@ -495,7 +495,7 @@ const onScanEquipment = () => {
   // uni.navigateTo({
   //   url: '/pages/mine/scan/code',
   //   fail: () => {
-  //     uni.showToast({ title: $t('device.repairTaskScanPending'), icon: 'none' });
+  //     uni.showToast({ title: $t('repair.repairTaskScanPending'), icon: 'none' });
   //   },
   // });
 
@@ -522,7 +522,7 @@ const onScanEquipment = () => {
 
 const onRiskControl = () => {
   openRiskControlEdit(riskList.value, {
-    failToast: $t('device.repairTaskRiskOpenFail'),
+    failToast: $t('repair.repairTaskRiskOpenFail'),
   });
 };
 
@@ -546,12 +546,12 @@ const onInOutConfirm = e => {
 
 const onSelectDepartment = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   if (!form.inOutValue) {
     uni.showToast({
-      title: $t('device.repairTaskSelectInOutFirst'),
+      title: $t('repair.repairTaskSelectInOutFirst'),
       icon: 'none',
     });
     return;
@@ -582,7 +582,7 @@ const onSpecialtyConfirm = e => {
 
 const onSelectMaintainer = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   maintainerPickerShow.value = true;
@@ -602,7 +602,7 @@ const onMaintainerConfirm = users => {
 
 const onSelectSafetyLeader = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   safetyLeaderPickerShow.value = true;
@@ -677,28 +677,28 @@ const onDeleteMaintItem = ({ localKey }) => {
 const validateForm = () => {
   if (!form.equipmentId && !form.equipmentLabel) {
     uni.showToast({
-      title: $t('device.repairTaskValidateEquipment'),
+      title: $t('repair.repairTaskValidateEquipment'),
       icon: 'none',
     });
     return false;
   }
   if (!String(form.maintDesc || '').trim()) {
     uni.showToast({
-      title: $t('device.repairTaskValidateMaintDesc'),
+      title: $t('repair.repairTaskValidateMaintDesc'),
       icon: 'none',
     });
     return false;
   }
   if (!form.inOutValue) {
     uni.showToast({
-      title: $t('device.repairTaskValidateInOut'),
+      title: $t('repair.repairTaskValidateInOut'),
       icon: 'none',
     });
     return false;
   }
   if (!maintainerList.value.length) {
     uni.showToast({
-      title: $t('device.repairTaskValidateMaintainer'),
+      title: $t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
     });
     return false;
@@ -785,13 +785,13 @@ const onSave = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+  uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
   try {
     const payload = buildCreatePayload();
     const res = await API.repair.createRepairTask(payload);
     if (res?.status === 'success') {
       uni.showToast({
-        title: $t('device.repairTaskSaveSuccess'),
+        title: $t('repair.repairTaskSaveSuccess'),
         icon: 'success',
       });
       setTimeout(() => uni.navigateBack(), 800);
@@ -801,7 +801,7 @@ const onSave = async () => {
   } catch (error) {
     console.error('[新建维修单] 保存失败:', error);
     uni.showToast({
-      title: error?.message || error?.msg || $t('device.hazardManage.saveFail'),
+      title: error?.message || error?.msg || $t('repair.hazardManage.saveFail'),
       icon: 'none',
     });
   } finally {
@@ -816,7 +816,7 @@ function initAddRepairPage() {
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
   form.planEndTime = formatDisplayDatetime(tomorrow.getTime());
-  form.inOutLabel = $t('device.repairInOutInternal');
+  form.inOutLabel = $t('repair.repairInOutInternal');
   form.inOutValue = 'NEIBU';
 }
 

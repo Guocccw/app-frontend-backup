@@ -9,7 +9,7 @@
       <view class="rpea-section-title-wrap">
         <view class="rpea-section-bar" />
         <text class="rpea-section-title">{{
-          $t('device.repairPendingExecCompletionSection')
+          $t('repair.repairPendingExecCompletionSection')
         }}</text>
       </view>
       <u-icon
@@ -27,7 +27,7 @@
         <textarea
           v-model="form.completeDesc"
           class="rpea-textarea"
-          :placeholder="$t('device.repairPendingExecCompletionDescPh')"
+          :placeholder="$t('repair.repairPendingExecCompletionDescPh')"
           placeholder-class="rpea-textarea-ph"
           maxlength="200"
           :show-confirm-bar="false"
@@ -64,7 +64,7 @@
         >
           <u-icon name="camera-fill" size="32rpx" color="#006fff" />
           <text class="rpea-media-btn-txt">{{
-            $t('device.repairPendingExecUploadPhoto')
+            $t('repair.repairPendingExecUploadPhoto')
           }}</text>
         </view>
         <view
@@ -75,7 +75,7 @@
         >
           <u-icon name="mic" size="32rpx" color="#006fff" />
           <text class="rpea-media-btn-txt">{{
-            $t('device.repairPendingExecVoiceInput')
+            $t('repair.repairPendingExecVoiceInput')
           }}</text>
         </view>
       </view>
@@ -90,7 +90,7 @@
         <view class="rpea-field-label-row">
           <text class="rpea-required">*</text>
           <text class="rpea-field-label">{{
-            $t('device.repairBatchActualStart')
+            $t('repair.repairBatchActualStart')
           }}</text>
         </view>
         <view class="rpea-field-right">
@@ -98,7 +98,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.actualStartTime }"
           >
-            {{ form.actualStartTime || $t('device.repairTaskPleaseSelect') }}
+            {{ form.actualStartTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
         </view>
@@ -113,7 +113,7 @@
         <view class="rpea-field-label-row">
           <text class="rpea-required">*</text>
           <text class="rpea-field-label">{{
-            $t('device.repairBatchActualEnd')
+            $t('repair.repairBatchActualEnd')
           }}</text>
         </view>
         <view class="rpea-field-right">
@@ -121,7 +121,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.actualEndTime }"
           >
-            {{ form.actualEndTime || $t('device.repairTaskPleaseSelect') }}
+            {{ form.actualEndTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
         </view>

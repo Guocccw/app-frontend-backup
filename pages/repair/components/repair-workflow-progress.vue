@@ -6,7 +6,7 @@
     <view v-else-if="!sections.length" class="rwp-state">
       <u-empty
         mode="list"
-        :text="$t('device.repairPendingExecFlowEmpty')"
+        :text="$t('repair.repairPendingExecFlowEmpty')"
         margin-top="80"
       />
     </view>
@@ -112,10 +112,10 @@ const sections = ref([]);
 const expandedMap = reactive({});
 
 const sectionTitleMap = computed(() => ({
-  PATROL: $t('device.repairFlowSourcePatrol'),
-  BUGREPORT: $t('device.repairFlowSourceBugReport'),
-  INSPECTPLAN: $t('device.repairFlowSourceInspectPlan'),
-  INSPECTWORK: $t('device.repairFlowSourceInspectWork'),
+  PATROL: $t('repair.repairFlowSourcePatrol'),
+  BUGREPORT: $t('repair.repairFlowSourceBugReport'),
+  INSPECTPLAN: $t('repair.repairFlowSourceInspectPlan'),
+  INSPECTWORK: $t('repair.repairFlowSourceInspectWork'),
 }));
 
 const isSectionExpanded = source => expandedMap[source] !== false;
@@ -157,7 +157,7 @@ const loadProgress = async () => {
   } catch (err) {
     console.error('[repair-workflow-progress] load failed', err);
     sections.value = [];
-    uni.showToast({ title: $t('device.repairFlowLoadFail'), icon: 'none' });
+    uni.showToast({ title: $t('repair.repairFlowLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

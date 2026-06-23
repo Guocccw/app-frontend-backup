@@ -4,7 +4,7 @@
       <view class="rpea-field-label-row">
         <text class="rpea-required">*</text>
         <text class="rpea-field-label">{{
-          $t('device.repairTaskEquipment')
+          $t('repair.repairTaskEquipment')
         }}</text>
       </view>
       <text class="rpea-field-value">{{ form.equipmentLabel || '—' }}</text>
@@ -12,7 +12,7 @@
     <view class="rpea-field rpea-field--summary rpea-field--block">
       <view class="rpea-field-block-head">
         <text class="rpea-field-label">{{
-          $t('device.repairTaskMaintDesc')
+          $t('repair.repairTaskMaintDesc')
         }}</text>
         <repair-risk-control-entry @click="onRiskControl" />
       </view>

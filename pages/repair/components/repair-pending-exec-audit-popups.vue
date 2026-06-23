@@ -10,7 +10,7 @@
 
   <org-account-picker-popup
     :show="safetyLeaderPickerShow"
-    :title="$t('device.repairTaskSafetyLeader')"
+    :title="$t('repair.repairTaskSafetyLeader')"
     :default-user="safetyLeaderDefaultUser"
     @close="safetyLeaderPickerShow = false"
     @confirm="onSafetyLeaderConfirm"

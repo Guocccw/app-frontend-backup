@@ -2,7 +2,7 @@
   <view v-if="manHourList.length" class="rpea-manhour-section">
     <view class="rpea-manhour-bar">
       <text class="rpea-manhour-bar-title">{{
-        $t('device.repairPendingExecManHourSection')
+        $t('repair.repairPendingExecManHourSection')
       }}</text>
     </view>
     <view class="rpea-manhour-body">
@@ -17,7 +17,7 @@
           class="rpea-input"
           type="digit"
           maxlength="10"
-          :placeholder="$t('device.repairTaskPleaseEnter')"
+          :placeholder="$t('repair.repairTaskPleaseEnter')"
           placeholder-class="rpea-input-ph"
         />
       </view>

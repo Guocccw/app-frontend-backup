@@ -14,10 +14,10 @@
           :hover-stay-time="100"
           @click="onCancel"
         >
-          {{ $t('device.orgAccountPickerCancel') }}
+          {{ $t('repair.orgAccountPickerCancel') }}
         </text>
         <text class="oap-head-title">{{
-          title || $t('device.repairTaskSafetyLeader')
+          title || $t('repair.repairTaskSafetyLeader')
         }}</text>
         <text
           class="oap-head-btn oap-head-btn--confirm"
@@ -25,7 +25,7 @@
           :hover-stay-time="100"
           @click="onConfirm"
         >
-          {{ $t('device.orgAccountPickerConfirm') }}
+          {{ $t('repair.orgAccountPickerConfirm') }}
         </text>
       </view>
 
@@ -35,7 +35,7 @@
           v-model="searchValue"
           class="oap-search-input"
           type="text"
-          :placeholder="$t('device.orgAccountPickerSearchPh')"
+          :placeholder="$t('repair.orgAccountPickerSearchPh')"
           placeholder-class="oap-search-ph"
           confirm-type="search"
           @input="onSearchInput"
@@ -90,7 +90,7 @@
               $t('common.loading')
             }}</view>
             <view v-else-if="!displaySections.length" class="oap-empty">{{
-              $t('device.orgAccountPickerEmpty')
+              $t('repair.orgAccountPickerEmpty')
             }}</view>
             <template v-else>
               <view
@@ -233,7 +233,7 @@ const orgName = computed(
 const depListData = computed(() => {
   const root = {
     id: orgId.value,
-    depName: orgName.value || $t('device.orgAccountPickerOrgRoot'),
+    depName: orgName.value || $t('repair.orgAccountPickerOrgRoot'),
   };
   return [root].concat(
     depList.value.map(item => ({
@@ -425,7 +425,7 @@ const loadWithoutDeptUsers = async () => {
     displaySections.value = [];
     indexList.value = [];
     uni.showToast({
-      title: $t('device.orgAccountPickerLoadFail'),
+      title: $t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -478,7 +478,7 @@ const loadDepUsers = async depId => {
     displaySections.value = [];
     indexList.value = [];
     uni.showToast({
-      title: $t('device.orgAccountPickerLoadFail'),
+      title: $t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -541,7 +541,7 @@ const searchAccounts = async () => {
     console.warn('[org-account-picker] searchAccounts failed:', error);
     displaySections.value = [];
     uni.showToast({
-      title: $t('device.orgAccountPickerLoadFail'),
+      title: $t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -618,7 +618,7 @@ watch(
     if (visible) {
       if (!orgId.value) {
         uni.showToast({
-          title: $t('device.repairTaskOrgMissing'),
+          title: $t('repair.repairTaskOrgMissing'),
           icon: 'none',
         });
         emit('close');

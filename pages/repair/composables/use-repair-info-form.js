@@ -49,7 +49,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   const serviceDeptPickerShow = ref(false);
 
   const maintItemCountText = computed(() =>
-    $t('device.repairTaskMaintItemAdded', { count: maintItems.value.length })
+    $t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
   );
 
   const serviceDeptPickerMode = computed(() =>
@@ -106,7 +106,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   const onSelectBugReport = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
       return;
     }
     const selectedId = form.bugReportId || '';
@@ -114,7 +114,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
       url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: $t('device.repairTaskOpenBugNoFail'),
+          title: $t('repair.repairTaskOpenBugNoFail'),
           icon: 'none',
         });
       },
@@ -127,7 +127,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: $t('device.repairTaskOpenEquipmentFail'),
+          title: $t('repair.repairTaskOpenEquipmentFail'),
           icon: 'none',
         });
       },
@@ -188,7 +188,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   const onRiskControl = () => {
     const status = taskDetail.value?.status || 'XINJIAN';
     openRiskControlByStatus(status, riskList.value, {
-      failToast: $t('device.repairTaskRiskOpenFail'),
+      failToast: $t('repair.repairTaskRiskOpenFail'),
     });
   };
 
@@ -212,12 +212,12 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   const onSelectDepartment = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
       return;
     }
     if (!form.inOutValue) {
       uni.showToast({
-        title: $t('device.repairTaskSelectInOutFirst'),
+        title: $t('repair.repairTaskSelectInOutFirst'),
         icon: 'none',
       });
       return;
@@ -248,7 +248,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   const onSelectMaintainer = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
       return;
     }
     maintainerPickerShow.value = true;
@@ -268,7 +268,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   const onSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
       return;
     }
     safetyLeaderPickerShow.value = true;

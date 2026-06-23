@@ -7,7 +7,7 @@
           <view class="rpaa-field-label-row">
             <text class="rpaa-required">*</text>
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskEquipment')
+              $t('repair.repairTaskEquipment')
             }}</text>
           </view>
           <text class="rpaa-field-value">{{ form.equipmentLabel || '—' }}</text>
@@ -15,7 +15,7 @@
         <view class="rpaa-field rpaa-field--summary rpaa-field--block">
           <view class="rpaa-field-block-head">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskMaintDesc')
+              $t('repair.repairTaskMaintDesc')
             }}</text>
             <repair-risk-control-entry @click="onRiskControl" />
           </view>
@@ -32,7 +32,7 @@
           <view class="rpaa-section-title-wrap">
             <view class="rpaa-section-bar" />
             <text class="rpaa-section-title">{{
-              $t('device.repairTaskRepairSection')
+              $t('repair.repairTaskRepairSection')
             }}</text>
           </view>
           <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -41,13 +41,13 @@
         <view v-if="repairSectionExpanded" class="rpaa-section-body">
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskInOut')
+              $t('repair.repairTaskInOut')
             }}</text>
             <text class="rpaa-field-value">{{ form.inOutLabel || '—' }}</text>
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskServiceDept')
+              $t('repair.repairTaskServiceDept')
             }}</text>
             <text class="rpaa-field-value">{{
               form.serviceDeptLabel || '—'
@@ -55,7 +55,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskSpecialty')
+              $t('repair.repairTaskSpecialty')
             }}</text>
             <text class="rpaa-field-value">{{
               form.specialtyLabel || '—'
@@ -63,7 +63,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairPendingExecMaintLeader')
+              $t('repair.repairPendingExecMaintLeader')
             }}</text>
             <text class="rpaa-field-value">{{
               form.maintLeaderLabel || '—'
@@ -71,7 +71,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskMaintainer')
+              $t('repair.repairTaskMaintainer')
             }}</text>
             <text class="rpaa-field-value">{{
               form.maintainerLabel || '—'
@@ -79,7 +79,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskSafetyLeader')
+              $t('repair.repairTaskSafetyLeader')
             }}</text>
             <text class="rpaa-field-value">{{
               form.safetyLeaderLabel || '—'
@@ -87,7 +87,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskCooperateStaff')
+              $t('repair.repairTaskCooperateStaff')
             }}</text>
             <text class="rpaa-field-value" :class="{ 'rpaa-field-value--empty': !form.cooperateStaff }">
               {{ form.cooperateStaff || '—' }}
@@ -95,7 +95,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairPendingExecDelayDesc')
+              $t('repair.repairPendingExecDelayDesc')
             }}</text>
             <text class="rpaa-field-value" :class="{ 'rpaa-field-value--empty': !form.delayDescription }">
               {{ form.delayDescription || '—' }}
@@ -103,7 +103,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskPlanStart')
+              $t('repair.repairTaskPlanStart')
             }}</text>
             <text class="rpaa-field-value">{{
               form.planStartTime || '—'
@@ -111,7 +111,7 @@
           </view>
           <view class="rpaa-field">
             <text class="rpaa-field-label">{{
-              $t('device.repairTaskPlanEnd')
+              $t('repair.repairTaskPlanEnd')
             }}</text>
             <text class="rpaa-field-value">{{ form.planEndTime || '—' }}</text>
           </view>
@@ -125,7 +125,7 @@
           <view class="rpaa-section-title-wrap">
             <view class="rpaa-section-bar" />
             <text class="rpaa-section-title">{{
-              $t('device.repairPendingExecCompletionSection')
+              $t('repair.repairPendingExecCompletionSection')
             }}</text>
           </view>
           <u-icon :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -155,7 +155,7 @@
           <view v-if="maintItems.length" class="rpaa-maint-block">
             <view class="rpaa-maint-block-head">
               <text class="rpaa-maint-block-title">{{
-                $t('device.repairPendingExecMaintItemSection')
+                $t('repair.repairPendingExecMaintItemSection')
               }}</text>
               <text class="rpaa-maint-block-count">{{
                 maintItemCountText
@@ -164,7 +164,7 @@
             <view v-for="item in maintItems" :key="item.localKey" class="rpaa-maint-card">
               <view class="rpaa-maint-card-row">
                 <text class="rpaa-maint-card-label">{{
-                  $t('device.repairTaskMaintItemName')
+                  $t('repair.repairTaskMaintItemName')
                 }}</text>
                 <text class="rpaa-maint-card-value">{{
                   item.itemName || '—'
@@ -172,7 +172,7 @@
               </view>
               <view class="rpaa-maint-card-row">
                 <text class="rpaa-maint-card-label">{{
-                  $t('device.repairTaskMaintItemQaStandard')
+                  $t('repair.repairTaskMaintItemQaStandard')
                 }}</text>
                 <text class="rpaa-maint-card-value">{{
                   item.qaStandard || '—'
@@ -180,7 +180,7 @@
               </view>
               <view class="rpaa-maint-card-row">
                 <text class="rpaa-maint-card-label">{{
-                  $t('device.repairTaskMaintItemWorkerCount')
+                  $t('repair.repairTaskMaintItemWorkerCount')
                 }}</text>
                 <text class="rpaa-maint-card-value">{{
                   item.workerCount || '—'
@@ -188,7 +188,7 @@
               </view>
               <view class="rpaa-maint-card-row">
                 <text class="rpaa-maint-card-label">{{
-                  $t('device.repairTaskMaintItemWorkHour')
+                  $t('repair.repairTaskMaintItemWorkHour')
                 }}</text>
                 <text class="rpaa-maint-card-value">{{
                   formatWorkHour(item.workHour)
@@ -208,7 +208,7 @@
           <!-- 工时填报 -->
           <view v-if="manHourList.length" class="rpaa-manhour-block">
             <text class="rpaa-manhour-block-title">{{
-              $t('device.repairPendingExecManHourSection')
+              $t('repair.repairPendingExecManHourSection')
             }}</text>
             <view v-for="(row, rowIdx) in manHourList" :key="row.localKey" class="rpaa-manhour-row">
               <text class="rpaa-manhour-label">{{
@@ -229,7 +229,7 @@
           <view class="rpaa-section-title-wrap">
             <view class="rpaa-section-bar" />
             <text class="rpaa-section-title">{{
-              $t('device.repairPendingAcceptSection')
+              $t('repair.repairPendingAcceptSection')
             }}</text>
           </view>
           <u-icon :name="acceptSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -238,7 +238,7 @@
         <view v-if="acceptSectionExpanded" class="rpaa-section-body rpaa-section-body--completion">
           <view class="rpaa-completion-input">
             <textarea v-model="form.acceptDesc" class="rpaa-textarea"
-              :placeholder="$t('device.repairPendingAcceptDescPh')" placeholder-class="rpaa-textarea-ph" maxlength="200"
+              :placeholder="$t('repair.repairPendingAcceptDescPh')" placeholder-class="rpaa-textarea-ph" maxlength="200"
               :show-confirm-bar="false" :auto-height="false" />
             <view v-if="form.acceptImages.length" class="rpaa-images">
               <view v-for="(img, imgIdx) in form.acceptImages" :key="imgIdx" class="rpaa-image-wrap">
@@ -255,14 +255,14 @@
               @click="onChooseAcceptImage">
               <u-icon name="camera-fill" size="32rpx" color="#006fff" />
               <text class="rpaa-media-btn-txt">{{
-                $t('device.repairPendingExecUploadPhoto')
+                $t('repair.repairPendingExecUploadPhoto')
               }}</text>
             </view>
             <view class="rpaa-media-btn" hover-class="rpaa-media-btn--hover" :hover-stay-time="100"
               @click="onRecordAcceptVoice">
               <u-icon name="mic" size="32rpx" color="#006fff" />
               <text class="rpaa-media-btn-txt">{{
-                $t('device.repairPendingExecVoiceInput')
+                $t('repair.repairPendingExecVoiceInput')
               }}</text>
             </view>
           </view>

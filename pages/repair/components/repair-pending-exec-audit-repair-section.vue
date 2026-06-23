@@ -9,7 +9,7 @@
       <view class="rpea-section-title-wrap">
         <view class="rpea-section-bar" />
         <text class="rpea-section-title">{{
-          $t('device.repairTaskRepairSection')
+          $t('repair.repairTaskRepairSection')
         }}</text>
       </view>
       <u-icon
@@ -21,30 +21,30 @@
 
     <view v-if="repairSectionExpanded" class="rpea-section-body">
       <view class="rpea-field">
-        <text class="rpea-field-label">{{ $t('device.repairTaskInOut') }}</text>
+        <text class="rpea-field-label">{{ $t('repair.repairTaskInOut') }}</text>
         <text class="rpea-field-value">{{ form.inOutLabel || '—' }}</text>
       </view>
       <view class="rpea-field">
         <text class="rpea-field-label">{{
-          $t('device.repairTaskServiceDept')
+          $t('repair.repairTaskServiceDept')
         }}</text>
         <text class="rpea-field-value">{{ form.serviceDeptLabel || '—' }}</text>
       </view>
       <view class="rpea-field">
         <text class="rpea-field-label">{{
-          $t('device.repairTaskSpecialty')
+          $t('repair.repairTaskSpecialty')
         }}</text>
         <text class="rpea-field-value">{{ form.specialtyLabel || '—' }}</text>
       </view>
       <view class="rpea-field">
         <text class="rpea-field-label">{{
-          $t('device.repairPendingExecMaintLeader')
+          $t('repair.repairPendingExecMaintLeader')
         }}</text>
         <text class="rpea-field-value">{{ form.maintLeaderLabel || '—' }}</text>
       </view>
       <view class="rpea-field">
         <text class="rpea-field-label">{{
-          $t('device.repairTaskMaintainer')
+          $t('repair.repairTaskMaintainer')
         }}</text>
         <text class="rpea-field-value">{{ form.maintainerLabel || '—' }}</text>
       </view>
@@ -55,34 +55,34 @@
         @click="onSelectSafetyLeader"
       >
         <text class="rpea-field-label">{{
-          $t('device.repairTaskSafetyLeader')
+          $t('repair.repairTaskSafetyLeader')
         }}</text>
         <view class="rpea-field-right">
           <text
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.safetyLeaderLabel }"
           >
-            {{ form.safetyLeaderLabel || $t('device.repairTaskPleaseSelect') }}
+            {{ form.safetyLeaderLabel || $t('repair.repairTaskPleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
         </view>
       </view>
       <view class="rpea-field">
         <text class="rpea-field-label">{{
-          $t('device.repairTaskCooperateStaff')
+          $t('repair.repairTaskCooperateStaff')
         }}</text>
         <input
           v-model="form.cooperateStaff"
           class="rpea-input"
           type="text"
           maxlength="20"
-          :placeholder="$t('device.repairTaskCooperateStaffPh')"
+          :placeholder="$t('repair.repairTaskCooperateStaffPh')"
           placeholder-class="rpea-input-ph"
         />
       </view>
       <view class="rpea-field">
         <text class="rpea-field-label">{{
-          $t('device.repairPendingExecDelayDesc')
+          $t('repair.repairPendingExecDelayDesc')
         }}</text>
         <text
           class="rpea-field-value"
@@ -98,14 +98,14 @@
         @click="openDatetimePicker('planStartTime')"
       >
         <text class="rpea-field-label">{{
-          $t('device.repairTaskPlanStart')
+          $t('repair.repairTaskPlanStart')
         }}</text>
         <view class="rpea-field-right">
           <text
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.planStartTime }"
           >
-            {{ form.planStartTime || $t('device.repairTaskPleaseSelect') }}
+            {{ form.planStartTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
         </view>
@@ -116,13 +116,13 @@
         :hover-stay-time="100"
         @click="openDatetimePicker('planEndTime')"
       >
-        <text class="rpea-field-label">{{ $t('device.repairTaskPlanEnd') }}</text>
+        <text class="rpea-field-label">{{ $t('repair.repairTaskPlanEnd') }}</text>
         <view class="rpea-field-right">
           <text
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.planEndTime }"
           >
-            {{ form.planEndTime || $t('device.repairTaskPleaseSelect') }}
+            {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
         </view>

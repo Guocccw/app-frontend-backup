@@ -19,7 +19,7 @@
           <view class="rp-batch-field-label-row">
             <text class="rp-batch-required">*</text>
             <text class="rp-batch-field-label">{{
-              $t('device.repairTaskMaintainer')
+              $t('repair.repairTaskMaintainer')
             }}</text>
           </view>
           <view class="rp-batch-field-right">
@@ -29,7 +29,7 @@
                 'rp-batch-field-value--empty': !maintainerLabel,
               }"
             >
-              {{ maintainerLabel || $t('device.repairTaskPleaseSelect') }}
+              {{ maintainerLabel || $t('repair.repairTaskPleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
           </view>
@@ -41,7 +41,7 @@
           @click="$emit('select-safety-leader')"
         >
           <text class="rp-batch-field-label">{{
-            $t('device.repairTaskSafetyLeader')
+            $t('repair.repairTaskSafetyLeader')
           }}</text>
           <view class="rp-batch-field-right">
             <text
@@ -50,21 +50,21 @@
                 'rp-batch-field-value--empty': !safetyLeaderLabel,
               }"
             >
-              {{ safetyLeaderLabel || $t('device.repairTaskPleaseSelect') }}
+              {{ safetyLeaderLabel || $t('repair.repairTaskPleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
           </view>
         </view>
         <view class="rp-batch-field">
           <text class="rp-batch-field-label">{{
-            $t('device.repairTaskCooperateStaff')
+            $t('repair.repairTaskCooperateStaff')
           }}</text>
           <input
             :value="formData.cooperateWithStaff"
             class="rp-batch-input"
             type="text"
             maxlength="20"
-            :placeholder="$t('device.repairTaskCooperateStaffPh')"
+            :placeholder="$t('repair.repairTaskCooperateStaffPh')"
             placeholder-class="rp-batch-input-ph"
             @input="onCooperateInput"
           />
@@ -74,12 +74,12 @@
       <template v-else-if="batchType === 'finished'">
         <view class="rp-batch-field rp-batch-field--block">
           <text class="rp-batch-field-label">{{
-            $t('device.repairBatchCompleteDesc')
+            $t('repair.repairBatchCompleteDesc')
           }}</text>
           <textarea
             :value="formData.completeDesc"
             class="rp-batch-textarea"
-            :placeholder="$t('device.repairPendingExecCompletionDescPh')"
+            :placeholder="$t('repair.repairPendingExecCompletionDescPh')"
             placeholder-class="rp-batch-textarea-ph"
             maxlength="512"
             :show-confirm-bar="false"
@@ -95,7 +95,7 @@
           <view class="rp-batch-field-label-row">
             <text class="rp-batch-required">*</text>
             <text class="rp-batch-field-label">{{
-              $t('device.repairBatchActualStart')
+              $t('repair.repairBatchActualStart')
             }}</text>
           </view>
           <view class="rp-batch-field-right">
@@ -105,7 +105,7 @@
                 'rp-batch-field-value--empty': !actualStartText,
               }"
             >
-              {{ actualStartText || $t('device.repairTaskPleaseSelect') }}
+              {{ actualStartText || $t('repair.repairTaskPleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
           </view>
@@ -119,7 +119,7 @@
           <view class="rp-batch-field-label-row">
             <text class="rp-batch-required">*</text>
             <text class="rp-batch-field-label">{{
-              $t('device.repairBatchActualEnd')
+              $t('repair.repairBatchActualEnd')
             }}</text>
           </view>
           <view class="rp-batch-field-right">
@@ -127,7 +127,7 @@
               class="rp-batch-field-value"
               :class="{ 'rp-batch-field-value--empty': !actualEndText }"
             >
-              {{ actualEndText || $t('device.repairTaskPleaseSelect') }}
+              {{ actualEndText || $t('repair.repairTaskPleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
           </view>
@@ -137,12 +137,12 @@
       <template v-else-if="batchType === 'delay'">
         <view class="rp-batch-field rp-batch-field--block">
           <text class="rp-batch-field-label">{{
-            $t('device.repairBatchDelayDesc')
+            $t('repair.repairBatchDelayDesc')
           }}</text>
           <textarea
             :value="formData.delayDescription"
             class="rp-batch-textarea"
-            :placeholder="$t('device.repairPendingExecDelayDesc')"
+            :placeholder="$t('repair.repairPendingExecDelayDesc')"
             placeholder-class="rp-batch-textarea-ph"
             maxlength="200"
             :show-confirm-bar="false"
@@ -170,7 +170,7 @@
           @click="$emit('confirm')"
         >
           <text class="rp-batch-dialog-btn-txt">{{
-            $t('device.repairConfirm')
+            $t('repair.repairConfirm')
           }}</text>
         </view>
       </view>

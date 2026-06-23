@@ -9,7 +9,7 @@
     <view class="rtip">
       <view class="rtip-head">
         <text class="rtip-title">{{
-          $t('device.repairTaskMaintItemPopupTitle')
+          $t('repair.repairTaskMaintItemPopupTitle')
         }}</text>
         <view
           class="rtip-close"
@@ -26,7 +26,7 @@
           <view class="rtip-label-row">
             <text class="rtip-required">*</text>
             <text class="rtip-label">{{
-              $t('device.repairTaskMaintItemName')
+              $t('repair.repairTaskMaintItemName')
             }}</text>
           </view>
           <view class="rtip-name-right">
@@ -35,7 +35,7 @@
               class="rtip-input"
               type="text"
               maxlength="100"
-              :placeholder="$t('device.repairTaskPleaseEnter')"
+              :placeholder="$t('repair.repairTaskPleaseEnter')"
               placeholder-class="rtip-input-ph"
             />
             <view
@@ -52,42 +52,42 @@
 
         <view class="rtip-field">
           <text class="rtip-label">{{
-            $t('device.repairTaskMaintItemQaStandard')
+            $t('repair.repairTaskMaintItemQaStandard')
           }}</text>
           <input
             v-model="draft.qaStandard"
             class="rtip-input"
             type="text"
             maxlength="200"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rtip-input-ph"
           />
         </view>
 
         <view class="rtip-field">
           <text class="rtip-label">{{
-            $t('device.repairTaskMaintItemWorkerCount')
+            $t('repair.repairTaskMaintItemWorkerCount')
           }}</text>
           <input
             v-model="draft.workerCount"
             class="rtip-input"
             type="digit"
             maxlength="10"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rtip-input-ph"
           />
         </view>
 
         <view class="rtip-field">
           <text class="rtip-label">{{
-            $t('device.repairTaskMaintItemWorkHour')
+            $t('repair.repairTaskMaintItemWorkHour')
           }}</text>
           <input
             v-model="draft.workHour"
             class="rtip-input"
             type="digit"
             maxlength="10"
-            :placeholder="$t('device.repairTaskPleaseEnter')"
+            :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rtip-input-ph"
           />
         </view>
@@ -97,11 +97,11 @@
           <view class="rtip-material-table">
             <view class="rtip-material-thead">
               <text class="rtip-material-th rtip-material-th--left">{{
-                $t('device.repairTaskMaintItemMaterialCol')
+                $t('repair.repairTaskMaintItemMaterialCol')
               }}</text>
               <view class="rtip-material-vline" />
               <text class="rtip-material-th rtip-material-th--right">{{
-                $t('device.repairTaskMaintItemMaterialQty')
+                $t('repair.repairTaskMaintItemMaterialQty')
               }}</text>
             </view>
 
@@ -133,7 +133,7 @@
                   >
                     {{
                       mat.materialName ||
-                      $t('device.repairTaskMaintItemSelectMaterial')
+                      $t('repair.repairTaskMaintItemSelectMaterial')
                     }}
                   </text>
                 </view>
@@ -163,7 +163,7 @@
                   <text class="rtip-material-icon-txt">+</text>
                 </view>
                 <text class="rtip-material-add-txt">{{
-                  $t('device.repairTaskMaintItemAddMaterial')
+                  $t('repair.repairTaskMaintItemAddMaterial')
                 }}</text>
               </view>
               <view class="rtip-material-vline" />
@@ -181,7 +181,7 @@
           @click="onSave"
         >
           <text class="rtip-save-btn-txt">{{
-            $t('device.repairTaskSave')
+            $t('repair.repairTaskSave')
           }}</text>
         </view>
       </view>
@@ -349,7 +349,7 @@ const onSelectMaterial = matIdx => {
     info.orgUnit?.orgId ||
     '';
   if (!orgId) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   const row = draft.taskMaterialList[matIdx];
@@ -358,7 +358,7 @@ const onSelectMaterial = matIdx => {
     url: `/pages/repair/select-material?orgId=${orgId}&matIndex=${matIdx}&selectedId=${selectedId}`,
     fail: () => {
       uni.showToast({
-        title: $t('device.repairTaskSelectMaterialOpenFail'),
+        title: $t('repair.repairTaskSelectMaterialOpenFail'),
         icon: 'none',
       });
     },
@@ -398,7 +398,7 @@ function normalizeMaterials() {
 const onSave = () => {
   if (!String(draft.itemName || '').trim()) {
     uni.showToast({
-      title: $t('device.repairTaskMaintItemValidateName'),
+      title: $t('repair.repairTaskMaintItemValidateName'),
       icon: 'none',
     });
     return;

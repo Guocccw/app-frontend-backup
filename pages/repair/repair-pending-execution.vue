@@ -1,7 +1,7 @@
 <template>
   <view class="rpe-page" :class="{ 'rpe-page--footer': showWorkflowFooter }">
     <custom-nav-bar
-      :title="$t('device.repairTaskAddTitle')"
+      :title="$t('repair.repairTaskAddTitle')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -25,7 +25,7 @@
       v-if="!pageLoading"
       :workflow-buttons="workflowButtons"
       :show-transfer="canShowTransfer"
-      :transfer-label="$t('device.repairPendingExecTransfer')"
+      :transfer-label="$t('repair.repairPendingExecTransfer')"
       @transfer="onTransfer"
       @workflow-click="onWorkflowApprove"
       @reject-confirm="onWorkflowRejectConfirm"
@@ -34,7 +34,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('device.repairPendingExecTransferMaintainer')"
+      :title="$t('repair.repairPendingExecTransferMaintainer')"
       multiple
       :default-user="transferDefaultUsers"
       @close="transferPickerShow = false"

@@ -3,7 +3,7 @@
     <view class="rp-filter-popup">
       <view class="rp-filter-popup-header">
         <text class="rp-filter-popup-title">{{
-          $t('device.repairFilterTitle')
+          $t('repair.repairFilterTitle')
         }}</text>
         <view
           class="rp-filter-popup-close"
@@ -18,7 +18,7 @@
         <view class="rp-filter-section-head">
           <view class="rp-filter-section-bar" />
           <text class="rp-filter-section-title">{{
-            $t('device.repairFilterStatus')
+            $t('repair.repairFilterStatus')
           }}</text>
         </view>
         <view class="rp-filter-tags">
@@ -58,7 +58,7 @@
           @click="$emit('confirm')"
         >
           <text class="rp-filter-btn-confirm-txt">{{
-            $t('device.repairConfirm')
+            $t('repair.repairConfirm')
           }}</text>
         </view>
       </view>

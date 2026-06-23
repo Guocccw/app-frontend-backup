@@ -8,7 +8,7 @@
           <view class="ar-section-title-wrap">
             <view class="ar-section-bar" />
             <text class="ar-section-title">{{
-              $t('device.repairTaskHazardSection')
+              $t('repair.repairTaskHazardSection')
             }}</text>
           </view>
           <u-icon :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -18,7 +18,7 @@
           <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
             @click="onSelectBugReport">
             <text class="ar-field-label">{{
-              $t('device.repairTaskBugNo')
+              $t('repair.repairTaskBugNo')
             }}</text>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{
@@ -26,7 +26,7 @@
                 'ar-field-value--link': form.bugReportLabel,
               }">
                 {{
-                  form.bugReportLabel || $t('device.repairTaskPleaseSelect')
+                  form.bugReportLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -37,7 +37,7 @@
             <view class="ar-field-label-row">
               <text class="ar-required">*</text>
               <text class="ar-field-label">{{
-                $t('device.repairTaskEquipment')
+                $t('repair.repairTaskEquipment')
               }}</text>
             </view>
             <view class="ar-field-value-wrap">
@@ -46,7 +46,7 @@
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.equipmentLabel }">
                   {{
                     form.equipmentLabel ||
-                    $t('device.repairTaskEquipmentPlaceholder')
+                    $t('repair.repairTaskEquipmentPlaceholder')
                   }}
                 </text>
               </view>
@@ -62,12 +62,12 @@
               <view class="ar-field-label-row">
                 <text class="ar-required">*</text>
                 <text class="ar-field-label">{{
-                  $t('device.repairTaskMaintDesc')
+                  $t('repair.repairTaskMaintDesc')
                 }}</text>
               </view>
               <repair-risk-control-entry @click="onRiskControl" />
             </view>
-            <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('device.repairTaskMaintDescPh')"
+            <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('repair.repairTaskMaintDescPh')"
               placeholder-class="ar-textarea-ph" maxlength="200" :show-confirm-bar="false" :auto-height="false" />
           </view>
         </view>
@@ -80,7 +80,7 @@
           <view class="ar-section-title-wrap">
             <view class="ar-section-bar" />
             <text class="ar-section-title">{{
-              $t('device.repairTaskRepairSection')
+              $t('repair.repairTaskRepairSection')
             }}</text>
           </view>
           <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
@@ -92,12 +92,12 @@
             <view class="ar-field-label-row">
               <text class="ar-required">*</text>
               <text class="ar-field-label">{{
-                $t('device.repairTaskInOut')
+                $t('repair.repairTaskInOut')
               }}</text>
             </view>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.inOutLabel }">
-                {{ form.inOutLabel || $t('device.repairTaskPleaseSelect') }}
+                {{ form.inOutLabel || $t('repair.repairTaskPleaseSelect') }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
             </view>
@@ -106,12 +106,12 @@
           <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
             @click="onSelectDepartment">
             <text class="ar-field-label">{{
-              $t('device.repairTaskServiceDept')
+              $t('repair.repairTaskServiceDept')
             }}</text>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.serviceDeptLabel }">
                 {{
-                  form.serviceDeptLabel || $t('device.repairTaskPleaseSelect')
+                  form.serviceDeptLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -121,12 +121,12 @@
           <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
             @click="openSpecialtyPicker">
             <text class="ar-field-label">{{
-              $t('device.repairTaskSpecialty')
+              $t('repair.repairTaskSpecialty')
             }}</text>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.specialtyLabel }">
                 {{
-                  form.specialtyLabel || $t('device.repairTaskPleaseSelect')
+                  form.specialtyLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -138,13 +138,13 @@
             <view class="ar-field-label-row">
               <text class="ar-required">*</text>
               <text class="ar-field-label">{{
-                $t('device.repairTaskMaintainer')
+                $t('repair.repairTaskMaintainer')
               }}</text>
             </view>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.maintainerLabel }">
                 {{
-                  form.maintainerLabel || $t('device.repairTaskPleaseSelect')
+                  form.maintainerLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -154,13 +154,13 @@
           <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
             @click="onSelectSafetyLeader">
             <text class="ar-field-label">{{
-              $t('device.repairTaskSafetyLeader')
+              $t('repair.repairTaskSafetyLeader')
             }}</text>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }">
                 {{
                   form.safetyLeaderLabel ||
-                  $t('device.repairTaskPleaseSelect')
+                  $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -169,21 +169,21 @@
 
           <view class="ar-field">
             <text class="ar-field-label">{{
-              $t('device.repairTaskCooperateStaff')
+              $t('repair.repairTaskCooperateStaff')
             }}</text>
             <input v-model="form.cooperateStaff" class="ar-input" type="text" maxlength="20"
-              :placeholder="$t('device.repairTaskCooperateStaffPh')" placeholder-class="ar-input-ph" />
+              :placeholder="$t('repair.repairTaskCooperateStaffPh')" placeholder-class="ar-input-ph" />
           </view>
 
           <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
             @click="openDatetimePicker('planStartTime')">
             <text class="ar-field-label">{{
-              $t('device.repairTaskPlanStart')
+              $t('repair.repairTaskPlanStart')
             }}</text>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planStartTime }">
                 {{
-                  form.planStartTime || $t('device.repairTaskPleaseSelect')
+                  form.planStartTime || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -193,11 +193,11 @@
           <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
             @click="openDatetimePicker('planEndTime')">
             <text class="ar-field-label">{{
-              $t('device.repairTaskPlanEnd')
+              $t('repair.repairTaskPlanEnd')
             }}</text>
             <view class="ar-field-right">
               <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planEndTime }">
-                {{ form.planEndTime || $t('device.repairTaskPleaseSelect') }}
+                {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
             </view>
@@ -210,14 +210,14 @@
         <view class="ar-maint-bar">
           <view class="ar-maint-bar-left">
             <text class="ar-maint-bar-title">{{
-              $t('device.repairTaskMaintItemList')
+              $t('repair.repairTaskMaintItemList')
             }}</text>
             <text class="ar-maint-bar-count">{{ maintItemCountText }}</text>
           </view>
           <view class="ar-maint-add-btn" hover-class="ar-maint-add-btn--hover" :hover-stay-time="100"
             @click="onAddMaintItems">
             <text class="ar-maint-add-btn-txt">{{
-              $t('device.repairTaskSelectMaintItems')
+              $t('repair.repairTaskSelectMaintItems')
             }}</text>
           </view>
         </view>
@@ -231,13 +231,13 @@
                 item.qaStandard
               }}</text>
               <text class="ar-maint-item-meta">
-                {{ $t('device.repairTaskMaintItemWorkerCount') }}
+                {{ $t('repair.repairTaskMaintItemWorkerCount') }}
                 {{ item.workerCount || '1' }} ·
-                {{ $t('device.repairTaskMaintItemWorkHour') }}
+                {{ $t('repair.repairTaskMaintItemWorkHour') }}
                 {{ item.workHour || '—' }}
                 <template v-if="item.taskMaterialList && item.taskMaterialList.length">
                   · {{ item.taskMaterialList.length
-                  }}{{ $t('device.repairTaskMaintItemMaterialUnit') }}
+                  }}{{ $t('repair.repairTaskMaintItemMaterialUnit') }}
                 </template>
               </text>
             </view>
@@ -266,7 +266,7 @@
   <org-account-picker-popup :show="safetyLeaderPickerShow" :default-user="safetyLeaderDefaultUser"
     @close="safetyLeaderPickerShow = false" @confirm="onSafetyLeaderConfirm" />
 
-  <org-account-picker-popup :show="maintainerPickerShow" :title="$t('device.repairTaskMaintainer')" multiple
+  <org-account-picker-popup :show="maintainerPickerShow" :title="$t('repair.repairTaskMaintainer')" multiple
     :default-user="maintainerDefaultUsers" @close="maintainerPickerShow = false" @confirm="onMaintainerConfirm" />
 
   <service-dept-picker-popup :show="serviceDeptPickerShow" :mode="serviceDeptPickerMode"

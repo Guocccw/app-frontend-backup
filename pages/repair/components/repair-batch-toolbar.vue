@@ -11,7 +11,7 @@
         <u-icon v-if="checkAll" name="checkmark" size="24rpx" color="#ffffff" />
       </view>
       <text class="rp-batch-check-all-txt">{{
-        $t('device.repairBatchSelectAll')
+        $t('repair.repairBatchSelectAll')
       }}</text>
     </view>
     <view v-else class="rp-batch-spacer" />
@@ -21,21 +21,21 @@
         hover-class="rp-batch-action--hover"
         :hover-stay-time="100"
         @click.stop="$emit('enter', 'delay')"
-        >{{ $t('device.repairBatchDelay') }}</text
+        >{{ $t('repair.repairBatchDelay') }}</text
       >
       <text
         class="rp-batch-action"
         hover-class="rp-batch-action--hover"
         :hover-stay-time="100"
         @click.stop="$emit('enter', 'dispatch')"
-        >{{ $t('device.repairBatchDispatch') }}</text
+        >{{ $t('repair.repairBatchDispatch') }}</text
       >
       <text
         class="rp-batch-action"
         hover-class="rp-batch-action--hover"
         :hover-stay-time="100"
         @click.stop="$emit('enter', 'finished')"
-        >{{ $t('device.repairBatchComplete') }}</text
+        >{{ $t('repair.repairBatchComplete') }}</text
       >
     </view>
     <view v-else class="rp-batch-actions">
@@ -44,7 +44,7 @@
         hover-class="rp-batch-action--hover"
         :hover-stay-time="100"
         @click.stop="$emit('confirm')"
-        >{{ $t('device.repairConfirm') }}</text
+        >{{ $t('repair.repairConfirm') }}</text
       >
       <text
         class="rp-batch-action"

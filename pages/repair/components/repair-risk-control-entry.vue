@@ -7,7 +7,7 @@
   >
     <!-- <view class="repair-risk-entry__icon" /> -->
     <text class="repair-risk-entry__txt">{{
-      $t('device.repairTaskRiskControl')
+      $t('repair.repairTaskRiskControl')
     }}</text>
   </view>
 </template>

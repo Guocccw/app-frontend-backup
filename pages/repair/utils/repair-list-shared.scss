@@ -115,6 +115,12 @@
     #a4deff99 43.58%,
     #ffffff00 83.03%
   );
+  /* 渐变延伸区不拦截下方列表点击与滚动 */
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
 
   &--filter-open {
     z-index: 90;
@@ -565,3 +571,4 @@
   transform: scale(0.96);
   opacity: 0.95;
 }
+

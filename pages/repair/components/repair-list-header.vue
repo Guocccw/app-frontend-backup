@@ -4,7 +4,7 @@
     :class="{ 'rp-header--filter-open': filterVisible }"
   >
     <custom-nav-bar
-      :title="$t('device.repairPageTitle')"
+      :title="$t('repair.repairPageTitle')"
       :show-back="true"
       bg-color="transparent"
       tint-color="#1f1f1f"
@@ -23,7 +23,7 @@
           class="rp-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('device.repairSearchPlaceholder')"
+          :placeholder="$t('repair.repairSearchPlaceholder')"
           placeholder-class="rp-search-ph"
           @input="onSearchInput"
           @confirm="$emit('search')"
@@ -34,7 +34,7 @@
           :hover-stay-time="100"
           @click="$emit('search')"
         >
-          <text class="rp-search-btn-txt">{{ $t('device.repairSearch') }}</text>
+          <text class="rp-search-btn-txt">{{ $t('repair.repairSearch') }}</text>
         </view>
       </view>
       <view

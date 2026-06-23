@@ -1,7 +1,7 @@
 <template>
   <view class="rcs-page">
     <custom-nav-bar
-      :title="$t('device.repairTaskRiskControl')"
+      :title="$t('repair.repairTaskRiskControl')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -17,12 +17,12 @@
           <view class="rcs-card-head">
             <text class="rcs-card-index">{{ item.sortOrder }}、</text>
             <text class="rcs-card-head-title">{{
-              $t('device.repairTaskRiskAnalysis')
+              $t('repair.repairTaskRiskAnalysis')
             }}</text>
           </view>
           <text class="rcs-card-body">{{ item.riskAnalysis || '—' }}</text>
           <text class="rcs-card-subtitle">{{
-            $t('device.repairTaskRiskControlMeasures')
+            $t('repair.repairTaskRiskControlMeasures')
           }}</text>
           <text class="rcs-card-body rcs-card-body--last">{{
             item.controlMeasures || '—'
@@ -32,7 +32,7 @@
       <view v-else class="rcs-empty">
         <u-empty
           mode="list"
-          :text="$t('device.repairTaskRiskShowEmpty')"
+          :text="$t('repair.repairTaskRiskShowEmpty')"
           margin-top="120"
         />
       </view>

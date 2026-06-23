@@ -40,7 +40,7 @@ export function useRepairPendingAcceptPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: $t('device.repairTaskIdMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -65,7 +65,7 @@ export function useRepairPendingAcceptPage() {
     } catch (error) {
       console.error('[维修任务待验收] 加载失败:', error);
       uni.showToast({
-        title: $t('device.repairTaskLoadDetailFail'),
+        title: $t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);
@@ -84,7 +84,7 @@ export function useRepairPendingAcceptPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || $t('device.repairPendingAcceptSuccess'),
+      title: message || $t('repair.repairPendingAcceptSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -139,18 +139,18 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       await submitAcceptanceRecord(payload);
       await submitRepairWorkflow({ button, task: payload });
       finishWorkflowSuccess(
-        button.operateName || $t('device.repairPendingAcceptSuccess')
+        button.operateName || $t('repair.repairPendingAcceptSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 提交失败:', error);
       uni.showToast({
         title:
-          error?.message || error?.msg || $t('device.repairPendingAcceptFail'),
+          error?.message || error?.msg || $t('repair.repairPendingAcceptFail'),
         icon: 'none',
       });
     } finally {
@@ -164,16 +164,16 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({ button, comment, task: taskDetail.value });
       finishWorkflowSuccess(
-        button.operateName || $t('device.repairTaskSaveSuccess')
+        button.operateName || $t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);
       uni.showToast({
-        title: error?.message || $t('device.repairSubmitFail'),
+        title: error?.message || $t('repair.repairSubmitFail'),
         icon: 'none',
       });
     } finally {
@@ -187,7 +187,7 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('device.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({
         button,
@@ -195,12 +195,12 @@ export function useRepairPendingAcceptPage() {
         task: taskDetail.value,
       });
       finishWorkflowSuccess(
-        button.operateName || $t('device.repairTransferSuccess')
+        button.operateName || $t('repair.repairTransferSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 转交失败:', error);
       uni.showToast({
-        title: error?.message || $t('device.repairTransferFail'),
+        title: error?.message || $t('repair.repairTransferFail'),
         icon: 'none',
       });
     } finally {

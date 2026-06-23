@@ -37,7 +37,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const safetyLeaderPickerShow = ref(false);
 
   const maintItemCountText = computed(() =>
-    $t('device.repairTaskMaintItemAdded', { count: maintItems.value.length })
+    $t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
   );
 
   const safetyLeaderDefaultUser = computed(() => {
@@ -69,13 +69,13 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onRiskControl = () => {
     openRiskControlShow(riskList.value, {
-      failToast: $t('device.repairTaskRiskOpenFail'),
+      failToast: $t('repair.repairTaskRiskOpenFail'),
     });
   };
 
   const onSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
       return;
     }
     safetyLeaderPickerShow.value = true;
@@ -118,7 +118,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onAddMaintItem = () => {
     uni.showToast({
-      title: $t('device.repairPendingExecSelectItemsPending'),
+      title: $t('repair.repairPendingExecSelectItemsPending'),
       icon: 'none',
     });
   };
@@ -151,14 +151,14 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     if (row?.personName) {
       return row.personName;
     }
-    return $t('device.repairPendingExecRepairerLabel', { index: index + 1 });
+    return $t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
   };
 
   const onChooseImage = () => {
     const remain = PENDING_EXEC_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
       uni.showToast({
-        title: $t('device.repairUploadMaxCount', {
+        title: $t('repair.repairUploadMaxCount', {
           count: PENDING_EXEC_MAX_IMAGE_COUNT,
         }),
         icon: 'none',
@@ -175,7 +175,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       },
       fail: () => {
         uni.showToast({
-          title: $t('device.repairPendingExecUploadPending'),
+          title: $t('repair.repairPendingExecUploadPending'),
           icon: 'none',
         });
       },
@@ -184,7 +184,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onRecordVoice = () => {
     uni.showToast({
-      title: $t('device.repairPendingExecVoicePending'),
+      title: $t('repair.repairPendingExecVoicePending'),
       icon: 'none',
     });
   };

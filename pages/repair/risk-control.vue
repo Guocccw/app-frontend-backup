@@ -1,7 +1,7 @@
 <template>
   <view class="rc-page">
     <custom-nav-bar
-      :title="$t('device.repairTaskRiskControl')"
+      :title="$t('repair.repairTaskRiskControl')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -11,7 +11,7 @@
     <scroll-view class="rc-scroll" scroll-y :show-scrollbar="false">
       <view class="rc-toolbar">
         <text class="rc-toolbar-title">{{
-          $t('device.repairTaskRiskItemSection')
+          $t('repair.repairTaskRiskItemSection')
         }}</text>
         <text
           class="rc-toolbar-add"
@@ -19,7 +19,7 @@
           :hover-stay-time="100"
           @click="onAddItem"
         >
-          {{ $t('device.repairTaskRiskAdd') }}
+          {{ $t('repair.repairTaskRiskAdd') }}
         </text>
       </view>
 
@@ -48,12 +48,12 @@
 
           <view class="rc-field">
             <text class="rc-field-label">{{
-              $t('device.repairTaskRiskAnalysis')
+              $t('repair.repairTaskRiskAnalysis')
             }}</text>
             <textarea
               v-model="item.riskAnalysis"
               class="rc-textarea"
-              :placeholder="$t('device.repairTaskMaintDescPh')"
+              :placeholder="$t('repair.repairTaskMaintDescPh')"
               placeholder-class="rc-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -63,12 +63,12 @@
 
           <view class="rc-field">
             <text class="rc-field-label">{{
-              $t('device.repairTaskRiskControlMeasures')
+              $t('repair.repairTaskRiskControlMeasures')
             }}</text>
             <textarea
               v-model="item.controlMeasures"
               class="rc-textarea"
-              :placeholder="$t('device.repairTaskMaintDescPh')"
+              :placeholder="$t('repair.repairTaskMaintDescPh')"
               placeholder-class="rc-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -109,7 +109,7 @@ const createRiskItem = () => ({
 });
 
 const getRiskItemTitle = index => {
-  return $t('device.repairTaskRiskItemTitle', { index: index + 1 });
+  return $t('repair.repairTaskRiskItemTitle', { index: index + 1 });
 };
 
 const loadDraft = () => {
@@ -142,7 +142,7 @@ const validateRiskList = () => {
   });
   if (hasEmpty) {
     uni.showToast({
-      title: $t('device.repairTaskRiskDataRequired'),
+      title: $t('repair.repairTaskRiskDataRequired'),
       icon: 'none',
     });
     return false;
@@ -184,7 +184,7 @@ const onAddItem = () => {
 const onRemoveItem = index => {
   uni.showModal({
     title: '',
-    content: $t('device.repairTaskRiskDeleteConfirm'),
+    content: $t('repair.repairTaskRiskDeleteConfirm'),
     confirmText: $t('common.confirm'),
     cancelText: $t('common.cancel'),
     success: res => {

@@ -1,7 +1,7 @@
 <template>
   <view class="rpa-page" :class="{ 'rpa-page--footer': showWorkflowFooter }">
     <custom-nav-bar
-      :title="$t('device.repairPendingAcceptTitle')"
+      :title="$t('repair.repairPendingAcceptTitle')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"

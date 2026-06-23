@@ -1,7 +1,7 @@
 <template>
   <view class="ar-page" :class="{ 'ar-page--footer': showFooter }">
     <custom-nav-bar
-      :title="$t('device.repairTaskAddTitle')"
+      :title="$t('repair.repairTaskAddTitle')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"

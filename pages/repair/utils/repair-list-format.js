@@ -43,8 +43,8 @@ export const formatCardDatetime = value => {
 };
 
 const TASK_TYPE_LABEL = {
-  WEIXIU: $t('device.repairTaskTypeRepair'),
-  BAOYANG: $t('device.repairTaskTypeMaint'),
+  WEIXIU: $t('repair.repairTaskTypeRepair'),
+  BAOYANG: $t('repair.repairTaskTypeMaint'),
 };
 
 export const getTaskTypeLabel = taskType => {
@@ -100,9 +100,9 @@ export const normalizeRepairItem = item => {
   ).trim();
   let checkLabel = '';
   if (item?.checkConclusion === 'QUALIFIED') {
-    checkLabel = $t('device.repairCheckQualified');
+    checkLabel = $t('repair.repairCheckQualified');
   } else if (item?.checkConclusion === 'UNQUALIFIED') {
-    checkLabel = $t('device.repairCheckUnqualified');
+    checkLabel = $t('repair.repairCheckUnqualified');
   }
   return {
     ...item,
