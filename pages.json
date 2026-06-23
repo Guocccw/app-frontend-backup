@@ -164,6 +164,12 @@
       }
     },
     {
+      "path": "pages/maintenance/select-material",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
       "path": "pages/maintenance/maintenance-material-create",
       "style": {
         "disableScroll": true
