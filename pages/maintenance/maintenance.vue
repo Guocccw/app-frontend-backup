@@ -28,7 +28,7 @@
       <view class="status-filter-wrap" :class="{ 'status-filter-wrap--report': activeTab === 'report' }">
         <maintenance-status-filter v-if="activeTab === 'task'" v-model="taskStatus" :options="taskStatusOptions" />
         <maintenance-status-filter v-else v-model="reportStatus" :options="reportStatusOptions"
-          :show-count="false" @update:model-value="showStatusTip" />
+          :show-count="false" />
       </view>
 
       <z-paging
@@ -262,6 +262,7 @@ function buildTaskRequest(pageIndex = 0) {
 
 function buildReportRequest(pageIndex = 0) {
   const timeLimit = reportToTimeLimit(reportStatus.value);
+  const condition = buildCondition();
   const orders = [
     {
       property: reportStatus.value === 'FINISHED' ? 'maintTaskEndDate' : 'scheduleStartDate',
@@ -275,7 +276,7 @@ function buildReportRequest(pageIndex = 0) {
       size: PAGE_SIZE,
     },
     addition: {},
-    condition: buildCondition(),
+    condition,
   };
   if (timeLimit) {
     data.addition.timeLimit = timeLimit;
@@ -460,11 +461,14 @@ async function queryList(pageNo, pageSize) {
     await loadStats();
     const pageIndex = pageNo - 1;
     const isReport = activeTab.value === 'report';
+    const isReportAll = isReport && reportStatus.value === 'ALL';
     const request = isReport ? buildReportRequest(pageIndex) : buildTaskRequest(pageIndex);
     const res = isReport
-      ? await API.maintenance.getMaintTasksByTimeLimit(request)
+      ? isReportAll
+        ? await API.maintenance.getMaintTasks(request)
+        : await API.maintenance.getMaintTasksByTimeLimit(request)
       : await API.maintenance.getMaintTasks(request);
-    const forcedReportStatus = isReport ? timeLimitToReportStatus(request.addition.timeLimit) : '';
+    const forcedReportStatus = isReport && !isReportAll ? timeLimitToReportStatus(request.addition.timeLimit) : '';
     const rows = (res.data || []).map(item => normalizeTask(item, forcedReportStatus));
     hasLoaded.value = true;
     pagingRef.value?.complete(rows);
@@ -488,18 +492,6 @@ function switchTab(tab) {
   if (activeTab.value === tab) return;
   activeTab.value = tab;
   reload();
-}
-
-function showStatusTip(status) {
-  const tips = {
-    ALL: '显示全部保养任务',
-    EXPIRED: '计划时间已早于当前时间且未完成',
-    SOON: '计划时间晚于当前时间且未完成',
-    FINISHED: '已记录完成时间的任务',
-  };
-  if (tips[status]) {
-    uni.showToast({ title: tips[status], icon: 'none' });
-  }
 }
 
 function openTask(task) {
