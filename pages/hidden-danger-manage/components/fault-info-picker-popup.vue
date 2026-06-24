@@ -16,7 +16,7 @@
           confirm-type="search"
           :placeholder="
             $t(
-              'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.2daa96'
+              'ehs.hiddenDanger.faultInfoPicker.searchPlaceholder'
             )
           "
           placeholder-class="fip-search-ph"
@@ -40,7 +40,7 @@
               mode="list"
               :text="
                 $t(
-                  'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.8fec8c'
+                  'ehs.hiddenDanger.faultInfoPicker.empty'
                 )
               "
               margin-top="80"
@@ -71,11 +71,11 @@
             </view>
             <view v-if="list.length" class="fip-load-more">
               <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
+                $t('ehs.hiddenDanger.add.loading')
               }}</text>
               <text v-else-if="finished" class="fip-load-more-txt">{{
                 $t(
-                  'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147'
+                  'ehs.hiddenDanger.faultInfoPicker.noMore'
                 )
               }}</text>
             </view>
@@ -92,7 +92,7 @@
         >
           <text class="fip-confirm-btn-txt">{{
             $t(
-              'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5'
+              'ehs.hiddenDanger.faultInfoPicker.confirm'
             )
           }}</text>
         </view>
@@ -267,7 +267,7 @@ const fetchFaultList = async (isRefresh = false) => {
     console.error('[fault-info-picker] load failed', err);
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.395787'
+        'ehs.hiddenDanger.faultInfoPicker.loadFailed'
       ),
       icon: 'none',
     });

@@ -59,9 +59,9 @@ export function resolveMajorCode(major) {
 export function createSpecialtyOptions() {
   const majorLabelMap = getMajorLabelMap();
   return [
-    { value: '', label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e76fa1') },
+    { value: '', label: $t('ehs.hiddenDanger.add.majorUnlimited') },
     ...MAJOR_CODES.map(code => ({ value: code, label: majorLabelMap[code] })),
-    { value: 'OTHER', label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.b41ebf') },
+    { value: 'OTHER', label: $t('ehs.hiddenDanger.add.majorOther') },
   ];
 }
 
@@ -134,7 +134,7 @@ export function mapDetailToAddHiddenDangerState(raw, specialtyOptions) {
 export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   if (!hasEquipmentSelected) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.584773'),
+      title: $t('ehs.hiddenDanger.add.selectEquipmentFirst'),
       icon: 'none',
     });
     return false;
@@ -144,7 +144,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
     const findTs = parseDatetimeToTimestamp(form.findDate);
     if (expectTs != null && findTs != null && expectTs <= findTs) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.f6117e'),
+        title: $t('ehs.hiddenDanger.add.expectedTimeAfterFindTime'),
         icon: 'none',
       });
       return false;
@@ -152,7 +152,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   }
   if (!String(form.description || '').trim()) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.50124a'),
+      title: $t('ehs.hiddenDanger.add.symptomRequired'),
       icon: 'none',
     });
     return false;

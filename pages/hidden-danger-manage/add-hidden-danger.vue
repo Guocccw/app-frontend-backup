@@ -1,7 +1,7 @@
 <template>
   <view class="hda-page hda-page--footer">
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.828883')"
+      :title="$t('ehs.hiddenDanger.add.pageTitle')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"

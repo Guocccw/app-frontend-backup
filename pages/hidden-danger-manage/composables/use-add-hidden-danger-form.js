@@ -68,7 +68,7 @@ export function useAddHiddenDangerForm(orgId) {
   const ensureEquipmentSelected = () => {
     if (!hasEquipmentSelected.value) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.584773'),
+        title: $t('ehs.hiddenDanger.add.selectEquipmentFirst'),
         icon: 'none',
       });
       return false;
@@ -119,7 +119,7 @@ export function useAddHiddenDangerForm(orgId) {
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.95e6e4'),
+          title: $t('ehs.hiddenDanger.add.openSelectEquipmentFailed'),
           icon: 'none',
         });
       },
@@ -206,7 +206,7 @@ export function useAddHiddenDangerForm(orgId) {
       const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
       if (durationSec < 1) {
         uni.showToast({
-          title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.14176f'),
+          title: $t('ehs.hiddenDanger.add.recordTooShort'),
           icon: 'none',
         });
         return;
@@ -227,7 +227,7 @@ export function useAddHiddenDangerForm(orgId) {
     }
     if (form.audioPath) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.1173de'),
+        title: $t('ehs.hiddenDanger.add.deleteExistingVoiceFirst'),
         icon: 'none',
       });
       return;
@@ -255,8 +255,8 @@ export function useAddHiddenDangerForm(orgId) {
 
   const onDeleteAudio = () => {
     uni.showModal({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.456d65'),
-      content: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cd0d3'),
+      title: $t('ehs.hiddenDanger.add.tipTitle'),
+      content: $t('ehs.hiddenDanger.add.confirmDelete'),
       confirmColor: '#006fff',
       success: res => {
         if (!res.confirm) {

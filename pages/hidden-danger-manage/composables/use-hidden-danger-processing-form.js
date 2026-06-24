@@ -92,14 +92,14 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const onSelectFaultInfo = () => {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.f5b88c'),
+      title: $t('ehs.hiddenDanger.processing.selectFaultInfoPending'),
       icon: 'none',
     });
   };
 
   const onSelectMaintLeader = () => {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.dd41fe'),
+      title: $t('ehs.hiddenDanger.processing.selectMaintLeaderPending'),
       icon: 'none',
     });
   };
@@ -142,7 +142,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     );
     if (!candidate) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.0b592b'),
+        title: $t('ehs.hiddenDanger.processing.noAuditorAvailable'),
         icon: 'none',
       });
       return;

@@ -11,7 +11,7 @@
           <view class="hda-section-title-wrap">
             <view class="hda-section-bar" />
             <text class="hda-section-title">{{
-              $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3f6453')
+              $t('ehs.hiddenDanger.add.sectionBasicInfo')
             }}</text>
           </view>
           <u-icon
@@ -26,7 +26,7 @@
             <view class="hda-field-label-row">
               <text class="hda-required">*</text>
               <text class="hda-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465')
+                $t('ehs.hiddenDanger.add.fieldEquipment')
               }}</text>
             </view>
             <view class="hda-field-value-wrap">
@@ -42,7 +42,7 @@
                 >
                   {{
                     form.equipmentLabel ||
-                    $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9dde64')
+                    $t('ehs.hiddenDanger.add.selectEquipmentPlaceholder')
                   }}
                 </text>
               </view>
@@ -70,14 +70,14 @@
             <view class="hda-field">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823')
+                  $t('ehs.hiddenDanger.add.fieldFaultPosition')
                 }}</text>
               </view>
               <input
                 v-model="form.faultPosition"
                 class="hda-input"
                 type="text"
-                :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
+                :placeholder="$t('ehs.hiddenDanger.add.inputMax50')"
                 placeholder-class="hda-input-ph"
                 :disabled="!hasEquipmentSelected"
               />
@@ -91,28 +91,28 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6')
+                  $t('ehs.hiddenDanger.add.fieldFindTime')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.findDate }"
               >
-                {{ form.findDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.3001a9') }}
+                {{ form.findDate || $t('ehs.hiddenDanger.add.inputTimePlaceholder') }}
               </text>
             </view>
 
             <view class="hda-field">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9')
+                  $t('ehs.hiddenDanger.add.fieldFindPlace')
                 }}</text>
               </view>
               <input
                 v-model="form.findAreaName"
                 class="hda-input"
                 type="text"
-                :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9be657')"
+                :placeholder="$t('ehs.hiddenDanger.add.inputMax50')"
                 placeholder-class="hda-input-ph"
                 :disabled="!hasEquipmentSelected"
               />
@@ -126,14 +126,14 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae')
+                  $t('ehs.hiddenDanger.add.fieldMajor')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.specialty }"
               >
-                {{ form.specialty || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
+                {{ form.specialty || $t('ehs.hiddenDanger.add.selectPlaceholder') }}
               </text>
             </view>
 
@@ -145,24 +145,24 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8')
+                  $t('ehs.hiddenDanger.add.fieldExpectedHandleTime')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.expectDate }"
               >
-                {{ form.expectDate || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f') }}
+                {{ form.expectDate || $t('ehs.hiddenDanger.add.selectPlaceholder') }}
               </text>
             </view>
 
             <view class="hda-field hda-field--block">
               <view class="hda-field-label-row">
                 <text class="hda-field-label hda-field-label--block">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591')
+                  $t('ehs.hiddenDanger.add.fieldSymptom')
                 }}</text>
                 <text v-if="isRecording" class="hda-recording-tip">{{
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30133c')
+                  $t('ehs.hiddenDanger.add.recording')
                 }}</text>
               </view>
               <view class="hda-symptom-block">
@@ -173,7 +173,7 @@
                     :placeholder="
                       hasEquipmentSelected
                         ? $t('ehs.hiddenDanger.descPlaceholderWithMedia')
-                        : $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.584773')
+                        : $t('ehs.hiddenDanger.add.selectEquipmentFirst')
                     "
                     placeholder-class="hda-textarea-ph"
                     maxlength="500"
@@ -241,7 +241,7 @@
                   >
                     <u-icon name="camera-fill" size="32rpx" color="#006fff" />
                     <text class="hda-media-btn-txt">{{
-                      $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.30c707')
+                      $t('ehs.hiddenDanger.add.uploadPhoto')
                     }}</text>
                   </view>
                   <view
@@ -257,7 +257,7 @@
                   >
                     <u-icon name="mic" size="32rpx" color="#006fff" />
                     <text class="hda-media-btn-txt">{{
-                      $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d1c793')
+                      $t('ehs.hiddenDanger.add.voiceInput')
                     }}</text>
                   </view>
                 </view>

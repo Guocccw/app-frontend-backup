@@ -2,7 +2,7 @@
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
     <custom-nav-bar
       :title="
-        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e')
+        $t('ehs.hiddenDanger.info.auditSection')
       "
       :show-back="true"
       bg-color="#ffffff"
@@ -30,7 +30,7 @@
     <hidden-danger-info-reject-popup
       :show="rejectPopupShow"
       :title="rejectPopupTitle"
-      :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.7929ac')"
+      :placeholder="$t('ehs.hiddenDanger.processing.opinionPlaceholder')"
       :comment="rejectComment"
       @update:comment="rejectComment = $event"
       @close="onCloseRejectPopup"
@@ -39,7 +39,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')"
+      :title="$t('ehs.hiddenDanger.info.transferHandler')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

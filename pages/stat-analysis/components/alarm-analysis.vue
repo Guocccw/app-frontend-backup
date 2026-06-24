@@ -54,8 +54,11 @@
             </view>
           </view>
         </view>
-        <view class="combo-chart">
-          <l-echart ref="frequencyChartRef" />
+        <view v-if="!frequencyStat.categories.length" class="empty-text">{{
+          $t('statAnalysis.taskStatNoData')
+        }}</view>
+        <view v-else class="combo-chart">
+          <app-echart :option="frequencyChartOption" />
         </view>
       </view>
 
@@ -73,26 +76,26 @@
             :key="index"
             class="rank-item"
           >
-            <view class="rank-item__head">
-              <view class="rank-item__rank">
-                <image
-                  v-if="getRankMedal(index)"
-                  class="rank-item__rank-medal"
-                  :src="getRankMedal(index)"
-                  mode="aspectFit"
-                />
-                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
-              </view>
-              <text class="rank-item__name">{{ item.label }}</text>
+            <view class="rank-item__rank">
+              <image
+                v-if="getRankMedal(index)"
+                class="rank-item__rank-medal"
+                :src="getRankMedal(index)"
+                mode="aspectFit"
+              />
+              <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
             </view>
-            <view class="rank-item__row">
-              <view class="rank-bar-track">
-                <view
-                  class="rank-bar"
-                  :style="buildBarStyle(item.value, durationStat.maxValue)"
-                />
+            <view class="rank-item__body">
+              <text class="rank-item__name">{{ item.label }}</text>
+              <view class="rank-item__row">
+                <view class="rank-bar-track">
+                  <view
+                    class="rank-bar"
+                    :style="buildBarStyle(item.value, durationStat.maxValue)"
+                  />
+                </view>
+                <text class="rank-item__value">{{ item.hoursText }}</text>
               </view>
-              <text class="rank-item__value">{{ item.hoursText }}</text>
             </view>
           </view>
         </view>
@@ -102,10 +105,10 @@
 </template>
 
 <script setup>
-import { inject, nextTick, ref, watch } from 'vue';
+import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import * as echarts from 'echarts';
 import { API } from '@/api/index.js';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import StatContentScroll from './stat-content-scroll.vue';
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
@@ -122,7 +125,7 @@ const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
 const includeChildren = ref(true);
-const frequencyChartRef = ref(null);
+const frequencyChartOption = ref({});
 const frequencyStat = ref({ categories: [], counts: [], percents: [] });
 const durationStat = ref({ maxValue: 1, items: [] });
 const { hiddenKeys, isLegendHidden, toggleLegend, resetLegendToggle } =
@@ -174,14 +177,17 @@ function mapDurationStat(rows) {
 }
 
 function buildFrequencyOption() {
+  const countLegend = t('statAnalysis.alarmStatCountLegend');
+  const percentLegend = t('statAnalysis.alarmStatPercentLegend');
   const series = [];
+
   if (!isLegendHidden('count')) {
     series.push({
-      name: t('statAnalysis.alarmStatCountLegend'),
+      name: countLegend,
       type: 'bar',
-      barWidth: 18,
+      barWidth: 14,
       itemStyle: {
-        color: '#1677ff',
+        color: '#2b7cff',
         borderRadius: [2, 2, 0, 0],
       },
       data: frequencyStat.value.counts,
@@ -189,7 +195,7 @@ function buildFrequencyOption() {
   }
   if (!isLegendHidden('percent')) {
     series.push({
-      name: t('statAnalysis.alarmStatPercentLegend'),
+      name: percentLegend,
       type: 'line',
       yAxisIndex: 1,
       smooth: true,
@@ -207,10 +213,10 @@ function buildFrequencyOption() {
   return {
     animation: false,
     grid: {
-      left: 6,
-      right: 6,
-      top: 12,
-      bottom: 2,
+      left: 8,
+      right: 8,
+      top: 16,
+      bottom: 4,
       containLabel: true,
     },
     tooltip: {
@@ -218,6 +224,16 @@ function buildFrequencyOption() {
       trigger: 'axis',
       confine: true,
       axisPointer: { type: 'shadow' },
+      formatter(params) {
+        if (!params?.length) return '';
+        let html = `${params[0].name}<br/>`;
+        params.forEach(item => {
+          if (!item.seriesName) return;
+          const suffix = item.seriesName === percentLegend ? '%' : '';
+          html += `${item.marker}${item.seriesName}: ${item.value}${suffix}<br/>`;
+        });
+        return html;
+      },
     },
     xAxis: {
       type: 'category',
@@ -229,7 +245,7 @@ function buildFrequencyOption() {
         fontSize: 10,
         interval: 0,
         formatter: value =>
-          String(value).length > 6 ? `${String(value).slice(0, 6)}...` : value,
+          String(value).length > 3 ? `${String(value).slice(0, 3)}...` : value,
       },
     },
     yAxis: [
@@ -256,14 +272,7 @@ function buildFrequencyOption() {
 }
 
 function refreshFrequencyChart() {
-  nextTick(() => {
-    setTimeout(() => {
-      if (!frequencyChartRef.value) return;
-      frequencyChartRef.value.init(echarts, chart => {
-        chart.setOption(buildFrequencyOption(), true);
-      });
-    }, 80);
-  });
+  frequencyChartOption.value = JSON.parse(JSON.stringify(buildFrequencyOption()));
 }
 
 async function loadData() {
@@ -285,6 +294,7 @@ async function loadData() {
     console.error('[报警统计] 加载失败:', error);
     frequencyStat.value = { categories: [], counts: [], percents: [] };
     durationStat.value = { maxValue: 1, items: [] };
+    frequencyChartOption.value = {};
     uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
@@ -394,7 +404,7 @@ watch(hiddenKeys, () => {
 }
 
 .chart-legend__rect--count {
-  background: #1677ff;
+  background: #2b7cff;
 }
 
 .chart-legend__line {
@@ -412,9 +422,8 @@ watch(hiddenKeys, () => {
 }
 
 .combo-chart {
-  flex: 1;
   width: 100%;
-  min-height: 360rpx;
+  height: 360rpx;
   margin-top: 16rpx;
 }
 
@@ -422,15 +431,14 @@ watch(hiddenKeys, () => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 32rpx;
   margin-top: 28rpx;
 }
 
-.rank-item__head {
+.rank-item {
   display: flex;
   align-items: center;
   gap: 12rpx;
-  margin-bottom: 16rpx;
 }
 
 .rank-item__rank {
@@ -454,13 +462,17 @@ watch(hiddenKeys, () => {
   line-height: 40rpx;
 }
 
-.rank-item__name {
+.rank-item__body {
   flex: 1;
   min-width: 0;
-  font-size: 28rpx;
-  font-weight: 500;
+}
+
+.rank-item__name {
+  display: block;
+  font-size: 26rpx;
   color: #333333;
-  line-height: 40rpx;
+  line-height: 36rpx;
+  margin-bottom: 12rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -470,15 +482,14 @@ watch(hiddenKeys, () => {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding-left: 60rpx;
 }
 
 .rank-bar-track {
   flex: 1;
   min-width: 0;
-  height: 20rpx;
+  height: 16rpx;
   border-radius: 999rpx;
-  background: #eef1f6;
+  background: #eef2ff;
   overflow: hidden;
 }
 
@@ -486,13 +497,13 @@ watch(hiddenKeys, () => {
   height: 100%;
   border-radius: 999rpx;
   min-width: 16rpx;
-  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
+  background: #2b7cff;
   transition: width 0.3s ease;
 }
 
 .rank-item__value {
   flex-shrink: 0;
-  min-width: 56rpx;
+  min-width: 48rpx;
   font-size: 26rpx;
   color: #999999;
   line-height: 36rpx;

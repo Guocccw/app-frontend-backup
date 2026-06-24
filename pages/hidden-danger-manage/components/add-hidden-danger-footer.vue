@@ -12,7 +12,7 @@
       :hover-stay-time="100"
       @click="$emit('save')"
     >
-      <text class="hda-footer-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cc0da') }}</text>
+      <text class="hda-footer-btn-txt">{{ $t('ehs.hiddenDanger.add.save') }}</text>
     </view>
     <template v-else-if="showSubmitDelete">
       <view
@@ -22,7 +22,7 @@
         @click="$emit('delete')"
       >
         <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{
-          $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.9a39d0')
+          $t('ehs.hiddenDanger.add.delete')
         }}</text>
       </view>
       <view
@@ -33,7 +33,7 @@
         @click="$emit('submit')"
       >
         <text class="hda-footer-btn-txt">{{
-          submitButtonLabel || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.c00948')
+          submitButtonLabel || $t('ehs.hiddenDanger.add.submitReport')
         }}</text>
       </view>
     </template>

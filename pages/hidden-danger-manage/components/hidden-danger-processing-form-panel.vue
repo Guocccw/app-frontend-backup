@@ -11,7 +11,7 @@
           <view class="hdr-section-title-wrap">
             <view class="hdr-section-bar" />
             <text class="hdr-section-title">{{
-              $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d')
+              $t('ehs.hiddenDanger.info.sectionTitle')
             }}</text>
           </view>
           <u-icon
@@ -26,7 +26,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465')
+                $t('ehs.hiddenDanger.add.fieldEquipment')
               }}</text>
             </view>
             <text class="hdr-field-value">{{
@@ -37,7 +37,7 @@
           <view class="hdr-field">
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823')
+                $t('ehs.hiddenDanger.add.fieldFaultPosition')
               }}</text>
             </view>
             <text
@@ -57,7 +57,7 @@
 
           <view class="hdr-field hdr-field--block">
             <text class="hdr-field-label">{{
-              $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591')
+              $t('ehs.hiddenDanger.add.fieldSymptom')
             }}</text>
             <view class="hdr-field-block-value">
               <text
@@ -120,7 +120,7 @@
           <view class="hdr-section-title-wrap">
             <view class="hdr-section-bar" />
             <text class="hdr-section-title">{{
-              $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e')
+              $t('ehs.hiddenDanger.info.auditSection')
             }}</text>
           </view>
           <u-icon
@@ -140,7 +140,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.822b8e')
+                $t('ehs.hiddenDanger.info.processMethod')
               }}</text>
               <view
                 class="hdr-tip-icon"
@@ -160,7 +160,7 @@
               >
                 {{
                   auditForm.processMethod ||
-                  $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f')
+                  $t('ehs.hiddenDanger.add.selectPlaceholder')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -171,7 +171,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.905dfb')
+                $t('ehs.hiddenDanger.info.repairType')
               }}</text>
             </view>
             <view class="hdr-repair-group">
@@ -199,7 +199,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae')
+                $t('ehs.hiddenDanger.add.fieldMajor')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -208,7 +208,7 @@
                 :class="{ 'hdr-field-value--filled': auditForm.specialty }"
               >
                 {{
-                  auditForm.specialty || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f')
+                  auditForm.specialty || $t('ehs.hiddenDanger.add.selectPlaceholder')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -223,7 +223,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d65956')
+                $t('ehs.hiddenDanger.info.faultInfo')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -232,7 +232,7 @@
                 :class="{ 'hdr-field-value--filled': auditForm.faultInfo }"
               >
                 {{
-                  auditForm.faultInfo || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f')
+                  auditForm.faultInfo || $t('ehs.hiddenDanger.add.selectPlaceholder')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -247,7 +247,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.4710e3')
+                $t('ehs.hiddenDanger.info.maintLeader')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -256,7 +256,7 @@
                 :class="{ 'hdr-field-value--filled': auditForm.maintLeader }"
               >
                 {{
-                  auditForm.maintLeader || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.d2ad4f')
+                  auditForm.maintLeader || $t('ehs.hiddenDanger.add.selectPlaceholder')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
@@ -265,12 +265,12 @@
 
           <view class="hdr-field hdr-field--block">
             <text class="hdr-field-label">{{
-              $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d6d3e3')
+              $t('ehs.hiddenDanger.info.techAdvice')
             }}</text>
             <textarea
               v-model="auditForm.techAdvice"
               class="hdr-textarea"
-              :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.b9018a')"
+              :placeholder="$t('ehs.hiddenDanger.processing.inputPlaceholder')"
               placeholder-class="hdr-textarea-ph"
               maxlength="500"
               :show-confirm-bar="false"

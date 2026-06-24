@@ -102,7 +102,7 @@ export const createDefaultAuditForm = raw => {
   const processMethod = enumLabel(raw?.processMode, processModeLabelMap);
   const repairType =
     enumLabel(raw?.bugRepairType, bugRepairTypeLabelMap) ||
-    $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.04ad5c');
+    $t('ehs.hiddenDanger.processing.repairTypeRepair');
   return {
     processMethod: processMethod || '',
     repairType:
@@ -176,7 +176,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
     return {
       ok: false,
       message: $t(
-        'ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa'
+        'ehs.hiddenDanger.processing.selectMethodRequired'
       ),
     };
   }
@@ -188,7 +188,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
     return {
       ok: false,
       message: $t(
-        'ehs.hiddenDanger.hiddenDangerManageUtilsBugReportWorkflow.ebcdc5'
+        'ehs.hiddenDanger.workflow.selectMaintLeaderRequired'
       ),
     };
   }
@@ -196,7 +196,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
     return {
       ok: false,
       message: $t(
-        'ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266'
+        'ehs.hiddenDanger.processing.selectRepairTypeRequired'
       ),
     };
   }
@@ -330,9 +330,9 @@ export const getSubmitReportButtonLabel = btn => {
     /^initiate$/i.test(operateName) ||
     operateName.includes('发起')
   ) {
-    return $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7cc0da');
+    return $t('ehs.hiddenDanger.add.save');
   }
-  return $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.c00948');
+  return $t('ehs.hiddenDanger.add.submitReport');
 };
 
 /** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */

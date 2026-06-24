@@ -12,6 +12,16 @@ export const STAT_TASK_PIE_COLORS = {
   acceptance: '#1ec7c3',
 };
 
+// 统计分析环图扇区：端头平直、段间细白分隔（与任务统计维修保养一致）
+const STAT_DONUT_SEGMENT_STYLE = {
+  padAngle: 1,
+  itemStyle: {
+    borderRadius: 0,
+    borderColor: '#ffffff',
+    borderWidth: 1,
+  },
+};
+
 const DONUT_LABEL_RICH = {
   title: {
     fontSize: 13,
@@ -82,12 +92,7 @@ function buildDistributionDonutSeriesBase(options = {}) {
     center,
     clockwise: true,
     startAngle: 90,
-    padAngle: 3,
-    itemStyle: {
-      borderRadius: 12,
-      borderColor: '#ffffff',
-      borderWidth: 4,
-    },
+    ...STAT_DONUT_SEGMENT_STYLE,
     label: {
       show: true,
       position: 'outside',
@@ -189,20 +194,12 @@ export function buildHazardDistributionDonutOption(segments, options = {}) {
 }
 
 export function buildFaultDistributionDonutOption(segments, options = {}) {
-  const option = buildDistributionDonutOption(segments, {
+  return buildDistributionDonutOption(segments, {
     ...options,
-    sortSegments: sortFaultDistSegments,
+    sortSegments: sortHazardDistSegments,
     center: ['44%', '50%'],
     radius: ['50%', '70%'],
   });
-  const series = option.series?.[0];
-  if (series?.data?.length) {
-    series.data = series.data.map(item => ({
-      ...item,
-      labelLine: { lineStyle: { color: '#D9D9D9' } },
-    }));
-  }
-  return option;
 }
 
 export const STAT_FAULT_DIST_COLORS = STAT_HAZARD_DIST_COLORS;
@@ -373,12 +370,7 @@ export function buildDonutChartOption(segments, options = {}) {
       {
         type: 'pie',
         radius: ['62%', '82%'],
-        padAngle: 4,
-        itemStyle: {
-          borderRadius: 8,
-          borderColor: '#ffffff',
-          borderWidth: 3,
-        },
+        ...STAT_DONUT_SEGMENT_STYLE,
         label: labelOption,
         labelLine: { show: false },
         data: validSegments.map(item => ({

@@ -60,28 +60,26 @@
             :hover-stay-time="100"
             @click="onDeviceItemClick(item)"
           >
-            <view class="device-item__head">
-              <view class="device-item__rank">
-                <image
-                  v-if="getDeviceRankMedal(index)"
-                  class="device-item__rank-medal"
-                  :src="getDeviceRankMedal(index)"
-                  mode="aspectFit"
-                />
-                <text v-else class="device-item__rank-num">{{
-                  index + 1
-                }}</text>
-              </view>
-              <text class="device-item__name">{{ item.name }}</text>
+            <view class="device-item__rank">
+              <image
+                v-if="getDeviceRankMedal(index)"
+                class="device-item__rank-medal"
+                :src="getDeviceRankMedal(index)"
+                mode="aspectFit"
+              />
+              <text v-else class="device-item__rank-num">{{ index + 1 }}</text>
             </view>
-            <view class="device-item__row">
-              <view class="device-bar-track">
-                <view
-                  class="device-bar"
-                  :style="buildBarStyle(item.count, deviceStat.maxValue)"
-                />
+            <view class="device-item__body">
+              <text class="device-item__name">{{ item.name }}</text>
+              <view class="device-item__row">
+                <view class="device-bar-track">
+                  <view
+                    class="device-bar"
+                    :style="buildBarStyle(item.count, deviceStat.maxValue)"
+                  />
+                </view>
+                <text class="device-item__value">{{ item.count }}</text>
               </view>
-              <text class="device-item__value">{{ item.count }}</text>
             </view>
           </view>
         </view>
@@ -227,7 +225,10 @@ async function loadData() {
     console.error('[隐患分析] 加载失败:', error);
     distributionStat.value = createEmptyDistributionStat();
     deviceStat.value = { items: [], maxValue: 1 };
-    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -389,19 +390,18 @@ watch(
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 32rpx;
   margin-top: 28rpx;
+}
+
+.device-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .device-item--hover {
   opacity: 0.92;
-}
-
-.device-item__head {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  margin-bottom: 16rpx;
 }
 
 .device-item__rank {
@@ -425,13 +425,17 @@ watch(
   line-height: 40rpx;
 }
 
-.device-item__name {
+.device-item__body {
   flex: 1;
   min-width: 0;
-  font-size: 28rpx;
-  font-weight: 500;
+}
+
+.device-item__name {
+  display: block;
+  font-size: 26rpx;
   color: #333333;
-  line-height: 40rpx;
+  line-height: 36rpx;
+  margin-bottom: 12rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -441,15 +445,14 @@ watch(
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding-left: 60rpx;
 }
 
 .device-bar-track {
   flex: 1;
   min-width: 0;
-  height: 20rpx;
+  height: 16rpx;
   border-radius: 999rpx;
-  background: #eef1f6;
+  background: #eef2ff;
   overflow: hidden;
 }
 
@@ -457,16 +460,17 @@ watch(
   height: 100%;
   border-radius: 999rpx;
   min-width: 16rpx;
-  background: linear-gradient(90deg, #4d9bff 0%, #2b7cff 100%);
+  background: #2b7cff;
   transition: width 0.3s ease;
 }
 
 .device-item__value {
   flex-shrink: 0;
-  min-width: 56rpx;
+  min-width: 48rpx;
   font-size: 26rpx;
   color: #999999;
   line-height: 36rpx;
   text-align: right;
 }
 </style>
+

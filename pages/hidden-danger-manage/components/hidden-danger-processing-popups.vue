@@ -10,7 +10,7 @@
     <view class="hdr-method-tip">
       <view class="hdr-method-tip-head">
         <text class="hdr-method-tip-title">{{
-          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.d5c806')
+          $t('ehs.hiddenDanger.processing.methodHelpTitle')
         }}</text>
         <view
           class="hdr-method-tip-close"
@@ -59,7 +59,7 @@
     <view class="hdr-flow-popup">
       <view class="hdr-flow-popup-head">
         <text class="hdr-flow-popup-title">{{
-          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.3b27c1')
+          $t('ehs.hiddenDanger.processing.flowAudit')
         }}</text>
         <view
           class="hdr-flow-popup-close"
@@ -74,7 +74,7 @@
       <view class="hdr-flow-popup-body">
         <view class="hdr-flow-audit-bar">
           <text class="hdr-flow-audit-label">{{
-            $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa3dfc')
+            $t('ehs.hiddenDanger.processing.auditor')
           }}</text>
           <text
             class="hdr-flow-audit-add"
@@ -82,7 +82,7 @@
             :hover-stay-time="100"
             @click="onAddFlowAuditor"
           >
-            {{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.c37849') }}
+            {{ $t('ehs.hiddenDanger.processing.addAuditor') }}
           </text>
         </view>
 
@@ -112,7 +112,7 @@
         </view>
 
         <text class="hdr-flow-opinion-label">{{
-          $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.4796cc')
+          $t('ehs.hiddenDanger.processing.opinion')
         }}</text>
         <textarea
           v-model="flowAuditDraft.comment"

@@ -90,31 +90,31 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
   const defs = {
     info: {
       key: 'info',
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d'),
+      title: $t('ehs.hiddenDanger.info.sectionTitle'),
       expanded: exp.info,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.5aa465'),
+          label: $t('ehs.hiddenDanger.add.fieldEquipment'),
           value: d.equipment,
           required: pageMeta.equipmentRequired,
         },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.03f823'),
+          label: $t('ehs.hiddenDanger.add.fieldFaultPosition'),
           value: d.faultPart,
         },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'), value: d.discoverer },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'), value: d.discoverTime },
+        { label: $t('ehs.hiddenDanger.info.finder'), value: d.discoverer },
+        { label: $t('ehs.hiddenDanger.add.fieldFindTime'), value: d.discoverTime },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'),
+          label: $t('ehs.hiddenDanger.add.fieldFindPlace'),
           value: d.discoverPlace,
         },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: d.specialty },
+        { label: $t('ehs.hiddenDanger.add.fieldMajor'), value: d.specialty },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'),
+          label: $t('ehs.hiddenDanger.add.fieldExpectedHandleTime'),
           value: d.expectedTime,
         },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.09b591'),
+          label: $t('ehs.hiddenDanger.add.fieldSymptom'),
           value: d.symptom,
           block: true,
           audio: d.audioDuration
@@ -126,24 +126,24 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     audit: {
       key: 'audit',
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.f2c43e'),
+      title: $t('ehs.hiddenDanger.info.auditSection'),
       expanded: exp.audit,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.822b8e'),
+          label: $t('ehs.hiddenDanger.info.processMethod'),
           value: d.processMethod,
           required: true,
           tip: true,
         },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.905dfb'),
+          label: $t('ehs.hiddenDanger.info.repairType'),
           value: d.repairType,
         },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'), value: d.auditSpecialty },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d65956'), value: d.faultInfo },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.148a0a'), value: d.approver },
+        { label: $t('ehs.hiddenDanger.add.fieldMajor'), value: d.auditSpecialty },
+        { label: $t('ehs.hiddenDanger.info.faultInfo'), value: d.faultInfo },
+        { label: $t('ehs.hiddenDanger.info.approver'), value: d.approver },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.d6d3e3'),
+          label: $t('ehs.hiddenDanger.info.techAdvice'),
           value: d.techAdvice,
           block: true,
         },
@@ -151,18 +151,18 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     process: {
       key: 'process',
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.889f9c'),
+      title: $t('ehs.hiddenDanger.info.processSection'),
       expanded: exp.process,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.4710e3'),
+          label: $t('ehs.hiddenDanger.info.maintLeader'),
           value: d.maintLeader,
           required: true,
         },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.08569d'), value: d.maintStaff },
-        { label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.b64fd5'), value: d.processTime },
+        { label: $t('ehs.hiddenDanger.info.maintStaff'), value: d.maintStaff },
+        { label: $t('ehs.hiddenDanger.info.processTime'), value: d.processTime },
         {
-          label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.7df067'),
+          label: $t('ehs.hiddenDanger.info.processMeasure'),
           value: d.processMeasure,
           block: true,
         },

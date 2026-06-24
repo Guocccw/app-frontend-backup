@@ -65,27 +65,27 @@ export function buildInfoPlainRows(infoData) {
   return [
     {
       key: 'discoverer',
-      label: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5247e6'),
+      label: $t('ehs.hiddenDanger.info.finder'),
       value: infoData.discoverer,
     },
     {
       key: 'discoverTime',
-      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a483c6'),
+      label: $t('ehs.hiddenDanger.add.fieldFindTime'),
       value: infoData.discoverTime,
     },
     {
       key: 'discoverPlace',
-      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.0351d9'),
+      label: $t('ehs.hiddenDanger.add.fieldFindPlace'),
       value: infoData.discoverPlace,
     },
     {
       key: 'specialty',
-      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.e22fae'),
+      label: $t('ehs.hiddenDanger.add.fieldMajor'),
       value: infoData.specialty,
     },
     {
       key: 'expectedTime',
-      label: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.44e6a8'),
+      label: $t('ehs.hiddenDanger.add.fieldExpectedHandleTime'),
       value: infoData.expectedTime,
     },
   ];
@@ -131,14 +131,14 @@ export function mapProcessingPageState(raw) {
 export function validateAuditForm(auditForm) {
   if (!auditForm.processMethod) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa'),
+      title: $t('ehs.hiddenDanger.processing.selectMethodRequired'),
       icon: 'none',
     });
     return false;
   }
   if (!auditForm.repairType) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266'),
+      title: $t('ehs.hiddenDanger.processing.selectRepairTypeRequired'),
       icon: 'none',
     });
     return false;
@@ -166,7 +166,7 @@ export function validateFlowAuditDraft(flowAuditDraft) {
   ).length;
   if (selectedCount === 0) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.3fe8b8'),
+      title: $t('ehs.hiddenDanger.processing.selectAuditorRequired'),
       icon: 'none',
     });
     return false;

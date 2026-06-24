@@ -22,26 +22,26 @@
             :hover-stay-time="100"
             @click="onLubricantItemClick(item)"
           >
-            <view class="rank-item__head">
-              <view class="rank-item__rank">
-                <image
-                  v-if="getRankMedal(index)"
-                  class="rank-item__rank-medal"
-                  :src="getRankMedal(index)"
-                  mode="aspectFit"
-                />
-                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
-              </view>
-              <text class="rank-item__name">{{ item.name }}</text>
+            <view class="rank-item__rank">
+              <image
+                v-if="getRankMedal(index)"
+                class="rank-item__rank-medal"
+                :src="getRankMedal(index)"
+                mode="aspectFit"
+              />
+              <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
             </view>
-            <view class="rank-item__row">
-              <view class="rank-bar-track">
-                <view
-                  class="rank-bar rank-bar--lubricant"
-                  :style="buildBarStyle(item.count, lubricantStat.maxValue)"
-                />
+            <view class="rank-item__body">
+              <text class="rank-item__name">{{ item.name }}</text>
+              <view class="rank-item__row">
+                <view class="rank-bar-track">
+                  <view
+                    class="rank-bar rank-bar--lubricant"
+                    :style="buildBarStyle(item.count, lubricantStat.maxValue)"
+                  />
+                </view>
+                <text class="rank-item__value">{{ item.count }}</text>
               </view>
-              <text class="rank-item__value">{{ item.count }}</text>
             </view>
           </view>
         </view>
@@ -64,26 +64,26 @@
             :hover-stay-time="100"
             @click="onSpareItemClick(item)"
           >
-            <view class="rank-item__head">
-              <view class="rank-item__rank">
-                <image
-                  v-if="getRankMedal(index)"
-                  class="rank-item__rank-medal"
-                  :src="getRankMedal(index)"
-                  mode="aspectFit"
-                />
-                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
-              </view>
-              <text class="rank-item__name">{{ item.name }}</text>
+            <view class="rank-item__rank">
+              <image
+                v-if="getRankMedal(index)"
+                class="rank-item__rank-medal"
+                :src="getRankMedal(index)"
+                mode="aspectFit"
+              />
+              <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
             </view>
-            <view class="rank-item__row">
-              <view class="rank-bar-track">
-                <view
-                  class="rank-bar rank-bar--spare"
-                  :style="buildBarStyle(item.count, spareStat.maxValue)"
-                />
+            <view class="rank-item__body">
+              <text class="rank-item__name">{{ item.name }}</text>
+              <view class="rank-item__row">
+                <view class="rank-bar-track">
+                  <view
+                    class="rank-bar rank-bar--spare"
+                    :style="buildBarStyle(item.count, spareStat.maxValue)"
+                  />
+                </view>
+                <text class="rank-item__value">{{ item.count }}</text>
               </view>
-              <text class="rank-item__value">{{ item.count }}</text>
             </view>
           </view>
         </view>
@@ -239,19 +239,18 @@ watch(
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 32rpx;
   margin-top: 28rpx;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .rank-item--hover {
   opacity: 0.92;
-}
-
-.rank-item__head {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  margin-bottom: 16rpx;
 }
 
 .rank-item__rank {
@@ -275,13 +274,17 @@ watch(
   line-height: 40rpx;
 }
 
-.rank-item__name {
+.rank-item__body {
   flex: 1;
   min-width: 0;
-  font-size: 28rpx;
-  font-weight: 500;
+}
+
+.rank-item__name {
+  display: block;
+  font-size: 26rpx;
   color: #333333;
-  line-height: 40rpx;
+  line-height: 36rpx;
+  margin-bottom: 12rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -291,15 +294,14 @@ watch(
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding-left: 60rpx;
 }
 
 .rank-bar-track {
   flex: 1;
   min-width: 0;
-  height: 20rpx;
+  height: 16rpx;
   border-radius: 999rpx;
-  background: #eef1f6;
+  background: #eef2ff;
   overflow: hidden;
 }
 
@@ -311,16 +313,16 @@ watch(
 }
 
 .rank-bar--lubricant {
-  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
+  background: #2b7cff;
 }
 
 .rank-bar--spare {
-  background: linear-gradient(90deg, #5ed9d5 0%, #14c9c9 100%);
+  background: #14c9c9;
 }
 
 .rank-item__value {
   flex-shrink: 0;
-  min-width: 56rpx;
+  min-width: 48rpx;
   font-size: 26rpx;
   color: #999999;
   line-height: 36rpx;

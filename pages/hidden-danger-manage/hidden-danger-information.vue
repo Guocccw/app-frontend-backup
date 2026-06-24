@@ -8,7 +8,7 @@
   >
     <custom-nav-bar
       :title="
-        $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.28404d')
+        $t('ehs.hiddenDanger.info.sectionTitle')
       "
       :show-back="true"
       bg-color="#ffffff"
@@ -49,7 +49,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.5b2366')"
+      :title="$t('ehs.hiddenDanger.info.transferHandler')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

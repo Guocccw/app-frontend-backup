@@ -2,14 +2,14 @@
   <view class="hdp">
     <view v-if="loading" class="hdp-state">
       <text class="hdp-state-txt">{{
-        $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
+        $t('ehs.hiddenDanger.add.loading')
       }}</text>
     </view>
     <view v-else-if="!steps.length" class="hdp-state">
       <u-empty
         mode="list"
         :text="
-          $t('ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.f8e631')
+          $t('ehs.hiddenDanger.progress.empty')
         "
         margin-top="80"
       />
@@ -26,7 +26,7 @@
         </view>
         <text class="hdp-head-title">{{
           $t(
-            'ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.c079ef'
+            'ehs.hiddenDanger.progress.sourceLabel'
           )
         }}</text>
         <u-icon
@@ -133,7 +133,7 @@ const loadProgress = async () => {
     steps.value = [];
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.hiddenDangerManageComponentsHiddenDangerProgress.9c40ab'
+        'ehs.hiddenDanger.progress.loadFailed'
       ),
       icon: 'none',
     });

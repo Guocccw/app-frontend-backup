@@ -133,7 +133,10 @@ export function useInspectionTaskPage() {
   }
 
   function syncMyPatroledByAccounts(accounts) {
-    myPatroled.value = isSameAccountSelection(accounts, currentUserAccount.value);
+    myPatroled.value = isSameAccountSelection(
+      accounts,
+      currentUserAccount.value
+    );
   }
 
   function syncMyLossByAccounts(accounts) {
@@ -383,7 +386,11 @@ export function useInspectionTaskPage() {
 
   function onItemClick(item) {
     const eqtCode =
-      item?.eqtCode || item?.code || item?.equipmentCode || item?.equipment?.code || '';
+      item?.eqtCode ||
+      item?.code ||
+      item?.equipmentCode ||
+      item?.equipment?.code ||
+      '';
     if (!eqtCode) {
       uni.showToast({
         title: t('inspectionTask.missingEquipmentCode'),

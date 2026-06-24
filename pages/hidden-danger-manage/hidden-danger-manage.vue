@@ -30,10 +30,10 @@
         bg-color="transparent"
         :empty-view-fixed="true"
         :loading-more-default-text="
-          $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
+          $t('ehs.hiddenDanger.add.loading')
         "
         :loading-more-no-more-text="
-          $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
+          $t('ehs.hiddenDanger.faultInfoPicker.noMore')
         "
         @query="queryList"
       >
@@ -41,7 +41,7 @@
           <view class="hd-empty">
             <u-empty
               mode="list"
-              :text="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.166114')"
+              :text="$t('ehs.hiddenDanger.list.empty')"
               margin-top="80"
             />
           </view>

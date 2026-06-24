@@ -61,26 +61,26 @@
             :hover-stay-time="100"
             @click="onRankItemClick(item)"
           >
-            <view class="rank-item__head">
-              <view class="rank-item__rank">
-                <image
-                  v-if="getRankMedal(index)"
-                  class="rank-item__rank-medal"
-                  :src="getRankMedal(index)"
-                  mode="aspectFit"
-                />
-                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
-              </view>
-              <text class="rank-item__name">{{ item.name }}</text>
+            <view class="rank-item__rank">
+              <image
+                v-if="getRankMedal(index)"
+                class="rank-item__rank-medal"
+                :src="getRankMedal(index)"
+                mode="aspectFit"
+              />
+              <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
             </view>
-            <view class="rank-item__row">
-              <view class="rank-bar-track">
-                <view
-                  class="rank-bar"
-                  :style="buildBarStyle(item.count, rankStat.maxValue)"
-                />
+            <view class="rank-item__body">
+              <text class="rank-item__name">{{ item.name }}</text>
+              <view class="rank-item__row">
+                <view class="rank-bar-track">
+                  <view
+                    class="rank-bar"
+                    :style="buildBarStyle(item.count, rankStat.maxValue)"
+                  />
+                </view>
+                <text class="rank-item__value">{{ item.count }}</text>
               </view>
-              <text class="rank-item__value">{{ item.count }}</text>
             </view>
           </view>
         </view>
@@ -102,6 +102,10 @@ import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
 import { STAT_FAULT_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
+import {
+  parseHazardEquipmentCode,
+  resolveHazardMajorFilter,
+} from '../utils/hazard-search.js';
 
 const RANK_MEDALS = [
   '/static/image/stat-analysis/sort1.png',
@@ -113,7 +117,7 @@ const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
-const distributionStat = ref({ items: [] });
+const distributionStat = ref(createEmptyDistributionStat());
 const rankStat = ref({ items: [], maxValue: 1 });
 const {
   isLegendHidden,
@@ -126,15 +130,80 @@ function getRankMedal(index) {
   return RANK_MEDALS[index] || '';
 }
 
-function mapFaultStat(data) {
-  const faultNums = data?.faultNums;
-  if (!faultNums?.dimensions?.length) {
-    distributionStat.value = { items: [] };
-    rankStat.value = { items: [], maxValue: 1 };
+function createEmptyDistributionStat() {
+  return {
+    items: [
+      {
+        key: '0',
+        label: t('statAnalysis.hazardStatMechanical'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_FAULT_DIST_COLORS[0],
+      },
+      {
+        key: '1',
+        label: t('statAnalysis.hazardStatProcess'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_FAULT_DIST_COLORS[1],
+      },
+      {
+        key: '2',
+        label: t('statAnalysis.hazardStatElectrical'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_FAULT_DIST_COLORS[2],
+      },
+      {
+        key: '3',
+        label: t('statAnalysis.hazardStatOther'),
+        count: 0,
+        percent: 0,
+        value: 0,
+        color: STAT_FAULT_DIST_COLORS[3],
+      },
+    ],
+  };
+}
+
+function mapDistributionItems(typeData) {
+  const items = typeData.dimensions.map((label, index) => {
+    const count = Number(typeData.source?.[index] || 0);
+    return {
+      key: `${index}`,
+      label,
+      count,
+      percent: 0,
+      value: count,
+      color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
+      majorFilter: resolveHazardMajorFilter(label, index),
+    };
+  });
+  const total = items.reduce((sum, item) => sum + item.count, 0);
+  items.forEach(item => {
+    item.percent = calcPercent(item.count, total);
+    item.value = item.count;
+  });
+  return items;
+}
+
+function mapDistributionStat(data) {
+  const typeData = data?.bugType || data?.faultType;
+  if (typeData?.dimensions?.length) {
+    distributionStat.value = { items: mapDistributionItems(typeData) };
     return;
   }
 
-  const allItems = faultNums.dimensions.map((label, index) => {
+  const faultNums = data?.faultNums;
+  if (!faultNums?.dimensions?.length) {
+    distributionStat.value = createEmptyDistributionStat();
+    return;
+  }
+
+  const items = faultNums.dimensions.slice(0, 5).map((label, index) => {
     const count = Number(faultNums.source?.[index] || 0);
     return {
       key: `${index}`,
@@ -143,25 +212,52 @@ function mapFaultStat(data) {
       percent: 0,
       value: count,
       color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
+      majorFilter: resolveHazardMajorFilter(label, index),
     };
   });
-
-  const topItems = allItems.slice(0, 5);
-  const total = topItems.reduce((sum, item) => sum + item.count, 0);
-  topItems.forEach(item => {
+  const total = items.reduce((sum, item) => sum + item.count, 0);
+  items.forEach(item => {
     item.percent = calcPercent(item.count, total);
     item.value = item.count;
   });
+  distributionStat.value = { items };
+}
 
-  distributionStat.value = { items: topItems };
+function mapRankStat(data) {
+  const top = data?.bugCountTop5 || data?.faultCountTop5;
+  if (top?.dimensions?.length) {
+    const items = top.dimensions.map((name, index) => ({
+      name,
+      count: Number(top.source?.[index] || 0),
+      equipmentCode: parseHazardEquipmentCode(name),
+    }));
+    rankStat.value = {
+      items,
+      maxValue: Math.max(...items.map(item => item.count), 1),
+    };
+    return;
+  }
+
+  const faultNums = data?.faultNums;
+  if (!faultNums?.dimensions?.length) {
+    rankStat.value = { items: [], maxValue: 1 };
+    return;
+  }
+
+  const items = faultNums.dimensions.slice(0, 5).map((label, index) => ({
+    name: label,
+    count: Number(faultNums.source?.[index] || 0),
+    faultName: label,
+  }));
   rankStat.value = {
-    items: topItems.map(item => ({
-      name: item.label,
-      count: item.count,
-      faultName: item.label,
-    })),
-    maxValue: Math.max(...topItems.map(item => item.count), 1),
+    items,
+    maxValue: Math.max(...items.map(item => item.count), 1),
   };
+}
+
+function mapFaultStat(data) {
+  mapDistributionStat(data);
+  mapRankStat(data);
 }
 
 function navigateToHazardList(drillContext) {
@@ -186,11 +282,20 @@ function onDistributionSegmentClick({ key }) {
   const item = distributionStat.value.items.find(
     segment => segment.key === key
   );
-  if (!item?.label) return;
+  if (!item) return;
+  if (item.majorFilter) {
+    navigateToHazardList({ hazardMajor: item.majorFilter });
+    return;
+  }
+  if (!item.label) return;
   navigateToHazardList({ faultName: item.label });
 }
 
 function onRankItemClick(item) {
+  if (item?.equipmentCode) {
+    navigateToHazardList({ equipmentCode: item.equipmentCode });
+    return;
+  }
   if (!item?.faultName) return;
   navigateToHazardList({ faultName: item.faultName });
 }
@@ -206,7 +311,7 @@ async function loadData() {
     mapFaultStat(res?.data);
   } catch (error) {
     console.error('[故障分析] 加载失败:', error);
-    distributionStat.value = { items: [] };
+    distributionStat.value = createEmptyDistributionStat();
     rankStat.value = { items: [], maxValue: 1 };
     uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
@@ -339,19 +444,18 @@ watch(
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 32rpx;
   margin-top: 28rpx;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
 }
 
 .rank-item--hover {
   opacity: 0.92;
-}
-
-.rank-item__head {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-  margin-bottom: 16rpx;
 }
 
 .rank-item__rank {
@@ -375,13 +479,17 @@ watch(
   line-height: 40rpx;
 }
 
-.rank-item__name {
+.rank-item__body {
   flex: 1;
   min-width: 0;
-  font-size: 28rpx;
-  font-weight: 500;
+}
+
+.rank-item__name {
+  display: block;
+  font-size: 26rpx;
   color: #333333;
-  line-height: 40rpx;
+  line-height: 36rpx;
+  margin-bottom: 12rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -391,15 +499,14 @@ watch(
   display: flex;
   align-items: center;
   gap: 16rpx;
-  padding-left: 60rpx;
 }
 
 .rank-bar-track {
   flex: 1;
   min-width: 0;
-  height: 20rpx;
+  height: 16rpx;
   border-radius: 999rpx;
-  background: #eef1f6;
+  background: #eef2ff;
   overflow: hidden;
 }
 
@@ -407,13 +514,13 @@ watch(
   height: 100%;
   border-radius: 999rpx;
   min-width: 16rpx;
-  background: linear-gradient(90deg, #4d9bff 0%, #2b7cff 100%);
+  background: #2b7cff;
   transition: width 0.3s ease;
 }
 
 .rank-item__value {
   flex-shrink: 0;
-  min-width: 56rpx;
+  min-width: 48rpx;
   font-size: 26rpx;
   color: #999999;
   line-height: 36rpx;

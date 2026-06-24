@@ -16,7 +16,7 @@
           confirm-type="search"
           :placeholder="
             $t(
-              'ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.5de19d'
+              'ehs.hiddenDanger.maintLeaderPicker.searchPlaceholder'
             )
           "
           placeholder-class="mlp-search-ph"
@@ -41,7 +41,7 @@
               mode="list"
               :text="
                 $t(
-                  'ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.9f1741'
+                  'ehs.hiddenDanger.maintLeaderPicker.empty'
                 )
               "
               margin-top="80"
@@ -65,11 +65,11 @@
             </view>
             <view v-if="list.length" class="mlp-load-more">
               <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
+                $t('ehs.hiddenDanger.add.loading')
               }}</text>
               <text v-else-if="finished" class="mlp-load-more-txt">{{
                 $t(
-                  'ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147'
+                  'ehs.hiddenDanger.faultInfoPicker.noMore'
                 )
               }}</text>
             </view>
@@ -245,7 +245,7 @@ const fetchAccountList = async (isRefresh = false) => {
     console.error('[maint-leader-picker] load failed', err);
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.24a97b'
+        'ehs.hiddenDanger.maintLeaderPicker.loadFailed'
       ),
       icon: 'none',
     });

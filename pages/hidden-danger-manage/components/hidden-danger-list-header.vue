@@ -4,7 +4,7 @@
     :class="{ 'hd-header--filter-open': filterVisible }"
   >
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.890714')"
+      :title="$t('ehs.hiddenDanger.list.pageTitle')"
       :show-back="true"
       bg-color="transparent"
       tint-color="#1f1f1f"
@@ -23,7 +23,7 @@
           class="hd-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.2b3946')"
+          :placeholder="$t('ehs.hiddenDanger.list.searchPlaceholder')"
           placeholder-class="hd-search-ph"
           @input="onSearchInput"
           @confirm="$emit('search')"
@@ -34,7 +34,7 @@
           :hover-stay-time="100"
           @click="$emit('search')"
         >
-          <text class="hd-search-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.f4b685') }}</text>
+          <text class="hd-search-btn-txt">{{ $t('ehs.hiddenDanger.list.searchBtn') }}</text>
         </view>
       </view>
       <view

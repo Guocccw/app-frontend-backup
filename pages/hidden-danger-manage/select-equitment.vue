@@ -1,7 +1,7 @@
 <template>
   <view class="eqt-page">
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.5a29c5')"
+      :title="$t('ehs.hiddenDanger.selectEquipment.pageTitle')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -14,7 +14,7 @@
           v-model="keyword"
           class="eqt-search-input"
           type="text"
-          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerManage.2b3946')"
+          :placeholder="$t('ehs.hiddenDanger.list.searchPlaceholder')"
           placeholder-class="eqt-search-ph"
           confirm-type="search"
           @confirm="reloadPaging"
@@ -34,16 +34,16 @@
       :default-page-size="pageSize"
       :safe-area-inset-bottom="true"
       :loading-more-default-text="
-        $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76')
+        $t('ehs.hiddenDanger.add.loading')
       "
       :loading-more-no-more-text="
-        $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147')
+        $t('ehs.hiddenDanger.faultInfoPicker.noMore')
       "
       @query="queryList"
     >
       <template #empty>
         <view class="eqt-empty">{{
-          $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')
+          $t('ehs.hiddenDanger.selectEquipment.empty')
         }}</view>
       </template>
 
@@ -63,7 +63,7 @@
             <view class="eqt-col">
               <text class="eqt-main">{{ item.code || '—' }}</text>
               <text class="eqt-sub">{{
-                $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.f6f715')
+                $t('ehs.hiddenDanger.selectEquipment.area')
               }}</text>
             </view>
             <view class="eqt-col eqt-col--right">
@@ -223,7 +223,7 @@ const queryList = async (pageNo, pageSizeParam) => {
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.d291b7'),
+      title: $t('ehs.hiddenDanger.selectEquipment.loadFailed'),
       icon: 'none',
     });
     const paging = pagingRef.value;
@@ -267,7 +267,7 @@ function initSelectEquipmentPage(options) {
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'),
+      title: $t('ehs.hiddenDanger.selectEquipment.missingOrg'),
       icon: 'none',
     });
     return;

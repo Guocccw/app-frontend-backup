@@ -53,7 +53,7 @@ export function useHiddenDangerProcessingPage() {
 
   const rejectPopupTitle = computed(
     () =>
-      pendingAction.value?.operateName || $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.aceba4')
+      pendingAction.value?.operateName || $t('ehs.hiddenDanger.info.goBack')
   );
 
   const markListNeedRefresh = () => {
@@ -62,7 +62,7 @@ export function useHiddenDangerProcessingPage() {
 
   const finishWorkflowSuccess = message => {
     uni.showToast({
-      title: message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f'),
+      title: message || $t('ehs.hiddenDanger.add.submitSuccess'),
       icon: 'success',
     });
     markListNeedRefresh();
@@ -81,7 +81,7 @@ export function useHiddenDangerProcessingPage() {
     });
     if (res?.status !== 'success') {
       throw new Error(
-        res?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.7e19df')
+        res?.message || $t('ehs.hiddenDanger.add.workflowSubmitFailed')
       );
     }
     return res;
@@ -96,17 +96,17 @@ export function useHiddenDangerProcessingPage() {
     if (PROCESSING_APPROVE_OPERATE_VALS.includes(operateVal)) {
       isSubmitting.value = true;
       uni.showLoading({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'),
+        title: $t('ehs.hiddenDanger.add.submitting'),
         mask: true,
       });
       try {
         await submitWorkflow({ button });
         finishWorkflowSuccess(
-          button.operateName || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.bff13f')
+          button.operateName || $t('ehs.hiddenDanger.add.submitSuccess')
         );
       } catch (err) {
         uni.showToast({
-          title: err?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.154f8b'),
+          title: err?.message || $t('ehs.hiddenDanger.add.submitFailed'),
           icon: 'none',
         });
       } finally {
@@ -140,7 +140,7 @@ export function useHiddenDangerProcessingPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
+    uni.showLoading({ title: $t('ehs.hiddenDanger.add.submitting'), mask: true });
     try {
       await submitWorkflow({
         button: pendingAction.value,
@@ -150,7 +150,7 @@ export function useHiddenDangerProcessingPage() {
       finishWorkflowSuccess(pendingAction.value.operateName);
     } catch (err) {
       uni.showToast({
-        title: err?.message || $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.736540'),
+        title: err?.message || $t('ehs.hiddenDanger.info.goBackFailed'),
         icon: 'none',
       });
     } finally {
@@ -170,18 +170,18 @@ export function useHiddenDangerProcessingPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.61d2c2'), mask: true });
+    uni.showLoading({ title: $t('ehs.hiddenDanger.add.submitting'), mask: true });
     try {
       await submitWorkflow({
         button: pendingAction.value,
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        pendingAction.value.operateName || $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.eb50fc')
+        pendingAction.value.operateName || $t('ehs.hiddenDanger.info.transferSuccess')
       );
     } catch (err) {
       uni.showToast({
-        title: err?.message || $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.a58928'),
+        title: err?.message || $t('ehs.hiddenDanger.info.transferFailed'),
         icon: 'none',
       });
     } finally {
@@ -198,18 +198,18 @@ export function useHiddenDangerProcessingPage() {
   const loadReportsInfo = async () => {
     if (!recordId.value) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerInformation.886749'),
+        title: $t('ehs.hiddenDanger.info.missingRecordId'),
         icon: 'none',
       });
       return;
     }
 
-    uni.showLoading({ title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76'), mask: true });
+    uni.showLoading({ title: $t('ehs.hiddenDanger.add.loading'), mask: true });
     try {
       const res = await API.hiddenDanger.getReportsInfo(recordId.value);
       if (res?.status !== 'success' || !res?.data) {
         uni.showToast({
-          title: res?.message || $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'),
+          title: res?.message || $t('ehs.hiddenDanger.add.loadDetailFailed'),
           icon: 'none',
         });
         return;
@@ -228,7 +228,7 @@ export function useHiddenDangerProcessingPage() {
     } catch (err) {
       console.error('[hidden-danger-processing] load detail failed', err);
       uni.showToast({
-        title: $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.a2294a'),
+        title: $t('ehs.hiddenDanger.add.loadDetailFailed'),
         icon: 'none',
       });
     } finally {
