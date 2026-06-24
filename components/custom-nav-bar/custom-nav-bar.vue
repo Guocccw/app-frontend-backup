@@ -198,9 +198,9 @@ const handleBack = () => {
   .main-title {
     color: #000000;
     font-family: "PingFang SC";
-    font-size: 17px;
+    font-size: 19px;
     font-style: normal;
-    font-weight: 500;
+    font-weight: 700;
     line-height: normal;
     opacity: 0.9;
     // 渐入动画

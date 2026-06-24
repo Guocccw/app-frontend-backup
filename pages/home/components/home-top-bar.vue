@@ -132,8 +132,6 @@ const onScanClick = () => {
 .search-icon {
   width: 26rpx;
   height: 26rpx;
-  margin-top: -6rpx;
-
 }
 
 .search-placeholder {
@@ -143,6 +141,8 @@ const onScanClick = () => {
   flex: 1;
   white-space: nowrap;
   min-width: 0;
+  padding-top: 4rpx;
+  font-family: 'PingFang SC', sans-serif;
 }
 
 .search-btn {
@@ -159,6 +159,7 @@ const onScanClick = () => {
 .search-btn-txt {
   color: $appLightBgColor;
   font-size: 24rpx;
+  margin-top: 2rpx;
 
   span {
     display: inline-block;
