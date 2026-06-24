@@ -6,8 +6,8 @@ const PATROL_STATUS_MAP = {
 };
 
 const TASK_MODE_LABEL_KEY = {
-  BAOYANG: 'device.taskStatMaintenance',
-  WEIXIU: 'device.taskStatRepair',
+  BAOYANG: 'statAnalysis.taskStatMaintenance',
+  WEIXIU: 'statAnalysis.taskStatRepair',
 };
 
 function formatPatrolDateTime(value) {
@@ -281,9 +281,9 @@ export function normalizeInspectionItem(item, t) {
 
   const status = String(item?.patrolStatus || '').toUpperCase();
   const statusLabelMap = {
-    TOPATROL: t('device.taskStatPendingInspection'),
-    LOSS: t('device.taskStatMissedInspection'),
-    PATROLED: t('device.taskStatInspected'),
+    TOPATROL: t('statAnalysis.taskStatPendingInspection'),
+    LOSS: t('statAnalysis.taskStatMissedInspection'),
+    PATROLED: t('statAnalysis.taskStatInspected'),
   };
   const statusTagClassMap = {
     TOPATROL: '',

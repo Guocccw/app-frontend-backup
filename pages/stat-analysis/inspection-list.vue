@@ -2,7 +2,7 @@
   <view class="il-page">
     <view class="il-header il-header--gap">
       <custom-nav-bar
-        :title="$t('device.inspectionListTitle')"
+        :title="$t('statAnalysis.inspectionListTitle')"
         :show-back="true"
         bg-color="transparent"
         tint-color="#1f1f1f"
@@ -22,7 +22,7 @@
             class="il-search-input"
             type="text"
             confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            :placeholder="$t('statAnalysis.inspectionSearchPlaceholder')"
             placeholder-class="il-search-ph"
             @confirm="onSearchConfirm"
           />
@@ -33,7 +33,7 @@
             @click="onSearchConfirm"
           >
             <text class="il-search-btn-txt">{{
-              $t('device.repairSearch')
+              $t('statAnalysis.repairSearch')
             }}</text>
           </view>
         </view>
@@ -79,15 +79,15 @@
         :auto="true"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
-        :loading-more-default-text="$t('device.repairLoadingMore')"
-        :loading-more-no-more-text="$t('device.repairNoMore')"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.repairNoMore')"
         @query="queryList"
       >
         <template #empty>
           <view class="il-empty">
             <u-empty
               mode="list"
-              :text="$t('device.inspectionEmptyList')"
+              :text="$t('statAnalysis.inspectionEmptyList')"
               margin-top="80"
             />
           </view>
@@ -105,7 +105,7 @@
             <view class="il-card-head">
               <view class="il-card-title-wrap">
                 <text v-if="item.overdue" class="il-overdue-tag"
-                  >【{{ $t('device.inspectionOverdueTag') }}】</text
+                  >【{{ $t('statAnalysis.inspectionOverdueTag') }}】</text
                 >
                 <text class="il-card-title">{{ item.equipmentTitle }}</text>
                 <text v-if="item.categoryTag" class="il-category-tag">{{
@@ -123,7 +123,7 @@
 
             <view class="il-card-row">
               <text class="il-row-label">{{
-                $t('device.inspectionPlannedInspector')
+                $t('statAnalysis.inspectionPlannedInspector')
               }}</text>
               <view class="il-row-value-wrap">
                 <text class="il-row-value">{{
@@ -147,7 +147,7 @@
 
             <view class="il-card-row">
               <text class="il-row-label">{{
-                $t('device.inspectionActualInspector')
+                $t('statAnalysis.inspectionActualInspector')
               }}</text>
               <view class="il-row-value-wrap">
                 <text class="il-row-value">{{
@@ -171,14 +171,14 @@
 
             <view class="il-card-row">
               <text class="il-row-label">{{
-                $t('device.inspectionPlannedTime')
+                $t('statAnalysis.inspectionPlannedTime')
               }}</text>
               <text class="il-row-value">{{ item.plannedTimeText }}</text>
             </view>
 
             <view class="il-card-row">
               <text class="il-row-label">{{
-                $t('device.inspectionFinishTime')
+                $t('statAnalysis.inspectionFinishTime')
               }}</text>
               <text class="il-row-value">{{ item.finishTimeText }}</text>
             </view>
@@ -255,10 +255,10 @@ function completePaging(rows, total) {
 }
 
 const tabs = computed(() => [
-  { key: 'all', label: t('device.taskStatAllScope') },
-  { key: 'pending', label: t('device.taskStatPendingInspection') },
-  { key: 'missed', label: t('device.taskStatMissedInspection') },
-  { key: 'done', label: t('device.taskStatInspected') },
+  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'pending', label: t('statAnalysis.taskStatPendingInspection') },
+  { key: 'missed', label: t('statAnalysis.taskStatMissedInspection') },
+  { key: 'done', label: t('statAnalysis.taskStatInspected') },
 ]);
 
 function goBack() {
@@ -344,7 +344,7 @@ async function queryList(pageNo, pageSizeParam) {
   } catch (error) {
     console.error('[巡检列表] 加载失败:', error);
     uni.showToast({
-      title: t('device.inspectionLoadListFailed'),
+      title: t('statAnalysis.inspectionLoadListFailed'),
       icon: 'none',
     });
     const paging = pagingRef.value;

@@ -9,6 +9,7 @@ import zhCNQuality from './modules/zh-CN/quality.json';
 import zhCNSystem from './modules/zh-CN/system.json';
 import zhCNInspectionTask from './modules/zh-CN/inspectionTask.json';
 import zhCNRepair from './modules/zh-CN/repair.json';
+import zhCNStatAnalysis from './modules/zh-CN/statAnalysis.json';
 
 import enUSCommon from './modules/en-US/common.json';
 import enUSMenu from './modules/en-US/menu.json';
@@ -19,6 +20,7 @@ import enUSQuality from './modules/en-US/quality.json';
 import enUSSystem from './modules/en-US/system.json';
 import enUSInspectionTask from './modules/en-US/inspectionTask.json';
 import enUSRepair from './modules/en-US/repair.json';
+import enUSStatAnalysis from './modules/en-US/statAnalysis.json';
 
 const LANGUAGE_ID_STORAGE_KEY = 'language_id';
 const languageIdToLocale = {
@@ -36,6 +38,7 @@ const zhCN = {
   ...zhCNSystem,
   ...zhCNInspectionTask,
   ...zhCNRepair,
+  ...zhCNStatAnalysis,
 };
 
 const enUS = {
@@ -48,6 +51,7 @@ const enUS = {
   ...enUSSystem,
   ...enUSInspectionTask,
   ...enUSRepair,
+  ...enUSStatAnalysis,
 };
 
 const messages = {

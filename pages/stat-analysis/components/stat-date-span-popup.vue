@@ -3,7 +3,7 @@
     <view class="span-popup">
       <view class="span-popup__head">
         <text class="span-popup__title">{{
-          $t('device.taskStatSelectTime')
+          $t('statAnalysis.taskStatSelectTime')
         }}</text>
         <u-icon
           name="close"

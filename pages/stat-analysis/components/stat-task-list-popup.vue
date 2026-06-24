@@ -14,15 +14,15 @@
         :fixed="false"
         :auto="false"
         :default-page-size="PAGE_SIZE"
-        :loading-more-default-text="$t('device.repairLoadingMore')"
-        :loading-more-no-more-text="$t('device.taskStatNoMore')"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.taskStatNoMore')"
         @query="queryList"
       >
         <view v-for="item in taskList" :key="item.id" class="task-item">
           <text class="task-item__title">{{ item.title }}</text>
           <view class="task-item__row">
             <text class="task-item__label">{{
-              $t('device.taskStatLeader')
+              $t('statAnalysis.taskStatLeader')
             }}</text>
             <text class="task-item__value">{{
               item.leaderName || '--'
@@ -30,7 +30,7 @@
           </view>
           <view class="task-item__row">
             <text class="task-item__label">{{
-              $t('device.taskStatExecutor')
+              $t('statAnalysis.taskStatExecutor')
             }}</text>
             <text class="task-item__value">{{
               item.executorName || '--'
@@ -38,7 +38,7 @@
           </view>
           <view class="task-item__row">
             <text class="task-item__label">{{
-              $t('device.repairOrderDate')
+              $t('statAnalysis.repairOrderDate')
             }}</text>
             <text class="task-item__value">{{ item.scheduleTimeText }}</text>
           </view>
@@ -48,7 +48,7 @@
           <view class="task-popup__empty">
             <u-empty
               mode="list"
-              :text="$t('device.taskStatNoData')"
+              :text="$t('statAnalysis.taskStatNoData')"
               margin-top="40"
             />
           </view>
@@ -119,7 +119,7 @@ async function queryList(pageNo, pageSizeParam) {
     pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[统计分析] 工单列表加载失败:', error);
-    uni.showToast({ title: t('device.taskStatLoadListFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }

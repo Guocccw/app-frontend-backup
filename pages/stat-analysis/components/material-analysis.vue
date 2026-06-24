@@ -7,30 +7,41 @@
     <template v-else>
       <view class="card">
         <text class="card-title">
-          {{ $t('device.materialStatLubricantTitle') }}
-          {{ $t('device.materialStatTopN') }}
+          {{ $t('statAnalysis.materialStatLubricantTitle') }}
+          {{ $t('statAnalysis.materialStatTopN') }}
         </text>
         <view v-if="!lubricantStat.items.length" class="empty-text">{{
-          $t('device.taskStatNoData')
+          $t('statAnalysis.taskStatNoData')
         }}</view>
-        <view v-else class="bar-list">
+        <view v-else class="rank-list">
           <view
             v-for="(item, index) in lubricantStat.items"
             :key="index"
-            class="bar-item"
-            hover-class="bar-item--hover"
+            class="rank-item"
+            hover-class="rank-item--hover"
             :hover-stay-time="100"
             @click="onLubricantItemClick(item)"
           >
-            <text class="bar-item__name">{{ item.name }}</text>
-            <view class="bar-item__row">
-              <view class="bar-track">
+            <view class="rank-item__head">
+              <view class="rank-item__rank">
+                <image
+                  v-if="getRankMedal(index)"
+                  class="rank-item__rank-medal"
+                  :src="getRankMedal(index)"
+                  mode="aspectFit"
+                />
+                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
+              </view>
+              <text class="rank-item__name">{{ item.name }}</text>
+            </view>
+            <view class="rank-item__row">
+              <view class="rank-bar-track">
                 <view
-                  class="bar-fill"
+                  class="rank-bar rank-bar--lubricant"
                   :style="buildBarStyle(item.count, lubricantStat.maxValue)"
                 />
               </view>
-              <text class="bar-item__value">{{ item.count }}</text>
+              <text class="rank-item__value">{{ item.count }}</text>
             </view>
           </view>
         </view>
@@ -38,30 +49,41 @@
 
       <view class="card card--last">
         <text class="card-title">
-          {{ $t('device.materialStatSpareTitle') }}
-          {{ $t('device.materialStatTopN') }}
+          {{ $t('statAnalysis.materialStatSpareTitle') }}
+          {{ $t('statAnalysis.materialStatTopN') }}
         </text>
         <view v-if="!spareStat.items.length" class="empty-text">{{
-          $t('device.taskStatNoData')
+          $t('statAnalysis.taskStatNoData')
         }}</view>
-        <view v-else class="bar-list">
+        <view v-else class="rank-list">
           <view
             v-for="(item, index) in spareStat.items"
             :key="index"
-            class="bar-item"
-            hover-class="bar-item--hover"
+            class="rank-item"
+            hover-class="rank-item--hover"
             :hover-stay-time="100"
             @click="onSpareItemClick(item)"
           >
-            <text class="bar-item__name">{{ item.name }}</text>
-            <view class="bar-item__row">
-              <view class="bar-track">
+            <view class="rank-item__head">
+              <view class="rank-item__rank">
+                <image
+                  v-if="getRankMedal(index)"
+                  class="rank-item__rank-medal"
+                  :src="getRankMedal(index)"
+                  mode="aspectFit"
+                />
+                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
+              </view>
+              <text class="rank-item__name">{{ item.name }}</text>
+            </view>
+            <view class="rank-item__row">
+              <view class="rank-bar-track">
                 <view
-                  class="bar-fill"
+                  class="rank-bar rank-bar--spare"
                   :style="buildBarStyle(item.count, spareStat.maxValue)"
                 />
               </view>
-              <text class="bar-item__value">{{ item.count }}</text>
+              <text class="rank-item__value">{{ item.count }}</text>
             </view>
           </view>
         </view>
@@ -81,12 +103,22 @@ import {
 import StatContentScroll from './stat-content-scroll.vue';
 import { buildBarStyle } from '../utils/chart.js';
 
+const RANK_MEDALS = [
+  '/static/image/stat-analysis/sort1.png',
+  '/static/image/stat-analysis/sort2.png',
+  '/static/image/stat-analysis/sort3.png',
+];
+
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
 const lubricantStat = ref({ items: [], maxValue: 1 });
 const spareStat = ref({ items: [], maxValue: 1 });
+
+function getRankMedal(index) {
+  return RANK_MEDALS[index] || '';
+}
 
 function mapMaterialList(rows) {
   const items = (Array.isArray(rows) ? rows : []).map(item => ({
@@ -157,7 +189,7 @@ async function loadData() {
     console.error('[用料统计] 加载失败:', error);
     lubricantStat.value = { items: [], maxValue: 1 };
     spareStat.value = { items: [], maxValue: 1 };
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -203,48 +235,92 @@ watch(
   line-height: 42rpx;
 }
 
-.bar-list {
+.rank-list {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 32rpx;
+  gap: 28rpx;
   margin-top: 28rpx;
 }
 
-.bar-item--hover {
+.rank-item--hover {
   opacity: 0.92;
 }
 
-.bar-item__name {
-  display: block;
-  margin-bottom: 12rpx;
-  font-size: 26rpx;
-  color: #333333;
-  line-height: 36rpx;
+.rank-item__head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
 }
 
-.bar-item__row {
+.rank-item__rank {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-item__rank-medal {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.rank-item__rank-num {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #999999;
+  line-height: 40rpx;
+}
+
+.rank-item__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333333;
+  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-item__row {
   display: flex;
   align-items: center;
   gap: 16rpx;
+  padding-left: 60rpx;
 }
 
-.bar-track {
+.rank-bar-track {
   flex: 1;
   min-width: 0;
-}
-
-.bar-fill {
   height: 20rpx;
   border-radius: 999rpx;
+  background: #eef1f6;
+  overflow: hidden;
+}
+
+.rank-bar {
+  height: 100%;
+  border-radius: 999rpx;
   min-width: 16rpx;
-  background: linear-gradient(90deg, #6db8ff 0%, #1677ff 100%);
   transition: width 0.3s ease;
 }
 
-.bar-item__value {
+.rank-bar--lubricant {
+  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
+}
+
+.rank-bar--spare {
+  background: linear-gradient(90deg, #5ed9d5 0%, #14c9c9 100%);
+}
+
+.rank-item__value {
   flex-shrink: 0;
-  min-width: 40rpx;
+  min-width: 56rpx;
   font-size: 26rpx;
   color: #999999;
   line-height: 36rpx;

@@ -7,13 +7,13 @@
     <template v-else>
       <view class="card">
         <text class="card-title">
-          {{ $t('device.alarmStatFrequencyTitle') }}
-          {{ $t('device.alarmStatTopN') }}
+          {{ $t('statAnalysis.alarmStatFrequencyTitle') }}
+          {{ $t('statAnalysis.alarmStatTopN') }}
         </text>
         <view class="card-toolbar">
           <view class="include-row">
             <text class="include-row__text">{{
-              $t('device.alarmStatIncludeChildren')
+              $t('statAnalysis.alarmStatIncludeChildren')
             }}</text>
             <u-switch
               v-model="includeChildren"
@@ -35,7 +35,7 @@
             >
               <view class="chart-legend__rect chart-legend__rect--count" />
               <text class="chart-legend__text">{{
-                $t('device.alarmStatCountLegend')
+                $t('statAnalysis.alarmStatCountLegend')
               }}</text>
             </view>
             <view
@@ -49,7 +49,7 @@
             >
               <view class="chart-legend__line" />
               <text class="chart-legend__text">{{
-                $t('device.alarmStatPercentLegend')
+                $t('statAnalysis.alarmStatPercentLegend')
               }}</text>
             </view>
           </view>
@@ -60,37 +60,42 @@
       </view>
 
       <view class="card card--last">
-        <text class="card-title">{{
-          $t('device.alarmStatDurationTitle')
-        }}</text>
+        <text class="card-title">
+          {{ $t('statAnalysis.alarmStatDurationTitle') }}
+          {{ $t('statAnalysis.alarmStatTopN') }}
+        </text>
         <view v-if="!durationStat.items.length" class="empty-text">{{
-          $t('device.taskStatNoData')
+          $t('statAnalysis.taskStatNoData')
         }}</view>
-        <template v-else>
-          <view class="duration-list">
-            <view
-              v-for="(item, index) in durationStat.items"
-              :key="index"
-              class="duration-item"
-            >
-              <text class="duration-item__label">{{ item.name }}</text>
-              <view class="duration-item__bar-row">
+        <view v-else class="rank-list">
+          <view
+            v-for="(item, index) in durationStat.items"
+            :key="index"
+            class="rank-item"
+          >
+            <view class="rank-item__head">
+              <view class="rank-item__rank">
+                <image
+                  v-if="getRankMedal(index)"
+                  class="rank-item__rank-medal"
+                  :src="getRankMedal(index)"
+                  mode="aspectFit"
+                />
+                <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
+              </view>
+              <text class="rank-item__name">{{ item.label }}</text>
+            </view>
+            <view class="rank-item__row">
+              <view class="rank-bar-track">
                 <view
-                  class="duration-item__bar"
-                  :style="buildDurationBarStyle(item.value)"
+                  class="rank-bar"
+                  :style="buildBarStyle(item.value, durationStat.maxValue)"
                 />
               </view>
+              <text class="rank-item__value">{{ item.hoursText }}</text>
             </view>
           </view>
-          <view class="duration-axis">
-            <text
-              v-for="tick in durationStat.axisTicks"
-              :key="tick"
-              class="duration-axis__tick"
-              >{{ tick }}</text
-            >
-          </view>
-        </template>
+        </view>
       </view>
     </template>
   </StatContentScroll>
@@ -104,6 +109,13 @@ import { API } from '@/api/index.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
+import { buildBarStyle } from '../utils/chart.js';
+
+const RANK_MEDALS = [
+  '/static/image/stat-analysis/sort1.png',
+  '/static/image/stat-analysis/sort2.png',
+  '/static/image/stat-analysis/sort3.png',
+];
 
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
@@ -112,25 +124,24 @@ const loading = ref(false);
 const includeChildren = ref(true);
 const frequencyChartRef = ref(null);
 const frequencyStat = ref({ categories: [], counts: [], percents: [] });
-const durationStat = ref({ maxValue: 1, axisTicks: [0], items: [] });
+const durationStat = ref({ maxValue: 1, items: [] });
 const { hiddenKeys, isLegendHidden, toggleLegend, resetLegendToggle } =
   useStatLegendToggle();
+
+function getRankMedal(index) {
+  return RANK_MEDALS[index] || '';
+}
 
 function formatDurationHours(seconds) {
   return Math.max(Math.round(Number(seconds || 0) / 3600), 0);
 }
 
-function buildAxisTicks(maxValue) {
-  const maxHour = Math.max(formatDurationHours(maxValue), 1);
-  const step = maxHour <= 7 ? 1 : Math.ceil(maxHour / 7);
-  const ticks = [];
-  for (let value = 0; value <= maxHour; value += step) {
-    ticks.push(value);
-  }
-  if (ticks[ticks.length - 1] !== maxHour) {
-    ticks.push(maxHour);
-  }
-  return ticks;
+// 展示格式：[对象编码]对象名称，与设计稿一致
+function formatDurationLabel(item) {
+  const code = item.objCode || '';
+  const name = item.objName || '';
+  if (code && name) return `[${code}]${name}`;
+  return name || code || '';
 }
 
 function mapFrequencyStat(rows) {
@@ -146,14 +157,18 @@ function mapFrequencyStat(rows) {
 
 function mapDurationStat(rows) {
   const list = Array.isArray(rows) ? rows : [];
-  const items = list.map(item => ({
-    name: item.objName || '',
-    value: Number(item.duration || 0),
-  }));
+  const items = list.map(item => {
+    const value = Number(item.duration || 0);
+    const hours = formatDurationHours(value);
+    return {
+      label: formatDurationLabel(item),
+      value,
+      hoursText: `${hours}h`,
+    };
+  });
   const maxValue = Math.max(...items.map(item => item.value), 0);
   durationStat.value = {
     maxValue: maxValue || 1,
-    axisTicks: buildAxisTicks(maxValue),
     items,
   };
 }
@@ -162,7 +177,7 @@ function buildFrequencyOption() {
   const series = [];
   if (!isLegendHidden('count')) {
     series.push({
-      name: t('device.alarmStatCountLegend'),
+      name: t('statAnalysis.alarmStatCountLegend'),
       type: 'bar',
       barWidth: 18,
       itemStyle: {
@@ -174,7 +189,7 @@ function buildFrequencyOption() {
   }
   if (!isLegendHidden('percent')) {
     series.push({
-      name: t('device.alarmStatPercentLegend'),
+      name: t('statAnalysis.alarmStatPercentLegend'),
       type: 'line',
       yAxisIndex: 1,
       smooth: true,
@@ -251,12 +266,6 @@ function refreshFrequencyChart() {
   });
 }
 
-function buildDurationBarStyle(value) {
-  const maxValue = durationStat.value.maxValue || 1;
-  const width = Math.max((value / maxValue) * 100, 4);
-  return { width: `${width}%` };
-}
-
 async function loadData() {
   if (!statQuery) return;
   loading.value = true;
@@ -275,8 +284,8 @@ async function loadData() {
   } catch (error) {
     console.error('[报警统计] 加载失败:', error);
     frequencyStat.value = { categories: [], counts: [], percents: [] };
-    durationStat.value = { maxValue: 1, axisTicks: [0], items: [] };
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    durationStat.value = { maxValue: 1, items: [] };
+    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -409,7 +418,7 @@ watch(hiddenKeys, () => {
   margin-top: 16rpx;
 }
 
-.duration-list {
+.rank-list {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -417,37 +426,76 @@ watch(hiddenKeys, () => {
   margin-top: 28rpx;
 }
 
-.duration-item__label {
-  display: block;
-  margin-bottom: 12rpx;
-  font-size: 24rpx;
+.rank-item__head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.rank-item__rank {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-item__rank-medal {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.rank-item__rank-num {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #999999;
+  line-height: 40rpx;
+}
+
+.rank-item__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 500;
   color: #333333;
-  line-height: 34rpx;
+  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.duration-item__bar-row {
-  width: 100%;
+.rank-item__row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding-left: 60rpx;
 }
 
-.duration-item__bar {
+.rank-bar-track {
+  flex: 1;
+  min-width: 0;
   height: 20rpx;
   border-radius: 999rpx;
-  min-width: 12rpx;
-  background: linear-gradient(90deg, #6db8ff 0%, #1677ff 100%);
+  background: #eef1f6;
+  overflow: hidden;
+}
+
+.rank-bar {
+  height: 100%;
+  border-radius: 999rpx;
+  min-width: 16rpx;
+  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
   transition: width 0.3s ease;
 }
 
-.duration-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20rpx;
-  padding-top: 8rpx;
-  border-top: 1rpx solid #e8edf3;
-}
-
-.duration-axis__tick {
-  font-size: 20rpx;
+.rank-item__value {
+  flex-shrink: 0;
+  min-width: 56rpx;
+  font-size: 26rpx;
   color: #999999;
-  line-height: 28rpx;
+  line-height: 36rpx;
+  text-align: right;
 }
 </style>

@@ -7,7 +7,7 @@
     <template v-else>
       <view class="card">
         <text class="card-title">{{
-          $t('device.hazardStatDistributionTitle')
+          $t('statAnalysis.hazardStatDistributionTitle')
         }}</text>
         <view class="distribution-panel">
           <view class="distribution-panel__chart">
@@ -45,11 +45,11 @@
 
       <view class="card card--last">
         <text class="card-title">
-          {{ $t('device.hazardStatDeviceTitle') }}
-          {{ $t('device.hazardStatDeviceTopN') }}
+          {{ $t('statAnalysis.hazardStatDeviceTitle') }}
+          {{ $t('statAnalysis.hazardStatDeviceTopN') }}
         </text>
         <view v-if="!deviceStat.items.length" class="empty-text">{{
-          $t('device.hazardStatDeviceEmpty')
+          $t('statAnalysis.hazardStatDeviceEmpty')
         }}</view>
         <view v-else class="device-list">
           <view
@@ -68,7 +68,9 @@
                   :src="getDeviceRankMedal(index)"
                   mode="aspectFit"
                 />
-                <text v-else class="device-item__rank-num">{{ index + 1 }}</text>
+                <text v-else class="device-item__rank-num">{{
+                  index + 1
+                }}</text>
               </view>
               <text class="device-item__name">{{ item.name }}</text>
             </view>
@@ -107,9 +109,9 @@ import {
 } from '../utils/hazard-search.js';
 
 const DEVICE_RANK_MEDALS = [
-  '/static/image/energy-class/medal-gold.png',
-  '/static/image/energy-class/medal-silver.png',
-  '/static/image/energy-class/medal-bronze.png',
+  '/static/image/stat-analysis/sort1.png',
+  '/static/image/stat-analysis/sort2.png',
+  '/static/image/stat-analysis/sort3.png',
 ];
 
 const { t } = useI18n();
@@ -134,7 +136,7 @@ function createEmptyDistributionStat() {
     items: [
       {
         key: '0',
-        label: t('device.hazardStatMechanical'),
+        label: t('statAnalysis.hazardStatMechanical'),
         count: 0,
         percent: 0,
         value: 0,
@@ -142,7 +144,7 @@ function createEmptyDistributionStat() {
       },
       {
         key: '1',
-        label: t('device.hazardStatProcess'),
+        label: t('statAnalysis.hazardStatProcess'),
         count: 0,
         percent: 0,
         value: 0,
@@ -150,7 +152,7 @@ function createEmptyDistributionStat() {
       },
       {
         key: '2',
-        label: t('device.hazardStatElectrical'),
+        label: t('statAnalysis.hazardStatElectrical'),
         count: 0,
         percent: 0,
         value: 0,
@@ -158,7 +160,7 @@ function createEmptyDistributionStat() {
       },
       {
         key: '3',
-        label: t('device.hazardStatOther'),
+        label: t('statAnalysis.hazardStatOther'),
         count: 0,
         percent: 0,
         value: 0,
@@ -225,7 +227,7 @@ async function loadData() {
     console.error('[隐患分析] 加载失败:', error);
     distributionStat.value = createEmptyDistributionStat();
     deviceStat.value = { items: [], maxValue: 1 };
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
   }

@@ -2,7 +2,7 @@
   <view class="hl-page">
     <view class="hl-header hl-header--gap">
       <custom-nav-bar
-        :title="$t('device.hazardListTitle')"
+        :title="$t('statAnalysis.hazardListTitle')"
         :show-back="true"
         bg-color="transparent"
         tint-color="#1f1f1f"
@@ -22,7 +22,7 @@
             class="hl-search-input"
             type="text"
             confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            :placeholder="$t('statAnalysis.inspectionSearchPlaceholder')"
             placeholder-class="hl-search-ph"
             @confirm="onSearchConfirm"
           />
@@ -33,7 +33,7 @@
             @click="onSearchConfirm"
           >
             <text class="hl-search-btn-txt">{{
-              $t('device.repairSearch')
+              $t('statAnalysis.repairSearch')
             }}</text>
           </view>
         </view>
@@ -79,15 +79,15 @@
         :auto="true"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
-        :loading-more-default-text="$t('device.repairLoadingMore')"
-        :loading-more-no-more-text="$t('device.repairNoMore')"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.repairNoMore')"
         @query="queryList"
       >
         <template #empty>
           <view class="hl-empty">
             <u-empty
               mode="list"
-              :text="$t('device.hazardEmptyList')"
+              :text="$t('statAnalysis.hazardEmptyList')"
               margin-top="80"
             />
           </view>
@@ -115,21 +115,21 @@
 
             <view class="hl-card-row">
               <text class="hl-row-label">{{
-                $t('device.hazardDiscoverer')
+                $t('statAnalysis.hazardDiscoverer')
               }}</text>
               <text class="hl-row-value">{{ item.discoverer }}</text>
             </view>
 
             <view class="hl-card-row">
               <text class="hl-row-label">{{
-                $t('device.hazardDiscoverTime')
+                $t('statAnalysis.hazardDiscoverTime')
               }}</text>
               <text class="hl-row-value">{{ item.discoverTimeText }}</text>
             </view>
 
             <view class="hl-card-row">
               <text class="hl-row-label">{{
-                $t('device.hazardSymptomTime')
+                $t('statAnalysis.hazardSymptomTime')
               }}</text>
               <view class="hl-row-value-wrap">
                 <text class="hl-row-value">{{
@@ -199,10 +199,10 @@ const equipmentCode = ref('');
 const faultName = ref('');
 
 const tabs = computed(() => [
-  { key: 'all', label: t('device.taskStatAllScope') },
-  { key: 'processed', label: t('device.taskStatProcessed') },
-  { key: 'audited', label: t('device.taskStatAudited') },
-  { key: 'accepted', label: t('device.taskStatAccepted') },
+  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'processed', label: t('statAnalysis.taskStatProcessed') },
+  { key: 'audited', label: t('statAnalysis.taskStatAudited') },
+  { key: 'accepted', label: t('statAnalysis.taskStatAccepted') },
 ]);
 
 function goBack() {
@@ -301,7 +301,7 @@ async function queryList(pageNo, pageSizeParam) {
     completePaging(rows);
   } catch (error) {
     console.error('[隐患列表] 加载失败:', error);
-    uni.showToast({ title: t('device.hazardLoadListFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.hazardLoadListFailed'), icon: 'none' });
     const paging = pagingRef.value;
     if (paging && typeof paging.complete === 'function') {
       paging.complete(false);

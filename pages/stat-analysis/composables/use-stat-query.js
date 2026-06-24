@@ -41,9 +41,9 @@ export function useStatQuery() {
   const objectName = computed(() => selectedObject.value?.name || '');
 
   const spanOptions = computed(() => [
-    { id: 'DAY', label: t('device.taskStatSpanDay') },
-    { id: 'MONTH', label: t('device.taskStatSpanMonth') },
-    { id: 'YEAR', label: t('device.taskStatSpanYear') },
+    { id: 'DAY', label: t('statAnalysis.taskStatSpanDay') },
+    { id: 'MONTH', label: t('statAnalysis.taskStatSpanMonth') },
+    { id: 'YEAR', label: t('statAnalysis.taskStatSpanYear') },
   ]);
 
   function buildNodeParams(extra = {}) {

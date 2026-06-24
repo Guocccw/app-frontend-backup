@@ -21,14 +21,14 @@ const TASK_STATS_STATUS_MAP = {
 };
 
 const WORK_ORDER_STATUS_LABEL_KEY = {
-  DAIZHIXING: 'device.repairStatusPendingExec',
-  YIZHIXING: 'device.taskStatExecuted',
-  YIYANSHOU: 'device.taskStatPendingAcceptance',
+  DAIZHIXING: 'statAnalysis.repairStatusPendingExec',
+  YIZHIXING: 'statAnalysis.taskStatExecuted',
+  YIYANSHOU: 'statAnalysis.taskStatPendingAcceptance',
 };
 
 const TASK_TYPE_LABEL_KEY = {
-  BAOYANG: 'device.taskStatMaintenance',
-  WEIXIU: 'device.taskStatRepair',
+  BAOYANG: 'statAnalysis.taskStatMaintenance',
+  WEIXIU: 'statAnalysis.taskStatRepair',
 };
 
 const PENDING_STATUS_SET = new Set([
@@ -374,8 +374,8 @@ export function normalizeWorkOrderItem(item, t) {
   const statusLabel = statusLabelKey
     ? t(statusLabelKey)
     : isPending
-      ? t('device.repairStatusPendingExec')
-      : t('device.workOrderStatusDone');
+      ? t('statAnalysis.repairStatusPendingExec')
+      : t('statAnalysis.workOrderStatusDone');
   const statusTagClass = isPending ? 'wol-tag--pending' : 'wol-tag--done';
 
   const finishTimeSource =

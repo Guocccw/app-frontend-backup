@@ -7,7 +7,7 @@
     <template v-else>
       <view class="card">
         <text class="card-title">{{
-          $t('device.maintStatReminderTitle')
+          $t('statAnalysis.maintStatReminderTitle')
         }}</text>
         <view class="reminder-panel">
           <view class="reminder-panel__chart">
@@ -45,8 +45,8 @@
       <view class="card card--last">
         <view class="card-head">
           <text class="card-title"
-            >{{ $t('device.maintStatOilTitle') }}
-            {{ $t('device.maintStatOilTopN') }}</text
+            >{{ $t('statAnalysis.maintStatOilTitle') }}
+            {{ $t('statAnalysis.maintStatOilTopN') }}</text
           >
           <view class="oil-legend">
             <view
@@ -143,9 +143,9 @@ import StatDonutChart from './stat-donut-chart.vue';
 import { buildBarStyle, STAT_MAINT_REMINDER_COLORS } from '../utils/chart.js';
 
 const OIL_RANK_MEDALS = [
-  '/static/image/energy-class/medal-gold.png',
-  '/static/image/energy-class/medal-silver.png',
-  '/static/image/energy-class/medal-bronze.png',
+  '/static/image/stat-analysis/sort1.png',
+  '/static/image/stat-analysis/sort2.png',
+  '/static/image/stat-analysis/sort3.png',
 ];
 
 const { t } = useI18n();
@@ -188,7 +188,7 @@ function createEmptyReminderStat() {
     items: [
       {
         key: 'soon',
-        label: t('device.maintStatSoonExpired'),
+        label: t('statAnalysis.maintStatSoonExpired'),
         count: 0,
         percent: 0,
         value: 0,
@@ -196,7 +196,7 @@ function createEmptyReminderStat() {
       },
       {
         key: 'expired',
-        label: t('device.maintStatExpired'),
+        label: t('statAnalysis.maintStatExpired'),
         count: 0,
         percent: 0,
         value: 0,
@@ -204,7 +204,7 @@ function createEmptyReminderStat() {
       },
       {
         key: 'finished',
-        label: t('device.maintStatFinished'),
+        label: t('statAnalysis.maintStatFinished'),
         count: 0,
         percent: 0,
         value: 0,
@@ -220,12 +220,12 @@ function createEmptyOilStat() {
     legend: [
       {
         key: 'standard',
-        label: t('device.maintStatStandardUsage'),
+        label: t('statAnalysis.maintStatStandardUsage'),
         color: '#14c9c9',
       },
       {
         key: 'actual',
-        label: t('device.maintStatActualUsage'),
+        label: t('statAnalysis.maintStatActualUsage'),
         color: '#1677ff',
       },
     ],
@@ -243,7 +243,7 @@ function mapReminderStat(data) {
     items: [
       {
         key: 'soon',
-        label: t('device.maintStatSoonExpired'),
+        label: t('statAnalysis.maintStatSoonExpired'),
         count: soon,
         percent: calcPercent(soon, total),
         value: soon,
@@ -251,7 +251,7 @@ function mapReminderStat(data) {
       },
       {
         key: 'expired',
-        label: t('device.maintStatExpired'),
+        label: t('statAnalysis.maintStatExpired'),
         count: expired,
         percent: calcPercent(expired, total),
         value: expired,
@@ -259,7 +259,7 @@ function mapReminderStat(data) {
       },
       {
         key: 'finished',
-        label: t('device.maintStatFinished'),
+        label: t('statAnalysis.maintStatFinished'),
         count: finished,
         percent: calcPercent(finished, total),
         value: finished,
@@ -293,12 +293,12 @@ function mapOilStat(data) {
     legend: [
       {
         key: 'standard',
-        label: standardKey || t('device.maintStatStandardUsage'),
+        label: standardKey || t('statAnalysis.maintStatStandardUsage'),
         color: '#14c9c9',
       },
       {
         key: 'actual',
-        label: actualKey || t('device.maintStatActualUsage'),
+        label: actualKey || t('statAnalysis.maintStatActualUsage'),
         color: '#1677ff',
       },
     ],
@@ -322,7 +322,7 @@ async function loadData() {
     console.error('[保养分析] 加载失败:', error);
     reminderStat.value = createEmptyReminderStat();
     oilStat.value = createEmptyOilStat();
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
   }

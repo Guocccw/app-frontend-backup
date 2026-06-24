@@ -2,7 +2,7 @@
   <view class="wol-page">
     <view class="wol-header wol-header--gap">
       <custom-nav-bar
-        :title="$t('device.workOrderListTitle')"
+        :title="$t('statAnalysis.workOrderListTitle')"
         :show-back="true"
         bg-color="transparent"
         :blur="false"
@@ -21,7 +21,7 @@
             class="wol-search-input"
             type="text"
             confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            :placeholder="$t('statAnalysis.inspectionSearchPlaceholder')"
             placeholder-class="wol-search-ph"
             @confirm="onSearchConfirm"
           />
@@ -32,7 +32,7 @@
             @click="onSearchConfirm"
           >
             <text class="wol-search-btn-txt">{{
-              $t('device.repairSearch')
+              $t('statAnalysis.repairSearch')
             }}</text>
           </view>
         </view>
@@ -93,15 +93,15 @@
         :auto="true"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
-        :loading-more-default-text="$t('device.repairLoadingMore')"
-        :loading-more-no-more-text="$t('device.taskStatNoMore')"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.taskStatNoMore')"
         @query="queryList"
       >
         <template #empty>
           <view class="wol-empty">
             <u-empty
               mode="list"
-              :text="$t('device.workOrderEmptyList')"
+              :text="$t('statAnalysis.workOrderEmptyList')"
               margin-top="80"
             />
           </view>
@@ -130,21 +130,21 @@
 
             <view class="wol-card-row">
               <text class="wol-row-label">{{
-                $t('device.taskStatExecutor')
+                $t('statAnalysis.taskStatExecutor')
               }}</text>
               <text class="wol-row-value">{{ item.executorName }}</text>
             </view>
 
             <view class="wol-card-row">
               <text class="wol-row-label">{{
-                $t('device.inspectionPlannedTime')
+                $t('statAnalysis.inspectionPlannedTime')
               }}</text>
               <text class="wol-row-value">{{ item.plannedTimeText }}</text>
             </view>
 
             <view class="wol-card-row">
               <text class="wol-row-label">{{
-                $t('device.inspectionFinishTime')
+                $t('statAnalysis.inspectionFinishTime')
               }}</text>
               <text class="wol-row-value">{{ item.finishTimeText }}</text>
             </view>
@@ -163,7 +163,7 @@
     <view class="wol-filter-popup">
       <view class="wol-filter-popup-header">
         <text class="wol-filter-popup-title">{{
-          $t('device.workOrderFilterTitle')
+          $t('statAnalysis.workOrderFilterTitle')
         }}</text>
         <view
           class="wol-filter-popup-close"
@@ -179,7 +179,7 @@
         <view class="wol-filter-section-head">
           <view class="wol-filter-section-bar" />
           <text class="wol-filter-section-title">{{
-            $t('device.workOrderFilterType')
+            $t('statAnalysis.workOrderFilterType')
           }}</text>
         </view>
         <view class="wol-filter-tags">
@@ -207,7 +207,7 @@
         <view class="wol-filter-section-head">
           <view class="wol-filter-section-bar" />
           <text class="wol-filter-section-title">{{
-            $t('device.workOrderFilterStatus')
+            $t('statAnalysis.workOrderFilterStatus')
           }}</text>
         </view>
         <view class="wol-filter-tags">
@@ -241,7 +241,7 @@
           @click="onFilterReset"
         >
           <text class="wol-filter-btn-reset-txt">{{
-            $t('device.workOrderFilterReset')
+            $t('statAnalysis.workOrderFilterReset')
           }}</text>
         </view>
         <view
@@ -251,7 +251,7 @@
           @click="onFilterConfirm"
         >
           <text class="wol-filter-btn-confirm-txt">{{
-            $t('device.repairConfirm')
+            $t('statAnalysis.repairConfirm')
           }}</text>
         </view>
       </view>
@@ -303,19 +303,19 @@ const materialTaskType = ref('');
 const taskStatsStatusKey = ref('');
 
 const tabs = computed(() => [
-  { key: 'all', label: t('device.taskStatAllScope') },
-  { key: 'maintenance', label: t('device.taskStatMaintenance') },
-  { key: 'repair', label: t('device.taskStatRepair') },
+  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'maintenance', label: t('statAnalysis.taskStatMaintenance') },
+  { key: 'repair', label: t('statAnalysis.taskStatRepair') },
 ]);
 
 const typeFilterOptions = computed(() => [
-  { value: 'maintenance', label: t('device.taskStatMaintenance') },
-  { value: 'repair', label: t('device.taskStatRepair') },
+  { value: 'maintenance', label: t('statAnalysis.taskStatMaintenance') },
+  { value: 'repair', label: t('statAnalysis.taskStatRepair') },
 ]);
 
 const statusFilterOptions = computed(() => [
-  { value: 'pending', label: t('device.repairStatusPendingExec') },
-  { value: 'executed', label: t('device.taskStatExecuted') },
+  { value: 'pending', label: t('statAnalysis.repairStatusPendingExec') },
+  { value: 'executed', label: t('statAnalysis.taskStatExecuted') },
 ]);
 
 const isFilterActive = computed(
@@ -404,7 +404,7 @@ async function queryList(pageNo, pageSizeParam) {
     completePaging(rows);
   } catch (error) {
     console.error('[工单列表] 加载失败:', error);
-    uni.showToast({ title: t('device.taskStatLoadListFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
     const paging = pagingRef.value;
     if (paging && typeof paging.complete === 'function') {
       paging.complete(false);

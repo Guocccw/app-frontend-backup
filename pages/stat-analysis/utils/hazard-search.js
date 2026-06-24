@@ -245,10 +245,10 @@ export function normalizeHazardItem(item, t) {
 
   const status = String(item?.status || '').toUpperCase();
   const statusLabelMap = {
-    YICHULI: t('device.taskStatProcessed'),
-    YISHENHE: t('device.taskStatAudited'),
-    YIYANSHOU: t('device.taskStatAccepted'),
-    DAISHENHE: t('device.taskStatAudited'),
+    YICHULI: t('statAnalysis.taskStatProcessed'),
+    YISHENHE: t('statAnalysis.taskStatAudited'),
+    YIYANSHOU: t('statAnalysis.taskStatAccepted'),
+    DAISHENHE: t('statAnalysis.taskStatAudited'),
   };
   const statusTagClassMap = {
     YICHULI: 'hl-tag--processed',

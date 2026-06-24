@@ -78,10 +78,10 @@
         <view class="card">
           <view class="card-head">
             <text class="card-title">{{
-              $t('device.taskStatInspectionTitle')
+              $t('statAnalysis.taskStatInspectionTitle')
             }}</text>
             <text class="card-total"
-              >{{ $t('device.taskStatTotalTasks') }}
+              >{{ $t('statAnalysis.taskStatTotalTasks') }}
               {{ inspectionStat.total }}</text
             >
           </view>
@@ -105,10 +105,10 @@
         <view class="card">
           <view class="card-head">
             <text class="card-title">{{
-              $t('device.taskStatHazardTitle')
+              $t('statAnalysis.taskStatHazardTitle')
             }}</text>
             <text class="card-total"
-              >{{ $t('device.taskStatTotalTasks') }}
+              >{{ $t('statAnalysis.taskStatTotalTasks') }}
               {{ hazardStat.total }}</text
             >
           </view>
@@ -137,10 +137,10 @@
             @click="onMaintRepairClick()"
           >
             <text class="card-title">{{
-              $t('device.taskStatMaintRepairTitle')
+              $t('statAnalysis.taskStatMaintRepairTitle')
             }}</text>
             <text class="card-total"
-              >{{ $t('device.taskStatTotalTasks') }}
+              >{{ $t('statAnalysis.taskStatTotalTasks') }}
               {{ maintRepairStat.total }}</text
             >
           </view>
@@ -285,24 +285,24 @@ const {
 } = useStatLegendToggle();
 
 const tabs = computed(() => [
-  { key: 'task', label: t('device.taskStatTabTask') },
-  { key: 'maintenance', label: t('device.taskStatTabMaintenance') },
-  { key: 'hazard', label: t('device.taskStatTabHazard') },
-  { key: 'fault', label: t('device.taskStatTabFault') },
-  { key: 'material', label: t('device.taskStatTabMaterial') },
-  { key: 'alarm', label: t('device.taskStatTabAlarm') },
+  { key: 'task', label: t('statAnalysis.taskStatTabTask') },
+  { key: 'maintenance', label: t('statAnalysis.taskStatTabMaintenance') },
+  { key: 'hazard', label: t('statAnalysis.taskStatTabHazard') },
+  { key: 'fault', label: t('statAnalysis.taskStatTabFault') },
+  { key: 'material', label: t('statAnalysis.taskStatTabMaterial') },
+  { key: 'alarm', label: t('statAnalysis.taskStatTabAlarm') },
 ]);
 
 const pageTitle = computed(() =>
   activeTab.value === 'task'
-    ? t('device.taskStatPageTitle')
+    ? t('statAnalysis.taskStatPageTitle')
     : t('system.homeFeatureStatAnalysis')
 );
 
 const searchPlaceholderText = computed(() =>
   activeTab.value === 'task'
-    ? t('device.taskStatInputObject')
-    : t('device.taskStatSelectObject')
+    ? t('statAnalysis.taskStatInputObject')
+    : t('statAnalysis.taskStatSelectObject')
 );
 
 function createEmptyInspectionStat() {
@@ -314,21 +314,21 @@ function createEmptyInspectionStat() {
         percent: 0,
         count: 0,
         color: '#f5a623',
-        label: t('device.taskStatPendingInspection'),
+        label: t('statAnalysis.taskStatPendingInspection'),
       },
       {
         key: 'missed',
         percent: 0,
         count: 0,
         color: '#ff4d4f',
-        label: t('device.taskStatMissedInspection'),
+        label: t('statAnalysis.taskStatMissedInspection'),
       },
       {
         key: 'done',
         percent: 0,
         count: 0,
         color: '#1677ff',
-        label: t('device.taskStatInspected'),
+        label: t('statAnalysis.taskStatInspected'),
       },
     ],
   };
@@ -343,21 +343,21 @@ function createEmptyHazardStat() {
         percent: 0,
         count: 0,
         color: '#1677ff',
-        label: t('device.taskStatAudited'),
+        label: t('statAnalysis.taskStatAudited'),
       },
       {
         key: 'processed',
         percent: 0,
         count: 0,
         color: '#1677ff',
-        label: t('device.taskStatProcessed'),
+        label: t('statAnalysis.taskStatProcessed'),
       },
       {
         key: 'accepted',
         percent: 0,
         count: 0,
         color: '#1677ff',
-        label: t('device.taskStatAccepted'),
+        label: t('statAnalysis.taskStatAccepted'),
       },
     ],
   };
@@ -369,14 +369,14 @@ function createEmptyMaintRepairStat() {
     summary: [
       {
         key: 'repair',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         count: 0,
         percent: 0,
         color: '#ff8a00',
       },
       {
         key: 'maintenance',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         count: 0,
         percent: 0,
         color: '#1677ff',
@@ -385,30 +385,30 @@ function createEmptyMaintRepairStat() {
     legend: [
       {
         key: 'pending',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         color: STAT_TASK_PIE_COLORS.pending,
       },
       {
         key: 'executed',
-        label: t('device.taskStatExecuted'),
+        label: t('statAnalysis.taskStatExecuted'),
         color: STAT_TASK_PIE_COLORS.executed,
       },
       {
         key: 'acceptance',
-        label: t('device.taskStatPendingAcceptance'),
+        label: t('statAnalysis.taskStatPendingAcceptance'),
         color: STAT_TASK_PIE_COLORS.acceptance,
       },
     ],
     charts: [
       {
         key: 'repair',
-        title: t('device.taskStatRepair'),
+        title: t('statAnalysis.taskStatRepair'),
         total: 0,
         segments: [],
       },
       {
         key: 'maintenance',
-        title: t('device.taskStatMaintenance'),
+        title: t('statAnalysis.taskStatMaintenance'),
         total: 0,
         segments: [],
       },
@@ -430,21 +430,21 @@ function mapInspectionStat(data) {
         count: pending,
         percent: calcPercent(pending, total),
         color: '#f5a623',
-        label: t('device.taskStatPendingInspection'),
+        label: t('statAnalysis.taskStatPendingInspection'),
       },
       {
         key: 'missed',
         count: missed,
         percent: calcPercent(missed, total),
         color: '#ff4d4f',
-        label: t('device.taskStatMissedInspection'),
+        label: t('statAnalysis.taskStatMissedInspection'),
       },
       {
         key: 'done',
         count: done,
         percent: calcPercent(done, total),
         color: '#1677ff',
-        label: t('device.taskStatInspected'),
+        label: t('statAnalysis.taskStatInspected'),
       },
     ],
   };
@@ -464,21 +464,21 @@ function mapHazardStat(data) {
         count: audited,
         percent: calcPercent(audited, total),
         color: '#1677ff',
-        label: t('device.taskStatAudited'),
+        label: t('statAnalysis.taskStatAudited'),
       },
       {
         key: 'processed',
         count: processed,
         percent: calcPercent(processed, total),
         color: '#1677ff',
-        label: t('device.taskStatProcessed'),
+        label: t('statAnalysis.taskStatProcessed'),
       },
       {
         key: 'accepted',
         count: accepted,
         percent: calcPercent(accepted, total),
         color: '#1677ff',
-        label: t('device.taskStatAccepted'),
+        label: t('statAnalysis.taskStatAccepted'),
       },
     ],
   };
@@ -504,19 +504,19 @@ function mapMaintRepairStat(data) {
     return [
       {
         key: 'pending',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         color: STAT_TASK_PIE_COLORS.pending,
         value: p,
       },
       {
         key: 'executed',
-        label: t('device.taskStatExecuted'),
+        label: t('statAnalysis.taskStatExecuted'),
         color: STAT_TASK_PIE_COLORS.executed,
         value: e,
       },
       {
         key: 'acceptance',
-        label: t('device.taskStatPendingAcceptance'),
+        label: t('statAnalysis.taskStatPendingAcceptance'),
         color: STAT_TASK_PIE_COLORS.acceptance,
         value: a,
       },
@@ -528,14 +528,14 @@ function mapMaintRepairStat(data) {
     summary: [
       {
         key: 'repair',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         count: repairPending,
         percent: calcPercent(repairPending, pendingTotal),
         color: '#ff8a00',
       },
       {
         key: 'maintenance',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         count: maintPending,
         percent: calcPercent(maintPending, pendingTotal),
         color: '#1677ff',
@@ -544,30 +544,30 @@ function mapMaintRepairStat(data) {
     legend: [
       {
         key: 'pending',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         color: STAT_TASK_PIE_COLORS.pending,
       },
       {
         key: 'executed',
-        label: t('device.taskStatExecuted'),
+        label: t('statAnalysis.taskStatExecuted'),
         color: STAT_TASK_PIE_COLORS.executed,
       },
       {
         key: 'acceptance',
-        label: t('device.taskStatPendingAcceptance'),
+        label: t('statAnalysis.taskStatPendingAcceptance'),
         color: STAT_TASK_PIE_COLORS.acceptance,
       },
     ],
     charts: [
       {
         key: 'repair',
-        title: t('device.taskStatRepair'),
+        title: t('statAnalysis.taskStatRepair'),
         total: repairPending + repairExecuted + repairAccepted,
         segments: buildSegments(repairPending, repairExecuted, repairAccepted),
       },
       {
         key: 'maintenance',
-        title: t('device.taskStatMaintenance'),
+        title: t('statAnalysis.taskStatMaintenance'),
         total: maintPending + maintExecuted + maintAccepted,
         segments: buildSegments(maintPending, maintExecuted, maintAccepted),
       },
@@ -593,7 +593,7 @@ async function loadTaskStats() {
     inspectionStat.value = createEmptyInspectionStat();
     hazardStat.value = createEmptyHazardStat();
     maintRepairStat.value = createEmptyMaintRepairStat();
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
   }

@@ -1,7 +1,7 @@
 <template>
   <view class="selector-page">
     <custom-nav-bar
-      :title="$t('device.taskStatSelectObject')"
+      :title="$t('statAnalysis.taskStatSelectObject')"
       :show-back="true"
       bg-color="#ffffff"
       tint-color="#111111"
@@ -13,7 +13,7 @@
         class="crumb"
         :class="{ active: pickerPath.length === 0 }"
         @tap="resetPicker"
-        >{{ $t('device.taskStatAllScope') }}</text
+        >{{ $t('statAnalysis.taskStatAllScope') }}</text
       >
       <text
         v-for="(node, index) in pickerPath"
@@ -31,14 +31,14 @@
         <text class="current-subtitle">{{ currentNode.type || 'ORG' }}</text>
       </view>
       <view class="select-btn" @tap="selectNode(currentNode)">{{
-        $t('device.taskStatSelectCurrent')
+        $t('statAnalysis.taskStatSelectCurrent')
       }}</view>
     </view>
 
     <scroll-view scroll-y class="selector-list">
       <view v-if="loading" class="empty-state">{{ $t('common.loading') }}</view>
       <view v-else-if="!currentChildren.length" class="empty-state">{{
-        $t('device.taskStatNoChildNode')
+        $t('statAnalysis.taskStatNoChildNode')
       }}</view>
 
       <view v-for="node in currentChildren" :key="node.id" class="selector-row">
@@ -46,13 +46,13 @@
           <text class="selector-title">{{ node.name }}</text>
           <text class="selector-subtitle">{{
             node.children?.length
-              ? $t('device.taskStatEnterNextLevel')
-              : $t('device.taskStatNoChildNode')
+              ? $t('statAnalysis.taskStatEnterNextLevel')
+              : $t('statAnalysis.taskStatNoChildNode')
           }}</text>
         </view>
         <view class="row-actions">
           <view class="select-btn small" @tap.stop="selectNode(node)">{{
-            $t('device.taskStatSelectCurrent')
+            $t('statAnalysis.taskStatSelectCurrent')
           }}</view>
           <u-icon
             v-if="node.children?.length"
