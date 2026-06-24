@@ -9,9 +9,11 @@
       :hover-stay-time="100"
       @click="$emit('change', tab.key)"
     >
-      <text class="it-tab-txt">{{ tab.label }}</text>
-      <view v-if="tab.badge > 0" class="it-tab-badge">
-        <text class="it-tab-badge-txt">{{ formatBadge(tab.badge) }}</text>
+      <view class="it-tab-label-wrap">
+        <text class="it-tab-txt">{{ tab.label }}</text>
+        <view v-if="tab.badge > 0" class="it-tab-badge">
+          <text class="it-tab-badge-txt">{{ formatBadge(tab.badge) }}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -51,8 +53,15 @@ function formatBadge(value) {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: 0 28rpx;
+  padding: 0 16rpx;
   box-sizing: border-box;
+}
+
+.it-tab-label-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .it-tab-txt {
@@ -73,7 +82,7 @@ function formatBadge(value) {
   left: 50%;
   bottom: 10rpx;
   transform: translateX(-50%);
-  width: 70%;
+  width: 48rpx;
   height: 6rpx;
   border-radius: 6rpx;
   background-color: #1778fd;
@@ -81,17 +90,18 @@ function formatBadge(value) {
 
 .it-tab-badge {
   position: absolute;
-  top: 6rpx;
-  right: 16rpx;
+  top: -10rpx;
+  right: -28rpx;
   min-width: 36rpx;
   height: 32rpx;
   padding: 0 8rpx;
   border-radius: 16rpx;
-  background-color: #ff4d4f;
+  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  box-shadow: 0 2rpx 8rpx rgba(255, 77, 79, 0.35);
 }
 
 .it-tab-badge-txt {

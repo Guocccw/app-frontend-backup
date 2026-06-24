@@ -226,8 +226,14 @@ export default {
 
 :deep(.z-paging-content),
 :deep(.zp-scroll-view-super),
-:deep(.zp-scroll-view) {
+:deep(.zp-scroll-view),
+:deep(.zp-paging-container-content) {
   background: transparent !important;
+}
+
+:deep(.zp-paging-container-content) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* u-popup 默认 flex:1，在页面 flex 列布局中会撑出底部空白 */

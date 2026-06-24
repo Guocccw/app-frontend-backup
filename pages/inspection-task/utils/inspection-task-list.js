@@ -287,7 +287,7 @@ function normalizeEqtItem(item) {
     checked: false,
     startTime,
     endTime,
-    showEstimatedTime: startTime > 0,
+    showEstimatedTime: startTime > 0 || endTime > 0,
     startTimeText: formatPatrolDateTime(startTime),
     endTimeText: formatPatrolDateTime(endTime),
   };
