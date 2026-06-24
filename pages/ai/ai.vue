@@ -141,8 +141,14 @@ onLoad(() => {
 
 <style lang="scss" scoped>
 .ai-page {
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
   padding: 0 32rpx calc(156rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background:
     radial-gradient(circle at 8% -2%, rgba(171, 211, 255, 0.9) 0, rgba(171, 211, 255, 0) 338rpx),
     radial-gradient(circle at 88% 2%, rgba(223, 214, 255, 0.75) 0, rgba(223, 214, 255, 0) 366rpx),
@@ -156,9 +162,14 @@ onLoad(() => {
     linear-gradient(180deg, #f6fbff 0%, #ebf5ff 42%, #e9f3ff 100%);
 }
 
+:deep(.nav-wrapper) {
+  flex: 0 0 auto;
+}
+
 .search-shell {
   margin-top: 28rpx;
   border-radius: 30rpx;
+  flex: 0 0 auto;
   background:
     radial-gradient(circle at 0% 0%, rgba(30, 170, 255, 0.34), rgba(30, 170, 255, 0) 42%),
     radial-gradient(circle at 100% 100%, rgba(236, 91, 255, 0.26), rgba(236, 91, 255, 0) 38%);
@@ -240,6 +251,7 @@ onLoad(() => {
   display: flex;
   align-items: center;
   gap: 16rpx;
+  flex: 0 0 auto;
 }
 
 .tab-item {
@@ -277,7 +289,10 @@ onLoad(() => {
 
 .result-scroll {
   margin-top: 26rpx;
-  height: calc(100vh - var(--status-bar-height) - 462rpx - env(safe-area-inset-bottom));
+  height: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .state-wrap {
