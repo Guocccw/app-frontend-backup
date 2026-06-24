@@ -10,7 +10,8 @@
       </view>
     </view>
 
-    <view v-if="!items.length" class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.45291c') }}</view>
+    <view v-if="!items.length" class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.45291c') }}
+    </view>
     <view v-else class="item-list">
       <view v-for="item in items" :key="item.localKey" class="maint-item">
         <view class="maint-item__header">
@@ -18,8 +19,8 @@
             <text class="dot"></text>
             <text class="maint-item__title">{{ item.description || buildDesc(item) }}</text>
           </view>
-          <uni-icons class="maint-item__close" type="trash" size="24" color="#ff3b30"
-            @tap.stop="$emit('remove-item', item.localKey)"></uni-icons>
+          <image class="maint-item__delete" src="/static/image/common/delete.png" mode="aspectFit"
+            @tap.stop="$emit('remove-item', item.localKey)" />
         </view>
         <view class="material-row" v-for="(material, materialIndex) in item.materialRows"
           :key="`${item.localKey}-${material.materialId || materialIndex}`">
@@ -30,10 +31,12 @@
           </view>
           <view class="material-amount-wrap">
             <input v-model="material.amount" class="material-input material-amount" type="digit"
-              :placeholder="material.unit ? $t('device.maintenance.quantityWithUnit', { unit: material.unit }) : $t('device.maintenance.inputQuantity')" />
+              :placeholder="$t('device.maintenance.inputQuantity')" />
+            <text v-if="material.unit && material.amount" class="material-unit">{{ material.unit }}</text>
           </view>
         </view>
-        <view class="add-material" @tap="$emit('add-material', item.localKey)">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.014f19') }}</view>
+        <view class="add-material" @tap="$emit('add-material', item.localKey)">{{
+          $t('device.maintenance.maintenanceMaintenanceDispatch.014f19') }}</view>
       </view>
     </view>
   </view>
@@ -69,20 +72,28 @@ function buildDesc(item) {
 }
 
 .panel-title-wrap {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12rpx;
+  margin-right: 16rpx;
 }
 
 .panel-title {
   color: #333333;
   font-size: 28rpx;
-  font-weight: 500;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .panel-count {
   color: #999999;
   font-size: 24rpx;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .add-item-btn {
@@ -113,7 +124,7 @@ function buildDesc(item) {
   padding: 24rpx;
   flex-direction: column;
   align-items: flex-start;
-  gap: 11px;
+  gap: 24rpx;
   align-self: stretch;
   background: #FFF;
 }
@@ -122,9 +133,11 @@ function buildDesc(item) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 8rpx;
   align-self: stretch;
   background: #fff;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
 }
 
 .maint-item:last-child {
@@ -132,6 +145,7 @@ function buildDesc(item) {
 }
 
 .maint-item__header {
+  min-height: 44rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -142,6 +156,7 @@ function buildDesc(item) {
   display: flex;
   align-items: center;
   min-width: 0;
+  flex: 1;
   gap: 10rpx;
 }
 
@@ -163,11 +178,18 @@ function buildDesc(item) {
   font-family: "PingFang SC";
 }
 
+.maint-item__delete {
+  width: 36rpx;
+  height: 36rpx;
+  margin-left: 16rpx;
+  flex-shrink: 0;
+}
+
 .material-row {
-  min-height: 64rpx;
+  min-height: 72rpx;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 24rpx;
   width: 100%;
   box-sizing: border-box;
@@ -178,20 +200,21 @@ function buildDesc(item) {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  gap: 24rpx;
 }
 
 .material-close {
-  width: 36rpx;
-  height: 36rpx;
+  width: 30rpx;
+  height: 30rpx;
   flex-shrink: 0;
+  transform: translateY(4rpx);
 }
 
 .material-label {
   min-width: 0;
   flex: 1;
   color: #333333;
-  font-size: 28rpx;
+  font-size: 30rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -202,25 +225,36 @@ function buildDesc(item) {
   min-width: 0;
   flex: 1;
   color: #333333;
-  font-size: 28rpx;
+  font-size: 30rpx;
 }
 
 .material-amount-wrap {
-  flex: 0 0 180rpx;
-  width: 180rpx;
+  flex: 0 0 220rpx;
+  width: 220rpx;
   display: flex;
+  align-items: center;
   justify-content: flex-end;
   min-width: 0;
 }
 
 .material-amount {
-  width: 100%;
+  flex: 0 1 auto;
+  width: 150rpx;
   text-align: right;
 }
 
+.material-unit {
+  color: #333333a5;
+  font-size: 30rpx;
+  line-height: 42rpx;
+  flex-shrink: 0;
+  margin-left: 7rpx;
+}
+
 .add-material {
-  margin-top: 12rpx;
+  margin-top: 8rpx;
   color: #1778fd;
-  font-size: 26rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
 }
 </style>

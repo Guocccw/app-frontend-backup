@@ -7,6 +7,7 @@
         :bgColor="navBgColor"
         :tintColor="navTintColor"
         :titleAlign="navTitleAlign"
+        :blur="navBlur"
         @back="onBack"
       >
         <template #right>
@@ -41,6 +42,10 @@ defineProps({
   navTitleAlign: {
     type: String,
     default: 'center',
+  },
+  navBlur: {
+    type: Boolean,
+    default: true,
   },
   pageClass: {
     type: [String, Array, Object],

@@ -1,6 +1,6 @@
 <template>
   <app-page-shell :title="$t('device.maintenance.maintenanceMaintenance.aad23f')" page-class="maintenance-page" header-class="maintenance-page__header"
-    nav-tint-color="#1f1f1f" nav-bg-color="transparent" @back="goBack">
+    nav-tint-color="#1f1f1f" nav-bg-color="transparent" :nav-blur="false" @back="goBack">
     <template #header>
       <view class="top-tabs">
         <view v-for="tab in pageTabs" :key="tab.key" class="top-tab"
@@ -39,6 +39,10 @@
         :auto="false"
         :default-page-size="PAGE_SIZE"
         :empty-view-text="$t('device.maintenance.maintenanceMaintenance.c9a4a6')"
+        :empty-view-fixed="true"
+        :empty-view-style="emptyViewStyle"
+        :empty-view-img-style="emptyViewImgStyle"
+        :empty-view-title-style="emptyViewTitleStyle"
         @query="queryList"
       >
         <view class="task-list">
@@ -91,6 +95,25 @@ const taskStat = ref({});
 const reportStat = ref({});
 const hasLoaded = ref(false);
 const overdueConfig = ref(readOverdueConfig());
+const emptyViewStyle = {
+  width: '100%',
+  height: '100%',
+  padding: '0',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxSizing: 'border-box',
+};
+const emptyViewImgStyle = {
+  width: '220rpx',
+  height: '220rpx',
+};
+const emptyViewTitleStyle = {
+  marginTop: '8rpx',
+  color: '#9aa3b2',
+  fontSize: '24rpx',
+  textAlign: 'center',
+};
 
 const pageTabs = [
   { key: 'task', label: t('device.maintenance.maintenanceMaintenance.feeb9b') },
@@ -549,17 +572,19 @@ function goBack() {
 
 <style lang="scss" scoped>
 .maintenance-page {
-  --app-page-bg: #f5f5f5;
-  --app-page-header-gradient:
-    radial-gradient(circle at 9% 0%, rgba(203, 235, 255, 0.6) 0, rgba(203, 235, 255, 0) 34%),
-    radial-gradient(circle at 91% 0%, rgba(232, 224, 255, 0.66) 0, rgba(232, 224, 255, 0) 36%),
-    linear-gradient(180deg, #ffffff 0%, #ffffff 78%, #f9f9fb 100%);
+  --app-page-bg: #f2f6fb;
+  --app-page-header-gradient: transparent;
   height: 100vh;
   padding-bottom: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   font-family: "PingFang SC", sans-serif;
+  background-color: #f5f5f5;
+  background-image: url('/static/image/maintenance/page-bg@2x.png');
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 608rpx;
   box-sizing: border-box;
 }
 
@@ -567,7 +592,19 @@ function goBack() {
   padding-top: 0;
   padding-bottom: 0;
   border-bottom: 0;
+  background-color: transparent;
+  background-image: url('/static/image/maintenance/page-bg@2x.png');
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 608rpx;
   flex-shrink: 0;
+}
+
+:deep(.maintenance-page__header .nav-fixed) {
+  background-image: url('/static/image/maintenance/page-bg@2x.png');
+  background-repeat: no-repeat;
+  background-position: top center;
+  background-size: 100% 608rpx;
 }
 
 .top-tabs {
@@ -608,7 +645,7 @@ function goBack() {
   flex: 1;
   min-height: 0;
   padding: 0 24rpx;
-  background: #f5f5f5;
+  background: transparent;
   display: flex;
   flex-direction: column;
   gap: 0;
