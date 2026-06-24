@@ -789,7 +789,7 @@
       }
     ],
     "midButton": {
-      "width": "80px",
+      "width": "76px",
       "height": "80px",
       "text": "AI",
       "pagePath": "pages/ai/ai",

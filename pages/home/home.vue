@@ -847,6 +847,7 @@ onMounted(() => {
   overflow: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
+  background-color: #EDF1F6;
 }
 
 .lower-wrap {
