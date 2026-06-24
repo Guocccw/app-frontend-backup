@@ -22,18 +22,10 @@
       </view>
     </view>
 
-    <z-paging
-      ref="pagingRef"
-      v-model="todoList"
-      class="list-container"
-      :fixed="false"
-      :auto="false"
-      :default-page-size="pageSize"
-      :empty-view-text="t('system.todoNoTodo')"
+    <z-paging ref="pagingRef" v-model="todoList" class="list-container" :fixed="false" :auto="false"
+      :default-page-size="pageSize" :empty-view-text="t('system.todoNoTodo')"
       :loading-more-no-more-text="t('system.todoPagingLoadingMoreNoMore')"
-      :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')"
-      @query="queryList"
-    >
+      :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')" @query="queryList">
       <view class="list-content">
         <view class="card" v-for="(item, index) in safeTodoList" :key="item.id || index" hover-class="card-hover"
           :hover-start-time="0" :hover-stay-time="100" @click="handleCardClick(item)">
@@ -334,7 +326,7 @@ onLoad(async () => {
   inset: 0;
   z-index: 0;
   background: linear-gradient(180deg, #E6F0FF 0%, $appBgColor 100%);
-  background: url("/static/image/todo/title_bg.png") no-repeat center center;
+  background: url("/static/image/todo/bg.png") no-repeat center center;
   background-size: cover;
 }
 
@@ -344,6 +336,7 @@ onLoad(async () => {
   padding-bottom: 0;
   justify-content: flex-start;
 }
+
 /* #endif */
 
 .todo-dev-status-bar-mock {
@@ -368,6 +361,7 @@ onLoad(async () => {
   justify-content: center;
   flex-shrink: 0;
 }
+
 /* #endif */
 
 .header-title {
@@ -386,6 +380,7 @@ onLoad(async () => {
   margin-bottom: 0;
   line-height: 44px;
 }
+
 /* #endif */
 
 /* Tab 栏 */
@@ -412,6 +407,7 @@ onLoad(async () => {
   height: 44px;
   align-items: center;
 }
+
 /* #endif */
 
 .tab-item {
@@ -435,7 +431,7 @@ onLoad(async () => {
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 40rpx;
+      width: 58rpx;
       height: 6rpx;
       background: linear-gradient(90deg, $mainColor 0%, #40a9ff 100%);
       border-radius: 6rpx;
@@ -449,6 +445,7 @@ onLoad(async () => {
   padding: 0 16rpx;
   box-sizing: border-box;
 }
+
 /* #endif */
 
 .tab-item-hover {
@@ -494,18 +491,18 @@ onLoad(async () => {
 
 /* 卡片样式 */
 .card {
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   box-shadow: 0 4rpx 24rpx 0 rgba(0, 0, 0, 0.04);
   margin-bottom: 24rpx;
   padding: 28rpx;
   box-sizing: border-box;
+  overflow: hidden;
   transition: transform 0.1s ease;
   background-color: $appLightBgColor;
   background-image: url("~@/static/image/todo/item_bg.png");
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  background-position: center 2px;
-  box-shadow: 4rpx rgba(0, 0, 0, 0.04);
+  background-position: center center;
 }
 
 .card-hover {
@@ -567,5 +564,4 @@ onLoad(async () => {
   font-size: 24rpx;
   line-height: 36rpx;
 }
-
 </style>
