@@ -11,6 +11,7 @@
     "多语言"
   ],
   "scripts": {
+    "dev": "npm run dev:h5",
     "dev:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni -p h5",
     "build:h5": "cross-env-shell UNI_INPUT_DIR=$INIT_CWD uni build -p h5"
   },
