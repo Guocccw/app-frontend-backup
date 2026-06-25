@@ -68,6 +68,7 @@ const resolveMetricLabel = item => {
   position: relative;
   z-index: 1;
   flex: none;
+  background: linear-gradient(180deg, #1779FF 0%, #35E7FC 50%, #ffffff 100%);
 }
 
 .dashboard-card {

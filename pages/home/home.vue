@@ -1,5 +1,6 @@
 <template>
   <view class="home-page">
+    <view class="home-top-bar-wrap"></view>
     <!-- #ifdef H5 -->
     <view class="home-dev-status-bar-mock">
       <dev-status-bar-mock />
@@ -822,13 +823,23 @@ onMounted(() => {
 .home-page {
   position: relative;
   height: calc(100vh - var(--window-bottom));
-  background-color: #ffffff;
-  background-image: linear-gradient(180deg, #1779FF 0%, #35E7FC 50%, #ffffff 100%);
   background-repeat: no-repeat;
   background-size: 100% 400px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.home-top-bar-wrap {
+  background: linear-gradient(180deg, #1779FF 0%, #35E7FC 50%, #ffffff 100%);
+  width: 100%;
+  height: 600rpx;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .home-dev-status-bar-mock {
@@ -847,7 +858,6 @@ onMounted(() => {
   overflow: hidden;
   overscroll-behavior: contain;
   touch-action: pan-y;
-  background-color: #EDF1F6;
 }
 
 .lower-wrap {
@@ -876,6 +886,7 @@ onMounted(() => {
   position: relative;
   border-radius: 32rpx 32rpx 0 0;
   background: #eef3f7;
+  height: calc(100vh - var(--status-bar-height, 0px) - 56px - 40px);
 }
 
 .page-bottom-space {
