@@ -67,7 +67,6 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {

@@ -3,7 +3,7 @@
     <custom-nav-bar :title="pageTitle" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view v-if="type === 'area'" class="breadcrumb">
-      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">全部</text>
+      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ t('common.all') }}</text>
       <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
         / {{ node.name }}
       </text>
@@ -11,21 +11,16 @@
 
     <view v-if="type !== 'area'" class="search-box">
       <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-      <input v-model="keyword" class="search-input" :placeholder="searchPlaceholder" placeholder-class="search-placeholder"
-        confirm-type="search" @confirm="loadData" />
+      <input v-model="keyword" class="search-input" :placeholder="searchPlaceholder"
+        placeholder-class="search-placeholder" confirm-type="search" @confirm="loadData" />
     </view>
 
     <scroll-view scroll-y class="selector-list">
-      <view v-if="loading" class="empty-state">加载中...</view>
+      <view v-if="loading" class="empty-state">{{ t('common.loading') }}</view>
       <view v-else-if="!filteredItems.length" class="empty-state">{{ emptyText }}</view>
 
-      <view
-        v-for="item in filteredItems"
-        :key="item.key"
-        class="selector-row"
-        :class="{ 'hazard-row': type === 'hazard' }"
-        @tap="selectItem(item.raw)"
-      >
+      <view v-for="item in filteredItems" :key="item.key" class="selector-row"
+        :class="{ 'hazard-row': type === 'hazard' }" @tap="selectItem(item.raw)">
         <view v-if="type === 'hazard'" class="selector-main hazard-main">
           <text class="hazard-title">{{ item.title }}</text>
           <text class="hazard-code">{{ item.code }}</text>
@@ -43,47 +38,53 @@
 </template>
 
 <script setup>
+// Mose 开发
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
 
+// 存储键与页面标题映射
 const SELECTION_KEY = 'abnormalReportSelection';
+const titleMap = {
+  area: 'system.abnormalSelectorArea',
+  equipment: 'system.abnormalSelectorEquipment',
+  hazard: 'system.abnormalSelectorHazard',
+  stopReason: 'system.abnormalSelectorStopReason',
+};
 
+// 页面上下文
 const type = ref('area');
 const orgId = ref('');
 const areaNode = ref(null);
 const selectedPath = ref([]);
+
+// 页面状态
 const loading = ref(false);
 const keyword = ref('');
 const shiftTree = ref(null);
 const pickerPath = ref([]);
 const list = ref([]);
 
-const titleMap = {
-  area: '选择异常区域',
-  equipment: '选择异常设备',
-  hazard: '选择隐患单号',
-  stopReason: '选择停机原因',
-};
-
-const pageTitle = computed(() => titleMap[type.value] || '选择');
+// 页面文案与展示派生
+const pageTitle = computed(() => t(titleMap[type.value] || 'system.abnormalSelectorChoose'));
 
 const searchPlaceholder = computed(() => {
   const map = {
-    equipment: '搜索设备名称或编码',
-    hazard: '搜索隐患单号或描述',
-    stopReason: '搜索停机原因',
+    equipment: t('system.abnormalSelectorSearchEquipment'),
+    hazard: t('system.abnormalSelectorSearchHazard'),
+    stopReason: t('system.abnormalSelectorSearchStopReason'),
   };
-  return map[type.value] || '搜索';
+  return map[type.value] || t('common.search');
 });
 
 const emptyText = computed(() => {
   const map = {
-    area: '暂无可选区域',
-    equipment: '暂无可选设备',
-    hazard: '暂无可选隐患单号',
-    stopReason: '暂无停机原因',
+    area: t('system.abnormalSelectorEmptyArea'),
+    equipment: t('system.abnormalSelectorEmptyEquipment'),
+    hazard: t('system.abnormalSelectorEmptyHazard'),
+    stopReason: t('system.abnormalSelectorEmptyStopReason'),
   };
-  return map[type.value] || '暂无数据';
+  return map[type.value] || t('common.noData');
 });
 
 const currentAreaNodes = computed(() => {
@@ -93,6 +94,7 @@ const currentAreaNodes = computed(() => {
   return (last && last.children) || [];
 });
 
+/** 将时间戳或日期值格式化为 MM-DD HH:mm，异常值返回空字符串。 */
 const formatDateTime = value => {
   if (!value && value !== 0) return '';
   const date = new Date(Number(value));
@@ -104,6 +106,7 @@ const formatDateTime = value => {
   return `${month}-${day} ${hour}:${minute}`;
 };
 
+/** 兼容后端多字段命名，按优先级返回第一个可用值。 */
 const pickFirst = (source, keys) => {
   for (const key of keys) {
     const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
@@ -112,6 +115,7 @@ const pickFirst = (source, keys) => {
   return '';
 };
 
+/** 生成隐患项中的设备标题，统一展示编码与名称。 */
 const formatEquipmentTitle = item => {
   const code = pickFirst(item, [
     'equipmentDTO.code',
@@ -130,9 +134,10 @@ const formatEquipmentTitle = item => {
     'eqtName',
   ]);
   const title = `${code ? `【${code}】` : ''}${name || ''}`;
-  return title || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || '未命名设备';
+  return title || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || t('system.abnormalSelectorUnnamedEquipment');
 };
 
+/** 提取设备规格首行，并补齐统一前缀。 */
 const formatSpec = item => {
   const spec = pickFirst(item, [
     'equipmentDTO.spec',
@@ -148,13 +153,14 @@ const formatSpec = item => {
   return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
 };
 
+/** 根据选择类型构造统一列表项结构，便于模板复用。 */
 const displayItems = computed(() => {
   if (type.value === 'area') {
     return currentAreaNodes.value.map(item => ({
       key: item.id,
       raw: item,
       title: item.name,
-      subtitle: item.children?.length ? '继续选择下一级' : '点击选为异常区域',
+      subtitle: item.children?.length ? t('system.abnormalSelectorDeeper') : t('system.abnormalSelectorChooseArea'),
       hasChildren: Boolean(item.children?.length),
       searchText: item.name,
     }));
@@ -197,12 +203,14 @@ const displayItems = computed(() => {
   }));
 });
 
+/** 统一执行关键字过滤，避免在模板中拼接筛选逻辑。 */
 const filteredItems = computed(() => {
   const text = keyword.value.trim().toLowerCase();
   if (!text) return displayItems.value;
   return displayItems.value.filter(item => item.searchText.toLowerCase().includes(text));
 });
 
+/** 解析页面参数，兼容普通 JSON 与 encodeURIComponent(JSON) 两种传参方式。 */
 const parseJsonOption = value => {
   if (!value) return null;
   try {
@@ -217,6 +225,7 @@ const parseJsonOption = value => {
   }
 };
 
+/** 归一化班次树节点结构，确保子节点字段一致。 */
 const normalizeTree = node => {
   if (!node) return null;
   return {
@@ -230,6 +239,7 @@ const normalizeTree = node => {
   };
 };
 
+/** 在树中查找目标节点路径，用于回显已选区域层级。 */
 const findNodePath = (node, targetId, path = []) => {
   if (!node || !targetId) return [];
   const nextPath = node.root ? path : [...path, node];
@@ -241,6 +251,7 @@ const findNodePath = (node, targetId, path = []) => {
   return [];
 };
 
+/** 组装设备查询参数，固定分页与组织过滤条件。 */
 const buildEquipmentParams = () => ({
   page: {
     orders: [{ property: 'id', direction: 'ASC' }],
@@ -265,6 +276,7 @@ const buildEquipmentParams = () => ({
   },
 });
 
+/** 组装隐患查询参数，按当前区域过滤。 */
 const buildBugReportParams = () => ({
   page: {
     orders: [{ property: 'id', direction: 'ASC' }],
@@ -287,6 +299,7 @@ const buildBugReportParams = () => ({
   },
 });
 
+/** 加载区域树并回显当前节点所在层级。 */
 const loadAreaTree = async () => {
   loading.value = true;
   try {
@@ -297,12 +310,13 @@ const loadAreaTree = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载区域失败:', error);
     shiftTree.value = null;
-    uni.showToast({ title: '加载区域失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadAreaFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
 };
 
+/** 按区域加载设备列表。 */
 const loadEquipments = async () => {
   if (!areaNode.value?.id) return;
   loading.value = true;
@@ -312,12 +326,13 @@ const loadEquipments = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载设备失败:', error);
     list.value = [];
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadEquipmentFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
 };
 
+/** 按区域加载隐患列表。 */
 const loadHazards = async () => {
   if (!areaNode.value?.id) return;
   loading.value = true;
@@ -327,12 +342,13 @@ const loadHazards = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载隐患失败:', error);
     list.value = [];
-    uni.showToast({ title: '加载隐患失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadHazardFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
 };
 
+/** 加载停机原因列表。 */
 const loadStopReasons = async () => {
   loading.value = true;
   try {
@@ -341,12 +357,13 @@ const loadStopReasons = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载停机原因失败:', error);
     list.value = [];
-    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorLoadStopReasonFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
 };
 
+/** 根据页面类型分发对应数据加载逻辑。 */
 const loadData = async () => {
   if (type.value === 'area') await loadAreaTree();
   if (type.value === 'equipment') await loadEquipments();
@@ -354,17 +371,21 @@ const loadData = async () => {
   if (type.value === 'stopReason') await loadStopReasons();
 };
 
+/** 返回区域根层级。 */
 const resetPicker = () => {
   pickerPath.value = [];
 };
 
+/** 回退到指定区域层级。 */
 const backToLevel = index => {
   pickerPath.value = pickerPath.value.slice(0, index + 1);
 };
 
+/** 处理列表项选择并写入统一结果缓存。 */
 const selectItem = item => {
   if (type.value === 'area') {
     const nextPath = [...pickerPath.value, item];
+    // 区域节点有子级时继续下钻，无子级时才确认选择并回传。
     if (item.children && item.children.length) {
       pickerPath.value = nextPath;
       return;
@@ -388,6 +409,7 @@ const selectItem = item => {
   uni.navigateBack();
 };
 
+/** 页面初始化：读取路由参数并加载对应数据。 */
 onLoad(async options => {
   type.value = options?.type || 'area';
   orgId.value = options?.orgId || '';
@@ -396,7 +418,7 @@ onLoad(async options => {
   selectedPath.value = Array.isArray(path) ? path : [];
 
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('system.abnormalSelectorNoOrg'), icon: 'none' });
     return;
   }
   await loadData();

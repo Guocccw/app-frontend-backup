@@ -20,7 +20,7 @@
       </view>
       <view class="main-metrics">
         <view class="metric-item" v-for="item in mainMetrics" :key="item.key">
-          <text class="metric-label">{{ item.label }}</text>
+          <text class="metric-label">{{ resolveMetricLabel(item) }}</text>
           <text class="metric-value">{{ item.value }}</text>
         </view>
       </view>
@@ -28,7 +28,7 @@
       <view class="extra-metrics-wrap">
         <view class="extra-metrics">
           <view class="extra-item" v-for="item in extraMetrics" :key="item.key">
-            <text class="extra-label">{{ item.label }}</text>
+            <text class="extra-label">{{ resolveMetricLabel(item) }}</text>
             <text class="extra-value">{{ item.value }}</text>
           </view>
         </view>
@@ -60,6 +60,10 @@ defineProps({
 
 const onOpenDashboardDrawer = () => {
   emit('open-dashboard-drawer');
+};
+
+const resolveMetricLabel = item => {
+  return item?.labelKey ? $t(item.labelKey) : item?.label || '';
 };
 </script>
 

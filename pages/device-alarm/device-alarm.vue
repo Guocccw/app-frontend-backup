@@ -1,185 +1,88 @@
 <template>
   <view class="device-alarm-page" :class="{ 'device-alarm-page--batch': isEditMode }">
     <view class="alarm-header" />
-    <custom-nav-bar title="设备报警" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
-    <view class="alarm-statistics-card">
-      <view class="alarm-statistics-card__header">
-        <text class="alarm-statistics-card__title">设备状态统计</text>
-        <view class="alarm-statistics-card__monitor" hover-class="alarm-statistics-card__monitor--hover"
-          :hover-stay-time="100">
-          <text class="alarm-statistics-card__monitor-text">监测对象 {{ stats.monitorCount }}</text>
+    <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5')" :show-back="true" bg-color="transparent"
+      tint-color="#111111" :blur="false" title-align="left" body-padding-left="24rpx" body-padding-right="24rpx">
+      <template #center>
+        <text class="alarm-nav-title">{{ $t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5') }}</text>
+      </template>
+      <template #right>
+        <view class="alarm-nav-select" :class="{ 'alarm-nav-select--disabled': isEditMode }"
+          hover-class="alarm-nav-select--hover" :hover-stay-time="100" @click="openObjectSelector">
+          <image class="alarm-nav-select__icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
+          <text class="alarm-nav-select__text">
+            {{ query.search_value || $t('device.taskStatSelectObject') }}
+          </text>
         </view>
-      </view>
-      <view class="alarm-statistics-card__body">
-        <view v-for="item in stats.items" :key="item.key" class="alarm-statistics-card__item"
-          hover-class="alarm-statistics-card__item--hover" :hover-stay-time="100" @click="openHealthStatusDetail(item)">
-          <text class="alarm-statistics-card__value" :style="{ color: item.color }">{{ item.value }}</text>
-          <text class="alarm-statistics-card__label">{{ item.label }}</text>
-        </view>
-      </view>
-    </view>
+      </template>
+    </custom-nav-bar>
+    <DeviceAlarmStatsCard :stats="stats" @status-click="openHealthStatusDetail" />
 
     <view class="alarm-content">
-      <view class="alarm-content__header">
-        <view class="alarm-content__search" :class="{ 'alarm-content__search--disabled': isEditMode }"
-          hover-class="alarm-content__search--hover" :hover-stay-time="100" @click="openObjectSelector">
-          <view class="alarm-content__search-main">
-            <image class="alarm-content__search-icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
-            <text class="alarm-content__search-text"
-              :class="{ 'alarm-content__search-text--placeholder': !query.search_value }">
-              {{ query.search_value || '全部对象' }}
-            </text>
-          </view>
-          <view class="alarm-content__search-btn" hover-class="alarm-content__search-btn--hover" :hover-stay-time="100">
-            <text class="alarm-content__search-btn-text">选择</text>
-          </view>
-        </view>
-
-        <view class="alarm-content__filters">
-          <view class="alarm-content__filter-item" :class="{ 'alarm-content__filter-item--disabled': isEditMode }"
-            hover-class="alarm-content__filter-item--hover" :hover-stay-time="100" @click="openDateRangePicker">
-            <text class="alarm-content__filter-text">{{ dateSelectionText }}</text>
-            <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
-          </view>
-          <view class="alarm-content__filter-item" :class="{ 'alarm-content__filter-item--disabled': isEditMode }"
-            hover-class="alarm-content__filter-item--hover" :hover-stay-time="100" @click="openLevelPicker">
-            <text class="alarm-content__filter-text">{{ levelText }}</text>
-            <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
-          </view>
-          <view class="alarm-content__include" :class="{ 'alarm-content__include--disabled': isEditMode }"
-            hover-class="alarm-content__include--hover" :hover-stay-time="100" @click="toggleIncludeChildren">
-            <view class="alarm-content__checkbox" :class="{ 'alarm-content__checkbox--on': query.includeChildren }">
-              <u-icon v-if="query.includeChildren" name="checkmark" size="20rpx" color="#ffffff" />
-            </view>
-            <text class="alarm-content__include-text">包含下级</text>
-          </view>
-        </view>
-
-        <view class="alarm-content__tabs-row">
-          <view class="alarm-content__tabs">
-            <view v-for="tab in statusTabs" :key="tab.key" class="alarm-content__tab" :class="{
-              'alarm-content__tab--active': query.status === tab.key,
-              'alarm-content__tab--disabled': isEditMode
-            }" hover-class="alarm-content__tab--hover" :hover-stay-time="100" @click="handleStatusChange(tab.key)">
-              <text class="alarm-content__tab-text">{{ tab.label }}</text>
-            </view>
-          </view>
-          <view v-if="!isEditMode" class="alarm-content__actions">
-            <text class="alarm-content__batch" hover-class="alarm-content__batch--hover" :hover-stay-time="100"
-              @click="toggleEditMode">
-              批量处理
-            </text>
-          </view>
-        </view>
-      </view>
+      <DeviceAlarmFilterPanel :date-text="dateSelectionText" :level-text="levelText"
+        :include-children="query.includeChildren" :status-text="statusText" :is-edit-mode="isEditMode"
+        @select-date="openDateRangePicker" @select-level="openLevelPicker" @select-status="openStatusPicker"
+        @toggle-children="toggleIncludeChildren" />
 
       <view class="alarm-content__body">
-        <scroll-view class="alarm-content__scroll" scroll-y :lower-threshold="120" refresher-enabled
-          :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-          @scrolltolower="loadMore">
-          <view v-if="pageState.loadError && !displayRows.length" class="alarm-content__empty">
-            <text class="alarm-content__error-text">{{ pageState.errorMessage || '报警数据加载失败' }}</text>
-            <text class="alarm-content__retry" @click="reloadList">点击重试</text>
-          </view>
-          <view v-else-if="!pageState.loading && !displayRows.length" class="alarm-content__empty">
-            <u-empty mode="list" text="暂无报警数据" margin-top="40" />
+        <z-paging ref="pagingRef" v-model="rawAlarmList" class="alarm-content__scroll" :fixed="false" :auto="false"
+          :default-page-size="PAGE_SIZE" :refresher-enabled="!isEditMode"
+          :empty-view-text="$t('device.alarm.deviceAlarmDeviceAlarm.b3f93e')" @query="queryList">
+          <view v-if="listLoadError && !displayRows.length" class="alarm-content__empty">
+            <text class="alarm-content__error-text">{{ listErrorMessage ||
+              $t('device.alarm.deviceAlarmDeviceAlarm.e50c40')
+              }}</text>
+            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a')
+              }}</text>
           </view>
 
           <view v-for="item in displayRows" :key="item.id" class="alarm-content__group">
-            <view v-if="item.showObjectTitle" class="alarm-content__object-title">
+            <view v-if="item.showObjectTitle" class="alarm-content__object-title"
+              hover-class="alarm-content__object-title--hover" :hover-stay-time="100"
+              @click="toggleObjectCollapse(item.objectId)">
               <text class="alarm-content__object-name">{{ item.objectTitle }}</text>
+              <view class="alarm-content__object-toggle"
+                :class="{ 'alarm-content__object-toggle--collapsed': item.collapsed }">
+                <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
+              </view>
             </view>
-            <view class="alarm-card" :class="{
-              'alarm-card--editable': isEditMode,
-              'alarm-card--selected': isSelected(item.id)
-            }" @click="handleAlarmItemClick(item)">
-              <view v-if="isEditMode" class="alarm-card__selector">
-                <view class="alarm-card__selector-checkbox"
-                  :class="{ 'alarm-card__selector-checkbox--on': isSelected(item.id) }">
+            <view v-if="!item.collapsed" class="alarm-content__row alarm-content__row--editable">
+              <view class="alarm-content__selector" hover-class="alarm-content__selector--hover" :hover-stay-time="100"
+                @click.stop="toggleAlarmSelection(item)">
+                <view class="alarm-content__checkbox-round"
+                  :class="{ 'alarm-content__checkbox-round--on': isSelected(item.id) }">
                   <u-icon v-if="isSelected(item.id)" name="checkmark" size="20rpx" color="#ffffff" />
                 </view>
               </view>
-
-              <view class="alarm-card__content">
-                <view class="alarm-card__head">
-                  <view class="alarm-card__level">
-                    <image class="alarm-card__level-icon" :src="item.levelIcon" mode="aspectFit" />
-                    <text class="alarm-card__level-text" :class="item.levelClass">{{ item.level }}</text>
-                  </view>
-                  <text class="alarm-card__time">{{ item.time }}</text>
-                  <view class="alarm-card__status">
-                    <text class="alarm-card__status-text">{{ item.statusLabel }}</text>
-                  </view>
-                </view>
-
-                <view class="alarm-card__divider" />
-
-                <view class="alarm-card__body">
-                  <view class="alarm-card__row">
-                    <text class="alarm-card__label">持续时长</text>
-                    <text class="alarm-card__value">{{ item.duration }}</text>
-                  </view>
-                  <view class="alarm-card__row">
-                    <text class="alarm-card__label">报警来源</text>
-                    <text class="alarm-card__value">{{ item.alarmSource || '--' }}</text>
-                  </view>
-                  <view class="alarm-card__row alarm-card__row--desc">
-                    <text class="alarm-card__label">报警描述</text>
-                    <text class="alarm-card__value alarm-card__value--desc">{{ item.description }}</text>
-                  </view>
-                </view>
-
-                <view v-if="!isEditMode && canProcessAlarm(item)" class="alarm-card__foot">
-                  <text class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100"
-                    @click.stop="processAlarm(item)">
-                    处理 →
-                  </text>
-                </view>
-              </view>
+              <DeviceAlarmListCard class="alarm-content__card" :item="item" :is-edit-mode="isEditMode"
+                :selected="isSelected(item.id)" :processable="canProcessAlarm(item)" @card-click="handleAlarmItemClick"
+                @process="processAlarm" />
             </view>
           </view>
-
-          <view v-if="displayRows.length" class="alarm-content__load-more">
-            <text v-if="pageState.loadingMore" class="alarm-content__load-more-text">加载中...</text>
-            <text v-else-if="!pageState.hasMore" class="alarm-content__load-more-text">没有更多了</text>
-            <text v-else-if="pageState.loadError"
-              class="alarm-content__load-more-text alarm-content__load-more-text--retry" @click="loadMore">
-              加载失败，点击重试
-            </text>
-          </view>
-        </scroll-view>
+        </z-paging>
       </view>
     </view>
 
-    <view v-if="isEditMode" class="alarm-batch-footer">
-      <view class="alarm-batch-footer__info">
-        <text class="alarm-batch-footer__count">已选 {{ selectedCount }} 条</text>
-        <text class="alarm-batch-footer__tip">同对象同来源</text>
-      </view>
-      <view class="alarm-batch-footer__actions">
-        <view class="alarm-batch-footer__btn alarm-batch-footer__btn--cancel"
-          hover-class="alarm-batch-footer__btn--hover" :hover-stay-time="100" @click="toggleEditMode">
-          <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--cancel">取消</text>
-        </view>
-        <view class="alarm-batch-footer__btn alarm-batch-footer__btn--confirm"
-          :class="{ 'alarm-batch-footer__btn--disabled': !selectedCount }" hover-class="alarm-batch-footer__btn--hover"
-          :hover-stay-time="100" @click="batchProcess">
-          <text class="alarm-batch-footer__btn-text alarm-batch-footer__btn-text--confirm">确认({{ selectedCount
-            }})</text>
-        </view>
-      </view>
-    </view>
+    <DeviceAlarmBatchFooter :selected-count="selectedCount" :all-selected="allProcessableSelected"
+      @select-all="toggleSelectAll" @confirm="batchProcess" />
 
-    <custom-date-single-picker v-model:show="showDatePicker" title="选择日期" :type="dateSelection.type"
-      :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate" @confirm="confirmDateSelection" />
+    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')"
+      :type="dateSelection.type" :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate"
+      @confirm="confirmDateSelection" />
   </view>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
+import { useI18n } from 'vue-i18n';
+import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
 import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+import DeviceAlarmBatchFooter from './components/DeviceAlarmBatchFooter.vue';
+import DeviceAlarmFilterPanel from './components/DeviceAlarmFilterPanel.vue';
+import DeviceAlarmListCard from './components/DeviceAlarmListCard.vue';
+import DeviceAlarmStatsCard from './components/DeviceAlarmStatsCard.vue';
+const { t } = useI18n();
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
 const DETAIL_STORAGE_KEY = 'deviceAlarmDetail';
@@ -189,10 +92,10 @@ const DEFAULT_NODE_TYPE = 'ORG';
 const PAGE_SIZE = 20;
 
 const statusTabs = [
-  { key: 'ALL', label: '全部' },
-  { key: 'PENDING', label: '待处理' },
-  { key: 'PROCESSING', label: '处理中' },
-  { key: 'COMPLETED', label: '已关闭' },
+  { key: 'ALL', label: t('device.all') },
+  { key: 'PENDING', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.94d467') },
+  { key: 'PROCESSING', label: t('device.alarm.deviceAlarmDeviceAlarm.55af21') },
+  { key: 'COMPLETED', label: t('device.alarm.deviceAlarmDeviceAlarm.be9a14') },
 ];
 
 const STATUS_API_MAP = {
@@ -209,38 +112,38 @@ const STATUS_LABEL_MAP = {
 };
 
 const levelOptions = [
-  { key: 'all', label: '报警级别' },
-  { key: 'level1', label: '一级' },
-  { key: 'level2', label: '二级' },
-  { key: 'level3', label: '三级' },
-  { key: 'level4', label: '四级' },
+  { key: 'all', label: t('device.alarm.deviceAlarmDeviceAlarm.ead4db') },
+  { key: 'level1', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332') },
+  { key: 'level2', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1') },
+  { key: 'level3', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52') },
+  { key: 'level4', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b') },
 ];
 
 const LEVEL_META_MAP = {
   LEVEL1: {
     key: 'level1',
-    label: '一级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332'),
     className: 'level-tip one-level',
     icon: '/static/image/device-alarm/level-1.png',
     color: '#ff6b6b',
   },
   LEVEL2: {
     key: 'level2',
-    label: '二级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1'),
     className: 'level-tip two-level',
     icon: '/static/image/device-alarm/level-2.png',
     color: '#ff8a30',
   },
   LEVEL3: {
     key: 'level3',
-    label: '三级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52'),
     className: 'level-tip three-level',
     icon: '/static/image/device-alarm/level-3.png',
     color: '#21d3bd',
   },
   LEVEL4: {
     key: 'level4',
-    label: '四级',
+    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b'),
     className: 'level-tip four-level',
     icon: '/static/image/device-alarm/level-3.png',
     color: '#4f8bff',
@@ -249,20 +152,14 @@ const LEVEL_META_MAP = {
 
 const showDatePicker = ref(false);
 const isEditMode = ref(false);
-const isRefreshing = ref(false);
+const pagingRef = ref(null);
+const listLoadError = ref(false);
+const listErrorMessage = ref('');
 const rawAlarmList = ref([]);
 const selectedAlarmMap = ref({});
+// 中文说明：记录被折叠的工厂对象分组，按 objectId 维度控制其下报警卡片的展开/收起。
+const collapsedObjectMap = ref({});
 const healthStats = ref(createDefaultHealthStats());
-
-const pageState = reactive({
-  pageNo: 0,
-  pageSize: PAGE_SIZE,
-  hasMore: true,
-  loading: false,
-  loadingMore: false,
-  loadError: false,
-  errorMessage: '',
-});
 
 const query = reactive({
   search_obj: { id: null, type: DEFAULT_NODE_TYPE, name: '' },
@@ -282,18 +179,24 @@ const dateSelection = ref(createDefaultDateSelection());
 
 const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
 const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
-const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || '报警级别');
+const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarm.deviceAlarmDeviceAlarm.ead4db'));
+const statusText = computed(() => {
+  if (query.status === 'ALL') return t('device.alarm.deviceAlarmDeviceAlarm.statusFilter');
+  return statusTabs.find(item => item.key === query.status)?.label || t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00');
+});
 const selectedCount = computed(() => Object.keys(selectedAlarmMap.value).length);
+const processableRows = computed(() => displayRows.value.filter(canProcessAlarm));
+const allProcessableSelected = computed(() => processableRows.value.length > 0 && processableRows.value.every(item => isSelected(item.id)));
 
 const stats = computed(() => {
   const summary = healthStats.value;
   return {
     monitorCount: summary.total,
     items: [
-      { key: 'normal', label: '正常', value: summary.normal, color: '#1da2ff', status: 'NORMAL' },
-      { key: 'stop', label: '停机', value: summary.stop, color: '#7d7d7d', status: 'STOP' },
-      { key: 'warning', label: '预警', value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
-      { key: 'alarm', label: '报警', value: summary.alarm, color: '#ff5555', status: 'ALARM' },
+      { key: 'alarm', label: t('device.taskStatTabAlarm'), value: summary.alarm, color: '#ff5555', status: 'ALARM' },
+      { key: 'warning', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
+      { key: 'normal', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), value: summary.normal, color: '#333333', status: 'NORMAL' },
+      { key: 'stop', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), value: summary.stop, color: '#333333', status: 'STOP' },
     ],
   };
 });
@@ -305,6 +208,7 @@ const displayRows = computed(() => {
     return {
       ...item,
       showObjectTitle: index === 0 || prevItem?.objectId !== item.objectId,
+      collapsed: Boolean(collapsedObjectMap.value[item.objectId]),
     };
   });
 });
@@ -332,7 +236,7 @@ function openHealthStatusDetail(item) {
   if (!item?.status) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
 
@@ -355,7 +259,7 @@ function openHealthStatusDetail(item) {
 
 function ensureEditableAction() {
   if (!isEditMode.value) return true;
-  uni.showToast({ title: '编辑模式下不可调整筛选条件', icon: 'none' });
+  uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.d4181f'), icon: 'none' });
   return false;
 }
 
@@ -363,7 +267,7 @@ function openObjectSelector() {
   if (!ensureEditableAction()) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -420,11 +324,17 @@ function openLevelPicker() {
   });
 }
 
-function handleStatusChange(statusKey) {
+function openStatusPicker() {
   if (!ensureEditableAction()) return;
-  if (query.status === statusKey) return;
-  query.status = statusKey;
-  reloadList();
+  uni.showActionSheet({
+    itemList: statusTabs.map(item => item.label),
+    success: ({ tapIndex }) => {
+      const selected = statusTabs[tapIndex];
+      if (!selected || query.status === selected.key) return;
+      query.status = selected.key;
+      reloadList();
+    },
+  });
 }
 
 function toggleIncludeChildren() {
@@ -433,14 +343,16 @@ function toggleIncludeChildren() {
   reloadList();
 }
 
-function toggleEditMode() {
-  if (!isEditMode.value) {
-    isEditMode.value = true;
-    clearSelection();
-    return;
+function toggleObjectCollapse(objectId) {
+  const key = String(objectId || '');
+  if (!key) return;
+  const nextMap = { ...collapsedObjectMap.value };
+  if (nextMap[key]) {
+    delete nextMap[key];
+  } else {
+    nextMap[key] = true;
   }
-  isEditMode.value = false;
-  clearSelection();
+  collapsedObjectMap.value = nextMap;
 }
 
 function clearSelection() {
@@ -474,17 +386,39 @@ function toggleAlarmSelection(item) {
     return;
   }
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
     return;
   }
   if (!canSelectForBatch(item)) {
-    uni.showToast({ title: '不是同一来源，不可以批处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.2390a1'), icon: 'none' });
     return;
   }
   selectedAlarmMap.value = {
     ...selectedAlarmMap.value,
     [item.id]: item,
   };
+}
+
+function toggleSelectAll() {
+  if (allProcessableSelected.value) {
+    clearSelection();
+    return;
+  }
+  const nextMap = {};
+  processableRows.value.forEach(item => {
+    if (!Object.keys(nextMap).length || canSelectWithMap(item, nextMap)) {
+      nextMap[item.id] = item;
+    }
+  });
+  selectedAlarmMap.value = nextMap;
+}
+
+function canSelectWithMap(item, selectedMap) {
+  const selectedItems = Object.values(selectedMap);
+  if (!selectedItems.length) return true;
+  const first = selectedItems[0];
+  return normalizeBatchKey(first.alarmSource) === normalizeBatchKey(item.alarmSource)
+    && normalizeBatchKey(first.objectId) === normalizeBatchKey(item.objectId);
 }
 
 function handleAlarmItemClick(item) {
@@ -509,25 +443,20 @@ function openAlarmDetail(item) {
 
 function processAlarm(item) {
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
     return;
   }
   openAlarmProcess([item]);
 }
 
 function batchProcess() {
-  if (!isEditMode.value) {
-    isEditMode.value = true;
-    clearSelection();
-    return;
-  }
   if (!selectedCount.value) {
-    uni.showToast({ title: '请先选择告警', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.5b89e4'), icon: 'none' });
     return;
   }
   const processableItems = Object.values(selectedAlarmMap.value).filter(canProcessAlarm);
   if (!processableItems.length) {
-    uni.showToast({ title: '已关闭报警不可处理', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
     return;
   }
   openAlarmProcess(processableItems);
@@ -540,7 +469,7 @@ function canProcessAlarm(item) {
 function openAlarmProcess(items = []) {
   const validItems = items.filter(item => item?.id);
   if (!validItems.length) {
-    uni.showToast({ title: '缺少报警事件', icon: 'none' });
+    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
     return;
   }
   uni.setStorageSync(PROCESS_STORAGE_KEY, {
@@ -562,22 +491,73 @@ function consumeProcessResult() {
   return true;
 }
 
-async function onRefresh() {
-  isRefreshing.value = true;
+async function queryList(pageNo, pageSize) {
+  if (isEditMode.value) {
+    pagingRef.value?.complete([]);
+    return;
+  }
+
+  const orgId = resolveOrgId();
+  if (!orgId) {
+    listLoadError.value = true;
+    listErrorMessage.value = t('device.repairTaskOrgMissing');
+    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    pagingRef.value?.complete(false);
+    return;
+  }
+
+  const reset = pageNo === 1;
+  const targetPageNo = pageNo - 1;
+  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
+  const params = {
+    id: query.search_obj.id || null,
+    nodeType: query.search_obj.type || DEFAULT_NODE_TYPE,
+    hasChild: query.includeChildren,
+    status: STATUS_API_MAP[query.status] ?? null,
+    startDate,
+    endDate,
+    pageNo: targetPageNo,
+    pageSize,
+    orgId,
+  };
+
+  const currentSeq = requestSeq + 1;
+  requestSeq = currentSeq;
+  const shouldShowLoading = reset;
+  if (shouldShowLoading) {
+    uni.showLoading({ title: t('device.loading') });
+  }
+
   try {
-    await reloadList();
+    const res = await API.deviceAlarm.getAlarmEventList(params);
+    if (currentSeq !== requestSeq) return;
+    const pageRows = normalizeAlarmRows(extractAlarmRows(res), targetPageNo * pageSize);
+    if (reset) {
+      await loadHealthStatusStats(orgId);
+    }
+    listLoadError.value = false;
+    listErrorMessage.value = '';
+    pagingRef.value?.complete(pageRows);
+  } catch (error) {
+    if (currentSeq !== requestSeq) return;
+    console.error('加载设备报警列表失败', error);
+    listLoadError.value = true;
+    listErrorMessage.value = t('device.alarm.deviceAlarmDeviceAlarm.e50c40');
+    if (reset) {
+      healthStats.value = createDefaultHealthStats();
+    }
+    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.e50c40'), icon: 'none' });
+    pagingRef.value?.complete(false);
   } finally {
-    isRefreshing.value = false;
+    if (shouldShowLoading) {
+      uni.hideLoading();
+    }
   }
 }
 
-function onRefreshRestore() {
-  isRefreshing.value = false;
-}
-
-async function loadMore() {
-  if (!pageState.hasMore || pageState.loading || pageState.loadingMore) return;
-  await loadAlarmList({ reset: false });
+function reloadList() {
+  clearSelection();
+  pagingRef.value?.reload();
 }
 
 function confirmDateSelection(payload) {
@@ -587,83 +567,6 @@ function confirmDateSelection(payload) {
     date: payload.date,
   };
   reloadList();
-}
-
-async function reloadList() {
-  clearSelection();
-  await loadAlarmList({ reset: true, withLoading: true });
-}
-
-async function loadAlarmList({ reset = false, withLoading = false } = {}) {
-  const orgId = resolveOrgId();
-  if (!orgId) {
-    rawAlarmList.value = [];
-    pageState.hasMore = false;
-    pageState.loadError = true;
-    pageState.errorMessage = '未获取到组织信息';
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
-    return;
-  }
-
-  const loadingKey = reset ? 'loading' : 'loadingMore';
-  if (pageState[loadingKey]) return;
-  if (!reset && !pageState.hasMore) return;
-
-  if (reset) {
-    pageState.pageNo = 0;
-    pageState.hasMore = true;
-  }
-  pageState[loadingKey] = true;
-  pageState.loadError = false;
-  pageState.errorMessage = '';
-
-  const targetPageNo = reset ? 0 : pageState.pageNo;
-  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
-  // 中文说明：接口查询参数与筛选栏状态一一对应，保证对象筛选/状态筛选都在服务端生效。
-  const params = {
-    id: query.search_obj.id || null,
-    nodeType: query.search_obj.type || DEFAULT_NODE_TYPE,
-    hasChild: query.includeChildren,
-    status: STATUS_API_MAP[query.status] ?? null,
-    startDate,
-    endDate,
-    pageNo: targetPageNo,
-    pageSize: pageState.pageSize,
-    orgId,
-  };
-
-  const currentSeq = requestSeq + 1;
-  requestSeq = currentSeq;
-  const shouldShowLoading = reset && withLoading && !isRefreshing.value;
-  if (shouldShowLoading) {
-    uni.showLoading({ title: '加载中...' });
-  }
-  try {
-    const res = await API.deviceAlarm.getAlarmEventList(params);
-    if (currentSeq !== requestSeq) return;
-    const pageRows = normalizeAlarmRows(extractAlarmRows(res), targetPageNo * pageState.pageSize);
-    rawAlarmList.value = reset ? pageRows : [...rawAlarmList.value, ...pageRows];
-    pageState.pageNo = targetPageNo + 1;
-    pageState.hasMore = hasNextPage(res, targetPageNo, pageState.pageSize, pageRows.length);
-    if (reset) {
-      await loadHealthStatusStats(orgId);
-    }
-  } catch (error) {
-    if (currentSeq !== requestSeq) return;
-    console.error('加载设备报警列表失败', error);
-    pageState.loadError = true;
-    pageState.errorMessage = '报警数据加载失败';
-    if (reset) {
-      rawAlarmList.value = [];
-      healthStats.value = createDefaultHealthStats();
-    }
-    uni.showToast({ title: '报警数据加载失败', icon: 'none' });
-  } finally {
-    pageState[loadingKey] = false;
-    if (shouldShowLoading) {
-      uni.hideLoading();
-    }
-  }
 }
 
 async function loadHealthStatusStats(orgId) {
@@ -717,7 +620,7 @@ function normalizeAlarmRow(row, index) {
     objectId: String(objectMeta.id || `unknown-object-${index}`),
     objectCode: objectMeta.code,
     objectName: objectMeta.name,
-    objectTitle: objectMeta.code ? `【${objectMeta.code}】${objectMeta.name || objectMeta.code}` : objectMeta.name,
+    objectTitle: objectMeta.code ? `${objectMeta.code} ${objectMeta.name || objectMeta.code}` : objectMeta.name,
     alarmSource: String(pickFirst(row, ['alarmSource', 'source', 'eventSource']) || ''),
     levelKey: levelMeta.key,
     level: levelMeta.label,
@@ -768,7 +671,7 @@ function resolveFactoryObject(row) {
   return {
     id: String(objectId || ''),
     code: String(objectCode || ''),
-    name: String(objectName || '未命名对象'),
+    name: String(objectName || t('device.alarm.deviceAlarmDeviceAlarm.5df99a')),
   };
 }
 
@@ -966,29 +869,27 @@ onShow(() => {
   consumeObjectSelection();
 });
 
-onLoad(() => {
-  reloadList();
+onLoad(async () => {
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 
 <style lang="scss" scoped>
 .device-alarm-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
   font-family: "PingFang SC", sans-serif;
   box-sizing: border-box;
 
-  &.device-alarm-page--batch {
-    padding-bottom: calc(132rpx + env(safe-area-inset-bottom));
-  }
-
   .alarm-header {
     width: 100%;
-    height: calc(var(--status-bar-height) + 404rpx);
+    height: calc(var(--status-bar-height) + 430rpx);
     flex-shrink: 0;
-    background: linear-gradient(188deg, #1DA2FF -2.12%, #a4deff99 43.58%, #ffffff00 83.03%);
+    background: linear-gradient(180deg, #34a4ff 0%, #82ceff 43%, #ffffff00 100%);
     box-sizing: border-box;
     position: absolute;
     z-index: 1;
@@ -996,78 +897,40 @@ onLoad(() => {
     left: 0;
   }
 
-  .alarm-statistics-card {
-    position: relative;
-    z-index: 2;
+  .alarm-nav-title {
+    color: #111111;
+    font-size: 34rpx;
+    font-weight: 600;
+    line-height: 48rpx;
+  }
+
+  .alarm-nav-select {
     display: flex;
-    padding: 24rpx 32rpx;
-    flex-direction: column;
-    border-radius: 24rpx;
-    border: 1px solid #FFF;
-    background: linear-gradient(95deg, #ffffff99 31.53%, #ebf1ff99 88.27%);
-    box-shadow: 0 4rpx 20rpx 0 #00000014;
-    height: 232rpx;
-    flex-shrink: 0;
-    margin: 12rpx 24rpx;
+    align-items: center;
+    max-width: 300rpx;
 
-    &__header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 28rpx;
+    &--hover {
+      opacity: 0.8;
     }
 
-    &__title {
-      font-size: 32rpx;
-      font-weight: 600;
-      color: #111111;
-      line-height: 44rpx;
+    &--disabled {
+      opacity: 0.58;
     }
 
-    &__monitor {
-      padding: 4rpx 0;
+    &__icon {
+      width: 36rpx;
+      height: 36rpx;
+      margin-right: 10rpx;
+      flex-shrink: 0;
     }
 
-    &__monitor--hover {
-      opacity: 0.72;
-    }
-
-    &__monitor-text {
-      font-size: 26rpx;
-      font-weight: 500;
-      color: #1da2ff;
-      line-height: 36rpx;
-    }
-
-    &__body {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-    }
-
-    &__item {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    &__text {
       min-width: 0;
-    }
-
-    &__item--hover {
-      opacity: 0.78;
-    }
-
-    &__value {
-      font-size: 48rpx;
-      font-weight: 600;
-      line-height: 56rpx;
-    }
-
-    &__label {
-      margin-top: 8rpx;
-      font-size: 24rpx;
-      color: #8c8c8c;
-      line-height: 34rpx;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #2f2f2f;
+      font-size: 28rpx;
     }
   }
 
@@ -1075,229 +938,32 @@ onLoad(() => {
     position: relative;
     z-index: 2;
     display: flex;
+    flex: 1;
+    min-height: 0;
     flex-direction: column;
-    gap: 0;
-    top: -64rpx;
-    padding: 14px 12px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    border-radius: 16px 16px 0 0;
-    background: #FFF;
-    /* 卡片上移叠在统计区下方，阴影只投向上方，避免压住列表区域 */
-    box-shadow: 0 -4rpx 20rpx 0 #00000014;
+    top: -24rpx;
+    padding: 22rpx 24rpx calc(160rpx + env(safe-area-inset-bottom));
+    align-items: stretch;
+    gap: 24rpx;
+    border-radius: 32rpx 32rpx 0 0;
+    background: #ffffff;
+    box-shadow: none;
 
-    &__header,
     &__body {
       width: 100%;
       box-sizing: border-box;
-    }
-
-    &__header {
       display: flex;
+      flex: 1;
+      min-height: 0;
       flex-direction: column;
-      gap: 24rpx;
+      gap: 0;
     }
 
-    &__search {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      height: 68rpx;
-      padding: 6rpx 8rpx 6rpx 22rpx;
-      border: 1rpx solid #e6eaf0;
-      border-radius: 999rpx;
-      background: #ffffff;
-      box-sizing: border-box;
-    }
-
-    &__search--hover {
-      opacity: 0.92;
-    }
-
-    &__search--disabled {
-      opacity: 0.58;
-    }
-
-    &__search-main {
+    &__scroll {
       flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      height: 100%;
-    }
-
-    &__search-icon {
-      width: 30rpx;
-      height: 30rpx;
-      flex-shrink: 0;
-      margin-right: 12rpx;
-    }
-
-    &__search-text {
-      flex: 1;
-      min-width: 0;
-      font-size: 26rpx;
-      color: #111111;
-      line-height: 36rpx;
+      height: 0;
+      min-height: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    &__search-text--placeholder {
-      color: #9b9b9b;
-    }
-
-    &__search-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      height: 56rpx;
-      min-width: 96rpx;
-      padding: 0 24rpx;
-      border-radius: 999rpx;
-      background: #1da2ff;
-      box-sizing: border-box;
-    }
-
-    &__search-btn--hover {
-      opacity: 0.88;
-    }
-
-    &__search-btn-text {
-      font-size: 26rpx;
-      font-weight: 500;
-      color: #ffffff;
-      line-height: 36rpx;
-    }
-
-    &__filters {
-      display: flex;
-      align-items: center;
-      gap: 16rpx;
-      width: 100%;
-    }
-
-    &__filter-item {
-      display: flex;
-      align-items: center;
-      gap: 8rpx;
-      min-width: 0;
-      padding: 8rpx 16rpx;
-      border-radius: 12rpx;
-      background: #f5f7fa;
-      box-sizing: border-box;
-    }
-
-    &__filter-item--hover {
-      opacity: 0.82;
-    }
-
-    &__filter-text {
-      font-size: 26rpx;
-      color: #333333;
-      line-height: 36rpx;
-      white-space: nowrap;
-    }
-
-    &__include {
-      display: flex;
-      align-items: center;
-      gap: 8rpx;
-      margin-left: auto;
-      flex-shrink: 0;
-    }
-
-    &__include--hover {
-      opacity: 0.82;
-    }
-
-    &__checkbox {
-      width: 32rpx;
-      height: 32rpx;
-      border-radius: 8rpx;
-      border: 2rpx solid #c8c8c8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      background: #ffffff;
-    }
-
-    &__checkbox--on {
-      border-color: #1da2ff;
-      background: #1da2ff;
-    }
-
-    &__include-text {
-      font-size: 26rpx;
-      color: #333333;
-      line-height: 36rpx;
-      white-space: nowrap;
-    }
-
-    &__tabs-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      gap: 16rpx;
-    }
-
-    &__tabs {
-      display: flex;
-      align-items: center;
-      gap: 12rpx;
-      flex: 1;
-      min-width: 0;
-    }
-
-    &__tab {
-      flex-shrink: 0;
-      padding: 10rpx 24rpx;
-      border-radius: 999rpx;
-      background: transparent;
-    }
-
-    &__tab--active {
-      background: #e8f4ff;
-    }
-
-    &__tab--hover {
-      opacity: 0.82;
-    }
-
-    &__tab-text {
-      font-size: 28rpx;
-      color: #666666;
-      line-height: 40rpx;
-      white-space: nowrap;
-    }
-
-    &__tab--active &__tab-text {
-      color: #1da2ff;
-      font-weight: 600;
-    }
-
-    &__batch {
-      flex-shrink: 0;
-      font-size: 28rpx;
-      color: #1da2ff;
-      line-height: 40rpx;
-      white-space: nowrap;
-    }
-
-    &__batch--hover {
-      opacity: 0.82;
-    }
-
-    &__body {
-      display: flex;
-      flex-direction: column;
-      gap: 24rpx;
-      padding-bottom: 32rpx;
     }
 
     &__empty {
@@ -1324,92 +990,76 @@ onLoad(() => {
     &__group {
       display: flex;
       flex-direction: column;
-      gap: 16rpx;
+      gap: 18rpx;
       margin-bottom: 16rpx;
     }
 
-    &__object-name {
-      color: #2f2f2f;
-      font-family: "PingFang SC", sans-serif;
-      font-size: 28rpx;
-      font-style: normal;
-      font-weight: 500;
-      line-height: 44rpx;
-    }
-
-    &__group-head {
+    &__object-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16rpx;
     }
 
-    &__group-head--hover {
-      opacity: 0.82;
+    &__object-title--hover {
+      opacity: 0.78;
     }
 
-    &__group-name {
+    &__object-name {
       flex: 1;
       min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #2f2f2f;
+      font-family: "PingFang SC", sans-serif;
       font-size: 30rpx;
+      font-style: normal;
       font-weight: 600;
-      color: #111111;
-      line-height: 42rpx;
+      line-height: 44rpx;
     }
 
-    &__group-toggle {
-      width: 48rpx;
-      height: 48rpx;
+    &__object-toggle {
+      flex-shrink: 0;
+      width: 40rpx;
+      height: 40rpx;
       border-radius: 50%;
-      background: #f5f7fa;
+      border: 1rpx solid #dcdcdc;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      box-sizing: border-box;
       transition: transform 0.2s ease;
     }
 
-    &__group-toggle--collapsed {
-      transform: rotate(-90deg);
+    &__object-toggle--collapsed {
+      transform: rotate(-180deg);
     }
 
-    &__group-list {
+    // 中文说明：编辑态下选择框置于卡片左侧外部，卡片本身保持白底不被选中态着色。
+    &__row {
       display: flex;
-      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__row--editable {
       gap: 16rpx;
-    }
-  }
-
-  .alarm-card {
-    padding: 24rpx;
-    border: 1rpx solid transparent;
-    border-radius: 16rpx;
-    background: #f7f8fa;
-    box-sizing: border-box;
-
-    &--editable {
-      display: flex;
-      align-items: flex-start;
-      gap: 20rpx;
-    }
-
-    &--selected {
-      border-color: #b8ddff;
-      background: #eef7ff;
     }
 
     &__selector {
       flex-shrink: 0;
-      width: 40rpx;
-      padding-top: 2rpx;
       display: flex;
+      align-items: center;
       justify-content: center;
-      box-sizing: border-box;
     }
 
-    &__selector-checkbox {
-      width: 36rpx;
-      height: 36rpx;
+    &__selector--hover {
+      opacity: 0.78;
+    }
+
+    &__checkbox-round {
+      width: 40rpx;
+      height: 40rpx;
       border: 2rpx solid #c8d0da;
       border-radius: 50%;
       display: flex;
@@ -1419,238 +1069,14 @@ onLoad(() => {
       box-sizing: border-box;
     }
 
-    &__selector-checkbox--on {
-      border-color: #1da2ff;
-      background: #1da2ff;
+    &__checkbox-round--on {
+      border-color: #1677ff;
+      background: #1677ff;
     }
 
-    &__content {
+    &__card {
       flex: 1;
       min-width: 0;
-    }
-
-    &__head {
-      display: flex;
-      align-items: center;
-      gap: 12rpx;
-    }
-
-    &__level {
-      display: flex;
-      align-items: center;
-      gap: 8rpx;
-      flex-shrink: 0;
-    }
-
-    &__level-icon {
-      width: 36rpx;
-      height: 36rpx;
-      flex-shrink: 0;
-      display: block;
-      /* 与 28rpx 加粗字对齐：图标略上移，抵消素材/字形的视觉下沉 */
-      transform: translateY(-3rpx);
-    }
-
-    &__level-text {
-      font-size: 28rpx;
-      font-weight: 600;
-      height: 36rpx;
-      white-space: nowrap;
-    }
-
-    .level-tip {
-      font-weight: 600;
-    }
-
-    .one-level {
-      color: #ff6b6b;
-    }
-
-    .two-level {
-      color: #ff8a30;
-    }
-
-    .three-level {
-      color: #21d3bd;
-    }
-
-    .four-level {
-      color: #4f8bff;
-    }
-
-    &__time {
-      flex: 1;
-      min-width: 0;
-      font-size: 24rpx;
-      color: #8c8c8c;
-      line-height: 34rpx;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    &__status {
-      flex-shrink: 0;
-      padding: 4rpx 12rpx;
-      border-radius: 8rpx;
-      background: #e8f4ff;
-    }
-
-    &__status-text {
-      font-size: 24rpx;
-      color: #1da2ff;
-      line-height: 34rpx;
-      white-space: nowrap;
-    }
-
-    &__divider {
-      height: 1rpx;
-      margin: 20rpx 0;
-      background: #e8e8e8;
-    }
-
-    &__body {
-      display: flex;
-      flex-direction: column;
-      gap: 16rpx;
-    }
-
-    &__row {
-      display: flex;
-      align-items: flex-start;
-      gap: 16rpx;
-      font-size: 26rpx;
-      line-height: 36rpx;
-    }
-
-    &__row--desc {
-      align-items: flex-start;
-    }
-
-    &__label {
-      flex-shrink: 0;
-      color: #8c8c8c;
-      white-space: nowrap;
-    }
-
-    &__value {
-      flex: 1;
-      min-width: 0;
-      color: #333333;
-      word-break: break-all;
-    }
-
-    &__value--desc {
-      line-height: 38rpx;
-    }
-
-    &__foot {
-      display: flex;
-      justify-content: flex-end;
-      margin-top: 20rpx;
-    }
-
-    &__action {
-      font-size: 28rpx;
-      color: #1da2ff;
-      line-height: 40rpx;
-    }
-
-    &__action--hover {
-      opacity: 0.82;
-    }
-  }
-
-  .alarm-batch-footer {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    gap: 20rpx;
-    min-height: 120rpx;
-    padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
-    background: #ffffff;
-    box-shadow: 0 -4rpx 24rpx #00000014;
-    box-sizing: border-box;
-
-    &__info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4rpx;
-    }
-
-    &__count {
-      font-size: 30rpx;
-      font-weight: 600;
-      color: #111111;
-      line-height: 42rpx;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    &__tip {
-      font-size: 24rpx;
-      color: #8c8c8c;
-      line-height: 34rpx;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    &__actions {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      gap: 16rpx;
-    }
-
-    &__btn {
-      min-width: 132rpx;
-      height: 72rpx;
-      padding: 0 24rpx;
-      border-radius: 16rpx;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-
-    &__btn--cancel {
-      background: #f5f7fa;
-    }
-
-    &__btn--confirm {
-      min-width: 164rpx;
-      background: #1da2ff;
-    }
-
-    &__btn--disabled {
-      opacity: 0.45;
-    }
-
-    &__btn--hover {
-      opacity: 0.82;
-    }
-
-    &__btn-text {
-      font-size: 28rpx;
-      font-weight: 500;
-      line-height: 40rpx;
-      white-space: nowrap;
-    }
-
-    &__btn-text--cancel {
-      color: #333333;
-    }
-
-    &__btn-text--confirm {
-      color: #ffffff;
     }
   }
 }

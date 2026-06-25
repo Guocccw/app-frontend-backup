@@ -1,7 +1,9 @@
 <template>
   <view
     class="stat-donut-chart"
-    :class="{ 'stat-donut-chart--outside': FULL_WIDTH_VARIANTS.includes(variant) }"
+    :class="{
+      'stat-donut-chart--outside': FULL_WIDTH_VARIANTS.includes(variant),
+    }"
     :style="chartStyle"
   >
     <l-echart ref="chartRef" />
@@ -124,3 +126,4 @@ watch(
   min-width: 0;
 }
 </style>
+

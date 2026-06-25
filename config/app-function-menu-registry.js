@@ -137,6 +137,7 @@ export const APP_FUNCTION_MENU_REGISTRY = {
   },
   appletEnergyPeakAvoidance: {
     iconFile: 'feature-3',
+    i18nKey: 'system.homeFeatureEnergyPeakAvoidance',
     pagePath: '/pages/energy/energy-peak-avoidance',
   },
   appletOverviewSafety: {
@@ -155,10 +156,15 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureDeviceRepair',
     pagePath: '/pages/repair/repair',
   },
-  appEquipmentStatAnalysis: {
+  appEquipmentStatistics: {
     iconFile: 'feature-10',
     i18nKey: 'system.homeFeatureStatAnalysis',
     pagePath: '/pages/stat-analysis/stat-analysis',
+  },
+  appEquipmentInspectionTask: {
+    iconFile: 'feature-4',
+    i18nKey: 'device.repairFlowSourcePatrol',
+    pagePath: '/pages/inspection-task/inspection-task',
   },
 };
 

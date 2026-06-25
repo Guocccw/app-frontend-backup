@@ -58,3 +58,7 @@ import OrderCard from './components/OrderCard.vue';
 
 - 判别「是否通用」不清时，按 05 **先人工确认**再决定落盘路径。
 - 跨端表现差异用条件编译或运行时分支，并在核心分支写中文注释说明原因。
+
+## 公共组件入库后
+
+`components/` 新增组件完成后，按 **`.cursor/skills/component-onboard-migrate/SKILL.md`** 执行：补 README → 更新 `components/README.md` → 扫描候选 → 用户确认映射 → 替换业务页面。

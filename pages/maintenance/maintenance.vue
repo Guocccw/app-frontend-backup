@@ -1,5 +1,5 @@
 <template>
-  <app-page-shell title="设备保养" page-class="maintenance-page" header-class="maintenance-page__header"
+  <app-page-shell :title="$t('device.maintenance.maintenanceMaintenance.aad23f')" page-class="maintenance-page" header-class="maintenance-page__header"
     nav-tint-color="#1f1f1f" nav-bg-color="transparent" @back="goBack">
     <template #header>
       <view class="top-tabs">
@@ -12,7 +12,7 @@
       <view v-if="activeTab === 'task'" class="search-row">
         <view class="search-box">
           <u-icon name="search" size="36rpx" color="#222222"></u-icon>
-          <input v-model="keyword" class="search-input" confirm-type="search" placeholder="请输入设备编码或设备名称"
+          <input v-model="keyword" class="search-input" confirm-type="search" :placeholder="$t('device.repairTaskBugNoSearchPh')"
             placeholder-class="search-placeholder" @confirm="reload" />
           <u-icon v-if="keyword" name="close-circle" size="30rpx" color="#a6b0c0" @click="clearSearch"></u-icon>
         </view>
@@ -31,30 +31,22 @@
           :show-count="false" @update:model-value="showStatusTip" />
       </view>
 
-      <scroll-view class="task-scroll" scroll-y lower-threshold="120" refresher-enabled
-        :refresher-triggered="refreshing" @scrolltolower="loadMore" @refresherrefresh="onRefresh"
-        @refresherrestore="refreshing = false">
-        <view v-if="loading && taskList.length === 0" class="loading-wrap">
-          <u-loading-icon mode="circle" size="42"></u-loading-icon>
+      <z-paging
+        ref="pagingRef"
+        v-model="taskList"
+        class="task-scroll"
+        :fixed="false"
+        :auto="false"
+        :default-page-size="PAGE_SIZE"
+        :empty-view-text="$t('device.maintenance.maintenanceMaintenance.c9a4a6')"
+        @query="queryList"
+      >
+        <view class="task-list">
+          <maintenance-task-card v-for="task in filteredList" :key="task.id" :task="task" @click="openTask"
+            @scan="scanTask" />
         </view>
-
-        <view v-else-if="filteredList.length === 0" class="empty-wrap">
-          <u-empty mode="list" text="暂无保养任务" margin-top="0"></u-empty>
-        </view>
-
-        <template v-else>
-          <view class="task-list">
-            <maintenance-task-card v-for="task in filteredList" :key="task.id" :task="task" @click="openTask"
-              @scan="scanTask" />
-          </view>
-          <view class="load-more">
-            <text v-if="loadingMore">加载中...</text>
-            <text v-else-if="noMore">没有更多了</text>
-          </view>
-        </template>
-
         <view class="safe-bottom"></view>
-      </scroll-view>
+      </z-paging>
     </view>
 
     <view v-if="activeTab === 'task'" class="add-button" @tap="createTask">
@@ -64,29 +56,32 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
+import { useI18n } from 'vue-i18n';
+import { computed, nextTick, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import MaintenanceReportPanel from './components/maintenance-report-panel.vue';
 import MaintenanceStatusFilter from './components/maintenance-status-filter.vue';
 import MaintenanceTaskCard from './components/maintenance-task-card.vue';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+const { t } = useI18n();
 
 const TASK_TYPE = 'BAOYANG';
 const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
-  XINJIAN: { text: '待派工', group: 'new' },
-  DAIZHIXING: { text: '待完工', group: 'todo' },
-  YIZHIXING: { text: '已完工', group: 'done' },
+  XINJIAN: { text: t('device.repairStatusDispatch'), group: 'new' },
+  DAIZHIXING: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
+  YIZHIXING: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
   // 兼容历史或别名状态码
-  DAIPAIGONG: { text: '待派工', group: 'new' },
-  DAIWANCHENG: { text: '待完工', group: 'todo' },
-  YIWANCHENG: { text: '已完工', group: 'done' },
-  FINISHED: { text: '已完工', group: 'done' },
+  DAIPAIGONG: { text: t('device.repairStatusDispatch'), group: 'new' },
+  DAIWANCHENG: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
+  YIWANCHENG: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  FINISHED: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
 };
 
 const userStore = userInfoStore();
+const pagingRef = ref(null);
 const activeTab = ref('task');
 const keyword = ref('');
 const taskStatus = ref('ALL');
@@ -94,42 +89,37 @@ const reportStatus = ref('ALL');
 const taskList = ref([]);
 const taskStat = ref({});
 const reportStat = ref({});
-const loading = ref(false);
-const loadingMore = ref(false);
-const refreshing = ref(false);
-const noMore = ref(false);
-const currentPage = ref(0);
 const hasLoaded = ref(false);
 const overdueConfig = ref(readOverdueConfig());
 
 const pageTabs = [
-  { key: 'task', label: '保养任务' },
-  { key: 'report', label: '保养报告' },
+  { key: 'task', label: t('device.maintenance.maintenanceMaintenance.feeb9b') },
+  { key: 'report', label: t('device.maintenance.maintenanceMaintenance.d672ae') },
 ];
 
 const taskStatusOptions = computed(() => [
   {
     key: 'ALL',
-    label: '全部',
+    label: t('device.all'),
     count:
       Number(taskStat.value.xinJianNum || 0) +
       Number(taskStat.value.daiZhiXingNum || 0) +
       Number(taskStat.value.yiZhiXingNum || 0),
   },
-  { key: 'XINJIAN', label: '待派工', count: Number(taskStat.value.xinJianNum || 0) },
-  { key: 'DAIZHIXING', label: '待完工', count: Number(taskStat.value.daiZhiXingNum || 0) },
-  { key: 'YIZHIXING', label: '已完工', count: Number(taskStat.value.yiZhiXingNum || 0) },
+  { key: 'XINJIAN', label: t('device.repairStatusDispatch'), count: Number(taskStat.value.xinJianNum || 0) },
+  { key: 'DAIZHIXING', label: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), count: Number(taskStat.value.daiZhiXingNum || 0) },
+  { key: 'YIZHIXING', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), count: Number(taskStat.value.yiZhiXingNum || 0) },
 ]);
 
 const reportStatusOptions = computed(() => [
   {
     key: 'ALL',
-    label: '全部',
+    label: t('device.all'),
     count: getReportTotal(reportStat.value),
   },
-  { key: 'EXPIRED', label: '已过期', count: Number(reportStat.value.expiredNum || 0) },
-  { key: 'SOON', label: '即将到期', count: Number(reportStat.value.soonExpiredNum || 0) },
-  { key: 'FINISHED', label: '已完工', count: Number(reportStat.value.finishedNum || 0) },
+  { key: 'EXPIRED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.352e3c'), count: Number(reportStat.value.expiredNum || 0) },
+  { key: 'SOON', label: t('device.maintStatSoonExpired'), count: Number(reportStat.value.soonExpiredNum || 0) },
+  { key: 'FINISHED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), count: Number(reportStat.value.finishedNum || 0) },
 ]);
 
 const filteredList = computed(() => {
@@ -151,16 +141,20 @@ watch([taskStatus, reportStatus], () => {
   reload();
 });
 
-onLoad(options => {
+onLoad(async options => {
   if (options?.tab === 'report') {
     activeTab.value = 'report';
   }
-  reload();
+  if (options?.keyword) {
+    keyword.value = decodeURIComponent(options.keyword);
+  }
+  await nextTick();
+  pagingRef.value?.reload();
 });
 
 onShow(() => {
   if (hasLoaded.value) {
-    reload();
+    pagingRef.value?.reload();
   }
 });
 
@@ -242,7 +236,7 @@ function buildCondition() {
   };
 }
 
-function buildTaskRequest() {
+function buildTaskRequest(pageIndex = 0) {
   const status = taskStatus.value;
   const isDone = status === 'YIZHIXING';
   const orders = [
@@ -254,7 +248,7 @@ function buildTaskRequest() {
   const data = {
     page: {
       orders,
-      page: currentPage.value,
+      page: pageIndex,
       size: PAGE_SIZE,
     },
     addition: {},
@@ -266,7 +260,7 @@ function buildTaskRequest() {
   return data;
 }
 
-function buildReportRequest() {
+function buildReportRequest(pageIndex = 0) {
   const timeLimit = reportToTimeLimit(reportStatus.value);
   const orders = [
     {
@@ -277,7 +271,7 @@ function buildReportRequest() {
   const data = {
     page: {
       orders,
-      page: currentPage.value,
+      page: pageIndex,
       size: PAGE_SIZE,
     },
     addition: {},
@@ -323,8 +317,8 @@ function normalizeTask(item, forcedReportStatus = '') {
     status: item.status,
     statusText: activeTab.value === 'report' ? getReportStatusText(reportStatus) : statusInfo.text,
     statusGroup: activeTab.value === 'report' ? getReportStatusGroup(reportStatus) : statusInfo.group,
-    equipmentCode: equipment.code || item.equipmentCode || '设备编号',
-    equipmentName: equipment.name || item.equipmentName || '设备名称',
+    equipmentCode: equipment.code || item.equipmentCode || t('device.deviceCode'),
+    equipmentName: equipment.name || item.equipmentName || t('device.deviceName'),
     scheduleTime,
     finishTime,
     scheduleTimeText: formatDateTime(scheduleTime),
@@ -342,7 +336,7 @@ function normalizeTask(item, forcedReportStatus = '') {
 }
 
 function getStatusInfo(status) {
-  return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || '未知', group: 'todo' };
+  return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || t('device.maintenance.maintenanceMaintenance.3b54b3'), group: 'todo' };
 }
 
 function getReportStatus(item, scheduleTime, scheduleEndTime, finishTime) {
@@ -414,7 +408,7 @@ function getReportStatusText(status) {
     EXPIRED: '已过期',
     SOON: '即将到期',
   };
-  return map[status] || '未知';
+  return map[status] || t('device.maintenance.maintenanceMaintenance.3b54b3');
 }
 
 function getReportStatusGroup(status) {
@@ -461,56 +455,28 @@ async function loadStats() {
   reportStat.value = reportStatRes.data || {};
 }
 
-async function fetchTasks(isRefresh = false) {
-  if (isRefresh) {
-    currentPage.value = 0;
-    taskList.value = [];
-    noMore.value = false;
-  }
-  if (loading.value || loadingMore.value) return;
-  if (currentPage.value === 0) loading.value = true;
-  else loadingMore.value = true;
-
+async function queryList(pageNo, pageSize) {
   try {
     await loadStats();
+    const pageIndex = pageNo - 1;
     const isReport = activeTab.value === 'report';
-    const request = isReport ? buildReportRequest() : buildTaskRequest();
+    const request = isReport ? buildReportRequest(pageIndex) : buildTaskRequest(pageIndex);
     const res = isReport
       ? await API.maintenance.getMaintTasksByTimeLimit(request)
       : await API.maintenance.getMaintTasks(request);
     const forcedReportStatus = isReport ? timeLimitToReportStatus(request.addition.timeLimit) : '';
     const rows = (res.data || []).map(item => normalizeTask(item, forcedReportStatus));
-    taskList.value = currentPage.value === 0 ? rows : [...taskList.value, ...rows];
-    const pageable = res.pageable || {};
-    noMore.value =
-      rows.length < PAGE_SIZE ||
-      (pageable.totalPages ? currentPage.value >= pageable.totalPages - 1 : false);
     hasLoaded.value = true;
+    pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[设备保养] 加载失败:', error);
-    uni.showToast({ title: '加载保养任务失败，请检查网络', icon: 'none' });
-    if (currentPage.value === 0) taskList.value = [];
-    noMore.value = true;
-  } finally {
-    loading.value = false;
-    loadingMore.value = false;
-    refreshing.value = false;
+    uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.8ed35f'), icon: 'none' });
+    pagingRef.value?.complete(false);
   }
 }
 
 function reload() {
-  fetchTasks(true);
-}
-
-function loadMore() {
-  if (noMore.value || loading.value || loadingMore.value) return;
-  currentPage.value += 1;
-  fetchTasks(false);
-}
-
-function onRefresh() {
-  refreshing.value = true;
-  reload();
+  pagingRef.value?.reload();
 }
 
 function clearSearch() {
@@ -547,15 +513,15 @@ function openTask(task) {
       : `/pages/maintenance/maintenance-handle?id=${task.id}&statusGroup=${statusGroup}`;
   uni.navigateTo({
     url,
-    fail: () => uni.showToast({ title: '详情页暂未接入', icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.d86a17'), icon: 'none' }),
   });
 }
 
 function scanTask(task) {
   uni.scanCode({
-    scanType: task.scanText === '二维码' ? ['qrCode'] : undefined,
+    scanType: task.scanText === t('device.maintenance.maintenanceMaintenance.ed6ada') ? ['qrCode'] : undefined,
     success: () => {
-      uni.showToast({ title: '识别成功', icon: 'success' });
+      uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.0f74b0'), icon: 'success' });
     },
     fail: () => {
       uni.showToast({ title: `${task.scanText}识别失败`, icon: 'none' });
@@ -570,7 +536,7 @@ function scanByKeyword() {
       reload();
     },
     fail: () => {
-      uni.showToast({ title: '扫码失败', icon: 'none' });
+      uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.3911b8'), icon: 'none' });
     },
   });
 }
@@ -578,7 +544,7 @@ function scanByKeyword() {
 function createTask() {
   uni.navigateTo({
     url: '/pages/maintenance/maintenance-dispatch',
-    fail: () => uni.showToast({ title: '打开派工页面失败', icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.6a700b'), icon: 'none' }),
   });
 }
 

@@ -1,14 +1,20 @@
 <template>
-  <app-page-shell title="热工明细" page-class="thermal-detail-page" header-class="thermal-detail-header" @back="goBack">
+  <app-page-shell
+    :title="$t('energy.energyEnergyThermalDetail.75a8dc')"
+    page-class="app-energy-page thermal-detail-page"
+    header-class="app-energy-page__header thermal-detail-header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <view class="detail-content">
       <view class="top-card">
         <view class="info-row">
-          <text class="label">台时</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.b16185') }}</text>
           <text class="value">{{ clinker }}</text>
           <text class="unit">t/h</text>
         </view>
         <view class="info-row">
-          <text class="label">时间</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalAnalysis.9afeda') }}</text>
           <text class="value">{{ displayTime }}</text>
           <text class="unit"></text>
         </view>
@@ -16,16 +22,16 @@
 
       <view class="section-card">
         <view class="section-title">
-          <text>合计</text>
+          <text>{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
           <text>{{ totalLength }}</text>
         </view>
         <view class="info-row">
-          <text class="label">散热量</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.6772cb') }}</text>
           <text class="value">{{ totalHeat }}</text>
           <text class="unit">KJ/h</text>
         </view>
         <view class="info-row">
-          <text class="label">吨熟料散热量</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.379df5') }}</text>
           <text class="value">{{ sanreTon }}</text>
           <text class="unit">KJ/kg</text>
         </view>
@@ -37,25 +43,27 @@
           <text>{{ segment.length }}</text>
         </view>
         <view class="info-row">
-          <text class="label">温度</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.3d0b91') }}</text>
           <text class="value">{{ segment.temperature }}</text>
           <text class="unit">℃</text>
         </view>
         <view class="info-row">
-          <text class="label">散热量</text>
+          <text class="label">{{ $t('energy.energyEnergyThermalDetail.6772cb') }}</text>
           <text class="value">{{ segment.heat }}</text>
           <text class="unit">KJ/h</text>
         </view>
       </view>
-      <view v-if="!segments.length" class="empty-state">暂无热工段数据</view>
+      <view v-if="!segments.length" class="empty-state">{{ $t('energy.energyEnergyThermalDetail.be9d23') }}</view>
     </view>
   </app-page-shell>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+
 import { computed, ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+const { t } = useI18n();
 
 const routeTime = ref('')
 const clinker = ref('--')
@@ -158,20 +166,14 @@ onLoad(options => {
 </script>
 
 <style scoped lang="scss">
-.thermal-detail-page {
-  background: #F5F5F5;
-}
-
 :deep(.thermal-detail-header) {
-  min-height: 442rpx;
-  padding-bottom: 0;
-  background: linear-gradient(180deg, #1677FF 57%, rgba(255, 255, 255, 0) 100%);
+  padding-bottom: 80rpx;
   box-sizing: border-box;
 }
 
 .detail-content {
-  margin-top: -320rpx;
-  padding: 0 24rpx 40rpx;
+  margin-top: -54rpx;
+  padding: 0 22rpx 40rpx;
   position: relative;
   z-index: 2;
 }
@@ -179,12 +181,12 @@ onLoad(options => {
 .top-card,
 .section-card {
   overflow: hidden;
-  border-radius: 8rpx;
+  border-radius: 16rpx;
   background: #FFFFFF;
 }
 
 .top-card {
-  margin-bottom: 32rpx;
+  margin-bottom: 20rpx;
 }
 
 .section-card {
@@ -199,7 +201,7 @@ onLoad(options => {
   padding: 0 32rpx;
   background: linear-gradient(180deg, #E4EDFF 0%, rgba(255, 255, 255, 0) 100%);
   color: #333333;
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 500;
   box-sizing: border-box;
 }
@@ -208,21 +210,21 @@ onLoad(options => {
   display: grid;
   grid-template-columns: 190rpx minmax(0, 1fr) 96rpx;
   align-items: center;
-  min-height: 100rpx;
-  padding: 0 32rpx;
+  min-height: 92rpx;
+  padding: 0 28rpx;
   border-bottom: 1rpx solid #EEEEEE;
   box-sizing: border-box;
 }
 
 .label {
   color: #4E5969;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .value {
   min-width: 0;
   color: #3D3D3D;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .unit {

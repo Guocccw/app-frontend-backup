@@ -121,7 +121,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref } from 'vue';
 import { $t } from '@/locale/index.js';
 
 // 数据状态
@@ -144,8 +144,8 @@ const treeNodeMap = ref(new Map()); // 节点ID -> 节点数据的映射
 // 防抖定时器
 let searchTimer = null;
 
-// 初始化页面
-onMounted(() => {
+// 页面首屏数据依赖登录态与组织信息，放在页面生命周期中初始化。
+onLoad(() => {
   initPage();
 });
 
@@ -179,7 +179,7 @@ const loadAreaAndEquipmentTree = async (orgId) => {
     }
   } catch (error) {
     console.error('加载树结构失败:', error);
-    uni.showToast({ title: '加载数据失败', icon: 'none', duration: 2000 });
+    uni.showToast({ title: $t('device.loadDataFail'), icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }
@@ -261,7 +261,7 @@ const searchDeviceList = async () => {
     }
   } catch (error) {
     console.error('搜索设备失败:', error);
-    uni.showToast({ title: '搜索失败', icon: 'none', duration: 2000 });
+    uni.showToast({ title: $t('device.searchFail'), icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }

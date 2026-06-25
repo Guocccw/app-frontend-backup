@@ -160,7 +160,6 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
-import { onLoad, onUnload } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import {
   flattenExamPaper,

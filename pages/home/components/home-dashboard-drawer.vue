@@ -13,7 +13,7 @@
         @click="onPendingChange(item.id)">
         <text class="dashboard-option-name"
           :class="{ 'dashboard-option-name--active': pendingDashboardId === item.id }">
-          {{ item.name }}
+          {{ resolveDashboardName(item) }}
         </text>
         <view class="dashboard-option-check"
           :class="{ 'dashboard-option-check--active': pendingDashboardId === item.id }">
@@ -57,10 +57,11 @@ const pendingDashboardId = ref('');
 const currentDashboardId = ref('');
 const isSubmitting = ref(false);
 
-const mapDetailPayload = (dashboardId, dashboardName, detail) => {
+const mapDetailPayload = (dashboardId, dashboardName, dashboardNameKey, detail) => {
   return {
     dashboardId,
     dashboardName,
+    dashboardNameKey,
     mainMetrics: Array.isArray(detail?.mainMetrics)
       ? detail.mainMetrics.map(item => ({ ...item }))
       : [],
@@ -96,7 +97,7 @@ const initDashboard = async () => {
     const detailRes = await uni.$API.home.getDashboardDetailDemo({
       dashboardId: selected.id,
     });
-    emit('dashboard-change', mapDetailPayload(selected.id, selected.name, detailRes?.data));
+    emit('dashboard-change', mapDetailPayload(selected.id, selected.name, selected.nameKey, detailRes?.data));
   } catch (e) {
     const msg = e?.message || e?.msg || $t('system.homeDashboardDataLoadFail');
     uni.showToast({ title: msg, icon: 'none', duration: 3000 });
@@ -134,7 +135,7 @@ const onConfirm = async () => {
       dashboardId: nextId,
     });
     currentDashboardId.value = nextId;
-    emit('dashboard-change', mapDetailPayload(nextId, target?.name || '', detailRes?.data));
+    emit('dashboard-change', mapDetailPayload(nextId, target?.name || '', target?.nameKey || '', detailRes?.data));
     showDrawer.value = false;
   } catch (e) {
     const msg = e?.message || e?.msg || $t('system.homeDashboardSwitchFail');
@@ -142,6 +143,10 @@ const onConfirm = async () => {
   } finally {
     isSubmitting.value = false;
   }
+};
+
+const resolveDashboardName = item => {
+  return item?.nameKey ? $t(item.nameKey) : item?.name || '';
 };
 
 defineExpose({

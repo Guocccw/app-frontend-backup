@@ -2,7 +2,7 @@
   <view class="function-list-page">
     <!-- 自定义导航栏 -->
     <custom-nav-bar :title="t('system.homeFunctionListNavTitle')" :show-back="!isEditing" :custom-left="isEditing"
-      @back="onNavBack">
+      bg-color="transparent" :blur="false" @back="onNavBack">
       <template #left>
         <text v-if="isEditing" class="nav-cancel-text" @click="onCancelEdit">{{ t('common.cancel') }}</text>
       </template>
@@ -15,7 +15,10 @@
       <u-loading-icon mode="circle" size="40"></u-loading-icon>
     </view>
 
-    <scroll-view v-else class="page-scroll" scroll-y>
+    <scroll-view v-else class="page-scroll" :scroll-y="!isDragging">
+      <!-- 编辑模式提示文字 -->
+      <text v-if="isEditing" class="edit-hint">{{ t('system.homeFunctionListDragHint') }}</text>
+
       <!-- 常用功能区域 -->
       <view class="common-section" id="common-section">
         <view class="section-header">
@@ -23,8 +26,6 @@
           <text v-if="!isEditing" class="section-action" @click="onEnterEdit">{{ t('system.homeFunctionListEdit')
             }}</text>
         </view>
-        <!-- 编辑模式提示文字 -->
-        <text v-if="isEditing" class="edit-hint">{{ t('system.homeFunctionListDragHint') }}</text>
         <view class="common-card">
           <template v-for="(item, index) in commonFeatures" :key="item.key">
             <view :id="'common-slot-' + item.key" class="feature-item" :class="{
@@ -32,7 +33,7 @@
               'feature-item--fly-placeholder': item._flyPlaceholder,
               'feature-item--row-hit': isEditing && !item._flyPlaceholder,
             }" @click="onCommonItemClick(item, index)" @touchstart="onCommonTouchStart($event, item, index)"
-              @touchmove="onCommonTouchMove" @touchend="onCommonTouchEnd">
+              @touchmove.stop.prevent="onCommonTouchMove" @touchend="onCommonTouchEnd" @touchcancel="onCommonTouchEnd">
               <image class="feature-icon" :src="item.icon" mode="aspectFit" />
               <text class="feature-name app-menu-grid-label">{{ item.label }}</text>
               <!-- 编辑模式角标仅作暗示，整项可点移除 -->
@@ -61,7 +62,8 @@
         </scroll-view>
 
         <!-- Tab 内容区域 -->
-        <swiper class="tab-swiper" :current="currentSwiperIndex" @change="onSwiperChange" :duration="300">
+        <swiper class="tab-swiper" :current="currentSwiperIndex" @change="onSwiperChange" :duration="300"
+          :disable-touch="isEditing">
           <swiper-item v-for="category in categoryTabs" :key="category.key">
             <scroll-view class="tab-content" scroll-y>
               <view class="category-panel">
@@ -71,7 +73,7 @@
                     class="feature-item" :class="{
                       'in-common': isEditing && commonFeatureKeys.has(item.key),
                       'feature-item--row-hit': isEditing && !commonFeatureKeys.has(item.key),
-                    }" @click="onCategoryItemClick(item)">
+                    }" @tap="onCategoryItemClick(item)">
                     <image class="feature-icon" :src="item.icon" mode="aspectFit" />
                     <text class="feature-name app-menu-grid-label">{{ item.label }}</text>
                     <!-- 编辑模式角标仅作暗示，整项可点添加 -->
@@ -110,7 +112,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, onMounted, getCurrentInstance as vueGetCurrentInstance } from 'vue';
+import { ref, computed, nextTick, getCurrentInstance as vueGetCurrentInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
@@ -341,9 +343,6 @@ const resetFlyAnimationState = () => {
 
 const finishFlyAdd = () => {
   const item = pendingFlyItem.value;
-  if (!item) {
-    return;
-  }
   pendingFlyItem.value = null;
   clearFlyEndFallback();
   isFlyGhostVisible.value = false;
@@ -356,7 +355,7 @@ const finishFlyAdd = () => {
     transition: 'none',
   };
   // 取消编辑后不再写入；占位已在动画前移除
-  if (isEditing.value) {
+  if (item && isEditing.value) {
     commonFeatures.value.push({ ...item });
   }
 };
@@ -373,94 +372,76 @@ const scheduleFlyEndFallback = () => {
   clearFlyEndFallback();
   flyEndFallbackTimer = setTimeout(() => {
     flyEndFallbackTimer = null;
-    if (pendingFlyItem.value) {
+    if (isFlyGhostVisible.value) {
       finishFlyAdd();
     }
   }, FLY_DURATION_MS + 80);
 };
 
+const playFlyAddAnimation = item => {
+  nextTick(() => {
+    const inst = getCurrentInstanceProxy();
+    const query = uni.createSelectorQuery().in(inst);
+    query.select(`#cat-feature-${item.key}`).boundingClientRect();
+    query.select(`#common-slot-${item.key}`).boundingClientRect();
+    query.exec(res => {
+      const catRect = res && res[0];
+      const slotRect = res && res[1];
+      const measureOk =
+        catRect &&
+        slotRect &&
+        typeof catRect.width === 'number' &&
+        catRect.width > 0 &&
+        typeof slotRect.width === 'number' &&
+        slotRect.width > 0;
+
+      if (!measureOk) {
+        finishFlyAdd();
+        return;
+      }
+
+      const startLeft = catRect.left + catRect.width / 2 - GHOST_ANCHOR_OFFSET_X;
+      const startTop = catRect.top + catRect.height / 2 - GHOST_ANCHOR_OFFSET_Y;
+      const endLeft = slotRect.left + slotRect.width / 2 - GHOST_ANCHOR_OFFSET_X;
+      const endTop = slotRect.top + slotRect.height / 2 - GHOST_ANCHOR_OFFSET_Y;
+      const dx = endLeft - startLeft;
+      const dy = endTop - startTop;
+
+      flyGhostItem.value = item;
+      flyGhostStyle.value = {
+        left: `${startLeft}px`,
+        top: `${startTop}px`,
+        transform: 'translate(0px, 0px)',
+        transition: 'none',
+      };
+      isFlyGhostVisible.value = true;
+
+      nextTick(() => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            flyGhostStyle.value = {
+              ...flyGhostStyle.value,
+              transition: `transform ${FLY_DURATION_MS}ms cubic-bezier(0.42, 0, 0.58, 1)`,
+              transform: `translate(${dx}px, ${dy}px)`,
+            };
+            scheduleFlyEndFallback();
+          });
+        });
+      });
+    });
+  });
+};
+
 const onAddCommonFromCategoryRow = item => {
-  if (!isEditing.value || isFlyAnimating.value) {
+  if (!isEditing.value) {
     return;
   }
   if (commonFeatureKeys.value.has(item.key)) {
     return;
   }
 
-  isFlyAnimating.value = true;
-  flyGhostItem.value = item;
-
-  const phKey = `__fly_ph_${item.key}_${Date.now()}`;
-  const placeholder = { ...item, key: phKey, _flyPlaceholder: true };
-  commonFeatures.value.push(placeholder);
-
-  nextTick(() => {
-    nextTick(() => {
-      const inst = getCurrentInstanceProxy();
-      const query = uni.createSelectorQuery().in(inst);
-      query.select(`#cat-feature-${item.key}`).boundingClientRect();
-      query.select(`#common-slot-${phKey}`).boundingClientRect();
-      query.exec(res => {
-        const catRect = res && res[0];
-        const slotRect = res && res[1];
-
-        const phIdx = commonFeatures.value.findIndex(x => x.key === phKey);
-        if (phIdx !== -1) {
-          commonFeatures.value.splice(phIdx, 1);
-        }
-
-        const measureOk =
-          catRect &&
-          slotRect &&
-          typeof catRect.width === 'number' &&
-          catRect.width > 0 &&
-          typeof slotRect.width === 'number' &&
-          slotRect.width > 0;
-
-        if (!measureOk) {
-          // 查询失败时降级为立即添加，避免功能不可用
-          pendingFlyItem.value = null;
-          isFlyGhostVisible.value = false;
-          flyGhostItem.value = null;
-          isFlyAnimating.value = false;
-          if (isEditing.value) {
-            commonFeatures.value.push({ ...item });
-          }
-          return;
-        }
-
-        const startLeft = catRect.left + catRect.width / 2 - GHOST_ANCHOR_OFFSET_X;
-        const startTop = catRect.top + catRect.height / 2 - GHOST_ANCHOR_OFFSET_Y;
-        const endLeft = slotRect.left + slotRect.width / 2 - GHOST_ANCHOR_OFFSET_X;
-        const endTop = slotRect.top + slotRect.height / 2 - GHOST_ANCHOR_OFFSET_Y;
-        const dx = endLeft - startLeft;
-        const dy = endTop - startTop;
-
-        pendingFlyItem.value = item;
-
-        flyGhostStyle.value = {
-          left: `${startLeft}px`,
-          top: `${startTop}px`,
-          transform: 'translate(0px, 0px)',
-          transition: 'none',
-        };
-        isFlyGhostVisible.value = true;
-
-        nextTick(() => {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              flyGhostStyle.value = {
-                ...flyGhostStyle.value,
-                transition: `transform ${FLY_DURATION_MS}ms cubic-bezier(0.42, 0, 0.58, 1)`,
-                transform: `translate(${dx}px, ${dy}px)`,
-              };
-              scheduleFlyEndFallback();
-            });
-          });
-        });
-      });
-    });
-  });
+  commonFeatures.value.push({ ...item });
+  playFlyAddAnimation(item);
 };
 
 // 下方待选列表：编辑态点击整项添加；非编辑态进入功能
@@ -504,6 +485,11 @@ const longPressTimer = ref(null);
 const touchStartPos = ref({ x: 0, y: 0 });
 const commonSectionRect = ref(null);
 
+const getTouchPoint = e => {
+  const touches = e?.touches || e?.changedTouches;
+  return touches && touches[0] ? touches[0] : null;
+};
+
 // 重置拖动状态
 const resetDragState = () => {
   isDragging.value = false;
@@ -530,7 +516,8 @@ const getCommonSectionRect = () => {
 const onCommonTouchStart = (e, item, index) => {
   if (!isEditing.value) return;
 
-  const touch = e.touches[0];
+  const touch = getTouchPoint(e);
+  if (!touch) return;
   touchStartPos.value = { x: touch.clientX, y: touch.clientY };
   dragSourceIndex.value = index;
 
@@ -548,7 +535,8 @@ const onCommonTouchStart = (e, item, index) => {
 const onCommonTouchMove = (e) => {
   if (!isEditing.value) return;
 
-  const touch = e.touches[0];
+  const touch = getTouchPoint(e);
+  if (!touch) return;
 
   // 如果移动距离过大，取消长按定时器
   const moveDistance = Math.sqrt(
@@ -595,7 +583,7 @@ const onCommonTouchEnd = () => {
     suppressCommonItemClick.value = true;
     setTimeout(() => {
       suppressCommonItemClick.value = false;
-    }, 120);
+    }, 300);
   }
 };
 
@@ -634,8 +622,8 @@ const getCurrentInstance = () => {
   return getCurrentInstanceProxy();
 };
 
-// 简单的实例代理
-let currentInstance = null;
+// setup 阶段缓存组件实例，供后续拖拽/飞入动画测量节点位置使用。
+const currentInstance = vueGetCurrentInstance();
 const getCurrentInstanceProxy = () => {
   return currentInstance;
 };
@@ -705,20 +693,23 @@ const loadInitialData = async () => {
   }
 };
 
-// 在 onMounted 中设置实例并加载菜单
-onMounted(() => {
-  currentInstance = vueGetCurrentInstance();
+// 首屏菜单聚合接口走页面生命周期，避免页面层用 mounted 承担拉数。
+onLoad(() => {
   loadInitialData();
 });
 </script>
 
 <style lang="scss" scoped>
 .function-list-page {
+  --function-nav-bg-height: calc(var(--status-bar-height, 44px) + 44px);
   min-height: 100vh;
-  background: #f5f5f5;
+  background: linear-gradient(180deg,
+      #C1D8FB 0,
+      #F6F6F6 var(--function-nav-bg-height),
+      #F6F6F6 100%);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 0;
 }
 
 .page-loading-wrap {
@@ -735,24 +726,48 @@ onMounted(() => {
 
 // 导航栏文字样式
 .nav-cancel-text {
-  color: #2f2f2f;
-  font-family: 'PingFangSC';
-  font-size: 28rpx;
+  color: #7d8bbb;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
   font-weight: 400;
-  padding: 16rpx;
+  line-height: 22px;
 }
 
 .nav-save-text {
-  color: #006fff;
-  font-family: 'PingFangSC';
-  font-size: 28rpx;
+  display: inline-flex;
+  padding: 2px 10px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 100px;
+  border: 1px solid #1778FD;
+  background: #1778FD;
+  color: #fff;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
   font-weight: 400;
-  padding: 16rpx;
+  line-height: 22px;
 }
 
 .page-scroll {
   flex: 1;
   height: 0; // 重要：flex 子项需要设置 height: 0 才能正确收缩
+  background: #F6F6F6;
+}
+
+.edit-hint {
+  display: block;
+  color: #999999;
+  text-align: center;
+  font-family: "PingFang SC";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+  margin: 12px 0;
 }
 
 // 常用功能区域
@@ -781,24 +796,18 @@ onMounted(() => {
     }
 
     .section-action {
-      color: #006fff;
-      font-family: 'PingFangSC';
+      display: inline-flex;
+      padding: 2px 10px;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid #d6deef;
+      border-radius: 100px;
+      color: #7d8bbb;
+      font-family: "PingFang SC";
       font-size: 14px;
       font-weight: 400;
+      line-height: 22px;
     }
-  }
-
-  // 编辑提示文字
-  .edit-hint {
-    align-self: stretch;
-    color: #999999;
-    text-align: center;
-    font-family: "PingFang SC";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 22px;
-    margin-bottom: 12px;
   }
 
   // 顶部对齐：避免同行某格两行文案拉高后，其它格被交叉轴居中导致图标不齐
@@ -1007,7 +1016,7 @@ onMounted(() => {
           bottom: 0;
           left: 50%;
           transform: translateX(-50%);
-          width: 24px;
+          width: 40px;
           height: 3px;
           background: #006fff;
           border-radius: 2px;

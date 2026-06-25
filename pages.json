@@ -10,15 +10,16 @@
   },
   "pages": [
     {
-      "path": "pages/home/home",
+      "path": "pages/login/login",
+      "aliasPath": "/login",
       "style": {
-        "disableScroll": true
+        "navigationBarTitleText": "登录"
       }
     },
     {
-      "path": "pages/login/login",
+      "path": "pages/home/home",
       "style": {
-        "navigationBarTitleText": "登录"
+        "disableScroll": true
       }
     },
     {
@@ -163,6 +164,12 @@
       }
     },
     {
+      "path": "pages/maintenance/select-material",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
       "path": "pages/maintenance/maintenance-material-create",
       "style": {
         "disableScroll": true
@@ -251,6 +258,34 @@
       "path": "pages/mine/scan/code",
       "style": {
         "navigationBarTitleText": "扫码"
+      }
+    },
+    {
+      "path": "pages/mine/scan/result",
+      "style": {
+        "navigationBarTitleText": "扫一扫",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-inspection",
+      "style": {
+        "navigationBarTitleText": "快速巡检",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-maintenance",
+      "style": {
+        "navigationBarTitleText": "快速保养",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/mine/scan/quick-repair",
+      "style": {
+        "navigationBarTitleText": "快速报修",
+        "disableScroll": true
       }
     },
     {
@@ -620,6 +655,55 @@
       "style": {
         "navigationBarTitleText": ""
       }
+    },
+    {
+      "path": "pages/stat-analysis/inspection-list",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/stat-analysis/hidden-danger-list",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/stat-analysis/work-order-list/work-order-list",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/inspection-task",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/inspection-task-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/waveform-spectrum-analysis/waveform-spectrum-analysis",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/inspection-measure-capture/inspection-measure-capture",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
     }
   ],
   "tabBar": {
@@ -673,3 +757,4 @@
     "navigationStyle": "custom"
   }
 }
+

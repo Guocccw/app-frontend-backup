@@ -1,6 +1,11 @@
 <template>
-  <app-page-shell :title="pageTitle" page-class="running-report-detail-page" header-class="running-report-detail-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="pageTitle"
+    page-class="app-energy-page running-report-detail-page"
+    header-class="app-energy-page__header running-report-detail-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <scroll-view class="detail-scroll" scroll-y>
       <view class="summary-card">
         <view v-for="item in summaryRows" :key="item.label" class="summary-row">
@@ -10,55 +15,55 @@
       </view>
 
       <view class="chart-card">
-        <text class="chart-title">无效运行</text>
+        <text class="chart-title">{{ $t('energy.energyEnergyRunningReportDetail.618991') }}</text>
         <view class="metric-grid">
           <view class="metric-box">
-            <text class="metric-label">共计</text>
+            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.77f9f5') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ invalidCount }}</text>
               <text class="metric-unit">次</text>
             </view>
           </view>
           <view class="metric-box">
-            <text class="metric-label">合计</text>
+            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ invalidTotal.hours }}</text>
-              <text class="metric-unit">小时</text>
+              <text class="metric-unit">{{ $t('energy.energyEnergyRunningReportDetail.0f971f') }}</text>
               <text class="metric-number metric-number--minute">{{ invalidTotal.minutes }}</text>
               <text class="metric-unit">分</text>
             </view>
           </view>
         </view>
         <view v-if="durationData.timeList.length" class="combo-chart">
-          <l-echart ref="invalidChartRef"></l-echart>
+          <app-echart :option="invalidChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">暂无无效运行数据</view>
+        <view v-else class="empty-chart">{{ $t('energy.energyEnergyRunningReportDetail.e61b8a') }}</view>
       </view>
 
       <view class="chart-card">
-        <text class="chart-title">系统停止</text>
+        <text class="chart-title">{{ $t('energy.energyEnergyRunningReportDetail.1dd413') }}</text>
         <view class="metric-grid">
           <view class="metric-box">
-            <text class="metric-label">共计</text>
+            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.77f9f5') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ stopReasonCount }}</text>
               <text class="metric-unit">次</text>
             </view>
           </view>
           <view class="metric-box">
-            <text class="metric-label">合计</text>
+            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ stopReasonTotal.hours }}</text>
-              <text class="metric-unit">小时</text>
+              <text class="metric-unit">{{ $t('energy.energyEnergyRunningReportDetail.0f971f') }}</text>
               <text class="metric-number metric-number--minute">{{ stopReasonTotal.minutes }}</text>
               <text class="metric-unit">分</text>
             </view>
           </view>
         </view>
         <view v-if="hasStopReasonData" class="donut-chart">
-          <l-echart ref="stopReasonChartRef"></l-echart>
+          <app-echart :option="stopReasonChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">暂无系统停止数据</view>
+        <view v-else class="empty-chart">{{ $t('energy.energyEnergyRunningReportDetail.46f29c') }}</view>
       </view>
 
       <view class="safe-area-bottom"></view>
@@ -67,10 +72,12 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
-import { onLoad, onReady } from '@dcloudio/uni-app'
-import * as echarts from 'echarts'
+import { useI18n } from 'vue-i18n';
+
+import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
+const { t } = useI18n();
 
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail'
 
@@ -88,13 +95,13 @@ const durationData = ref({
   kwhList: [],
   durationList: []
 })
-const invalidChartRef = ref(null)
-const stopReasonChartRef = ref(null)
+const invalidChartOption = ref({})
+const stopReasonChartOption = ref({})
 const hasReady = ref(false)
 
 const pageTitle = computed(() => {
-  const code = pageParams.value.code || detailSnapshot.value.code || '设备编码'
-  const name = pageParams.value.name || detailSnapshot.value.name || '名称'
+  const code = pageParams.value.code || detailSnapshot.value.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616')
+  const name = pageParams.value.name || detailSnapshot.value.name || t('energy.energyEnergyPeakAvoidanceDetail.d47985')
   return `【${code}】 ${name}`
 })
 
@@ -103,15 +110,15 @@ const stopReport = computed(() => detailSnapshot.value.stopReport || detailSnaps
 
 const summaryRows = computed(() => [
   {
-    label: '运行时长',
+    label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'),
     value: formatDurationMs(
       pickFirst(stopCount.value, ['runTime', 'totalRunTime', 'runningTime', 'effectRunTime']) ||
       pickFirst(stopReport.value, ['effetcRunDuration', 'effectRunDuration', 'effectiveRunDuration'])
     )
   },
-  { label: '最高', value: formatDurationMs(pickFirst(stopCount.value, ['maxRunTime'])) },
-  { label: '最低', value: formatDurationMs(pickFirst(stopCount.value, ['minRunTime'])) },
-  { label: '平均', value: formatDurationMs(pickFirst(stopCount.value, ['avgRunTime'])) }
+  { label: t('energy.energyEnergyRunningReportDetail.7e57f0'), value: formatDurationMs(pickFirst(stopCount.value, ['maxRunTime'])) },
+  { label: t('energy.energyEnergyRunningReportDetail.02e09f'), value: formatDurationMs(pickFirst(stopCount.value, ['minRunTime'])) },
+  { label: t('energy.energyEnergyClassDetail.13b793'), value: formatDurationMs(pickFirst(stopCount.value, ['avgRunTime'])) }
 ])
 
 const normalizedDurationList = computed(() => {
@@ -211,7 +218,7 @@ const splitMinutes = minutes => {
 
 const formatDurationMs = value => {
   const numberValue = toFiniteNumber(value)
-  if (numberValue === null) return '-- 小时 -- 分'
+  if (numberValue === null) return t('energy.energyEnergyRunningReportDetail.e14577')
   const time = splitMinutes(numberValue / 60000)
   return `${time.hours} 小时 ${time.minutes} 分`
 }
@@ -247,16 +254,7 @@ const buildInvalidChartOption = () => {
     },
     tooltip: {
       trigger: 'axis',
-      axisPointer: { type: 'line' },
-      formatter(params) {
-        const title = params?.[0]?.axisValue || ''
-        const rows = params.map(item => {
-          const unit = item.seriesName === '无效运行时长' ? '小时' : 'kWh'
-          const value = item.value === null || item.value === undefined ? '-' : item.value
-          return `${item.marker}${item.seriesName}: ${value} ${unit}`
-        })
-        return [title, ...rows].join('<br/>')
-      }
+      axisPointer: { type: 'line' }
     },
     xAxis: {
       type: 'category',
@@ -382,26 +380,12 @@ const buildStopReasonChartOption = () => {
 
 const renderInvalidChart = () => {
   if (!hasReady.value || !durationData.value.timeList.length) return
-  nextTick(() => {
-    setTimeout(() => {
-      if (!invalidChartRef.value) return
-      invalidChartRef.value.init(echarts, chart => {
-        chart.setOption(buildInvalidChartOption(), true)
-      })
-    }, 100)
-  })
+  invalidChartOption.value = buildInvalidChartOption()
 }
 
 const renderStopReasonChart = () => {
   if (!hasReady.value || !hasStopReasonData.value) return
-  nextTick(() => {
-    setTimeout(() => {
-      if (!stopReasonChartRef.value) return
-      stopReasonChartRef.value.init(echarts, chart => {
-        chart.setOption(buildStopReasonChartOption(), true)
-      })
-    }, 100)
-  })
+  stopReasonChartOption.value = buildStopReasonChartOption()
 }
 
 const loadDurationData = async () => {
@@ -412,7 +396,7 @@ const loadDurationData = async () => {
     return
   }
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = normalizeResponse(
       await uni.$API.energy.getPowerDuration({
         id: pageParams.value.id,
@@ -430,7 +414,7 @@ const loadDurationData = async () => {
     renderInvalidChart()
   } catch (error) {
     console.warn('加载运行报告详情失败:', error)
-    uni.showToast({ title: '加载详情失败', icon: 'none' })
+    uni.showToast({ title: t('energy.energyEnergyRunningReportDetail.038575'), icon: 'none' })
     durationData.value = {
       timeList: [],
       kwhList: [],
@@ -463,12 +447,11 @@ onReady(() => {
 
 <style scoped lang="scss">
 :deep(.running-report-detail-page) {
-  background: #f4f4f4;
   padding-bottom: 0;
 }
 
 :deep(.running-report-detail-page__header) {
-  padding-bottom: 182rpx;
+  padding-bottom: 164rpx;
 }
 
 :deep(.running-report-detail-page__header .nav-center) {
@@ -484,20 +467,20 @@ onReady(() => {
 
 .detail-scroll {
   height: calc(100vh - 252rpx);
-  margin-top: -140rpx;
+  margin-top: -120rpx;
   box-sizing: border-box;
 }
 
 .summary-card {
-  margin: 0 24rpx 32rpx;
-  padding: 22rpx 48rpx;
+  margin: 0 22rpx 20rpx;
+  padding: 20rpx 34rpx;
   border-radius: 16rpx;
-  background: linear-gradient(180deg, #d8e9ff 0%, #ffffff 100%);
+  background: #ffffff;
   box-sizing: border-box;
 }
 
 .summary-row {
-  min-height: 92rpx;
+  min-height: 84rpx;
   display: grid;
   grid-template-columns: 210rpx 1fr;
   align-items: center;
@@ -505,20 +488,20 @@ onReady(() => {
 
 .summary-label {
   color: #666666;
-  font-size: 30rpx;
+  font-size: 26rpx;
   line-height: 42rpx;
 }
 
 .summary-value {
   color: #333333;
-  font-size: 30rpx;
+  font-size: 26rpx;
   line-height: 42rpx;
   font-weight: 500;
 }
 
 .chart-card {
-  margin: 0 24rpx 32rpx;
-  padding: 28rpx 24rpx 30rpx;
+  margin: 0 22rpx 20rpx;
+  padding: 26rpx 24rpx 28rpx;
   border-radius: 16rpx;
   background: #ffffff;
   box-sizing: border-box;
@@ -527,7 +510,7 @@ onReady(() => {
 .chart-title {
   display: block;
   color: #333333;
-  font-size: 30rpx;
+  font-size: 28rpx;
   line-height: 42rpx;
   font-weight: 600;
   margin-bottom: 30rpx;
@@ -541,18 +524,18 @@ onReady(() => {
 }
 
 .metric-box {
-  min-height: 124rpx;
+  min-height: 112rpx;
   padding: 20rpx 16rpx;
-  border: 1rpx solid #dceaff;
-  border-radius: 10rpx;
-  background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%);
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
 .metric-label {
   display: block;
   color: #333333;
-  font-size: 28rpx;
+  font-size: 24rpx;
   line-height: 40rpx;
   margin-bottom: 10rpx;
 }
@@ -567,7 +550,7 @@ onReady(() => {
 
 .metric-number {
   color: #333333;
-  font-size: 34rpx;
+  font-size: 30rpx;
   line-height: 44rpx;
   font-weight: 700;
 }
@@ -578,7 +561,7 @@ onReady(() => {
 
 .metric-unit {
   color: #666666;
-  font-size: 28rpx;
+  font-size: 24rpx;
   line-height: 40rpx;
 }
 

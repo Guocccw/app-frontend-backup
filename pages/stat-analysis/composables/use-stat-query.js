@@ -5,6 +5,9 @@ import { buildStatDateRange, formatStatDateText } from '@/utils/stat-date.js';
 
 export const STAT_QUERY_KEY = 'statQuery';
 export const STAT_OBJECT_SELECTION_KEY = 'statAnalysisObjectSelection';
+export const STAT_INSPECTION_LIST_CONTEXT_KEY = 'statInspectionListContext';
+export const STAT_HAZARD_LIST_CONTEXT_KEY = 'statHazardListContext';
+export const STAT_WORK_ORDER_LIST_CONTEXT_KEY = 'statWorkOrderListContext';
 
 export function useStatQuery() {
   const { t, locale } = useI18n();
@@ -18,10 +21,18 @@ export function useStatQuery() {
 
   const orgId = computed(() => {
     const info = userStore.userInfo || {};
-    return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+    return (
+      info.currentOrgId ||
+      info.orgId ||
+      info.orgUnit?.id ||
+      info.orgUnit?.orgId ||
+      ''
+    );
   });
 
-  const dateRange = computed(() => buildStatDateRange(currentDate.value, curSpan.value.id));
+  const dateRange = computed(() =>
+    buildStatDateRange(currentDate.value, curSpan.value.id)
+  );
 
   const dateText = computed(() =>
     formatStatDateText(currentDate.value, curSpan.value.id, locale.value, t)
@@ -30,9 +41,9 @@ export function useStatQuery() {
   const objectName = computed(() => selectedObject.value?.name || '');
 
   const spanOptions = computed(() => [
-    { id: 'DAY', label: t('device.taskStatSpanDay') },
-    { id: 'MONTH', label: t('device.taskStatSpanMonth') },
-    { id: 'YEAR', label: t('device.taskStatSpanYear') },
+    { id: 'DAY', label: t('statAnalysis.taskStatSpanDay') },
+    { id: 'MONTH', label: t('statAnalysis.taskStatSpanMonth') },
+    { id: 'YEAR', label: t('statAnalysis.taskStatSpanYear') },
   ]);
 
   function buildNodeParams(extra = {}) {

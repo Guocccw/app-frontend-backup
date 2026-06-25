@@ -4,12 +4,12 @@ import { useConfigStore } from '@/stores/config';
 const OSS_DOWNLOAD_PATH = '/leapower-oss/download/';
 
 /**
- * 获取 OSS 附件下载前缀（依赖登录后 configStore 中的服务器地址）
+ * 获取 OSS 附件下载前缀（与 Web 端一致：{baseUrl}/leapower-oss/download/）
+ * H5 开发走 Vite 代理 /lapi；App/小程序走登录后配置的服务器地址
  */
 export function getOssDownloadPrefix() {
   const configStore = useConfigStore();
-  // const base = configStore.fullBaseUrl || '';
-  const base = 'https://www.icplant.com/tongchuan/';
+  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
   if (!base) {
     return '';
   }

@@ -1,18 +1,23 @@
 <template>
-  <app-page-shell :title="pageTitle" page-class="peak-device-page" header-class="peak-device-page__header"
-    @back="goBack">
+  <app-page-shell
+    :title="pageTitle"
+    page-class="app-energy-page peak-device-page"
+    header-class="app-energy-page__header peak-device-page__header"
+    nav-tint-color="#2F2F2F"
+    @back="goBack"
+  >
     <template #header>
       <view class="header-row">
         <view class="date-pill" @click="showDatePicker = true">
           <text>{{ dateText }}</text>
           <text class="date-pill__arrow">⌄</text>
         </view>
-        <view class="detail-link" @click="openAvoidanceDetail">明细</view>
+        <view class="detail-link" @click="openAvoidanceDetail">{{ $t('energy.energyEnergyPeakAvoidanceDevice.a345ac') }}</view>
       </view>
     </template>
 
     <scroll-view class="device-scroll" scroll-y>
-      <view v-if="loadError" class="state-text">加载失败，请稍后重试</view>
+      <view v-if="loadError" class="state-text">{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</view>
 
       <view class="metric-card">
         <view class="metric-grid">
@@ -23,7 +28,7 @@
             </view>
             <view class="metric-body">
               <view class="sparkline-wrap">
-                <l-echart class="sparkline" :ref="el => setSparkRef(el, item.key)"></l-echart>
+                <app-echart class="sparkline" :option="item.option"></app-echart>
               </view>
               <view class="compare">
                 <text class="compare-label">{{ compareLabel }}</text>
@@ -38,19 +43,19 @@
       </view>
 
       <view class="chart-card">
-        <view class="chart-title">峰谷运行趋势</view>
+        <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.bcdb75') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
-          <l-echart ref="runningChartRef"></l-echart>
+          <app-echart :option="runningChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">暂无趋势数据</view>
+        <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
       </view>
 
       <view class="chart-card">
-        <view class="chart-title">避峰绩效趋势</view>
+        <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.e87ab4') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
-          <l-echart ref="performanceChartRef"></l-echart>
+          <app-echart :option="performanceChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">暂无趋势数据</view>
+        <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
       </view>
 
       <view class="safe-area-bottom"></view>
@@ -62,12 +67,14 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
-import { onLoad, onReady } from '@dcloudio/uni-app'
-import * as echarts from 'echarts'
+import { useI18n } from 'vue-i18n';
+
+import { computed, ref } from 'vue'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
-import EnergyPeriodPicker from '@/components/energy-period-picker/energy-period-picker.vue'
+import AppEchart from '@/components/app-echart/app-echart.vue'
+import EnergyPeriodPicker from './components/EnergyPeriodPicker.vue';
 import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
+const { t } = useI18n();
 
 const DEVICE_DETAIL_KEY = 'energyPeakAvoidanceDeviceDetail'
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
@@ -79,11 +86,10 @@ const gran = ref('MONTH')
 const loadError = ref(false)
 const showDatePicker = ref(false)
 const hasReady = ref(false)
-const sparkRefs = new Map()
-const runningChartRef = ref(null)
-const performanceChartRef = ref(null)
+const runningChartOption = ref({})
+const performanceChartOption = ref({})
 
-const pageTitle = computed(() => `【${baseDetail.value.code || '设备编码'}】 ${baseDetail.value.name || '名称'}`)
+const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616')}】 ${baseDetail.value.name || t('energy.energyEnergyPeakAvoidanceDetail.d47985')}`)
 const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
 const compareLabel = computed(() => gran.value === 'YEAR' ? '较上年' : '较上月')
 const current = computed(() => drillingData.value.current || baseDetail.value.rate || {})
@@ -93,22 +99,26 @@ const trendTimes = computed(() => Array.isArray(drillingData.value.time) ? drill
 const hasTrendData = computed(() => trendList.value.some(item => item && Object.values(item).some(value => value !== null && value !== undefined)))
 
 const metricDefs = [
-  { key: 'operationRate', label: '运转率', type: 'positive' },
-  { key: 'peakAvoidanceRate', label: '避峰率', type: 'negative' },
-  { key: 'utilizationRate', label: '用平率', type: 'positive' },
-  { key: 'grainUtilizationRate', label: '用谷率', type: 'positive' },
+  { key: 'operationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'), type: 'positive' },
+  { key: 'peakAvoidanceRate', label: t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b'), type: 'negative' },
+  { key: 'utilizationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.f8d69e'), type: 'positive' },
+  { key: 'grainUtilizationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.b3ff49'), type: 'positive' },
 ]
 
 const metricCards = computed(() => metricDefs.map(def => {
   const compare = qoq.value?.[def.key]
   const trend = getTrend(compare, def.type)
-  return {
+  const item = {
     ...def,
     value: formatPercent(current.value?.[def.key]),
     compareText: formatCompare(compare),
     trendClass: trend.className,
     arrow: trend.arrow,
     data: trendList.value.map(item => toNumber(item?.[def.key])),
+  }
+  return {
+    ...item,
+    option: buildSparkOption(item),
   }
 }))
 
@@ -142,7 +152,7 @@ function formatPercent(value) {
 function formatCompare(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return '--'
-  if (num === 0) return '持平'
+  if (num === 0) return t('energy.energyEnergyPeakAvoidanceDevice.23ea96')
   return `${Math.abs(num).toFixed(1).replace(/\.?0+$/, '')}%`
 }
 
@@ -178,11 +188,6 @@ function buildParams() {
     date: getQueryDate(),
     gran: gran.value,
   }
-}
-
-function setSparkRef(el, key) {
-  if (!el) return
-  sparkRefs.set(key, el)
 }
 
 function axisLabels() {
@@ -262,29 +267,15 @@ function buildPerformanceChartOption() {
 
 function renderCharts() {
   if (!hasReady.value) return
-  nextTick(() => {
-    setTimeout(() => {
-      metricCards.value.forEach(item => {
-        const ref = sparkRefs.get(item.key)
-        if (ref) {
-          ref.init(echarts, chart => chart.setOption(buildSparkOption(item), true))
-        }
-      })
-      if (runningChartRef.value && hasTrendData.value) {
-        runningChartRef.value.init(echarts, chart => chart.setOption(buildRunningChartOption(), true))
-      }
-      if (performanceChartRef.value && hasTrendData.value) {
-        performanceChartRef.value.init(echarts, chart => chart.setOption(buildPerformanceChartOption(), true))
-      }
-    }, 100)
-  })
+  runningChartOption.value = hasTrendData.value ? buildRunningChartOption() : {}
+  performanceChartOption.value = hasTrendData.value ? buildPerformanceChartOption() : {}
 }
 
 async function loadData() {
   if (!baseDetail.value.id) return
   loadError.value = false
   try {
-    uni.showLoading({ title: '加载中...' })
+    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceDrilling(buildParams()))
     drillingData.value = res?.data || {}
     renderCharts()
@@ -346,12 +337,11 @@ onReady(() => {
 
 <style scoped lang="scss">
 :deep(.peak-device-page) {
-  background: #f2f2f2;
   padding-bottom: 0;
 }
 
 :deep(.peak-device-page__header) {
-  padding-bottom: 138rpx;
+  padding-bottom: 126rpx;
 }
 
 :deep(.peak-device-page__header .main-title) {
@@ -373,12 +363,13 @@ onReady(() => {
   height: 58rpx;
   padding: 0 24rpx;
   border-radius: 30rpx;
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(22, 119, 255, 0.2);
+  color: #2F2F2F;
   display: flex;
   align-items: center;
   gap: 32rpx;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
 .date-pill__arrow {
@@ -387,25 +378,25 @@ onReady(() => {
 }
 
 .detail-link {
-  color: #ffffff;
-  font-size: 28rpx;
+  color: #1677FF;
+  font-size: 26rpx;
 }
 
 .device-scroll {
   height: calc(100vh - 252rpx);
-  margin-top: -88rpx;
+  margin-top: -80rpx;
 }
 
 .metric-card,
 .chart-card {
-  margin: 0 24rpx 32rpx;
-  border-radius: 14rpx;
+  margin: 0 22rpx 20rpx;
+  border-radius: 16rpx;
   background: #ffffff;
   box-sizing: border-box;
 }
 
 .metric-card {
-  padding: 28rpx 24rpx;
+  padding: 24rpx;
 }
 
 .metric-grid {
@@ -415,12 +406,11 @@ onReady(() => {
 }
 
 .metric-item {
-  min-height: 168rpx;
+  min-height: 150rpx;
   padding: 18rpx;
-  border: 1rpx solid #edf1f7;
-  border-radius: 8rpx;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
-  box-shadow: 0 8rpx 18rpx rgba(0, 0, 0, 0.05);
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
 }
 
@@ -491,12 +481,12 @@ onReady(() => {
 }
 
 .chart-card {
-  padding: 28rpx 24rpx 24rpx;
+  padding: 26rpx 24rpx 24rpx;
 }
 
 .chart-title {
   color: #333333;
-  font-size: 30rpx;
+  font-size: 28rpx;
   line-height: 42rpx;
   font-weight: 600;
   margin-bottom: 20rpx;

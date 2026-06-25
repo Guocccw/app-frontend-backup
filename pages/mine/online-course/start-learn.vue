@@ -90,7 +90,6 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
-import { onLoad, onShow, onUnload } from '@dcloudio/uni-app';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {

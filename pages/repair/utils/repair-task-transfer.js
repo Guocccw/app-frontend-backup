@@ -1,7 +1,7 @@
 /** 维修人 ID 列表（排序后），用于对比是否变更 */
-const toSortedAccountIds = (list) =>
+const toSortedAccountIds = list =>
   (list || [])
-    .map((item) => item?.id)
+    .map(item => item?.id)
     .filter(Boolean)
     .map(String)
     .sort();
@@ -17,12 +17,16 @@ export const hasRepairAccountListChanged = (prevList, nextList) => {
 };
 
 /** 详情中的维修负责人账号 ID（兼容 leaderAccount / leadingAccount） */
-export const getRepairLeaderAccountId = (taskDetail) =>
+export const getRepairLeaderAccountId = taskDetail =>
   taskDetail?.leaderAccount?.id || taskDetail?.leadingAccount?.id || '';
 
 /** 当前登录账号 ID */
-export const getCurrentAccountId = (userInfo) =>
-  userInfo?.accountId || userInfo?.id || userInfo?.userId || userInfo?.accountUuid || '';
+export const getCurrentAccountId = userInfo =>
+  userInfo?.accountId ||
+  userInfo?.id ||
+  userInfo?.userId ||
+  userInfo?.accountUuid ||
+  '';
 
 /**
  * 是否可转交：内部任务且当前用户为维修负责人
@@ -41,10 +45,10 @@ export const canTransferRepairTask = (taskDetail, userInfo) => {
 };
 
 /** 将 accountList 转为人员选择器 defaultUser */
-export const mapAccountListToPickerUsers = (accountList) =>
+export const mapAccountListToPickerUsers = accountList =>
   (accountList || [])
-    .filter((item) => item?.id)
-    .map((item) => ({
+    .filter(item => item?.id)
+    .map(item => ({
       ...item,
       id: item.id,
       personName: item.personName || item.name || '',

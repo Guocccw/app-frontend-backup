@@ -19,7 +19,7 @@
 
           <view v-if="record.actions && record.actions.length" class="action-row">
             <view v-for="action in record.actions" :key="action" class="record-action"
-              :class="{ view: action === '查看', disabled: record.actionDisabled }"
+              :class="{ view: isViewAction(action), disabled: record.actionDisabled }"
               @tap.stop="$emit('action', record, action)">
               <text>{{ action }}</text>
             </view>
@@ -30,20 +30,36 @@
 
     <view v-else class="empty-panel">
       <uni-icons type="compose" size="28" color="#b7c2d2"></uni-icons>
-      <text>{{ loading ? loadingText : emptyText }}</text>
+      <text>{{ loading ? resolvedLoadingText : resolvedEmptyText }}</text>
     </view>
   </view>
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+const { t } = useI18n();
+
+// mose 开发
+
+// 停机时长相关字段在父级已 i18n，组件侧用同一套 key 做堆叠判断
+const STACK_FIELD_LABEL_KEYS = [
+  'system.shiftHandoverFieldDuration',
+  'system.shiftHandoverFieldStopDuration',
+  'system.shiftHandoverFieldStopTime',
+  'system.shiftHandoverFieldStartTime',
+  'system.shiftHandoverFieldEndTime',
+];
+
+// 组件入参
+const props = defineProps({
   records: {
     type: Array,
     default: () => [],
   },
   emptyText: {
     type: String,
-    default: '暂无数据',
+    default: '',
   },
   loading: {
     type: Boolean,
@@ -51,22 +67,23 @@ defineProps({
   },
   loadingText: {
     type: String,
-    default: '加载记录中',
+    default: '',
   },
 });
 
+// 组件事件
 defineEmits(['action']);
 
+const resolvedEmptyText = computed(() => props.emptyText || t('common.noData'));
+const resolvedLoadingText = computed(() => props.loadingText || t('system.shiftHandoverLoadingRecords'));
+
+const isViewAction = action => action === t('system.shiftHandoverView');
+
+/** 判断字段是否需要上下堆叠展示，兼容停机时长相关多种后端字段名称。 */
 const isStackField = field => {
   const label = `${field?.label || ''}`.trim();
   if (!label) return false;
-  return (
-    label === '停机持续时间' ||
-    label === '停机时长' ||
-    label === '停机时间' ||
-    label === '停机开始时间' ||
-    label === '停机结束时间'
-  );
+  return STACK_FIELD_LABEL_KEYS.some(key => label === t(key));
 };
 </script>
 

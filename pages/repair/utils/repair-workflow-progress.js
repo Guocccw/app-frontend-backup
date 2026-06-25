@@ -10,7 +10,7 @@ export const REPAIR_WORKFLOW_PROGRESS_SOURCES = [
 export const REPAIR_WORKFLOW_PROGRESS_API_SOURCE = 'INSPECTWORK';
 
 /** 格式化为 yyyy/MM/dd HH:mm */
-export const formatRepairProgressTime = (value) => {
+export const formatRepairProgressTime = value => {
   if (!value) {
     return '';
   }
@@ -18,12 +18,12 @@ export const formatRepairProgressTime = (value) => {
   if (Number.isNaN(date.getTime())) {
     return String(value);
   }
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = n => String(n).padStart(2, '0');
   return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
 const mapSectionSteps = (rows, sectionTitle) => {
-  return (rows || []).map((row) => {
+  return (rows || []).map(row => {
     const nodeName = row?.processInstName || '';
     // 旧版：有 duration 表示待办，无 duration 表示已办
     const done = !row?.duration;
@@ -47,8 +47,8 @@ export const mapRepairWorkFlowProgressSections = (list, titleMap = {}) => {
     return [];
   }
   const sections = [];
-  REPAIR_WORKFLOW_PROGRESS_SOURCES.forEach((source) => {
-    const block = list.find((item) => item?.source === source);
+  REPAIR_WORKFLOW_PROGRESS_SOURCES.forEach(source => {
+    const block = list.find(item => item?.source === source);
     const rows = block?.workFlowInfoDTOList || [];
     if (!rows.length) {
       return;

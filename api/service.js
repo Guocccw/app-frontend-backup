@@ -1,28 +1,33 @@
+import { $t } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
+import {
+  getFixedProductionBaseUrl,
+  isFixedProductionEnvSelected,
+} from '@/utils/server-config';
 
 const LOGIN_PATH = '/pages/login/login';
 let isRedirectingToLogin = false;
 
 function getCodeMessage(code) {
-  const codeMessage = {
-    200: '服务器成功返回请求的数据。',
-    201: '新建或修改数据成功。',
-    202: '一个请求已经进入后台排队（异步任务）。',
-    204: '删除数据成功。',
-    400: '发出的请求有错误，服务器没有进行新建或修改数据的操作。',
-    401: '用户没有权限（令牌、用户名、密码错误）。',
-    403: '用户得到授权，但是访问是被禁止的。',
-    404: '发出的请求针对的是不存在的记录，服务器没有进行操作。',
-    406: '请求的格式不可得。',
-    410: '请求的资源被永久删除，且不会再得到的。',
-    422: '当创建一个对象时，发生一个验证错误。',
-    500: '服务器发生错误，请检查服务器。',
-    502: '网关错误。',
-    503: '服务不可用，服务器暂时过载或维护。',
-    504: '网关超时。',
-    614: '远程文件名冲突',
+  const codeMessageKey = {
+    200: 'common.request.apiService.8fae11',
+    201: 'common.request.apiService.1f8300',
+    202: 'common.request.apiService.db1210',
+    204: 'common.request.apiService.2c00ba',
+    400: 'common.request.apiService.8e8c26',
+    401: 'common.request.apiService.205bdd',
+    403: 'common.request.apiService.3c8c3d',
+    404: 'common.request.apiService.e69d26',
+    406: 'common.request.apiService.e7b4d8',
+    410: 'common.request.apiService.ab8149',
+    422: 'common.request.apiService.ca2946',
+    500: 'common.request.apiService.db3051',
+    502: 'common.request.apiService.970cd5',
+    503: 'common.request.apiService.bb411a',
+    504: 'common.request.apiService.604150',
+    614: 'common.request.apiService.1096df',
   };
-  return codeMessage[code];
+  return codeMessageKey[code] ? $t(codeMessageKey[code]) : undefined;
 }
 
 function clearAuthStorage() {
@@ -76,8 +81,13 @@ function rejectUnauthorized(reject, payload) {
  */
 function getBaseUrl() {
   // #ifdef H5
-  // H5 环境：开发走代理，生产走配置
+  // H5 环境：开发走代理，生产走配置；选中固定生产环境时直连该地址
   if (import.meta.env.DEV) {
+    if (isFixedProductionEnvSelected()) {
+      const fixedUrl = getFixedProductionBaseUrl();
+      console.log('[Request] H5 开发环境，已选固定生产环境:', fixedUrl);
+      return fixedUrl;
+    }
     console.log(
       '[Request] H5 开发环境，使用 Vite Proxy:',
       import.meta.env.VITE_PROXY_H5_API || ''
@@ -163,7 +173,7 @@ export function fetch(options) {
   // #ifndef H5
   if (!BASE_URL) {
     console.warn('[Request] 服务器地址未配置，跳过请求:', options.url);
-    return Promise.reject(new Error('未配置服务器地址，请先前往配置页设置'));
+    return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
   }
   // #endif
 
@@ -179,20 +189,24 @@ export function fetch(options) {
     if (method === 'POST' && Array.isArray(requestData)) {
       requestData = JSON.stringify(requestData);
     }
+    const requestHeader = {
+      'Terminal-Type': 'APP',
+      'Content-Type': ContentType,
+      ...(token ? { Authentication: token } : {}),
+      ...(options?.settings?.header || {}),
+      // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
+      // 'X-Solution-Id': uni.getStorageSync('solutionId')
+    };
+    const acceptLanguage =
+      requestHeader['Accept-Language'] || requestHeader['accept-language'] || '未设置';
+    console.log('[Request] Accept-Language:', acceptLanguage, options.url);
 
     uni.request({
       url: BASE_URL + options.url,
       method,
       data: requestData,
       responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
-      header: {
-        'Terminal-Type': 'APP',
-        'Content-Type': ContentType,
-        ...(token ? { Authentication: token } : {}),
-        ...(options?.settings?.header || {}),
-        // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
-        // 'X-Solution-Id': uni.getStorageSync('solutionId')
-      },
+      header: requestHeader,
       timeout: options.settings?.timeout || TIEM_OUT,
       complete: res => {
         // to do
@@ -240,8 +254,8 @@ export function fetch(options) {
       },
       fail: err => {
         console.log(BASE_URL + options.url);
-        uni.showToast({ title: '接口请求异常', icon: 'none', duration: 3000 });
-        console.log('接口请求异常', err);
+        uni.showToast({ title: $t('common.request.apiService.ae6fb7'), icon: 'none', duration: 3000 });
+        console.log('[Request] request failed', err);
         reject(err);
       },
     });
@@ -252,7 +266,7 @@ export function uploadFile(options) {
   if (!options?.settings?.hideLoading) {
     uni.showLoading({
       mask: true,
-      title: '加载中',
+      title: $t('common.loading'),
     });
   }
   const TIEM_OUT = 5000;
@@ -265,7 +279,7 @@ export function uploadFile(options) {
     if (!options?.settings?.hideLoading) {
       uni.hideLoading();
     }
-    return Promise.reject(new Error('未配置服务器地址，请先前往配置页设置'));
+    return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
   }
   return new Promise((resolve, reject) => {
     const uploadFiles = Array.isArray(options?.data?.files) ? options.data.files : [];
@@ -333,7 +347,7 @@ export function uploadFile(options) {
           }
         } else {
           uni.showToast({
-            title: '接口请求异常',
+            title: $t('common.request.apiService.ae6fb7'),
             icon: 'none',
             duration: 3000,
           });
@@ -341,7 +355,7 @@ export function uploadFile(options) {
         }
       },
       fail: err => {
-        uni.showToast({ title: '接口请求异常', icon: 'none', duration: 3000 });
+        uni.showToast({ title: $t('common.request.apiService.ae6fb7'), icon: 'none', duration: 3000 });
         reject(err);
       },
     });

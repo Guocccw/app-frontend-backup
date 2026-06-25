@@ -5,21 +5,21 @@
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view v-if="!isEditMode" class="form-row">
-          <text class="form-label">填报类型</text>
+          <text class="form-label">{{ t('system.abnormalCreateReportType') }}</text>
           <view class="toggle-group">
             <view class="toggle-option" :class="{ active: form.reportMode === 'new' }" @tap="changeMode('new')">
-              <text>上报新隐患</text>
+              <text>{{ t('system.abnormalCreateNewHazard') }}</text>
             </view>
             <view class="toggle-option" :class="{ active: form.reportMode === 'existing' }"
               @tap="changeMode('existing')">
-              <text>关联已有隐患</text>
+              <text>{{ t('system.abnormalCreateLinkHazard') }}</text>
             </view>
           </view>
         </view>
 
         <view v-if="isEditMode || form.reportMode === 'existing'" class="form-row selectable"
           @tap="openSelector('hazard')">
-          <text class="form-label">隐患单号</text>
+          <text class="form-label">{{ t('system.abnormalCreateHazardNo') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !selectedHazard }">{{ hazardLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -27,7 +27,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openSelector('area')">
-          <text class="form-label">异常区域</text>
+          <text class="form-label">{{ t('system.abnormalCreateArea') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !areaNode }">{{ areaLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -36,7 +36,7 @@
 
         <view class="form-row" :class="{ selectable: !isExistingHazardMode, disabled: isExistingHazardMode }"
           @tap="handleEquipmentTap">
-          <text class="form-label">异常设备</text>
+          <text class="form-label">{{ t('system.abnormalCreateEquipment') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !equipmentNode }">{{ equipmentLabel }}</text>
             <uni-icons v-if="!isExistingHazardMode" type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -44,20 +44,20 @@
         </view>
 
         <view class="form-row">
-          <text class="form-label">处理结果</text>
+          <text class="form-label">{{ t('system.abnormalCreateResult') }}</text>
           <view class="toggle-group">
             <view class="toggle-option" :class="{ active: form.sceneHandled }"
               @tap="form.sceneHandled = !form.sceneHandled">
-              现场已处理
+              {{ t('system.abnormalCreateHandled') }}
             </view>
             <view class="toggle-option" :class="{ active: form.causeStop }" @tap="form.causeStop = !form.causeStop">
-              已停机
+              {{ t('system.abnormalCreateStopped') }}
             </view>
           </view>
         </view>
 
         <view v-if="form.causeStop" class="form-row selectable" @tap="openSelector('stopTime')">
-          <text class="form-label">停机时间</text>
+          <text class="form-label">{{ t('system.abnormalCreateStopTime') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !stopDurationRecord }">{{ stopTimeLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -65,7 +65,7 @@
         </view>
 
         <view v-if="form.causeStop" class="form-row selectable" @tap="openSelector('stopReason')">
-          <text class="form-label">停机原因</text>
+          <text class="form-label">{{ t('system.abnormalCreateStopReason') }}</text>
           <view class="form-value-wrap">
             <text class="form-value path-value" :class="{ placeholder: !stopReason }">{{ stopReasonLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -73,29 +73,28 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">异常描述/停机说明</text>
+          <text class="desc-title">{{ t('system.abnormalCreateDesc') }}</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="200" placeholder="请输入维保建议内容"
+            <textarea v-model="form.exceptionDesc" class="desc-textarea" maxlength="200" :placeholder="t('system.abnormalCreateDescPlaceholder')"
               placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
-            <text class="word-count">{{ 200 - form.exceptionDesc.length }}字</text>
+            <text class="word-count">{{ t('system.abnormalCreateWordCount', { count: 200 - form.exceptionDesc.length }) }}</text>
           </view>
         </view>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">取消</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="handleCancel">{{ t('common.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleSubmit">
-        确定
+        {{ t('common.confirm') }}
       </button>
     </view>
 
-    <custom-selector-popup v-model:show="showHazardPicker" v-model:keyword="hazardKeyword" title="选择隐患单号" searchable
-      search-placeholder="搜索隐患单号或描述" @search="loadHazards">
-      <view v-if="hazardLoading" class="selector-empty">加载中...</view>
-      <view v-else-if="!filteredHazards.length" class="selector-empty">暂无可选隐患单号</view>
-
+    <custom-selector-popup v-model:show="showHazardPicker" v-model:keyword="hazardKeyword" :title="t('system.abnormalCreateSelectHazard')" searchable
+      :search-placeholder="t('system.abnormalCreateSearchHazard')" @search="loadHazards">
+      <view v-if="hazardLoading" class="selector-empty">{{ t('common.loading') }}</view>
+      <view v-else-if="!filteredHazards.length" class="selector-empty">{{ t('system.abnormalCreateNoHazard') }}</view>
       <view v-for="item in filteredHazards" :key="item.key" class="selector-row hazard-row"
         @tap="selectHazard(item.raw)">
         <view class="selector-row-main hazard-main">
@@ -108,11 +107,10 @@
       </view>
     </custom-selector-popup>
 
-    <custom-selector-popup v-model:show="showEquipmentPicker" v-model:keyword="equipmentKeyword" title="选择异常设备"
-      searchable search-placeholder="搜索设备名称或编码" @search="loadEquipments">
-      <view v-if="equipmentLoading" class="selector-empty">加载中...</view>
-      <view v-else-if="!filteredEquipments.length" class="selector-empty">暂无可选设备</view>
-
+    <custom-selector-popup v-model:show="showEquipmentPicker" v-model:keyword="equipmentKeyword" :title="t('system.abnormalCreateSelectEquipment')"
+      searchable :search-placeholder="t('system.abnormalCreateSearchEquipment')" @search="loadEquipments">
+      <view v-if="equipmentLoading" class="selector-empty">{{ t('common.loading') }}</view>
+      <view v-else-if="!filteredEquipments.length" class="selector-empty">{{ t('system.abnormalCreateNoEquipment') }}</view>
       <view v-for="item in filteredEquipments" :key="item.key" class="selector-row hazard-row"
         @tap="selectEquipment(item.raw)">
         <view class="selector-row-main hazard-main">
@@ -125,11 +123,10 @@
       </view>
     </custom-selector-popup>
 
-    <custom-selector-popup v-model:show="showStopReasonPicker" v-model:keyword="stopReasonKeyword" title="选择停机原因"
-      searchable search-placeholder="搜索停机原因" @search="loadStopReasons">
-      <view v-if="stopReasonLoading" class="selector-empty">加载中...</view>
-      <view v-else-if="!filteredStopReasons.length" class="selector-empty">暂无停机原因</view>
-
+    <custom-selector-popup v-model:show="showStopReasonPicker" v-model:keyword="stopReasonKeyword" :title="t('system.abnormalCreateSelectStopReason')"
+      searchable :search-placeholder="t('system.abnormalCreateSearchStopReason')" @search="loadStopReasons">
+      <view v-if="stopReasonLoading" class="selector-empty">{{ t('common.loading') }}</view>
+      <view v-else-if="!filteredStopReasons.length" class="selector-empty">{{ t('system.abnormalCreateNoStopReason') }}</view>
       <view v-for="item in filteredStopReasons" :key="item.key" class="selector-row hazard-row"
         @tap="selectStopReason(item.raw)">
         <view class="selector-row-main hazard-main">
@@ -143,749 +140,88 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
-import { onLoad, onShow } from '@dcloudio/uni-app';
-import { userInfoStore } from '@/stores/user.js';
+// Mose 开发
+import { useI18n } from 'vue-i18n';
+import { useAbnormalReportForm } from './composables/useAbnormalReportForm.js';
+import { useAbnormalReportSelectors } from './composables/useAbnormalReportSelectors.js';
 
-const userStore = userInfoStore();
-const SELECTION_KEY = 'abnormalReportSelection';
-const EDIT_RECORD_KEY = 'abnormalReportEditRecord';
+const { t } = useI18n();
 
-const form = reactive({
-  reportMode: 'new',
-  sceneHandled: false,
-  causeStop: false,
-  exceptionDesc: '',
+const {
+  form,
+  areaNode,
+  equipmentNode,
+  selectedHazard,
+  stopReason,
+  stopDurationRecord,
+  selectedPath,
+  submitting,
+  isEditMode,
+  isExistingHazardMode,
+  pageTitle,
+  areaLabel,
+  equipmentLabel,
+  hazardLabel,
+  stopReasonLabel,
+  stopTimeLabel,
+  changeMode,
+  handleSubmit,
+  handleCancel,
+  initPage,
+  onShowHandler,
+  orgId,
+  normalizeEquipmentFromHazard,
+  formatHazardDate,
+  formatHazardEquipmentTitle,
+  formatHazardSpec,
+} = useAbnormalReportForm();
+
+const {
+  showHazardPicker,
+  hazardLoading,
+  hazardKeyword,
+  filteredHazards,
+  loadHazards,
+  selectHazard,
+  showEquipmentPicker,
+  equipmentLoading,
+  equipmentKeyword,
+  filteredEquipments,
+  loadEquipments,
+  selectEquipment,
+  showStopReasonPicker,
+  stopReasonLoading,
+  stopReasonKeyword,
+  filteredStopReasons,
+  loadStopReasons,
+  selectStopReason,
+  openSelector,
+  handleEquipmentTap,
+} = useAbnormalReportSelectors({
+  orgId,
+  areaNode,
+  equipmentNode,
+  selectedHazard,
+  stopReason,
+  stopDurationRecord,
+  selectedPath,
+  isExistingHazardMode,
+  normalizeEquipmentFromHazard,
+  formatHazardDate,
+  formatHazardEquipmentTitle,
+  formatHazardSpec,
 });
 
-const orgId = ref('');
-const pageMode = ref('create');
-const editRecordId = ref('');
-const editRecord = ref(null);
-const areaNode = ref(null);
-const selectedPath = ref([]);
-const equipmentNode = ref(null);
-const selectedHazard = ref(null);
-const stopReason = ref(null);
-const stopDurationRecord = ref(null);
-const submitting = ref(false);
-const consumedSelectionTime = ref(0);
-const showHazardPicker = ref(false);
-const hazardLoading = ref(false);
-const hazardKeyword = ref('');
-const hazardList = ref([]);
-const showEquipmentPicker = ref(false);
-const equipmentLoading = ref(false);
-const equipmentKeyword = ref('');
-const equipmentList = ref([]);
-const showStopReasonPicker = ref(false);
-const stopReasonLoading = ref(false);
-const stopReasonKeyword = ref('');
-const stopReasonList = ref([]);
-
-const isEditMode = computed(() => pageMode.value === 'edit');
-const isExistingHazardMode = computed(() => form.reportMode === 'existing');
-const pageTitle = computed(() => (isEditMode.value ? '编辑异常填报' : '异常填报'));
-
-const areaLabel = computed(() => {
-  if (selectedPath.value.length) return selectedPath.value.join(' › ');
-  return areaNode.value?.name || '请选择异常区域';
+defineOptions({
+  inheritAttrs: false,
 });
-
-const equipmentLabel = computed(() => {
-  if (!equipmentNode.value) return '请选择异常设备';
-  const name = equipmentNode.value.name || equipmentNode.value.equipmentName || '未命名设备';
-  const code = equipmentNode.value.code || equipmentNode.value.equipmentCode || equipmentNode.value.uuid || '';
-  return code ? `[${code}]${name}` : name;
-});
-
-const hazardLabel = computed(() => {
-  if (!selectedHazard.value) return '请选择隐患单号';
-  return selectedHazard.value.exceptionFaultCode || selectedHazard.value.code || selectedHazard.value.id;
-});
-
-const stopReasonLabel = computed(() => {
-  if (!stopReason.value) return '请选择停机原因';
-  return stopReason.value.stopRemark || stopReason.value.name || stopReason.value.stopReasonType;
-});
-
-const stopTimeLabel = computed(() => {
-  if (!stopDurationRecord.value) return '请选择停机时刻点';
-  return `${formatDateTime(stopDurationRecord.value.start)}${stopDurationRecord.value.duration ? ` · ${formatDuration(stopDurationRecord.value.duration)}` : ''}`;
-});
-
-const formatHazardDate = value => {
-  if (!value && value !== 0) return '';
-  const date = new Date(Number(value));
-  if (Number.isNaN(date.getTime())) return '';
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  return `${month}-${day} ${hour}:${minute}`;
-};
-
-const parseJsonOption = value => {
-  if (!value) return null;
-  try {
-    return JSON.parse(value);
-  } catch (rawError) {
-    try {
-      return JSON.parse(decodeURIComponent(value));
-    } catch (decodeError) {
-      console.error('[异常填报] 解析页面参数失败:', decodeError);
-      return null;
-    }
-  }
-};
-
-const pickFirst = (source, keys) => {
-  for (const key of keys) {
-    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
-    if (value !== undefined && value !== null && value !== '') return value;
-  }
-  return '';
-};
-
-const formatHazardEquipmentTitle = item => {
-  const code = pickFirst(item, [
-    'equipmentDTO.code',
-    'equipment.code',
-    'eqtDTO.code',
-    'eqt.code',
-    'equipmentCode',
-    'eqtCode',
-  ]);
-  const name = pickFirst(item, [
-    'equipmentDTO.name',
-    'equipment.name',
-    'eqtDTO.name',
-    'eqt.name',
-    'equipmentName',
-    'eqtName',
-  ]);
-  return name || pickFirst(item, ['bugDesc', 'faultDesc', 'remark']) || code || '未命名设备';
-};
-
-const formatHazardSpec = item => {
-  const spec = pickFirst(item, [
-    'equipmentDTO.spec',
-    'equipment.spec',
-    'eqtDTO.spec',
-    'eqt.spec',
-    'spec',
-    'equipmentSpec',
-    'specificationsAndModels',
-  ]);
-  if (!spec) return '';
-  const firstLine = String(spec).split(/\r?\n/).find(line => line.trim()) || '';
-  return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
-};
-
-const pickNestedObject = (source, keys) => {
-  for (const key of keys) {
-    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
-    if (value && typeof value === 'object') return value;
-  }
-  return null;
-};
-
-const normalizeEquipmentFromHazard = source => {
-  if (!source) return null;
-  const equipment = pickNestedObject(source, [
-    'exceptionPositionEqtDTO',
-    'equipmentDTO',
-    'equipment',
-    'eqtDTO',
-    'eqt',
-  ]);
-  if (equipment) return JSON.parse(JSON.stringify(equipment));
-
-  const id = pickFirst(source, ['equipmentId', 'eqtId', 'eqtAreaId', 'equipmentDTO.id', 'eqtDTO.id']);
-  const code = pickFirst(source, ['equipmentCode', 'eqtCode', 'tagCode', 'equipmentDTO.code', 'eqtDTO.code']);
-  const name = pickFirst(source, ['equipmentName', 'eqtName', 'equipmentDTO.name', 'eqtDTO.name']);
-  if (!id && !code && !name) return null;
-  return {
-    id,
-    code,
-    name,
-    uuid: pickFirst(source, ['equipmentUuid', 'eqtUuid', 'uuid']),
-    orgId: pickFirst(source, ['equipmentOrgId', 'orgId']),
-    spec: pickFirst(source, ['equipmentSpec', 'spec', 'specificationsAndModels']),
-  };
-};
-
-const hazardItems = computed(() => hazardList.value.map(item => {
-  const code = item.exceptionFaultCode || item.code || item.id;
-  const desc = item.bugDesc || item.exceptionDesc || item.log || item.stopRemark || item.remark || '';
-  const title = formatHazardEquipmentTitle(item);
-  const spec = formatHazardSpec(item);
-  return {
-    key: item.id || code,
-    raw: item,
-    title,
-    code,
-    spec,
-    subtitle: `${formatHazardDate(item.reportTime || item.insertTime || item.createdDate)} ${desc}`.trim(),
-    searchText: `${title} ${code} ${spec} ${desc}`,
-  };
-}));
-
-const filteredHazards = computed(() => {
-  const text = hazardKeyword.value.trim().toLowerCase();
-  if (!text) return hazardItems.value;
-  return hazardItems.value.filter(item => item.searchText.toLowerCase().includes(text));
-});
-
-const equipmentItems = computed(() => equipmentList.value.map(item => {
-  const code = item.code || item.equipmentCode || item.uuid || '';
-  const title = item.name || item.equipmentName || '未命名设备';
-  const category = item.area?.name || item.equipmentCategory?.name || item.major || '';
-  const spec = formatHazardSpec(item);
-  return {
-    key: item.id || item.uuid || code || title,
-    raw: item,
-    title,
-    code,
-    subtitle: category,
-    spec,
-    searchText: `${code} ${item.name || ''} ${item.equipmentName || ''} ${category} ${spec}`,
-  };
-}));
-
-const filteredEquipments = computed(() => {
-  const text = equipmentKeyword.value.trim().toLowerCase();
-  if (!text) return equipmentItems.value;
-  return equipmentItems.value.filter(item => item.searchText.toLowerCase().includes(text));
-});
-
-const stopReasonItems = computed(() => stopReasonList.value.map(item => {
-  const title = item.stopRemark || item.name || item.stopReasonType || '未命名原因';
-  const subtitle = item.stopReasonType || '';
-  return {
-    key: item.id || item.stopReasonType || item.stopRemark || title,
-    raw: item,
-    title,
-    subtitle,
-    searchText: `${title} ${subtitle}`,
-  };
-}));
-
-const filteredStopReasons = computed(() => {
-  const text = stopReasonKeyword.value.trim().toLowerCase();
-  if (!text) return stopReasonItems.value;
-  return stopReasonItems.value.filter(item => item.searchText.toLowerCase().includes(text));
-});
-
-const resolveInsertMan = () => {
-  const info = userStore.userInfo || {};
-  const id = pickFirst(info, ['accountId', 'id', 'userId']);
-  const personName = pickFirst(info, [
-    'personName',
-    'name',
-    'realName',
-    'userName',
-    'accountName',
-    'person.realName',
-    'person.personName',
-    'person.name',
-    'personInfo.personName',
-    'personInfo.name',
-    'employeeDTO.personName',
-  ]);
-  if (!id || !personName) return null;
-  return { id, personName };
-};
-
-const resolvePayloadInsertMan = () => {
-  if (isEditMode.value && editRecord.value?.insertMan) {
-    return JSON.parse(JSON.stringify(editRecord.value.insertMan));
-  }
-  return resolveInsertMan();
-};
-
-const normalizeAreaDTO = node => {
-  if (!node) return null;
-  return JSON.parse(JSON.stringify(node));
-};
-
-const normalizeEquipmentDTO = item => {
-  if (!item) return null;
-  return JSON.parse(JSON.stringify(item));
-};
-
-const normalizeStopDurationDTO = item => {
-  if (!item) return null;
-  return JSON.parse(JSON.stringify(item));
-};
-
-const formatDateTime = value => {
-  if (!value && value !== 0) return '未填写';
-  const date = new Date(Number(value));
-  if (Number.isNaN(date.getTime())) return String(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}`;
-};
-
-const formatDuration = value => {
-  if (value === null || value === undefined || value === '') return '未填写';
-  const num = Number(value);
-  if (!Number.isFinite(num)) return String(value);
-  const totalSeconds = num >= 1000 && num % 1000 === 0 ? Math.floor(num / 1000) : Math.floor(num);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  if (hours > 0) return `${hours}h${minutes}m${seconds}s`;
-  if (minutes > 0) return `${minutes}m${seconds}s`;
-  return `${seconds}s`;
-};
-
-const changeMode = mode => {
-  if (isEditMode.value) return;
-  form.reportMode = mode;
-  selectedHazard.value = null;
-  equipmentNode.value = null;
-  stopReason.value = null;
-  stopDurationRecord.value = null;
-};
-
-const buildSelectorUrl = type => {
-  const query = {
-    orgId: orgId.value,
-  };
-  let targetUrl = '/pages/production/abnormal-report-selector';
-
-  if (type === 'stopTime') {
-    targetUrl = '/pages/production/abnormal-stop-time-selector';
-    if (areaNode.value) query.area = encodeURIComponent(JSON.stringify(areaNode.value));
-    if (equipmentNode.value) query.equipment = encodeURIComponent(JSON.stringify(equipmentNode.value));
-  } else {
-    query.type = type;
-    if (areaNode.value) query.area = encodeURIComponent(JSON.stringify(areaNode.value));
-    if (selectedPath.value.length) query.path = encodeURIComponent(JSON.stringify(selectedPath.value));
-  }
-
-  return `${targetUrl}?${Object.entries(query)
-    .map(([key, value]) => `${key}=${value}`)
-    .join('&')}`;
-};
-
-const buildBugReportParams = () => ({
-  page: {
-    orders: [{ property: 'id', direction: 'ASC' }],
-    page: 0,
-    size: 10,
-  },
-  addition: {
-    inspectPlanAreaFilter: areaNode.value?.id,
-  },
-  condition: {
-    property: null,
-    value: null,
-    type: null,
-    operator: null,
-    connect: 'AND',
-    children: [
-      { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
-      { property: 'idDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
-    ],
-  },
-});
-
-const buildEquipmentParams = () => ({
-  page: {
-    orders: [{ property: 'id', direction: 'ASC' }],
-    page: 0,
-    size: 10,
-  },
-  condition: {
-    property: null,
-    value: null,
-    type: null,
-    operator: null,
-    connect: 'AND',
-    children: [
-      { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
-      { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
-      { property: 'level', value: [1], operator: 'EQ', connect: 'SINGLE', children: null },
-    ],
-  },
-  addition: {
-    id: areaNode.value?.id,
-    type: areaNode.value?.type || 'AREA',
-  },
-});
-
-const loadHazards = async () => {
-  if (!areaNode.value?.id || hazardLoading.value) return;
-  hazardLoading.value = true;
-  try {
-    const res = await uni.$API.shiftHandover.getBugReports(buildBugReportParams());
-    hazardList.value = Array.isArray(res?.data) ? res.data : [];
-  } catch (error) {
-    console.error('[异常填报] 加载隐患单号失败:', error);
-    hazardList.value = [];
-    uni.showToast({ title: '加载隐患失败', icon: 'none' });
-  } finally {
-    hazardLoading.value = false;
-  }
-};
-
-const openHazardPicker = async () => {
-  showHazardPicker.value = true;
-  hazardKeyword.value = '';
-  await loadHazards();
-};
-
-const closeHazardPicker = () => {
-  showHazardPicker.value = false;
-};
-
-const selectHazard = item => {
-  selectedHazard.value = item || null;
-  equipmentNode.value = normalizeEquipmentFromHazard(item);
-  stopReason.value = null;
-  stopDurationRecord.value = null;
-  closeHazardPicker();
-};
-
-const loadEquipments = async () => {
-  if (!areaNode.value?.id || equipmentLoading.value) return;
-  equipmentLoading.value = true;
-  try {
-    const res = await uni.$API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams());
-    equipmentList.value = Array.isArray(res?.data) ? res.data : [];
-  } catch (error) {
-    console.error('[异常填报] 加载异常设备失败:', error);
-    equipmentList.value = [];
-    uni.showToast({ title: '加载设备失败', icon: 'none' });
-  } finally {
-    equipmentLoading.value = false;
-  }
-};
-
-const openEquipmentPicker = async () => {
-  showEquipmentPicker.value = true;
-  equipmentKeyword.value = '';
-  await loadEquipments();
-};
-
-const closeEquipmentPicker = () => {
-  showEquipmentPicker.value = false;
-};
-
-const selectEquipment = item => {
-  equipmentNode.value = item || null;
-  stopReason.value = null;
-  stopDurationRecord.value = null;
-  closeEquipmentPicker();
-};
-
-const loadStopReasons = async () => {
-  if (stopReasonLoading.value) return;
-  stopReasonLoading.value = true;
-  try {
-    const res = await uni.$API.shiftHandover.getExceptionExplains(orgId.value);
-    stopReasonList.value = Array.isArray(res?.data) ? res.data : [];
-  } catch (error) {
-    console.error('[异常填报] 加载停机原因失败:', error);
-    stopReasonList.value = [];
-    uni.showToast({ title: '加载停机原因失败', icon: 'none' });
-  } finally {
-    stopReasonLoading.value = false;
-  }
-};
-
-const openStopReasonPicker = async () => {
-  showStopReasonPicker.value = true;
-  stopReasonKeyword.value = '';
-  await loadStopReasons();
-};
-
-const closeStopReasonPicker = () => {
-  showStopReasonPicker.value = false;
-};
-
-const selectStopReason = item => {
-  stopReason.value = item || null;
-  closeStopReasonPicker();
-};
-
-const handleEquipmentTap = () => {
-  if (isExistingHazardMode.value) return;
-  openSelector('equipment');
-};
-
-const openSelector = type => {
-  if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
-    return;
-  }
-  if ((type === 'equipment' || type === 'hazard') && !areaNode.value) {
-    uni.showToast({ title: '请先选择异常区域', icon: 'none' });
-    return;
-  }
-  if (type === 'stopTime' && !equipmentNode.value) {
-    uni.showToast({ title: '请先选择异常设备', icon: 'none' });
-    return;
-  }
-  if (type === 'hazard') {
-    openHazardPicker();
-    return;
-  }
-  if (type === 'equipment') {
-    openEquipmentPicker();
-    return;
-  }
-  if (type === 'stopReason') {
-    openStopReasonPicker();
-    return;
-  }
-  uni.navigateTo({ url: buildSelectorUrl(type) });
-};
-
-const handleSelection = payload => {
-  if (!payload || payload.time === consumedSelectionTime.value) return;
-  consumedSelectionTime.value = payload.time;
-
-  if (payload.type === 'area') {
-    areaNode.value = payload.item || null;
-    selectedPath.value = Array.isArray(payload.path) ? payload.path : [];
-    equipmentNode.value = null;
-    selectedHazard.value = null;
-    stopReason.value = null;
-    stopDurationRecord.value = null;
-  }
-  if (payload.type === 'equipment') {
-    equipmentNode.value = payload.item || null;
-    stopReason.value = null;
-    stopDurationRecord.value = null;
-  }
-  if (payload.type === 'hazard') {
-    selectedHazard.value = payload.item || null;
-    equipmentNode.value = normalizeEquipmentFromHazard(payload.item);
-    stopReason.value = null;
-    stopDurationRecord.value = null;
-  }
-  if (payload.type === 'stopReason') stopReason.value = payload.item || null;
-  if (payload.type === 'stopTime') stopDurationRecord.value = payload.item || null;
-};
-
-const validateForm = () => {
-  if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
-    return false;
-  }
-  if (form.reportMode === 'existing' && !selectedHazard.value) {
-    uni.showToast({ title: '请选择隐患单号', icon: 'none' });
-    return false;
-  }
-  if (!areaNode.value) {
-    uni.showToast({ title: '请选择异常区域', icon: 'none' });
-    return false;
-  }
-  if (isExistingHazardMode.value && selectedHazard.value && !equipmentNode.value) {
-    uni.showToast({ title: '所选隐患未关联设备', icon: 'none' });
-    return false;
-  }
-  if (!equipmentNode.value) {
-    uni.showToast({ title: '请选择异常设备', icon: 'none' });
-    return false;
-  }
-  if (form.causeStop && !stopDurationRecord.value) {
-    uni.showToast({ title: '请选择停机时刻点', icon: 'none' });
-    return false;
-  }
-  if (form.causeStop && !stopReason.value) {
-    uni.showToast({ title: '请选择停机原因', icon: 'none' });
-    return false;
-  }
-  if (!form.exceptionDesc.trim()) {
-    uni.showToast({ title: '请输入异常描述/停机说明', icon: 'none' });
-    return false;
-  }
-  if (!resolvePayloadInsertMan()) {
-    uni.showToast({ title: '未获取到用户信息', icon: 'none' });
-    return false;
-  }
-  return true;
-};
-
-const pickObject = (source, keys) => {
-  for (const key of keys) {
-    const value = pickFirst(source, [key]);
-    if (value && typeof value === 'object') return value;
-  }
-  return null;
-};
-
-const parseBoolean = value => {
-  if (typeof value === 'boolean') return value;
-  if (value === 1 || value === '1' || value === 'true' || value === 'YES' || value === 'Y') return true;
-  return false;
-};
-
-const getRecordDescription = record => {
-  return pickFirst(record, ['exceptionDesc', 'log', 'abnormalDesc', 'description', 'content', 'remark']);
-};
-
-const getRecordStopReason = record => {
-  const lastBoundManuLog = pickObject(record, ['dwhStatDurationDTO.lastBoundManuLog', 'lastBoundManuLog']) || {};
-  const stopReasonType = pickFirst(record, [
-    'stopReasonType',
-    'stopReason.type',
-    'reason.type',
-    'stopCauseType',
-  ]) || pickFirst(lastBoundManuLog, ['stopReasonType']);
-  const stopRemark = pickFirst(record, [
-    'stopRemark',
-    'stopReason.stopRemark',
-    'stopReason.name',
-    'reason.stopRemark',
-    'reason.name',
-    'stopCause',
-  ]) || pickFirst(lastBoundManuLog, ['stopRemark']);
-
-  if (!stopReasonType && !stopRemark) return null;
-  return { stopReasonType, stopRemark };
-};
-
-const hydrateEditRecord = record => {
-  if (!record) return;
-
-  editRecord.value = record;
-  editRecordId.value = record.id || editRecordId.value;
-  form.reportMode = record.exceptionFaultId || record.exceptionFaultCode ? 'existing' : 'new';
-  form.sceneHandled = parseBoolean(pickFirst(record, ['exceptionSceneHandled', 'sceneHandled', 'isHandled', 'handled']));
-  form.causeStop = parseBoolean(pickFirst(record, ['exceptionCauseStop', 'causeStop', 'isStop', 'hasStop']));
-  form.exceptionDesc = getRecordDescription(record) || '';
-
-  areaNode.value = pickObject(record, ['exceptionPositionAreaDTO', 'areaDTO', 'area']);
-  equipmentNode.value = pickObject(record, ['exceptionPositionEqtDTO', 'equipmentDTO', 'equipment']);
-  stopDurationRecord.value = pickObject(record, ['dwhStatDurationDTO', 'stopDurationDTO']);
-
-  stopReason.value = getRecordStopReason(record);
-
-  if (record.exceptionFaultId || record.exceptionFaultCode) {
-    selectedHazard.value = {
-      id: record.exceptionFaultId,
-      exceptionFaultId: record.exceptionFaultId,
-      exceptionFaultCode: record.exceptionFaultCode,
-    };
-  }
-};
-
-const buildPayload = () => {
-  const areaDTO = normalizeAreaDTO(areaNode.value);
-  const equipmentDTO = normalizeEquipmentDTO(equipmentNode.value);
-  const stopDurationDTO = normalizeStopDurationDTO(stopDurationRecord.value);
-  const reason = stopReason.value || {};
-  const payload = {
-    ...(isEditMode.value && editRecord.value ? JSON.parse(JSON.stringify(editRecord.value)) : {}),
-    id: isEditMode.value ? editRecordId.value || editRecord.value?.id || null : null,
-    orgId: orgId.value,
-    logType: '3',
-    insertMan: resolvePayloadInsertMan(),
-    insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
-    exceptionDesc: form.exceptionDesc.trim(),
-    exceptionCauseStop: Boolean(form.causeStop),
-    exceptionSceneHandled: Boolean(form.sceneHandled),
-    areaDTO,
-    exceptionPositionAreaDTO: areaDTO,
-    exceptionPositionEqtDTO: equipmentDTO,
-    exceptionHandleMethod: null,
-    log: null,
-    status: null,
-  };
-
-  if (selectedHazard.value) {
-    payload.exceptionFaultId = selectedHazard.value.exceptionFaultId || selectedHazard.value.id || null;
-    payload.exceptionFaultCode = selectedHazard.value.exceptionFaultCode || selectedHazard.value.code || null;
-  } else {
-    payload.exceptionFaultId = null;
-    payload.exceptionFaultCode = null;
-  }
-
-  if (form.causeStop) {
-    payload.stopReasonType = reason.stopReasonType || reason.type || null;
-    payload.stopRemark = reason.stopRemark || reason.name || '';
-    payload.dwhStatDurationDTO = {
-      ...stopDurationDTO,
-      type: stopDurationDTO?.type || 'EQT',
-      eqtAreaId: stopDurationDTO?.eqtAreaId || equipmentDTO.id,
-      tagCode: stopDurationDTO?.tagCode || equipmentDTO.uuid || equipmentDTO.code,
-      lastBoundManuLog: {
-        ...(stopDurationDTO?.lastBoundManuLog || {}),
-        stopType: 'exception',
-        stopReasonType: payload.stopReasonType,
-        stopRemark: payload.stopRemark,
-      },
-    };
-    payload.stopEqtDTO = null;
-  } else {
-    payload.stopReasonType = null;
-    payload.stopRemark = null;
-    payload.dwhStatDurationDTO = null;
-    payload.stopEqtDTO = null;
-  }
-
-  return payload;
-};
-
-const handleCancel = () => {
-  uni.navigateBack();
-};
-
-const handleSubmit = async () => {
-  if (submitting.value || !validateForm()) return;
-
-  submitting.value = true;
-  uni.showLoading({ title: '提交中', mask: true });
-  try {
-    await uni.$API.shiftHandover.saveExceptionLog(buildPayload());
-    uni.setStorageSync('manufacturingLogCreated', true);
-    uni.hideLoading();
-    uni.showToast({ title: '提交成功', icon: 'success' });
-    setTimeout(() => {
-      uni.navigateBack();
-    }, 500);
-  } catch (error) {
-    console.error('[异常填报] 提交失败:', error);
-    uni.hideLoading();
-    uni.showToast({ title: error?.message || '提交失败', icon: 'none' });
-  } finally {
-    submitting.value = false;
-  }
-};
 
 onLoad(options => {
-  orgId.value = options?.orgId || '';
-  pageMode.value = options?.mode === 'edit' ? 'edit' : 'create';
-  editRecordId.value = options?.id || '';
-  uni.removeStorageSync(SELECTION_KEY);
-  consumedSelectionTime.value = 0;
-  areaNode.value = parseJsonOption(options?.area);
-  const path = parseJsonOption(options?.path);
-  selectedPath.value = Array.isArray(path) ? path : [];
-  equipmentNode.value = parseJsonOption(options?.equipment);
-
-  if (isEditMode.value) {
-    const editPayload = uni.getStorageSync(EDIT_RECORD_KEY);
-    const parsedPayload = typeof editPayload === 'string' ? parseJsonOption(editPayload) : editPayload;
-    const record = parsedPayload?.record || parsedPayload;
-    hydrateEditRecord(record);
-    const editPath = parsedPayload?.path;
-    if (Array.isArray(editPath) && editPath.length) selectedPath.value = editPath;
-  }
+  initPage(options);
 });
 
 onShow(() => {
-  const selection = uni.getStorageSync(SELECTION_KEY);
-  if (selection) handleSelection(typeof selection === 'string' ? parseJsonOption(selection) : selection);
+  onShowHandler();
 });
 </script>
 
@@ -971,24 +307,6 @@ onShow(() => {
 .toggle-option.active {
   background: rgba(23, 120, 253, 0.1);
   color: #1778fd;
-}
-
-.datetime-row {
-  align-items: center;
-}
-
-.datetime-wrap {
-  flex: 1;
-  min-width: 0;
-}
-
-:deep(.uni-date-x) {
-  width: 100%;
-}
-
-:deep(.uni-date__x-input) {
-  text-align: right;
-  font-size: 28rpx;
 }
 
 .desc-section {

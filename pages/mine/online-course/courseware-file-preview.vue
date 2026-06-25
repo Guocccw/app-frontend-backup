@@ -35,8 +35,6 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { onLoad, onUnload } from '@dcloudio/uni-app';
-
 const PREVIEW_KEY = '__courseware_file_preview__';
 const FILE_DONE_EVENT = 'onlineCourseFileDone';
 

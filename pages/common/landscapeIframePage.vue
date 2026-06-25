@@ -22,8 +22,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad, onUnload } from '@dcloudio/uni-app';
-
 const pageTitle = ref('监控画面');
 const frameUrl = ref('');
 const showBall = ref(false);

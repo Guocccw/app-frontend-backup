@@ -84,12 +84,12 @@ export function formatStatDateText(currentDate, spanId, locale, t) {
     return `${y}/${m}/${d}`;
   }
   if (spanId === 'YEAR') {
-    return `${y}${t('device.taskStatDateYear')}`;
+    return `${y}${t('statAnalysis.taskStatDateYear')}`;
   }
   if (spanId === 'MONTH') {
-    return `${y}${t('device.taskStatDateYear')}${m}${t('device.taskStatDateMonth')}`;
+    return `${y}${t('statAnalysis.taskStatDateYear')}${m}${t('statAnalysis.taskStatDateMonth')}`;
   }
-  return `${y}${t('device.taskStatDateYear')}${m}${t('device.taskStatDateMonth')}${d}${t('device.taskStatDateDay')}`;
+  return `${y}${t('statAnalysis.taskStatDateYear')}${m}${t('statAnalysis.taskStatDateMonth')}${d}${t('statAnalysis.taskStatDateDay')}`;
 }
 
 export function calcPercent(value, total) {

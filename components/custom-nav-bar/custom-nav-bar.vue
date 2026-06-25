@@ -5,7 +5,7 @@
         <dev-status-bar-mock v-if="showDevStatusBarMock" />
       </view>
 
-      <view class="nav-body" :style="navBodyStyle">
+      <view class="nav-body" :class="`nav-body--title-${titleAlign}`" :style="navBodyStyle">
 
         <view class="nav-left" @tap="handleBack">
           <!-- 自定义左侧内容 -->
@@ -50,6 +50,7 @@ const props = defineProps({
   blurRadius: { type: [Number, String], default: 10 },
   bodyPaddingLeft: { type: String, default: '30rpx' },
   bodyPaddingRight: { type: String, default: '30rpx' },
+  titleAlign: { type: String, default: 'center' },
   // 是否使用自定义左侧内容（为 true 时不显示默认返回按钮）
   customLeft: { type: Boolean, default: false }
 });
@@ -212,6 +213,23 @@ const handleBack = () => {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+}
+
+.nav-body--title-left {
+  .nav-left {
+    flex: 0 0 auto;
+  }
+
+  .nav-center {
+    flex: 1;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  .nav-right {
+    flex: 0 0 auto;
+    max-width: 48%;
+  }
 }
 
 @keyframes fadeInDown {

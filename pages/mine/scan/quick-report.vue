@@ -1,7 +1,7 @@
 <template>
   <view class="report-container">
     <custom-nav-bar
-      title="随手拍"
+      :title="t('mine.quickReport')"
       bg-color="#ffffff"
       tint-color="#111111"
       :blur="false"
@@ -10,24 +10,24 @@
       class="report-nav"
     >
       <template #right>
-        <text class="record-link" @tap="goReportRecord">上报记录</text>
+        <text class="record-link" @tap="goReportRecord">{{ t('mine.scanReportRecord') }}</text>
       </template>
     </custom-nav-bar>
 
     <view class="form-group">
       <view class="form-item" @click="handlePicker('type')">
-        <text class="label">上报类型</text>
-        <view class="value">{{ formData.type }} <uni-icons type="right" color="#ccc" /></view>
+        <text class="label">{{ t('mine.scanReportType') }}</text>
+        <view class="value">{{ reportTypeLabel }} <uni-icons type="right" color="#ccc" /></view>
       </view>
 
       <view class="form-item" @click="handlePicker('record')">
-        <text class="label">生产记事类型</text>
-        <view class="value">{{ formData.recordType }} <uni-icons type="right" color="#ccc" /></view>
+        <text class="label">{{ t('mine.scanProductionNoteType') }}</text>
+        <view class="value">{{ recordTypeLabel }} <uni-icons type="right" color="#ccc" /></view>
       </view>
 
       <view class="desc-section">
-        <text class="label">问题描述</text>
-        <textarea v-model="formData.desc" placeholder="最多输入200个字" maxlength="200" class="text-area" />
+        <text class="label">{{ t('mine.scanIssueDescription') }}</text>
+        <textarea v-model="formData.desc" :placeholder="t('mine.scanDescPlaceholder')" maxlength="200" class="text-area" />
       </view>
 
       <view v-if="photo" class="photo-card">
@@ -39,49 +39,48 @@
       </view>
 
       <view class="form-item" @click="handlePicker('area')">
-        <text class="label"><text style="color:red">*</text>发现区域</text>
+        <text class="label"><text style="color:red">*</text>{{ t('mine.scanDiscoveryArea') }}</text>
         <view class="value area-value" :class="{ gray: !formData.area }">
           {{ areaLabel() }} <uni-icons type="right" color="#ccc" />
         </view>
       </view>
 
       <view class="desc-section">
-        <text class="label">具体地点</text>
-        <textarea v-model="formData.location" placeholder="最多输入100个字" maxlength="100" class="location-area" />
+        <text class="label">{{ t('mine.scanSpecificLocation') }}</text>
+        <textarea v-model="formData.location" :placeholder="t('mine.scanLocationPlaceholder')" maxlength="100" class="location-area" />
       </view>
     </view>
 
     <view class="submit-wrap">
       <button class="submit-btn" :disabled="submitting" @tap="submitReport">
-        {{ submitting ? '提交中...' : '提交' }}
+        {{ submitting ? t('mine.scanSubmitting') : t('mine.scanSubmit') }}
       </button>
     </view>
 
     <view class="bottom-nav">
-      <view class="nav-item" @tap="goScan">扫码</view>
-      <view class="nav-item active">随手拍</view>
+      <view class="nav-item" @tap="goScan">{{ t('mine.scan') }}</view>
+      <view class="nav-item active">{{ t('mine.quickReport') }}</view>
     </view>
   </view>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { computed, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { API } from '@/api'
 import { userInfoStore } from '@/stores/user.js'
 
 const userStore = userInfoStore()
+const { t } = useI18n()
 const SELECTION_KEY = 'abnormalReportSelection'
 const reportTypeOptions = [
-  { label: '隐患', value: 'pitfall', sourceType: 'DANGER_PHOTOS' },
-  { label: '违章', value: 'violation', sourceType: 'VIOLATION_PHOTOS' },
+  { labelKey: 'mine.scanReportTypePitfall', value: 'pitfall', sourceType: 'DANGER_PHOTOS' },
+  { labelKey: 'mine.scanReportTypeViolation', value: 'violation', sourceType: 'VIOLATION_PHOTOS' },
 ]
 
 const formData = reactive({
-  type: '隐患',
   reportType: 'pitfall',
   sourceType: 'DANGER_PHOTOS',
-  recordType: '生产记事',
   desc: '',
   area: null,
   areaPath: [],
@@ -91,9 +90,15 @@ const formData = reactive({
 const photo = ref(null)
 const submitting = ref(false)
 
+const reportTypeLabel = computed(() => {
+  const selected = reportTypeOptions.find(item => item.value === formData.reportType) || reportTypeOptions[0]
+  return t(selected.labelKey)
+})
+const recordTypeLabel = computed(() => t('mine.scanProductionNote'))
+
 const areaLabel = () => {
   if (formData.areaPath.length) return formData.areaPath.join(' / ')
-  return formData.area?.name || '请选择'
+  return formData.area?.name || t('mine.scanPleaseSelect')
 }
 
 const resolveOrgId = () => {
@@ -127,7 +132,7 @@ const chooseImage = () => {
 
       photo.value = {
         url: filePath,
-        fileName: file?.name || filePath.split('/').pop() || '随手拍.png',
+        fileName: file?.name || filePath.split('/').pop() || t('mine.scanQuickReportImageName'),
         filePath,
         raw: null,
       }
@@ -150,10 +155,9 @@ const previewPhoto = () => {
 const handlePicker = type => {
   if (type === 'type') {
     uni.showActionSheet({
-      itemList: reportTypeOptions.map(item => item.label),
+      itemList: reportTypeOptions.map(item => t(item.labelKey)),
       success: res => {
         const selected = reportTypeOptions[res.tapIndex] || reportTypeOptions[0]
-        formData.type = selected.label
         formData.reportType = selected.value
         formData.sourceType = selected.sourceType
       },
@@ -163,17 +167,14 @@ const handlePicker = type => {
 
   if (type === 'record') {
     uni.showActionSheet({
-      itemList: ['生产记事'],
-      success: () => {
-        formData.recordType = '生产记事'
-      },
+      itemList: [recordTypeLabel.value],
     })
     return
   }
 
   const orgId = resolveOrgId()
   if (!orgId) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('mine.scanOrgMissing'), icon: 'none' })
     return
   }
   uni.navigateTo({
@@ -195,19 +196,19 @@ const goScan = () => {
 
 const validateForm = () => {
   if (!resolveOrgId()) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' })
+    uni.showToast({ title: t('mine.scanOrgMissing'), icon: 'none' })
     return false
   }
   if (!formData.desc.trim()) {
-    uni.showToast({ title: '请输入问题描述', icon: 'none' })
+    uni.showToast({ title: t('mine.scanDescRequired'), icon: 'none' })
     return false
   }
   if (!formData.area) {
-    uni.showToast({ title: '请选择发现区域', icon: 'none' })
+    uni.showToast({ title: t('mine.scanAreaRequired'), icon: 'none' })
     return false
   }
   if (!photo.value?.filePath) {
-    uni.showToast({ title: '请添加图片', icon: 'none' })
+    uni.showToast({ title: t('mine.scanPhotoRequired'), icon: 'none' })
     return false
   }
   return true
@@ -263,19 +264,19 @@ const buildPayload = () => {
 const submitReport = async () => {
   if (submitting.value || !validateForm()) return
   submitting.value = true
-  uni.showLoading({ title: '提交中', mask: true })
+  uni.showLoading({ title: t('mine.scanSubmittingShort'), mask: true })
   try {
     await uploadPhoto()
     await API.scan.createQuickReport(buildPayload())
     uni.hideLoading()
-    uni.showToast({ title: '提交成功', icon: 'success' })
+    uni.showToast({ title: t('mine.scanSubmitSuccess'), icon: 'success' })
     setTimeout(() => {
       uni.navigateBack()
     }, 500)
   } catch (error) {
     console.error('随手拍提交失败', error)
     uni.hideLoading()
-    uni.showToast({ title: error?.message || '提交失败', icon: 'none' })
+    uni.showToast({ title: error?.message || t('mine.scanSubmitFail'), icon: 'none' })
   } finally {
     submitting.value = false
   }

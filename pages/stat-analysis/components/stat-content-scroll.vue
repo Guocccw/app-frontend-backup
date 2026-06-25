@@ -1,5 +1,10 @@
 <template>
-  <scroll-view class="stat-content-scroll" scroll-y enable-flex :show-scrollbar="false">
+  <scroll-view
+    class="stat-content-scroll"
+    scroll-y
+    enable-flex
+    :show-scrollbar="false"
+  >
     <view class="stat-content-scroll__body">
       <slot />
       <view class="stat-content-scroll__safe-bottom" />
@@ -14,7 +19,7 @@
   height: 0;
   padding: 24rpx 24rpx 0;
   box-sizing: border-box;
-  margin-top: -120rpx;
+  margin-top: -100rpx;
 }
 
 .stat-content-scroll__body {

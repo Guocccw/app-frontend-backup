@@ -42,7 +42,6 @@
 
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { onShow } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import HomeTopBar from './components/home-top-bar.vue';
 import HomeDashboardCard from './components/home-dashboard-card.vue';
@@ -59,56 +58,70 @@ import {
   enrichDeskMenuFeatureItem,
   navigateAppFeaturePage,
 } from '../../config/app-function-menu-registry.js';
+import { hasValidSession } from '@/router/permission.js';
 
 const { t, locale } = useI18n();
 
 const FIXED_HOME_REPORT_LIST = [
   {
     key: 'production-record-report',
-    label: '生产记录',
+    labelKey: 'system.homeReportProductionRecord',
     icon: '/static/image/home-report/report-1.png',
-    reportTitle: '生产记录报表',
+    reportTitleKey: 'system.reportMenuProductionRecord',
     rootMenuNo: 'productionRecordReport',
     url: '',
   },
   {
     key: 'electricity-report',
-    label: '电量报表',
+    labelKey: 'system.reportMenuElectricity',
     icon: '/static/image/home-report/report-2.png',
-    reportTitle: '电量报表',
+    reportTitleKey: 'system.reportMenuElectricity',
     rootMenuNo: 'electricityReport',
     url: '',
   },
   {
     key: 'patrol-report',
-    label: '巡检报表',
+    labelKey: 'system.reportMenuPatrol',
     icon: '/static/image/home-report/report-3.png',
-    reportTitle: '巡检报表',
+    reportTitleKey: 'system.reportMenuPatrol',
     rootMenuNo: 'patrolReport',
     url: '',
   },
   {
     key: 'quality-report',
-    label: '品质报表',
+    labelKey: 'system.reportMenuQuality',
     icon: '/static/image/home-report/report-4.png',
-    reportTitle: '品质报表',
+    reportTitleKey: 'system.reportMenuQuality',
     rootMenuNo: 'qualityReport',
     url: '',
   },
   {
     key: 'report-query',
-    label: '报表查询',
+    labelKey: 'system.homeReportQuery',
     icon: '/static/image/home-report/report-5.png',
     url: '',
   },
 ];
+
+const mapHomeReportItems = () =>
+  FIXED_HOME_REPORT_LIST.map(item => ({
+    ...item,
+    label: item.labelKey ? t(item.labelKey) : item.label,
+    reportTitle: item.reportTitleKey ? t(item.reportTitleKey) : item.reportTitle,
+  }));
 
 /** lower 相对默认位置再上移，遮盖 top-hero 底部（rpx） */
 const LOWER_OVERLAP_RPX = 230;
 /** 与驾驶舱衔接的基准上移（rpx），与原 lower-container 一致 */
 const LOWER_BASE_OFFSET_RPX = 112;
 
-const isLowerOverlapExpanded = ref(false);
+const isLowerOverlapExpanded = ref(true);
+
+const ensureValidSession = () => {
+  if (hasValidSession()) return true;
+  uni.reLaunch({ url: '/pages/login/login' });
+  return false;
+};
 const activeWorkTab = ref('urgent');
 const isWorkTabsFixed = ref(false);
 const workTabsTriggerTop = ref(0);
@@ -121,6 +134,7 @@ const mainMetrics = ref([]);
 const extraMetrics = ref([]);
 const activeDashboardId = ref('');
 const activeDashboardName = ref(t('system.homeDashboardComposite'));
+const activeDashboardNameKey = ref('system.homeDashboardComposite');
 const dashboardDrawerRef = ref(null);
 
 const syncDashboardMetrics = detail => {
@@ -144,8 +158,12 @@ const onOpenDashboardDrawer = () => {
 const onDashboardChange = payload => {
   if (!payload) return;
   activeDashboardId.value = payload.dashboardId || activeDashboardId.value;
+  activeDashboardNameKey.value =
+    payload.dashboardNameKey || activeDashboardNameKey.value;
   activeDashboardName.value =
-    payload.dashboardName || activeDashboardName.value;
+    payload.dashboardNameKey
+      ? t(payload.dashboardNameKey)
+      : payload.dashboardName || activeDashboardName.value;
   syncDashboardMetrics(payload);
 };
 
@@ -194,12 +212,52 @@ const loadDeskMenus = async () => {
       uni.showToast({ title: msg, icon: 'none', duration: 3000 });
     }
 
-    reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
+    reportList.value = mapHomeReportItems();
   } catch (e) {
     console.warn('loadDeskMenus failed', e);
     featureList.value = mapHomeCommonFeatures([], null);
-    reportList.value = FIXED_HOME_REPORT_LIST.map(item => ({ ...item }));
+    reportList.value = mapHomeReportItems();
   }
+
+  // TODO(test): 写死能源模块全部菜单用于本地测试，验证完成后删除
+  const TEST_ENERGY_MENUS = [
+    { menuNo: 'appEnergyOverview', label: t('system.homeFeatureEnergyOverview') },
+    { menuNo: 'appEnergyCompare', label: t('system.homeFeatureEnergyCompare') },
+    {
+      menuNo: 'appEnergyElectricityAnalysis',
+      label: t('system.homeFeatureEnergyElectricityAnalysis'),
+    },
+    { menuNo: 'appEnergyPeakValley', label: t('system.homeFeatureEnergyPeakValley') },
+    {
+      menuNo: 'appEnergyRunningReport',
+      label: t('system.homeFeatureEnergyRunningReport'),
+    },
+    {
+      menuNo: 'appEnergyClassPerformance',
+      label: t('system.homeFeatureEnergyClassPerformance'),
+    },
+    {
+      menuNo: 'appEnergyThermalAnalysis',
+      label: t('system.homeFeatureEnergyThermalAnalysis'),
+    },
+    { menuNo: 'appletEnergyPeakAvoidance', label: t('system.homeFeatureEnergyPeakAvoidance') },
+    {
+      menuNo: 'appDeviceAlarm',
+      label: t('system.homeFeatureDeviceAlarm'),
+    }
+  ];
+  const existingMenuNos = new Set(
+    featureList.value.map(item => item?.menuNo).filter(Boolean)
+  );
+  const testItems = TEST_ENERGY_MENUS.filter(
+    item => !existingMenuNos.has(item.menuNo)
+  ).map(item =>
+    enrichDeskMenuFeatureItem(
+      { key: `test-${item.menuNo}`, menuNo: item.menuNo, label: item.label },
+      t
+    )
+  );
+  featureList.value = [...testItems, ...featureList.value];
 };
 const onCommonFeatureAction = () => {
   uni.navigateTo({
@@ -233,18 +291,18 @@ const onFeatureItemClick = item => {
 const onReportItemClick = item => {
   if (item?.rootMenuNo) {
     uni.navigateTo({
-      url: `/pages/report/report-menu?key=${encodeURIComponent(item.key || '')}&title=${encodeURIComponent(item.reportTitle || item.label || '报表')}&rootMenuNo=${encodeURIComponent(item.rootMenuNo)}`,
+      url: `/pages/report/report-menu?key=${encodeURIComponent(item.key || '')}&title=${encodeURIComponent(item.reportTitle || item.label || t('system.reportMenuFallbackTitle'))}&rootMenuNo=${encodeURIComponent(item.rootMenuNo)}`,
     });
     return;
   }
   if (item?.url) {
     uni.navigateTo({
-      url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.label || '报表')}&url=${encodeURIComponent(item.url)}&showBall=false`,
+      url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.label || t('system.reportMenuFallbackTitle'))}&url=${encodeURIComponent(item.url)}&showBall=false`,
     });
     return;
   }
   uni.showToast({
-    title: `${item?.label || '报表'}地址未配置`,
+    title: t('system.reportMenuNoUrl'),
     icon: 'none',
     duration: 2000,
   });
@@ -260,7 +318,7 @@ const onHomeSearchClick = () => {
   });
 };
 /** 报表中心：产品固定 5 个前端入口，不再由后端授权树动态生成。 */
-const reportList = ref(FIXED_HOME_REPORT_LIST.map(item => ({ ...item })));
+const reportList = ref(mapHomeReportItems());
 const workTabs = ref([
   {
     key: 'urgent',
@@ -771,23 +829,32 @@ const workTabsFixedStyle = computed(() => {
 watch(
   () => locale.value,
   () => {
-    activeDashboardName.value = t('system.homeDashboardComposite');
+    activeDashboardName.value = activeDashboardNameKey.value
+      ? t(activeDashboardNameKey.value)
+      : activeDashboardName.value;
     workTabs.value = (workTabs.value || []).map(tab => ({
       ...tab,
       label: tab.labelKey ? t(tab.labelKey) : tab.label,
     }));
+    reportList.value = mapHomeReportItems();
   }
 );
 
 // 每次进入/回到首页都拉一次常用菜单（从更多功能保存后 navigateBack 不会走 onMounted）
 onShow(() => {
+  if (!ensureValidSession()) return;
   loadDeskMenus();
   syncMessageSummaryCounts();
 });
 
-onMounted(async () => {
-  measureWorkTabsPosition();
+// 首页待办首屏数据使用页面生命周期；布局测量仍保留在 mounted 阶段。
+onLoad(async () => {
+  if (!ensureValidSession()) return;
   await reloadTasksFirstPage(activeWorkTab.value);
+});
+
+onMounted(() => {
+  measureWorkTabsPosition();
 });
 </script>
 

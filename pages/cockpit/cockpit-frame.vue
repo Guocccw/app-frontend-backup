@@ -4,7 +4,7 @@
     <custom-nav-bar :title="pageTitle" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
     <iframe class="cockpit-iframe" :src="frameUrl"></iframe>
     <!-- #endif -->
-    驾驶舱
+    {{ $t('system.cockpitTitle') }}
     <!-- #ifndef H5 -->
     <web-view :src="frameUrl"></web-view>
     <!-- #endif -->
@@ -13,9 +13,11 @@
 
 <script setup>
 import { ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
+import { useI18n } from 'vue-i18n';
 
-const pageTitle = ref('驾驶舱');
+const { t } = useI18n();
+
+const pageTitle = ref('');
 const frameUrl = ref('');
 
 const safeDecode = value => {
@@ -34,7 +36,7 @@ const goBack = () => {
 onLoad(options => {
   const title = safeDecode(options?.title);
   const url = safeDecode(options?.url);
-  pageTitle.value = title || '驾驶舱';
+  pageTitle.value = title || t('system.cockpitTitle');
   frameUrl.value = url || '';
 });
 </script>

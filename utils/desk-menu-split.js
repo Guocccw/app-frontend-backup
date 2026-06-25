@@ -1,7 +1,18 @@
+import { APP_FUNCTION_MENU_REGISTRY } from '@/config/app-function-menu-registry.js';
+
 /**
  * 「报表中心」与「常用功能」桌面菜单拆分规则。
  * 后端约定：报表类菜单 parentNo / 分类节点 id 与业务菜单编码在此维护。
  */
+
+/**
+ * 已登记为小程序功能页的 menuNo 不参与「名称/编码像报表」的启发式归类。
+ * 例如 appEnergyRunningReport（运行报告）名称以「报表」结尾，但属于能源业务功能页。
+ */
+function isRegisteredAppFeatureMenuNo(menuNo) {
+  const mn = menuNo != null ? String(menuNo).trim() : '';
+  return !!(mn && APP_FUNCTION_MENU_REGISTRY[mn]?.pagePath);
+}
 
 /** 桌面偏好里，父菜单号为下列之一则归入首页报表区，不进常用功能 */
 export const REPORT_DESK_PARENT_NOS = new Set([
@@ -71,6 +82,9 @@ export function isReportLikeLeafTreeNode(node) {
   const name = String(node.name || node.data?.menuName || '').trim();
   const id = String(node.id ?? '').trim();
   const mn = String(node.data?.menuNo ?? '').trim();
+  if (isRegisteredAppFeatureMenuNo(mn)) {
+    return false;
+  }
   if (/报表$/.test(name)) {
     return true;
   }
@@ -92,6 +106,9 @@ export function isReportLikeDeskMenu(dto) {
   }
   const name = String(dto.menuName || dto.shortName || '').trim();
   const mn = String(dto.menuNo || '');
+  if (isRegisteredAppFeatureMenuNo(mn)) {
+    return false;
+  }
   if (/报表$/.test(name)) {
     return true;
   }

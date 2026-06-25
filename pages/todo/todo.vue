@@ -10,7 +10,7 @@
       <!-- #endif -->
 
       <view class="todo-title-row">
-        <view class="header-title">{{ $t('system.todoTitle') }}</view>
+        <view class="header-title">{{ t('system.todoTitle') }}</view>
       </view>
 
       <view class="tabs">
@@ -22,27 +22,28 @@
       </view>
     </view>
 
-    <scroll-view scroll-y class="list-container" @scrolltolower="loadMore" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore">
-      <!-- 加载态 -->
-      <view v-if="loading" class="loading-wrap">
-        <u-loading-icon mode="circle" size="40"></u-loading-icon>
-      </view>
-
-      <!-- 空态 -->
-      <u-empty v-else-if="todoList.length === 0" mode="list" :text="$t('system.todoNoTodo')" margin-top="100"></u-empty>
-
-      <!-- 列表内容 -->
-      <template v-else>
-        <view class="card" v-for="item in todoList" :key="item.id" hover-class="card-hover" :hover-start-time="0"
-          :hover-stay-time="100" @click="handleCardClick(item)">
+    <z-paging
+      ref="pagingRef"
+      v-model="todoList"
+      class="list-container"
+      :fixed="false"
+      :auto="false"
+      :default-page-size="pageSize"
+      :empty-view-text="t('system.todoNoTodo')"
+      :loading-more-no-more-text="t('system.todoPagingLoadingMoreNoMore')"
+      :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')"
+      @query="queryList"
+    >
+      <view class="list-content">
+        <view class="card" v-for="(item, index) in safeTodoList" :key="item.id || index" hover-class="card-hover"
+          :hover-start-time="0" :hover-stay-time="100" @click="handleCardClick(item)">
           <view class="card-header">
             <text class="card-title">{{ item.title }}</text>
           </view>
 
           <view class="card-info">
-            <text class="info-text">{{ $t('system.todoNode') }} {{ item.node }}</text>
-            <text class="info-text initiator">{{ $t('system.todoInitiator') }} {{ item.initiator }}</text>
+            <text class="info-text">{{ t('system.todoNode') }} {{ item.node }}</text>
+            <text class="info-text initiator">{{ t('system.todoInitiator') }} {{ item.initiator }}</text>
           </view>
 
           <view class="divider"></view>
@@ -55,47 +56,37 @@
             <u-icon name="arrow-right" size="28rpx" color="#ccc"></u-icon>
           </view>
         </view>
-
-        <!-- 加载更多 -->
-        <view v-if="todoList.length > 0" class="load-more-wrap">
-          <text v-if="noMore" class="load-more-text">{{ $t('system.todoPagingLoadingMoreNoMore') }}</text>
-          <text v-else-if="loadMoreLoading" class="load-more-text">{{ $t('system.todoPagingLoadingMoreLoading')
-            }}</text>
-        </view>
-      </template>
-    </scroll-view>
+      </view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
-import { $t } from '@/locale/index.js';
+import { computed, nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+
+const { t } = useI18n();
 
 // 当前选中的 tab
 const currentTab = ref(0);
-
-// 加载状态
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const isRefreshing = ref(false);
-
-// 分页参数
-const currentPage = ref(0);
+const pagingRef = ref(null);
 const pageSize = 10;
-const totalElements = ref(0);
+const opening = ref(false);
+const needRefreshOnShow = ref(false);
 
 // Tab 配置
 const tabs = computed(() => [
-  { key: 'pending', name: $t('system.todoTabsPending'), processType: 0 },
-  { key: 'created', name: $t('system.todoTabsCreated'), processType: 1 },
-  { key: 'processed', name: $t('system.todoTabsProcessed'), processType: 2 },
-  { key: 'copied', name: $t('system.todoTabsCopied'), processType: 3 }
+  { key: 'pending', wfKey: 'waitForMeNum', name: t('system.todoTabsPending'), processType: 0, timeField: 'taskToTime' },
+  { key: 'created', wfKey: 'inewlyCreatedNum', name: t('system.todoTabsCreated'), processType: 1, timeField: 'startTime' },
+  { key: 'processed', wfKey: 'ihaveDealtWithNum', name: t('system.todoTabsProcessed'), processType: 2, timeField: 'actualTime' },
+  { key: 'copied', wfKey: 'makeACopyForMeNum', name: t('system.todoTabsCopied'), processType: 3, timeField: 'taskToTime' }
 ]);
 
 // 待办列表数据
 const todoList = ref([]);
+const safeTodoList = computed(() => Array.isArray(todoList.value) ? todoList.value : []);
 
 /**
  * 格式化时间戳为可读时间
@@ -120,63 +111,139 @@ const formatTime = (timestamp) => {
  * @returns {Object} 转换后的数据
  */
 const transformTaskData = (item) => ({
-  id: item.taskId,
-  title: item.processName || '',
-  node: item.taskName || '',
-  initiator: item.startUser || '',
-  time: formatTime(item.startTime),
+  id: item?.taskId || item?.id || '',
+  title: item?.processName || '',
+  node: item?.taskName || '',
+  initiator: item?.startUser || '',
+  time: formatTime(item?.[tabs.value[currentTab.value]?.timeField] || item?.startTime || item?.createDate),
   // 保留原始数据供后续使用
   raw: item
 });
 
-// 获取当前 tab 的数据
-const fetchTodoList = async (isRefresh = false) => {
-  if (isRefresh) {
-    currentPage.value = 0;
-    todoList.value = [];
-    noMore.value = false;
-  }
+const getTodoResponsePayload = (res) => res?.data ?? res ?? {};
 
-  loading.value = true;
+const getTodoResponseList = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload.records)) return payload.records;
+  if (Array.isArray(payload.content)) return payload.content;
+  if (Array.isArray(payload.list)) return payload.list;
+  if (Array.isArray(payload.data)) return payload.data;
+  return [];
+};
+
+const getTodoPageable = (payload, res) => {
+  return payload?.pageable || payload?.page || res?.pageable || res?.page || {};
+};
+
+const getResponseData = (res) => res?.data ?? res ?? null;
+const getStatusCode = (status) => {
+  if (status && typeof status === 'object') {
+    return String(status.code || status.value || status.name || status.label || '').toUpperCase();
+  }
+  return String(status || '').toUpperCase();
+};
+const getStatusText = (status) => {
+  if (status && typeof status === 'object') {
+    return status.name || status.label || status.text || status.value || status.code || '';
+  }
+  return String(status || '');
+};
+const encodeParam = (value) => encodeURIComponent(JSON.stringify(value));
+const openUrl = (url) => {
+  uni.navigateTo({
+    url,
+    success: () => {
+      needRefreshOnShow.value = true;
+    },
+    fail: () => uni.showToast({ title: '页面暂未接入', icon: 'none' }),
+  });
+};
+
+const navigateRepair = (bizData, activeTab) => {
+  const needWf = activeTab === 'waitForMeNum' ? '1' : '0';
+  const tab = encodeURIComponent(activeTab);
+  const id = bizData?.id || '';
+  const statusCode = getStatusCode(bizData?.status);
+  const statusText = getStatusText(bizData?.status);
+  const query = `id=${id}&needWf=${needWf}&tab=${tab}`;
+
+  if (statusText === '已完工' || ['YIZHIXING', 'YIWANGONG', 'YIWANCHENG'].includes(statusCode)) {
+    openUrl(`/pages/repair/repair-pending-acceptance?${query}&type=check`);
+    return;
+  }
+  if (statusCode === 'DAIZHIXING') {
+    openUrl(`/pages/repair/repair-pending-execution?${query}`);
+    return;
+  }
+  openUrl(`/pages/repair/repair-info?${query}`);
+};
+
+const navigateBugReport = (bizData, activeTab) => {
+  const id = bizData?.id || '';
+  const status = getStatusCode(bizData?.status);
+  const needWf = activeTab === 'waitForMeNum';
+  const baseParam = {
+    bug: { id, status: bizData?.status },
+    task: null,
+    tab: activeTab,
+    needWf,
+  };
+  const extra = `&param=${encodeParam(baseParam)}`;
+
+  if (['XINJIAN', 'TUIHUI'].includes(status)) {
+    openUrl(`/pages/hidden-danger-manage/add-hidden-danger?id=${id}${extra}`);
+    return;
+  }
+  if (status === 'DAISHENHE') {
+    const iCreate = activeTab === 'inewlyCreatedNum' ? '1' : '0';
+    openUrl(
+      `/pages/hidden-danger-manage/hidden-danger-review?id=${id}&status=${status}&needWf=${needWf ? '1' : '0'}&iCreate=${iCreate}${extra}`
+    );
+    return;
+  }
+  openUrl(`/pages/hidden-danger-manage/hidden-danger-information?id=${id}&status=${status}${extra}`);
+};
+
+const navigateHiddenDangerMgt = async () => {
+  uni.showToast({ title: '页面暂未接入', icon: 'none' });
+};
+
+const navigateByBusiness = async (bizData, activeTab) => {
+  if (bizData?.businessKey === 'inspectWork' && bizData?.taskType === 'WEIXIU') {
+    navigateRepair(bizData, activeTab);
+    return;
+  }
+  if (bizData?.businessKey === 'bugReport') {
+    navigateBugReport(bizData, activeTab);
+    return;
+  }
+  if (bizData?.businessKey === 'hiddenDangerMgt') {
+    await navigateHiddenDangerMgt(bizData);
+    return;
+  }
+  uni.showToast({ title: '页面暂未接入', icon: 'none' });
+};
+
+// z-paging 分页查询：后端 page 从 0 起，z-paging pageNo 从 1 起
+const queryList = async (pageNo, pageSize) => {
   try {
     const currentTabData = tabs.value[currentTab.value];
     const processType = currentTabData?.processType ?? 0;
 
     const res = await API.todo.getTodoTaskList({
-      page: currentPage.value,
+      page: pageNo - 1,
       size: pageSize,
-      processType
+      processType,
     });
 
-    const dataList = res.data || [];
-    const pageable = res.pageable || {};
-
-    // 转换数据格式
+    const payload = getTodoResponsePayload(res);
+    const dataList = getTodoResponseList(payload);
     const transformedList = dataList.map(transformTaskData);
-
-    if (isRefresh || currentPage.value === 0) {
-      todoList.value = transformedList;
-    } else {
-      todoList.value = [...todoList.value, ...transformedList];
-    }
-
-    totalElements.value = pageable.totalElements || 0;
-
-    // 判断是否还有更多数据
-    const totalPages = pageable.totalPages || 1;
-    noMore.value = currentPage.value >= totalPages - 1 || dataList.length < pageSize;
-
+    pagingRef.value?.complete(transformedList);
   } catch (error) {
     console.error('获取待办列表失败:', error);
-    uni.showToast({ title: $t('system.homeTaskRefreshFail'), icon: 'none' });
-    // 加载失败时也标记为无更多数据，避免无限重试
-    if (currentPage.value === 0) {
-      todoList.value = [];
-    }
-    noMore.value = true;
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
+    uni.showToast({ title: t('system.homeTaskRefreshFail'), icon: 'none' });
+    pagingRef.value?.complete(false);
   }
 };
 
@@ -184,49 +251,70 @@ const fetchTodoList = async (isRefresh = false) => {
 const handleTabChange = (index) => {
   if (currentTab.value === index) return;
   currentTab.value = index;
-  fetchTodoList(true);
-};
-
-// 下拉刷新
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  currentPage.value = 0;
-  noMore.value = false;
-  await fetchTodoList(true);
-  isRefreshing.value = false;
-};
-
-// 下拉刷新复位
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-// 加载更多
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || loading.value) return;
-  loadMoreLoading.value = true;
-  currentPage.value++;
-  await fetchTodoList();
+  pagingRef.value?.reload();
 };
 
 // 卡片点击
-const handleCardClick = (item) => {
-  console.log('Card clicked:', item);
-  // TODO: 跳转到详情页
+const handleCardClick = async (item) => {
+  if (opening.value) return;
+  const raw = item?.raw || item || {};
+  const processInstId = raw.processInstanceId || raw.processInstId || raw.procInsId;
+  const taskId = raw.taskId || item?.id;
+  if (!processInstId || !taskId) {
+    uni.showToast({ title: '待办参数缺失', icon: 'none' });
+    return;
+  }
+  opening.value = true;
+  uni.showLoading({ title: '加载中', mask: true });
+  try {
+    const wfData = getResponseData(await API.todo.getFormVariable({ processInstId, taskId }));
+    if (!wfData) return;
+    let bizData = wfData;
+    if (wfData.businessKey === 'inspectWork' && wfData.taskType === 'WEIXIU') {
+      bizData = {
+        ...getResponseData(await API.todo.getRepairDetail(wfData.id)),
+        businessKey: 'inspectWork',
+        taskType: 'WEIXIU',
+      };
+    } else if (wfData.businessKey === 'bugReport') {
+      bizData = {
+        ...getResponseData(await API.todo.getBugDetail(wfData.id)),
+        businessKey: 'bugReport',
+      };
+    }
+    await navigateByBusiness(bizData, tabs.value[currentTab.value]?.wfKey);
+  } catch (error) {
+    console.error('打开待办失败:', error);
+    uni.showToast({ title: '打开失败', icon: 'none' });
+  } finally {
+    uni.hideLoading();
+    opening.value = false;
+  }
 };
 
-onMounted(() => {
-  fetchTodoList();
+onShow(() => {
+  if (needRefreshOnShow.value && pagingRef.value) {
+    needRefreshOnShow.value = false;
+    pagingRef.value.reload();
+  }
+});
+
+// 首屏待办列表依赖页面生命周期，避免 App/小程序端早于页面参数就绪。
+onLoad(async () => {
+  await nextTick();
+  pagingRef.value?.reload();
 });
 </script>
 
 <style lang="scss" scoped>
 .todo-page {
   position: relative;
+  height: 100vh;
   min-height: 100vh;
   background-color: $appBgColor;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 /* 顶部区域 */
@@ -392,14 +480,16 @@ onMounted(() => {
 /* 列表容器 */
 .list-container {
   flex: 1;
-  padding: 20rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
+  height: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
-.loading-wrap {
-  display: flex;
-  justify-content: center;
-  padding-top: 200rpx;
+.list-content {
+  padding: 20rpx 32rpx calc(40rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
 /* 卡片样式 */
@@ -478,14 +568,4 @@ onMounted(() => {
   line-height: 36rpx;
 }
 
-.load-more-wrap {
-  display: flex;
-  justify-content: center;
-  padding: 40rpx 0;
-}
-
-.load-more-text {
-  color: $textLighterColor;
-  font-size: 24rpx;
-}
 </style>

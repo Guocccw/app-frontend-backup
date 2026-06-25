@@ -1,6 +1,6 @@
 <template>
   <view class="production-panel-page">
-    <custom-nav-bar title="生产看板" bg-color="#f5f7fb" />
+    <custom-nav-bar :title="t('system.productionPanelTitle')" bg-color="#f5f7fb" />
 
     <view v-if="pageLoading" class="state-wrap">
       <u-loading-icon mode="circle" size="40"></u-loading-icon>
@@ -19,21 +19,27 @@
     </scroll-view>
 
     <view v-else class="state-wrap">
-      <u-empty mode="list" text="暂无生产看板菜单" margin-top="80"></u-empty>
+      <u-empty mode="list" :text="t('system.productionPanelMenuEmpty')" margin-top="80"></u-empty>
     </view>
   </view>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { ref } from 'vue';
 import ProductionPanelMenuNode from './components/production-panel-menu-node.vue';
+const { t } = useI18n();
 
+// Mose 开发
+// 存储与上下文常量
 const ROOT_PARENT_NOS = ['appProductionPanel', 'productionPanel'];
 const BLOCKED_MENU_NO = 'opknowledgeMain';
 
+// 页面状态
 const pageLoading = ref(false);
 const treeMenus = ref([]);
 
+// 工具函数
 const normalizeAuthorizedMenus = apiResult => {
   if (Array.isArray(apiResult)) {
     return apiResult;
@@ -123,6 +129,7 @@ const buildProductionPanelTree = rows => {
   return [];
 };
 
+// 业务函数
 const loadMenus = async () => {
   pageLoading.value = true;
   try {
@@ -142,7 +149,7 @@ const loadMenus = async () => {
     console.warn('getAuthorizedMenus(asWeb) failed', e);
     treeMenus.value = [];
     uni.showToast({
-      title: e?.message || e?.msg || '生产看板菜单加载失败',
+      title: e?.message || e?.msg || t('system.productionPanelMenuLoadFail'),
       icon: 'none',
       duration: 3000,
     });
@@ -160,7 +167,8 @@ const onLeafClick = node => {
   });
 };
 
-onMounted(() => {
+// 页面首屏加载授权菜单，保持与 uni-app 页面生命周期一致。
+onLoad(() => {
   loadMenus();
 });
 </script>

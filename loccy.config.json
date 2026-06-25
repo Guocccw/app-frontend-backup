@@ -1,0 +1,61 @@
+{
+  "resources": {
+    "paths": {
+      "include": [
+        "locale/loccy/**/*.json"
+      ],
+      "exclude": [],
+      "filenameIs": "locale"
+    },
+    "file": {
+      "structure": "flat",
+      "sortKeys": "no"
+    }
+  },
+  "usages": {
+    "paths": {
+      "include": [
+        "pages/**/*.{vue,js}",
+        "components/**/*.{vue,js}",
+        "config/**/*.js",
+        "stores/**/*.js",
+        "utils/**/*.js",
+        "api/**/*.js",
+        "App.vue",
+        "main.js",
+        "pages.json"
+      ],
+      "exclude": [
+        "dist/**",
+        "unpackage/**",
+        "uni_modules/**",
+        "node_modules/**"
+      ]
+    },
+    "tFunction": {
+      "preset": "vue-i18n",
+      "customFunctionNames": [
+        "$t",
+        "t",
+        "i18n.global.t"
+      ]
+    },
+    "detectKeysInStrings": true,
+    "quoteType": "single"
+  },
+  "ai": {
+    "translations": {
+      "autoConsistency": true,
+      "customInstructions": "Only maintain Simplified Chinese and English translations. Keep placeholders such as {name} unchanged.",
+      "customInstructionsPerLocale": {
+        "zh-CN": "Use Simplified Chinese.",
+        "en-US": "Use concise product English."
+      }
+    },
+    "keypaths": {
+      "autoConsistency": true,
+      "customInstructions": "Use existing flat keypaths such as system.xxx, common.xxx, device.xxx, energy.xxx, ehs.xxx, quality.xxx, menu.xxx."
+    },
+    "useCodeContext": true
+  }
+}

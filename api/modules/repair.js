@@ -61,6 +61,22 @@ export const queryEquipmentByCodeOrRfid = async (data = {}) => {
   return POST('/imom-business-equipment/w/equipments/queryEquipmentByCodeOrRfid', data);
 };
 
+export const findEqtRunningStatus = async id => {
+  return GET(`/imom-business-equipment/w/factoryObjectParams/${id}/findEqtRunningStatus`);
+};
+
+export const comprehensiveStas = async (data = {}) => {
+  return POST('/imom-business-equipment/w/eqt/stas/comprehensiveStas', data);
+};
+
+export const comprehensiveDaiZhiXingNum = async (data = {}) => {
+  return POST('/imom-business-equipment/w/operationApp/comprehensiveDaiZhiXingNum', data);
+};
+
+export const createEqtScanCodeRecord = async (data = {}) => {
+  return POST('/imom-business-equipment/w/eqtScanCodeRecords/create', data);
+};
+
 /** 批量派工 */
 export const batchDispatchRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/batchDispatch', data);

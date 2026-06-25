@@ -2,8 +2,15 @@
   <u-popup :show="show" mode="bottom" round="16" @close="emit('close')">
     <view class="span-popup">
       <view class="span-popup__head">
-        <text class="span-popup__title">{{ $t('device.taskStatSelectTime') }}</text>
-        <u-icon name="close" size="36rpx" color="#999999" @click="emit('close')" />
+        <text class="span-popup__title">{{
+          $t('statAnalysis.taskStatSelectTime')
+        }}</text>
+        <u-icon
+          name="close"
+          size="36rpx"
+          color="#999999"
+          @click="emit('close')"
+        />
       </view>
 
       <view class="span-tabs">
@@ -26,20 +33,30 @@
           @change="onPickerChange"
         >
           <picker-view-column>
-            <view v-for="year in years" :key="year" class="picker-item">{{ year }}</view>
+            <view v-for="year in years" :key="year" class="picker-item">{{
+              year
+            }}</view>
           </picker-view-column>
           <picker-view-column v-if="localSpanId !== 'YEAR'">
-            <view v-for="month in months" :key="month" class="picker-item">{{ month }}</view>
+            <view v-for="month in months" :key="month" class="picker-item">{{
+              month
+            }}</view>
           </picker-view-column>
           <picker-view-column v-if="localSpanId === 'DAY'">
-            <view v-for="day in days" :key="day" class="picker-item">{{ day }}</view>
+            <view v-for="day in days" :key="day" class="picker-item">{{
+              day
+            }}</view>
           </picker-view-column>
         </picker-view>
       </view>
 
       <view class="span-popup__actions">
-        <view class="span-btn span-btn--ghost" @click="emit('close')">{{ $t('common.cancel') }}</view>
-        <view class="span-btn span-btn--primary" @click="onConfirm">{{ $t('common.confirm') }}</view>
+        <view class="span-btn span-btn--ghost" @click="emit('close')">{{
+          $t('common.cancel')
+        }}</view>
+        <view class="span-btn span-btn--primary" @click="onConfirm">{{
+          $t('common.confirm')
+        }}</view>
       </view>
     </view>
   </u-popup>
@@ -77,7 +94,9 @@ const years = computed(() => {
   return Array.from({ length: 11 }, (_, index) => currentYear - 5 + index);
 });
 
-const months = computed(() => Array.from({ length: 12 }, (_, index) => index + 1));
+const months = computed(() =>
+  Array.from({ length: 12 }, (_, index) => index + 1)
+);
 
 const days = computed(() => {
   const year = years.value[pickerValue.value[0]] || new Date().getFullYear();
@@ -102,7 +121,8 @@ function onPickerChange(event) {
 function onConfirm() {
   const year = years.value[pickerValue.value[0]] || new Date().getFullYear();
   const month = (months.value[pickerValue.value[1]] || 1) - 1;
-  const day = localSpanId.value === 'DAY' ? (days.value[pickerValue.value[2]] || 1) : 1;
+  const day =
+    localSpanId.value === 'DAY' ? days.value[pickerValue.value[2]] || 1 : 1;
   emit('confirm', {
     curSpan: { id: localSpanId.value },
     currentDate: new Date(year, month, day).getTime(),

@@ -8,7 +8,12 @@
   >
     <view class="sdp">
       <view class="sdp-head">
-        <view class="sdp-back" hover-class="sdp-back--hover" :hover-stay-time="100" @click="onClose">
+        <view
+          class="sdp-back"
+          hover-class="sdp-back--hover"
+          :hover-stay-time="100"
+          @click="onClose"
+        >
           <u-icon name="arrow-left" size="36rpx" color="#333333" />
         </view>
         <text class="sdp-head-title">{{ headTitle }}</text>
@@ -22,7 +27,10 @@
         :show-scrollbar="false"
       >
         <view class="sdp-nav-inner">
-          <template v-for="(nav, index) in navList" :key="nav.menuId + '-' + index">
+          <template
+            v-for="(nav, index) in navList"
+            :key="nav.menuId + '-' + index"
+          >
             <text v-if="index > 0" class="sdp-nav-sep">></text>
             <text
               class="sdp-nav-item"
@@ -38,8 +46,12 @@
       <view class="sdp-gap" />
 
       <scroll-view class="sdp-body" scroll-y :show-scrollbar="false">
-        <view v-if="isLoading" class="sdp-empty">{{ $t('common.loading') }}</view>
-        <view v-else-if="!displayList.length" class="sdp-empty">{{ $t('device.serviceDeptPickerEmpty') }}</view>
+        <view v-if="isLoading" class="sdp-empty">{{
+          $t('common.loading')
+        }}</view>
+        <view v-else-if="!displayList.length" class="sdp-empty">{{
+          $t('repair.serviceDeptPickerEmpty')
+        }}</view>
         <view v-else class="sdp-list">
           <view
             v-for="item in displayList"
@@ -49,7 +61,10 @@
             :hover-stay-time="100"
           >
             <view class="sdp-cell-main" @click="onSelectItem(item)">
-              <text class="sdp-cell-name" :class="{ 'sdp-cell-name--selected': isSelected(item) }">
+              <text
+                class="sdp-cell-name"
+                :class="{ 'sdp-cell-name--selected': isSelected(item) }"
+              >
                 {{ item.name }}
               </text>
             </view>
@@ -60,7 +75,9 @@
               :hover-stay-time="100"
               @click.stop="onDrillDown(item)"
             >
-              <text class="sdp-cell-next-txt">{{ $t('device.serviceDeptPickerNextLevel') }}</text>
+              <text class="sdp-cell-next-txt">{{
+                $t('repair.serviceDeptPickerNextLevel')
+              }}</text>
               <u-icon name="arrow-right" size="24rpx" color="#98a2b3" />
             </view>
           </view>
@@ -105,24 +122,34 @@ const navList = ref([]);
 let loadToken = 0;
 
 const userInfo = computed(() => userStore.userInfo || {});
-const orgId = computed(() => userInfo.value.currentOrgId || userInfo.value.orgUnit?.id || userInfo.value.orgId || '');
-const orgName = computed(() =>
-  userInfo.value.currentOrgName || userInfo.value.orgUnit?.name || userInfo.value.orgUnit?.orgName || ''
+const orgId = computed(
+  () =>
+    userInfo.value.currentOrgId ||
+    userInfo.value.orgUnit?.id ||
+    userInfo.value.orgId ||
+    ''
+);
+const orgName = computed(
+  () =>
+    userInfo.value.currentOrgName ||
+    userInfo.value.orgUnit?.name ||
+    userInfo.value.orgUnit?.orgName ||
+    ''
 );
 
 const isDeptMode = computed(() => props.mode === 'dept');
 
 const headTitle = computed(() => {
   if (isDeptMode.value) {
-    return orgName.value || $t('device.orgAccountPickerOrgRoot');
+    return orgName.value || $t('repair.orgAccountPickerOrgRoot');
   }
-  return $t('device.repairTaskServiceDept');
+  return $t('repair.repairTaskServiceDept');
 });
 
 /** 扁平部门列表组装为树（与旧版 treemix.findDataByParent 一致） */
 const buildTreeFromFlat = (list, parentId) => {
   const ret = [];
-  (list || []).forEach((n) => {
+  (list || []).forEach(n => {
     let pid = n.parentId;
     if (pid === '') {
       pid = null;
@@ -141,12 +168,12 @@ const buildTreeFromFlat = (list, parentId) => {
 };
 
 /** 解析 newDeptTree 多种返回结构（与旧版 treemix.onLoad 一致） */
-const parseDeptTreeResponse = (data) => {
+const parseDeptTreeResponse = data => {
   if (!data) {
     return [];
   }
   if (data.children && Array.isArray(data.children)) {
-    return data.children.map((item) => normalizeDeptNode(item));
+    return data.children.map(item => normalizeDeptNode(item));
   }
   if (Array.isArray(data) && data.length && data[0]?.children) {
     const orgData = data[0];
@@ -157,7 +184,7 @@ const parseDeptTreeResponse = (data) => {
       type: orgData.type,
       children: [],
     });
-    (orgData.children || []).forEach((item) => {
+    (orgData.children || []).forEach(item => {
       merged.push(normalizeDeptNode(item));
     });
     return merged;
@@ -168,12 +195,12 @@ const parseDeptTreeResponse = (data) => {
   return [];
 };
 
-const normalizeDeptNode = (node) => ({
+const normalizeDeptNode = node => ({
   id: node.id,
   name: node.name,
   type: node.type,
   uuid: node.uuid,
-  children: (node.children || []).map((child) => normalizeDeptNode(child)),
+  children: (node.children || []).map(child => normalizeDeptNode(child)),
 });
 
 const resetPanel = () => {
@@ -186,7 +213,7 @@ const initDeptNav = () => {
   navList.value = [
     {
       menuId: 0,
-      name: orgName.value || $t('device.orgAccountPickerOrgRoot'),
+      name: orgName.value || $t('repair.orgAccountPickerOrgRoot'),
     },
   ];
   displayList.value = oriTree.value;
@@ -210,7 +237,10 @@ const loadDeptTree = async () => {
     console.warn('[service-dept-picker] loadDeptTree failed:', error);
     oriTree.value = [];
     displayList.value = [];
-    uni.showToast({ title: $t('device.serviceDeptPickerLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('repair.serviceDeptPickerLoadFail'),
+      icon: 'none',
+    });
   } finally {
     if (token === loadToken) {
       isLoading.value = false;
@@ -261,7 +291,7 @@ const loadSuppliers = async () => {
       return;
     }
     const list = res?.data ?? res ?? [];
-    displayList.value = (Array.isArray(list) ? list : []).map((item) => ({
+    displayList.value = (Array.isArray(list) ? list : []).map(item => ({
       id: item.id,
       name: item.name,
       code: item.code,
@@ -270,7 +300,10 @@ const loadSuppliers = async () => {
   } catch (error) {
     console.warn('[service-dept-picker] loadSuppliers failed:', error);
     displayList.value = [];
-    uni.showToast({ title: $t('device.serviceDeptPickerLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('repair.serviceDeptPickerLoadFail'),
+      icon: 'none',
+    });
   } finally {
     if (token === loadToken) {
       isLoading.value = false;
@@ -301,7 +334,7 @@ const findChildrenByNav = (parentList, navItem) => {
   return false;
 };
 
-const onDrillDown = (item) => {
+const onDrillDown = item => {
   if (!item.children?.length) {
     return;
   }
@@ -324,9 +357,10 @@ const onNavClick = (navItem, index) => {
   findChildrenByNav(oriTree.value, navItem);
 };
 
-const isSelected = (item) => props.selectedId && String(props.selectedId) === String(item.id);
+const isSelected = item =>
+  props.selectedId && String(props.selectedId) === String(item.id);
 
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   if (!item?.id) {
     return;
   }
@@ -344,10 +378,13 @@ const onClose = () => {
 
 watch(
   () => props.show,
-  (visible) => {
+  visible => {
     if (visible) {
       if (!orgId.value) {
-        uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+        uni.showToast({
+          title: $t('repair.repairTaskOrgMissing'),
+          icon: 'none',
+        });
         emit('close');
         return;
       }

@@ -7,11 +7,14 @@
     <template v-else>
       <view class="card">
         <text class="card-title">
-          {{ $t('device.alarmStatFrequencyTitle') }} {{ $t('device.alarmStatTopN') }}
+          {{ $t('statAnalysis.alarmStatFrequencyTitle') }}
+          {{ $t('statAnalysis.alarmStatTopN') }}
         </text>
         <view class="card-toolbar">
           <view class="include-row">
-            <text class="include-row__text">{{ $t('device.alarmStatIncludeChildren') }}</text>
+            <text class="include-row__text">{{
+              $t('statAnalysis.alarmStatIncludeChildren')
+            }}</text>
             <u-switch
               v-model="includeChildren"
               size="20"
@@ -21,75 +24,127 @@
             />
           </view>
           <view class="chart-legend">
-            <view class="chart-legend__item">
+            <view
+              class="chart-legend__item"
+              :class="{
+                'chart-legend__item--inactive': isLegendHidden('count'),
+              }"
+              hover-class="chart-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend('count')"
+            >
               <view class="chart-legend__rect chart-legend__rect--count" />
-              <text class="chart-legend__text">{{ $t('device.alarmStatCountLegend') }}</text>
+              <text class="chart-legend__text">{{
+                $t('statAnalysis.alarmStatCountLegend')
+              }}</text>
             </view>
-            <view class="chart-legend__item">
+            <view
+              class="chart-legend__item"
+              :class="{
+                'chart-legend__item--inactive': isLegendHidden('percent'),
+              }"
+              hover-class="chart-legend__item--hover"
+              :hover-stay-time="100"
+              @click="toggleLegend('percent')"
+            >
               <view class="chart-legend__line" />
-              <text class="chart-legend__text">{{ $t('device.alarmStatPercentLegend') }}</text>
+              <text class="chart-legend__text">{{
+                $t('statAnalysis.alarmStatPercentLegend')
+              }}</text>
             </view>
           </view>
         </view>
-        <view class="combo-chart">
-          <l-echart ref="frequencyChartRef" />
+        <view v-if="!frequencyStat.categories.length" class="empty-text">{{
+          $t('statAnalysis.taskStatNoData')
+        }}</view>
+        <view v-else class="combo-chart">
+          <app-echart :option="frequencyChartOption" />
         </view>
       </view>
 
       <view class="card card--last">
-        <text class="card-title">{{ $t('device.alarmStatDurationTitle') }}</text>
-        <view v-if="!durationStat.items.length" class="empty-text">{{ $t('device.taskStatNoData') }}</view>
-        <template v-else>
-          <view class="duration-list">
-            <view v-for="(item, index) in durationStat.items" :key="index" class="duration-item">
-              <text class="duration-item__label">{{ item.name }}</text>
-              <view class="duration-item__bar-row">
-                <view class="duration-item__bar" :style="buildDurationBarStyle(item.value)" />
+        <text class="card-title">
+          {{ $t('statAnalysis.alarmStatDurationTitle') }}
+          {{ $t('statAnalysis.alarmStatTopN') }}
+        </text>
+        <view v-if="!durationStat.items.length" class="empty-text">{{
+          $t('statAnalysis.taskStatNoData')
+        }}</view>
+        <view v-else class="rank-list">
+          <view
+            v-for="(item, index) in durationStat.items"
+            :key="index"
+            class="rank-item"
+          >
+            <view class="rank-item__rank">
+              <image
+                v-if="getRankMedal(index)"
+                class="rank-item__rank-medal"
+                :src="getRankMedal(index)"
+                mode="aspectFit"
+              />
+              <text v-else class="rank-item__rank-num">{{ index + 1 }}</text>
+            </view>
+            <view class="rank-item__body">
+              <text class="rank-item__name">{{ item.label }}</text>
+              <view class="rank-item__row">
+                <view class="rank-bar-track">
+                  <view
+                    class="rank-bar"
+                    :style="buildBarStyle(item.value, durationStat.maxValue)"
+                  />
+                </view>
+                <text class="rank-item__value">{{ item.hoursText }}</text>
               </view>
             </view>
           </view>
-          <view class="duration-axis">
-            <text v-for="tick in durationStat.axisTicks" :key="tick" class="duration-axis__tick">{{ tick }}</text>
-          </view>
-        </template>
+        </view>
       </view>
     </template>
-
   </StatContentScroll>
 </template>
 
 <script setup>
-import { inject, nextTick, ref, watch } from 'vue';
+import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import * as echarts from 'echarts';
 import { API } from '@/api/index.js';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import StatContentScroll from './stat-content-scroll.vue';
 import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
+import { buildBarStyle } from '../utils/chart.js';
+
+const RANK_MEDALS = [
+  '/static/image/stat-analysis/sort1.png',
+  '/static/image/stat-analysis/sort2.png',
+  '/static/image/stat-analysis/sort3.png',
+];
 
 const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
 const includeChildren = ref(true);
-const frequencyChartRef = ref(null);
+const frequencyChartOption = ref({});
 const frequencyStat = ref({ categories: [], counts: [], percents: [] });
-const durationStat = ref({ maxValue: 1, axisTicks: [0], items: [] });
+const durationStat = ref({ maxValue: 1, items: [] });
+const { hiddenKeys, isLegendHidden, toggleLegend, resetLegendToggle } =
+  useStatLegendToggle();
+
+function getRankMedal(index) {
+  return RANK_MEDALS[index] || '';
+}
 
 function formatDurationHours(seconds) {
   return Math.max(Math.round(Number(seconds || 0) / 3600), 0);
 }
 
-function buildAxisTicks(maxValue) {
-  const maxHour = Math.max(formatDurationHours(maxValue), 1);
-  const step = maxHour <= 7 ? 1 : Math.ceil(maxHour / 7);
-  const ticks = [];
-  for (let value = 0; value <= maxHour; value += step) {
-    ticks.push(value);
-  }
-  if (ticks[ticks.length - 1] !== maxHour) {
-    ticks.push(maxHour);
-  }
-  return ticks;
+// 展示格式：[对象编码]对象名称，与设计稿一致
+function formatDurationLabel(item) {
+  const code = item.objCode || '';
+  const name = item.objName || '';
+  if (code && name) return `[${code}]${name}`;
+  return name || code || '';
 }
 
 function mapFrequencyStat(rows) {
@@ -97,32 +152,71 @@ function mapFrequencyStat(rows) {
   frequencyStat.value = {
     categories: list.map(item => item.objName || ''),
     counts: list.map(item => Number(item.alarmNum || 0)),
-    percents: list.map(item => Number(((item.cumulativePercentage || 0) * 100).toFixed(2))),
+    percents: list.map(item =>
+      Number(((item.cumulativePercentage || 0) * 100).toFixed(2))
+    ),
   };
 }
 
 function mapDurationStat(rows) {
   const list = Array.isArray(rows) ? rows : [];
-  const items = list.map(item => ({
-    name: item.objName || '',
-    value: Number(item.duration || 0),
-  }));
+  const items = list.map(item => {
+    const value = Number(item.duration || 0);
+    const hours = formatDurationHours(value);
+    return {
+      label: formatDurationLabel(item),
+      value,
+      hoursText: `${hours}h`,
+    };
+  });
   const maxValue = Math.max(...items.map(item => item.value), 0);
   durationStat.value = {
     maxValue: maxValue || 1,
-    axisTicks: buildAxisTicks(maxValue),
     items,
   };
 }
 
 function buildFrequencyOption() {
+  const countLegend = t('statAnalysis.alarmStatCountLegend');
+  const percentLegend = t('statAnalysis.alarmStatPercentLegend');
+  const series = [];
+
+  if (!isLegendHidden('count')) {
+    series.push({
+      name: countLegend,
+      type: 'bar',
+      barWidth: 14,
+      itemStyle: {
+        color: '#2b7cff',
+        borderRadius: [2, 2, 0, 0],
+      },
+      data: frequencyStat.value.counts,
+    });
+  }
+  if (!isLegendHidden('percent')) {
+    series.push({
+      name: percentLegend,
+      type: 'line',
+      yAxisIndex: 1,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 5,
+      lineStyle: {
+        color: '#ff8a00',
+        width: 2,
+      },
+      itemStyle: { color: '#ff8a00' },
+      data: frequencyStat.value.percents,
+    });
+  }
+
   return {
     animation: false,
     grid: {
-      left: 6,
-      right: 6,
-      top: 12,
-      bottom: 2,
+      left: 8,
+      right: 8,
+      top: 16,
+      bottom: 4,
       containLabel: true,
     },
     tooltip: {
@@ -130,6 +224,16 @@ function buildFrequencyOption() {
       trigger: 'axis',
       confine: true,
       axisPointer: { type: 'shadow' },
+      formatter(params) {
+        if (!params?.length) return '';
+        let html = `${params[0].name}<br/>`;
+        params.forEach(item => {
+          if (!item.seriesName) return;
+          const suffix = item.seriesName === percentLegend ? '%' : '';
+          html += `${item.marker}${item.seriesName}: ${item.value}${suffix}<br/>`;
+        });
+        return html;
+      },
     },
     xAxis: {
       type: 'category',
@@ -140,7 +244,8 @@ function buildFrequencyOption() {
         color: '#999999',
         fontSize: 10,
         interval: 0,
-        formatter: value => (String(value).length > 6 ? `${String(value).slice(0, 6)}...` : value),
+        formatter: value =>
+          String(value).length > 3 ? `${String(value).slice(0, 3)}...` : value,
       },
     },
     yAxis: [
@@ -162,57 +267,22 @@ function buildFrequencyOption() {
         splitLine: { show: false },
       },
     ],
-    series: [
-      {
-        name: t('device.alarmStatCountLegend'),
-        type: 'bar',
-        barWidth: 18,
-        itemStyle: {
-          color: '#1677ff',
-          borderRadius: [2, 2, 0, 0],
-        },
-        data: frequencyStat.value.counts,
-      },
-      {
-        name: t('device.alarmStatPercentLegend'),
-        type: 'line',
-        yAxisIndex: 1,
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 5,
-        lineStyle: {
-          color: '#ff8a00',
-          width: 2,
-        },
-        itemStyle: { color: '#ff8a00' },
-        data: frequencyStat.value.percents,
-      },
-    ],
+    series,
   };
 }
 
 function refreshFrequencyChart() {
-  nextTick(() => {
-    setTimeout(() => {
-      if (!frequencyChartRef.value) return;
-      frequencyChartRef.value.init(echarts, chart => {
-        chart.setOption(buildFrequencyOption(), true);
-      });
-    }, 80);
-  });
-}
-
-function buildDurationBarStyle(value) {
-  const maxValue = durationStat.value.maxValue || 1;
-  const width = Math.max((value / maxValue) * 100, 4);
-  return { width: `${width}%` };
+  frequencyChartOption.value = JSON.parse(JSON.stringify(buildFrequencyOption()));
 }
 
 async function loadData() {
   if (!statQuery) return;
   loading.value = true;
+  resetLegendToggle();
   try {
-    const params = statQuery.buildAlarmParams({ hasChild: includeChildren.value });
+    const params = statQuery.buildAlarmParams({
+      hasChild: includeChildren.value,
+    });
     const [frequencyRes, durationRes] = await Promise.all([
       API.statAnalysis.getAlarmEventNumStatisTopN(params),
       API.statAnalysis.getAlarmEventDurationStatisTopN(params),
@@ -223,8 +293,9 @@ async function loadData() {
   } catch (error) {
     console.error('[报警统计] 加载失败:', error);
     frequencyStat.value = { categories: [], counts: [], percents: [] };
-    durationStat.value = { maxValue: 1, axisTicks: [0], items: [] };
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    durationStat.value = { maxValue: 1, items: [] };
+    frequencyChartOption.value = {};
+    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -237,6 +308,10 @@ watch(
   },
   { immediate: true }
 );
+
+watch(hiddenKeys, () => {
+  refreshFrequencyChart();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -305,6 +380,23 @@ watch(
   gap: 8rpx;
 }
 
+.chart-legend__item--hover {
+  opacity: 0.88;
+}
+
+.chart-legend__item--inactive {
+  opacity: 0.45;
+
+  .chart-legend__rect,
+  .chart-legend__line {
+    background: #cccccc !important;
+  }
+
+  .chart-legend__text {
+    color: #cccccc;
+  }
+}
+
 .chart-legend__rect {
   width: 16rpx;
   height: 16rpx;
@@ -312,7 +404,7 @@ watch(
 }
 
 .chart-legend__rect--count {
-  background: #1677ff;
+  background: #2b7cff;
 }
 
 .chart-legend__line {
@@ -330,52 +422,91 @@ watch(
 }
 
 .combo-chart {
-  flex: 1;
   width: 100%;
-  min-height: 360rpx;
+  height: 360rpx;
   margin-top: 16rpx;
 }
 
-.duration-list {
+.rank-list {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 28rpx;
+  gap: 32rpx;
   margin-top: 28rpx;
 }
 
-.duration-item__label {
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.rank-item__rank {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rank-item__rank-medal {
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.rank-item__rank-num {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #999999;
+  line-height: 40rpx;
+}
+
+.rank-item__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rank-item__name {
   display: block;
-  margin-bottom: 12rpx;
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #333333;
-  line-height: 34rpx;
+  line-height: 36rpx;
+  margin-bottom: 12rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.duration-item__bar-row {
-  width: 100%;
+.rank-item__row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
 }
 
-.duration-item__bar {
-  height: 20rpx;
+.rank-bar-track {
+  flex: 1;
+  min-width: 0;
+  height: 16rpx;
   border-radius: 999rpx;
-  min-width: 12rpx;
-  background: linear-gradient(90deg, #6db8ff 0%, #1677ff 100%);
+  background: #eef2ff;
+  overflow: hidden;
+}
+
+.rank-bar {
+  height: 100%;
+  border-radius: 999rpx;
+  min-width: 16rpx;
+  background: #2b7cff;
   transition: width 0.3s ease;
 }
 
-.duration-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 20rpx;
-  padding-top: 8rpx;
-  border-top: 1rpx solid #e8edf3;
-}
-
-.duration-axis__tick {
-  font-size: 20rpx;
+.rank-item__value {
+  flex-shrink: 0;
+  min-width: 48rpx;
+  font-size: 26rpx;
   color: #999999;
-  line-height: 28rpx;
+  line-height: 36rpx;
+  text-align: right;
 }
-
 </style>

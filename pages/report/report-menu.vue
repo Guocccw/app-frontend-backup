@@ -38,11 +38,11 @@
 
     <view v-if="loading" class="state-panel">
       <u-loading-icon color="#1677ff" size="30"></u-loading-icon>
-      <text class="state-text">正在加载报表...</text>
+      <text class="state-text">{{ t('system.reportMenuLoading') }}</text>
     </view>
 
     <view v-else-if="list.length === 0" class="state-panel">
-      <u-empty mode="list" :text="`暂无${pageTitle}`"></u-empty>
+      <u-empty mode="list" :text="t('system.reportMenuEmpty', { title: pageTitle })"></u-empty>
     </view>
 
     <scroll-view v-else scroll-y class="report-scroll" :class="{ 'report-scroll--breadcrumb': navList.length > 0 }">
@@ -55,7 +55,7 @@
           </view>
           <view class="report-row-body">
             <text class="report-row-title">{{ item.name }}</text>
-            <text class="report-row-subtitle">{{ hasChildren(item) ? `${item.children.length} 个子项` : '点击打开报表' }}</text>
+            <text class="report-row-subtitle">{{ hasChildren(item) ? t('system.reportMenuChildrenCount', { count: item.children.length }) : t('system.reportMenuOpenReport') }}</text>
           </view>
           <u-icon name="arrow-right" color="#9aa8c7" size="18"></u-icon>
         </view>
@@ -66,7 +66,6 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onLoad } from '@dcloudio/uni-app';
 import { useI18n } from 'vue-i18n';
 import { useConfigStore } from '@/stores/config';
 import { userInfoStore } from '@/stores/user';
@@ -77,19 +76,19 @@ const userStore = userInfoStore();
 
 const REPORT_MENU_CONFIG = {
   productionRecordReport: {
-    title: '生产记录报表',
+    titleKey: 'system.reportMenuProductionRecord',
     rootMenuNoList: ['生产记录报表'],
   },
   electricityReport: {
-    title: '电量报表',
+    titleKey: 'system.reportMenuElectricity',
     rootMenuNoList: ['electricityReport'],
   },
   patrolReport: {
-    title: '巡检报表',
+    titleKey: 'system.reportMenuPatrol',
     rootMenuNoList: ['patrolReport'],
   },
   qualityReport: {
-    title: '品质报表',
+    titleKey: 'system.reportMenuQuality',
     rootMenuNoList: ['qualityReport'],
   },
 };
@@ -99,10 +98,12 @@ const list = ref([]);
 const navList = ref([]);
 const loading = ref(false);
 const pageKey = ref('productionRecordReport');
-const pageTitle = ref(REPORT_MENU_CONFIG.productionRecordReport.title);
+const pageTitleKey = ref(REPORT_MENU_CONFIG.productionRecordReport.titleKey);
+const pageTitleText = ref('');
 const rootMenuNoList = ref([...REPORT_MENU_CONFIG.productionRecordReport.rootMenuNoList]);
 
 const userInfo = computed(() => userStore.userInfo || {});
+const pageTitle = computed(() => pageTitleText.value || t(pageTitleKey.value));
 const orgName = computed(
   () =>
     pickFirst(userInfo.value, [
@@ -111,7 +112,7 @@ const orgName = computed(
       'orgUnit.orgName',
       'orgUnit.name',
       'org.name',
-    ]) || '当前组织'
+    ]) || t('system.reportMenuCurrentOrg')
 );
 
 const pickFirst = (source, paths) => {
@@ -258,11 +259,11 @@ const buildReportUrl = item => {
 const openReportFrame = item => {
   const url = buildReportUrl(item);
   if (!url) {
-    uni.showToast({ title: '未配置报表地址', icon: 'none' });
+    uni.showToast({ title: t('system.reportMenuNoUrl'), icon: 'none' });
     return;
   }
   uni.navigateTo({
-    url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.name || '报表')}&url=${encodeURIComponent(url)}&showBall=false`,
+    url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.name || t('system.reportMenuFallbackTitle'))}&url=${encodeURIComponent(url)}&showBall=false`,
   });
 };
 
@@ -290,7 +291,7 @@ const loadMenus = async () => {
     list.value = [];
     navList.value = [];
     uni.showToast({
-      title: e?.message || e?.msg || `${pageTitle.value}加载失败`,
+      title: e?.message || e?.msg || t('system.reportMenuLoadFail', { title: pageTitle.value }),
       icon: 'none',
       duration: 3000,
     });
@@ -306,11 +307,11 @@ const goBack = () => {
 const initPageOptions = options => {
   const key = decodeURIComponent(options?.key || '').trim();
   const rootMenuNo = decodeURIComponent(options?.rootMenuNo || '').trim();
-  const title = decodeURIComponent(options?.title || '').trim();
   const config = REPORT_MENU_CONFIG[rootMenuNo] || REPORT_MENU_CONFIG[key] || null;
 
   pageKey.value = key || rootMenuNo || pageKey.value;
-  pageTitle.value = title || config?.title || pageTitle.value;
+  pageTitleText.value = decodeURIComponent(options?.title || '').trim();
+  pageTitleKey.value = config?.titleKey || pageTitleKey.value;
   rootMenuNoList.value = config?.rootMenuNoList
     ? [...config.rootMenuNoList]
     : [rootMenuNo || pageKey.value].filter(Boolean);
