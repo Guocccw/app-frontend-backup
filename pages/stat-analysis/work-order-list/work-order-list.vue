@@ -491,7 +491,9 @@ function onCardClick(item) {
     });
     return;
   }
-  uni.navigateTo({ url: `/pages/repair/repair-info?id=${item.id}` });
+  uni.navigateTo({
+    url: `/pages/repair/repair-info?id=${item.id}&nobtn=1`,
+  });
 }
 
 function applyRouteOptions(options = {}) {

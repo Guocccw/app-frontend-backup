@@ -27,6 +27,8 @@ export function useRepairInfoPage() {
   const taskId = ref('');
   const listTabKey = ref('');
   const needWfFromRoute = ref(false);
+  /** 归档 urlParam.nobtn：只读查看，不展示底部保存/工作流按钮 */
+  const noBtnFromRoute = ref(false);
   const workFlowDef = ref(null);
   const taskDetail = ref(null);
   const pageLoading = ref(true);
@@ -36,16 +38,18 @@ export function useRepairInfoPage() {
 
   const workflowButtons = computed(() => getWorkflowButtons(workFlowDef.value));
 
-  const showLegacySave = computed(() =>
-    shouldUseLegacySaveMode({
+  const showLegacySave = computed(() => {
+    if (noBtnFromRoute.value) return false;
+    return shouldUseLegacySaveMode({
       task: taskDetail.value,
       workFlowDef: workFlowDef.value,
-    })
-  );
+    });
+  });
 
-  const showWorkflowFooter = computed(() =>
-    shouldShowRepairWorkflowFooter(workFlowDef.value)
-  );
+  const showWorkflowFooter = computed(() => {
+    if (noBtnFromRoute.value) return false;
+    return shouldShowRepairWorkflowFooter(workFlowDef.value);
+  });
 
   const showFooter = computed(
     () => showWorkflowFooter.value || showLegacySave.value
@@ -65,7 +69,7 @@ export function useRepairInfoPage() {
         throw new Error('empty detail');
       }
       taskDetail.value = data;
-      if (orgId.value) {
+      if (orgId.value && !noBtnFromRoute.value) {
         workFlowDef.value = await loadRepairTaskWorkflowDef({
           task: data,
           orgId: orgId.value,
@@ -91,6 +95,7 @@ export function useRepairInfoPage() {
     taskId.value = options?.id || '';
     listTabKey.value = options?.tab ? decodeURIComponent(options.tab) : '';
     needWfFromRoute.value = options?.needWf === '1';
+    noBtnFromRoute.value = options?.nobtn === '1';
     fetchDetail();
   }
 
