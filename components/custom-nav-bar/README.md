@@ -75,6 +75,6 @@ easycom 自动注册，模板直接使用：
 
 ## 参考实现
 
-- `pages/repair/repair.vue`
+- `pages/hidden-danger-manage/select-equitment.vue`
 - `pages/device-alarm/device-alarm.vue`
 - `pages/demo/custom-nav-bar-demo.vue`（演示页）

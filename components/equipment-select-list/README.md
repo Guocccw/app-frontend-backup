@@ -109,10 +109,19 @@ onLoad(async () => {
 ## 注意事项
 
 1. 父容器需为 flex 列布局并给定高度（如 `height: 100vh`），以便内嵌 `z-paging` 正确滚动
-2. 搜索已内置 300ms 防抖
+2. 搜索已内置 300ms 防抖；`@query` 内须调用 `listRef.complete(rows)` 或 `complete(false)`
 3. 首屏加载在 `onLoad` 后 `nextTick` 调用 `reload()`，或设置 `auto` 为 `true`
-4. 文案 i18n 键见 `device.selectEquipmentTitle` 等
+4. 默认文案 i18n 键：`device.equipmentSelectSearchPlaceholder`、`device.equipmentAreaLabel`、`device.equipmentSelectEmpty`；页面标题常用 `device.selectEquipmentTitle`
+5. 接口分页参数与业务相关，组件只负责列表 UI 与分页事件；数据请求在父页面 `@query` 中完成
+
+## 与 custom-selector-popup 的区别
+
+| | equipment-select-list | custom-selector-popup |
+|--|----------------------|------------------------|
+| 形态 | 全屏/页面内嵌列表 | 底部弹层 |
+| 分页 | 内置 z-paging | 父组件自行处理 `scrolltolower` |
+| 典型场景 | 选择设备整页 | 表单内弹出选一项 |
 
 ## 参考实现
 
-- `pages/hidden-danger-manage/select-equitment.vue`
+- `pages/hidden-danger-manage/select-equitment.vue`（`custom-nav-bar` + 本组件；选择结果写入 `hiddenDangerEquipmentSelection` 后 `navigateBack`）

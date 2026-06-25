@@ -57,7 +57,7 @@ await showInfoModal({
 
 1. 确保 `App.vue` 模板中包含 `<custom-global-modal />`
 2. 文案应使用 `$t()` 传入 options（在调用处翻译）
-3. 不要用已废弃的 `custom-confirm/index.vue` 局部组件替代本方案
+3. 全项目统一使用 `utils/modal.js`，勿在页面内自建局部确认框
 
 ## 参考实现
 
