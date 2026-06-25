@@ -45,20 +45,11 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
+        :empty-view-text="$t('inspectionTask.emptyList')"
         :loading-more-default-text="$t('common.noMore')"
         :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
-        <template #empty>
-          <view class="it-empty">
-            <u-empty
-              mode="list"
-              :text="$t('inspectionTask.emptyList')"
-              margin-top="80"
-            />
-          </view>
-        </template>
-
         <inspection-task-group-list
           :groups="groupList"
           :selectable="activeTabKey === 'missed' && batchMode"
@@ -201,16 +192,6 @@ export default {
   width: 100%;
   height: 0;
   min-height: 0;
-}
-
-.it-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100%;
-  padding-top: 80rpx;
-  box-sizing: border-box;
-  background: transparent;
 }
 
 :deep(.z-paging-content),

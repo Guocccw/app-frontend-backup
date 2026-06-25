@@ -39,20 +39,11 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
+        :empty-view-text="$t('device.repairEmptyList')"
         :loading-more-default-text="$t('device.loading')"
         :loading-more-no-more-text="$t('device.repairNoMore')"
         @query="queryList"
       >
-        <template #empty>
-          <view class="rp-empty">
-            <u-empty
-              mode="list"
-              :text="$t('device.repairEmptyList')"
-              margin-top="80"
-            />
-          </view>
-        </template>
-
         <repair-list-panel
           :record-list="recordList"
           :batch-flag="batchFlag"
@@ -250,13 +241,6 @@ export default {
   width: 100%;
   height: 0;
   min-height: 0;
-}
-
-.rp-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400rpx;
 }
 
 .rp-filter-mask {

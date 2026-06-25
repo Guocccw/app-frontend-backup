@@ -162,8 +162,8 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     pagePath: '/pages/stat-analysis/stat-analysis',
   },
   appEquipmentInspectionTask: {
-    iconFile: 'feature-5',
-    i18nKey: 'system.homeFeatureInspectionTask',
+    iconFile: 'feature-4',
+    i18nKey: 'device.repairFlowSourcePatrol',
     pagePath: '/pages/inspection-task/inspection-task',
   },
 };

@@ -29,6 +29,7 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
+        :empty-view-text="$t('ehs.hiddenDanger.list.empty')"
         :loading-more-default-text="
           $t('ehs.hiddenDanger.add.loading')
         "
@@ -37,16 +38,6 @@
         "
         @query="queryList"
       >
-        <template #empty>
-          <view class="hd-empty">
-            <u-empty
-              mode="list"
-              :text="$t('ehs.hiddenDanger.list.empty')"
-              margin-top="80"
-            />
-          </view>
-        </template>
-
         <hidden-danger-list-panel
           :record-list="recordList"
           :get-status-label="getStatusLabel"
@@ -154,13 +145,6 @@ export default {
   width: 100%;
   height: 0;
   min-height: 0;
-}
-
-.hd-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400rpx;
 }
 
 .hd-filter-mask {
