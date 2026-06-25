@@ -1,15 +1,26 @@
-# FloatImage 可拖动悬浮图片组件
+# FloatImage 可拖动悬浮图
 
-可拖动的悬浮图片组件，支持点击事件和拖动功能，自动区分点击和拖动操作。
+可拖动的悬浮图片入口：支持四角初始定位，自动区分点击与拖动（移动超过 5px 视为拖动），限制在屏幕范围内。
 
-## 使用方式
+## 适用场景
+
+- 页面右下角/角落的快捷入口（如能源模块「详情」浮标）
+- 需要可拖动但不遮挡关键操作的辅助按钮
+
+## 注册方式
+
+**须显式 import**（不走 easycom）：
+
+```js
+import FloatImage from '@/components/float-image/float-image.vue';
+```
+
+## 基本用法
 
 ```vue
 <template>
   <view>
-    <!-- 其他页面内容 -->
-
-    <!-- 使用悬浮图片组件 -->
+    <!-- 页面内容 -->
     <float-image @click="onFloatImageClick" />
   </view>
 </template>
@@ -18,70 +29,64 @@
 import FloatImage from '@/components/float-image/float-image.vue';
 
 const onFloatImageClick = () => {
-  // 点击事件处理
-  uni.navigateTo({
-    url: '/pages/detail/detail',
-  });
+  uni.navigateTo({ url: '/pages/energy/energy-class-detail' });
 };
 </script>
 ```
 
 ## Props
 
-| 参数            | 说明                       | 类型   | 默认值                                     |
-| --------------- | -------------------------- | ------ | ------------------------------------------ |
-| imageSrc        | 图片路径                   | String | `/static/image/home-energy/detailicon.png` |
-| initialPosition | 初始位置                   | String | `bottom-right`                             |
-| edgeOffset      | 距离边缘的距离（单位：px） | Number | `20`                                       |
-| imageWidth      | 图片宽度（单位：px）       | Number | `63.89`                                    |
-| imageHeight     | 图片高度（单位：px）       | Number | `88.52`                                    |
+| 参数 | 说明 | 类型 | 默认值 |
+|------|------|------|--------|
+| imageSrc | 图片路径 | `String` | `/static/image/home-energy/detailicon.png` |
+| initialPosition | 初始角落位置 | `String` | `'bottom-right'` |
+| edgeOffset | 距屏幕边缘距离（px） | `Number` | `20` |
+| imageWidth | 图片宽度（px） | `Number` | `63.89` |
+| imageHeight | 图片高度（px） | `Number` | `88.52` |
 
-## initialPosition 可选值
+### initialPosition 可选值
 
-- `bottom-right`: 右下角（默认）
-- `bottom-left`: 左下角
-- `top-right`: 右上角
-- `top-left`: 左上角
+| 值 | 说明 |
+|----|------|
+| `bottom-right` | 右下角（默认） |
+| `bottom-left` | 左下角 |
+| `top-right` | 右上角 |
+| `top-left` | 左上角 |
 
 ## Events
 
-| 事件名 | 说明               | 回调参数 |
-| ------ | ------------------ | -------- |
-| click  | 点击悬浮图片时触发 | -        |
+| 事件名 | 说明 | 回调参数 |
+|--------|------|----------|
+| click | 未发生拖动时的点击 | — |
 
 ## 使用示例
-
-### 基础用法
-
-```vue
-<float-image @click="handleClick" />
-```
 
 ### 自定义图片
 
 ```vue
-<float-image imageSrc="/static/custom-icon.png" @click="handleClick" />
+<float-image image-src="/static/custom-icon.png" @click="handleClick" />
 ```
 
-### 自定义位置
+### 自定义位置与尺寸
 
 ```vue
 <float-image
   initial-position="top-right"
   :edge-offset="30"
+  :image-width="80"
+  :image-height="100"
   @click="handleClick"
 />
 ```
 
-### 自定义尺寸
-
-```vue
-<float-image :image-width="80" :image-height="100" @click="handleClick" />
-```
-
 ## 注意事项
 
-1. 组件使用 `position: fixed` 定位，会脱离文档流
-2. 组件会自动处理拖动和点击的区分，移动距离超过 5px 视为拖动
-3. 拖动时会自动阻止页面滚动
-4. 组件会自动限制在屏幕范围内，不会拖出屏幕外
+1. 使用 `position: fixed`，脱离文档流；`z-index: 9999`
+2. 拖动时 `preventDefault`，避免带动页面滚动
+3. 默认 `bottom-right` 会预留约 50px 给 TabBar 区域
+4. 与 Tab 页同时使用时注意勿遮挡 `midButton` 等关键操作
+
+## 参考实现
+
+- `pages/energy/energy-peak-valley.vue`
+- `pages/energy/energy-class.vue`

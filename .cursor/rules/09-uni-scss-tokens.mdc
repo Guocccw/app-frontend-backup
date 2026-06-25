@@ -1,0 +1,76 @@
+---
+description: 自动生成样式时必须引用 uni.scss 变量，禁止硬编码颜色/字号/间距
+globs: "{pages/**,components/**,uni.scss}"
+alwaysApply: false
+---
+
+# uni.scss 样式变量（代码生成）
+
+## 唯一来源
+
+颜色、字号、间距、圆角等视觉 token **以根目录 `uni.scss` 为准**。生成或修改 `pages/**`、`components/**` 内样式时：
+
+- 使用 `<style lang="scss" scoped>`。
+- **必须**通过 `uni.scss` 中的 SCSS 变量书写，**禁止**写死 `#006fff`、`#333`、`28rpx` 等字面量（除非下文「例外」）。
+- **无需** `@import '@/uni.scss'`（uni-app 已全局注入，见 `uni.scss` 文件头说明）。
+- 现有变量不够用 → **先扩展 `uni.scss`**，再在业务代码中引用；不在页面/组件内私建色值或字号。
+
+## 变量选用（语义 → uni.scss）
+
+生成代码时按语义选变量，具体色值/尺寸以 `uni.scss` 当前定义为准：
+
+| 用途 | 优先使用 |
+|------|----------|
+| 主色、链接、选中态 | `$mainColor` / `$uni-color-primary` / `$defaultText` |
+| 主文字 | `$textColor` / `$uni-text-color` |
+| 次文字、说明 | `$selectColor` / `$uni-text-color-grey` |
+| 更浅辅助、placeholder | `$textLighterColor` / `$uni-text-color-placeholder` |
+| 页面背景 | `$appBgColor` / `$uni-bg-color-grey` |
+| 卡片、面板背景 | `$appLightBgColor` / `$uni-bg-color` |
+| 分割线、浅边框 | `$borderLightColor` / `$uni-border-color` |
+| 错误、危险 | `$errorColor` / `$uni-color-error` |
+| 遮罩 | `$uni-bg-color-mask` |
+| 页面左右边距 | `$left-right-gap` |
+| 小号/正文/大号字 | `$uni-font-size-sm` / `$uni-font-size-base` / `$uni-font-size-lg` |
+| 圆角 | `$uni-border-radius-sm` / `$uni-border-radius-base` / `$uni-border-radius-lg` |
+
+同一语义只选一个变量族，**不要**在同一组件里混用 `$mainColor` 与 `$uni-color-primary` 表达同一含义。
+
+## 正确 / 错误示例
+
+```scss
+// ✅ 正确
+.title {
+  color: $textColor;
+  font-size: $uni-font-size-lg;
+}
+.item--active {
+  color: $mainColor;
+}
+.page {
+  background-color: $appBgColor;
+  padding: 0 $left-right-gap;
+}
+
+// ❌ 错误（应改为 uni.scss 变量）
+.title {
+  color: #2f2f2f;
+  font-size: 28rpx;
+}
+.item--active {
+  color: #006fff;
+}
+```
+
+## 例外（尽量少用）
+
+- 条件编译、第三方组件无法传 SCSS 变量时，可先硬编码，并在注释说明「待收拢至 uni.scss」。
+- `linear-gradient`、背景图 `url` 等复合样式，其中**纯色部分**仍尽量拆成变量。
+
+## Agent 自检
+
+样式改动提交前确认：
+
+- [ ] 新增/修改的 `color`、`background`、`border-color`、`font-size` 等是否均为 `$` 变量
+- [ ] 是否未新增页面私有 `--xxx` 或重复 hex
+- [ ] 若缺变量，是否已扩展 `uni.scss` 而非在组件内写死
