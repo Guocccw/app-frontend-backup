@@ -174,9 +174,9 @@ function buildSpectrumBarSeries() {
 function buildSpectrumTooltip(unitLabel = 'm/s²', categories = []) {
   const categoryList = Array.isArray(categories) ? categories : [];
   return {
-    show: false,
     trigger: 'axis',
-    triggerOn: 'click',
+    triggerOn: 'mousemove',
+    show: true,
     confine: true,
     axisPointer: {
       type: 'shadow',
@@ -184,6 +184,15 @@ function buildSpectrumTooltip(unitLabel = 'm/s²', categories = []) {
       shadowStyle: {
         color: 'rgba(91,155,213,0.12)',
       },
+    },
+    backgroundColor: TOOLTIP_BG,
+    borderColor: TOOLTIP_BORDER,
+    borderWidth: 1,
+    padding: [10, 14],
+    textStyle: {
+      color: '#333333',
+      fontSize: 12,
+      lineHeight: 22,
     },
     formatter: params => {
       const row = params?.[0];
@@ -205,7 +214,7 @@ function buildWaveformTooltip(
   const valueList = Array.isArray(values) ? values : [];
   return {
     trigger: 'axis',
-    triggerOn: 'mousemove|click',
+    triggerOn: 'mousemove',
     show: true,
     confine: true,
     axisPointer: {

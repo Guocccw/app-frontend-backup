@@ -404,7 +404,10 @@ async function queryList(pageNo, pageSizeParam) {
     completePaging(rows);
   } catch (error) {
     console.error('[工单列表] 加载失败:', error);
-    uni.showToast({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadListFailed'),
+      icon: 'none',
+    });
     const paging = pagingRef.value;
     if (paging && typeof paging.complete === 'function') {
       paging.complete(false);
@@ -1057,3 +1060,4 @@ export default {
   font-weight: 500;
 }
 </style>
+

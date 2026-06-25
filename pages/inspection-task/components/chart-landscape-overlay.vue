@@ -24,8 +24,6 @@
             <spectrum-chart-panel
               v-if="chartMode === 'spectrum'"
               :option="chartOption"
-              :chart-data="spectrumChartData"
-              :unit-label="unitLabel"
               :enable-double-tap="enableChartTap"
               @double-tap="$emit('close')"
             />
@@ -50,8 +48,6 @@ const props = defineProps({
   breadcrumbSegments: { type: Array, default: () => [] },
   chartOption: { type: Object, default: () => ({}) },
   chartMode: { type: String, default: '' },
-  spectrumChartData: { type: Object, default: () => ({ categories: [], values: [] }) },
-  unitLabel: { type: String, default: 'm/s²' },
   enableChartTap: { type: Boolean, default: false },
 });
 

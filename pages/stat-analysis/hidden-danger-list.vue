@@ -79,20 +79,12 @@
         :auto="true"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
+        :empty-view-fixed="true"
+        :empty-view-text="$t('statAnalysis.hazardEmptyList')"
         :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
         :loading-more-no-more-text="$t('statAnalysis.repairNoMore')"
         @query="queryList"
       >
-        <template #empty>
-          <view class="hl-empty">
-            <u-empty
-              mode="list"
-              :text="$t('statAnalysis.hazardEmptyList')"
-              margin-top="80"
-            />
-          </view>
-        </template>
-
         <view class="hl-list-pad">
           <view
             v-for="item in recordList"
@@ -602,13 +594,6 @@ export default {
 .hl-list-pad {
   padding: 20rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-}
-
-.hl-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400rpx;
 }
 
 .hl-card {

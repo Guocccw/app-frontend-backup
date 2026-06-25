@@ -54,8 +54,6 @@
         >
           <spectrum-chart-panel
             :option="spectrumChartOption"
-            :chart-data="spectrumChartData"
-            :unit-label="unitLabel"
             :enable-double-tap="canLandscape"
             @double-tap="openLandscape('spectrum')"
           />
@@ -71,8 +69,6 @@
       :breadcrumb-segments="breadcrumbSegments"
       :chart-option="landscapeChartOption"
       :chart-mode="landscapeMode"
-      :spectrum-chart-data="spectrumChartData"
-      :unit-label="unitLabel"
       :enable-chart-tap="!!landscapeMode"
       @close="closeLandscape"
     />
