@@ -2,7 +2,7 @@
   <view class="it-page">
     <view class="it-header">
       <custom-nav-bar
-        :title="$t('inspectionTask.pageTitle')"
+        :title="pageTitle"
         :show-back="true"
         bg-color="transparent"
         tint-color="#1f1f1f"
@@ -18,22 +18,17 @@
 
       <inspection-task-done-toolbar
         v-if="activeTabKey === 'done'"
-        :checked="myPatroled"
-        @toggle-my-done="toggleMyPatroled"
-        @open-filter="openTimeRangePopup"
+        @open-filter="openFilterPopup"
       />
 
       <inspection-task-missed-toolbar
         v-if="activeTabKey === 'missed'"
         :batch-mode="batchMode"
         :check-all="checkAll"
-        :checked="myLoss"
-        @start-batch="startBatchMode"
         @cancel-batch="cancelBatchMode"
         @confirm-batch="openBatchLossDialog"
         @toggle-check-all="toggleCheckAll"
-        @toggle-my-loss="toggleMyLoss"
-        @open-filter="openTimeRangePopup"
+        @open-filter="openFilterPopup"
       />
     </view>
 
@@ -79,10 +74,10 @@
 
     <inspection-task-time-range-popup
       v-if="activeTabKey === 'done' || activeTabKey === 'missed'"
-      :show="timeRangePopupShow"
+      :show="filterPopupShow"
       :date-range="activeFilterDateRange"
-      @close="closeTimeRangePopup"
-      @confirm="confirmTimeRangeFilter"
+      @close="closeFilterPopup"
+      @confirm="confirmFilterPopup"
     />
 
     <inspection-task-batch-loss-dialog
@@ -113,13 +108,10 @@ const {
   pagingRef,
   groupList,
   tabs,
+  pageTitle,
   pageSize,
-  myPatroled,
-  doneFilter,
-  timeRangePopupShow,
+  filterPopupShow,
   activeFilterDateRange,
-  myLoss,
-  missedFilter,
   batchMode,
   checkAll,
   batchLossDialogShow,
@@ -128,12 +120,9 @@ const {
   queryList,
   onTabChange,
   onItemClick,
-  toggleMyPatroled,
-  openTimeRangePopup,
-  closeTimeRangePopup,
-  confirmTimeRangeFilter,
-  toggleMyLoss,
-  startBatchMode,
+  openFilterPopup,
+  closeFilterPopup,
+  confirmFilterPopup,
   cancelBatchMode,
   toggleCheckAll,
   onItemCheckChange,

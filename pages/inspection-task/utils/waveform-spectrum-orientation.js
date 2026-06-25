@@ -1,5 +1,23 @@
-/** APP 端锁定横屏；H5/小程序无原生能力时静默跳过 */
+/** 是否运行在真机 App（排除 H5、小程序与模拟器） */
+export function canUseLandscapeView() {
+  // #ifdef APP-PLUS
+  try {
+    if (typeof plus !== 'undefined' && plus.navigator && !plus.navigator.isSimulator()) {
+      return true;
+    }
+  } catch (error) {
+    console.warn('[波形频谱] 真机检测失败:', error);
+  }
+  return false;
+  // #endif
+  // #ifndef APP-PLUS
+  return false;
+  // #endif
+}
+
+/** APP 真机端锁定横屏；H5/小程序/模拟器无原生能力时静默跳过 */
 export function lockLandscapeOrientation() {
+  if (!canUseLandscapeView()) return;
   // #ifdef APP-PLUS
   try {
     plus.screen.lockOrientation('landscape-primary');

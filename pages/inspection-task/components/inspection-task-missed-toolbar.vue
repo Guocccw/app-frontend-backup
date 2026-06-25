@@ -1,61 +1,45 @@
 <template>
   <view class="it-missed-toolbar">
-    <view v-if="batchMode" class="it-missed-left">
-      <view
-        class="it-missed-check"
-        hover-class="it-missed-check--hover"
-        :hover-stay-time="100"
-        @click="$emit('toggle-check-all')"
-      >
+    <template v-if="batchMode">
+      <view class="it-missed-left">
         <view
-          class="it-missed-check-box"
-          :class="{ 'it-missed-check-box--checked': checkAll }"
+          class="it-missed-check"
+          hover-class="it-missed-check--hover"
+          :hover-stay-time="100"
+          @click="$emit('toggle-check-all')"
         >
-          <text v-if="checkAll" class="it-missed-check-mark">✓</text>
+          <view
+            class="it-missed-check-box"
+            :class="{ 'it-missed-check-box--checked': checkAll }"
+          >
+            <text v-if="checkAll" class="it-missed-check-mark">✓</text>
+          </view>
+          <text class="it-missed-check-label">{{
+            $t('inspectionTask.selectAll')
+          }}</text>
         </view>
-        <text class="it-missed-check-label">{{
-          $t('inspectionTask.selectAll')
-        }}</text>
       </view>
-    </view>
-    <view v-else class="it-missed-left" />
 
-    <view v-if="batchMode" class="it-missed-actions">
-      <text
-        class="it-missed-link"
-        hover-class="it-missed-link--hover"
-        @click="$emit('confirm-batch')"
-      >
-        {{ $t('common.confirm') }}
-      </text>
-      <text
-        class="it-missed-link"
-        hover-class="it-missed-link--hover"
-        @click="$emit('cancel-batch')"
-      >
-        {{ $t('common.cancel') }}
-      </text>
-    </view>
+      <view class="it-missed-actions">
+        <text
+          class="it-missed-link"
+          hover-class="it-missed-link--hover"
+          @click="$emit('confirm-batch')"
+        >
+          {{ $t('common.confirm') }}
+        </text>
+        <text
+          class="it-missed-link"
+          hover-class="it-missed-link--hover"
+          @click="$emit('cancel-batch')"
+        >
+          {{ $t('common.cancel') }}
+        </text>
+      </view>
+    </template>
 
-    <view v-else class="it-missed-actions">
-      <!-- <text
-        class="it-missed-link"
-        hover-class="it-missed-link--hover"
-        @click="$emit('start-batch')"
-      >
-        {{ $t('inspectionTask.batchLossExplain') }}
-      </text> -->
-      <!-- <view
-        class="it-missed-check"
-        hover-class="it-missed-check--hover"
-        :hover-stay-time="100"
-        @click="$emit('toggle-my-loss')"
-      >
-        <view class="it-missed-check-box" :class="{ 'it-missed-check-box--checked': checked }">
-          <text v-if="checked" class="it-missed-check-mark">✓</text>
-        </view>
-        <text class="it-missed-check-label">{{ $t('inspectionTask.myMissed') }}</text>
-      </view> -->
+    <template v-else>
+      <view class="it-missed-toolbar-spacer" />
       <view
         class="it-missed-filter-btn"
         hover-class="it-missed-filter-btn--hover"
@@ -64,7 +48,7 @@
       >
         <u-icon name="list" size="36rpx" color="#666666" />
       </view>
-    </view>
+    </template>
   </view>
 </template>
 
@@ -72,15 +56,12 @@
 defineProps({
   batchMode: { type: Boolean, default: false },
   checkAll: { type: Boolean, default: false },
-  checked: { type: Boolean, default: false },
 });
 
 defineEmits([
-  'start-batch',
   'cancel-batch',
   'confirm-batch',
   'toggle-check-all',
-  'toggle-my-loss',
   'open-filter',
 ]);
 </script>
@@ -94,6 +75,10 @@ defineEmits([
   padding: 12rpx 32rpx 16rpx;
   background-color: transparent;
   box-sizing: border-box;
+}
+
+.it-missed-toolbar-spacer {
+  flex: 1;
 }
 
 .it-missed-left {
@@ -166,4 +151,3 @@ defineEmits([
   opacity: 0.88;
 }
 </style>
-

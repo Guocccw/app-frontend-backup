@@ -436,3 +436,4 @@ export function buildBarStyle(value, maxValue) {
   const width = maxValue ? Math.max((value / maxValue) * 100, 8) : 0;
   return { width: `${width}%` };
 }
+

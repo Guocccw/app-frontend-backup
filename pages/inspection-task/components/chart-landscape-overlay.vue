@@ -9,14 +9,7 @@
       >
         <uni-icons type="left" size="20" color="#333333" />
       </view>
-      <scroll-view scroll-x class="wsa-landscape-breadcrumb-scroll" :show-scrollbar="false">
-        <view class="wsa-landscape-breadcrumb">
-          <template v-for="(segment, index) in breadcrumbSegments" :key="`${segment}-${index}`">
-            <text v-if="index > 0" class="wsa-landscape-breadcrumb-sep">&gt;</text>
-            <text class="wsa-landscape-breadcrumb-item">{{ segment }}</text>
-          </template>
-        </view>
-      </scroll-view>
+      <text class="wsa-landscape-breadcrumb">{{ breadcrumbText }}</text>
     </view>
 
     <view class="wsa-landscape-body">
@@ -24,10 +17,20 @@
         <text class="wsa-landscape-card-title">{{ titleText }}</text>
         <view
           class="wsa-landscape-chart-wrap"
-          :class="{ 'wsa-landscape-chart-wrap--tap': toggleOnChartTap }"
+          :class="{ 'wsa-landscape-chart-wrap--tap': enableChartTap }"
           @tap="handleChartTap"
         >
-          <app-echart :option="chartOption" />
+          <view :key="chartMountKey" class="wsa-landscape-chart-inner">
+            <spectrum-chart-panel
+              v-if="chartMode === 'spectrum'"
+              :option="chartOption"
+              :chart-data="spectrumChartData"
+              :unit-label="unitLabel"
+              :enable-double-tap="enableChartTap"
+              @double-tap="$emit('close')"
+            />
+            <app-echart v-else :option="chartOption" />
+          </view>
         </view>
       </view>
     </view>
@@ -35,22 +38,60 @@
 </template>
 
 <script setup>
+import { computed, nextTick, ref, watch } from 'vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
+import SpectrumChartPanel from './spectrum-chart-panel.vue';
+
+const DOUBLE_TAP_INTERVAL = 350;
 
 const props = defineProps({
   show: { type: Boolean, default: false },
   titleText: { type: String, default: '' },
   breadcrumbSegments: { type: Array, default: () => [] },
   chartOption: { type: Object, default: () => ({}) },
-  toggleOnChartTap: { type: Boolean, default: false },
+  chartMode: { type: String, default: '' },
+  spectrumChartData: { type: Object, default: () => ({ categories: [], values: [] }) },
+  unitLabel: { type: String, default: 'm/s²' },
+  enableChartTap: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['close']);
 
-function handleChartTap() {
-  if (props.toggleOnChartTap) {
-    emit('close');
+const chartMountKey = ref(0);
+let lastChartTapAt = 0;
+
+const breadcrumbText = computed(() => {
+  const segments = Array.isArray(props.breadcrumbSegments)
+    ? props.breadcrumbSegments.filter(Boolean)
+    : [];
+  return segments.join(' > ') || '';
+});
+
+// 横屏旋转后容器尺寸才稳定，延迟重建图表避免只渲染左上角
+watch(
+  () => props.show,
+  visible => {
+    if (!visible) {
+      lastChartTapAt = 0;
+      return;
+    }
+    nextTick(() => {
+      setTimeout(() => {
+        chartMountKey.value += 1;
+      }, 360);
+    });
   }
+);
+
+function handleChartTap() {
+  if (!props.enableChartTap || props.chartMode === 'spectrum') return;
+  const now = Date.now();
+  if (now - lastChartTapAt <= DOUBLE_TAP_INTERVAL) {
+    lastChartTapAt = 0;
+    emit('close');
+    return;
+  }
+  lastChartTapAt = now;
 }
 </script>
 
@@ -75,6 +116,9 @@ function handleChartTap() {
   gap: 12rpx;
   min-height: 64rpx;
   margin-bottom: 12rpx;
+  padding-right: 8rpx;
+  background-color: #f5f7fa;
+  box-sizing: border-box;
 }
 
 .wsa-landscape-back {
@@ -90,36 +134,22 @@ function handleChartTap() {
   opacity: 0.75;
 }
 
-.wsa-landscape-breadcrumb-scroll {
+.wsa-landscape-breadcrumb {
   flex: 1;
   min-width: 0;
-  white-space: nowrap;
-}
-
-.wsa-landscape-breadcrumb {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.wsa-landscape-breadcrumb-item {
   font-size: 28rpx;
   font-weight: 600;
   color: #333333;
   line-height: 40rpx;
   white-space: nowrap;
-}
-
-.wsa-landscape-breadcrumb-sep {
-  margin: 0 8rpx;
-  font-size: 28rpx;
-  color: #666666;
-  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wsa-landscape-body {
   flex: 1;
   min-height: 0;
+  height: 0;
   display: flex;
   flex-direction: column;
 }
@@ -127,6 +157,7 @@ function handleChartTap() {
 .wsa-landscape-card {
   flex: 1;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   padding: 24rpx 28rpx 20rpx;
@@ -149,9 +180,20 @@ function handleChartTap() {
   flex: 1;
   min-height: 0;
   width: 100%;
+  position: relative;
+  overflow: hidden;
 }
 
 .wsa-landscape-chart-wrap--tap {
   position: relative;
+}
+
+.wsa-landscape-chart-inner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: auto;
 }
 </style>

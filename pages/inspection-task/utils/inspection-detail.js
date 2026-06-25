@@ -1,5 +1,6 @@
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { getLastDayRange } from './inspection-task-list.js';
+import { resolveEquipmentMediaList } from './inspection-equipment-media.js';
 import {
   formatAudioDuration,
   normalizeAttachmentRows,
@@ -25,7 +26,7 @@ const PATROL_DECIDE_META = {
     showIcon: false,
   },
   LIGHT: {
-    labelKey: 'inspectionTask.detail.decideMinor',
+    labelKey: 'inspectionTask.detail.decideAbnormal',
     className: 'id-right--minor',
     showIcon: true,
   },
@@ -105,6 +106,8 @@ export function normalizeEquipmentView(equipment, runStateRaw, t) {
     photoAttachments[0]?.url ||
     photoAttachments[0]?.path ||
     buildOssDownloadUrl(photoNo);
+  const mediaList = resolveEquipmentMediaList(equipment);
+  const hasMedia = mediaList.length > 0;
 
   const code = equipment?.code || '';
   const name = equipment?.name || '';
@@ -125,7 +128,9 @@ export function normalizeEquipmentView(equipment, runStateRaw, t) {
     displayTitle: code && name ? `${code} ${name}` : name || code || '--',
     equipmentTitle: code && name ? `${code} ${name}` : name || code || '--',
     modelText: model.code || model.name || model.spec || '--',
-    photoUrl: photoUrl || '/static/image/mine/device-card.png',
+    photoUrl: hasMedia ? mediaList[0].url : photoUrl || '',
+    mediaList,
+    hasMedia,
     runStateText: resolveRunStateLabel(runStateRaw, t),
     runStateClass: resolveRunStateClass(runStateRaw),
   };
@@ -184,10 +189,12 @@ function normalizePatrolItem(item, t) {
   const showAbnormalPanel =
     decide && decide !== 'NORMAL' && decideMeta !== null;
   const photoUrls = pickAttachmentUrls(item?.patrolItemPic);
-  const audioList = normalizeAttachmentRows(item?.patrolItemAudio).map(audio => ({
-    ...audio,
-    durationText: formatAudioDuration(audio.duration),
-  }));
+  const audioList = normalizeAttachmentRows(item?.patrolItemAudio).map(
+    audio => ({
+      ...audio,
+      durationText: formatAudioDuration(audio.duration),
+    })
+  );
   const treatDesc = item?.treatDesc || '';
   const hasHazardContent =
     !!treatDesc || photoUrls.length > 0 || audioList.length > 0;
@@ -236,17 +243,24 @@ export function normalizePatrolTask(task, t) {
 
   return {
     id: task?.id,
-    patrolSchemeName: task?.patrolSchemeName || task?.eqtPatrolScheme?.name || '--',
+    patrolSchemeName:
+      task?.patrolSchemeName || task?.eqtPatrolScheme?.name || '--',
     patrolStatus: task?.patrolStatus || '',
     summary: {
-      resultText: t(PATROL_RESULT_LABEL[resultKey] || PATROL_RESULT_LABEL.NORMAL),
+      resultText: t(
+        PATROL_RESULT_LABEL[resultKey] || PATROL_RESULT_LABEL.NORMAL
+      ),
       resultClass:
         resultKey === 'EXCEPTION' ? 'id-summary--danger' : 'id-summary--normal',
       approveText: t(
-        APPROVE_STATUS_LABEL[approveKey] || 'inspectionTask.detail.approveUnknown'
+        APPROVE_STATUS_LABEL[approveKey] ||
+          'inspectionTask.detail.approveUnknown'
       ),
       inspector:
-        actualAccount.personName || actualAccount.name || task?.actualAccountStr || '--',
+        actualAccount.personName ||
+        actualAccount.name ||
+        task?.actualAccountStr ||
+        '--',
       inspectTime: formatPatrolDetailDateTime(task?.actualEndTime),
     },
     items: (task?.taskItemList || []).map(item => normalizePatrolItem(item, t)),
@@ -351,3 +365,4 @@ export function pickLossSummaryFromTasks(tasks, t) {
   if (!task) return null;
   return normalizeLossSummary(task, t);
 }
+

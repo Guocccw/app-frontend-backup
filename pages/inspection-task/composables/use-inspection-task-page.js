@@ -51,7 +51,7 @@ export function useInspectionTaskPage() {
 
   const myPatroled = ref(false);
   const doneFilter = ref(createEmptyTabFilter());
-  const timeRangePopupShow = ref(false);
+  const filterPopupShow = ref(false);
 
   const myLoss = ref(false);
   const missedFilter = ref(createEmptyTabFilter());
@@ -77,6 +77,19 @@ export function useInspectionTaskPage() {
       badge: missedCount.value,
     },
   ]);
+
+  const pageTitle = computed(() => {
+    if (activeTabKey.value === 'done') return t('inspectionTask.pageTitleDone');
+    if (activeTabKey.value === 'missed') return t('inspectionTask.pageTitleMissed');
+    return t('inspectionTask.pageTitlePending');
+  });
+
+  const activeFilterAccounts = computed(() => {
+    if (activeTabKey.value === 'missed') {
+      return missedFilter.value.accounts || [];
+    }
+    return doneFilter.value.accounts || [];
+  });
 
   const doneFilterDateRange = computed(() => {
     if (doneFilter.value.dateRange?.length === 2) {
@@ -258,15 +271,15 @@ export function useInspectionTaskPage() {
     reloadPaging();
   }
 
-  function openTimeRangePopup() {
-    timeRangePopupShow.value = true;
+  function openFilterPopup() {
+    filterPopupShow.value = true;
   }
 
-  function closeTimeRangePopup() {
-    timeRangePopupShow.value = false;
+  function closeFilterPopup() {
+    filterPopupShow.value = false;
   }
 
-  function confirmTimeRangeFilter(payload = {}) {
+  function confirmFilterPopup(payload = {}) {
     const dateRange =
       Array.isArray(payload.dateRange) && payload.dateRange.length === 2
         ? payload.dateRange
@@ -284,8 +297,29 @@ export function useInspectionTaskPage() {
       };
     }
 
-    timeRangePopupShow.value = false;
+    filterPopupShow.value = false;
     reloadPaging();
+  }
+
+  function onScanFromList() {
+    uni.scanCode({
+      scanType: ['qrCode', 'barCode'],
+      success: res => {
+        const code = String(res?.result || '').trim();
+        if (!code) return;
+        uni.navigateTo({
+          url: `/pages/inspection-task/inspection-task-detail?code=${encodeURIComponent(code)}&status=TOPATROL`,
+        });
+      },
+      fail: error => {
+        if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
+          uni.showToast({
+            title: error.errMsg,
+            icon: 'none',
+          });
+        }
+      },
+    });
   }
 
   function toggleMyLoss() {
@@ -456,11 +490,13 @@ export function useInspectionTaskPage() {
     pagingRef,
     groupList,
     tabs,
+    pageTitle,
     pageSize: PAGE_SIZE,
     myPatroled,
     doneFilter,
     doneFilterDateRange,
-    timeRangePopupShow,
+    filterPopupShow,
+    activeFilterAccounts,
     activeFilterDateRange,
     myLoss,
     missedFilter,
@@ -475,9 +511,10 @@ export function useInspectionTaskPage() {
     onItemClick,
     refreshTabCounts,
     toggleMyPatroled,
-    openTimeRangePopup,
-    closeTimeRangePopup,
-    confirmTimeRangeFilter,
+    openFilterPopup,
+    closeFilterPopup,
+    confirmFilterPopup,
+    onScanFromList,
     toggleMyLoss,
     startBatchMode,
     cancelBatchMode,

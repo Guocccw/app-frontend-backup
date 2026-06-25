@@ -4,126 +4,177 @@
     :class="{
       'id-scheme-list--embedded': embedded,
       'id-scheme-list--pending': simpleList,
+      'id-scheme-list--editable': editable,
     }"
   >
-    <view v-for="task in tasks" :key="task.id" class="id-scheme" :class="{ 'id-scheme--embedded': embedded }">
+    <view
+      v-for="task in tasks"
+      :key="task.id || task.patrolSchemeName"
+      class="id-scheme"
+      :class="{ 'id-scheme--embedded': embedded }"
+    >
       <view class="id-scheme-head">
         <view class="id-scheme-dot" />
         <text class="id-scheme-head-txt">{{ task.patrolSchemeName }}</text>
       </view>
 
       <view class="id-scheme-body">
-        <view
-          v-for="item in task.items"
-          :key="item.id"
-          class="id-item-wrap"
-        >
-          <view class="id-item" :class="{ 'id-item--simple': simpleList }">
-            <text class="id-item-title">{{ simpleList ? item.itemName : item.title }}</text>
-            <view v-if="!simpleList" class="id-item-right">
-              <view
-                v-if="item.showWaveformAction"
-                class="id-waveform-entry"
-                :class="{ 'id-waveform-entry--disabled': !item.waveformEnabled }"
-                @click.stop="emitViewWaveform(item, task)"
-              >
-                <image
-                  class="id-waveform-icon"
-                  src="/static/image/mine/scan/audio-wave.png"
-                  mode="aspectFit"
-                />
-              </view>
-              <text
-                v-if="item.rightText"
-                class="id-item-right-txt"
-                :class="item.rightClass"
-              >
-                {{ item.rightText }}
-              </text>
+        <template v-if="editable">
+          <view
+            v-for="group in getPositionGroups(task)"
+            :key="`${task.id}-${group.position || 'default'}`"
+            class="id-position-group"
+          >
+            <view v-if="group.position" class="id-position-head">
+              <text class="id-position-title">{{ group.position }}</text>
             </view>
+            <inspection-detail-item-editor
+              v-for="item in group.items"
+              :key="item.id"
+              :item="item"
+              :is-s60="isS60"
+              :is-recording="isRecording"
+              :recording-item-id="recordingItemId"
+              @open-select="$emit('open-select', $event)"
+              @fetch-opc="$emit('fetch-opc', $event)"
+              @measure-main="$emit('measure-main', $event)"
+              @measure-action="$emit('measure-action', $event)"
+              @input-change="(...args) => $emit('input-change', ...args)"
+              @input-blur="$emit('input-blur', $event)"
+              @toggle-treated="$emit('toggle-treated', $event)"
+              @choose-photo="$emit('choose-photo', $event)"
+              @remove-photo="(...args) => $emit('remove-photo', ...args)"
+              @preview-photos="(...args) => $emit('preview-photos', ...args)"
+              @play-audio="$emit('play-audio', $event)"
+              @audio-press-start="$emit('audio-press-start', $event)"
+              @audio-press-end="$emit('audio-press-end')"
+              @audio-press-cancel="$emit('audio-press-cancel')"
+              @switch-select="$emit('switch-select', $event)"
+            />
           </view>
+        </template>
 
-          <view v-if="!simpleList && item.showAbnormalPanel" class="id-abnormal">
-            <view class="id-abnormal-head">
-              <view class="id-abnormal-title-wrap">
-                <view class="id-abnormal-dot" />
-                <text class="id-abnormal-title">
-                  {{ $t('inspectionTask.detail.hazardInfo') }}
-                </text>
-              </view>
-              <view class="id-treated-check">
+        <template v-else>
+          <view
+            v-for="item in displayItems(task)"
+            :key="item.id"
+            class="id-item-wrap"
+          >
+            <view class="id-item" :class="{ 'id-item--simple': simpleList }">
+              <text class="id-item-title">{{
+                simpleList ? item.itemName : item.title
+              }}</text>
+              <view v-if="!simpleList" class="id-item-right">
                 <view
-                  class="id-treated-box"
-                  :class="{ 'id-treated-box--checked': item.isTreatedOnSite }"
+                  v-if="item.showWaveformAction"
+                  class="id-waveform-entry"
+                  :class="{
+                    'id-waveform-entry--disabled': !item.waveformEnabled,
+                  }"
+                  @click.stop="emitViewWaveform(item, task)"
                 >
-                  <text v-if="item.isTreatedOnSite" class="id-treated-mark">✓</text>
-                </view>
-                <text class="id-treated-label">
-                  {{ $t('inspectionTask.detail.treatedOnSite') }}
-                </text>
-              </view>
-            </view>
-
-            <!-- 已填写：展示隐患照片、说明与语音 -->
-            <template v-if="item.hasHazardContent">
-              <view v-if="item.photoUrls.length" class="id-hazard-row">
-                <text class="id-hazard-row-label">
-                  {{ $t('inspectionTask.detail.hazardPhotos') }}
-                </text>
-                <view class="id-photo-list">
                   <image
-                    v-for="(photo, photoIndex) in item.photoUrls"
-                    :key="`${item.id}-photo-${photoIndex}`"
-                    class="id-photo"
-                    :src="photo"
-                    mode="aspectFill"
-                    @click="$emit('preview-photos', item.photoUrls, photoIndex)"
+                    class="id-waveform-icon"
+                    src="/static/image/mine/scan/audio-wave.png"
+                    mode="aspectFit"
                   />
                 </view>
-              </view>
-
-              <view v-if="item.treatDesc" class="id-hazard-row">
-                <text class="id-hazard-row-label">
-                  {{ $t('inspectionTask.detail.hazardRemark') }}
+                <text
+                  v-if="item.rightText"
+                  class="id-item-right-txt"
+                  :class="item.rightClass"
+                >
+                  {{ item.rightText }}
                 </text>
-                <text class="id-hazard-row-value">{{ item.treatDesc }}</text>
               </view>
+            </view>
 
-              <view v-if="item.audioList.length" class="id-audio-row">
-                <inspection-detail-audio-chip
-                  v-for="audio in item.audioList"
-                  :key="audio.id"
-                  :audio="audio"
-                  @play="$emit('play-audio', audio)"
-                />
-              </view>
-            </template>
+            <view v-if="!simpleList && item.guide" class="id-item-guide">
+              <text class="id-item-guide-txt">
+                {{ $t('inspectionTask.detail.itemGuide') }}：{{ item.guide }}
+              </text>
+            </view>
 
-            <!-- 未填写且可编辑：展示输入区与操作按钮 -->
-            <template v-else-if="!readOnly">
-              <textarea
-                class="id-abnormal-textarea"
-                :value="item.treatDesc"
-                :placeholder="$t('inspectionTask.detail.completionPlaceholder')"
-                placeholder-class="id-abnormal-placeholder"
-                disabled
-              />
-              <view class="id-abnormal-actions">
-                <view class="id-action-btn">
-                  <uni-icons type="camera-filled" size="18" color="#1677ff" />
-                  <text class="id-action-btn-txt">
-                    {{ $t('inspectionTask.detail.uploadPhoto') }}
+            <view
+              v-if="!simpleList && item.showAbnormalPanel"
+              class="id-abnormal"
+            >
+              <view class="id-abnormal-head">
+                <view class="id-abnormal-title-wrap">
+                  <view class="id-abnormal-dot" />
+                  <text class="id-abnormal-title">
+                    {{ $t('inspectionTask.detail.hazardInfo') }}
                   </text>
                 </view>
-                <view class="id-action-btn">
-                  <uni-icons type="mic-filled" size="18" color="#1677ff" />
-                  <text class="id-action-btn-txt">
-                    {{ $t('inspectionTask.detail.voiceInput') }}
+                <view class="id-treated-check">
+                  <view
+                    class="id-treated-box"
+                    :class="{ 'id-treated-box--checked': item.isTreatedOnSite }"
+                  >
+                    <text v-if="item.isTreatedOnSite" class="id-treated-mark"
+                      >✓</text
+                    >
+                  </view>
+                  <text class="id-treated-label">
+                    {{ $t('inspectionTask.detail.treatedOnSite') }}
                   </text>
                 </view>
               </view>
-            </template>
+
+              <template v-if="item.hasHazardContent">
+                <view v-if="item.photoUrls.length" class="id-hazard-row">
+                  <text class="id-hazard-row-label">
+                    {{ $t('inspectionTask.detail.hazardPhotos') }}
+                  </text>
+                  <view class="id-photo-list">
+                    <image
+                      v-for="(photo, photoIndex) in item.photoUrls"
+                      :key="`${item.id}-photo-${photoIndex}`"
+                      class="id-photo"
+                      :src="photo"
+                      mode="aspectFill"
+                      @click="
+                        $emit('preview-photos', item.photoUrls, photoIndex)
+                      "
+                    />
+                  </view>
+                </view>
+
+                <view v-if="item.treatDesc" class="id-hazard-row">
+                  <text class="id-hazard-row-label">
+                    {{ $t('inspectionTask.detail.hazardRemark') }}
+                  </text>
+                  <text class="id-hazard-row-value">{{ item.treatDesc }}</text>
+                </view>
+
+                <view v-if="item.audioList.length" class="id-audio-row">
+                  <inspection-detail-audio-chip
+                    v-for="audio in item.audioList"
+                    :key="audio.id"
+                    :audio="audio"
+                    @play="$emit('play-audio', audio)"
+                  />
+                </view>
+              </template>
+            </view>
           </view>
+        </template>
+
+        <view v-if="showLossEditor" class="id-loss-editor">
+          <view class="id-loss-row">
+            <text class="id-loss-label">{{
+              $t('inspectionTask.detail.lossExplainerLabel')
+            }}</text>
+            <text class="id-loss-value">{{ lossExplainerName(task) }}</text>
+          </view>
+          <textarea
+            class="id-loss-textarea"
+            :value="task.lossDesc || ''"
+            :placeholder="$t('inspectionTask.lossDescPlaceholder')"
+            placeholder-class="id-loss-placeholder"
+            maxlength="1000"
+            @input="onLossDescInput(task, $event)"
+          />
         </view>
       </view>
     </view>
@@ -140,19 +191,63 @@
 
 <script setup>
 import InspectionDetailAudioChip from './inspection-detail-audio-chip.vue';
+import InspectionDetailItemEditor from './inspection-detail-item-editor.vue';
+import { groupPatrolItemsByPosition } from '../utils/inspection-task-sort.js';
 
-defineProps({
+const props = defineProps({
   tasks: { type: Array, default: () => [] },
+  normalizedTasks: { type: Array, default: () => [] },
   readOnly: { type: Boolean, default: true },
+  editable: { type: Boolean, default: false },
   simpleList: { type: Boolean, default: false },
   embedded: { type: Boolean, default: false },
+  showLossEditor: { type: Boolean, default: false },
+  isS60: { type: Boolean, default: false },
+  isRecording: { type: Boolean, default: false },
+  recordingItemId: { type: [String, Number], default: '' },
 });
 
-const emit = defineEmits(['preview-photos', 'play-audio', 'view-waveform']);
+const emit = defineEmits([
+  'preview-photos',
+  'play-audio',
+  'view-waveform',
+  'open-select',
+  'fetch-opc',
+  'measure-main',
+  'measure-action',
+  'input-change',
+  'input-blur',
+  'toggle-treated',
+  'choose-photo',
+  'remove-photo',
+  'audio-press-start',
+  'audio-press-end',
+  'audio-press-cancel',
+  'switch-select',
+  'loss-desc-change',
+]);
+
+function displayItems(task) {
+  const normalized = props.normalizedTasks.find(row => row.id === task.id);
+  return normalized?.items || [];
+}
+
+function getPositionGroups(task) {
+  return groupPatrolItemsByPosition(task?.taskItemList || []);
+}
 
 function emitViewWaveform(item, task) {
   if (!item?.showWaveformAction) return;
   emit('view-waveform', { item, task });
+}
+
+function lossExplainerName(task) {
+  return task?.lossAccount?.personName || task?.lossAccount?.name || '--';
+}
+
+function onLossDescInput(task, event) {
+  task.lossDesc = event?.detail?.value ?? '';
+  emit('loss-desc-change', task);
 }
 </script>
 
@@ -181,6 +276,25 @@ function emitViewWaveform(item, task) {
 .id-scheme-list--pending .id-item {
   padding-top: 24rpx;
   padding-bottom: 24rpx;
+}
+
+.id-scheme-list--editable .id-item-editor + .id-item-editor {
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.id-position-group + .id-position-group {
+  margin-top: 8rpx;
+}
+
+.id-position-head {
+  padding: 16rpx 24rpx 8rpx;
+  background-color: #f5f5f5;
+}
+
+.id-position-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #666666;
 }
 
 .id-scheme {
@@ -235,12 +349,14 @@ function emitViewWaveform(item, task) {
   align-items: center;
   justify-content: space-between;
   gap: 24rpx;
-  padding: 28rpx 32rpx;
+  padding: 28rpx 32rpx 12rpx;
   box-sizing: border-box;
 }
 
 .id-item--simple {
   justify-content: flex-start;
+  padding-top: 24rpx;
+  padding-bottom: 24rpx;
 }
 
 .id-item-title {
@@ -250,6 +366,16 @@ function emitViewWaveform(item, task) {
   color: #333333;
   line-height: 40rpx;
   word-break: break-all;
+}
+
+.id-item-guide {
+  padding: 0 32rpx 20rpx;
+}
+
+.id-item-guide-txt {
+  font-size: 24rpx;
+  color: #999999;
+  line-height: 34rpx;
 }
 
 .id-item-right {
@@ -266,7 +392,6 @@ function emitViewWaveform(item, task) {
   justify-content: center;
   width: 48rpx;
   height: 48rpx;
-  flex-shrink: 0;
 }
 
 .id-waveform-entry--disabled {
@@ -289,7 +414,7 @@ function emitViewWaveform(item, task) {
 }
 
 .id-right--minor {
-  color: #1677ff;
+  color: #faad14;
 }
 
 .id-right--abnormal {
@@ -309,7 +434,6 @@ function emitViewWaveform(item, task) {
   padding: 24rpx;
   background-color: #f8f8f8;
   border-radius: 12rpx;
-  box-sizing: border-box;
 }
 
 .id-abnormal-head {
@@ -325,7 +449,6 @@ function emitViewWaveform(item, task) {
   flex-direction: row;
   align-items: center;
   gap: 8rpx;
-  min-width: 0;
 }
 
 .id-abnormal-dot {
@@ -333,14 +456,12 @@ function emitViewWaveform(item, task) {
   height: 12rpx;
   border-radius: 50%;
   background-color: #ff4d4f;
-  flex-shrink: 0;
 }
 
 .id-abnormal-title {
   font-size: 28rpx;
   font-weight: 500;
   color: #333333;
-  line-height: 40rpx;
 }
 
 .id-treated-check {
@@ -348,7 +469,6 @@ function emitViewWaveform(item, task) {
   flex-direction: row;
   align-items: center;
   gap: 8rpx;
-  flex-shrink: 0;
 }
 
 .id-treated-box {
@@ -359,7 +479,6 @@ function emitViewWaveform(item, task) {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
   background-color: #ffffff;
 }
 
@@ -371,13 +490,11 @@ function emitViewWaveform(item, task) {
 .id-treated-mark {
   font-size: 20rpx;
   color: #ffffff;
-  line-height: 1;
 }
 
 .id-treated-label {
   font-size: 24rpx;
   color: #666666;
-  line-height: 34rpx;
 }
 
 .id-hazard-row {
@@ -395,7 +512,6 @@ function emitViewWaveform(item, task) {
   flex-shrink: 0;
   font-size: 26rpx;
   color: #666666;
-  line-height: 36rpx;
 }
 
 .id-hazard-row-value {
@@ -403,7 +519,6 @@ function emitViewWaveform(item, task) {
   min-width: 0;
   font-size: 26rpx;
   color: #333333;
-  line-height: 36rpx;
   text-align: right;
   word-break: break-all;
 }
@@ -430,48 +545,39 @@ function emitViewWaveform(item, task) {
   margin-top: 20rpx;
 }
 
-.id-abnormal-textarea {
+.id-loss-editor {
+  padding: 0 32rpx 24rpx;
+}
+
+.id-loss-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.id-loss-label {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.id-loss-value {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.id-loss-textarea {
   width: 100%;
-  min-height: 120rpx;
-  margin-top: 20rpx;
-  padding: 0;
+  min-height: 160rpx;
   font-size: 28rpx;
   color: #333333;
   line-height: 40rpx;
-  background-color: transparent;
-  box-sizing: border-box;
 }
 
-.id-abnormal-placeholder {
+.id-loss-placeholder {
   color: #cccccc;
-  font-size: 28rpx;
-}
-
-.id-abnormal-actions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 20rpx;
-  margin-top: 20rpx;
-}
-
-.id-action-btn {
-  flex: 1;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8rpx;
-  height: 72rpx;
-  border-radius: 36rpx;
-  background-color: #e8f3ff;
-  box-sizing: border-box;
-}
-
-.id-action-btn-txt {
-  font-size: 26rpx;
-  color: #1677ff;
-  line-height: 36rpx;
 }
 
 .id-empty {
@@ -479,3 +585,4 @@ function emitViewWaveform(item, task) {
   background-color: #ffffff;
 }
 </style>
+

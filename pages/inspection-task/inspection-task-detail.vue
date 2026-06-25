@@ -16,7 +16,14 @@
     </view>
 
     <template v-else>
-      <scroll-view scroll-y class="id-scroll" :class="{ 'id-scroll--pending': isPendingDetail }">
+      <scroll-view
+        scroll-y
+        class="id-scroll"
+        :class="{
+          'id-scroll--pending': isPendingDetail,
+          'id-scroll--footer': showSubmitFooter || showScanFooter,
+        }"
+      >
         <inspection-detail-warn-banner
           v-if="hasWarning"
           :message="warnMessage"
@@ -34,13 +41,17 @@
           />
 
           <inspection-detail-scheme-list
-            :tasks="taskList"
-            :read-only="true"
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
+            :read-only="!showLossEditor"
+            :editable="false"
+            :show-loss-editor="showLossEditor"
             simple-list
             embedded
             @preview-photos="previewPhotos"
             @play-audio="playAudio"
             @view-waveform="openWaveform"
+            @loss-desc-change="persistDraft"
           />
         </view>
 
@@ -52,12 +63,30 @@
           />
 
           <inspection-detail-scheme-list
-            :tasks="taskList"
-            :read-only="true"
-            simple-list
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
+            :read-only="!canEditItems"
+            :editable="canEditItems"
+            :simple-list="showSimpleList"
+            :is-s60="isS60"
+            :is-recording="isRecording"
+            :recording-item-id="recordingItemId"
             @preview-photos="previewPhotos"
             @play-audio="playAudio"
             @view-waveform="openWaveform"
+            @open-select="openSelectItem"
+            @fetch-opc="onFetchOpc"
+            @measure-main="onMeasureMain"
+            @measure-action="onMeasureAction"
+            @input-change="onItemInputChange"
+            @input-blur="onItemInputBlur"
+            @toggle-treated="onToggleTreated"
+            @choose-photo="chooseItemPhoto"
+            @remove-photo="removeItemPhoto"
+            @audio-press-start="onAudioPressStart"
+            @audio-press-end="onAudioPressEnd"
+            @audio-press-cancel="onAudioPressCancel"
+            @switch-select="onSwitchSelect"
           />
         </template>
 
@@ -69,7 +98,8 @@
           />
 
           <inspection-detail-scheme-list
-            :tasks="taskList"
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
             :read-only="showSummary"
             @preview-photos="previewPhotos"
             @play-audio="playAudio"
@@ -79,8 +109,15 @@
       </scroll-view>
 
       <inspection-detail-pending-footer
-        v-if="isPendingDetail"
+        v-if="showScanFooter"
         @scan="onScanPatrol"
+      />
+
+      <inspection-detail-submit-footer
+        v-if="showSubmitFooter"
+        :text="submitButtonText"
+        :disabled="submitting"
+        @submit="onSubmit"
       />
     </template>
 
@@ -95,36 +132,73 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import InspectionDetailWarnBanner from './components/inspection-detail-warn-banner.vue';
 import InspectionDetailWarnPopup from './components/inspection-detail-warn-popup.vue';
 import InspectionDetailEquipmentPanel from './components/inspection-detail-equipment-panel.vue';
 import InspectionDetailSchemeList from './components/inspection-detail-scheme-list.vue';
 import InspectionDetailPendingFooter from './components/inspection-detail-pending-footer.vue';
+import InspectionDetailSubmitFooter from './components/inspection-detail-submit-footer.vue';
 import { useInspectionDetailPage } from './composables/use-inspection-detail-page.js';
 
+const { t } = useI18n();
 const pageApi = useInspectionDetailPage();
 
 const {
   pageLoading,
+  submitting,
   equipmentView,
+  rawTaskList,
   taskList,
   summaryView,
   showSummary,
   isLossDetail,
   isPendingDetail,
+  canEditItems,
+  showSimpleList,
+  showLossEditor,
+  showSubmitFooter,
+  showScanFooter,
   navTitle,
   hasWarning,
   warnLevel,
   warnMessage,
   warnPopupShow,
   warnPopupData,
+  isS60,
+  isRecording,
+  recordingItemId,
   initInspectionDetailPage,
+  destroyInspectionDetailPage,
   openWarningPopup,
   previewPhotos,
   playAudio,
   onScanPatrol,
   openWaveform,
+  openSelectItem,
+  onItemInputChange,
+  onItemInputBlur,
+  onFetchOpc,
+  onToggleTreated,
+  onSwitchSelect,
+  chooseItemPhoto,
+  removeItemPhoto,
+  onAudioPressStart,
+  onAudioPressEnd,
+  onAudioPressCancel,
+  onMeasureMain,
+  onMeasureAction,
+  onSubmit,
+  persistDraft,
 } = pageApi;
+
+const submitButtonText = computed(() => {
+  if (isLossDetail.value) {
+    return t('common.submit');
+  }
+  return submitting.value ? t('common.submitting') : t('common.submit');
+});
 
 function goBack() {
   uni.navigateBack({
@@ -132,7 +206,10 @@ function goBack() {
   });
 }
 
-inspectionDetailPageApi.initInspectionDetailPage = pageApi.initInspectionDetailPage;
+inspectionDetailPageApi.initInspectionDetailPage =
+  pageApi.initInspectionDetailPage;
+inspectionDetailPageApi.destroyInspectionDetailPage =
+  pageApi.destroyInspectionDetailPage;
 </script>
 
 <script>
@@ -142,6 +219,9 @@ const inspectionDetailPageApi = {};
 export default {
   onLoad(options) {
     inspectionDetailPageApi.initInspectionDetailPage?.(options);
+  },
+  onUnload() {
+    inspectionDetailPageApi.destroyInspectionDetailPage?.();
   },
 };
 </script>
@@ -182,6 +262,10 @@ export default {
   background-color: #f5f5f5;
 }
 
+.id-scroll--footer {
+  padding-bottom: 8rpx;
+}
+
 .id-loss-card {
   margin-bottom: 16rpx;
   background-color: #ffffff;
@@ -189,10 +273,10 @@ export default {
   box-sizing: border-box;
 }
 
-/* u-popup 默认 flex:1，在页面 flex 列布局中会撑出底部空白 */
 :deep(.u-popup) {
   flex: none !important;
   height: 0;
   overflow: visible;
 }
 </style>
+

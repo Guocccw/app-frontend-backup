@@ -7,7 +7,11 @@ export function unwrapApiData(res) {
 
 function toNumberArray(list) {
   if (!Array.isArray(list)) return [];
-  return list.map(item => Number(item)).filter(num => Number.isFinite(num));
+  // 保持与 categories 等长，避免过滤后 series 与 xAxis 点数不一致引发 ECharts 内部异常
+  return list.map(item => {
+    const num = Number(item);
+    return Number.isFinite(num) ? num : null;
+  });
 }
 
 function toCategoryArray(list) {
@@ -87,7 +91,9 @@ export function readWaveformPayloadFromStorage(key) {
 
 export function hasChartData(payload) {
   const chart = normalizeVibraChartPayload(payload);
-  return chart.waveform.values.length > 0 || chart.spectrum.values.length > 0;
+  const hasWaveform = chart.waveform.values.some(value => Number.isFinite(value));
+  const hasSpectrum = chart.spectrum.values.some(value => Number.isFinite(value));
+  return hasWaveform || hasSpectrum;
 }
 
 export function writeWaveformPayloadToStorage(key, payload) {

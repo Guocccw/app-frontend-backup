@@ -1,32 +1,69 @@
 <template>
-  <view
-    class="id-equipment"
-    :class="{
-      'id-equipment--embedded': embedded,
-      'id-equipment--pending': variant === 'pending',
-    }"
-  >
+  <view class="id-equipment" :class="equipmentClasses">
     <view class="id-equipment-top">
-      <image
-        class="id-equipment-photo"
-        :src="equipment.photoUrl"
-        mode="aspectFill"
-      />
+      <view v-if="equipment.hasMedia" class="id-equipment-media">
+        <swiper
+          class="id-equipment-swiper"
+          circular
+          :indicator-dots="equipment.mediaList.length > 1"
+          indicator-color="rgba(255,255,255,0.45)"
+          indicator-active-color="#ffffff"
+        >
+          <swiper-item
+            v-for="(media, index) in equipment.mediaList"
+            :key="`${media.type}-${index}`"
+          >
+            <image
+              v-if="media.type === 'image'"
+              class="id-equipment-media-item"
+              :src="media.url"
+              mode="aspectFill"
+              @click="previewImage(media.url)"
+            />
+            <view
+              v-else
+              class="id-equipment-media-item id-equipment-media-item--video"
+              @click="openVideo(media.url)"
+            >
+              <video
+                class="id-equipment-video"
+                :src="media.url"
+                :controls="false"
+                :show-center-play-btn="false"
+                object-fit="cover"
+              />
+              <view class="id-equipment-video-mask">
+                <u-icon name="play-circle" size="48rpx" color="#ffffff" />
+              </view>
+            </view>
+          </swiper-item>
+        </swiper>
+      </view>
+
       <view class="id-equipment-main">
         <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
         <view v-if="variant !== 'pending'" class="id-equipment-divider" />
-        <view v-if="variant === 'pending'" class="id-pending-run-state">
-          <text class="id-status-label">{{ $t('inspectionTask.detail.runStateLabel') }}</text>
-          <text
-            class="id-status-value"
-            :class="`id-status-value--${equipment.runStateClass}`"
-          >
-            {{ equipment.runStateText }}
+        <view v-if="variant === 'pending'" class="id-pending-meta">
+          <text v-if="equipment.modelText" class="id-equipment-model">
+            {{ $t('inspectionTask.detail.modelSpec') }}：{{ equipment.modelText }}
           </text>
+          <view class="id-pending-run-state">
+            <text class="id-status-label">
+              {{ $t('inspectionTask.detail.deviceStatus') }}：
+            </text>
+            <text
+              class="id-status-value"
+              :class="`id-status-value--${equipment.runStateClass}`"
+            >
+              {{ equipment.runStateText }}
+            </text>
+          </view>
         </view>
         <view v-else-if="summary" class="id-status-grid">
           <view class="id-status-col">
-            <text class="id-status-label">{{ $t('inspectionTask.detail.runStateLabel') }}</text>
+            <text class="id-status-label">{{
+              $t('inspectionTask.detail.runStateLabel')
+            }}</text>
             <text
               class="id-status-value"
               :class="`id-status-value--${equipment.runStateClass}`"
@@ -35,13 +72,17 @@
             </text>
           </view>
           <view class="id-status-col">
-            <text class="id-status-label">{{ $t('inspectionTask.detail.resultLabel') }}</text>
+            <text class="id-status-label">{{
+              $t('inspectionTask.detail.resultLabel')
+            }}</text>
             <text class="id-status-value" :class="summary.resultClass">
               {{ summary.resultText }}
             </text>
           </view>
           <view class="id-status-col">
-            <text class="id-status-label">{{ $t('inspectionTask.detail.approveLabel') }}</text>
+            <text class="id-status-label">{{
+              $t('inspectionTask.detail.approveLabel')
+            }}</text>
             <text class="id-status-value id-status-value--default">
               {{ summary.approveText }}
             </text>
@@ -53,47 +94,101 @@
     <view v-if="summary" class="id-meta-list">
       <template v-if="variant === 'loss'">
         <view class="id-meta-row">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.inspectorLabel') }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.inspectorLabel')
+          }}</text>
           <text class="id-meta-value">{{ summary.inspector }}</text>
         </view>
         <view class="id-meta-row">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.lossExplainerLabel') }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.lossExplainerLabel')
+          }}</text>
           <text class="id-meta-value">{{ summary.lossExplainer }}</text>
         </view>
         <view class="id-meta-row">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.scheduleStartLabel') }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.scheduleStartLabel')
+          }}</text>
           <text class="id-meta-value">{{ summary.scheduleStartTime }}</text>
         </view>
         <view class="id-meta-row">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.scheduleEndLabel') }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.scheduleEndLabel')
+          }}</text>
           <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
         </view>
         <view class="id-meta-row id-meta-row--desc">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.lossDescLabel') }}</text>
-          <text class="id-meta-value id-meta-value--desc">{{ summary.lossDesc }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.lossDescLabel')
+          }}</text>
+          <text class="id-meta-value id-meta-value--desc">{{
+            summary.lossDesc
+          }}</text>
         </view>
       </template>
       <template v-else>
         <view class="id-meta-row">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.inspectorLabel') }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.inspectorLabel')
+          }}</text>
           <text class="id-meta-value">{{ summary.inspector }}</text>
         </view>
         <view class="id-meta-row">
-          <text class="id-meta-label">{{ $t('inspectionTask.detail.inspectTimeLabel') }}</text>
+          <text class="id-meta-label">{{
+            $t('inspectionTask.detail.inspectTimeLabel')
+          }}</text>
           <text class="id-meta-value">{{ summary.inspectTime }}</text>
         </view>
       </template>
+    </view>
+
+    <view v-if="videoPreviewShow" class="id-video-preview" @click="closeVideo">
+      <video
+        class="id-video-preview-player"
+        :src="videoPreviewUrl"
+        controls
+        autoplay
+        object-fit="contain"
+        @click.stop
+      />
     </view>
   </view>
 </template>
 
 <script setup>
-defineProps({
+import { computed, ref } from 'vue';
+
+const props = defineProps({
   equipment: { type: Object, required: true },
   summary: { type: Object, default: null },
   variant: { type: String, default: 'default' },
   embedded: { type: Boolean, default: false },
 });
+
+const videoPreviewShow = ref(false);
+const videoPreviewUrl = ref('');
+
+const equipmentClasses = computed(() => ({
+  'id-equipment--embedded': props.embedded,
+  'id-equipment--pending': props.variant === 'pending',
+  'id-equipment--with-media': props.equipment?.hasMedia,
+}));
+
+function previewImage(url) {
+  if (!url) return;
+  uni.previewImage({ urls: [url], current: url });
+}
+
+function openVideo(url) {
+  if (!url) return;
+  videoPreviewUrl.value = url;
+  videoPreviewShow.value = true;
+}
+
+function closeVideo() {
+  videoPreviewShow.value = false;
+  videoPreviewUrl.value = '';
+}
 </script>
 
 <style lang="scss" scoped>
@@ -111,10 +206,6 @@ defineProps({
   padding-bottom: 32rpx;
 }
 
-.id-pending-run-state {
-  margin-top: 16rpx;
-}
-
 .id-equipment-top {
   display: flex;
   flex-direction: row;
@@ -124,17 +215,65 @@ defineProps({
   box-sizing: border-box;
 }
 
-.id-equipment-photo {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 8rpx;
-  flex-shrink: 0;
+.id-equipment--with-media .id-equipment-top {
+  flex-direction: column;
+}
+
+.id-equipment-media {
+  width: 100%;
+}
+
+.id-equipment-swiper {
+  width: 100%;
+  height: 280rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.id-equipment-media-item {
+  width: 100%;
+  height: 280rpx;
   background-color: #f0f0f0;
+}
+
+.id-equipment-media-item--video {
+  position: relative;
+}
+
+.id-equipment-video {
+  width: 100%;
+  height: 100%;
+}
+
+.id-equipment-video-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.18);
+}
+
+.id-pending-meta {
+  margin-top: 16rpx;
+}
+
+.id-equipment-model {
+  display: block;
+  font-size: 26rpx;
+  color: #666666;
+  line-height: 38rpx;
+  word-break: break-all;
+}
+
+.id-pending-run-state {
+  margin-top: 12rpx;
 }
 
 .id-equipment-main {
   flex: 1;
   min-width: 0;
+  width: 100%;
 }
 
 .id-equipment-title {
@@ -237,5 +376,20 @@ defineProps({
 
 .id-meta-value--desc {
   line-height: 44rpx;
+}
+
+.id-video-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 10090;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.88);
+}
+
+.id-video-preview-player {
+  width: 100%;
+  height: 56vh;
 }
 </style>
