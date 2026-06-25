@@ -42,7 +42,7 @@ defineEmits(['status-click']);
   flex-direction: column;
   border-radius: 28rpx;
   border: 1px solid #FFF;
-  background: #ffffff66;
+  background: linear-gradient(95deg, #ffffff99 31.53%, #ebf1ff99 88.27%);
   box-shadow: none;
   height: 248rpx;
   flex-shrink: 0;
