@@ -1,15 +1,15 @@
-import { $t } from '@/locale/index.js';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import {
   BUG_REPORT_BUSINESS_KEY,
   BUG_REPORT_PAGE_KEY,
-  BUG_REPAIR_TYPE_CODE_BY_LABEL,
-  BUG_REPAIR_TYPE_LABEL,
-  MAJOR_CODE_BY_LABEL,
-  MAJOR_LABEL,
-  PROCESS_MODE_CODE_BY_LABEL,
-  PROCESS_MODE_LABEL,
   enumLabel,
+  getBugRepairTypeCodeByLabel,
+  getBugRepairTypeLabelMap,
+  getMajorCodeByLabel,
+  getMajorLabelMap,
+  getProcessModeCodeByLabel,
+  getProcessModeLabelMap,
   isDealedProcessMode,
 } from './bug-report-enum.js';
 
@@ -96,18 +96,19 @@ export const actWorkflowButton = async ({
 
 /** 审核表单默认值：待审核节点进入时与 bugverify 一致 */
 export const createDefaultAuditForm = raw => {
-  const status = String(raw?.status || '').toUpperCase();
-  const processMethod = enumLabel(raw?.processMode, PROCESS_MODE_LABEL);
+  const processModeLabelMap = getProcessModeLabelMap();
+  const bugRepairTypeLabelMap = getBugRepairTypeLabelMap();
+  const majorLabelMap = getMajorLabelMap();
+  const processMethod = enumLabel(raw?.processMode, processModeLabelMap);
   const repairType =
-    enumLabel(raw?.bugRepairType, BUG_REPAIR_TYPE_LABEL) || '维修';
+    enumLabel(raw?.bugRepairType, bugRepairTypeLabelMap) ||
+    $t('ehs.hiddenDanger.processing.repairTypeRepair');
   return {
     processMethod: processMethod || '',
     repairType:
-      BUG_REPAIR_TYPE_CODE_BY_LABEL[repairType] ||
-      raw?.bugRepairType ||
-      'WEIXIU',
+      getBugRepairTypeCodeByLabel(repairType) || raw?.bugRepairType || 'WEIXIU',
     specialty:
-      MAJOR_CODE_BY_LABEL[enumLabel(raw?.major, MAJOR_LABEL)] ||
+      getMajorCodeByLabel(enumLabel(raw?.major, majorLabelMap)) ||
       raw?.major ||
       'JIXIE',
     faultInfo:
@@ -130,16 +131,16 @@ export const applyAuditFormToReport = (
   faultList = null
 ) => {
   const processMode =
-    PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod] ||
+    getProcessModeCodeByLabel(auditForm.processMethod) ||
     raw.processMode ||
     null;
   const bugRepairType =
     auditForm.repairType ||
-    BUG_REPAIR_TYPE_CODE_BY_LABEL[auditForm.repairTypeLabel] ||
+    getBugRepairTypeCodeByLabel(auditForm.repairTypeLabel) ||
     raw.bugRepairType;
   const major =
     auditForm.specialty ||
-    MAJOR_CODE_BY_LABEL[auditForm.specialtyLabel] ||
+    getMajorCodeByLabel(auditForm.specialtyLabel) ||
     raw.major;
   const dealed = isDealedProcessMode(processMode);
   const resolvedFaultList = Array.isArray(faultList)
@@ -170,19 +171,34 @@ export const applyAuditFormToReport = (
 
 /** 校验审核必填项，对齐 bugverify.validData */
 export const validateAuditPayload = (auditForm, leadingAccount) => {
-  const processMode = PROCESS_MODE_CODE_BY_LABEL[auditForm.processMethod];
+  const processMode = getProcessModeCodeByLabel(auditForm.processMethod);
   if (!processMode) {
-    return { ok: false, message: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.fa43fa') };
+    return {
+      ok: false,
+      message: $t(
+        'ehs.hiddenDanger.processing.selectMethodRequired'
+      ),
+    };
   }
   if (
     !isDealedProcessMode(processMode) &&
     !leadingAccount?.id &&
     !auditForm.maintLeader
   ) {
-    return { ok: false, message: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportWorkflow.ebcdc5') };
+    return {
+      ok: false,
+      message: $t(
+        'ehs.hiddenDanger.workflow.selectMaintLeaderRequired'
+      ),
+    };
   }
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
-    return { ok: false, message: $t('ehs.hiddenDanger.hiddenDangerManageHiddenDangerProcessing.ec9266') };
+    return {
+      ok: false,
+      message: $t(
+        'ehs.hiddenDanger.processing.selectRepairTypeRequired'
+      ),
+    };
   }
   return { ok: true };
 };
@@ -300,6 +316,23 @@ export const getSubmitReportWorkflowButton = workFlowDef => {
   return getWorkflowButtons(workFlowDef).find(
     btn => getWorkflowActionKind(btn?.operateVal) === 'approve'
   );
+};
+
+/** 登记页底部主按钮文案：发起节点后端可能返回英文 Initiate，前端统一展示「保存」 */
+export const getSubmitReportButtonLabel = btn => {
+  if (!btn) {
+    return '';
+  }
+  const operateVal = String(btn.operateVal || '');
+  const operateName = String(btn.operateName || '');
+  if (
+    operateVal === 'faqi' ||
+    /^initiate$/i.test(operateName) ||
+    operateName.includes('发起')
+  ) {
+    return $t('ehs.hiddenDanger.add.save');
+  }
+  return $t('ehs.hiddenDanger.add.submitReport');
 };
 
 /** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */

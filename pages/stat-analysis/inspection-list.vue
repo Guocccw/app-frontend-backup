@@ -1,33 +1,53 @@
 <template>
   <view class="il-page">
-    <view class="il-header app-gradient-header il-header--gap">
+    <view class="il-header il-header--gap">
       <custom-nav-bar
-        :title="$t('device.inspectionListTitle')"
+        :title="$t('statAnalysis.inspectionListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#ffffff"
+        tint-color="#1f1f1f"
         :blur="false"
         @back="goBack"
       />
 
       <view class="il-search-row">
         <view class="il-search-box">
-          <u-icon class="il-search-icon" name="search" size="32rpx" color="#999999" />
+          <image
+            class="il-search-icon"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
+          />
           <input
             v-model="searchKeyword"
             class="il-search-input"
             type="text"
             confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            :placeholder="$t('statAnalysis.inspectionSearchPlaceholder')"
             placeholder-class="il-search-ph"
             @confirm="onSearchConfirm"
           />
-          <view class="il-search-btn" hover-class="il-search-btn--active" :hover-stay-time="100" @click="onSearchConfirm">
-            <text class="il-search-btn-txt">{{ $t('device.repairSearch') }}</text>
+          <view
+            class="il-search-btn"
+            hover-class="il-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
+            <text class="il-search-btn-txt">{{
+              $t('statAnalysis.repairSearch')
+            }}</text>
           </view>
         </view>
-        <view class="il-scan-wrap" hover-class="il-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="il-scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" />
+        <view
+          class="il-scan-wrap"
+          hover-class="il-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="il-scan-icon"
+            src="/static/image/stat-analysis/scan-code.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
@@ -49,110 +69,141 @@
     </view>
 
     <view class="il-body">
-      <scroll-view
-        class="il-list-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore"
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="il-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.repairNoMore')"
+        @query="queryList"
       >
+        <template #empty>
+          <view class="il-empty">
+            <u-empty
+              mode="list"
+              :text="$t('statAnalysis.inspectionEmptyList')"
+              margin-top="80"
+            />
+          </view>
+        </template>
+
         <view class="il-list-pad">
-          <view v-if="loading" class="loading-wrap">
-            <u-loading-icon mode="circle" size="40" />
-          </view>
-
-          <view v-else-if="recordList.length === 0" class="il-empty">
-            <u-empty mode="list" :text="$t('device.inspectionEmptyList')" margin-top="80" />
-          </view>
-
-          <template v-else>
-            <view
-              v-for="item in recordList"
-              :key="item.id"
-              class="il-card"
-              hover-class="il-card--hover"
-              :hover-stay-time="100"
-              @click="onCardClick(item)"
-            >
-              <view class="il-card-head">
-                <view class="il-card-title-wrap">
-                  <text v-if="item.overdue" class="il-overdue-tag">【{{ $t('device.inspectionOverdueTag') }}】</text>
-                  <text class="il-card-title">{{ item.equipmentTitle }}</text>
-                  <text v-if="item.categoryTag" class="il-category-tag">{{ item.categoryTag }}</text>
-                </view>
-                <view v-if="item.showStatusTag" class="il-tag" :class="item.statusTagClass">
-                  <text class="il-tag-txt">{{ item.statusLabel }}</text>
-                </view>
+          <view
+            v-for="item in recordList"
+            :key="item.id"
+            class="il-card"
+            hover-class="il-card--hover"
+            :hover-stay-time="100"
+            @click="onCardClick(item)"
+          >
+            <view class="il-card-head">
+              <view class="il-card-title-wrap">
+                <text v-if="item.overdue" class="il-overdue-tag"
+                  >【{{ $t('statAnalysis.inspectionOverdueTag') }}】</text
+                >
+                <text class="il-card-title">{{ item.equipmentTitle }}</text>
+                <text v-if="item.categoryTag" class="il-category-tag">{{
+                  item.categoryTag
+                }}</text>
               </view>
-
-              <view class="il-card-row">
-                <text class="il-row-label">{{ $t('device.inspectionPlannedInspector') }}</text>
-                <view class="il-row-value-wrap">
-                  <text class="il-row-value">{{ getPersonDisplay(item, 'planned') }}</text>
-                  <view
-                    v-if="shouldShowPersonExpand(item, 'planned')"
-                    class="il-row-expand"
-                    hover-class="il-row-expand--hover"
-                    :hover-stay-time="100"
-                    @click.stop="togglePersonExpand(item.id, 'planned')"
-                  >
-                    <u-icon name="arrow-right-double" size="28rpx" color="#1677ff" />
-                  </view>
-                </view>
-              </view>
-
-              <view class="il-card-row">
-                <text class="il-row-label">{{ $t('device.inspectionActualInspector') }}</text>
-                <view class="il-row-value-wrap">
-                  <text class="il-row-value">{{ getPersonDisplay(item, 'actual') }}</text>
-                  <view
-                    v-if="shouldShowPersonExpand(item, 'actual')"
-                    class="il-row-expand"
-                    hover-class="il-row-expand--hover"
-                    :hover-stay-time="100"
-                    @click.stop="togglePersonExpand(item.id, 'actual')"
-                  >
-                    <u-icon name="arrow-right-double" size="28rpx" color="#1677ff" />
-                  </view>
-                </view>
-              </view>
-
-              <view class="il-card-row">
-                <text class="il-row-label">{{ $t('device.inspectionPlannedTime') }}</text>
-                <text class="il-row-value">{{ item.plannedTimeText }}</text>
-              </view>
-
-              <view class="il-card-row">
-                <text class="il-row-label">{{ $t('device.inspectionFinishTime') }}</text>
-                <text class="il-row-value">{{ item.finishTimeText }}</text>
+              <view
+                v-if="item.showStatusTag"
+                class="il-tag"
+                :class="item.statusTagClass"
+              >
+                <text class="il-tag-txt">{{ item.statusLabel }}</text>
               </view>
             </view>
 
-            <view v-if="recordList.length" class="il-load-more">
-              <text v-if="noMore" class="il-load-more-txt">{{ $t('device.repairNoMore') }}</text>
-              <text v-else-if="loadMoreLoading" class="il-load-more-txt">{{ $t('device.repairLoadingMore') }}</text>
+            <view class="il-card-row">
+              <text class="il-row-label">{{
+                $t('statAnalysis.inspectionPlannedInspector')
+              }}</text>
+              <view class="il-row-value-wrap">
+                <text class="il-row-value">{{
+                  getPersonDisplay(item, 'planned')
+                }}</text>
+                <view
+                  v-if="shouldShowPersonToggle(item, 'planned')"
+                  class="il-row-expand"
+                  hover-class="il-row-expand--hover"
+                  :hover-stay-time="100"
+                  @click.stop="togglePersonExpand(item.id, 'planned')"
+                >
+                  <image
+                    class="il-row-expand-icon"
+                    :src="getPersonToggleIcon(item, 'planned')"
+                    mode="aspectFit"
+                  />
+                </view>
+              </view>
             </view>
-          </template>
+
+            <view class="il-card-row">
+              <text class="il-row-label">{{
+                $t('statAnalysis.inspectionActualInspector')
+              }}</text>
+              <view class="il-row-value-wrap">
+                <text class="il-row-value">{{
+                  getPersonDisplay(item, 'actual')
+                }}</text>
+                <view
+                  v-if="shouldShowPersonToggle(item, 'actual')"
+                  class="il-row-expand"
+                  hover-class="il-row-expand--hover"
+                  :hover-stay-time="100"
+                  @click.stop="togglePersonExpand(item.id, 'actual')"
+                >
+                  <image
+                    class="il-row-expand-icon"
+                    :src="getPersonToggleIcon(item, 'actual')"
+                    mode="aspectFit"
+                  />
+                </view>
+              </view>
+            </view>
+
+            <view class="il-card-row">
+              <text class="il-row-label">{{
+                $t('statAnalysis.inspectionPlannedTime')
+              }}</text>
+              <text class="il-row-value">{{ item.plannedTimeText }}</text>
+            </view>
+
+            <view class="il-card-row">
+              <text class="il-row-label">{{
+                $t('statAnalysis.inspectionFinishTime')
+              }}</text>
+              <text class="il-row-value">{{ item.finishTimeText }}</text>
+            </view>
+          </view>
         </view>
-      </scroll-view>
+      </z-paging>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import ZPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
-import { useStatQuery, STAT_INSPECTION_LIST_CONTEXT_KEY } from './composables/use-stat-query.js';
+import {
+  useStatQuery,
+  STAT_INSPECTION_LIST_CONTEXT_KEY,
+} from './composables/use-stat-query.js';
 import {
   buildInspectionSearchRequest,
   normalizeInspectionItem,
   parseInspectionRows,
+  parseInspectionTotal,
 } from './utils/inspection-search.js';
 
 const PERSON_DISPLAY_MAX = 8;
@@ -162,24 +213,52 @@ const userStore = userInfoStore();
 const statQuery = useStatQuery();
 const { dateRange, selectedObject, curSpan, currentDate } = statQuery;
 
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () =>
+    userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+);
 
 const searchKeyword = ref('');
 const activeTabKey = ref('pending');
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const recordList = ref([]);
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const refresherTriggered = ref(false);
-const currentPage = ref(0);
 const pageSize = 15;
 const expandedPersonKeys = ref({});
 
+function getPagingInstance() {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+}
+
+/** 刷新列表；ref 未就绪时通过 key 重建组件触发首屏加载 */
+function reloadPaging() {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+}
+
+function completePaging(rows, total) {
+  const paging = pagingRef.value;
+  if (!paging) return;
+  if (total >= 0 && typeof paging.completeByTotal === 'function') {
+    paging.completeByTotal(rows, total);
+  } else if (typeof paging.complete === 'function') {
+    paging.complete(rows);
+  }
+}
+
 const tabs = computed(() => [
-  { key: 'all', label: t('device.taskStatAllScope') },
-  { key: 'pending', label: t('device.taskStatPendingInspection') },
-  { key: 'missed', label: t('device.taskStatMissedInspection') },
-  { key: 'done', label: t('device.taskStatInspected') },
+  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'pending', label: t('statAnalysis.taskStatPendingInspection') },
+  { key: 'missed', label: t('statAnalysis.taskStatMissedInspection') },
+  { key: 'done', label: t('statAnalysis.taskStatInspected') },
 ]);
 
 function goBack() {
@@ -200,10 +279,16 @@ function isPersonExpanded(id, field) {
   return !!expandedPersonKeys.value[getPersonExpandKey(id, field)];
 }
 
-function shouldShowPersonExpand(item, field) {
+function shouldShowPersonToggle(item, field) {
   const text = getPersonField(item, field);
   if (!text || text === '--') return false;
-  return text.length > PERSON_DISPLAY_MAX && !isPersonExpanded(item.id, field);
+  return text.length > PERSON_DISPLAY_MAX;
+}
+
+function getPersonToggleIcon(item, field) {
+  return isPersonExpanded(item.id, field)
+    ? '/static/image/stat-analysis/chevron-collapse.png'
+    : '/static/image/stat-analysis/chevron-expand.png';
 }
 
 function getPersonDisplay(item, field) {
@@ -223,23 +308,14 @@ function togglePersonExpand(id, field) {
   };
 }
 
-async function fetchList(isRefresh = false) {
+async function queryList(pageNo, pageSizeParam) {
   if (!orgId.value) {
-    recordList.value = [];
-    noMore.value = true;
+    completePaging([], 0);
     return;
   }
 
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
+  if (pageNo === 1) {
     expandedPersonKeys.value = {};
-  }
-
-  if (isRefresh || currentPage.value === 0) {
-    loading.value = true;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
@@ -251,50 +327,41 @@ async function fetchList(isRefresh = false) {
         dateRange: dateRange.value,
         selectedObject: selectedObject.value,
       },
-      currentPage.value,
-      pageSize,
+      pageNo - 1,
+      pageSizeParam
     );
 
     if (!request) {
-      recordList.value = [];
-      noMore.value = true;
+      completePaging([], 0);
       return;
     }
 
     const res = await API.statAnalysis.searchPatrolTasks(request);
-    const rows = parseInspectionRows(res).map(item => normalizeInspectionItem(item, t));
-
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = rows;
-    } else {
-      recordList.value = [...recordList.value, ...rows];
-    }
-
-    noMore.value = rows.length < pageSize;
-    if (!noMore.value) {
-      currentPage.value += 1;
-    }
+    const rows = parseInspectionRows(res).map(item =>
+      normalizeInspectionItem(item, t)
+    );
+    completePaging(rows, parseInspectionTotal(res));
   } catch (error) {
     console.error('[巡检列表] 加载失败:', error);
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = [];
+    uni.showToast({
+      title: t('statAnalysis.inspectionLoadListFailed'),
+      icon: 'none',
+    });
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
     }
-    noMore.value = true;
-    uni.showToast({ title: t('device.inspectionLoadListFailed'), icon: 'none' });
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
   }
 }
 
 function onTabChange(key) {
   if (activeTabKey.value === key) return;
   activeTabKey.value = key;
-  fetchList(true);
+  reloadPaging();
 }
 
 function onSearchConfirm() {
-  fetchList(true);
+  reloadPaging();
 }
 
 function onScanTap() {
@@ -302,7 +369,7 @@ function onScanTap() {
     scanType: ['qrCode', 'barCode'],
     success: res => {
       searchKeyword.value = res.result || '';
-      fetchList(true);
+      reloadPaging();
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
@@ -310,22 +377,6 @@ function onScanTap() {
       }
     },
   });
-}
-
-function onPullRefresh() {
-  refresherTriggered.value = true;
-  fetchList(true).finally(() => {
-    refresherTriggered.value = false;
-  });
-}
-
-function onRefreshRestore() {
-  refresherTriggered.value = false;
-}
-
-function loadMore() {
-  if (loading.value || loadMoreLoading.value || noMore.value) return;
-  fetchList(false);
 }
 
 function onCardClick(item) {
@@ -360,11 +411,24 @@ function readInspectionListContext() {
   uni.removeStorageSync(STAT_INSPECTION_LIST_CONTEXT_KEY);
 }
 
-onLoad(options => {
+function initInspectionListPage(options) {
   applyRouteOptions(options || {});
   readInspectionListContext();
-  fetchList(true);
-});
+  listReady.value = true;
+}
+
+inspectionListPageApi.initInspectionListPage = initInspectionListPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const inspectionListPageApi = {};
+
+export default {
+  onLoad(options) {
+    inspectionListPageApi.initInspectionListPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -379,9 +443,26 @@ onLoad(options => {
 
 .il-header {
   flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
-    padding-bottom: 24rpx;
+    padding-bottom: 8rpx;
   }
 }
 
@@ -409,6 +490,8 @@ onLoad(options => {
 
 .il-search-icon {
   flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
   margin-right: 12rpx;
 }
 
@@ -475,6 +558,8 @@ onLoad(options => {
   height: 88rpx;
   padding: 0 24rpx;
   box-sizing: border-box;
+  width: 100%;
+  // justify-content: center;
 }
 
 .il-tab {
@@ -485,17 +570,18 @@ onLoad(options => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .il-tab-txt {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #999999;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .il-tab--active .il-tab-txt {
-  color: #ffffff;
+  color: #333333;
   font-weight: 600;
 }
 
@@ -503,11 +589,11 @@ onLoad(options => {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 48rpx;
+  width: 56rpx;
   height: 6rpx;
-  background-color: #ffffff;
+  background-color: #333333;
   border-radius: 6rpx;
 }
 
@@ -524,7 +610,7 @@ onLoad(options => {
   overflow: hidden;
 }
 
-.il-list-scroll {
+.il-list-paging {
   flex: 1;
   width: 100%;
   height: 100%;
@@ -536,7 +622,6 @@ onLoad(options => {
   box-sizing: border-box;
 }
 
-.loading-wrap,
 .il-empty {
   display: flex;
   align-items: center;
@@ -545,12 +630,18 @@ onLoad(options => {
 }
 
 .il-card {
+  position: relative;
+  overflow: hidden;
   background-color: #ffffff;
-  border-radius: 16rpx;
-  padding: 28rpx 24rpx 24rpx;
+  border-radius: 24rpx;
+  padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
 }
 
 .il-card--hover {
@@ -563,7 +654,7 @@ onLoad(options => {
   align-items: flex-start;
   justify-content: space-between;
   gap: 16rpx;
-  margin-bottom: 20rpx;
+  margin-bottom: 16rpx;
 }
 
 .il-card-title-wrap {
@@ -579,7 +670,7 @@ onLoad(options => {
   flex-shrink: 0;
   font-size: 28rpx;
   font-weight: 600;
-  color: #ff4d4f;
+  color: #ff5252;
   line-height: 44rpx;
 }
 
@@ -611,10 +702,10 @@ onLoad(options => {
 }
 
 .il-tag--done {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
 
   .il-tag-txt {
-    color: #666666;
+    color: #999999;
   }
 }
 
@@ -638,7 +729,7 @@ onLoad(options => {
   flex-shrink: 0;
   width: 168rpx;
   font-size: 26rpx;
-  color: #999999;
+  color: #888888;
   line-height: 38rpx;
 }
 
@@ -655,7 +746,7 @@ onLoad(options => {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #666666;
+  color: #333333;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -669,17 +760,12 @@ onLoad(options => {
   justify-content: center;
 }
 
+.il-row-expand-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
 .il-row-expand--hover {
   opacity: 0.75;
-}
-
-.il-load-more {
-  padding: 16rpx 0 8rpx;
-  text-align: center;
-}
-
-.il-load-more-txt {
-  font-size: 24rpx;
-  color: #999999;
 }
 </style>

@@ -669,14 +669,42 @@
         "navigationBarTitleText": "",
         "disableScroll": true
       }
-	},
-	{
-		"path": "pages/stat-analysis/work-order-list/work-order-list",
-		"style": {
-			"navigationBarTitleText": "",
-			"disableScroll": true
-		}
-	}
+    },
+    {
+      "path": "pages/stat-analysis/work-order-list/work-order-list",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/inspection-task",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/inspection-task-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/waveform-spectrum-analysis/waveform-spectrum-analysis",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/inspection-task/inspection-measure-capture/inspection-measure-capture",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    }
   ],
   "tabBar": {
     "color": "#7D8BBB",
@@ -729,3 +757,4 @@
     "navigationStyle": "custom"
   }
 }
+

@@ -1,5 +1,11 @@
 <template>
-  <u-popup :show="show" mode="bottom" round="0" :close-on-click-overlay="false" @close="onCancel">
+  <u-popup
+    :show="show"
+    mode="bottom"
+    round="0"
+    :close-on-click-overlay="false"
+    @close="onCancel"
+  >
     <view class="fip">
       <view class="fip-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
@@ -8,7 +14,11 @@
           class="fip-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.2daa96')"
+          :placeholder="
+            $t(
+              'ehs.hiddenDanger.faultInfoPicker.searchPlaceholder'
+            )
+          "
           placeholder-class="fip-search-ph"
           @confirm="onSearchConfirm"
         />
@@ -26,7 +36,15 @@
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="fip-empty">
-            <u-empty mode="list" :text="$t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.8fec8c')" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="
+                $t(
+                  'ehs.hiddenDanger.faultInfoPicker.empty'
+                )
+              "
+              margin-top="80"
+            />
           </view>
           <template v-else>
             <view
@@ -39,13 +57,27 @@
             >
               <text class="fip-name">{{ item.name || '—' }}</text>
               <text class="fip-code">{{ item.code || '—' }}</text>
-              <view class="fip-check" :class="{ 'fip-check--on': isSelected(item.id) }">
-                <u-icon v-if="isSelected(item.id)" name="checkmark" size="24rpx" color="#ffffff" />
+              <view
+                class="fip-check"
+                :class="{ 'fip-check--on': isSelected(item.id) }"
+              >
+                <u-icon
+                  v-if="isSelected(item.id)"
+                  name="checkmark"
+                  size="24rpx"
+                  color="#ffffff"
+                />
               </view>
             </view>
             <view v-if="list.length" class="fip-load-more">
-              <text v-if="loadMoreLoading" class="fip-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76') }}</text>
-              <text v-else-if="finished" class="fip-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147') }}</text>
+              <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
+                $t('ehs.hiddenDanger.add.loading')
+              }}</text>
+              <text v-else-if="finished" class="fip-load-more-txt">{{
+                $t(
+                  'ehs.hiddenDanger.faultInfoPicker.noMore'
+                )
+              }}</text>
             </view>
           </template>
         </view>
@@ -58,7 +90,11 @@
           :hover-stay-time="100"
           @click="onConfirm"
         >
-          <text class="fip-confirm-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
+          <text class="fip-confirm-btn-txt">{{
+            $t(
+              'ehs.hiddenDanger.faultInfoPicker.confirm'
+            )
+          }}</text>
         </view>
       </view>
     </view>
@@ -108,7 +144,7 @@ const resetListState = () => {
 
 const syncDefaultSelection = () => {
   const map = {};
-  (props.defaultSelected || []).forEach((item) => {
+  (props.defaultSelected || []).forEach(item => {
     if (item?.id != null) {
       map[item.id] = item;
     }
@@ -116,9 +152,9 @@ const syncDefaultSelection = () => {
   selectedMap.value = map;
 };
 
-const isSelected = (id) => Boolean(selectedMap.value[id]);
+const isSelected = id => Boolean(selectedMap.value[id]);
 
-const toggleItem = (item) => {
+const toggleItem = item => {
   if (!item?.id) {
     return;
   }
@@ -131,7 +167,7 @@ const toggleItem = (item) => {
   selectedMap.value = next;
 };
 
-const parseFaultRows = (res) => {
+const parseFaultRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -229,7 +265,12 @@ const fetchFaultList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[fault-info-picker] load failed', err);
-    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.395787'), icon: 'none' });
+    uni.showToast({
+      title: t(
+        'ehs.hiddenDanger.faultInfoPicker.loadFailed'
+      ),
+      icon: 'none',
+    });
     if (currentPage.value === 0) {
       list.value = [];
     }
@@ -259,7 +300,7 @@ const onConfirm = () => {
 
 watch(
   () => props.show,
-  (visible) => {
+  visible => {
     if (!visible) {
       return;
     }

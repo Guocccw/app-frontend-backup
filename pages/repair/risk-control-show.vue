@@ -1,7 +1,7 @@
 <template>
   <view class="rcs-page">
     <custom-nav-bar
-      :title="$t('device.repairTaskRiskControl')"
+      :title="$t('repair.repairTaskRiskControl')"
       :show-back="true"
       bg-color="#ffffff"
       :blur="false"
@@ -9,18 +9,32 @@
 
     <scroll-view class="rcs-scroll" scroll-y :show-scrollbar="false">
       <view v-if="displayList.length" class="rcs-list">
-        <view v-for="(item, index) in displayList" :key="`${item.sortOrder}-${index}`" class="rcs-card">
+        <view
+          v-for="(item, index) in displayList"
+          :key="`${item.sortOrder}-${index}`"
+          class="rcs-card"
+        >
           <view class="rcs-card-head">
             <text class="rcs-card-index">{{ item.sortOrder }}、</text>
-            <text class="rcs-card-head-title">{{ $t('device.repairTaskRiskAnalysis') }}</text>
+            <text class="rcs-card-head-title">{{
+              $t('repair.repairTaskRiskAnalysis')
+            }}</text>
           </view>
           <text class="rcs-card-body">{{ item.riskAnalysis || '—' }}</text>
-          <text class="rcs-card-subtitle">{{ $t('device.repairTaskRiskControlMeasures') }}</text>
-          <text class="rcs-card-body rcs-card-body--last">{{ item.controlMeasures || '—' }}</text>
+          <text class="rcs-card-subtitle">{{
+            $t('repair.repairTaskRiskControlMeasures')
+          }}</text>
+          <text class="rcs-card-body rcs-card-body--last">{{
+            item.controlMeasures || '—'
+          }}</text>
         </view>
       </view>
       <view v-else class="rcs-empty">
-        <u-empty mode="list" :text="$t('device.repairTaskRiskShowEmpty')" margin-top="120" />
+        <u-empty
+          mode="list"
+          :text="$t('repair.repairTaskRiskShowEmpty')"
+          margin-top="120"
+        />
       </view>
     </scroll-view>
   </view>
@@ -36,7 +50,7 @@ const { t: $t } = useI18n();
 const riskList = ref([]);
 
 const displayList = computed(() => {
-  const list = (riskList.value || []).map((row) => ({
+  const list = (riskList.value || []).map(row => ({
     sortOrder: row.sortOrder || 0,
     riskAnalysis: row.riskAnalysis || '',
     controlMeasures: row.controlMeasures || '',
@@ -51,9 +65,22 @@ const loadDraft = () => {
   riskList.value = Array.isArray(list) ? list : [];
 };
 
-onLoad(() => {
+function initRiskControlShowPage() {
   loadDraft();
-});
+}
+
+riskControlShowPageApi.initRiskControlShowPage = initRiskControlShowPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const riskControlShowPageApi = {};
+
+export default {
+  onLoad() {
+    riskControlShowPageApi.initRiskControlShowPage?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>

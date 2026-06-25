@@ -1,5 +1,6 @@
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { useConfigStore } from '@/stores/config';
+import { $t } from '@/locale';
 
 const BUG_REPORT_OSS_SERVICE = 'imom-business-equipment';
 const BUG_REPORT_OSS_MENU = 'opBugManage';
@@ -40,7 +41,7 @@ function normalizeLocalImagePath(path) {
   if (!path) {
     return '';
   }
-  if (/^(https?:|blob:|data:|file:)/i.test(path)) {
+  if (/^(https?:|blob:|data:|file:|wxfile:)/i.test(path)) {
     return path;
   }
 
@@ -55,27 +56,64 @@ function normalizeLocalImagePath(path) {
   return path;
 }
 
+/** 本地临时路径（选图/上传前预览），不应被当作 OSS no 拼远程地址 */
+function isLocalPreviewPath(path) {
+  if (!path) {
+    return false;
+  }
+  const value = String(path).trim();
+  if (!value) {
+    return false;
+  }
+  if (/^(blob:|data:|file:|wxfile:)/i.test(value)) {
+    return true;
+  }
+  if (!/^https?:\/\//i.test(value)) {
+    return true;
+  }
+  return false;
+}
+
+function resolveUploadedAttachmentNo(uploaded) {
+  return resolveAttachmentNo(uploaded) || '';
+}
+
 /** 登记页图片展示：本地 temp 路径 / 已上传 OSS no */
 export function resolveBugReportImageUrl(item) {
   if (!item) {
     return '';
   }
   if (typeof item === 'string') {
+    if (isLocalPreviewPath(item)) {
+      return normalizeLocalImagePath(item);
+    }
     return (
       buildBugReportOssDownloadUrl(item) || buildOssDownloadUrl(item) || item
     );
   }
 
-  const no = item.attachment?.no;
-  if (no) {
-    console.log('本地地址。。。', buildBugReportOssDownloadUrl(no));
-    console.log('oss地址。。。', buildOssDownloadUrl(no));
-    return buildBugReportOssDownloadUrl(no) || buildOssDownloadUrl(no);
+  const previewPath = item.previewUrl || item.filePath || item.url;
+  if (isLocalPreviewPath(previewPath)) {
+    const localUrl = normalizeLocalImagePath(previewPath);
+    if (localUrl) {
+      return localUrl;
+    }
   }
 
-  const localPath = item.filePath || item.url;
+  const no = resolveAttachmentNo(item.attachment) || resolveAttachmentNo(item);
+  if (no) {
+    const remoteUrl =
+      (item.url && /^https?:\/\//i.test(String(item.url))
+        ? String(item.url).trim()
+        : '') ||
+      buildBugReportOssDownloadUrl(no) ||
+      buildOssDownloadUrl(no);
+    if (remoteUrl) {
+      return remoteUrl;
+    }
+  }
 
-  return normalizeLocalImagePath(localPath);
+  return normalizeLocalImagePath(previewPath);
 }
 
 /** 合并 tempFiles 与 tempFilePaths，避免部分端只返回其中一种 */
@@ -91,8 +129,20 @@ export function collectChooseImagePaths(res, limit = 9) {
   const paths = [];
 
   for (let i = 0; i < count; i += 1) {
-    const path =
-      tempFiles[i]?.path || tempFiles[i]?.tempFilePath || tempFilePaths[i];
+    const fileItem = tempFiles[i];
+    let path =
+      (typeof fileItem === 'string' ? fileItem : '') ||
+      fileItem?.path ||
+      fileItem?.tempFilePath ||
+      tempFilePaths[i];
+    // H5 部分端 tempFiles 仅返回 File 对象，需自行生成 blob 预览地址
+    if (
+      !path &&
+      typeof File !== 'undefined' &&
+      fileItem instanceof File
+    ) {
+      path = URL.createObjectURL(fileItem);
+    }
     if (path) {
       paths.push(path);
     }
@@ -106,6 +156,7 @@ export function createLocalImageItem(filePath, fileName) {
   return {
     url: normalizedPath,
     filePath: normalizedPath,
+    previewUrl: normalizedPath,
     fileName:
       fileName || filePath.split('/').pop() || `image_${Date.now()}.jpg`,
     attachment: null,
@@ -122,7 +173,10 @@ export function createRemoteImageItem(att) {
     size: att?.size || att?.fileSize || 0,
     status: att?.status || 'success',
   };
-  const url = resolveAttachmentUrl({ ...att, no }) || buildBugReportOssDownloadUrl(no) || buildOssDownloadUrl(no);
+  const url =
+    resolveAttachmentUrl({ ...att, no }) ||
+    buildBugReportOssDownloadUrl(no) ||
+    buildOssDownloadUrl(no);
   return {
     url,
     attachment,
@@ -180,7 +234,9 @@ function hasAudioExtension(text) {
 }
 
 function hasAudioMime(att) {
-  const mime = String(att?.mimeType || att?.contentType || att?.fileType || '').toLowerCase();
+  const mime = String(
+    att?.mimeType || att?.contentType || att?.fileType || ''
+  ).toLowerCase();
   return /^audio\//.test(mime);
 }
 
@@ -238,7 +294,9 @@ function formatAttachmentDuration(att) {
 }
 
 function createRemoteAudioAttachment(att) {
-  const durationSec = Number(att?.duration ?? att?.fileDuration ?? att?.durationSec);
+  const durationSec = Number(
+    att?.duration ?? att?.fileDuration ?? att?.durationSec
+  );
   return {
     id: att?.id ?? null,
     name: att?.name || att?.fileName || '',
@@ -289,12 +347,13 @@ export function parseBugReportAttachments(pkg) {
 }
 
 export function buildAttachmentMeta(uploaded, fallbackName) {
+  const no = resolveUploadedAttachmentNo(uploaded);
   return {
     id: null,
-    name: uploaded?.fileName || fallbackName,
-    no: uploaded?.no,
-    type: uploaded?.objectType || 'picture',
-    size: uploaded?.fileSize || 0,
+    name: uploaded?.fileName || uploaded?.name || fallbackName,
+    no: no || undefined,
+    type: uploaded?.objectType || uploaded?.type || 'picture',
+    size: uploaded?.fileSize || uploaded?.size || 0,
     status: 'success',
   };
 }
@@ -326,7 +385,9 @@ export function buildAttachmentPackage({
       status: audioAttachment.status || 'success',
     };
     const durationSec = Number(
-      audioAttachment.duration ?? audioAttachment.fileDuration ?? audioAttachment.durationSec
+      audioAttachment.duration ??
+        audioAttachment.fileDuration ??
+        audioAttachment.durationSec
     );
     if (Number.isFinite(durationSec) && durationSec > 0) {
       audioPayload.duration = durationSec;
@@ -342,30 +403,52 @@ export function buildAttachmentPackage({
   };
 }
 
-function applyUploadedAttachmentMeta(item, uploaded, fallbackName, fallbackType) {
+function applyUploadedAttachmentMeta(
+  item,
+  uploaded,
+  fallbackName,
+  fallbackType
+) {
+  const localPreview = item.previewUrl || item.filePath || item.url;
+  if (isLocalPreviewPath(localPreview)) {
+    item.previewUrl = normalizeLocalImagePath(localPreview);
+  }
   item.attachment = buildAttachmentMeta(uploaded, fallbackName);
   if (fallbackType) {
     item.attachment.type = fallbackType;
   }
-  const durationSec = Number(item.durationSec ?? item.attachment.duration ?? item.attachment.fileDuration);
+  const durationSec = Number(
+    item.durationSec ?? item.attachment.duration ?? item.attachment.fileDuration
+  );
   if (Number.isFinite(durationSec) && durationSec > 0) {
     item.attachment.duration = durationSec;
     item.attachment.fileDuration = durationSec;
   }
+  const no = resolveUploadedAttachmentNo(uploaded);
   item.url =
-    buildBugReportOssDownloadUrl(uploaded.no) ||
-    buildOssDownloadUrl(uploaded.no) ||
+    resolveAttachmentUrl({ ...uploaded, no }) ||
+    buildBugReportOssDownloadUrl(no) ||
+    buildOssDownloadUrl(no) ||
+    item.previewUrl ||
     item.url;
+  // filePath 仅用于上传，上传完成后保留 previewUrl 供缩略图展示
   delete item.filePath;
   delete item.file;
   delete item.blob;
 }
 
 /** 上传待提交的图片与语音（与旧版 attadd 同一 multipart 字段序） */
-export async function uploadBugReportMedia(uploadApi, { images = [], audio = null } = {}) {
-  const pendingImages = images.filter(item => item.filePath && !item.attachment?.no);
+export async function uploadBugReportMedia(
+  uploadApi,
+  { images = [], audio = null } = {}
+) {
+  const pendingImages = images.filter(
+    item => item.filePath && !item.attachment?.no
+  );
   const pendingAudio =
-    audio && !audio?.attachment?.no && (audio?.filePath || audio?.file) ? audio : null;
+    audio && !audio?.attachment?.no && (audio?.filePath || audio?.file)
+      ? audio
+      : null;
 
   if (!pendingImages.length && !pendingAudio) {
     return;
@@ -395,7 +478,7 @@ export async function uploadBugReportMedia(uploadApi, { images = [], audio = nul
 
   const uploadedList = Array.isArray(res?.data) ? res.data : [];
   if (!uploadedList.length || uploadedList.length < files.length) {
-    throw new Error('附件上传失败');
+    throw new Error($t('ehs.hiddenDanger.attachmentUploadFail'));
   }
 
   pendingImages.forEach((item, index) => {

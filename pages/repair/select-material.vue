@@ -1,51 +1,82 @@
 <template>
   <view class="sm-page">
-    <custom-nav-bar :title="$t('device.repairTaskSelectMaterialTitle')" :show-back="true" bg-color="#ffffff"
-      :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.repairTaskSelectMaterialTitle')"
+      :show-back="true"
+      bg-color="#ffffff"
+      :blur="false"
+    />
 
     <view class="sm-search-wrap">
       <view class="sm-search">
         <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="sm-search-input" type="text"
-          :placeholder="$t('device.repairTaskSelectMaterialSearchPh')" placeholder-class="sm-search-ph"
-          confirm-type="search" @confirm="loadList" @input="onSearchInput" />
+        <input
+          v-model="keyword"
+          class="sm-search-input"
+          type="text"
+          :placeholder="$t('device.repairTaskSelectMaterialSearchPh')"
+          placeholder-class="sm-search-ph"
+          confirm-type="search"
+          @confirm="reloadPaging"
+          @input="onSearchInput"
+        />
       </view>
     </view>
 
-    <scroll-view class="sm-list" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-      @scrolltolower="loadMore">
-      <view v-if="listLoading && !list.length" class="sm-empty">{{ $t('common.loading') }}</view>
-      <view v-else-if="!list.length" class="sm-empty">{{ $t('device.repairTaskSelectMaterialEmpty') }}</view>
+    <z-paging
+      v-if="listReady"
+      :key="pagingKey"
+      ref="pagingRef"
+      v-model="list"
+      class="sm-list-paging"
+      :fixed="false"
+      :auto="true"
+      :default-page-size="pageSize"
+      :safe-area-inset-bottom="true"
+      :loading-more-default-text="$t('common.loading')"
+      :loading-more-no-more-text="$t('device.repairTaskSelectMaterialNoMore')"
+      @query="queryList"
+    >
+      <template #empty>
+        <view class="sm-empty">{{
+          $t('device.repairTaskSelectMaterialEmpty')
+        }}</view>
+      </template>
 
-      <template v-else>
-        <view v-for="item in list" :key="item.id" class="sm-card" hover-class="sm-card--hover" :hover-stay-time="100"
-          @click="onSelectItem(item)">
-          <view class="sm-card-row" :class="{ 'sm-card-row--active': isSelected(item) }">
+      <view class="sm-list-pad">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="sm-card"
+          hover-class="sm-card--hover"
+          :hover-stay-time="100"
+          @click="onSelectItem(item)"
+        >
+          <view
+            class="sm-card-row"
+            :class="{ 'sm-card-row--active': isSelected(item) }"
+          >
             <view class="sm-col">
               <text class="sm-main">{{ item.code || '—' }}</text>
-              <text class="sm-sub">{{ $t('device.repairTaskSelectMaterialCode') }}</text>
+              <text class="sm-sub">{{
+                $t('device.repairTaskSelectMaterialCode')
+              }}</text>
             </view>
             <view class="sm-col sm-col--right">
               <text class="sm-main">{{ item.name || '—' }}</text>
-              <text class="sm-sub">{{ $t('device.repairTaskSelectMaterialName') }}</text>
+              <text class="sm-sub">{{
+                $t('device.repairTaskSelectMaterialName')
+              }}</text>
             </view>
           </view>
         </view>
-
-        <view v-if="list.length" class="sm-load-more">
-          <text v-if="noMore" class="sm-load-more-txt">{{ $t('device.repairTaskSelectMaterialNoMore') }}</text>
-          <text v-else-if="loadMoreLoading" class="sm-load-more-txt">{{ $t('common.loading') }}</text>
-        </view>
-      </template>
-
-      <view class="sm-list-bottom" />
-    </scroll-view>
+      </view>
+    </z-paging>
   </view>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
@@ -60,11 +91,9 @@ const pageSize = 15;
 
 const keyword = ref('');
 const list = ref([]);
-const currentPage = ref(0);
-const noMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const selectedId = ref('');
 const orgId = ref('');
 const matIndex = ref('');
@@ -73,12 +102,18 @@ let searchTimer = null;
 
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
-  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  return (
+    info.currentOrgId ||
+    info.orgId ||
+    info.orgUnit?.id ||
+    info.orgUnit?.orgId ||
+    ''
+  );
 };
 
-const isSelected = (item) => item?.id && item.id === selectedId.value;
+const isSelected = item => item?.id && item.id === selectedId.value;
 
-const buildParams = () => {
+const buildParams = pageNo => {
   const children = [
     {
       property: 'orgId',
@@ -112,15 +147,27 @@ const buildParams = () => {
       operator: null,
       connect: 'OR',
       children: [
-        { property: 'code', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
-        { property: 'name', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
+        {
+          property: 'code',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'name',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
       ],
     });
   }
   return {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
-      page: currentPage.value,
+      page: pageNo,
       size: pageSize,
     },
     condition: {
@@ -134,80 +181,61 @@ const buildParams = () => {
     addition: {
       id: orgId.value,
       type: 'ORG',
-    }
+    },
   };
 };
 
-const fetchList = async (isRefresh = false) => {
+const getPagingInstance = () => {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+};
+
+const reloadPaging = () => {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+};
+
+const completePaging = rows => {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+};
+
+const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
     uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    completePaging([]);
     return;
-  }
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  } else if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-
-  if (isRefresh) {
-    listLoading.value = !isRefreshing.value;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
-    const res = await API.repair.searchMaterials(buildParams());
+    const params = buildParams(pageNo - 1);
+    const res = await API.repair.searchMaterials({
+      ...params,
+      page: {
+        ...params.page,
+        size: pageSizeParam || pageSize,
+      },
+    });
     const rows = Array.isArray(res?.data) ? res.data : [];
-    if (isRefresh || currentPage.value === 0) {
-      list.value = rows;
-    } else {
-      list.value = [...list.value, ...rows];
-    }
-    const pageable = res.pageable || {};
-    const totalPages = pageable.totalPages ?? 0;
-    noMore.value =
-      pageable.last === true ||
-      rows.length < pageSize ||
-      (totalPages > 0 && currentPage.value >= totalPages - 1);
-    if (Number.isFinite(Number(pageable.number))) {
-      currentPage.value = Number(pageable.number) + 1;
-    } else if (rows.length >= pageSize) {
-      currentPage.value += 1;
-    }
+    completePaging(rows);
   } catch (error) {
     console.error('[选择物料] 加载失败:', error);
-    if (isRefresh) {
-      list.value = [];
-      noMore.value = true;
+    uni.showToast({
+      title: $t('device.repairTaskSelectMaterialLoadFail'),
+      icon: 'none',
+    });
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
     }
-    uni.showToast({ title: $t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
-  } finally {
-    listLoading.value = false;
-    loadMoreLoading.value = false;
   }
-};
-
-const loadList = () => fetchList(true);
-
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  try {
-    await fetchList(true);
-  } finally {
-    isRefreshing.value = false;
-  }
-};
-
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || listLoading.value) {
-    return;
-  }
-  await fetchList(false);
 };
 
 const onSearchInput = () => {
@@ -215,11 +243,11 @@ const onSearchInput = () => {
     clearTimeout(searchTimer);
   }
   searchTimer = setTimeout(() => {
-    loadList();
+    reloadPaging();
   }, 300);
 };
 
-const formatMaterialLabel = (item) => {
+const formatMaterialLabel = item => {
   const code = item?.code || '';
   const name = item?.name || '';
   if (code && name) {
@@ -228,7 +256,7 @@ const formatMaterialLabel = (item) => {
   return code || name || '';
 };
 
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   if (!item?.id) {
     return;
   }
@@ -242,12 +270,25 @@ const onSelectItem = (item) => {
   uni.navigateBack();
 };
 
-onLoad((options) => {
+function initSelectMaterialPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   matIndex.value = options?.matIndex ?? '';
-  loadList();
-});
+  listReady.value = true;
+}
+
+selectMaterialPageApi.initSelectMaterialPage = initSelectMaterialPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const selectMaterialPageApi = {};
+
+export default {
+  onLoad(options) {
+    selectMaterialPageApi.initSelectMaterialPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -291,9 +332,16 @@ onLoad((options) => {
   font-size: 28rpx;
 }
 
-.sm-list {
+.sm-list-paging {
   flex: 1;
+  width: 100%;
   min-height: 0;
+  height: 0;
+  box-sizing: border-box;
+}
+
+.sm-list-pad {
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -354,19 +402,4 @@ onLoad((options) => {
   line-height: 34rpx;
 }
 
-.sm-load-more {
-  padding: 24rpx;
-  text-align: center;
-  box-sizing: border-box;
-}
-
-.sm-load-more-txt {
-  font-size: 24rpx;
-  color: $textLighterColor;
-  line-height: 34rpx;
-}
-
-.sm-list-bottom {
-  height: 32rpx;
-}
 </style>

@@ -1,11 +1,15 @@
 import { GET, POST, UPLOAD } from '../service.js';
 
 export const getEqtPatrolSchemes = async id => {
-  return GET(`/imom-business-patrol/w/eqtPatrolSchemes/${id}/listEqtPatrolSchemeByEqt`);
+  return GET(
+    `/imom-business-patrol/w/eqtPatrolSchemes/${id}/listEqtPatrolSchemeByEqt`
+  );
 };
 
 export const getTopatrolByEqt = async id => {
-  return GET(`/imom-business-patrol/w/patrolTasks/${id}/listTopatrolByEqt?isNow=true&isSort=true`);
+  return GET(
+    `/imom-business-patrol/w/patrolTasks/${id}/listTopatrolByEqt?isNow=true&isSort=true`
+  );
 };
 
 export const submitPatrolTask = async (data = {}) => {
@@ -17,12 +21,16 @@ export const getRealTimeByObjParam = async (data = []) => {
 };
 
 export const uploadPatrolTaskAttachment = async (params = {}) => {
-  return UPLOAD('/file/leapower-oss/upload/imom-business-patrol/opPatrolTask?', params, {
-    timeout: 120000,
-    hideLoading: true,
-    header: {
-      'terminal-type': 'OPEX',
-      'X-Requested-With': 'XMLHttpRequest',
-    },
-  });
+  return UPLOAD(
+    '/file/leapower-oss/upload/imom-business-patrol/opPatrolTask?',
+    params,
+    {
+      timeout: 120000,
+      hideLoading: true,
+      header: {
+        'terminal-type': 'OPEX',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+    }
+  );
 };

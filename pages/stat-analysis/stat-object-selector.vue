@@ -1,11 +1,26 @@
 <template>
   <view class="selector-page">
-    <custom-nav-bar :title="$t('device.taskStatSelectObject')" :show-back="true" bg-color="#ffffff"
-      tint-color="#111111" :blur="false" />
+    <custom-nav-bar
+      :title="$t('statAnalysis.taskStatSelectObject')"
+      :show-back="true"
+      bg-color="#ffffff"
+      tint-color="#111111"
+      :blur="false"
+    />
 
     <view class="breadcrumb">
-      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ $t('device.taskStatAllScope') }}</text>
-      <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
+      <text
+        class="crumb"
+        :class="{ active: pickerPath.length === 0 }"
+        @tap="resetPicker"
+        >{{ $t('statAnalysis.taskStatAllScope') }}</text
+      >
+      <text
+        v-for="(node, index) in pickerPath"
+        :key="node.id"
+        class="crumb"
+        @tap="backToLevel(index)"
+      >
         / {{ node.name }}
       </text>
     </view>
@@ -15,21 +30,37 @@
         <text class="current-title">{{ currentNode.name }}</text>
         <text class="current-subtitle">{{ currentNode.type || 'ORG' }}</text>
       </view>
-      <view class="select-btn" @tap="selectNode(currentNode)">{{ $t('device.taskStatSelectCurrent') }}</view>
+      <view class="select-btn" @tap="selectNode(currentNode)">{{
+        $t('statAnalysis.taskStatSelectCurrent')
+      }}</view>
     </view>
 
     <scroll-view scroll-y class="selector-list">
       <view v-if="loading" class="empty-state">{{ $t('common.loading') }}</view>
-      <view v-else-if="!currentChildren.length" class="empty-state">{{ $t('device.taskStatNoChildNode') }}</view>
+      <view v-else-if="!currentChildren.length" class="empty-state">{{
+        $t('statAnalysis.taskStatNoChildNode')
+      }}</view>
 
       <view v-for="node in currentChildren" :key="node.id" class="selector-row">
         <view class="selector-main" @tap="enterNode(node)">
           <text class="selector-title">{{ node.name }}</text>
-          <text class="selector-subtitle">{{ node.children?.length ? $t('device.taskStatEnterNextLevel') : $t('device.taskStatNoChildNode') }}</text>
+          <text class="selector-subtitle">{{
+            node.children?.length
+              ? $t('statAnalysis.taskStatEnterNextLevel')
+              : $t('statAnalysis.taskStatNoChildNode')
+          }}</text>
         </view>
         <view class="row-actions">
-          <view class="select-btn small" @tap.stop="selectNode(node)">{{ $t('device.taskStatSelectCurrent') }}</view>
-          <u-icon v-if="node.children?.length" name="arrow-right" size="18" color="#98a2b3" @tap="enterNode(node)" />
+          <view class="select-btn small" @tap.stop="selectNode(node)">{{
+            $t('statAnalysis.taskStatSelectCurrent')
+          }}</view>
+          <u-icon
+            v-if="node.children?.length"
+            name="arrow-right"
+            size="18"
+            color="#98a2b3"
+            @tap="enterNode(node)"
+          />
         </view>
       </view>
     </scroll-view>
@@ -134,12 +165,27 @@ function selectNode(node) {
   uni.navigateBack();
 }
 
-onLoad(async () => {
+async function initStatObjectSelectorPage() {
   const info = userStore.userInfo || {};
   orgId.value = info.currentOrgId || info.orgId || info.orgUnit?.id || '';
-  orgName.value = info.orgUnit?.name || info.orgName || info.currentOrgName || '';
+  orgName.value =
+    info.orgUnit?.name || info.orgName || info.currentOrgName || '';
   await loadTree();
-});
+}
+
+statObjectSelectorPageApi.initStatObjectSelectorPage =
+  initStatObjectSelectorPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const statObjectSelectorPageApi = {};
+
+export default {
+  onLoad() {
+    statObjectSelectorPageApi.initStatObjectSelectorPage?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>

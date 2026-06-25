@@ -7,49 +7,59 @@
     @close="emit('close')"
   >
     <view class="task-popup">
-      <scroll-view
-        scroll-y
-        class="task-popup__scroll"
-        lower-threshold="80"
-        @scrolltolower="loadMore"
+      <z-paging
+        ref="pagingRef"
+        v-model="taskList"
+        class="task-popup__paging"
+        :fixed="false"
+        :auto="false"
+        :default-page-size="PAGE_SIZE"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.taskStatNoMore')"
+        @query="queryList"
       >
-        <view v-if="loading && !taskList.length" class="task-popup__loading">
-          <u-loading-icon mode="circle" size="42" />
-        </view>
-
-        <view v-else-if="!taskList.length" class="task-popup__empty">
-          <u-empty mode="list" :text="$t('device.taskStatNoData')" margin-top="40" />
-        </view>
-
-        <template v-else>
-          <view v-for="item in taskList" :key="item.id" class="task-item">
-            <text class="task-item__title">{{ item.title }}</text>
-            <view class="task-item__row">
-              <text class="task-item__label">{{ $t('device.taskStatLeader') }}</text>
-              <text class="task-item__value">{{ item.leaderName || '--' }}</text>
-            </view>
-            <view class="task-item__row">
-              <text class="task-item__label">{{ $t('device.taskStatExecutor') }}</text>
-              <text class="task-item__value">{{ item.executorName || '--' }}</text>
-            </view>
-            <view class="task-item__row">
-              <text class="task-item__label">{{ $t('device.repairOrderDate') }}</text>
-              <text class="task-item__value">{{ item.scheduleTimeText }}</text>
-            </view>
+        <view v-for="item in taskList" :key="item.id" class="task-item">
+          <text class="task-item__title">{{ item.title }}</text>
+          <view class="task-item__row">
+            <text class="task-item__label">{{
+              $t('statAnalysis.taskStatLeader')
+            }}</text>
+            <text class="task-item__value">{{
+              item.leaderName || '--'
+            }}</text>
           </view>
+          <view class="task-item__row">
+            <text class="task-item__label">{{
+              $t('statAnalysis.taskStatExecutor')
+            }}</text>
+            <text class="task-item__value">{{
+              item.executorName || '--'
+            }}</text>
+          </view>
+          <view class="task-item__row">
+            <text class="task-item__label">{{
+              $t('statAnalysis.repairOrderDate')
+            }}</text>
+            <text class="task-item__value">{{ item.scheduleTimeText }}</text>
+          </view>
+        </view>
 
-          <view class="task-popup__footer">
-            <text v-if="loadingMore">{{ $t('device.repairLoadingMore') }}</text>
-            <text v-else-if="noMore">{{ $t('device.taskStatNoMore') }}</text>
+        <template #empty>
+          <view class="task-popup__empty">
+            <u-empty
+              mode="list"
+              :text="$t('statAnalysis.taskStatNoData')"
+              margin-top="40"
+            />
           </view>
         </template>
-      </scroll-view>
+      </z-paging>
     </view>
   </CustomBottomPopup>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import CustomBottomPopup from '@/components/custom-bottom-popup/custom-bottom-popup.vue';
@@ -80,62 +90,51 @@ const emit = defineEmits(['close']);
 
 const { t } = useI18n();
 
+const pagingRef = ref(null);
 const taskList = ref([]);
-const loading = ref(false);
-const loadingMore = ref(false);
-const noMore = ref(false);
-const currentPage = ref(0);
 
-async function fetchTasks(reset = false) {
-  if (!props.queryContext) return;
+function reloadList() {
+  pagingRef.value?.reload()?.catch(() => {});
+}
 
-  if (reset) {
-    currentPage.value = 0;
-    noMore.value = false;
-    loading.value = true;
-  } else {
-    if (loadingMore.value || noMore.value) return;
-    loadingMore.value = true;
+async function queryList(pageNo, pageSizeParam) {
+  if (!props.queryContext) {
+    pagingRef.value?.complete([]);
+    return;
   }
 
   try {
-    const request = buildStatTaskSearchRequest(props.queryContext, currentPage.value, PAGE_SIZE);
-    if (!request) return;
+    const request = buildStatTaskSearchRequest(
+      props.queryContext,
+      pageNo - 1,
+      pageSizeParam || PAGE_SIZE
+    );
+    if (!request) {
+      pagingRef.value?.complete([]);
+      return;
+    }
 
     const res = await API.statAnalysis.searchTasks(request);
     const rows = parseStatTaskRows(res).map(normalizeStatTaskItem);
-    taskList.value = reset ? rows : [...taskList.value, ...rows];
-    noMore.value = rows.length < PAGE_SIZE;
-    if (!noMore.value) {
-      currentPage.value += 1;
-    }
+    pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[统计分析] 工单列表加载失败:', error);
-    if (reset) {
-      taskList.value = [];
-    }
-    uni.showToast({ title: t('device.taskStatLoadListFailed'), icon: 'none' });
-  } finally {
-    loading.value = false;
-    loadingMore.value = false;
+    uni.showToast({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
+    pagingRef.value?.complete(false);
   }
-}
-
-function loadMore() {
-  if (!props.show || loading.value || loadingMore.value || noMore.value) return;
-  fetchTasks(false);
 }
 
 watch(
   () => [props.show, props.queryContext],
   ([visible, context]) => {
     if (visible && context) {
-      fetchTasks(true);
+      nextTick(() => {
+        reloadList();
+      });
+      return;
     }
     if (!visible) {
       taskList.value = [];
-      currentPage.value = 0;
-      noMore.value = false;
     }
   },
   { deep: true }
@@ -148,11 +147,10 @@ watch(
   min-height: 320rpx;
 }
 
-.task-popup__scroll {
+.task-popup__paging {
   height: 100%;
 }
 
-.task-popup__loading,
 .task-popup__empty {
   display: flex;
   align-items: center;
@@ -196,12 +194,5 @@ watch(
   color: #666666;
   line-height: 34rpx;
   word-break: break-all;
-}
-
-.task-popup__footer {
-  padding: 24rpx 0 32rpx;
-  text-align: center;
-  font-size: 24rpx;
-  color: #999999;
 }
 </style>

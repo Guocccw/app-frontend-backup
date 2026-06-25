@@ -1,5 +1,6 @@
-import { $t } from '@/locale/index.js';
 /** 隐患登记录音：App/小程序用 uni.getRecorderManager，H5 用 MediaRecorder 降级 */
+
+import { $t } from '@/locale';
 
 const RECORD_MAX_MS = 60000;
 const RECORD_HOLD_DELAY_MS = 400;
@@ -25,7 +26,7 @@ export function formatAudioDuration(seconds) {
   if (sec <= 0) {
     return '';
   }
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = n => String(n).padStart(2, '0');
   return sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
 }
 
@@ -80,12 +81,17 @@ function createUniRecorderBackend({ onStarted, onStopped, onError }) {
     recorderManager.onStart(() => {
       onStarted();
     });
-    recorderManager.onStop((res) => {
+    recorderManager.onStop(res => {
       onStopped(res);
     });
-    recorderManager.onError((err) => {
+    recorderManager.onError(err => {
       onError(err);
-      uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.380540'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.audio.recordFailed'
+        ),
+        icon: 'none',
+      });
     });
     return recorderManager;
   };
@@ -128,7 +134,7 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
 
   const cleanupStream = () => {
     if (mediaStream) {
-      mediaStream.getTracks().forEach((track) => track.stop());
+      mediaStream.getTracks().forEach(track => track.stop());
       mediaStream = null;
     }
   };
@@ -146,7 +152,12 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
         return;
       }
       if (!canUseH5Recorder()) {
-        uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.a12430'), icon: 'none' });
+        uni.showToast({
+          title: $t(
+            'ehs.hiddenDanger.audio.notSupported'
+          ),
+          icon: 'none',
+        });
         onError(new Error('h5 recorder unsupported'));
         return;
       }
@@ -159,7 +170,7 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
         chunks = [];
         recordStartTime = Date.now();
         mediaRecorder = new MediaRecorder(mediaStream);
-        mediaRecorder.ondataavailable = (event) => {
+        mediaRecorder.ondataavailable = event => {
           if (event.data && event.data.size > 0) {
             chunks.push(event.data);
           }
@@ -190,13 +201,18 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
           mediaRecorder = null;
           chunks = [];
         };
-        mediaRecorder.onerror = (event) => {
+        mediaRecorder.onerror = event => {
           clearMaxDurationTimer();
           starting = false;
           cleanupStream();
           mediaRecorder = null;
           onError(event);
-          uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.380540'), icon: 'none' });
+          uni.showToast({
+            title: $t(
+              'ehs.hiddenDanger.audio.recordFailed'
+            ),
+            icon: 'none',
+          });
         };
         mediaRecorder.start();
         onStarted();
@@ -209,7 +225,12 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
         starting = false;
         cleanupStream();
         onError(error);
-        uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.266d2d'), icon: 'none' });
+        uni.showToast({
+          title: $t(
+            'ehs.hiddenDanger.audio.micDenied'
+          ),
+          icon: 'none',
+        });
       }
     },
     stop() {
@@ -260,7 +281,12 @@ function createUniPlayerBackend({ onPlayStateChange }) {
     innerAudioContext.onError(() => {
       playing = false;
       onPlayStateChange(false);
-      uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.75f45a'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.audio.playFailed'
+        ),
+        icon: 'none',
+      });
     });
     return innerAudioContext;
   };
@@ -326,7 +352,12 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
     htmlAudio.addEventListener('error', () => {
       playing = false;
       onPlayStateChange(false);
-      uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.75f45a'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.audio.playFailed'
+        ),
+        icon: 'none',
+      });
     });
     return htmlAudio;
   };
@@ -347,14 +378,22 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
       player.pause();
       currentSrc = src;
       player.src = src;
-      player.play().then(() => {
-        playing = true;
-        onPlayStateChange(true);
-      }).catch(() => {
-        playing = false;
-        onPlayStateChange(false);
-        uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.75f45a'), icon: 'none' });
-      });
+      player
+        .play()
+        .then(() => {
+          playing = true;
+          onPlayStateChange(true);
+        })
+        .catch(() => {
+          playing = false;
+          onPlayStateChange(false);
+          uni.showToast({
+            title: $t(
+              'ehs.hiddenDanger.audio.playFailed'
+            ),
+            icon: 'none',
+          });
+        });
     },
     stop() {
       if (htmlAudio) {
@@ -387,33 +426,33 @@ export function createBugReportAudioRecorder(options = {}) {
   const useUniRecorder = canUseUniRecorder();
   const recorderBackend = useUniRecorder
     ? createUniRecorderBackend({
-      onStarted: () => {
-        recording = true;
-        onStarted();
-      },
-      onStopped: (res) => {
-        recording = false;
-        onStopped(res);
-      },
-      onError: (err) => {
-        recording = false;
-        onError(err);
-      },
-    })
+        onStarted: () => {
+          recording = true;
+          onStarted();
+        },
+        onStopped: res => {
+          recording = false;
+          onStopped(res);
+        },
+        onError: err => {
+          recording = false;
+          onError(err);
+        },
+      })
     : createH5RecorderBackend({
-      onStarted: () => {
-        recording = true;
-        onStarted();
-      },
-      onStopped: (res) => {
-        recording = false;
-        onStopped(res);
-      },
-      onError: (err) => {
-        recording = false;
-        onError(err);
-      },
-    });
+        onStarted: () => {
+          recording = true;
+          onStarted();
+        },
+        onStopped: res => {
+          recording = false;
+          onStopped(res);
+        },
+        onError: err => {
+          recording = false;
+          onError(err);
+        },
+      });
 
   const playerBackend = canUseInnerAudioContext()
     ? createUniPlayerBackend({ onPlayStateChange })
@@ -424,7 +463,12 @@ export function createBugReportAudioRecorder(options = {}) {
       return;
     }
     if (!useUniRecorder && !canUseH5Recorder()) {
-      uni.showToast({ title: $t('ehs.hiddenDanger.hiddenDangerManageUtilsBugReportAudio.a12430'), icon: 'none' });
+      uni.showToast({
+        title: $t(
+          'ehs.hiddenDanger.audio.notSupported'
+        ),
+        icon: 'none',
+      });
       return;
     }
     recorderBackend.start();
@@ -475,7 +519,7 @@ export function createBugReportAudioRecorder(options = {}) {
     recording = false;
   };
 
-  const buildLocalAudioItem = (res) => {
+  const buildLocalAudioItem = res => {
     const tempFilePath = res?.tempFilePath || '';
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     const ext = res?.fileName?.split('.').pop() || getRecordExtension();
@@ -501,7 +545,7 @@ export function createBugReportAudioRecorder(options = {}) {
     onPressStart,
     onPressEnd,
     onPressCancel,
-    play: (src) => playerBackend.play(src),
+    play: src => playerBackend.play(src),
     stopPlayback: () => playerBackend.stop(),
     destroy,
     buildLocalAudioItem,

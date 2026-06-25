@@ -1,6 +1,11 @@
 <template>
-  <view class="stat-donut-chart" :class="{ 'stat-donut-chart--outside': FULL_WIDTH_VARIANTS.includes(variant) }"
-    :style="chartStyle">
+  <view
+    class="stat-donut-chart"
+    :class="{
+      'stat-donut-chart--outside': FULL_WIDTH_VARIANTS.includes(variant),
+    }"
+    :style="chartStyle"
+  >
     <l-echart ref="chartRef" />
   </view>
 </template>
@@ -75,7 +80,7 @@ function buildChartOption() {
   }
 }
 
-// const emit = defineEmits(['segmentClick']);
+const emit = defineEmits(['segmentClick']);
 
 const chartRef = ref(null);
 
@@ -84,11 +89,11 @@ function bindChartClick(chart) {
   chart.on('click', params => {
     const segment = props.segments[params.dataIndex];
     if (!segment) return;
-    // emit('segmentClick', {
-    //   dataIndex: params.dataIndex,
-    //   key: segment.key || params.data?.key,
-    //   value: Number(segment.value ?? params.value ?? 0),
-    // });
+    emit('segmentClick', {
+      dataIndex: params.dataIndex,
+      key: segment.key || params.data?.key,
+      value: Number(segment.value ?? params.value ?? 0),
+    });
   });
 }
 
@@ -121,3 +126,4 @@ watch(
   min-width: 0;
 }
 </style>
+

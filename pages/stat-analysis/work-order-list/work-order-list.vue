@@ -1,33 +1,52 @@
 <template>
   <view class="wol-page">
-    <view class="wol-header app-gradient-header wol-header--gap">
+    <view class="wol-header wol-header--gap">
       <custom-nav-bar
-        :title="$t('device.workOrderListTitle')"
+        :title="$t('statAnalysis.workOrderListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#ffffff"
         :blur="false"
         @back="goBack"
       />
 
       <view class="wol-search-row">
         <view class="wol-search-box">
-          <u-icon class="wol-search-icon" name="search" size="32rpx" color="#999999" />
+          <image
+            class="wol-search-icon"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
+          />
           <input
             v-model="searchKeyword"
             class="wol-search-input"
             type="text"
             confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            :placeholder="$t('statAnalysis.inspectionSearchPlaceholder')"
             placeholder-class="wol-search-ph"
             @confirm="onSearchConfirm"
           />
-          <view class="wol-search-btn" hover-class="wol-search-btn--active" :hover-stay-time="100" @click="onSearchConfirm">
-            <text class="wol-search-btn-txt">{{ $t('device.repairSearch') }}</text>
+          <view
+            class="wol-search-btn"
+            hover-class="wol-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
+            <text class="wol-search-btn-txt">{{
+              $t('statAnalysis.repairSearch')
+            }}</text>
           </view>
         </view>
-        <view class="wol-scan-wrap" hover-class="wol-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="wol-scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" />
+        <view
+          class="wol-scan-wrap"
+          hover-class="wol-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="wol-scan-icon"
+            src="/static/image/stat-analysis/scan-code.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
@@ -49,132 +68,210 @@
         </scroll-view>
         <view
           class="wol-filter-btn"
-          :class="{ 'wol-filter-btn--open': filterVisible }"
+          :class="{ 'wol-filter-btn--active': isFilterActive }"
           hover-class="wol-filter-btn--active"
           :hover-stay-time="100"
           @click="onFilterTap"
         >
-          <image class="wol-filter-icon" src="/static/image/hidden-danger-manage/filter-box.png" mode="aspectFit" />
+          <image
+            class="wol-filter-icon"
+            src="/static/image/stat-analysis/filter.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
     </view>
 
     <view class="wol-body">
-      <scroll-view
-        class="wol-list-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore"
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="wol-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
+        :loading-more-no-more-text="$t('statAnalysis.taskStatNoMore')"
+        @query="queryList"
       >
+        <template #empty>
+          <view class="wol-empty">
+            <u-empty
+              mode="list"
+              :text="$t('statAnalysis.workOrderEmptyList')"
+              margin-top="80"
+            />
+          </view>
+        </template>
+
         <view class="wol-list-pad">
-          <view v-if="loading" class="loading-wrap">
-            <u-loading-icon mode="circle" size="40" />
-          </view>
-
-          <view v-else-if="recordList.length === 0" class="wol-empty">
-            <u-empty mode="list" :text="$t('device.workOrderEmptyList')" margin-top="80" />
-          </view>
-
-          <template v-else>
-            <view
-              v-for="item in recordList"
-              :key="item.id"
-              class="wol-card"
-              hover-class="wol-card--hover"
-              :hover-stay-time="100"
-              @click="onCardClick(item)"
-            >
-              <view class="wol-card-head">
-                <view class="wol-card-title-wrap">
-                  <text class="wol-card-title">{{ item.equipmentTitle }}</text>
-                  <text v-if="item.categoryTag" class="wol-category-tag">{{ item.categoryTag }}</text>
-                </view>
-                <view class="wol-tag" :class="item.statusTagClass">
-                  <text class="wol-tag-txt">{{ item.statusLabel }}</text>
-                </view>
+          <view
+            v-for="item in recordList"
+            :key="item.id"
+            class="wol-card"
+            hover-class="wol-card--hover"
+            :hover-stay-time="100"
+            @click="onCardClick(item)"
+          >
+            <view class="wol-card-head">
+              <view class="wol-card-title-wrap">
+                <text class="wol-card-title">{{ item.equipmentTitle }}</text>
+                <text v-if="item.categoryTag" class="wol-category-tag">{{
+                  item.categoryTag
+                }}</text>
               </view>
-
-              <view class="wol-card-row">
-                <text class="wol-row-label">{{ $t('device.taskStatExecutor') }}</text>
-                <text class="wol-row-value">{{ item.executorName }}</text>
-              </view>
-
-              <view class="wol-card-row">
-                <text class="wol-row-label">{{ $t('device.inspectionPlannedTime') }}</text>
-                <text class="wol-row-value">{{ item.plannedTimeText }}</text>
-              </view>
-
-              <view class="wol-card-row">
-                <text class="wol-row-label">{{ $t('device.inspectionFinishTime') }}</text>
-                <text class="wol-row-value">{{ item.finishTimeText }}</text>
+              <view class="wol-tag" :class="item.statusTagClass">
+                <text class="wol-tag-txt">{{ item.statusLabel }}</text>
               </view>
             </view>
 
-            <view v-if="recordList.length" class="wol-load-more">
-              <text v-if="noMore" class="wol-load-more-txt">{{ $t('device.taskStatNoMore') }}</text>
-              <text v-else-if="loadMoreLoading" class="wol-load-more-txt">{{ $t('device.repairLoadingMore') }}</text>
+            <view class="wol-card-row">
+              <text class="wol-row-label">{{
+                $t('statAnalysis.taskStatExecutor')
+              }}</text>
+              <text class="wol-row-value">{{ item.executorName }}</text>
             </view>
-          </template>
+
+            <view class="wol-card-row">
+              <text class="wol-row-label">{{
+                $t('statAnalysis.inspectionPlannedTime')
+              }}</text>
+              <text class="wol-row-value">{{ item.plannedTimeText }}</text>
+            </view>
+
+            <view class="wol-card-row">
+              <text class="wol-row-label">{{
+                $t('statAnalysis.inspectionFinishTime')
+              }}</text>
+              <text class="wol-row-value">{{ item.finishTimeText }}</text>
+            </view>
+          </view>
         </view>
-      </scroll-view>
+      </z-paging>
     </view>
+  </view>
 
-    <u-popup :show="filterVisible" mode="bottom" round="24" @close="onFilterCancel">
-      <view class="wol-filter-popup">
-        <view class="wol-filter-popup-header">
-          <text class="wol-filter-popup-title">{{ $t('device.workOrderFilterTitle') }}</text>
-          <view class="wol-filter-popup-close" hover-class="wol-filter-popup-close--active" :hover-stay-time="100" @click="onFilterCancel">
-            <u-icon name="close" size="36rpx" color="#999999" />
-          </view>
+  <u-popup
+    :show="filterVisible"
+    mode="bottom"
+    round="24"
+    @close="onFilterCancel"
+  >
+    <view class="wol-filter-popup">
+      <view class="wol-filter-popup-header">
+        <text class="wol-filter-popup-title">{{
+          $t('statAnalysis.workOrderFilterTitle')
+        }}</text>
+        <view
+          class="wol-filter-popup-close"
+          hover-class="wol-filter-popup-close--active"
+          :hover-stay-time="100"
+          @click="onFilterCancel"
+        >
+          <u-icon name="close" size="36rpx" color="#999999" />
         </view>
-        <view class="wol-filter-section">
-          <view class="wol-filter-section-head">
-            <view class="wol-filter-section-bar" />
-            <text class="wol-filter-section-title">{{ $t('device.workOrderFilterStatus') }}</text>
-          </view>
-          <view class="wol-filter-tags">
+      </view>
+
+      <view class="wol-filter-section">
+        <view class="wol-filter-section-head">
+          <view class="wol-filter-section-bar" />
+          <text class="wol-filter-section-title">{{
+            $t('statAnalysis.workOrderFilterType')
+          }}</text>
+        </view>
+        <view class="wol-filter-tags">
+          <view
+            v-for="opt in typeFilterOptions"
+            :key="opt.value"
+            class="wol-filter-tag"
+            :class="{ 'wol-filter-tag--active': draftTypeFilter === opt.value }"
+            hover-class="wol-filter-tag--hover"
+            :hover-stay-time="100"
+            @click="onDraftTypeSelect(opt.value)"
+          >
+            <text class="wol-filter-tag-txt">{{ opt.label }}</text>
             <view
-              v-for="opt in statusFilterOptions"
-              :key="opt.value"
-              class="wol-filter-tag"
-              :class="{ 'wol-filter-tag--active': draftStatusFilter === opt.value }"
-              hover-class="wol-filter-tag--hover"
-              :hover-stay-time="100"
-              @click="draftStatusFilter = opt.value"
+              v-if="draftTypeFilter === opt.value"
+              class="wol-filter-tag-check"
             >
-              <text class="wol-filter-tag-txt">{{ opt.label }}</text>
-              <view v-if="draftStatusFilter === opt.value" class="wol-filter-tag-check">
-                <u-icon name="checkmark" size="20rpx" color="#ffffff" />
-              </view>
+              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
             </view>
-          </view>
-        </view>
-        <view class="wol-filter-actions">
-          <view class="wol-filter-btn-cancel" hover-class="wol-filter-btn-cancel--active" :hover-stay-time="100" @click="onFilterCancel">
-            <text class="wol-filter-btn-cancel-txt">{{ $t('common.cancel') }}</text>
-          </view>
-          <view class="wol-filter-btn-confirm" hover-class="wol-filter-btn-confirm--active" :hover-stay-time="100" @click="onFilterConfirm">
-            <text class="wol-filter-btn-confirm-txt">{{ $t('device.repairConfirm') }}</text>
           </view>
         </view>
       </view>
-    </u-popup>
-  </view>
+
+      <view class="wol-filter-section">
+        <view class="wol-filter-section-head">
+          <view class="wol-filter-section-bar" />
+          <text class="wol-filter-section-title">{{
+            $t('statAnalysis.workOrderFilterStatus')
+          }}</text>
+        </view>
+        <view class="wol-filter-tags">
+          <view
+            v-for="opt in statusFilterOptions"
+            :key="opt.value"
+            class="wol-filter-tag"
+            :class="{
+              'wol-filter-tag--active': draftStatusFilter === opt.value,
+            }"
+            hover-class="wol-filter-tag--hover"
+            :hover-stay-time="100"
+            @click="onDraftStatusSelect(opt.value)"
+          >
+            <text class="wol-filter-tag-txt">{{ opt.label }}</text>
+            <view
+              v-if="draftStatusFilter === opt.value"
+              class="wol-filter-tag-check"
+            >
+              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="wol-filter-actions">
+        <view
+          class="wol-filter-btn-reset"
+          hover-class="wol-filter-btn-reset--active"
+          :hover-stay-time="100"
+          @click="onFilterReset"
+        >
+          <text class="wol-filter-btn-reset-txt">{{
+            $t('statAnalysis.workOrderFilterReset')
+          }}</text>
+        </view>
+        <view
+          class="wol-filter-btn-confirm"
+          hover-class="wol-filter-btn-confirm--active"
+          :hover-stay-time="100"
+          @click="onFilterConfirm"
+        >
+          <text class="wol-filter-btn-confirm-txt">{{
+            $t('statAnalysis.repairConfirm')
+          }}</text>
+        </view>
+      </view>
+    </view>
+  </u-popup>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
-import { useStatQuery, STAT_WORK_ORDER_LIST_CONTEXT_KEY } from '../composables/use-stat-query.js';
 import {
+  useStatQuery,
+  STAT_WORK_ORDER_LIST_CONTEXT_KEY,
+} from '../composables/use-stat-query.js';
+import {
+  buildMaintAnalysisWorkOrderRequest,
   buildWorkOrderSearchRequest,
+  isMaintAnalysisDrillQuery,
   normalizeWorkOrderItem,
   parseWorkOrderRows,
 } from '../utils/work-order-search.js';
@@ -184,32 +281,56 @@ const userStore = userInfoStore();
 const statQuery = useStatQuery();
 const { dateRange, selectedObject, curSpan, currentDate } = statQuery;
 
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () =>
+    userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+);
 
 const searchKeyword = ref('');
 const activeTypeTab = ref('all');
 const statusFilter = ref('all');
-const draftStatusFilter = ref('all');
+const draftTypeFilter = ref('');
+const draftStatusFilter = ref('');
 const filterVisible = ref(false);
 const recordList = ref([]);
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const refresherTriggered = ref(false);
-const currentPage = ref(0);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const pageSize = 15;
+const maintReminderKey = ref('');
+const materialCode = ref('');
+const materialTaskType = ref('');
+const taskStatsStatusKey = ref('');
 
 const tabs = computed(() => [
-  { key: 'all', label: t('device.taskStatAllScope') },
-  { key: 'maintenance', label: t('device.taskStatMaintenance') },
-  { key: 'repair', label: t('device.taskStatRepair') },
+  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'maintenance', label: t('statAnalysis.taskStatMaintenance') },
+  { key: 'repair', label: t('statAnalysis.taskStatRepair') },
+]);
+
+const typeFilterOptions = computed(() => [
+  { value: 'maintenance', label: t('statAnalysis.taskStatMaintenance') },
+  { value: 'repair', label: t('statAnalysis.taskStatRepair') },
 ]);
 
 const statusFilterOptions = computed(() => [
-  { value: 'all', label: t('device.taskStatAllScope') },
-  { value: 'pending', label: t('device.repairStatusPendingExec') },
-  { value: 'done', label: t('device.workOrderStatusDone') },
+  { value: 'pending', label: t('statAnalysis.repairStatusPendingExec') },
+  { value: 'executed', label: t('statAnalysis.taskStatExecuted') },
 ]);
+
+const isFilterActive = computed(
+  () => activeTypeTab.value !== 'all' || statusFilter.value !== 'all'
+);
+
+function mapStatusToDraft(status) {
+  if (!status || status === 'all') return '';
+  if (status === 'done') return 'executed';
+  return status;
+}
+
+function mapDraftToStatus(draft) {
+  return draft || 'all';
+}
 
 function goBack() {
   uni.navigateBack({
@@ -217,78 +338,96 @@ function goBack() {
   });
 }
 
-async function fetchList(isRefresh = false) {
+function getPagingInstance() {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+}
+
+function reloadPaging() {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+}
+
+function completePaging(rows) {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+}
+
+async function queryList(pageNo, pageSizeParam) {
   if (!orgId.value) {
-    recordList.value = [];
-    noMore.value = true;
+    completePaging([]);
     return;
   }
 
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
-  }
-
-  if (isRefresh || currentPage.value === 0) {
-    loading.value = true;
-  } else {
-    loadMoreLoading.value = true;
-  }
-
   try {
-    const request = buildWorkOrderSearchRequest(
-      {
-        orgId: orgId.value,
-        keyword: searchKeyword.value,
-        typeTab: activeTypeTab.value,
-        statusFilter: statusFilter.value,
-        dateRange: dateRange.value,
-        selectedObject: selectedObject.value,
-      },
-      currentPage.value,
-      pageSize,
-    );
+    const queryContext = {
+      orgId: orgId.value,
+      keyword: searchKeyword.value,
+      typeTab: activeTypeTab.value,
+      statusFilter: statusFilter.value,
+      taskStatsStatusKey: taskStatsStatusKey.value,
+      dateRange: dateRange.value,
+      selectedObject: selectedObject.value,
+      maintReminderKey: maintReminderKey.value,
+      materialCode: materialCode.value,
+      materialTaskType: materialTaskType.value,
+    };
+
+    const request = isMaintAnalysisDrillQuery(queryContext)
+      ? buildMaintAnalysisWorkOrderRequest(
+          queryContext,
+          pageNo - 1,
+          pageSizeParam || pageSize
+        )
+      : buildWorkOrderSearchRequest(
+          queryContext,
+          pageNo - 1,
+          pageSizeParam || pageSize
+        );
 
     if (!request) {
-      recordList.value = [];
-      noMore.value = true;
+      completePaging([]);
       return;
     }
 
     const res = await API.statAnalysis.searchTasks(request);
-    const rows = parseWorkOrderRows(res).map(item => normalizeWorkOrderItem(item, t));
-
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = rows;
-    } else {
-      recordList.value = [...recordList.value, ...rows];
-    }
-
-    noMore.value = rows.length < pageSize;
-    if (!noMore.value) {
-      currentPage.value += 1;
-    }
+    const rows = parseWorkOrderRows(res).map(item =>
+      normalizeWorkOrderItem(item, t)
+    );
+    completePaging(rows);
   } catch (error) {
     console.error('[工单列表] 加载失败:', error);
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = [];
+    uni.showToast({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
     }
-    noMore.value = true;
-    uni.showToast({ title: t('device.taskStatLoadListFailed'), icon: 'none' });
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
   }
+}
+
+function clearMaintDrillContext() {
+  maintReminderKey.value = '';
+  materialCode.value = '';
+  materialTaskType.value = '';
+  taskStatsStatusKey.value = '';
 }
 
 function onTypeTabChange(key) {
   if (activeTypeTab.value === key) return;
+  clearMaintDrillContext();
   activeTypeTab.value = key;
-  fetchList(true);
+  reloadPaging();
 }
 
 function onSearchConfirm() {
-  fetchList(true);
+  reloadPaging();
 }
 
 function onScanTap() {
@@ -296,7 +435,7 @@ function onScanTap() {
     scanType: ['qrCode', 'barCode'],
     success: res => {
       searchKeyword.value = res.result || '';
-      fetchList(true);
+      reloadPaging();
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
@@ -307,45 +446,54 @@ function onScanTap() {
 }
 
 function onFilterTap() {
-  draftStatusFilter.value = statusFilter.value;
+  draftTypeFilter.value =
+    activeTypeTab.value === 'all' ? '' : activeTypeTab.value;
+  draftStatusFilter.value = mapStatusToDraft(statusFilter.value);
   filterVisible.value = true;
+}
+
+function onDraftTypeSelect(value) {
+  draftTypeFilter.value = draftTypeFilter.value === value ? '' : value;
+}
+
+function onDraftStatusSelect(value) {
+  draftStatusFilter.value = draftStatusFilter.value === value ? '' : value;
 }
 
 function onFilterCancel() {
   filterVisible.value = false;
 }
 
+function onFilterReset() {
+  draftTypeFilter.value = '';
+  draftStatusFilter.value = '';
+}
+
 function onFilterConfirm() {
   filterVisible.value = false;
-  if (statusFilter.value === draftStatusFilter.value) return;
-  statusFilter.value = draftStatusFilter.value;
-  fetchList(true);
-}
-
-function onPullRefresh() {
-  refresherTriggered.value = true;
-  fetchList(true).finally(() => {
-    refresherTriggered.value = false;
-  });
-}
-
-function onRefreshRestore() {
-  refresherTriggered.value = false;
-}
-
-function loadMore() {
-  if (loading.value || loadMoreLoading.value || noMore.value) return;
-  fetchList(false);
+  const nextTypeTab = draftTypeFilter.value || 'all';
+  const nextStatus = mapDraftToStatus(draftStatusFilter.value);
+  const typeChanged = activeTypeTab.value !== nextTypeTab;
+  const statusChanged = statusFilter.value !== nextStatus;
+  if (!typeChanged && !statusChanged) return;
+  clearMaintDrillContext();
+  activeTypeTab.value = nextTypeTab;
+  statusFilter.value = nextStatus;
+  reloadPaging();
 }
 
 function onCardClick(item) {
   if (!item?.id) return;
   const taskType = item.taskType || item.raw?.taskType;
   if (String(taskType).toUpperCase() === 'BAOYANG') {
-    uni.navigateTo({ url: `/pages/maintenance/maintenance-detail?id=${item.id}` });
+    uni.navigateTo({
+      url: `/pages/maintenance/maintenance-detail?id=${item.id}`,
+    });
     return;
   }
-  uni.navigateTo({ url: `/pages/repair/repair-info?id=${item.id}` });
+  uni.navigateTo({
+    url: `/pages/repair/repair-info?id=${item.id}&nobtn=1`,
+  });
 }
 
 function applyRouteOptions(options = {}) {
@@ -354,9 +502,9 @@ function applyRouteOptions(options = {}) {
     activeTypeTab.value = typeTab;
   }
   const status = options.status;
-  if (status && ['all', 'pending', 'done'].includes(status)) {
-    statusFilter.value = status;
-    draftStatusFilter.value = status;
+  if (status && ['all', 'pending', 'executed', 'done'].includes(status)) {
+    statusFilter.value = status === 'executed' ? 'executed' : status;
+    draftStatusFilter.value = mapStatusToDraft(statusFilter.value);
   }
   if (options.keyword) {
     searchKeyword.value = decodeURIComponent(options.keyword);
@@ -381,16 +529,41 @@ function readWorkOrderListContext() {
   }
   if (cached.statusFilter) {
     statusFilter.value = cached.statusFilter;
-    draftStatusFilter.value = cached.statusFilter;
+    draftStatusFilter.value = mapStatusToDraft(cached.statusFilter);
+  }
+  if (cached.maintReminderKey) {
+    maintReminderKey.value = cached.maintReminderKey;
+  }
+  if (cached.materialCode) {
+    materialCode.value = cached.materialCode;
+  }
+  if (cached.materialTaskType) {
+    materialTaskType.value = cached.materialTaskType;
+  }
+  if (cached.taskStatsStatusKey) {
+    taskStatsStatusKey.value = cached.taskStatsStatusKey;
   }
   uni.removeStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY);
 }
 
-onLoad(options => {
+function initWorkOrderListPage(options) {
   applyRouteOptions(options || {});
   readWorkOrderListContext();
-  fetchList(true);
-});
+  listReady.value = true;
+}
+
+workOrderListPageApi.initWorkOrderListPage = initWorkOrderListPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const workOrderListPageApi = {};
+
+export default {
+  onLoad(options) {
+    workOrderListPageApi.initWorkOrderListPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -405,9 +578,26 @@ onLoad(options => {
 
 .wol-header {
   flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
-    padding-bottom: 24rpx;
+    padding-bottom: 8rpx;
   }
 }
 
@@ -435,6 +625,8 @@ onLoad(options => {
 
 .wol-search-icon {
   flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
   margin-right: 12rpx;
 }
 
@@ -508,9 +700,9 @@ onLoad(options => {
   flex-direction: row;
   align-items: center;
   height: 88rpx;
-  padding-left: 16rpx;
-  padding-right: 8rpx;
+  padding: 0 8rpx 0 24rpx;
   box-sizing: border-box;
+  width: 100%;
 }
 
 .wol-tab {
@@ -521,17 +713,18 @@ onLoad(options => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .wol-tab-txt {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: #999999;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .wol-tab--active .wol-tab-txt {
-  color: #ffffff;
+  color: #333333;
   font-weight: 600;
 }
 
@@ -539,11 +732,11 @@ onLoad(options => {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 48rpx;
+  width: 56rpx;
   height: 6rpx;
-  background-color: #ffffff;
+  background-color: #333333;
   border-radius: 6rpx;
 }
 
@@ -552,7 +745,7 @@ onLoad(options => {
 }
 
 .wol-filter-btn {
-  width: 88rpx;
+  width: 80rpx;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -560,11 +753,7 @@ onLoad(options => {
 }
 
 .wol-filter-btn--active {
-  opacity: 0.8;
-}
-
-.wol-filter-btn--open {
-  opacity: 1;
+  opacity: 0.85;
 }
 
 .wol-filter-icon {
@@ -582,7 +771,7 @@ onLoad(options => {
   overflow: hidden;
 }
 
-.wol-list-scroll {
+.wol-list-paging {
   flex: 1;
   width: 100%;
   height: 100%;
@@ -594,7 +783,6 @@ onLoad(options => {
   box-sizing: border-box;
 }
 
-.loading-wrap,
 .wol-empty {
   display: flex;
   align-items: center;
@@ -603,13 +791,14 @@ onLoad(options => {
 }
 
 .wol-card {
+  position: relative;
+  overflow: hidden;
   background-color: #ffffff;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
   box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
-  overflow: hidden;
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -674,7 +863,7 @@ onLoad(options => {
 }
 
 .wol-tag--done {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
 
   .wol-tag-txt {
     color: #999999;
@@ -704,16 +893,6 @@ onLoad(options => {
   color: #333333;
   line-height: 38rpx;
   word-break: break-all;
-}
-
-.wol-load-more {
-  padding: 16rpx 0 8rpx;
-  text-align: center;
-}
-
-.wol-load-more-txt {
-  font-size: 24rpx;
-  color: #999999;
 }
 
 .wol-filter-popup {
@@ -780,25 +959,28 @@ onLoad(options => {
 }
 
 .wol-filter-tags {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20rpx;
 }
 
 .wol-filter-tag {
   position: relative;
-  min-width: 160rpx;
+  min-height: 72rpx;
   padding: 16rpx 32rpx;
   border-radius: 12rpx;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
+  border: 2rpx solid #eeeeee;
   box-sizing: border-box;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .wol-filter-tag--active {
   background-color: #edf4ff;
-  border: 2rpx solid $mainColor;
+  border-color: $mainColor;
 }
 
 .wol-filter-tag--hover {
@@ -835,7 +1017,7 @@ onLoad(options => {
   gap: 24rpx;
 }
 
-.wol-filter-btn-cancel,
+.wol-filter-btn-reset,
 .wol-filter-btn-confirm {
   flex: 1;
   height: 88rpx;
@@ -846,16 +1028,16 @@ onLoad(options => {
   box-sizing: border-box;
 }
 
-.wol-filter-btn-cancel {
+.wol-filter-btn-reset {
   background-color: #ffffff;
   border: 2rpx solid $mainColor;
 }
 
-.wol-filter-btn-cancel--active {
+.wol-filter-btn-reset--active {
   opacity: 0.88;
 }
 
-.wol-filter-btn-cancel-txt {
+.wol-filter-btn-reset-txt {
   font-size: 30rpx;
   color: $mainColor;
   font-weight: 500;

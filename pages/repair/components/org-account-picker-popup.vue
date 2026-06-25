@@ -8,13 +8,24 @@
   >
     <view class="oap">
       <view class="oap-head">
-        <text class="oap-head-btn" hover-class="oap-head-btn--hover" :hover-stay-time="100" @click="onCancel">
-          {{ $t('device.orgAccountPickerCancel') }}
+        <text
+          class="oap-head-btn"
+          hover-class="oap-head-btn--hover"
+          :hover-stay-time="100"
+          @click="onCancel"
+        >
+          {{ $t('repair.orgAccountPickerCancel') }}
         </text>
-        <text class="oap-head-title">{{ title || $t('device.repairTaskSafetyLeader') }}</text>
-        <text class="oap-head-btn oap-head-btn--confirm" hover-class="oap-head-btn--hover" :hover-stay-time="100"
-          @click="onConfirm">
-          {{ $t('device.orgAccountPickerConfirm') }}
+        <text class="oap-head-title">{{
+          title || $t('repair.repairTaskSafetyLeader')
+        }}</text>
+        <text
+          class="oap-head-btn oap-head-btn--confirm"
+          hover-class="oap-head-btn--hover"
+          :hover-stay-time="100"
+          @click="onConfirm"
+        >
+          {{ $t('repair.orgAccountPickerConfirm') }}
         </text>
       </view>
 
@@ -24,7 +35,7 @@
           v-model="searchValue"
           class="oap-search-input"
           type="text"
-          :placeholder="$t('device.orgAccountPickerSearchPh')"
+          :placeholder="$t('repair.orgAccountPickerSearchPh')"
           placeholder-class="oap-search-ph"
           confirm-type="search"
           @input="onSearchInput"
@@ -35,11 +46,19 @@
       <view v-if="isMultiple && selectedUsers.length" class="oap-tags">
         <view v-for="user in selectedUsers" :key="user.id" class="oap-tag">
           <text class="oap-tag-txt">{{ getUserLabel(user) }}</text>
-          <u-icon name="close" size="24rpx" color="#ffffff" @click="removeSelectedUser(user)" />
+          <u-icon
+            name="close"
+            size="24rpx"
+            color="#ffffff"
+            @click="removeSelectedUser(user)"
+          />
         </view>
       </view>
 
-      <view class="oap-body" :class="{ 'oap-body--tags': isMultiple && selectedUsers.length }">
+      <view
+        class="oap-body"
+        :class="{ 'oap-body--tags': isMultiple && selectedUsers.length }"
+      >
         <scroll-view
           v-if="!isSearchMode"
           class="oap-dept"
@@ -67,11 +86,23 @@
             :show-scrollbar="false"
             @scroll="onUserScroll"
           >
-            <view v-if="isLoading" class="oap-empty">{{ $t('common.loading') }}</view>
-            <view v-else-if="!displaySections.length" class="oap-empty">{{ $t('device.orgAccountPickerEmpty') }}</view>
+            <view v-if="isLoading" class="oap-empty">{{
+              $t('common.loading')
+            }}</view>
+            <view v-else-if="!displaySections.length" class="oap-empty">{{
+              $t('repair.orgAccountPickerEmpty')
+            }}</view>
             <template v-else>
-              <view v-for="section in displaySections" :key="section.key" class="oap-section">
-                <view :id="'oap-anchor-' + section.key" class="oap-section-anchor">{{ section.label }}</view>
+              <view
+                v-for="section in displaySections"
+                :key="section.key"
+                class="oap-section"
+              >
+                <view
+                  :id="'oap-anchor-' + section.key"
+                  class="oap-section-anchor"
+                  >{{ section.label }}</view
+                >
                 <view
                   v-for="user in section.users"
                   :key="user.id"
@@ -80,16 +111,25 @@
                   :hover-stay-time="100"
                   @click="onSelectUser(user)"
                 >
-                  <text class="oap-user-name" :class="{ 'oap-user-name--active': isUserSelected(user) }">
+                  <text
+                    class="oap-user-name"
+                    :class="{ 'oap-user-name--active': isUserSelected(user) }"
+                  >
                     {{ getUserLabel(user) }}
                   </text>
-                  <view class="oap-user-check" :class="{ 'oap-user-check--on': isUserSelected(user) }" />
+                  <view
+                    class="oap-user-check"
+                    :class="{ 'oap-user-check--on': isUserSelected(user) }"
+                  />
                 </view>
               </view>
             </template>
           </scroll-view>
 
-          <view v-if="!isSearchMode && indexList.length > 1" class="oap-index-bar">
+          <view
+            v-if="!isSearchMode && indexList.length > 1"
+            class="oap-index-bar"
+          >
             <text
               v-for="idx in indexList"
               :key="idx"
@@ -154,13 +194,21 @@ let searchTimer = null;
 let loadToken = 0;
 
 const userInfo = computed(() => userStore.userInfo || {});
-const orgId = computed(() => userInfo.value.currentOrgId || userInfo.value.orgUnit?.id || userInfo.value.orgId || '');
+const orgId = computed(
+  () =>
+    userInfo.value.currentOrgId ||
+    userInfo.value.orgUnit?.id ||
+    userInfo.value.orgId ||
+    ''
+);
 /** 组织 UUID，与 maintenance-dispatch / 旧版 listmulti 取值路径对齐 */
 const orgUuid = computed(() => {
   const info = userInfo.value || {};
   const units = Array.isArray(info.orgUnits) ? info.orgUnits : [];
   const matched = units.find(
-    (item) => String(item.id) === String(orgId.value) || String(item.orgId) === String(orgId.value)
+    item =>
+      String(item.id) === String(orgId.value) ||
+      String(item.orgId) === String(orgId.value)
   );
   return (
     info.currentOrgUuid ||
@@ -173,27 +221,33 @@ const orgUuid = computed(() => {
     ''
   );
 });
-const orgName = computed(() =>
-  userInfo.value.currentOrgName || userInfo.value.orgUnit?.name || userInfo.value.orgUnit?.orgName || ''
+const orgName = computed(
+  () =>
+    userInfo.value.currentOrgName ||
+    userInfo.value.orgUnit?.name ||
+    userInfo.value.orgUnit?.orgName ||
+    ''
 );
 
 /** 左侧栏：当前组织 + 顶级部门，与旧版 widget-popup-user 一致 */
 const depListData = computed(() => {
   const root = {
     id: orgId.value,
-    depName: orgName.value || $t('device.orgAccountPickerOrgRoot'),
+    depName: orgName.value || $t('repair.orgAccountPickerOrgRoot'),
   };
   return [root].concat(
-    depList.value.map((item) => ({
+    depList.value.map(item => ({
       id: item.id,
       depName: item.depName || item.name || '',
     }))
   );
 });
 
-const getUserLabel = (user) => user?.personName || user?.name || user?.realName || user?.userName || '';
+const getUserLabel = user =>
+  user?.personName || user?.name || user?.realName || user?.userName || '';
 
-const isUserSelected = (user) => selectedUsers.value.some((item) => item.id === user.id);
+const isUserSelected = user =>
+  selectedUsers.value.some(item => item.id === user.id);
 
 /** 人员查询通用条件：生效且未删除的内部/外部账号 */
 const buildAccountCondition = () => ({
@@ -234,14 +288,14 @@ const buildAccountCondition = () => ({
   ],
 });
 
-const normalizeAccount = (item) => ({
+const normalizeAccount = item => ({
   ...item,
   id: item.id,
   name: getUserLabel(item),
   personName: item.personName || item.name,
 });
 
-const parseAccountRows = (res) => {
+const parseAccountRows = res => {
   if (Array.isArray(res)) {
     return res;
   }
@@ -258,7 +312,7 @@ const parseAccountRows = (res) => {
 };
 
 /** 模糊搜索条件：与旧版 listmulti / maintenance-dispatch 一致，使用 personName LIKE */
-const buildSearchCondition = (keyword) => {
+const buildSearchCondition = keyword => {
   const children = [...buildAccountCondition().children];
   if (orgId.value) {
     children.unshift({
@@ -291,8 +345,12 @@ const syncDefaultSelection = () => {
     selectedUsers.value = [];
     return;
   }
-  const list = Array.isArray(props.defaultUser) ? props.defaultUser : [props.defaultUser];
-  selectedUsers.value = list.filter((item) => item && item.id).map((item) => ({ ...item }));
+  const list = Array.isArray(props.defaultUser)
+    ? props.defaultUser
+    : [props.defaultUser];
+  selectedUsers.value = list
+    .filter(item => item && item.id)
+    .map(item => ({ ...item }));
 };
 
 const resetPanelState = () => {
@@ -305,13 +363,13 @@ const resetPanelState = () => {
   scrollIntoViewId.value = '';
 };
 
-const buildSectionsFromDepChildren = (depChildList) => {
+const buildSectionsFromDepChildren = depChildList => {
   const sections = [];
   const indexes = [];
-  depChildList.forEach((group) => {
+  depChildList.forEach(group => {
     const label = group.iName || group.name || '#';
     const users = (group.children || [])
-      .filter((child) => child.type === 'ACCOUNT' || !child.type)
+      .filter(child => child.type === 'ACCOUNT' || !child.type)
       .map(normalizeAccount);
     if (users.length) {
       sections.push({ key: label, label, users });
@@ -343,11 +401,16 @@ const loadWithoutDeptUsers = async () => {
       },
       condition: buildAccountCondition(),
     };
-    const res = await API.common.getAccountsWithoutDept(orgId.value, conditions);
+    const res = await API.common.getAccountsWithoutDept(
+      orgId.value,
+      conditions
+    );
     if (token !== loadToken) {
       return;
     }
-    const list = (res?.data || res || []).map((item) => normalizeAccount({ ...item, name: item.personName }));
+    const list = (res?.data || res || []).map(item =>
+      normalizeAccount({ ...item, name: item.personName })
+    );
     buildSectionsFromDepChildren([
       {
         name: '#',
@@ -361,7 +424,10 @@ const loadWithoutDeptUsers = async () => {
     console.warn('[org-account-picker] loadWithoutDeptUsers failed:', error);
     displaySections.value = [];
     indexList.value = [];
-    uni.showToast({ title: $t('device.orgAccountPickerLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('repair.orgAccountPickerLoadFail'),
+      icon: 'none',
+    });
   } finally {
     if (token === loadToken) {
       isLoading.value = false;
@@ -369,14 +435,17 @@ const loadWithoutDeptUsers = async () => {
   }
 };
 
-const loadDepUsers = async (depId) => {
+const loadDepUsers = async depId => {
   if (!orgId.value || !depId) {
     return;
   }
   const token = ++loadToken;
   isLoading.value = true;
   try {
-    const res = await API.common.getChildDepartmentAndAccount(orgId.value, depId);
+    const res = await API.common.getChildDepartmentAndAccount(
+      orgId.value,
+      depId
+    );
     if (token !== loadToken) {
       return;
     }
@@ -390,7 +459,7 @@ const loadDepUsers = async (depId) => {
       children: [],
     };
     const deptGroups = [];
-    children.forEach((obj) => {
+    children.forEach(obj => {
       const copy = { ...obj };
       copy.iName = (copy.name || '').substring(0, 1) || '#';
       if (copy.type === 'ACCOUNT') {
@@ -408,7 +477,10 @@ const loadDepUsers = async (depId) => {
     console.warn('[org-account-picker] loadDepUsers failed:', error);
     displaySections.value = [];
     indexList.value = [];
-    uni.showToast({ title: $t('device.orgAccountPickerLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('repair.orgAccountPickerLoadFail'),
+      icon: 'none',
+    });
   } finally {
     if (token === loadToken) {
       isLoading.value = false;
@@ -468,7 +540,10 @@ const searchAccounts = async () => {
   } catch (error) {
     console.warn('[org-account-picker] searchAccounts failed:', error);
     displaySections.value = [];
-    uni.showToast({ title: $t('device.orgAccountPickerLoadFail'), icon: 'none' });
+    uni.showToast({
+      title: $t('repair.orgAccountPickerLoadFail'),
+      icon: 'none',
+    });
   } finally {
     if (token === loadToken) {
       isLoading.value = false;
@@ -476,7 +551,7 @@ const searchAccounts = async () => {
   }
 };
 
-const onDepChange = (index) => {
+const onDepChange = index => {
   activeDepIndex.value = index;
   if (isSearchMode.value) {
     return;
@@ -489,7 +564,7 @@ const onDepChange = (index) => {
   loadDepUsers(dep?.id);
 };
 
-const onSearchInput = (event) => {
+const onSearchInput = event => {
   searchValue.value = event?.detail?.value ?? searchValue.value;
   if (searchTimer) {
     clearTimeout(searchTimer);
@@ -499,12 +574,12 @@ const onSearchInput = (event) => {
   }, 300);
 };
 
-const onSelectUser = (user) => {
+const onSelectUser = user => {
   if (!user?.id) {
     return;
   }
   if (isMultiple.value) {
-    const idx = selectedUsers.value.findIndex((item) => item.id === user.id);
+    const idx = selectedUsers.value.findIndex(item => item.id === user.id);
     if (idx === -1) {
       selectedUsers.value.push({ ...user });
     } else {
@@ -515,11 +590,11 @@ const onSelectUser = (user) => {
   selectedUsers.value = [{ ...user }];
 };
 
-const removeSelectedUser = (user) => {
-  selectedUsers.value = selectedUsers.value.filter((item) => item.id !== user.id);
+const removeSelectedUser = user => {
+  selectedUsers.value = selectedUsers.value.filter(item => item.id !== user.id);
 };
 
-const scrollToIndex = (idx) => {
+const scrollToIndex = idx => {
   scrollIntoViewId.value = '';
   setTimeout(() => {
     scrollIntoViewId.value = `oap-anchor-${idx}`;
@@ -539,10 +614,13 @@ const initPanel = async () => {
 
 watch(
   () => props.show,
-  (visible) => {
+  visible => {
     if (visible) {
       if (!orgId.value) {
-        uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+        uni.showToast({
+          title: $t('repair.repairTaskOrgMissing'),
+          icon: 'none',
+        });
         emit('close');
         return;
       }

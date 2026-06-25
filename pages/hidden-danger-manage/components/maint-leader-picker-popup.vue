@@ -1,32 +1,77 @@
 <template>
-  <u-popup :show="show" mode="bottom" round="0" :close-on-click-overlay="true" @close="onCancel">
+  <u-popup
+    :show="show"
+    mode="bottom"
+    round="0"
+    :close-on-click-overlay="true"
+    @close="onCancel"
+  >
     <view class="mlp">
       <view class="mlp-search">
         <u-icon name="search" size="32rpx" color="#98a2b3" />
-        <input v-model="searchKeyword" class="mlp-search-input" type="text" confirm-type="search"
-          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.5de19d')" placeholder-class="mlp-search-ph" @input="onSearchInput"
-          @confirm="onSearchConfirm" />
+        <input
+          v-model="searchKeyword"
+          class="mlp-search-input"
+          type="text"
+          confirm-type="search"
+          :placeholder="
+            $t(
+              'ehs.hiddenDanger.maintLeaderPicker.searchPlaceholder'
+            )
+          "
+          placeholder-class="mlp-search-ph"
+          @input="onSearchInput"
+          @confirm="onSearchConfirm"
+        />
       </view>
 
-      <scroll-view class="mlp-list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120"
-        @scrolltolower="loadMore">
+      <scroll-view
+        class="mlp-list-scroll"
+        scroll-y
+        :show-scrollbar="false"
+        :lower-threshold="120"
+        @scrolltolower="loadMore"
+      >
         <view class="mlp-list-pad">
           <view v-if="loading && !list.length" class="mlp-loading">
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="mlp-empty">
-            <u-empty mode="list" :text="$t('ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.9f1741')" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="
+                $t(
+                  'ehs.hiddenDanger.maintLeaderPicker.empty'
+                )
+              "
+              margin-top="80"
+            />
           </view>
           <template v-else>
-            <view v-for="item in list" :key="item.id" class="mlp-row" hover-class="mlp-row--hover"
-              :hover-stay-time="100" @click="onSelectItem(item)">
-              <text class="mlp-name" :class="{ 'mlp-name--active': isSelected(item.id) }">
+            <view
+              v-for="item in list"
+              :key="item.id"
+              class="mlp-row"
+              hover-class="mlp-row--hover"
+              :hover-stay-time="100"
+              @click="onSelectItem(item)"
+            >
+              <text
+                class="mlp-name"
+                :class="{ 'mlp-name--active': isSelected(item.id) }"
+              >
                 {{ item.personName || item.name || '—' }}
               </text>
             </view>
             <view v-if="list.length" class="mlp-load-more">
-              <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76') }}</text>
-              <text v-else-if="finished" class="mlp-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147') }}</text>
+              <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{
+                $t('ehs.hiddenDanger.add.loading')
+              }}</text>
+              <text v-else-if="finished" class="mlp-load-more-txt">{{
+                $t(
+                  'ehs.hiddenDanger.faultInfoPicker.noMore'
+                )
+              }}</text>
             </view>
           </template>
         </view>
@@ -57,11 +102,8 @@ const props = defineProps({
 const emit = defineEmits(['close', 'confirm']);
 
 const userStore = userInfoStore();
-const orgUuid = computed(
-  () => userStore.userInfo?.currentOrgUuid
-);
-const orgId = computed(() => userStore.userInfo?.currentOrgId || '')
-
+const orgUuid = computed(() => userStore.userInfo?.currentOrgUuid);
+const orgId = computed(() => userStore.userInfo?.currentOrgId || '');
 
 const PAGE_SIZE = 15;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -76,7 +118,7 @@ let searchTimer = null;
 
 const selectedId = computed(() => props.defaultSelected?.id ?? null);
 
-const isSelected = (id) => selectedId.value != null && selectedId.value === id;
+const isSelected = id => selectedId.value != null && selectedId.value === id;
 
 const resetListState = () => {
   list.value = [];
@@ -136,7 +178,7 @@ const buildConditionChildren = () => {
   return children;
 };
 
-const parseAccountRows = (res) => {
+const parseAccountRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -150,7 +192,6 @@ const parseAccountRows = (res) => {
 };
 
 const fetchAccountList = async (isRefresh = false) => {
-
   if (!orgUuid.value) {
     list.value = [];
     finished.value = true;
@@ -202,7 +243,12 @@ const fetchAccountList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[maint-leader-picker] load failed', err);
-    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageComponentsMaintLeaderPickerPopup.24a97b'), icon: 'none' });
+    uni.showToast({
+      title: t(
+        'ehs.hiddenDanger.maintLeaderPicker.loadFailed'
+      ),
+      icon: 'none',
+    });
     if (currentPage.value === 0) {
       list.value = [];
     }
@@ -235,7 +281,7 @@ const onCancel = () => {
 };
 
 /** 单选：点击即选中并回传，与旧版 listSingle.clickItem 一致 */
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   if (!item?.id) {
     return;
   }
@@ -244,8 +290,7 @@ const onSelectItem = (item) => {
 
 watch(
   () => props.show,
-  (visible) => {
-
+  visible => {
     if (!visible) {
       if (searchTimer) {
         clearTimeout(searchTimer);
