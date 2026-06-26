@@ -1,5 +1,6 @@
 /** 线上课程：与  learning/onlinecourse 对齐 */
 
+import { $t } from '@/locale';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 
 export const ONLINE_COURSE_PAGE_SIZE = 10;
@@ -67,9 +68,9 @@ export function statusBadgeKind(traineeStatus) {
 }
 
 export function statusLabel(traineeStatus) {
-  if (traineeStatus === 'unlearned') return '未学习';
-  if (traineeStatus === 'learning') return '学习中';
-  return '已完成';
+  if (traineeStatus === 'unlearned') return $t('onlineCourse.statusUnlearned');
+  if (traineeStatus === 'learning') return $t('onlineCourse.statusLearning');
+  return $t('onlineCourse.statusCompleted');
 }
 
 export async function fetchOnlineCoursePage({
@@ -176,7 +177,7 @@ function mapWareItem(ware, chapter) {
     id: ware.id,
     chapterName: chapter.chapterName,
     courseId: chapter.courseId,
-    title: attName || ware.courseware?.coursewareName || '课件',
+    title: attName || ware.courseware?.coursewareName || $t('onlineCourse.coursewareDefault'),
     type: isVideo ? 'video' : 'file',
     durationMin:
       ware.standardDuration ?? ware.courseware?.standardDuration ?? '',
@@ -233,7 +234,7 @@ export function mapCourseDetail(data) {
   return {
     id: data.id,
     traineeRelId: data.trainCourseTraineeRelId || data.id,
-    title: data.courseName || '线上课程',
+    title: data.courseName || $t('onlineCourse.defaultTitle'),
     courseName: data.courseName || '',
     start: formatDate(data.startTime || data.courseStartDate),
     end: formatDate(data.endTime || data.courseEndDate),

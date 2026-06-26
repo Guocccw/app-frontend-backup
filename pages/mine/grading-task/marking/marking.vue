@@ -3,7 +3,7 @@
 		<custom-nav-bar :title="navTitle" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view v-if="pageLoading" class="loading-wrap">
-			<text class="loading-text">加载中...</text>
+			<text class="loading-text">{{ $t('common.loadingMore') }}</text>
 		</view>
 
 		<template v-else>
@@ -11,8 +11,8 @@
 				<view class="exam-banner">
 					<text class="exam-title">{{ examName }}</text>
 					<view class="exam-meta">
-						<text class="meta-line">姓名：{{ studentName }}</text>
-						<text class="meta-line">部门/供应商：{{ studentDept }}</text>
+						<text class="meta-line">{{ $t('gradingTask.studentName', { name: studentName }) }}</text>
+						<text class="meta-line">{{ $t('gradingTask.studentDept', { dept: studentDept }) }}</text>
 					</view>
 				</view>
 
@@ -20,25 +20,25 @@
 					<text class="q-title">{{ questionTitleLine }}</text>
 
 					<view class="score-block">
-						<text class="score-label"><text class="req-star">*</text>得分：</text>
+						<text class="score-label"><text class="req-star">*</text>{{ $t('gradingTask.scoreLabel') }}</text>
 						<input class="score-input" type="digit" :disabled="!isMarkMode"
-							:placeholder="`0～${currentQuestion.maxScore}`" placeholder-class="score-placeholder"
+							:placeholder="$t('gradingTask.scoreRangePh', { max: currentQuestion.maxScore })" placeholder-class="score-placeholder"
 							v-model="scoreDraft" @blur="normalizeScoreInput" />
-						<text class="score-suffix">/ {{ currentQuestion.maxScore }} 分</text>
+						<text class="score-suffix">{{ $t('gradingTask.scoreSuffix', { score: currentQuestion.maxScore }) }}</text>
 					</view>
 
 					<view class="answer-block">
-						<text class="answer-caption">【员工答案】</text>
+						<text class="answer-caption">{{ $t('gradingTask.studentAnswer') }}</text>
 						<text class="answer-text">{{ currentQuestion.studentAnswer || '—' }}</text>
 					</view>
 					<view class="answer-block answer-block--ref">
-						<text class="answer-caption">【正确答案】</text>
+						<text class="answer-caption">{{ $t('gradingTask.standardAnswer') }}</text>
 						<text class="answer-text">{{ currentQuestion.standardAnswer || '—' }}</text>
 					</view>
 				</view>
 
 				<view v-else class="empty-tip">
-					<text class="empty-tip-text">暂无题目</text>
+					<text class="empty-tip-text">{{ $t('gradingTask.emptyQuestion') }}</text>
 				</view>
 
 				<view class="scroll-bottom-space" />
@@ -47,15 +47,15 @@
 			<view class="footer safe-bottom">
 				<view class="btn btn-prev" :class="{ 'btn-prev--on': canPrev, 'btn--disabled': !canPrev }"
 					:hover-class="canPrev ? 'btn--active' : ''" @tap="goPrev">
-					<text class="btn-text" :class="{ 'btn-text--muted': !canPrev, 'btn-text--outline': canPrev }">上一题</text>
+					<text class="btn-text" :class="{ 'btn-text--muted': !canPrev, 'btn-text--outline': canPrev }">{{ $t('gradingTask.prevQuestion') }}</text>
 				</view>
 				<view v-if="isMarkMode" class="btn" :class="isLast ? 'btn-submit' : 'btn-next'" hover-class="btn--active"
 					@tap="goNextOrSubmit">
-					<text class="btn-text btn-text--on-primary">{{ isLast ? '阅卷提交' : '下一题' }}</text>
+					<text class="btn-text btn-text--on-primary">{{ isLast ? $t('gradingTask.submitMark') : $t('gradingTask.nextQuestion') }}</text>
 				</view>
 				<view v-else class="btn" :class="isLast ? 'btn-close' : 'btn-next'" hover-class="btn--active"
 					@tap="goNextOrClose">
-					<text class="btn-text btn-text--on-primary">{{ isLast ? '关闭' : '下一题' }}</text>
+					<text class="btn-text btn-text--on-primary">{{ isLast ? $t('gradingTask.close') : $t('gradingTask.nextQuestion') }}</text>
 				</view>
 			</view>
 		</template>
@@ -64,6 +64,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import {
 	applyScoresToForm,
@@ -85,14 +86,21 @@ const paperForm = ref(null);
 const questions = ref([]);
 const currentIndex = ref(0);
 
-const navTitle = computed(() => (isMarkMode.value ? '阅卷' : '查看阅卷'));
+const navTitle = computed(() =>
+	isMarkMode.value ? $t('gradingTask.markTitle') : $t('gradingTask.viewMarkTitle'),
+);
 
 const currentQuestion = computed(() => questions.value[currentIndex.value] ?? null);
 
 const questionTitleLine = computed(() => {
 	const q = currentQuestion.value;
 	if (!q) return '';
-	return `${q.order}. 【${q.typeLabel}】${q.content}（${q.maxScore}分）`;
+	return $t('gradingTask.questionTitleLine', {
+		order: q.order,
+		type: q.typeLabel,
+		content: q.content,
+		score: q.maxScore,
+	});
 });
 
 const scoreDraft = computed({
@@ -139,7 +147,7 @@ async function loadPaper() {
 		}
 		syncQuestionsFromForm(res.data);
 	} catch (e) {
-		uni.showToast({ title: '试卷加载失败', icon: 'none' });
+		uni.showToast({ title: $t('gradingTask.paperLoadFail'), icon: 'none' });
 		setTimeout(() => uni.navigateBack(), 1500);
 	} finally {
 		pageLoading.value = false;
@@ -205,10 +213,10 @@ function goNextOrSubmit() {
 		return;
 	}
 	uni.showModal({
-		title: '确认是否提交？',
-		content: '提交后将完成本次阅卷',
-		cancelText: '继续阅卷',
-		confirmText: '提交',
+		title: $t('gradingTask.submitConfirmTitle'),
+		content: $t('gradingTask.submitConfirmContent'),
+		cancelText: $t('gradingTask.continueMarking'),
+		confirmText: $t('common.submit'),
 		success: (res) => {
 			if (!res.confirm) return;
 			doSubmit();
@@ -229,10 +237,10 @@ async function doSubmit() {
 			throw new Error('submit failed');
 		}
 		needCloseLock.value = false;
-		uni.showToast({ title: '提交成功', icon: 'success' });
+		uni.showToast({ title: $t('common.submitSuccess'), icon: 'success' });
 		setTimeout(() => uni.navigateBack(), 1200);
 	} catch (e) {
-		uni.showToast({ title: '提交失败', icon: 'none' });
+		uni.showToast({ title: $t('common.submitFail'), icon: 'none' });
 	} finally {
 		submitting.value = false;
 	}

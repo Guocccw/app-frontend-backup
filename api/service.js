@@ -1,4 +1,4 @@
-import { $t } from '@/locale/index.js';
+import { $t, getStoredLanguageId } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
 import {
   getFixedProductionBaseUrl,
@@ -7,6 +7,16 @@ import {
 
 const LOGIN_PATH = '/pages/login/login';
 let isRedirectingToLogin = false;
+
+const LANGUAGE_ID_TO_I18N_LANG = {
+  zh_CN: 'zh-CN',
+  en_US: 'en-US',
+};
+
+/** 请求头 i18n-lang：App/小程序无 localStorage，须走 uni 存储 */
+function getI18nLangHeader() {
+  return LANGUAGE_ID_TO_I18N_LANG[getStoredLanguageId()] || 'zh-CN';
+}
 
 function getCodeMessage(code) {
   const codeMessageKey = {
@@ -194,11 +204,15 @@ export function fetch(options) {
       'Content-Type': ContentType,
       ...(token ? { Authentication: token } : {}),
       ...(options?.settings?.header || {}),
+      'i18n-lang': getI18nLangHeader(),
+
       // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
       // 'X-Solution-Id': uni.getStorageSync('solutionId')
     };
     const acceptLanguage =
-      requestHeader['Accept-Language'] || requestHeader['accept-language'] || '未设置';
+      requestHeader['Accept-Language'] ||
+      requestHeader['accept-language'] ||
+      '未设置';
     console.log('[Request] Accept-Language:', acceptLanguage, options.url);
 
     uni.request({
@@ -246,7 +260,10 @@ export function fetch(options) {
           resolve(res.data);
           return;
         }
-        if (Number(resData?.code) === 401 || Number(resData?.statusCode) === 401) {
+        if (
+          Number(resData?.code) === 401 ||
+          Number(resData?.statusCode) === 401
+        ) {
           rejectUnauthorized(reject, resData);
           return;
         }
@@ -254,7 +271,11 @@ export function fetch(options) {
       },
       fail: err => {
         console.log(BASE_URL + options.url);
-        uni.showToast({ title: $t('common.request.apiService.ae6fb7'), icon: 'none', duration: 3000 });
+        uni.showToast({
+          title: $t('common.request.apiService.ae6fb7'),
+          icon: 'none',
+          duration: 3000,
+        });
         console.log('[Request] request failed', err);
         reject(err);
       },
@@ -282,7 +303,9 @@ export function uploadFile(options) {
     return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
   }
   return new Promise((resolve, reject) => {
-    const uploadFiles = Array.isArray(options?.data?.files) ? options.data.files : [];
+    const uploadFiles = Array.isArray(options?.data?.files)
+      ? options.data.files
+      : [];
     if (!options?.data?.filePath && !uploadFiles.length) {
       if (!options?.settings?.hideLoading) {
         uni.hideLoading();
@@ -355,7 +378,11 @@ export function uploadFile(options) {
         }
       },
       fail: err => {
-        uni.showToast({ title: $t('common.request.apiService.ae6fb7'), icon: 'none', duration: 3000 });
+        uni.showToast({
+          title: $t('common.request.apiService.ae6fb7'),
+          icon: 'none',
+          duration: 3000,
+        });
         reject(err);
       },
     });

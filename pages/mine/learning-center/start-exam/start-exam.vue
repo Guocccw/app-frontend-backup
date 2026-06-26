@@ -1,11 +1,11 @@
 <template>
 	<view class="page">
 		<view class="nav-wrap">
-			<custom-nav-bar title="开始考试" :show-back="true" bg-color="#ffffff" :blur="false" />
+			<custom-nav-bar :title="$t('learningCenter.startExamTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 		</view>
 
 		<view v-if="loading" class="loading-wrap">
-			<text class="loading-text">加载中...</text>
+			<text class="loading-text">{{ $t('common.loadingMore') }}</text>
 		</view>
 
 		<template v-else>
@@ -14,16 +14,16 @@
 
 				<view class="content">
 					<text class="exam-name">{{ examTitle }}</text>
-					<text class="detail">考试时长：{{ durationMin }}min</text>
-					<text class="detail">考试题数：{{ questionCount }}题</text>
-					<text class="detail">满分：{{ fullScore }}分</text>
-					<text class="detail">合格：{{ passScore }}分</text>
+					<text class="detail">{{ $t('learningCenter.examDurationMin', { min: durationMin }) }}</text>
+					<text class="detail">{{ $t('learningCenter.examQuestionCount', { count: questionCount }) }}</text>
+					<text class="detail">{{ $t('learningCenter.examFullScore', { score: fullScore }) }}</text>
+					<text class="detail">{{ $t('learningCenter.examPassScore', { score: passScore }) }}</text>
 					<view class="desc">
-						<text class="desc-muted">考试说明：本次考试有 </text>
+						<text class="desc-muted">{{ $t('learningCenter.examDescPart1') }}</text>
 						<text class="desc-accent-warm">{{ maxAttempts }}</text>
-						<text class="desc-muted"> 次考核机会，已考 </text>
+						<text class="desc-muted">{{ $t('learningCenter.examDescPart2') }}</text>
 						<text class="desc-accent-cool">{{ attemptedCount }}</text>
-						<text class="desc-muted"> 次。</text>
+						<text class="desc-muted">{{ $t('learningCenter.examDescPart3') }}</text>
 					</view>
 				</view>
 				<view class="scroll-bottom-space" />
@@ -32,7 +32,7 @@
 			<view class="footer">
 				<view class="enter-btn" :class="{ 'enter-btn--disabled': !canEnter }" hover-class="enter-btn--active"
 					@tap="enterExam">
-					<text class="enter-btn-text">进入考试</text>
+					<text class="enter-btn-text">{{ $t('learningCenter.enterExam') }}</text>
 				</view>
 			</view>
 		</template>
@@ -41,6 +41,7 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 
 const DEFAULT_COVER = '/static/image/mine/exam-start-banner.png';
@@ -49,7 +50,7 @@ const SIGNATURE_STORAGE_KEY = 'learning_center_pre_exam_signature_v1';
 const loading = ref(true);
 const examAccountId = ref('');
 const taskId = ref('');
-const examTitle = ref('培训考试名称');
+const examTitle = ref($t('learningCenter.defaultExamTitle'));
 const coverUrl = ref(DEFAULT_COVER);
 const durationMin = ref(30);
 const questionCount = ref(0);
@@ -97,7 +98,7 @@ async function loadExamInfo() {
 		needSign.value = !!data.needSign;
 		historyId.value = data.examAccountId || examAccountId.value;
 	} catch (e) {
-		uni.showToast({ title: '考试信息加载失败', icon: 'none' });
+		uni.showToast({ title: $t('learningCenter.examInfoLoadFail'), icon: 'none' });
 		setTimeout(() => uni.navigateBack(), 1500);
 	} finally {
 		loading.value = false;
@@ -135,7 +136,7 @@ function goSignatureThenExam() {
 
 async function enterExam() {
 	if (!canEnter.value) {
-		uni.showToast({ title: '考试次数已用完', icon: 'none' });
+		uni.showToast({ title: $t('learningCenter.examAttemptsUsedUp'), icon: 'none' });
 		return;
 	}
 	try {
@@ -143,9 +144,9 @@ async function enterExam() {
 		if (res.status === 'success' && Array.isArray(res.data) && res.data.length > 0) {
 			const trainTask = res.data[0];
 			uni.showModal({
-				title: '提示',
-				content: `请先完成培训「${trainTask.taskName || ''}」后再参加考试`,
-				confirmText: '去学习',
+				title: $t('learningCenter.modalTip'),
+				content: $t('learningCenter.completeTrainFirst', { name: trainTask.taskName || '' }),
+				confirmText: $t('learningCenter.goLearn'),
 				success: (r) => {
 					if (!r.confirm) return;
 					const relId = trainTask.trainCourseTraineeRelList?.[0]?.id;
@@ -158,7 +159,7 @@ async function enterExam() {
 			return;
 		}
 	} catch (e) {
-		uni.showToast({ title: '考试校验失败', icon: 'none' });
+		uni.showToast({ title: $t('learningCenter.examCheckFail'), icon: 'none' });
 		return;
 	}
 

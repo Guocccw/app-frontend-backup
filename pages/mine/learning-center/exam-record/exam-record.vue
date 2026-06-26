@@ -1,28 +1,28 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="考试记录" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar :title="$t('learningCenter.examRecordTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view v-if="loading" class="state-wrap">
-			<text class="state-text">加载中...</text>
+			<text class="state-text">{{ $t('common.loadingMore') }}</text>
 		</view>
 
 		<scroll-view v-else class="body" scroll-y :show-scrollbar="false">
 			<view class="card">
 				<text class="exam-name">{{ examName }}</text>
 				<view class="score-row">
-					<text class="score-label">成绩</text>
+					<text class="score-label">{{ $t('learningCenter.scoreLabel') }}</text>
 					<text class="score-num" :class="qualified ? 'score-num--ok' : 'score-num--bad'">{{ scoreText }}</text>
 				</view>
 				<view class="info-row">
-					<text class="info-label">考试状态</text>
+					<text class="info-label">{{ $t('learningCenter.examStatusLabel') }}</text>
 					<text class="info-value">{{ statusText }}</text>
 				</view>
 				<view class="info-row">
-					<text class="info-label">用时</text>
+					<text class="info-label">{{ $t('learningCenter.useTimeLabel') }}</text>
 					<text class="info-value">{{ useTime }}</text>
 				</view>
 				<view class="info-row">
-					<text class="info-label">提交时间</text>
+					<text class="info-label">{{ $t('learningCenter.submitTimeLabel') }}</text>
 					<text class="info-value">{{ submitTime }}</text>
 				</view>
 			</view>
@@ -32,6 +32,7 @@
 
 <script setup>
 import { ref } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import { formatDateTime } from '@/utils/learning-center.js';
 
@@ -48,7 +49,7 @@ function formatDuration(start, end) {
 	const sec = Math.max(0, Math.floor((Number(end) - Number(start)) / 1000));
 	const m = Math.floor(sec / 60);
 	const s = sec % 60;
-	return `${m}分${s}秒`;
+	return $t('learningCenter.durationFormat', { minutes: m, seconds: s });
 }
 
 onLoad(async (options) => {
@@ -73,7 +74,9 @@ onLoad(async (options) => {
 		if (data.myScore != null && data.paperPassScore != null) {
 			qualified.value = Number(data.myScore) >= Number(data.paperPassScore);
 			scoreText.value = String(data.myScore);
-			statusText.value = qualified.value ? '合格' : '不合格';
+			statusText.value = qualified.value
+				? $t('learningCenter.examQualified')
+				: $t('learningCenter.examUnqualified');
 		} else {
 			scoreText.value = data.myScore != null ? String(data.myScore) : '--';
 			statusText.value = '--';
@@ -81,7 +84,7 @@ onLoad(async (options) => {
 		useTime.value = formatDuration(hist.examStartTime, hist.examEndTime);
 		submitTime.value = formatDateTime(hist.examEndTime);
 	} catch (e) {
-		uni.showToast({ title: '加载失败', icon: 'none' });
+		uni.showToast({ title: $t('learningCenter.loadFail'), icon: 'none' });
 	} finally {
 		loading.value = false;
 	}

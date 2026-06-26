@@ -1,21 +1,23 @@
 /** 学习中心：与  learning/study 模块对齐 */
 
+import { $t } from '@/locale';
+
 export const LEARNING_PAGE_SIZE = 10;
 
 const DEFAULT_COVER = '/static/image/mine/default-avatar.png';
 
 const EXAM_STATUS_LABEL = {
-  uncommitted: '未参加',
-  in_progress: '进行中',
-  qualified: '合格',
-  unqualified: '不合格',
-  to_be_marked: '待阅卷',
+  uncommitted: () => $t('learningCenter.examUncommitted'),
+  in_progress: () => $t('learningCenter.planInProgress'),
+  qualified: () => $t('learningCenter.examQualified'),
+  unqualified: () => $t('learningCenter.examUnqualified'),
+  to_be_marked: () => $t('learningCenter.examToBeMarked'),
 };
 
 const TRAINEE_STATUS_LABEL = {
-  unlearned: '未学习',
-  learning: '学习中',
-  completed: '已完成',
+  unlearned: () => $t('learningCenter.statusUnlearned'),
+  learning: () => $t('learningCenter.statusLearning'),
+  completed: () => $t('learningCenter.statusCompleted'),
 };
 
 export function formatDateTime(ts) {
@@ -136,23 +138,23 @@ export function mapTrainListItem(item) {
   else if (item.traineeStatus === 'learning') status = 'in_progress';
 
   let ended = end > 0 && end < now;
-  let actionText = '重新培训';
+  let actionText = $t('learningCenter.actionRetrain');
   let actionKind = 'retry';
   if (item.traineeStatus === 'unlearned') {
-    actionText = '开始培训';
+    actionText = $t('learningCenter.actionStartTrain');
     actionKind = 'start';
   } else if (item.traineeStatus === 'learning') {
-    actionText = '继续培训';
+    actionText = $t('learningCenter.actionContinueTrain');
     actionKind = 'continue';
   }
   if (start > now) {
     ended = false;
-    actionText = '未开始';
+    actionText = $t('learningCenter.actionNotStarted');
     actionKind = 'ended';
   }
   if (end > 0 && end < now) {
     ended = true;
-    actionText = '已结束';
+    actionText = $t('learningCenter.actionEnded');
     actionKind = 'ended';
   }
 
@@ -163,7 +165,7 @@ export function mapTrainListItem(item) {
     cover: resolveCover(item),
     status,
     statusLabel:
-      TRAINEE_STATUS_LABEL[item.traineeStatus] || statusLabelUi(status),
+      (TRAINEE_STATUS_LABEL[item.traineeStatus]?.() || statusLabelUi(status)),
     startTime: formatDateTime(item.courseStartDate),
     endTime: formatDateTime(item.courseEndDate),
     ended,
@@ -174,11 +176,11 @@ export function mapTrainListItem(item) {
 
 function statusLabelUi(status) {
   const map = {
-    not_started: '未学习',
-    in_progress: '学习中',
-    completed: '已完成',
+    not_started: () => $t('learningCenter.statusUnlearned'),
+    in_progress: () => $t('learningCenter.statusLearning'),
+    completed: () => $t('learningCenter.statusCompleted'),
   };
-  return map[status] || '';
+  return map[status]?.() || '';
 }
 
 /** 考试卡片展示态 */
@@ -193,23 +195,23 @@ export function mapExamListItem(item) {
   else if (item.examStatus === 'qualified' || item.examStatus === 'unqualified')
     status = 'completed';
 
-  let actionText = '重新考试';
+  let actionText = $t('learningCenter.actionRetakeExam');
   let actionKind = 'retry';
   if (item.examStatus === 'uncommitted') {
-    actionText = '开始考试';
+    actionText = $t('learningCenter.actionStartExam');
     actionKind = 'start';
   } else if (item.continueFlag || item.examStatus === 'in_progress') {
-    actionText = '继续考试';
+    actionText = $t('learningCenter.actionContinueExam');
     actionKind = 'continue';
   }
   if (!canEnter) actionText = '';
   if (start > now) {
-    actionText = '未开始';
+    actionText = $t('learningCenter.actionNotStarted');
     actionKind = 'ended';
     canEnter = false;
   }
   if (end > 0 && end < now) {
-    actionText = '已结束';
+    actionText = $t('learningCenter.actionEnded');
     actionKind = 'ended';
     canEnter = false;
   }
@@ -221,7 +223,7 @@ export function mapExamListItem(item) {
     title: item.examName || '',
     cover: resolveCover(item),
     status,
-    statusLabel: EXAM_STATUS_LABEL[item.examStatus] || '',
+    statusLabel: EXAM_STATUS_LABEL[item.examStatus]?.() || '',
     startTime: formatDateTime(item.startTime),
     endTime: formatDateTime(item.endTime),
     durationMin: item.paperDuration,

@@ -1,11 +1,11 @@
 <template>
   <view class="page">
-    <custom-nav-bar title="线上课程" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('onlineCourse.pageTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
     <view class="toolbar">
       <view class="search-box">
         <uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
-        <input class="search-input" type="text" confirm-type="search" placeholder="搜索"
+        <input class="search-input" type="text" confirm-type="search" :placeholder="$t('common.search')"
           placeholder-class="search-placeholder" v-model="keyword" @confirm="onSearchConfirm" />
       </view>
       <view class="filter-btn" hover-class="filter-btn--active" @tap="onFilterTap">
@@ -13,44 +13,53 @@
       </view>
     </view>
 
-    <scroll-view class="course-scroll" scroll-y @scrolltolower="loadMore" refresher-enabled
-      :refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore">
-      <view v-for="item in courseList" :key="item.id" class="course-card" hover-class="course-card--active"
-        @tap="onCardTap(item)">
+    <view class="list-body">
+      <z-paging
+        v-if="listReady"
+        ref="pagingRef"
+        v-model="courseList"
+        class="course-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        :empty-view-fixed="true"
+        :empty-view-text="$t('onlineCourse.emptyCourse')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
+        @query="queryCourseList"
+      >
+        <view class="list-pad">
+          <view v-for="item in courseList" :key="item.id" class="course-card" hover-class="course-card--active"
+            @tap="onCardTap(item)">
+            <view class="thumb-wrap">
+              <image class="thumb" :src="getCourseCover(item)" mode="aspectFill" @error="onCoverError(item)" />
+              <view class="status-badge" :class="'status-badge--' + statusBadgeKind(item.traineeStatus)">
+                {{ statusLabel(item.traineeStatus) }}
+              </view>
+            </view>
 
-        <view class="thumb-wrap">
-          <image class="thumb" :src="getCourseCover(item)" mode="aspectFill" @error="onCoverError(item)" />
-          <view class="status-badge" :class="'status-badge--' + statusBadgeKind(item.traineeStatus)">
-            {{ statusLabel(item.traineeStatus) }}
+            <view class="course-main">
+              <text class="course-title">{{ item.courseName }}</text>
+              <view class="meta-row">
+                <uni-icons type="medal" size="16" color="#FFB800" />
+                <text class="meta-text">{{ $t('onlineCourse.coursePoints', { points: item.coursePoints }) }}</text>
+              </view>
+              <view class="meta-row">
+                <uni-icons type="fire-filled" size="16" color="#FF4D4F" />
+                <text class="meta-text">{{ $t('onlineCourse.recentLearners', { count: item.studyCount }) }}</text>
+              </view>
+            </view>
+
+            <view class="fav-col" hover-stop-propagation @tap.stop="toggleFavorite(item)">
+              <uni-icons :type="item.isFavor ? 'star-filled' : 'star'" size="26"
+                :color="item.isFavor ? '#FFCC00' : '#c0c4cc'" />
+              <text class="fav-text">{{ item.isFavor ? $t('onlineCourse.unfavorite') : $t('onlineCourse.favorite') }}</text>
+            </view>
           </view>
         </view>
-
-        <view class="course-main">
-          <text class="course-title">{{ item.courseName }}</text>
-          <view class="meta-row">
-            <uni-icons type="medal" size="16" color="#FFB800" />
-            <text class="meta-text">{{ item.coursePoints }} 积分</text>
-          </view>
-          <view class="meta-row">
-            <uni-icons type="fire-filled" size="16" color="#FF4D4F" />
-            <text class="meta-text">最近在学人数 {{ item.studyCount }} 人</text>
-          </view>
-        </view>
-
-        <view class="fav-col" hover-stop-propagation @tap.stop="toggleFavorite(item)">
-          <uni-icons :type="item.isFavor ? 'star-filled' : 'star'" size="26"
-            :color="item.isFavor ? '#FFCC00' : '#c0c4cc'" />
-          <text class="fav-text">{{ item.isFavor ? '取消收藏' : '收藏' }}</text>
-        </view>
-      </view>
-
-
-      <!-- <u-empty v-else-if="todoList.length === 0" mode="list" :text="$t('system.todoNoTodo')" margin-top="100"></u-empty> -->
-
-      <view v-if="!loading && courseList.length === 0" class="empty-tip">
-        <text class="empty-tip-text">暂无课程</text>
-      </view>
-    </scroll-view>
+      </z-paging>
+    </view>
 
     <view v-if="filterVisible" class="filter-mask" @tap="closeFilter" />
     <view class="filter-sheet" :class="{ 'filter-sheet--open': filterVisible }">
@@ -63,7 +72,7 @@
         </view>
 
         <view v-if="categoryOptions.length" class="filter-section">
-          <text class="filter-section-title">课程分类</text>
+          <text class="filter-section-title">{{ $t('onlineCourse.filterCategory') }}</text>
           <view class="filter-options filter-options--category">
             <view v-for="opt in categoryOptions" :key="opt.value" class="filter-chip"
               :class="{ 'filter-chip--selected': isDraftSelected('category', opt.value) }"
@@ -77,7 +86,7 @@
         </view>
 
         <view class="filter-section">
-          <text class="filter-section-title">是否收藏</text>
+          <text class="filter-section-title">{{ $t('onlineCourse.filterFavorite') }}</text>
           <view class="filter-options">
             <view v-for="opt in favoriteOptions" :key="opt.value" class="filter-chip"
               :class="{ 'filter-chip--selected': isDraftSelected('favorite', opt.value) }"
@@ -91,7 +100,7 @@
         </view>
 
         <view class="filter-section">
-          <text class="filter-section-title">学习状态</text>
+          <text class="filter-section-title">{{ $t('onlineCourse.filterLearnStatus') }}</text>
           <view class="filter-options filter-options--triple">
             <view v-for="opt in statusOptions" :key="opt.value" class="filter-chip"
               :class="{ 'filter-chip--selected': isDraftSelected('learnStatus', opt.value) }"
@@ -105,8 +114,8 @@
         </view>
 
         <view class="filter-footer">
-          <button class="filter-btn-reset" hover-class="filter-btn-reset--active" @tap="resetDraft">重置</button>
-          <button class="filter-btn-ok" hover-class="filter-btn-ok--active" @tap="confirmFilter">确定</button>
+          <button class="filter-btn-reset" hover-class="filter-btn-reset--active" @tap="resetDraft">{{ $t('onlineCourse.filterReset') }}</button>
+          <button class="filter-btn-ok" hover-class="filter-btn-ok--active" @tap="confirmFilter">{{ $t('onlineCourse.filterConfirm') }}</button>
         </view>
       </view>
     </view>
@@ -114,16 +123,18 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue';
+import { ref, reactive, onMounted, computed, nextTick } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
 	DEFAULT_COURSE_COVER,
+	ONLINE_COURSE_PAGE_SIZE,
 	resolveCourseCover,
 	buildListQuery,
 	statusBadgeKind,
 	statusLabel,
-	fetchOnlineCoursePage,
+	withAttachmentUrls,
 } from '@/utils/online-course.js';
 
 const keyword = ref('');
@@ -133,17 +144,17 @@ const categoryOptions = ref([]);
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
-const favoriteOptions = [
-  { label: '我的收藏', value: 'fav' },
-  { label: '未收藏', value: 'unfav' },
-];
+const favoriteOptions = computed(() => [
+  { label: $t('onlineCourse.favoriteMy'), value: 'fav' },
+  { label: $t('onlineCourse.favoriteNot'), value: 'unfav' },
+]);
 
 // 与 findOnlineCourse 入参 traineeStatus 一致：unlearned / learning / completed
-const statusOptions = [
-  { label: '未学习', value: 'unlearned' },
-  { label: '学习中', value: 'learning' },
-  { label: '已完成', value: 'completed' },
-];
+const statusOptions = computed(() => [
+  { label: $t('onlineCourse.statusUnlearned'), value: 'unlearned' },
+  { label: $t('onlineCourse.statusLearning'), value: 'learning' },
+  { label: $t('onlineCourse.statusCompleted'), value: 'completed' },
+]);
 
 
 const applied = reactive({
@@ -198,7 +209,7 @@ const confirmFilter = () => {
   applied.favorite = [...draft.favorite];
   applied.learnStatus = [...draft.learnStatus];
   filterVisible.value = false;
-  fetchCourseList(true);
+  reloadPaging();
 };
 
 const loadCourseClasses = async () => {
@@ -228,56 +239,57 @@ const loadCourseClasses = async () => {
   }
 };
 
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const isRefreshing = ref(false);
-const currentPage = ref(0);
+const listReady = ref(false);
+const pagingRef = ref(null);
+const pageSize = ONLINE_COURSE_PAGE_SIZE;
 const courseList = ref([]);
 
 const listQuery = () => buildListQuery(keyword.value, applied);
 
-const fetchCourseList = async (isRefresh = false) => {
-  if (loading.value && !isRefresh) return;
-  loading.value = true;
+function reloadPaging() {
+  nextTick(() => {
+    const paging = pagingRef.value;
+    if (paging && typeof paging.reload === 'function') {
+      paging.reload().catch(() => {});
+    }
+  });
+}
+
+function completePaging(rows, total) {
+  const paging = pagingRef.value;
+  if (!paging) return;
+  if (total >= 0 && typeof paging.completeByTotal === 'function') {
+    paging.completeByTotal(rows, total);
+    return;
+  }
+  if (typeof paging.complete === 'function') {
+    paging.complete(rows);
+  }
+}
+
+async function queryCourseList(pageNo, pageSizeParam) {
+  if (!orgId.value) {
+    pagingRef.value?.complete([]);
+    return;
+  }
   try {
-    await fetchOnlineCoursePage({
-      request: (q) => API.onlineCourse.getOnlineCourseList(q),
-      query: listQuery(),
-      pageNo: currentPage,
-      list: courseList,
-      noMore,
-      isRefresh,
+    const res = await API.onlineCourse.getOnlineCourseList({
+      ...listQuery(),
+      page: {
+        orders: [{ direction: 'DESC', property: 'createdDate' }],
+        page: pageNo - 1,
+        size: pageSizeParam || pageSize,
+      },
     });
+    if (res.status !== 'success') throw new Error('request failed');
+    const rows = withAttachmentUrls(res.data || []);
+    const total = res.pageable?.totalElements ?? -1;
+    completePaging(rows, total);
   } catch {
-    uni.showToast({ title: '加载失败', icon: 'none' });
-  } finally {
-    loading.value = false;
+    uni.showToast({ title: $t('onlineCourse.loadFail'), icon: 'none' });
+    pagingRef.value?.complete(false);
   }
-};
-
-const loadMore = async () => {
-  if (noMore.value || loadMoreLoading.value || loading.value) return;
-  loadMoreLoading.value = true;
-  try {
-    await fetchCourseList();
-  } finally {
-    loadMoreLoading.value = false;
-  }
-};
-
-const onRefresh = async () => {
-  isRefreshing.value = true;
-  try {
-    await fetchCourseList(true);
-  } finally {
-    isRefreshing.value = false;
-  }
-};
-
-const onRefreshRestore = () => {
-  isRefreshing.value = false;
-};
+}
 
 const getCourseCover = (item) => resolveCourseCover(item);
 
@@ -287,7 +299,7 @@ const onCoverError = (item) => {
 
 onMounted(() => {
   loadCourseClasses();
-  fetchCourseList(true);
+  listReady.value = true;
 });
 
 const toggleFavorite = async (item) => {
@@ -306,13 +318,13 @@ const toggleFavorite = async (item) => {
       if (res.status === 'success') item.isFavor = true;
     }
   } catch {
-    uni.showToast({ title: '操作失败', icon: 'none' });
+    uni.showToast({ title: $t('onlineCourse.operationFail'), icon: 'none' });
   }
 };
 
 const onFilterTap = () => openFilter();
 
-const onSearchConfirm = () => fetchCourseList(true);
+const onSearchConfirm = () => reloadPaging();
 
 const onCardTap = (item) => {
   uni.navigateTo({ url: `/pages/mine/online-course/start-learn?id=${item.id}` });
@@ -586,10 +598,23 @@ const onCardTap = (item) => {
   border: none;
 }
 
-.course-scroll {
+.list-body {
   flex: 1;
+  min-height: 0;
   height: 0;
-  padding: 8rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.course-paging {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.list-pad {
+  padding: 8rpx 24rpx;
   box-sizing: border-box;
 }
 
@@ -696,16 +721,5 @@ const onCardTap = (item) => {
   font-size: 22rpx;
   color: #8c8c8c;
   text-align: center;
-}
-
-.empty-tip {
-  padding: 80rpx 0;
-  display: flex;
-  justify-content: center;
-}
-
-.empty-tip-text {
-  font-size: 28rpx;
-  color: #b8c1cc;
 }
 </style>
