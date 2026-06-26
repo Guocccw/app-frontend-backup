@@ -33,7 +33,7 @@
             @click="onSearchConfirm"
           >
             <text class="il-search-btn-txt">{{
-              $t('statAnalysis.repairSearch')
+              $t('common.search')
             }}</text>
           </view>
         </view>
@@ -81,8 +81,8 @@
         :safe-area-inset-bottom="true"
         :empty-view-fixed="true"
         :empty-view-text="$t('statAnalysis.inspectionEmptyList')"
-        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
-        :loading-more-no-more-text="$t('statAnalysis.repairNoMore')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
         <view class="il-list-pad">
@@ -184,7 +184,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import ZPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import {
@@ -247,7 +246,7 @@ function completePaging(rows, total) {
 }
 
 const tabs = computed(() => [
-  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'all', label: t('common.all') },
   { key: 'pending', label: t('statAnalysis.taskStatPendingInspection') },
   { key: 'missed', label: t('statAnalysis.taskStatMissedInspection') },
   { key: 'done', label: t('statAnalysis.taskStatInspected') },
@@ -365,7 +364,7 @@ function onScanTap() {
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        uni.showToast({ title: t('statAnalysis.scanFailed'), icon: 'none' });
       }
     },
   });

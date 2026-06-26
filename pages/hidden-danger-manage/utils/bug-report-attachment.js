@@ -37,7 +37,8 @@ export function buildBugReportOssDownloadUrl(no) {
   return `${base}/file/leapower-oss/download/${BUG_REPORT_OSS_SERVICE}/${BUG_REPORT_OSS_MENU}?no=${encoded}`;
 }
 
-function normalizeLocalImagePath(path) {
+/** App 本地临时路径转可访问 URL（图片/录音预览与播放共用） */
+export function normalizeLocalImagePath(path) {
   if (!path) {
     return '';
   }

@@ -83,6 +83,7 @@
             @toggle-treated="onToggleTreated"
             @choose-photo="chooseItemPhoto"
             @remove-photo="removeItemPhoto"
+            @remove-audio="removeItemAudio"
             @audio-press-start="onAudioPressStart"
             @audio-press-end="onAudioPressEnd"
             @audio-press-cancel="onAudioPressCancel"
@@ -184,6 +185,7 @@ const {
   onSwitchSelect,
   chooseItemPhoto,
   removeItemPhoto,
+  removeItemAudio,
   onAudioPressStart,
   onAudioPressEnd,
   onAudioPressCancel,

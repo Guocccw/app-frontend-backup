@@ -55,7 +55,7 @@
           </view>
         </view>
         <view v-if="!frequencyStat.categories.length" class="empty-text">{{
-          $t('statAnalysis.taskStatNoData')
+          $t('common.noData')
         }}</view>
         <view v-else class="combo-chart">
           <app-echart :option="frequencyChartOption" />
@@ -68,7 +68,7 @@
           {{ $t('statAnalysis.alarmStatTopN') }}
         </text>
         <view v-if="!durationStat.items.length" class="empty-text">{{
-          $t('statAnalysis.taskStatNoData')
+          $t('common.noData')
         }}</view>
         <view v-else class="rank-list">
           <view

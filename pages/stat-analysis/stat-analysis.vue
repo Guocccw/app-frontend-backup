@@ -69,7 +69,7 @@
       </scroll-view>
     </view>
 
-    <StatContentScroll v-if="activeTab === 'task'">
+    <stat-content-scroll v-if="activeTab === 'task'">
       <view v-if="loading" class="loading-wrap">
         <u-loading-icon mode="circle" size="42" />
       </view>
@@ -195,7 +195,7 @@
               :key="chart.key"
               class="chart-box"
             >
-              <StatDonutChart
+              <stat-donut-chart
                 :segments="filterVisibleSegments(chart.segments)"
                 :center-title="chart.title"
                 :center-value="sumVisibleSegments(chart.segments)"
@@ -207,15 +207,15 @@
           </view>
         </view>
       </template>
-    </StatContentScroll>
+    </stat-content-scroll>
 
-    <MaintenanceAnalysis v-if="activeTab === 'maintenance'" />
-    <HazardAnalysis v-if="activeTab === 'hazard'" />
-    <FaultAnalysis v-if="activeTab === 'fault'" />
-    <MaterialAnalysis v-if="activeTab === 'material'" />
-    <AlarmAnalysis v-if="activeTab === 'alarm'" />
+    <maintenance-analysis v-if="activeTab === 'maintenance'" />
+    <hazard-analysis v-if="activeTab === 'hazard'" />
+    <fault-analysis v-if="activeTab === 'fault'" />
+    <material-analysis v-if="activeTab === 'material'" />
+    <alarm-analysis v-if="activeTab === 'alarm'" />
 
-    <StatDateSpanPopup
+    <stat-date-span-popup
       :show="showDatePopup"
       :current-date="currentDate"
       :cur-span-id="curSpan.id"
@@ -1109,8 +1109,10 @@ export default {
 .chart-box {
   flex: 1;
   min-width: 0;
+  height: 280rpx;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .chart-box--hover {

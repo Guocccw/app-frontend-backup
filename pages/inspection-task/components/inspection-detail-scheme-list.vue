@@ -44,6 +44,7 @@
               @toggle-treated="$emit('toggle-treated', $event)"
               @choose-photo="$emit('choose-photo', $event)"
               @remove-photo="(...args) => $emit('remove-photo', ...args)"
+              @remove-audio="$emit('remove-audio', $event)"
               @preview-photos="(...args) => $emit('preview-photos', ...args)"
               @play-audio="$emit('play-audio', $event)"
               @audio-press-start="$emit('audio-press-start', $event)"
@@ -220,6 +221,7 @@ const emit = defineEmits([
   'toggle-treated',
   'choose-photo',
   'remove-photo',
+  'remove-audio',
   'audio-press-start',
   'audio-press-end',
   'audio-press-cancel',

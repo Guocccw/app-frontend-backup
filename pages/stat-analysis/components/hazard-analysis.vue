@@ -320,6 +320,8 @@ watch(
 .distribution-panel__chart {
   flex: 1;
   min-width: 0;
+  /* 真机 renderjs 需明确高度，避免 app-echart 量到 0 高导致饼图空白 */
+  height: 360rpx;
 }
 
 .distribution-legend {

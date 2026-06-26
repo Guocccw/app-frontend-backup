@@ -5,6 +5,8 @@ import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils
 import {
   buildPatrolDetailQueryParams,
   buildWarningMessage,
+  formatInspectionSubmitToast,
+  interpolateI18nMessage,
   isLossPatrolStatus,
   isPendingPatrolStatus,
   isReadOnlyPatrolStatus,
@@ -21,10 +23,12 @@ import {
   getOptionLabel,
   getOptionValue,
   getSelectOptions,
+  getTaskDraftKeys,
   judgeItemDecide,
   normalizeNumberInput,
   prefetchOpcValues,
   prepareEditableTasks,
+  resolveSubmitErrorMessage,
   saveLocalTasks,
   submitPatrolTaskList,
   switchBinarySelectItem,
@@ -288,7 +292,12 @@ export function useInspectionDetailPage() {
     if (!url) return;
 
     try {
-      if (audio?.filePath && audioRecorder?.play) {
+      // 本地录音统一走录音器播放器（含 App 路径归一化与 onCanplay 重试）
+      if (
+        audio?.filePath ||
+        audio?.blob ||
+        !/^https?:\/\//i.test(String(url))
+      ) {
         audioRecorder.play(audio.filePath || audio.url);
         return;
       }
@@ -308,6 +317,7 @@ export function useInspectionDetailPage() {
       }
 
       audioContext = uni.createInnerAudioContext();
+      audioContext.obeyMuteSwitch = false;
       audioContext.src = url;
       audioContext.play();
       audioContext.onError(() => {
@@ -489,6 +499,22 @@ export function useInspectionDetailPage() {
     persistDraft();
   }
 
+  function removeItemAudio(item) {
+    if (!item) return;
+    uni.showModal({
+      title: t('common.confirmDelete'),
+      content: t('inspectionTask.detail.confirmDeleteAudio'),
+      confirmColor: '#1677ff',
+      success: res => {
+        if (!res.confirm) return;
+        audioRecorder.stopPlayback();
+        item.localAudio = null;
+        item.patrolItemAudio = null;
+        persistDraft();
+      },
+    });
+  }
+
   function onAudioPressStart(item) {
     if (isRecording.value || item.localAudio?.url) return;
     recordingItem = item;
@@ -595,37 +621,48 @@ export function useInspectionDetailPage() {
   async function submitPatrol() {
     if (submitting.value || !equipmentView.value?.id) return;
     submitting.value = true;
+    const submittedKeys = getTaskDraftKeys(rawTaskList.value);
     try {
-      const { okNum, failedTasks } = await submitPatrolTaskList(
+      const { okNum, failedTasks, errorMessages } = await submitPatrolTaskList(
         rawTaskList.value,
-        equipmentView.value.id
+        equipmentView.value.id,
+        (key, params) => interpolateI18nMessage(t, key, params)
       );
 
       if (failedTasks.length) {
         rawTaskList.value = failedTasks;
-        persistDraft();
+        try {
+          persistDraft();
+        } catch (draftError) {
+          console.warn('[巡检详情] 草稿保存失败:', draftError);
+        }
+        const specificError = errorMessages.find(
+          message => message && message !== 'Error'
+        );
         uni.showToast({
           title:
-            okNum > 0
-              ? t('inspectionTask.detail.submitPartialSuccess', {
-                  okNum,
-                  failNum: failedTasks.length,
-                })
-              : t('inspectionTask.detail.submitAllFailed', {
-                  failNum: failedTasks.length,
-                }),
+            specificError ||
+            formatInspectionSubmitToast(t, {
+              okNum,
+              failNum: failedTasks.length,
+            }),
           icon: 'none',
+          duration: specificError ? 5000 : 3000,
         });
         return;
       }
 
       allowSaveDraft = false;
-      clearLocalTasks();
+      clearLocalTasks(submittedKeys);
       uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
       setTimeout(() => uni.navigateBack(), 500);
     } catch (error) {
       console.error('[巡检详情] 提交失败:', error);
-      uni.showToast({ title: t('common.submitFail'), icon: 'none' });
+      uni.showToast({
+        title: resolveSubmitErrorMessage(error) || t('common.submitFail'),
+        icon: 'none',
+        duration: 5000,
+      });
     } finally {
       submitting.value = false;
     }
@@ -723,6 +760,7 @@ export function useInspectionDetailPage() {
     onSwitchSelect,
     chooseItemPhoto,
     removeItemPhoto,
+    removeItemAudio,
     onAudioPressStart,
     onAudioPressEnd,
     onAudioPressCancel,

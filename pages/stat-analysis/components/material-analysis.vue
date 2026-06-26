@@ -11,7 +11,7 @@
           {{ $t('statAnalysis.materialStatTopN') }}
         </text>
         <view v-if="!lubricantStat.items.length" class="empty-text">{{
-          $t('statAnalysis.taskStatNoData')
+          $t('common.noData')
         }}</view>
         <view v-else class="rank-list">
           <view
@@ -53,7 +53,7 @@
           {{ $t('statAnalysis.materialStatTopN') }}
         </text>
         <view v-if="!spareStat.items.length" class="empty-text">{{
-          $t('statAnalysis.taskStatNoData')
+          $t('common.noData')
         }}</view>
         <view v-else class="rank-list">
           <view

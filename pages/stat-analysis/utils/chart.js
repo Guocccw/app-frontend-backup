@@ -1,3 +1,5 @@
+import { $t } from '@/locale/index.js';
+
 export const STAT_PIE_COLORS = [
   '#1677ff',
   '#1ec7c3',
@@ -57,7 +59,8 @@ function buildDonutTooltipFormatter() {
     const name = resolveSegmentName(params.data || {}) || params.name || '';
     const value = params.value ?? 0;
     const percent = params.percent ?? 0;
-    return `${name}：${value}\n占比：${percent}%`;
+    const shareLabel = $t('statAnalysis.chartTooltipShare');
+    return `${name}：${value}\n${shareLabel}${percent}%`;
   };
 }
 
@@ -194,12 +197,19 @@ export function buildHazardDistributionDonutOption(segments, options = {}) {
 }
 
 export function buildFaultDistributionDonutOption(segments, options = {}) {
-  return buildDistributionDonutOption(segments, {
+  const option = buildDistributionDonutOption(segments, {
     ...options,
-    sortSegments: sortHazardDistSegments,
+    sortSegments: sortFaultDistSegments,
     center: ['44%', '50%'],
     radius: ['50%', '70%'],
   });
+  // 右侧已有自定义图例，关闭环图外侧标签，减轻真机窄屏 canvas 绘制压力
+  const series = option.series?.[0];
+  if (series) {
+    series.label = { show: false };
+    series.labelLine = { show: false };
+  }
+  return option;
 }
 
 export const STAT_FAULT_DIST_COLORS = STAT_HAZARD_DIST_COLORS;

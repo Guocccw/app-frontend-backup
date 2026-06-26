@@ -13,7 +13,7 @@
         class="crumb"
         :class="{ active: pickerPath.length === 0 }"
         @tap="resetPicker"
-        >{{ $t('statAnalysis.taskStatAllScope') }}</text
+        >{{ $t('common.all') }}</text
       >
       <text
         v-for="(node, index) in pickerPath"
@@ -28,7 +28,7 @@
     <view v-if="currentNode" class="current-card">
       <view class="current-main">
         <text class="current-title">{{ currentNode.name }}</text>
-        <text class="current-subtitle">{{ currentNode.type || 'ORG' }}</text>
+        <text class="current-subtitle">{{ formatNodeType(currentNode.type) }}</text>
       </view>
       <view class="select-btn" @tap="selectNode(currentNode)">{{
         $t('statAnalysis.taskStatSelectCurrent')
@@ -69,10 +69,12 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import { STAT_OBJECT_SELECTION_KEY } from './composables/use-stat-query.js';
 
+const { t } = useI18n();
 const userStore = userInfoStore();
 
 const orgId = ref('');
@@ -103,9 +105,23 @@ function normalizeTree(node, isRoot = false) {
   };
 }
 
+function formatNodeType(type) {
+  const normalized = String(type || 'ORG').toUpperCase();
+  if (normalized === 'EQP' || normalized === 'EQUIPMENT') {
+    return t('statAnalysis.objectTypeEqp');
+  }
+  if (normalized === 'AREA') {
+    return t('statAnalysis.objectTypeArea');
+  }
+  return t('statAnalysis.objectTypeOrg');
+}
+
 async function loadTree() {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.objectSelectorNoOrg'),
+      icon: 'none',
+    });
     return;
   }
   loading.value = true;
@@ -129,7 +145,10 @@ async function loadTree() {
       data: { levelCode: null },
       children: [],
     };
-    uni.showToast({ title: '加载对象失败', icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.objectSelectorLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }

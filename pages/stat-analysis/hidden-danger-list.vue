@@ -33,7 +33,7 @@
             @click="onSearchConfirm"
           >
             <text class="hl-search-btn-txt">{{
-              $t('statAnalysis.repairSearch')
+              $t('common.search')
             }}</text>
           </view>
         </view>
@@ -81,8 +81,8 @@
         :safe-area-inset-bottom="true"
         :empty-view-fixed="true"
         :empty-view-text="$t('statAnalysis.hazardEmptyList')"
-        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
-        :loading-more-no-more-text="$t('statAnalysis.repairNoMore')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
         <view class="hl-list-pad">
@@ -191,7 +191,7 @@ const equipmentCode = ref('');
 const faultName = ref('');
 
 const tabs = computed(() => [
-  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'all', label: t('common.all') },
   { key: 'processed', label: t('statAnalysis.taskStatProcessed') },
   { key: 'audited', label: t('statAnalysis.taskStatAudited') },
   { key: 'accepted', label: t('statAnalysis.taskStatAccepted') },
@@ -327,7 +327,7 @@ function onScanTap() {
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        uni.showToast({ title: t('statAnalysis.scanFailed'), icon: 'none' });
       }
     },
   });

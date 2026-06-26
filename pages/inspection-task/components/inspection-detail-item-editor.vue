@@ -112,11 +112,18 @@
         v-if="item.localAudio?.url || localPhotos.length"
         class="id-bug-media"
       >
-        <inspection-detail-audio-chip
-          v-if="item.localAudio?.url"
-          :audio="localAudioView"
-          @play="$emit('play-audio', item.localAudio)"
-        />
+        <view v-if="item.localAudio?.url" class="id-audio-wrap">
+          <inspection-detail-audio-chip
+            :audio="localAudioView"
+            @play="$emit('play-audio', item.localAudio)"
+          />
+          <view
+            class="id-photo-remove"
+            @click.stop="$emit('remove-audio', item)"
+          >
+            <u-icon name="close" size="18rpx" color="#ffffff" />
+          </view>
+        </view>
         <view v-if="localPhotos.length" class="id-photo-list">
           <view
             v-for="(photo, photoIndex) in localPhotos"
@@ -213,6 +220,7 @@ const emit = defineEmits([
   'toggle-treated',
   'choose-photo',
   'remove-photo',
+  'remove-audio',
   'preview-photos',
   'play-audio',
   'audio-press-start',
@@ -589,6 +597,11 @@ function onTreatDescInput(event) {
 
 .id-bug-media {
   margin-top: 20rpx;
+}
+
+.id-audio-wrap {
+  position: relative;
+  display: inline-block;
 }
 
 .id-photo-list {

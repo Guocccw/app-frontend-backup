@@ -371,20 +371,30 @@ function hasItemPhotos(item) {
   );
 }
 
-export function validateTask(task) {
+export function validateTask(task, t) {
   for (let i = 0; i < (task.taskItemList || []).length; i += 1) {
     const item = task.taskItemList[i];
+    const title = getItemTitle(item);
     if (!hasValue(item.patrolValue)) {
-      return `请填写${getItemTitle(item)}`;
+      return t
+        ? t('inspectionTask.detail.validateFillItem', { title })
+        : `请填写${title}`;
     }
+    // 异常项须上传隐患照片（与归档 patroltasks 校验一致）
     if (isAbnormalItem(item) && !hasItemPhotos(item)) {
-      return `请上传${getItemTitle(item)}隐患照片`;
+      return t
+        ? t('inspectionTask.detail.validateUploadPhoto', { title })
+        : `请上传${title}隐患照片`;
     }
   }
   return '';
 }
 
-async function uploadItemMedia(item) {
+function hasSubmitPhotos(item) {
+  return (item.patrolItemPic?.attachments || []).length > 0;
+}
+
+async function uploadItemMedia(item, t) {
   const audioPath = item.localAudio?.filePath || item.localAudio?.url || '';
   const paths = (item.localPhotos || []).concat(audioPath ? [audioPath] : []);
   if (!paths.length) return;
@@ -403,25 +413,61 @@ async function uploadItemMedia(item) {
     : null;
 
   if (photoAttachments.length) {
+    const currentAttachments = item.patrolItemPic?.attachments || [];
     item.patrolItemPic = {
       id: item.patrolItemPic?.id || null,
       orgId: item.orgId || getUserContext().orgId,
-      attachments: photoAttachments.map(row => ({
-        ...row,
-        type: row.type || 'picture',
-      })),
+      attachments: currentAttachments
+        .concat(
+          photoAttachments.map(row => normalizeSubmitAttachment(row, 'picture'))
+        )
+        .slice(0, 3),
     };
+    item.localPhotos = [];
+  } else if ((item.localPhotos || []).length) {
+    const uploadFailedText = t
+      ? t('inspectionTask.detail.validateUploadPhotoFailed')
+      : '隐患照片上传失败，请重试';
+    throw new Error(uploadFailedText);
   }
 
   if (audioAttachment) {
     item.localAudio = item.localAudio || {};
-    item.localAudio.attachment = { ...audioAttachment, type: 'audio' };
+    item.localAudio.attachment = normalizeSubmitAttachment(audioAttachment, 'audio');
     item.patrolItemAudio = {
       id: item.patrolItemAudio?.id || null,
       orgId: item.orgId || getUserContext().orgId,
       attachments: [item.localAudio.attachment],
     };
   }
+}
+
+function normalizeSubmitAttachment(attachment, fallbackType = 'picture') {
+  return {
+    id: null,
+    name: attachment?.name || attachment?.fileName || '',
+    no: attachment?.no || attachment?.fileNo || attachment?.ossNo || attachment?.url || '',
+    type: attachment?.type || attachment?.objectType || fallbackType,
+    size: attachment?.size || attachment?.fileSize || 0,
+    status: attachment?.status || 'success',
+  };
+}
+
+function cleanAttachmentPackage(packageValue, fallbackType = 'picture') {
+  if (!packageValue?.attachments?.length) return null;
+  return {
+    id: null,
+    orgId: packageValue.orgId || getUserContext().orgId,
+    attachments: packageValue.attachments.map(row =>
+      normalizeSubmitAttachment(row, fallbackType)
+    ),
+  };
+}
+
+function normalizeTreatMode(value) {
+  if (value === 'XIANCHANGYICHULI') return 'SITING';
+  if (value === 'SITING' || value === 'FAULT' || value === 'TODO') return value;
+  return value || null;
 }
 
 function cleanSubmitItem(item) {
@@ -441,24 +487,44 @@ function cleanSubmitItem(item) {
     halarm: item.halarm,
     patrolValue: item.patrolValue,
     patrolDecide: item.patrolDecide,
-    treatMode: item.treatMode,
+    treatMode: normalizeTreatMode(item.treatMode),
     major: item.major,
     treatDesc: item.treatDesc,
     submitStatus: item.submitStatus,
     bugReportId: item.bugReportId,
     bugReportCode: item.bugReportCode,
     vibra: item.vibra,
-    patrolItemPic: item.patrolItemPic,
-    patrolItemAudio: item.patrolItemAudio,
+    patrolItemPic: cleanAttachmentPackage(item.patrolItemPic, 'picture'),
+    patrolItemAudio: cleanAttachmentPackage(item.patrolItemAudio, 'audio'),
     id: Number(item.id) < 0 ? null : item.id,
     patrolTaskItemTempId: item.patrolTaskItemTempId,
   };
 }
 
-async function buildSubmitPayload(task, equipmentId) {
+/** 解析提交接口错误文案，过滤 service 层默认的 "Error" */
+export function resolveSubmitErrorMessage(error) {
+  if (error instanceof Error && error.message && error.message !== 'Error') {
+    return String(error.message).trim();
+  }
+  const data = unwrapData(error);
+  const message = pickFirst(data, [
+    'message',
+    'msg',
+    'error',
+    'data.message',
+    'data.msg',
+    'data.error',
+  ]);
+  const text = message ? String(message).trim() : '';
+  if (!text || text === 'Error') return '';
+  return text;
+}
+
+async function buildSubmitPayload(task, equipmentId, t) {
   const user = getUserContext();
   const abnormalItemIds = [];
   const taskItemList = [];
+  let hasAbnormal = false;
 
   for (let i = 0; i < (task.taskItemList || []).length; i += 1) {
     const item = task.taskItemList[i];
@@ -466,54 +532,76 @@ async function buildSubmitPayload(task, equipmentId) {
     if (!item.patrolDecide) item.patrolDecide = 'NORMAL';
 
     if (isAbnormalItem(item)) {
+      hasAbnormal = true;
       if (item.submitStatus !== 'TREATED') {
         item.treatMode = 'FAULT';
+        item.submitStatus = item.submitStatus || 'TOREPORT';
+      } else {
+        item.treatMode = 'SITING';
       }
-      item.submitStatus = item.submitStatus || 'TOREPORT';
       abnormalItemIds.push(item.id || item.patrolTaskItemTempId);
-      await uploadItemMedia(item);
+      await uploadItemMedia(item, t);
+      if (!hasSubmitPhotos(item)) {
+        const title = getItemTitle(item);
+        throw new Error(
+          t
+            ? t('inspectionTask.detail.validateUploadPhoto', { title })
+            : `请上传${title}隐患照片`
+        );
+      }
     }
 
     taskItemList.push(cleanSubmitItem(item));
   }
 
-  return {
+  // 归档 submitDao 提交整包 task，但 taskItemList 须清洗；保留 planId/排程等后端依赖字段
+  const approveStatus = abnormalItemIds.length ? 'APPROVED' : task.approveStatus;
+  const payload = {
     ...task,
     orgId: task.orgId || user.orgId,
     equipment: task.equipment || { id: equipmentId },
-    patrolResult: abnormalItemIds.length ? 'EXCEPTION' : 'NORMAL',
+    patrolResult: hasAbnormal ? 'EXCEPTION' : 'NORMAL',
     patrolStatus: 'PATROLED',
     actualEndTime: Date.now(),
     actualAccount: { id: user.accountId },
-    approveStatus: abnormalItemIds.length ? 'APPROVED' : task.approveStatus,
     abnormalItemIds,
     taskItemList,
+    ...(approveStatus ? { approveStatus } : {}),
   };
+  if (hasValue(task.id)) payload.id = task.id;
+  if (hasValue(task.code)) payload.code = task.code;
+  return payload;
 }
 
 /** 归档 submitTask：逐条校验并提交巡检任务 */
-export async function submitPatrolTaskList(taskList = [], equipmentId) {
+export async function submitPatrolTaskList(taskList = [], equipmentId, t) {
   const failedTasks = [];
+  const errorMessages = [];
   let okNum = 0;
 
   for (let i = 0; i < taskList.length; i += 1) {
     const task = taskList[i];
-    const errorMessage = validateTask(task);
+    const errorMessage = validateTask(task, t);
     if (errorMessage) {
       failedTasks.push(task);
+      errorMessages.push(errorMessage);
       continue;
     }
 
     try {
-      const payload = await buildSubmitPayload(task, equipmentId);
+      const payload = await buildSubmitPayload(task, equipmentId, t);
       await API.patrol.submitPatrolTask(payload);
       okNum += 1;
     } catch (error) {
       failedTasks.push(task);
+      const message =
+        resolveSubmitErrorMessage(error) ||
+        (error instanceof Error ? error.message : '');
+      errorMessages.push(message === 'Error' ? '' : message);
     }
   }
 
-  return { okNum, failedTasks };
+  return { okNum, failedTasks, errorMessages };
 }
 
 export async function fetchOpcValue(item, silent = false) {

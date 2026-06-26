@@ -313,7 +313,10 @@ async function loadData() {
     console.error('[故障分析] 加载失败:', error);
     distributionStat.value = createEmptyDistributionStat();
     rankStat.value = { items: [], maxValue: 1 };
-    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -370,6 +373,8 @@ watch(
 .distribution-panel__chart {
   flex: 1;
   min-width: 0;
+  /* 真机 renderjs 需明确高度，避免 app-echart 量到 0 高导致饼图空白 */
+  height: 360rpx;
 }
 
 .distribution-legend {
@@ -527,3 +532,4 @@ watch(
   text-align: right;
 }
 </style>
+

@@ -14,8 +14,8 @@
         :fixed="false"
         :auto="false"
         :default-page-size="PAGE_SIZE"
-        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
-        :loading-more-no-more-text="$t('statAnalysis.taskStatNoMore')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
         <view v-for="item in taskList" :key="item.id" class="task-item">
@@ -48,7 +48,7 @@
           <view class="task-popup__empty">
             <u-empty
               mode="list"
-              :text="$t('statAnalysis.taskStatNoData')"
+              :text="$t('common.noData')"
               margin-top="40"
             />
           </view>

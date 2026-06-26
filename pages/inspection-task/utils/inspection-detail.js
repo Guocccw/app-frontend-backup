@@ -366,3 +366,24 @@ export function pickLossSummaryFromTasks(tasks, t) {
   return normalizeLossSummary(task, t);
 }
 
+/** App 端部分场景 vue-i18n 占位符未替换时，兜底手动插值 */
+export function interpolateI18nMessage(t, key, params = {}) {
+  let text = t(key, params);
+  Object.entries(params).forEach(([name, value]) => {
+    text = text.replace(new RegExp(`\\{${name}\\}`, 'g'), String(value ?? ''));
+  });
+  return text;
+}
+
+export function formatInspectionSubmitToast(t, { okNum = 0, failNum = 0 }) {
+  if (okNum > 0) {
+    return interpolateI18nMessage(t, 'inspectionTask.detail.submitPartialSuccess', {
+      okNum,
+      failNum,
+    });
+  }
+  return interpolateI18nMessage(t, 'inspectionTask.detail.submitAllFailed', {
+    failNum,
+  });
+}
+

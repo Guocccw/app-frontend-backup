@@ -32,7 +32,7 @@
             @click="onSearchConfirm"
           >
             <text class="wol-search-btn-txt">{{
-              $t('statAnalysis.repairSearch')
+              $t('common.search')
             }}</text>
           </view>
         </view>
@@ -93,8 +93,8 @@
         :auto="true"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
-        :loading-more-default-text="$t('statAnalysis.repairLoadingMore')"
-        :loading-more-no-more-text="$t('statAnalysis.taskStatNoMore')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
         <template #empty>
@@ -251,7 +251,7 @@
           @click="onFilterConfirm"
         >
           <text class="wol-filter-btn-confirm-txt">{{
-            $t('statAnalysis.repairConfirm')
+            $t('common.confirm')
           }}</text>
         </view>
       </view>
@@ -303,7 +303,7 @@ const materialTaskType = ref('');
 const taskStatsStatusKey = ref('');
 
 const tabs = computed(() => [
-  { key: 'all', label: t('statAnalysis.taskStatAllScope') },
+  { key: 'all', label: t('common.all') },
   { key: 'maintenance', label: t('statAnalysis.taskStatMaintenance') },
   { key: 'repair', label: t('statAnalysis.taskStatRepair') },
 ]);
@@ -442,7 +442,7 @@ function onScanTap() {
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        uni.showToast({ title: t('statAnalysis.scanFailed'), icon: 'none' });
       }
     },
   });
