@@ -160,7 +160,7 @@ watch(
 
 .task-item {
   padding: 24rpx 32rpx;
-  border-bottom: 1rpx solid #eef1f6;
+  border-bottom: 1rpx solid $uni-bg-color-grey;
 }
 
 .task-item__title {
@@ -168,7 +168,7 @@ watch(
   margin-bottom: 12rpx;
   font-size: 28rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
@@ -183,7 +183,7 @@ watch(
   flex-shrink: 0;
   width: 120rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
@@ -191,7 +191,7 @@ watch(
   flex: 1;
   min-width: 0;
   font-size: 24rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 34rpx;
   word-break: break-all;
 }

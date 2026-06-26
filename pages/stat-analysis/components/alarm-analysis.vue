@@ -18,7 +18,7 @@
             <u-switch
               v-model="includeChildren"
               size="20"
-              active-color="#1677ff"
+              active-:color="STAT_ANALYSIS_THEME.iconPrimary"
               inactive-color="#dcdfe6"
               @change="loadData"
             />
@@ -105,6 +105,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from '../utils/stat-analysis-theme.js';
 import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -272,7 +273,9 @@ function buildFrequencyOption() {
 }
 
 function refreshFrequencyChart() {
-  frequencyChartOption.value = JSON.parse(JSON.stringify(buildFrequencyOption()));
+  frequencyChartOption.value = JSON.parse(
+    JSON.stringify(buildFrequencyOption())
+  );
 }
 
 async function loadData() {
@@ -295,7 +298,10 @@ async function loadData() {
     frequencyStat.value = { categories: [], counts: [], percents: [] };
     durationStat.value = { maxValue: 1, items: [] };
     frequencyChartOption.value = {};
-    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -320,7 +326,7 @@ watch(hiddenKeys, () => {
   justify-content: center;
   padding: 80rpx 0;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .card {
@@ -330,7 +336,7 @@ watch(hiddenKeys, () => {
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
@@ -341,7 +347,7 @@ watch(hiddenKeys, () => {
 .card-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
@@ -362,7 +368,7 @@ watch(hiddenKeys, () => {
 
 .include-row__text {
   font-size: 24rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 34rpx;
   white-space: nowrap;
 }
@@ -389,11 +395,11 @@ watch(hiddenKeys, () => {
 
   .chart-legend__rect,
   .chart-legend__line {
-    background: #cccccc !important;
+    background: $disabledColor !important;
   }
 
   .chart-legend__text {
-    color: #cccccc;
+    color: $disabledColor;
   }
 }
 
@@ -416,7 +422,7 @@ watch(hiddenKeys, () => {
 
 .chart-legend__text {
   font-size: 22rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 30rpx;
   white-space: nowrap;
 }
@@ -458,7 +464,7 @@ watch(hiddenKeys, () => {
 .rank-item__rank-num {
   font-size: 28rpx;
   font-weight: 500;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 40rpx;
 }
 
@@ -470,7 +476,7 @@ watch(hiddenKeys, () => {
 .rank-item__name {
   display: block;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 36rpx;
   margin-bottom: 12rpx;
   overflow: hidden;
@@ -505,8 +511,9 @@ watch(hiddenKeys, () => {
   flex-shrink: 0;
   min-width: 48rpx;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 36rpx;
   text-align: right;
 }
 </style>
+

@@ -5,7 +5,7 @@
         :title="pageTitle"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#1f1f1f"
+        :tint-color="INSPECTION_TASK_THEME.navTint"
         :blur="false"
         @back="goBack"
       />
@@ -81,6 +81,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from './utils/inspection-task-theme.js';
 import ZPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import InspectionTaskTabs from './components/inspection-task-tabs.vue';
 import InspectionTaskDoneToolbar from './components/inspection-task-done-toolbar.vue';
@@ -152,7 +153,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f8fc;
+  background-color: $appBgColor;
   box-sizing: border-box;
 }
 
@@ -163,9 +164,9 @@ export default {
   padding-bottom: 150rpx;
   background: linear-gradient(
     188deg,
-    #1da2ff -2.12%,
+    lighten($mainColor, 8%) -2.12%,
     #a4deff99 43.58%,
-    #ffffff00 83.03%
+    transparent 83.03%
   );
   /* 渐变延伸区仅作视觉层，不拦截下方列表点击 */
   pointer-events: none;

@@ -38,16 +38,16 @@ defineEmits(['click']);
   flex-direction: row;
   align-items: center;
   padding: 20rpx 32rpx;
-  background-color: #fff7e6;
+  background-color: rgba($uni-color-warning, 0.12);
   box-sizing: border-box;
 }
 
 .id-warn--transit {
-  background-color: #fff1f0;
+  background-color: rgba($errorColor, 0.08);
 }
 
 .id-warn--recent {
-  background-color: #fff1f0;
+  background-color: rgba($errorColor, 0.08);
 }
 
 .id-warn-icon {
@@ -61,16 +61,16 @@ defineEmits(['click']);
   min-width: 0;
   margin: 0 12rpx;
   font-size: 26rpx;
-  color: #d46b08;
+  color: $uni-color-warning;
   line-height: 36rpx;
 }
 
 .id-warn--transit .id-warn-text {
-  color: #cf1322;
+  color: $errorColor;
 }
 
 .id-warn--recent .id-warn-text {
-  color: #cf1322;
+  color: $errorColor;
 }
 
 .id-warn-arrow {

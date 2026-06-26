@@ -5,7 +5,7 @@
         :title="$t('statAnalysis.hazardListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#1f1f1f"
+        :tint-color="STAT_ANALYSIS_THEME.navTint"
         :blur="false"
         @back="goBack"
       />
@@ -32,9 +32,7 @@
             :hover-stay-time="100"
             @click="onSearchConfirm"
           >
-            <text class="hl-search-btn-txt">{{
-              $t('common.search')
-            }}</text>
+            <text class="hl-search-btn-txt">{{ $t('common.search') }}</text>
           </view>
         </view>
         <view
@@ -124,9 +122,7 @@
                 $t('statAnalysis.hazardSymptomTime')
               }}</text>
               <view class="hl-row-value-wrap">
-                <text class="hl-row-value">{{
-                  getSymptomDisplay(item)
-                }}</text>
+                <text class="hl-row-value">{{ getSymptomDisplay(item) }}</text>
                 <view
                   v-if="shouldShowSymptomToggle(item)"
                   class="hl-row-expand"
@@ -150,6 +146,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from 'utils/stat-analysis-theme.js';
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -293,7 +290,10 @@ async function queryList(pageNo, pageSizeParam) {
     completePaging(rows);
   } catch (error) {
     console.error('[隐患列表] 加载失败:', error);
-    uni.showToast({ title: t('statAnalysis.hazardLoadListFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.hazardLoadListFailed'),
+      icon: 'none',
+    });
     const paging = pagingRef.value;
     if (paging && typeof paging.complete === 'function') {
       paging.complete(false);
@@ -412,7 +412,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -456,7 +456,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 100rpx;
   padding: 4rpx 4rpx 4rpx 20rpx;
   box-sizing: border-box;
@@ -479,7 +479,7 @@ export default {
 }
 
 .hl-search-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .hl-search-btn {
@@ -490,7 +490,11 @@ export default {
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .hl-search-btn--active {
@@ -499,7 +503,7 @@ export default {
 
 .hl-search-btn-txt {
   font-size: 26rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
@@ -549,13 +553,13 @@ export default {
 
 .hl-tab-txt {
   font-size: 28rpx;
-  color: #999999;
+  color: $textLighterColor;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .hl-tab--active .hl-tab-txt {
-  color: #333333;
+  color: $textColor;
   font-weight: 600;
 }
 
@@ -567,7 +571,7 @@ export default {
   transform: translateX(-50%);
   width: 56rpx;
   height: 6rpx;
-  background-color: #333333;
+  background-color: $textColor;
   border-radius: 6rpx;
 }
 
@@ -599,7 +603,7 @@ export default {
 .hl-card {
   position: relative;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -629,7 +633,7 @@ export default {
   min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   word-break: break-all;
 }
@@ -647,23 +651,23 @@ export default {
 }
 
 .hl-tag--audited {
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
 
   .hl-tag-txt {
-    color: #1677ff;
+    color: $mainColor;
   }
 }
 
 .hl-tag--processed {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 
   .hl-tag-txt {
-    color: #999999;
+    color: $textLighterColor;
   }
 }
 
 .hl-tag--accepted {
-  background-color: #f0f0f0;
+  background-color: $uni-bg-color-hover;
 
   .hl-tag-txt {
     color: #8c8c8c;
@@ -682,7 +686,7 @@ export default {
   flex-shrink: 0;
   width: 168rpx;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 38rpx;
 }
 
@@ -699,7 +703,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -722,3 +726,4 @@ export default {
   opacity: 0.75;
 }
 </style>
+

@@ -5,7 +5,7 @@
         :title="''"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#333333"
+        :tint-color="INSPECTION_TASK_THEME.navTintDark"
         :blur="false"
         title-align="left"
         body-padding-left="16rpx"
@@ -13,9 +13,16 @@
         @back="goBack"
       >
         <template #center>
-          <scroll-view scroll-x class="wsa-breadcrumb-scroll" :show-scrollbar="false">
+          <scroll-view
+            scroll-x
+            class="wsa-breadcrumb-scroll"
+            :show-scrollbar="false"
+          >
             <view class="wsa-breadcrumb">
-              <template v-for="(segment, index) in breadcrumbSegments" :key="`${segment}-${index}`">
+              <template
+                v-for="(segment, index) in breadcrumbSegments"
+                :key="`${segment}-${index}`"
+              >
                 <text v-if="index > 0" class="wsa-breadcrumb-sep">&gt;</text>
                 <text class="wsa-breadcrumb-item">{{ segment }}</text>
               </template>
@@ -41,7 +48,9 @@
         >
           <app-echart :option="waveChartOption" />
         </view>
-        <text v-if="canLandscape" class="wsa-chart-hint">{{ $t('inspectionTask.waveform.tapHint') }}</text>
+        <text v-if="canLandscape" class="wsa-chart-hint">{{
+          $t('inspectionTask.waveform.tapHint')
+        }}</text>
       </view>
 
       <view class="wsa-card">
@@ -58,7 +67,9 @@
             @double-tap="openLandscape('spectrum')"
           />
         </view>
-        <text v-if="canLandscape" class="wsa-chart-hint">{{ $t('inspectionTask.waveform.spectrumTapHint') }}</text>
+        <text v-if="canLandscape" class="wsa-chart-hint">{{
+          $t('inspectionTask.waveform.spectrumTapHint')
+        }}</text>
       </view>
     </scroll-view>
 
@@ -76,6 +87,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../../utils/inspection-task-theme.js';
 import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -126,8 +138,12 @@ const landscapeWaveformTemplate = createLandscapeWaveformChartOption();
 const landscapeSpectrumTemplate = createLandscapeSpectrumChartOption();
 const waveChartOption = ref(cloneChartOption(waveTemplate));
 const spectrumChartOption = ref(cloneChartOption(spectrumTemplate));
-const landscapeWaveformChartOption = ref(cloneChartOption(landscapeWaveformTemplate));
-const landscapeSpectrumChartOption = ref(cloneChartOption(landscapeSpectrumTemplate));
+const landscapeWaveformChartOption = ref(
+  cloneChartOption(landscapeWaveformTemplate)
+);
+const landscapeSpectrumChartOption = ref(
+  cloneChartOption(landscapeSpectrumTemplate)
+);
 
 let lastWaveformTapAt = 0;
 
@@ -157,14 +173,18 @@ function refreshLandscapeCharts() {
     waveformChartData.value,
     unitLabel.value
   );
-  landscapeWaveformChartOption.value = cloneChartOption(landscapeWaveformTemplate);
+  landscapeWaveformChartOption.value = cloneChartOption(
+    landscapeWaveformTemplate
+  );
 
   applyLandscapeSpectrumChartData(
     landscapeSpectrumTemplate,
     spectrumChartData.value,
     unitLabel.value
   );
-  landscapeSpectrumChartOption.value = cloneChartOption(landscapeSpectrumTemplate);
+  landscapeSpectrumChartOption.value = cloneChartOption(
+    landscapeSpectrumTemplate
+  );
 }
 
 function refreshCharts(payload) {
@@ -214,8 +234,16 @@ function openLandscape(mode) {
 }
 
 function refreshPortraitCharts() {
-  applyWaveformChartData(waveTemplate, waveformChartData.value, unitLabel.value);
-  applySpectrumChartData(spectrumTemplate, spectrumChartData.value, unitLabel.value);
+  applyWaveformChartData(
+    waveTemplate,
+    waveformChartData.value,
+    unitLabel.value
+  );
+  applySpectrumChartData(
+    spectrumTemplate,
+    spectrumChartData.value,
+    unitLabel.value
+  );
   waveChartOption.value = cloneChartOption(waveTemplate);
   spectrumChartOption.value = cloneChartOption(spectrumTemplate);
 }
@@ -251,14 +279,18 @@ async function loadWaveformData(options = {}) {
       unitLabel.value = decodeURIComponent(options.unit);
     }
 
-    const storageKey = decodeURIComponent(options.storageKey || WAVE_STORAGE_KEY);
+    const storageKey = decodeURIComponent(
+      options.storageKey || WAVE_STORAGE_KEY
+    );
     const cachedPayload = readWaveformPayloadFromStorage(storageKey);
     if (cachedPayload && hasChartData(cachedPayload)) {
       refreshCharts(cachedPayload);
       return;
     }
 
-    const taskItemId = decodeURIComponent(options.id || options.taskItemId || '');
+    const taskItemId = decodeURIComponent(
+      options.id || options.taskItemId || ''
+    );
     if (!taskItemId) {
       uni.showToast({
         title: t('inspectionTask.waveform.missingId'),
@@ -330,7 +362,12 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: linear-gradient(180deg, #e6f0ff 0%, #f5f7fa 42%, #f5f7fa 100%);
+  background: linear-gradient(
+    180deg,
+    rgba($mainColor, 0.06) 0%,
+    $uni-bg-color-grey 42%,
+    $uni-bg-color-grey 100%
+  );
   box-sizing: border-box;
 }
 
@@ -355,7 +392,7 @@ export default {
 .wsa-breadcrumb-item {
   font-size: 28rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   white-space: nowrap;
 }
@@ -363,7 +400,7 @@ export default {
 .wsa-breadcrumb-sep {
   margin: 0 8rpx;
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
 }
 
@@ -385,9 +422,9 @@ export default {
 .wsa-card {
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 20rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
-  box-shadow: 0 8rpx 24rpx rgba(31, 67, 124, 0.08);
+  box-shadow: 0 8rpx 24rpx rgba($mainColor, 0.08);
   box-sizing: border-box;
 }
 
@@ -396,7 +433,7 @@ export default {
   margin-bottom: 12rpx;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
@@ -417,8 +454,9 @@ export default {
   display: block;
   margin-top: 12rpx;
   font-size: 22rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 32rpx;
   text-align: center;
 }
 </style>
+

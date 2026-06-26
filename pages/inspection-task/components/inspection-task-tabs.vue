@@ -66,13 +66,13 @@ function formatBadge(value) {
 
 .it-tab-txt {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
   white-space: nowrap;
 }
 
 .it-tab--active .it-tab-txt {
-  color: #1778fd;
+  color: $mainColor;
   font-weight: 600;
 }
 
@@ -85,7 +85,7 @@ function formatBadge(value) {
   width: 48rpx;
   height: 6rpx;
   border-radius: 6rpx;
-  background-color: #1778fd;
+  background-color: $mainColor;
 }
 
 .it-tab-badge {
@@ -96,17 +96,17 @@ function formatBadge(value) {
   height: 32rpx;
   padding: 0 8rpx;
   border-radius: 16rpx;
-  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
+  background: linear-gradient(135deg, $errorColor 0%, lighten($errorColor, 8%) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  box-shadow: 0 2rpx 8rpx rgba(255, 77, 79, 0.35);
+  box-shadow: 0 2rpx 8rpx rgba($errorColor, 0.35);
 }
 
 .it-tab-badge-txt {
   font-size: 20rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 28rpx;
   font-weight: 500;
 }

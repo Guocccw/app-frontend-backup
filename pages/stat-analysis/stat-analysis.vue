@@ -5,7 +5,7 @@
         :title="pageTitle"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#1f1f1f"
+        :tint-color="STAT_ANALYSIS_THEME.navTint"
         :blur="false"
         @back="goBack"
       >
@@ -17,7 +17,11 @@
             @click="showDatePopup = true"
           >
             <text class="date-text">{{ dateText }}</text>
-            <u-icon name="arrow-down-fill" size="18rpx" color="#666666" />
+            <u-icon
+              name="arrow-down-fill"
+              size="18rpx"
+              :color="STAT_ANALYSIS_THEME.iconSecondary"
+            />
           </view>
         </template>
       </custom-nav-bar>
@@ -41,7 +45,7 @@
             v-if="objectName"
             name="close-circle"
             size="28rpx"
-            color="#cccccc"
+            :color="STAT_ANALYSIS_THEME.iconMuted"
             @click.stop="clearObject"
           />
         </view>
@@ -227,6 +231,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from 'utils/stat-analysis-theme.js';
 import { computed, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -593,7 +598,10 @@ async function loadTaskStats() {
     inspectionStat.value = createEmptyInspectionStat();
     hazardStat.value = createEmptyHazardStat();
     maintRepairStat.value = createEmptyMaintRepairStat();
-    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -761,7 +769,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: #f5f5f5;
+  background: $uni-bg-color-grey;
   font-family: 'PingFang SC', sans-serif;
 }
 
@@ -806,7 +814,7 @@ export default {
   gap: 12rpx;
   padding: 0 24rpx;
   border-radius: 999rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -821,7 +829,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 28rpx;
-  color: #bbbbbb;
+  color: $textLighterColor;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -841,7 +849,7 @@ export default {
 
 .date-text {
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -876,13 +884,13 @@ export default {
 
 .tab-item__text {
   font-size: 28rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 40rpx;
   white-space: nowrap;
 }
 
 .tab-item--active .tab-item__text {
-  color: #333333;
+  color: $textColor;
   font-weight: 600;
 }
 
@@ -896,16 +904,16 @@ export default {
   width: 70%;
   height: 6rpx;
   border-radius: 6rpx;
-  background: #333333;
+  background: $textColor;
 }
 
 .tab-scroll--accent-blue {
   .tab-item--active .tab-item__text {
-    // color: #1677ff;
+    // color: $mainColor;
   }
 
   .tab-item--active::after {
-    // background: #1677ff;
+    // background: $mainColor;
   }
 }
 
@@ -917,7 +925,7 @@ export default {
   margin-bottom: 20rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 24rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -951,13 +959,13 @@ export default {
 .card-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
 .card-total {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
@@ -976,7 +984,7 @@ export default {
   padding: 16rpx 8rpx;
 
   & + & {
-    border-left: 1rpx solid #eef1f6;
+    border-left: 1rpx solid $uni-bg-color-grey;
   }
 }
 
@@ -993,7 +1001,7 @@ export default {
 .stat-label {
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 34rpx;
   text-align: center;
 }
@@ -1018,7 +1026,7 @@ export default {
   box-sizing: border-box;
 
   &--repair {
-    background: linear-gradient(135deg, #fff8f1 0%, #ffeede 100%);
+    background: linear-gradient(135deg, $lightText8f1 0%, #ffeede 100%);
   }
 
   &--maintenance {
@@ -1046,7 +1054,7 @@ export default {
 
 .summary-label {
   font-size: 24rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 34rpx;
 }
 
@@ -1079,11 +1087,11 @@ export default {
   opacity: 0.45;
 
   .legend-dot {
-    background-color: #cccccc !important;
+    background-color: $disabledColor !important;
   }
 
   .legend-text {
-    color: #cccccc;
+    color: $disabledColor;
   }
 }
 
@@ -1095,7 +1103,7 @@ export default {
 
 .legend-text {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
@@ -1119,3 +1127,4 @@ export default {
   opacity: 0.88;
 }
 </style>
+

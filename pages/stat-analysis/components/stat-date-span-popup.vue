@@ -8,7 +8,7 @@
         <u-icon
           name="close"
           size="36rpx"
-          color="#999999"
+          :color="STAT_ANALYSIS_THEME.iconSub"
           @click="emit('close')"
         />
       </view>
@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from '../utils/stat-analysis-theme.js';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -143,7 +144,7 @@ watch(
 <style lang="scss" scoped>
 .span-popup {
   padding: 28rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
-  background: #ffffff;
+  background: $appLightBgColor;
 }
 
 .span-popup__head {
@@ -156,7 +157,7 @@ watch(
 .span-popup__title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
 }
 
 .span-tabs {
@@ -181,11 +182,11 @@ watch(
 
 .span-tab__text {
   font-size: 26rpx;
-  color: #666666;
+  color: $selectColor;
 }
 
 .span-tab--active .span-tab__text {
-  color: #1677ff;
+  color: $mainColor;
   font-weight: 600;
 }
 
@@ -203,7 +204,7 @@ watch(
   line-height: 88rpx;
   text-align: center;
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .span-popup__actions {
@@ -224,11 +225,12 @@ watch(
 
 .span-btn--ghost {
   background: #f5f7fa;
-  color: #666666;
+  color: $selectColor;
 }
 
 .span-btn--primary {
-  background: #1677ff;
-  color: #ffffff;
+  background: $mainColor;
+  color: $appLightBgColor;
 }
 </style>
+

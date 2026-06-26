@@ -3,8 +3,8 @@
     <custom-nav-bar
       :title="pageTitle"
       :show-back="true"
-      bg-color="#ffffff"
-      tint-color="#1f1f1f"
+      :bg-color="INSPECTION_TASK_THEME.navBg"
+      :tint-color="INSPECTION_TASK_THEME.navTint"
       :blur="false"
       @back="goBack"
     />
@@ -36,7 +36,9 @@
           hover-class="imc-btn--hover"
           @click="handleSecondaryCapture"
         >
-          <text class="imc-btn-txt imc-btn-txt--ghost">{{ secondaryActionText }}</text>
+          <text class="imc-btn-txt imc-btn-txt--ghost">{{
+            secondaryActionText
+          }}</text>
         </view>
       </view>
     </view>
@@ -44,6 +46,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../../utils/inspection-task-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -84,7 +87,9 @@ const itemTitle = computed(() => getItemTitle(draftItem.value));
 const itemGuide = computed(
   () => draftItem.value?.guide || draftItem.value?.patrolItem?.guide || ''
 );
-const valueLabel = computed(() => t('inspectionTask.measureCapture.currentValue'));
+const valueLabel = computed(() =>
+  t('inspectionTask.measureCapture.currentValue')
+);
 const displayValue = computed(() =>
   hasValue(draftItem.value?.patrolValue)
     ? String(draftItem.value.patrolValue)
@@ -145,13 +150,20 @@ async function handleMainCapture() {
   try {
     if (isTemperatureItem(item)) {
       const value = await readBluetoothTemperature(item, equipment);
-      if (!applyMeasureValue(item, value, messages.bluetoothUnavailable)) return;
+      if (!applyMeasureValue(item, value, messages.bluetoothUnavailable))
+        return;
       finishWithResult({ item });
       return;
     }
     if (isVibrationItem(item)) {
       const result = await readVibrationValue(item, equipment);
-      if (!applyVibrationMeasureResult(item, result, messages.vibrationUnavailable)) {
+      if (
+        !applyVibrationMeasureResult(
+          item,
+          result,
+          messages.vibrationUnavailable
+        )
+      ) {
         return;
       }
       finishWithResult({ item, openWaveform: false });
@@ -176,7 +188,13 @@ async function handleSecondaryCapture() {
     if (isVibrationItem(item)) {
       if (!item.vibra) {
         const result = await readVibrationValue(item, equipment);
-        if (!applyVibrationMeasureResult(item, result, messages.vibrationUnavailable)) {
+        if (
+          !applyVibrationMeasureResult(
+            item,
+            result,
+            messages.vibrationUnavailable
+          )
+        ) {
           return;
         }
         finishWithResult({ item, openWaveform: false });
@@ -194,7 +212,9 @@ function goBack() {
 }
 
 measureCaptureApi.initPage = options => {
-  const storageKey = decodeURIComponent(options.storageKey || MEASURE_CONTEXT_KEY);
+  const storageKey = decodeURIComponent(
+    options.storageKey || MEASURE_CONTEXT_KEY
+  );
   let payload = null;
   try {
     payload = uni.getStorageSync(storageKey);
@@ -230,7 +250,7 @@ export default {
 <style lang="scss" scoped>
 .imc-page {
   min-height: 100vh;
-  background-color: #f5f8fc;
+  background-color: $appBgColor;
 }
 
 .imc-body {
@@ -241,7 +261,7 @@ export default {
 .imc-card {
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   box-sizing: border-box;
 }
@@ -250,7 +270,7 @@ export default {
   display: block;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
@@ -258,14 +278,14 @@ export default {
   display: block;
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
 .imc-value-label {
   display: block;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
@@ -274,7 +294,7 @@ export default {
   margin-top: 12rpx;
   font-size: 40rpx;
   font-weight: 600;
-  color: #1677ff;
+  color: $mainColor;
   line-height: 56rpx;
 }
 
@@ -294,25 +314,30 @@ export default {
 }
 
 .imc-btn--primary {
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .imc-btn--ghost {
-  background-color: #ffffff;
-  border: 1rpx solid #d9e8ff;
+  background-color: $appLightBgColor;
+  border: 1rpx solid rgba($mainColor, 0.1);
 }
 
 .imc-btn-txt {
   font-size: 30rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
 .imc-btn-txt--ghost {
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .imc-btn--hover {
   opacity: 0.88;
 }
 </style>
+

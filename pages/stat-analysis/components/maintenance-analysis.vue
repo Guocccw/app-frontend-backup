@@ -322,7 +322,10 @@ async function loadData() {
     console.error('[保养分析] 加载失败:', error);
     reminderStat.value = createEmptyReminderStat();
     oilStat.value = createEmptyOilStat();
-    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -386,7 +389,7 @@ watch(
   margin-bottom: 20rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 24rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -407,7 +410,7 @@ watch(
   min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
@@ -415,7 +418,7 @@ watch(
   padding: 40rpx 0;
   text-align: center;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .reminder-panel {
@@ -457,11 +460,11 @@ watch(
   opacity: 0.45;
 
   .reminder-legend__dot {
-    background-color: #cccccc !important;
+    background-color: $disabledColor !important;
   }
 
   .reminder-legend__text {
-    color: #cccccc;
+    color: $disabledColor;
   }
 }
 
@@ -474,7 +477,7 @@ watch(
 
 .reminder-legend__text {
   font-size: 24rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 34rpx;
   white-space: nowrap;
 }
@@ -503,11 +506,11 @@ watch(
   opacity: 0.45;
 
   .oil-legend__rect {
-    background-color: #cccccc !important;
+    background-color: $disabledColor !important;
   }
 
   .oil-legend__text {
-    color: #cccccc;
+    color: $disabledColor;
   }
 }
 
@@ -519,7 +522,7 @@ watch(
 
 .oil-legend__text {
   font-size: 22rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 30rpx;
   white-space: nowrap;
 }
@@ -535,7 +538,7 @@ watch(
 .oil-item {
   padding: 24rpx 20rpx;
   border-radius: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -571,7 +574,7 @@ watch(
 .oil-item__rank-num {
   font-size: 28rpx;
   font-weight: 500;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 40rpx;
 }
 
@@ -580,7 +583,7 @@ watch(
   min-width: 0;
   font-size: 28rpx;
   font-weight: 500;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -604,7 +607,7 @@ watch(
   min-width: 0;
   height: 20rpx;
   border-radius: 999rpx;
-  background: #eef1f6;
+  background: $uni-bg-color-grey;
   overflow: hidden;
 }
 
@@ -616,7 +619,7 @@ watch(
 }
 
 .oil-bar-fill--actual {
-  background: linear-gradient(90deg, #4d9bff 0%, #1677ff 100%);
+  background: linear-gradient(90deg, #4d9bff 0%, $mainColor 100%);
 }
 
 .oil-bar-fill--standard {
@@ -627,8 +630,9 @@ watch(
   flex-shrink: 0;
   min-width: 56rpx;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 36rpx;
   text-align: right;
 }
 </style>
+

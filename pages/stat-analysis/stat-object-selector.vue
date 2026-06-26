@@ -3,8 +3,8 @@
     <custom-nav-bar
       :title="$t('statAnalysis.taskStatSelectObject')"
       :show-back="true"
-      bg-color="#ffffff"
-      tint-color="#111111"
+      :bg-color="STAT_ANALYSIS_THEME.navBg"
+      :tint-color="STAT_ANALYSIS_THEME.navTintDark"
       :blur="false"
     />
 
@@ -28,7 +28,9 @@
     <view v-if="currentNode" class="current-card">
       <view class="current-main">
         <text class="current-title">{{ currentNode.name }}</text>
-        <text class="current-subtitle">{{ formatNodeType(currentNode.type) }}</text>
+        <text class="current-subtitle">{{
+          formatNodeType(currentNode.type)
+        }}</text>
       </view>
       <view class="select-btn" @tap="selectNode(currentNode)">{{
         $t('statAnalysis.taskStatSelectCurrent')
@@ -68,6 +70,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from 'utils/stat-analysis-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -210,7 +213,7 @@ export default {
 <style lang="scss" scoped>
 .selector-page {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: $uni-bg-color-grey;
 }
 
 .breadcrumb {
@@ -218,12 +221,12 @@ export default {
   flex-wrap: wrap;
   gap: 8rpx;
   padding: 20rpx 24rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
 }
 
 .crumb {
   font-size: 24rpx;
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .crumb.active {
@@ -235,7 +238,7 @@ export default {
   margin: 16rpx 24rpx 0;
   padding: 24rpx;
   border-radius: 16rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
@@ -250,14 +253,14 @@ export default {
   display: block;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
 }
 
 .current-subtitle {
   display: block;
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .selector-list {
@@ -275,14 +278,14 @@ export default {
 .selector-title {
   display: block;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .selector-subtitle {
   display: block;
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .row-actions {
@@ -295,7 +298,7 @@ export default {
   padding: 10rpx 20rpx;
   border-radius: 999rpx;
   background: #edf4ff;
-  color: #1677ff;
+  color: $mainColor;
   font-size: 24rpx;
   white-space: nowrap;
 }
@@ -308,6 +311,7 @@ export default {
   padding: 80rpx 24rpx;
   text-align: center;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 </style>
+

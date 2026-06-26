@@ -8,7 +8,7 @@
   position: relative;
   margin-bottom: 20rpx;
   border-radius: 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
   overflow: hidden;
@@ -37,23 +37,23 @@
 .it-card-check-box {
   width: 32rpx;
   height: 32rpx;
-  border: 2rpx solid #d9d9d9;
+  border: 2rpx solid $disabledColor;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .it-card-check-box--checked {
-  border-color: #1778fd;
-  background-color: #1778fd;
+  border-color: $mainColor;
+  background-color: $mainColor;
 }
 
 .it-card-check-mark {
   font-size: 20rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 1;
 }
 
@@ -75,7 +75,7 @@
   min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -103,7 +103,7 @@
   background: linear-gradient(
     90deg,
     rgba(230, 234, 240, 0) 0%,
-    #e6eaf0 50%,
+    $borderLightColor 50%,
     rgba(230, 234, 240, 0) 100%
   );
 }
@@ -135,7 +135,7 @@
 .it-card-row-label {
   flex-shrink: 0;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 38rpx;
 }
 
@@ -143,7 +143,7 @@
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 38rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -158,3 +158,4 @@
   width: 32rpx;
   align-self: center;
 }
+

@@ -7,7 +7,7 @@
           circular
           :indicator-dots="equipment.mediaList.length > 1"
           indicator-color="rgba(255,255,255,0.45)"
-          indicator-active-color="#ffffff"
+          :indicator-active-color="INSPECTION_TASK_THEME.iconInverse"
         >
           <swiper-item
             v-for="(media, index) in equipment.mediaList"
@@ -33,7 +33,7 @@
                 object-fit="cover"
               />
               <view class="id-equipment-video-mask">
-                <u-icon name="play-circle" size="48rpx" color="#ffffff" />
+                <u-icon name="play-circle" size="48rpx" :color="INSPECTION_TASK_THEME.iconInverse" />
               </view>
             </view>
           </swiper-item>
@@ -156,6 +156,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, ref } from 'vue';
 
 const props = defineProps({
@@ -194,7 +195,7 @@ function closeVideo() {
 <style lang="scss" scoped>
 .id-equipment {
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -233,7 +234,7 @@ function closeVideo() {
 .id-equipment-media-item {
   width: 100%;
   height: 280rpx;
-  background-color: #f0f0f0;
+  background-color: $uni-bg-color-hover;
 }
 
 .id-equipment-media-item--video {
@@ -261,7 +262,7 @@ function closeVideo() {
 .id-equipment-model {
   display: block;
   font-size: 26rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -280,7 +281,7 @@ function closeVideo() {
   display: block;
   font-size: 32rpx;
   font-weight: 600;
-  color: #1f1f1f;
+  color: $textColor;
   line-height: 44rpx;
   word-break: break-all;
 }
@@ -288,7 +289,7 @@ function closeVideo() {
 .id-equipment-divider {
   height: 1rpx;
   margin: 20rpx 0 24rpx;
-  background-color: #f0f0f0;
+  background-color: $uni-bg-color-hover;
 }
 
 .id-status-grid {
@@ -305,7 +306,7 @@ function closeVideo() {
 .id-status-label {
   display: block;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
@@ -313,28 +314,28 @@ function closeVideo() {
   display: block;
   margin-top: 8rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
 .id-status-value--running {
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .id-status-value--stopped {
-  color: #ff4d4f;
+  color: $errorColor;
 }
 
 .id-status-value--default {
-  color: #333333;
+  color: $textColor;
 }
 
 .id-summary--danger {
-  color: #ff4d4f;
+  color: $errorColor;
 }
 
 .id-summary--normal {
-  color: #333333;
+  color: $textColor;
 }
 
 .id-meta-list {
@@ -349,7 +350,7 @@ function closeVideo() {
   justify-content: space-between;
   gap: 24rpx;
   padding: 28rpx 0;
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid $uni-bg-color-hover;
   box-sizing: border-box;
 }
 
@@ -360,7 +361,7 @@ function closeVideo() {
 .id-meta-label {
   flex-shrink: 0;
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
 }
 
@@ -368,7 +369,7 @@ function closeVideo() {
   flex: 1;
   min-width: 0;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   text-align: right;
   word-break: break-all;

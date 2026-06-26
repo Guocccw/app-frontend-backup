@@ -4,8 +4,8 @@
       <custom-nav-bar
         :title="navTitle"
         :show-back="true"
-        bg-color="#ffffff"
-        tint-color="#1f1f1f"
+        :bg-color="INSPECTION_TASK_THEME.navBg"
+        :tint-color="INSPECTION_TASK_THEME.navTint"
         :blur="false"
         @back="goBack"
       />
@@ -133,6 +133,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from './utils/inspection-task-theme.js';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import InspectionDetailWarnBanner from './components/inspection-detail-warn-banner.vue';
@@ -234,17 +235,17 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .id-page--pending {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 }
 
 .id-header {
   flex-shrink: 0;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .id-loading {
@@ -261,7 +262,7 @@ export default {
 }
 
 .id-scroll--pending {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 }
 
 .id-scroll--footer {
@@ -270,7 +271,7 @@ export default {
 
 .id-loss-card {
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   overflow: hidden;
   box-sizing: border-box;
 }

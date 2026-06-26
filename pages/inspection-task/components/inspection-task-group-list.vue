@@ -38,26 +38,26 @@
           <view class="it-card-body">
             <view class="it-card-rows">
               <view v-if="item.showEstimatedTime" class="it-card-row">
-                <u-icon name="clock" size="24rpx" color="#999999" />
+                <u-icon name="clock" size="24rpx" :color="INSPECTION_TASK_THEME.iconSub" />
                 <text class="it-card-row-label">{{ startLabel }}：</text>
                 <text class="it-card-row-value">{{ item.startTimeText }}</text>
               </view>
 
               <view v-if="item.showEstimatedTime" class="it-card-row">
-                <u-icon name="clock" size="24rpx" color="#999999" />
+                <u-icon name="clock" size="24rpx" :color="INSPECTION_TASK_THEME.iconSub" />
                 <text class="it-card-row-label">{{ endLabel }}：</text>
                 <text class="it-card-row-value">{{ item.endTimeText }}</text>
               </view>
 
               <view v-else class="it-card-row">
-                <u-icon name="clock" size="24rpx" color="#999999" />
+                <u-icon name="clock" size="24rpx" :color="INSPECTION_TASK_THEME.iconSub" />
                 <text class="it-card-row-label">{{ actualEndLabel }}：</text>
                 <text class="it-card-row-value">{{ item.endTimeText }}</text>
               </view>
             </view>
 
             <view v-if="!selectable" class="it-card-arrow">
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="INSPECTION_TASK_THEME.iconMuted" />
             </view>
           </view>
         </view>
@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { toRefs } from 'vue';
 import { formatTaskNum } from '../utils/inspection-task-list.js';
 

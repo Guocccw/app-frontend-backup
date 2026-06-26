@@ -268,11 +268,11 @@ function onLossDescInput(task, event) {
 }
 
 .id-scheme-list--pending .id-scheme-head {
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid $uni-bg-color-hover;
 }
 
 .id-scheme-list--pending .id-item-title {
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .id-scheme-list--pending .id-item {
@@ -281,7 +281,7 @@ function onLossDescInput(task, event) {
 }
 
 .id-scheme-list--editable .id-item-editor + .id-item-editor {
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid $uni-bg-color-hover;
 }
 
 .id-position-group + .id-position-group {
@@ -290,18 +290,18 @@ function onLossDescInput(task, event) {
 
 .id-position-head {
   padding: 16rpx 24rpx 8rpx;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 }
 
 .id-position-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: #666666;
+  color: $selectColor;
 }
 
 .id-scheme {
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .id-scheme--embedded {
@@ -310,7 +310,7 @@ function onLossDescInput(task, event) {
 }
 
 .id-scheme--embedded .id-scheme-head {
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid $uni-bg-color-hover;
 }
 
 .id-scheme-head {
@@ -326,14 +326,14 @@ function onLossDescInput(task, event) {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background-color: #1677ff;
+  background-color: $mainColor;
   flex-shrink: 0;
 }
 
 .id-scheme-head-txt {
   font-size: 28rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
@@ -342,7 +342,7 @@ function onLossDescInput(task, event) {
 }
 
 .id-item-wrap + .id-item-wrap .id-item {
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid $uni-bg-color-hover;
 }
 
 .id-item {
@@ -365,7 +365,7 @@ function onLossDescInput(task, event) {
   flex: 1;
   min-width: 0;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   word-break: break-all;
 }
@@ -376,7 +376,7 @@ function onLossDescInput(task, event) {
 
 .id-item-guide-txt {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
@@ -412,29 +412,29 @@ function onLossDescInput(task, event) {
 }
 
 .id-right--normal {
-  color: #333333;
+  color: $textColor;
 }
 
 .id-right--minor {
-  color: #faad14;
+  color: $uni-color-warning;
 }
 
 .id-right--abnormal {
-  color: #ff4d4f;
+  color: $errorColor;
 }
 
 .id-right--value {
-  color: #333333;
+  color: $textColor;
 }
 
 .id-right--placeholder {
-  color: #cccccc;
+  color: $disabledColor;
 }
 
 .id-abnormal {
   margin: 0 32rpx 24rpx;
   padding: 24rpx;
-  background-color: #f8f8f8;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
 }
 
@@ -457,13 +457,13 @@ function onLossDescInput(task, event) {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background-color: #ff4d4f;
+  background-color: $errorColor;
 }
 
 .id-abnormal-title {
   font-size: 28rpx;
   font-weight: 500;
-  color: #333333;
+  color: $textColor;
 }
 
 .id-treated-check {
@@ -476,27 +476,27 @@ function onLossDescInput(task, event) {
 .id-treated-box {
   width: 32rpx;
   height: 32rpx;
-  border: 2rpx solid #d9d9d9;
+  border: 2rpx solid $disabledColor;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .id-treated-box--checked {
-  border-color: #1677ff;
-  background-color: #1677ff;
+  border-color: $mainColor;
+  background-color: $mainColor;
 }
 
 .id-treated-mark {
   font-size: 20rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
 }
 
 .id-treated-label {
   font-size: 24rpx;
-  color: #666666;
+  color: $selectColor;
 }
 
 .id-hazard-row {
@@ -507,20 +507,20 @@ function onLossDescInput(task, event) {
   gap: 24rpx;
   margin-top: 24rpx;
   padding-top: 24rpx;
-  border-top: 1rpx solid #eeeeee;
+  border-top: 1rpx solid $borderLightColor;
 }
 
 .id-hazard-row-label {
   flex-shrink: 0;
   font-size: 26rpx;
-  color: #666666;
+  color: $selectColor;
 }
 
 .id-hazard-row-value {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   text-align: right;
   word-break: break-all;
 }
@@ -537,7 +537,7 @@ function onLossDescInput(task, event) {
   width: 96rpx;
   height: 96rpx;
   border-radius: 8rpx;
-  background-color: #eeeeee;
+  background-color: $borderLightColor;
 }
 
 .id-audio-row {
@@ -557,34 +557,34 @@ function onLossDescInput(task, event) {
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 0;
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid $uni-bg-color-hover;
 }
 
 .id-loss-label {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
 }
 
 .id-loss-value {
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .id-loss-textarea {
   width: 100%;
   min-height: 160rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
 .id-loss-placeholder {
-  color: #cccccc;
+  color: $disabledColor;
 }
 
 .id-empty {
   padding: 40rpx 0;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 </style>
 

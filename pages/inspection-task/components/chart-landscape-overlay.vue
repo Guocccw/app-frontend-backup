@@ -7,7 +7,7 @@
         :hover-stay-time="100"
         @click="$emit('close')"
       >
-        <uni-icons type="left" size="20" color="#333333" />
+        <uni-icons type="left" size="20" :color="INSPECTION_TASK_THEME.iconDark" />
       </view>
       <text class="wsa-landscape-breadcrumb">{{ breadcrumbText }}</text>
     </view>
@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, nextTick, ref, watch } from 'vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import SpectrumChartPanel from './spectrum-chart-panel.vue';
@@ -100,7 +101,7 @@ function handleChartTap() {
   flex-direction: column;
   padding: calc(12rpx + env(safe-area-inset-top)) calc(24rpx + env(safe-area-inset-right))
     calc(12rpx + env(safe-area-inset-bottom)) calc(24rpx + env(safe-area-inset-left));
-  background: linear-gradient(180deg, #e6f0ff 0%, #f5f7fa 38%, #f5f7fa 100%);
+  background: linear-gradient(180deg, rgba($mainColor, 0.06) 0%, $uni-bg-color-grey 38%, $uni-bg-color-grey 100%);
   box-sizing: border-box;
 }
 
@@ -113,7 +114,7 @@ function handleChartTap() {
   min-height: 64rpx;
   margin-bottom: 12rpx;
   padding-right: 8rpx;
-  background-color: #f5f7fa;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -135,7 +136,7 @@ function handleChartTap() {
   min-width: 0;
   font-size: 28rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   white-space: nowrap;
   overflow: hidden;
@@ -157,9 +158,9 @@ function handleChartTap() {
   display: flex;
   flex-direction: column;
   padding: 24rpx 28rpx 20rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
-  box-shadow: 0 8rpx 24rpx rgba(31, 67, 124, 0.08);
+  box-shadow: 0 8rpx 24rpx rgba($mainColor, 0.08);
   box-sizing: border-box;
 }
 
@@ -168,7 +169,7 @@ function handleChartTap() {
   margin-bottom: 8rpx;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 

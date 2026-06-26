@@ -39,7 +39,7 @@ defineEmits(['play']);
   height: 64rpx;
   padding: 0 12rpx 0 20rpx;
   border-radius: 32rpx;
-  background: linear-gradient(90deg, #3d8bff 0%, #5ca0ff 100%);
+  background: linear-gradient(90deg, $mainColor 0%, lighten($mainColor, 12%) 100%);
   gap: 12rpx;
   box-sizing: border-box;
 }
@@ -61,7 +61,7 @@ defineEmits(['play']);
 .id-audio-duration {
   flex: 1;
   font-size: 26rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 64rpx;
   white-space: nowrap;
 }
@@ -83,7 +83,7 @@ defineEmits(['play']);
   margin-left: 4rpx;
   border-top: 10rpx solid transparent;
   border-bottom: 10rpx solid transparent;
-  border-left: 14rpx solid #ffffff;
+  border-left: 14rpx solid $appLightBgColor;
 }
 
 .id-audio-chip--hover {

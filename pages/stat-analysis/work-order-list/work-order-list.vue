@@ -31,9 +31,7 @@
             :hover-stay-time="100"
             @click="onSearchConfirm"
           >
-            <text class="wol-search-btn-txt">{{
-              $t('common.search')
-            }}</text>
+            <text class="wol-search-btn-txt">{{ $t('common.search') }}</text>
           </view>
         </view>
         <view
@@ -171,7 +169,11 @@
           :hover-stay-time="100"
           @click="onFilterCancel"
         >
-          <u-icon name="close" size="36rpx" color="#999999" />
+          <u-icon
+            name="close"
+            size="36rpx"
+            :color="STAT_ANALYSIS_THEME.iconSub"
+          />
         </view>
       </view>
 
@@ -197,7 +199,11 @@
               v-if="draftTypeFilter === opt.value"
               class="wol-filter-tag-check"
             >
-              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
+              <u-icon
+                name="checkmark"
+                size="20rpx"
+                :color="STAT_ANALYSIS_THEME.iconInverse"
+              />
             </view>
           </view>
         </view>
@@ -227,7 +233,11 @@
               v-if="draftStatusFilter === opt.value"
               class="wol-filter-tag-check"
             >
-              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
+              <u-icon
+                name="checkmark"
+                size="20rpx"
+                :color="STAT_ANALYSIS_THEME.iconInverse"
+              />
             </view>
           </view>
         </view>
@@ -260,6 +270,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from '../utils/stat-analysis-theme.js';
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -575,7 +586,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -619,7 +630,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 100rpx;
   padding: 4rpx 4rpx 4rpx 20rpx;
   box-sizing: border-box;
@@ -642,7 +653,7 @@ export default {
 }
 
 .wol-search-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .wol-search-btn {
@@ -653,7 +664,11 @@ export default {
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .wol-search-btn--active {
@@ -662,7 +677,7 @@ export default {
 
 .wol-search-btn-txt {
   font-size: 26rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
@@ -721,13 +736,13 @@ export default {
 
 .wol-tab-txt {
   font-size: 28rpx;
-  color: #999999;
+  color: $textLighterColor;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .wol-tab--active .wol-tab-txt {
-  color: #333333;
+  color: $textColor;
   font-weight: 600;
 }
 
@@ -739,7 +754,7 @@ export default {
   transform: translateX(-50%);
   width: 56rpx;
   height: 6rpx;
-  background-color: #333333;
+  background-color: $textColor;
   border-radius: 6rpx;
 }
 
@@ -796,7 +811,7 @@ export default {
 .wol-card {
   position: relative;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -833,7 +848,7 @@ export default {
 .wol-card-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   word-break: break-all;
 }
@@ -841,7 +856,7 @@ export default {
 .wol-category-tag {
   flex-shrink: 0;
   font-size: 24rpx;
-  color: #1677ff;
+  color: $mainColor;
   line-height: 44rpx;
 }
 
@@ -858,18 +873,18 @@ export default {
 }
 
 .wol-tag--pending {
-  background-color: #e6f7ff;
+  background-color: rgba($mainColor, 0.06);
 
   .wol-tag-txt {
-    color: #1890ff;
+    color: $mainColor;
   }
 }
 
 .wol-tag--done {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 
   .wol-tag-txt {
-    color: #999999;
+    color: $textLighterColor;
   }
 }
 
@@ -885,7 +900,7 @@ export default {
   flex-shrink: 0;
   width: 168rpx;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 38rpx;
 }
 
@@ -893,7 +908,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -901,7 +916,7 @@ export default {
 .wol-filter-popup {
   padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .wol-filter-popup-header {
@@ -972,8 +987,8 @@ export default {
   min-height: 72rpx;
   padding: 16rpx 32rpx;
   border-radius: 12rpx;
-  background-color: #ffffff;
-  border: 2rpx solid #eeeeee;
+  background-color: $appLightBgColor;
+  border: 2rpx solid $borderLightColor;
   box-sizing: border-box;
   overflow: hidden;
   display: flex;
@@ -992,7 +1007,7 @@ export default {
 
 .wol-filter-tag-txt {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
 }
 
@@ -1032,7 +1047,7 @@ export default {
 }
 
 .wol-filter-btn-reset {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border: 2rpx solid $mainColor;
 }
 
@@ -1056,7 +1071,7 @@ export default {
 
 .wol-filter-btn-confirm-txt {
   font-size: 30rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 </style>

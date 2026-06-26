@@ -8,13 +8,14 @@
         :hover-stay-time="100"
         @click="$emit('open-filter')"
       >
-        <u-icon name="list" size="36rpx" color="#666666" />
+        <u-icon name="list" size="36rpx" :color="INSPECTION_TASK_THEME.iconSecondary" />
       </view>
     </view>
   </view>
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 defineEmits(['open-filter']);
 </script>
 

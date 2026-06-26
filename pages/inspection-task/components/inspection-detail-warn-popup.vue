@@ -69,7 +69,7 @@ const isTransit = computed(() => props.level === 'INTRANSIT');
 .id-warn-popup {
   width: 620rpx;
   max-height: 70vh;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   overflow: hidden;
   display: flex;
@@ -92,20 +92,20 @@ const isTransit = computed(() => props.level === 'INTRANSIT');
   display: block;
   font-size: 28rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   margin-bottom: 12rpx;
 }
 
 .id-warn-item {
   padding: 16rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid $uni-bg-color-hover;
 }
 
 .id-warn-item-code {
   display: block;
   font-size: 26rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 36rpx;
 }
 
@@ -113,7 +113,7 @@ const isTransit = computed(() => props.level === 'INTRANSIT');
   display: block;
   margin-top: 8rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   word-break: break-all;
 }
@@ -122,14 +122,14 @@ const isTransit = computed(() => props.level === 'INTRANSIT');
   padding: 40rpx 0;
   text-align: center;
   font-size: 28rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .id-warn-popup-btn {
   margin: 16rpx 32rpx 32rpx;
   height: 80rpx;
   border-radius: 12rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -137,7 +137,7 @@ const isTransit = computed(() => props.level === 'INTRANSIT');
 
 .id-warn-popup-btn-txt {
   font-size: 30rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 

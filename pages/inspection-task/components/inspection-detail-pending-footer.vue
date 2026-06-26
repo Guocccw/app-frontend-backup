@@ -20,7 +20,7 @@ defineEmits(['scan']);
 .id-pending-footer {
   flex-shrink: 0;
   padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -28,7 +28,7 @@ defineEmits(['scan']);
   display: block;
   margin-bottom: 24rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
   text-align: center;
 }
@@ -39,7 +39,7 @@ defineEmits(['scan']);
   justify-content: center;
   height: 88rpx;
   border-radius: 8rpx;
-  background-color: #1677ff;
+  background-color: $mainColor;
   box-sizing: border-box;
 }
 
@@ -50,7 +50,7 @@ defineEmits(['scan']);
 .id-pending-footer-btn-txt {
   font-size: 32rpx;
   font-weight: 500;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 44rpx;
 }
 </style>

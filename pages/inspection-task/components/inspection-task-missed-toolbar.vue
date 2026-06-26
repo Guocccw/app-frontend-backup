@@ -46,13 +46,14 @@
         :hover-stay-time="100"
         @click="$emit('open-filter')"
       >
-        <u-icon name="list" size="36rpx" color="#666666" />
+        <u-icon name="list" size="36rpx" :color="INSPECTION_TASK_THEME.iconSecondary" />
       </view>
     </template>
   </view>
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 defineProps({
   batchMode: { type: Boolean, default: false },
   checkAll: { type: Boolean, default: false },
@@ -97,7 +98,7 @@ defineEmits([
 
 .it-missed-link {
   font-size: 28rpx;
-  color: #1677ff;
+  color: $mainColor;
   line-height: 40rpx;
 }
 
@@ -111,29 +112,29 @@ defineEmits([
 .it-missed-check-box {
   width: 32rpx;
   height: 32rpx;
-  border: 2rpx solid #d9d9d9;
+  border: 2rpx solid $disabledColor;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .it-missed-check-box--checked {
-  border-color: #1677ff;
-  background-color: #1677ff;
+  border-color: $mainColor;
+  background-color: $mainColor;
 }
 
 .it-missed-check-mark {
   font-size: 20rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 1;
 }
 
 .it-missed-check-label {
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 

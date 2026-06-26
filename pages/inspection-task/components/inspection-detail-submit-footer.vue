@@ -30,7 +30,7 @@ function handleSubmit() {
 .id-submit-footer {
   flex-shrink: 0;
   padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -40,7 +40,7 @@ function handleSubmit() {
   justify-content: center;
   height: 88rpx;
   border-radius: 8rpx;
-  background-color: #1677ff;
+  background-color: $mainColor;
   box-sizing: border-box;
 }
 
@@ -55,7 +55,7 @@ function handleSubmit() {
 .id-submit-btn-txt {
   font-size: 32rpx;
   font-weight: 500;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 44rpx;
 }
 </style>

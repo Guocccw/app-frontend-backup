@@ -57,7 +57,7 @@ function onInput(event) {
 .it-loss-dialog {
   width: 620rpx;
   padding: 32rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   box-sizing: border-box;
 }
@@ -66,7 +66,7 @@ function onInput(event) {
   display: block;
   font-size: 32rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   text-align: center;
 }
@@ -77,15 +77,15 @@ function onInput(event) {
   margin-top: 24rpx;
   padding: 20rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
-  background-color: #f8f8f8;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   box-sizing: border-box;
 }
 
 .it-loss-dialog-placeholder {
-  color: #cccccc;
+  color: $disabledColor;
   font-size: 28rpx;
 }
 
@@ -108,22 +108,22 @@ function onInput(event) {
 }
 
 .it-loss-dialog-btn--ghost {
-  border: 1rpx solid #e5e5e5;
-  background-color: #ffffff;
+  border: 1rpx solid $borderLightColor;
+  background-color: $appLightBgColor;
 }
 
 .it-loss-dialog-btn--primary {
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
 }
 
 .it-loss-dialog-btn-txt {
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
 .it-loss-dialog-btn-txt--primary {
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 

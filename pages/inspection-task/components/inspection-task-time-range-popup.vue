@@ -11,7 +11,7 @@
       <view class="it-time-range-head">
         <text class="it-time-range-title">{{ $t('inspectionTask.selectPatrolTime') }}</text>
         <view class="it-time-range-close" @click="$emit('close')">
-          <u-icon name="close" size="40rpx" color="#999999" />
+          <u-icon name="close" size="40rpx" :color="INSPECTION_TASK_THEME.iconSub" />
         </view>
       </view>
 
@@ -40,7 +40,7 @@
             <text class="it-time-range-row-label">{{ $t('inspectionTask.startTime') }}</text>
             <view class="it-time-range-row-value">
               <text class="it-time-range-row-text">{{ startDateText }}</text>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="INSPECTION_TASK_THEME.iconMuted" />
             </view>
           </view>
           <view
@@ -52,7 +52,7 @@
             <text class="it-time-range-row-label">{{ $t('inspectionTask.endTime') }}</text>
             <view class="it-time-range-row-value">
               <text class="it-time-range-row-text">{{ endDateText }}</text>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="INSPECTION_TASK_THEME.iconMuted" />
             </view>
           </view>
         </view>
@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -205,7 +206,7 @@ function handleConfirm() {
   min-height: 68vh;
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -215,13 +216,13 @@ function handleConfirm() {
   align-items: center;
   justify-content: center;
   height: 96rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid $uni-bg-color-hover;
 }
 
 .it-time-range-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
 }
 
@@ -247,7 +248,7 @@ function handleConfirm() {
 .it-time-range-side {
   width: 220rpx;
   flex-shrink: 0;
-  background-color: #f7f8fa;
+  background-color: $uni-bg-color-grey;
   height: 100%;
 }
 
@@ -261,25 +262,25 @@ function handleConfirm() {
 }
 
 .it-time-range-side-item--active {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .it-time-range-side-txt {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
   text-align: center;
 }
 
 .it-time-range-side-item--active .it-time-range-side-txt {
-  color: #1677ff;
+  color: $mainColor;
   font-weight: 500;
 }
 
 .it-time-range-panel {
   flex: 1;
   min-width: 0;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .it-time-range-panel--empty {
@@ -294,14 +295,14 @@ function handleConfirm() {
   gap: 24rpx;
   min-height: 112rpx;
   padding: 0 32rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid $uni-bg-color-hover;
   box-sizing: border-box;
 }
 
 .it-time-range-row-label {
   flex-shrink: 0;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
@@ -317,7 +318,7 @@ function handleConfirm() {
 
 .it-time-range-row-text {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
 }
 
@@ -327,7 +328,7 @@ function handleConfirm() {
   align-items: center;
   gap: 24rpx;
   padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid #f0f0f0;
+  border-top: 1rpx solid $uni-bg-color-hover;
   box-sizing: border-box;
 }
 
@@ -342,22 +343,22 @@ function handleConfirm() {
 }
 
 .it-time-range-btn--ghost {
-  background-color: #ffffff;
-  border: 1rpx solid #e5e5e5;
+  background-color: $appLightBgColor;
+  border: 1rpx solid $borderLightColor;
 }
 
 .it-time-range-btn--primary {
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
 }
 
 .it-time-range-btn-txt {
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
 .it-time-range-btn-txt--primary {
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 

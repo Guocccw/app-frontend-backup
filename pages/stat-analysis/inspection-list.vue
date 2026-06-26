@@ -5,7 +5,7 @@
         :title="$t('statAnalysis.inspectionListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#1f1f1f"
+        :tint-color="STAT_ANALYSIS_THEME.navTint"
         :blur="false"
         @back="goBack"
       />
@@ -32,9 +32,7 @@
             :hover-stay-time="100"
             @click="onSearchConfirm"
           >
-            <text class="il-search-btn-txt">{{
-              $t('common.search')
-            }}</text>
+            <text class="il-search-btn-txt">{{ $t('common.search') }}</text>
           </view>
         </view>
         <view
@@ -182,6 +180,7 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from 'utils/stat-analysis-theme.js';
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -428,7 +427,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -472,7 +471,7 @@ export default {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 100rpx;
   padding: 4rpx 4rpx 4rpx 20rpx;
   box-sizing: border-box;
@@ -495,7 +494,7 @@ export default {
 }
 
 .il-search-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .il-search-btn {
@@ -506,7 +505,11 @@ export default {
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .il-search-btn--active {
@@ -515,7 +518,7 @@ export default {
 
 .il-search-btn-txt {
   font-size: 26rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
@@ -566,13 +569,13 @@ export default {
 
 .il-tab-txt {
   font-size: 28rpx;
-  color: #999999;
+  color: $textLighterColor;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .il-tab--active .il-tab-txt {
-  color: #333333;
+  color: $textColor;
   font-weight: 600;
 }
 
@@ -584,7 +587,7 @@ export default {
   transform: translateX(-50%);
   width: 56rpx;
   height: 6rpx;
-  background-color: #333333;
+  background-color: $textColor;
   border-radius: 6rpx;
 }
 
@@ -616,7 +619,7 @@ export default {
 .il-card {
   position: relative;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -661,7 +664,7 @@ export default {
 .il-card-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   word-break: break-all;
 }
@@ -669,7 +672,7 @@ export default {
 .il-category-tag {
   flex-shrink: 0;
   font-size: 24rpx;
-  color: #1677ff;
+  color: $mainColor;
   line-height: 44rpx;
 }
 
@@ -686,10 +689,10 @@ export default {
 }
 
 .il-tag--done {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 
   .il-tag-txt {
-    color: #999999;
+    color: $textLighterColor;
   }
 }
 
@@ -713,7 +716,7 @@ export default {
   flex-shrink: 0;
   width: 168rpx;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 38rpx;
 }
 
@@ -730,7 +733,7 @@ export default {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -753,3 +756,4 @@ export default {
   opacity: 0.75;
 }
 </style>
+

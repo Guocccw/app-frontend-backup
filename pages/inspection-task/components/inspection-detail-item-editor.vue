@@ -32,8 +32,14 @@
           :hover-stay-time="100"
           @click="$emit('open-select', item)"
         >
-          <text class="id-item-value" :class="valueClass">{{ displayValue }}</text>
-          <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
+          <text class="id-item-value" :class="valueClass">{{
+            displayValue
+          }}</text>
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="INSPECTION_TASK_THEME.iconHint"
+          />
         </view>
 
         <view v-else-if="isOpcItem || isMeasureItem" class="id-readonly-wrap">
@@ -43,7 +49,9 @@
             :hover-stay-time="100"
             @click="handleReadonlyTap"
           >
-            <text class="id-readonly-text" :class="valueClass">{{ displayValue }}</text>
+            <text class="id-readonly-text" :class="valueClass">{{
+              displayValue
+            }}</text>
           </view>
           <view
             v-if="showActionButton"
@@ -121,7 +129,11 @@
             class="id-photo-remove"
             @click.stop="$emit('remove-audio', item)"
           >
-            <u-icon name="close" size="18rpx" color="#ffffff" />
+            <u-icon
+              name="close"
+              size="18rpx"
+              :color="INSPECTION_TASK_THEME.iconInverse"
+            />
           </view>
         </view>
         <view v-if="localPhotos.length" class="id-photo-list">
@@ -140,7 +152,11 @@
               class="id-photo-remove"
               @click.stop="$emit('remove-photo', item, photoIndex)"
             >
-              <u-icon name="close" size="18rpx" color="#ffffff" />
+              <u-icon
+                name="close"
+                size="18rpx"
+                :color="INSPECTION_TASK_THEME.iconInverse"
+              />
             </view>
           </view>
         </view>
@@ -154,7 +170,11 @@
           :hover-stay-time="100"
           @click="$emit('choose-photo', item)"
         >
-          <u-icon name="camera-fill" size="30rpx" color="#1677ff" />
+          <u-icon
+            name="camera-fill"
+            size="30rpx"
+            :color="INSPECTION_TASK_THEME.iconPrimary"
+          />
           <text class="id-media-btn-txt">{{
             $t('inspectionTask.detail.uploadPhoto')
           }}</text>
@@ -168,7 +188,11 @@
           @touchend.stop.prevent="$emit('audio-press-end')"
           @touchcancel.stop.prevent="$emit('audio-press-cancel')"
         >
-          <u-icon name="mic" size="30rpx" color="#1677ff" />
+          <u-icon
+            name="mic"
+            size="30rpx"
+            :color="INSPECTION_TASK_THEME.iconPrimary"
+          />
           <text class="id-media-btn-txt">
             {{
               isRecording && recordingItemId === item.id
@@ -183,6 +207,7 @@
 </template>
 
 <script setup>
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import InspectionDetailAudioChip from './inspection-detail-audio-chip.vue';
@@ -253,7 +278,8 @@ const actionButtonText = computed(() => {
 });
 const displayValue = computed(() => {
   if (hasValue(props.item.patrolValue)) return props.item.patrolValue;
-  if (isSelectItem(props.item)) return t('inspectionTask.detail.selectPlaceholder');
+  if (isSelectItem(props.item))
+    return t('inspectionTask.detail.selectPlaceholder');
   if (isOpcItem(props.item)) return t('inspectionTask.detail.opcPlaceholder');
   if (isTemperatureItem(props.item)) {
     return t('inspectionTask.detail.tempPlaceholder');
@@ -264,7 +290,9 @@ const displayValue = computed(() => {
   return t('inspectionTask.detail.inputPlaceholder');
 });
 const decideText = computed(() => getDecideText(props.item.patrolDecide));
-const showDecideText = computed(() => !!decideText.value && !isBinarySelect.value);
+const showDecideText = computed(
+  () => !!decideText.value && !isBinarySelect.value
+);
 const showAbnormalPanel = computed(() => isAbnormalItem(props.item));
 const isTreatedOnSite = computed(() => props.item.submitStatus === 'TREATED');
 const localAudioView = computed(() => ({
@@ -335,7 +363,7 @@ function onTreatDescInput(event) {
 .id-item-editor-title {
   display: block;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
   word-break: break-all;
 }
@@ -344,7 +372,7 @@ function onTreatDescInput(event) {
   display: block;
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
   word-break: break-all;
 }
@@ -385,19 +413,19 @@ function onTreatDescInput(event) {
 }
 
 .id-item-value--muted {
-  color: #cccccc;
+  color: $disabledColor;
 }
 
 .id-item-value--normal {
-  color: #333333;
+  color: $textColor;
 }
 
 .id-item-value--light {
-  color: #faad14;
+  color: $uni-color-warning;
 }
 
 .id-item-value--serival {
-  color: #ff4d4f;
+  color: $errorColor;
 }
 
 .id-binary-wrap {
@@ -420,9 +448,9 @@ function onTreatDescInput(event) {
   max-width: 180rpx;
   min-height: 56rpx;
   padding: 0 16rpx;
-  border: 1rpx solid #e8e8e8;
+  border: 1rpx solid $borderLightColor;
   border-radius: 8rpx;
-  background-color: #f7f8fa;
+  background-color: $uni-bg-color-grey;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -449,7 +477,7 @@ function onTreatDescInput(event) {
   padding: 0 12rpx;
   height: 48rpx;
   border-radius: 24rpx;
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -457,19 +485,19 @@ function onTreatDescInput(event) {
 
 .id-refresh-btn-txt {
   font-size: 22rpx;
-  color: #1677ff;
+  color: $mainColor;
   white-space: nowrap;
 }
 
 .id-item-input {
   width: 180rpx;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   text-align: right;
 }
 
 .id-item-input-placeholder {
-  color: #cccccc;
+  color: $disabledColor;
   font-size: 26rpx;
 }
 
@@ -477,7 +505,7 @@ function onTreatDescInput(event) {
   padding: 0 12rpx;
   height: 48rpx;
   border-radius: 24rpx;
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -485,7 +513,7 @@ function onTreatDescInput(event) {
 
 .id-measure-btn-txt {
   font-size: 22rpx;
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .id-measure-btn--hover {
@@ -498,15 +526,15 @@ function onTreatDescInput(event) {
 }
 
 .id-decide-text--normal {
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .id-decide-text--light {
-  color: #faad14;
+  color: $uni-color-warning;
 }
 
 .id-decide-text--serival {
-  color: #ff4d4f;
+  color: $errorColor;
 }
 
 .id-decide-text--inline {
@@ -516,7 +544,7 @@ function onTreatDescInput(event) {
 .id-bug-panel {
   margin: 0 32rpx 24rpx;
   padding: 24rpx;
-  background-color: #f8f8f8;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   box-sizing: border-box;
 }
@@ -540,13 +568,13 @@ function onTreatDescInput(event) {
   width: 12rpx;
   height: 12rpx;
   border-radius: 50%;
-  background-color: #ff4d4f;
+  background-color: $errorColor;
 }
 
 .id-bug-title {
   font-size: 28rpx;
   font-weight: 500;
-  color: #333333;
+  color: $textColor;
 }
 
 .id-treated-check {
@@ -559,27 +587,27 @@ function onTreatDescInput(event) {
 .id-treated-box {
   width: 32rpx;
   height: 32rpx;
-  border: 2rpx solid #d9d9d9;
+  border: 2rpx solid $disabledColor;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .id-treated-box--checked {
-  border-color: #1677ff;
-  background-color: #1677ff;
+  border-color: $mainColor;
+  background-color: $mainColor;
 }
 
 .id-treated-mark {
   font-size: 20rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
 }
 
 .id-treated-label {
   font-size: 24rpx;
-  color: #666666;
+  color: $selectColor;
 }
 
 .id-bug-textarea {
@@ -587,12 +615,12 @@ function onTreatDescInput(event) {
   min-height: 120rpx;
   margin-top: 20rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
 .id-bug-placeholder {
-  color: #cccccc;
+  color: $disabledColor;
 }
 
 .id-bug-media {
@@ -622,7 +650,7 @@ function onTreatDescInput(event) {
   width: 100%;
   height: 100%;
   border-radius: 8rpx;
-  background-color: #eeeeee;
+  background-color: $borderLightColor;
 }
 
 .id-photo-remove {
@@ -632,7 +660,7 @@ function onTreatDescInput(event) {
   width: 28rpx;
   height: 28rpx;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.55);
+  background-color: $uni-bg-color-mask;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -649,7 +677,7 @@ function onTreatDescInput(event) {
   flex: 1;
   height: 72rpx;
   border-radius: 36rpx;
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -659,7 +687,7 @@ function onTreatDescInput(event) {
 
 .id-media-btn-txt {
   font-size: 26rpx;
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .id-media-btn--hover {

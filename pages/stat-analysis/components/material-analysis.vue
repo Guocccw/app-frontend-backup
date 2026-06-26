@@ -189,7 +189,10 @@ async function loadData() {
     console.error('[用料统计] 加载失败:', error);
     lubricantStat.value = { items: [], maxValue: 1 };
     spareStat.value = { items: [], maxValue: 1 };
-    uni.showToast({ title: t('statAnalysis.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -210,7 +213,7 @@ watch(
   justify-content: center;
   padding: 80rpx 0;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .card {
@@ -220,7 +223,7 @@ watch(
   margin-bottom: 24rpx;
   padding: 28rpx 24rpx 32rpx;
   border-radius: 16rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
@@ -231,7 +234,7 @@ watch(
 .card-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
@@ -270,7 +273,7 @@ watch(
 .rank-item__rank-num {
   font-size: 28rpx;
   font-weight: 500;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 40rpx;
 }
 
@@ -282,7 +285,7 @@ watch(
 .rank-item__name {
   display: block;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 36rpx;
   margin-bottom: 12rpx;
   overflow: hidden;
@@ -324,8 +327,9 @@ watch(
   flex-shrink: 0;
   min-width: 48rpx;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 36rpx;
   text-align: right;
 }
 </style>
+
