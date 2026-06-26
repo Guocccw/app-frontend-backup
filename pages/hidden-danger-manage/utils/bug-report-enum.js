@@ -21,22 +21,22 @@ export const getProcessModeLabelMap = () => ({
 });
 
 export const getBugRepairTypeLabelMap = () => ({
-  WEIXIU: $t('ehs.hiddenDanger.processing.repairTypeRepair'),
-  BAOYANG: $t('ehs.hiddenDanger.processing.repairTypeMaintenance'),
+  WEIXIU: $t('ehs.hiddenDanger.processingRepairTypeRepair'),
+  BAOYANG: $t('ehs.hiddenDanger.processingRepairTypeMaintenance'),
 });
 
 export const getMajorLabelMap = () => ({
-  JIXIE: $t('ehs.hiddenDanger.add.majorMechanical'),
-  DIANQI: $t('ehs.hiddenDanger.add.majorElectrical'),
+  JIXIE: $t('ehs.hiddenDanger.addMajorMechanical'),
+  DIANQI: $t('ehs.hiddenDanger.addMajorElectrical'),
   YIBIAO: $t('ehs.hiddenDanger.majorInstrument'),
-  GONGYI: $t('ehs.hiddenDanger.add.majorProcess'),
+  GONGYI: $t('ehs.hiddenDanger.addMajorProcess'),
 });
 
 export const getHazardStatusLabelMap = () => ({
-  DAISHENHE: $t('ehs.hiddenDanger.list.statusPendingAudit'),
-  XINJIAN: $t('ehs.hiddenDanger.list.statusNew'),
-  TUIHUI: $t('ehs.hiddenDanger.info.statusReturned'),
-  YICHULI: $t('ehs.hiddenDanger.list.tabProcessed'),
+  DAISHENHE: $t('ehs.hiddenDanger.listStatusPendingAudit'),
+  XINJIAN: $t('ehs.hiddenDanger.listStatusNew'),
+  TUIHUI: $t('ehs.hiddenDanger.infoStatusReturned'),
+  YICHULI: $t('ehs.hiddenDanger.listTabProcessed'),
   YIYANSHOU: $t('ehs.hiddenDanger.statusCompleted'),
   YISHENHE: $t('ehs.hiddenDanger.statusProcessing'),
 });

@@ -38,27 +38,27 @@ export function createDefaultHiddenDangerTabs() {
   return [
     {
       key: 'waitForMeNum',
-      label: $t('ehs.hiddenDanger.list.tabWaitForMe'),
+      label: $t('ehs.hiddenDanger.listTabWaitForMe'),
       badge: '',
     },
     {
       key: 'inewlyCreatedNum',
-      label: $t('ehs.hiddenDanger.list.tabInitiated'),
+      label: $t('ehs.hiddenDanger.listTabInitiated'),
       badge: '',
     },
     {
       key: 'ihaveDealtWithNum',
-      label: $t('ehs.hiddenDanger.list.tabProcessed'),
+      label: $t('ehs.hiddenDanger.listTabProcessed'),
       badge: '',
     },
     {
       key: 'makeACopyForMeNum',
-      label: $t('ehs.hiddenDanger.list.tabCopy'),
+      label: $t('ehs.hiddenDanger.listTabCopy'),
       badge: '',
     },
     {
       key: 'all',
-      label: $t('ehs.hiddenDanger.list.tabAll'),
+      label: $t('ehs.hiddenDanger.listTabAll'),
       badge: '',
     },
   ];
@@ -67,7 +67,7 @@ export function createDefaultHiddenDangerTabs() {
 export function createHiddenDangerStatusFilterOptions() {
   const hazardStatusLabel = getHazardStatusLabelMap();
   return [
-    { value: 'all', label: $t('ehs.hiddenDanger.list.tabAll') },
+    { value: 'all', label: $t('ehs.hiddenDanger.listTabAll') },
     { value: 'XINJIAN', label: hazardStatusLabel.XINJIAN },
     { value: 'TUIHUI', label: hazardStatusLabel.TUIHUI },
     { value: 'DAISHENHE', label: hazardStatusLabel.DAISHENHE },

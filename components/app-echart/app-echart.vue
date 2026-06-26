@@ -34,6 +34,14 @@ function cloneOption(value, cache = new WeakMap()) {
   return result;
 }
 
+const emit = defineEmits(['chartClick']);
+
+function handleChartClick(payload) {
+  emit('chartClick', payload);
+}
+
+defineExpose({ handleChartClick });
+
 const payload = computed(() => ({
   id: chartId.value,
   option: cloneOption(props.option)
@@ -49,7 +57,9 @@ export default {
       chart: null,
       option: null,
       timer: null,
-      retryCount: 0
+      retryCount: 0,
+      ownerInstance: null,
+      clickBound: false
     };
   },
   beforeDestroy() {
@@ -61,21 +71,68 @@ export default {
       this.chart.dispose();
       this.chart = null;
     }
+    this.clickBound = false;
+    this.ownerInstance = null;
   },
   methods: {
     getDom(id) {
       if (typeof document === 'undefined') return null;
       return document.getElementById(id);
     },
+    // renderjs 运行在 WebView/H5，需按真实 DPR 初始化 canvas，否则高分辨率屏会发糊
+    resolveDevicePixelRatio() {
+      if (typeof window === 'undefined') return 1;
+      const ratio = window.devicePixelRatio || 1;
+      return Math.min(Math.max(ratio, 1), 3);
+    },
+    // renderjs 与逻辑层通信：ECharts click 回调到 Vue 再 emit chartClick
+    bindChartClick() {
+      if (!this.chart || this.clickBound) return;
+      this.chart.on('click', params => {
+        if (!this.ownerInstance) return;
+        this.ownerInstance.callMethod('handleChartClick', {
+          dataIndex: params.dataIndex,
+          name: params.name,
+          value: params.value,
+          data: params.data
+        });
+      });
+      this.clickBound = true;
+    },
+    // bar 系列缺少 coordinateSystem 时，ECharts 内部 barLayoutPolar 会读 undefined.type 抛错
+    sanitizeOption(option) {
+      if (!option || typeof option !== 'object') return null;
+      if (!Array.isArray(option.series)) return option;
+
+      const series = option.series.filter(item => item && item.type);
+      const nextOption = series.length === option.series.length
+        ? option
+        : { ...option, series };
+
+      const hasBarSeries = series.some(item => item.type === 'bar');
+      if (!hasBarSeries) return nextOption;
+
+      const hasCartesianAxes = nextOption.xAxis != null || nextOption.yAxis != null;
+      const hasPolar = nextOption.polar != null;
+      if (!hasCartesianAxes && !hasPolar) {
+        return null;
+      }
+
+      return nextOption;
+    },
     init() {
-      if (this.chart) return;
+      if (this.chart) return true;
       const dom = this.getDom(this.option?.id);
       if (!dom || dom.nodeType !== 1 || !dom.clientWidth || !dom.clientHeight) return false;
-      this.chart = echarts.init(dom, null, { devicePixelRatio: 1 });
+      this.chart = echarts.init(dom, null, {
+        devicePixelRatio: this.resolveDevicePixelRatio()
+      });
+      this.bindChartClick();
       return true;
     },
-    update(payload) {
+    update(payload, oldPayload, ownerInstance) {
       if (!payload || !payload.id || !payload.option) return;
+      this.ownerInstance = ownerInstance;
       this.option = payload;
       this.retryCount = 0;
       this.render();
@@ -95,8 +152,14 @@ export default {
         return;
       }
       if (this.chart) {
-        this.chart.setOption(this.option.option, true);
-        this.chart.resize();
+        const safeOption = this.sanitizeOption(this.option.option);
+        if (!safeOption) return;
+        try {
+          this.chart.setOption(safeOption, true);
+          this.chart.resize();
+        } catch (error) {
+          console.warn('[app-echart] setOption failed:', error);
+        }
       }
     }
   }

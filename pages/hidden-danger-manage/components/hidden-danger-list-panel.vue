@@ -27,14 +27,14 @@
       <view class="hd-card-divider" />
       <view class="hd-card-foot">
         <view class="hd-time-wrap">
-          <u-icon name="clock" size="24rpx" color="#999999" />
+          <u-icon name="clock" size="24rpx" :color="HIDDEN_DANGER_THEME.iconSub" />
           <text class="hd-time-txt">{{ formatFindDate(item.findDate) }}</text>
         </view>
         <u-icon
           v-if="item.showArrow"
           name="arrow-right"
           size="28rpx"
-          color="#cccccc"
+          :color="HIDDEN_DANGER_THEME.iconMuted"
         />
       </view>
     </view>
@@ -44,6 +44,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { formatFindDate } from '../utils/hidden-danger-list-format.js';
 
 defineProps({

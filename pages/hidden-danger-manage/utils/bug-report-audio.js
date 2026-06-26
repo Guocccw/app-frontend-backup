@@ -88,7 +88,7 @@ function createUniRecorderBackend({ onStarted, onStopped, onError }) {
     recorderManager.onError(err => {
       onError(err);
       uni.showToast({
-        title: $t('ehs.hiddenDanger.audio.recordFailed'),
+        title: $t('ehs.hiddenDanger.audioRecordFailed'),
         icon: 'none',
       });
     });
@@ -152,7 +152,7 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
       }
       if (!canUseH5Recorder()) {
         uni.showToast({
-          title: $t('ehs.hiddenDanger.audio.notSupported'),
+          title: $t('ehs.hiddenDanger.audioNotSupported'),
           icon: 'none',
         });
         onError(new Error('h5 recorder unsupported'));
@@ -205,7 +205,7 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
           mediaRecorder = null;
           onError(event);
           uni.showToast({
-            title: $t('ehs.hiddenDanger.audio.recordFailed'),
+            title: $t('ehs.hiddenDanger.audioRecordFailed'),
             icon: 'none',
           });
         };
@@ -221,7 +221,7 @@ function createH5RecorderBackend({ onStarted, onStopped, onError }) {
         cleanupStream();
         onError(error);
         uni.showToast({
-          title: $t('ehs.hiddenDanger.audio.micDenied'),
+          title: $t('ehs.hiddenDanger.audioMicDenied'),
           icon: 'none',
         });
       }
@@ -305,7 +305,7 @@ function createUniPlayerBackend({ onPlayStateChange }) {
       onPlayStateChange(false);
       clearPendingPlay();
       uni.showToast({
-        title: $t('ehs.hiddenDanger.audio.playFailed'),
+        title: $t('ehs.hiddenDanger.audioPlayFailed'),
         icon: 'none',
       });
     });
@@ -403,7 +403,7 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
       playing = false;
       onPlayStateChange(false);
       uni.showToast({
-        title: $t('ehs.hiddenDanger.audio.playFailed'),
+        title: $t('ehs.hiddenDanger.audioPlayFailed'),
         icon: 'none',
       });
     });
@@ -436,7 +436,7 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
           playing = false;
           onPlayStateChange(false);
           uni.showToast({
-            title: $t('ehs.hiddenDanger.audio.playFailed'),
+            title: $t('ehs.hiddenDanger.audioPlayFailed'),
             icon: 'none',
           });
         });
@@ -510,7 +510,7 @@ export function createBugReportAudioRecorder(options = {}) {
     }
     if (!useUniRecorder && !canUseH5Recorder()) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.audio.notSupported'),
+        title: $t('ehs.hiddenDanger.audioNotSupported'),
         icon: 'none',
       });
       return;

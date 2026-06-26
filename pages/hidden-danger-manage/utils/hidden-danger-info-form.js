@@ -90,31 +90,31 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
   const defs = {
     info: {
       key: 'info',
-      title: $t('ehs.hiddenDanger.info.sectionTitle'),
+      title: $t('ehs.hiddenDanger.infoSectionTitle'),
       expanded: exp.info,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.add.fieldEquipment'),
+          label: $t('ehs.hiddenDanger.addFieldEquipment'),
           value: d.equipment,
           required: pageMeta.equipmentRequired,
         },
         {
-          label: $t('ehs.hiddenDanger.add.fieldFaultPosition'),
+          label: $t('ehs.hiddenDanger.addFieldFaultPosition'),
           value: d.faultPart,
         },
-        { label: $t('ehs.hiddenDanger.info.finder'), value: d.discoverer },
-        { label: $t('ehs.hiddenDanger.add.fieldFindTime'), value: d.discoverTime },
+        { label: $t('ehs.hiddenDanger.infoFinder'), value: d.discoverer },
+        { label: $t('ehs.hiddenDanger.addFieldFindTime'), value: d.discoverTime },
         {
-          label: $t('ehs.hiddenDanger.add.fieldFindPlace'),
+          label: $t('ehs.hiddenDanger.addFieldFindPlace'),
           value: d.discoverPlace,
         },
-        { label: $t('ehs.hiddenDanger.add.fieldMajor'), value: d.specialty },
+        { label: $t('ehs.hiddenDanger.addFieldMajor'), value: d.specialty },
         {
-          label: $t('ehs.hiddenDanger.add.fieldExpectedHandleTime'),
+          label: $t('ehs.hiddenDanger.addFieldExpectedHandleTime'),
           value: d.expectedTime,
         },
         {
-          label: $t('ehs.hiddenDanger.add.fieldSymptom'),
+          label: $t('ehs.hiddenDanger.addFieldSymptom'),
           value: d.symptom,
           block: true,
           audio: d.audioDuration
@@ -126,24 +126,24 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     audit: {
       key: 'audit',
-      title: $t('ehs.hiddenDanger.info.auditSection'),
+      title: $t('ehs.hiddenDanger.infoAuditSection'),
       expanded: exp.audit,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.info.processMethod'),
+          label: $t('ehs.hiddenDanger.infoProcessMethod'),
           value: d.processMethod,
           required: true,
           tip: true,
         },
         {
-          label: $t('ehs.hiddenDanger.info.repairType'),
+          label: $t('ehs.hiddenDanger.infoRepairType'),
           value: d.repairType,
         },
-        { label: $t('ehs.hiddenDanger.add.fieldMajor'), value: d.auditSpecialty },
-        { label: $t('ehs.hiddenDanger.info.faultInfo'), value: d.faultInfo },
-        { label: $t('ehs.hiddenDanger.info.approver'), value: d.approver },
+        { label: $t('ehs.hiddenDanger.addFieldMajor'), value: d.auditSpecialty },
+        { label: $t('ehs.hiddenDanger.infoFaultInfo'), value: d.faultInfo },
+        { label: $t('ehs.hiddenDanger.infoApprover'), value: d.approver },
         {
-          label: $t('ehs.hiddenDanger.info.techAdvice'),
+          label: $t('ehs.hiddenDanger.infoTechAdvice'),
           value: d.techAdvice,
           block: true,
         },
@@ -151,18 +151,18 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     process: {
       key: 'process',
-      title: $t('ehs.hiddenDanger.info.processSection'),
+      title: $t('ehs.hiddenDanger.infoProcessSection'),
       expanded: exp.process,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.info.maintLeader'),
+          label: $t('ehs.hiddenDanger.infoMaintLeader'),
           value: d.maintLeader,
           required: true,
         },
-        { label: $t('ehs.hiddenDanger.info.maintStaff'), value: d.maintStaff },
-        { label: $t('ehs.hiddenDanger.info.processTime'), value: d.processTime },
+        { label: $t('ehs.hiddenDanger.infoMaintStaff'), value: d.maintStaff },
+        { label: $t('ehs.hiddenDanger.infoProcessTime'), value: d.processTime },
         {
-          label: $t('ehs.hiddenDanger.info.processMeasure'),
+          label: $t('ehs.hiddenDanger.infoProcessMeasure'),
           value: d.processMeasure,
           block: true,
         },

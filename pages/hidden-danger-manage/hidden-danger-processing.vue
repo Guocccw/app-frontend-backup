@@ -2,10 +2,10 @@
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
     <custom-nav-bar
       :title="
-        $t('ehs.hiddenDanger.info.auditSection')
+        $t('ehs.hiddenDanger.infoAuditSection')
       "
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
     />
 
@@ -30,7 +30,7 @@
     <hidden-danger-info-reject-popup
       :show="rejectPopupShow"
       :title="rejectPopupTitle"
-      :placeholder="$t('ehs.hiddenDanger.processing.opinionPlaceholder')"
+      :placeholder="$t('ehs.hiddenDanger.processingOpinionPlaceholder')"
       :comment="rejectComment"
       @update:comment="rejectComment = $event"
       @close="onCloseRejectPopup"
@@ -39,7 +39,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('ehs.hiddenDanger.info.transferHandler')"
+      :title="$t('ehs.hiddenDanger.infoTransferHandler')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"
@@ -50,6 +50,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 import { provide } from 'vue';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import HiddenDangerProgress from './components/hidden-danger-progress.vue';
@@ -102,7 +103,7 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 

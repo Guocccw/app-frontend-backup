@@ -29,12 +29,12 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
-        :empty-view-text="$t('ehs.hiddenDanger.list.empty')"
+        :empty-view-text="$t('ehs.hiddenDanger.listEmpty')"
         :loading-more-default-text="
-          $t('ehs.hiddenDanger.add.loading')
+          $t('ehs.hiddenDanger.addLoading')
         "
         :loading-more-no-more-text="
-          $t('ehs.hiddenDanger.faultInfoPicker.noMore')
+          $t('ehs.hiddenDanger.faultInfoPickerNoMore')
         "
         @query="queryList"
       >
@@ -126,7 +126,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -154,7 +154,7 @@ export default {
   top: 0;
   bottom: 0;
   z-index: 80;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: $uni-bg-color-mask;
 }
 
 :deep(.z-paging-content),

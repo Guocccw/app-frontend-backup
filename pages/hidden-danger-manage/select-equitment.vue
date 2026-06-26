@@ -3,7 +3,7 @@
     <custom-nav-bar
       :title="$t('device.selectEquipmentTitle')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
     />
 
@@ -18,6 +18,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -188,7 +189,7 @@ onLoad(async options => {
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.selectEquipment.missingOrg'),
+      title: $t('ehs.hiddenDanger.selectEquipmentMissingOrg'),
       icon: 'none',
     });
     return;
@@ -204,7 +205,7 @@ onLoad(async options => {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 </style>

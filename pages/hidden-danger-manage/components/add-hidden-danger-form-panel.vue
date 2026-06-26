@@ -11,13 +11,13 @@
           <view class="hda-section-title-wrap">
             <view class="hda-section-bar" />
             <text class="hda-section-title">{{
-              $t('ehs.hiddenDanger.add.sectionBasicInfo')
+              $t('ehs.hiddenDanger.addSectionBasicInfo')
             }}</text>
           </view>
           <u-icon
             :name="isSectionExpanded ? 'arrow-up' : 'arrow-down'"
             size="28rpx"
-            color="#cccccc"
+            :color="HIDDEN_DANGER_THEME.iconMuted"
           />
         </view>
 
@@ -26,7 +26,7 @@
             <view class="hda-field-label-row">
               <text class="hda-required">*</text>
               <text class="hda-field-label">{{
-                $t('ehs.hiddenDanger.add.fieldEquipment')
+                $t('ehs.hiddenDanger.addFieldEquipment')
               }}</text>
             </view>
             <view class="hda-field-value-wrap">
@@ -42,7 +42,7 @@
                 >
                   {{
                     form.equipmentLabel ||
-                    $t('ehs.hiddenDanger.add.selectEquipmentPlaceholder')
+                    $t('ehs.hiddenDanger.addSelectEquipmentPlaceholder')
                   }}
                 </text>
               </view>
@@ -70,14 +70,14 @@
             <view class="hda-field">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.add.fieldFaultPosition')
+                  $t('ehs.hiddenDanger.addFieldFaultPosition')
                 }}</text>
               </view>
               <input
                 v-model="form.faultPosition"
                 class="hda-input"
                 type="text"
-                :placeholder="$t('ehs.hiddenDanger.add.inputMax50')"
+                :placeholder="$t('ehs.hiddenDanger.addInputMax50')"
                 placeholder-class="hda-input-ph"
                 :disabled="!hasEquipmentSelected"
               />
@@ -91,28 +91,28 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.add.fieldFindTime')
+                  $t('ehs.hiddenDanger.addFieldFindTime')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.findDate }"
               >
-                {{ form.findDate || $t('ehs.hiddenDanger.add.inputTimePlaceholder') }}
+                {{ form.findDate || $t('ehs.hiddenDanger.addInputTimePlaceholder') }}
               </text>
             </view>
 
             <view class="hda-field">
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.add.fieldFindPlace')
+                  $t('ehs.hiddenDanger.addFieldFindPlace')
                 }}</text>
               </view>
               <input
                 v-model="form.findAreaName"
                 class="hda-input"
                 type="text"
-                :placeholder="$t('ehs.hiddenDanger.add.inputMax50')"
+                :placeholder="$t('ehs.hiddenDanger.addInputMax50')"
                 placeholder-class="hda-input-ph"
                 :disabled="!hasEquipmentSelected"
               />
@@ -126,14 +126,14 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.add.fieldMajor')
+                  $t('ehs.hiddenDanger.addFieldMajor')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.specialty }"
               >
-                {{ form.specialty || $t('ehs.hiddenDanger.add.selectPlaceholder') }}
+                {{ form.specialty || $t('ehs.hiddenDanger.addSelectPlaceholder') }}
               </text>
             </view>
 
@@ -145,24 +145,24 @@
             >
               <view class="hda-field-label-row">
                 <text class="hda-field-label">{{
-                  $t('ehs.hiddenDanger.add.fieldExpectedHandleTime')
+                  $t('ehs.hiddenDanger.addFieldExpectedHandleTime')
                 }}</text>
               </view>
               <text
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.expectDate }"
               >
-                {{ form.expectDate || $t('ehs.hiddenDanger.add.selectPlaceholder') }}
+                {{ form.expectDate || $t('ehs.hiddenDanger.addSelectPlaceholder') }}
               </text>
             </view>
 
             <view class="hda-field hda-field--block">
               <view class="hda-field-label-row">
                 <text class="hda-field-label hda-field-label--block">{{
-                  $t('ehs.hiddenDanger.add.fieldSymptom')
+                  $t('ehs.hiddenDanger.addFieldSymptom')
                 }}</text>
                 <text v-if="isRecording" class="hda-recording-tip">{{
-                  $t('ehs.hiddenDanger.add.recording')
+                  $t('ehs.hiddenDanger.addRecording')
                 }}</text>
               </view>
               <view class="hda-symptom-block">
@@ -173,7 +173,7 @@
                     :placeholder="
                       hasEquipmentSelected
                         ? $t('ehs.hiddenDanger.descPlaceholderWithMedia')
-                        : $t('ehs.hiddenDanger.add.selectEquipmentFirst')
+                        : $t('ehs.hiddenDanger.addSelectEquipmentFirst')
                     "
                     placeholder-class="hda-textarea-ph"
                     maxlength="500"
@@ -197,7 +197,7 @@
                         class="hda-image-del"
                         @click.stop="onRemoveImage(imgIdx)"
                       >
-                        <u-icon name="close" size="20rpx" color="#ffffff" />
+                        <u-icon name="close" size="20rpx" :color="HIDDEN_DANGER_THEME.iconInverse" />
                       </view>
                     </view>
                   </view>
@@ -221,11 +221,11 @@
                       <u-icon
                         :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
                         size="28rpx"
-                        color="#ffffff"
+                        :color="HIDDEN_DANGER_THEME.iconInverse"
                       />
                     </view>
                     <view class="hda-audio-del" @click.stop="onDeleteAudio">
-                      <u-icon name="close" size="20rpx" color="#ffffff" />
+                      <u-icon name="close" size="20rpx" :color="HIDDEN_DANGER_THEME.iconInverse" />
                     </view>
                   </view>
                 </view>
@@ -239,9 +239,9 @@
                     :hover-stay-time="100"
                     @click="onChooseImage"
                   >
-                    <u-icon name="camera-fill" size="32rpx" color="#006fff" />
+                    <u-icon name="camera-fill" size="32rpx" :color="HIDDEN_DANGER_THEME.iconPrimary" />
                     <text class="hda-media-btn-txt">{{
-                      $t('ehs.hiddenDanger.add.uploadPhoto')
+                      $t('ehs.hiddenDanger.addUploadPhoto')
                     }}</text>
                   </view>
                   <view
@@ -255,9 +255,9 @@
                     @touchend.stop.prevent="onVoiceTouchEnd"
                     @touchcancel.stop.prevent="onVoiceTouchCancel"
                   >
-                    <u-icon name="mic" size="32rpx" color="#006fff" />
+                    <u-icon name="mic" size="32rpx" :color="HIDDEN_DANGER_THEME.iconPrimary" />
                     <text class="hda-media-btn-txt">{{
-                      $t('ehs.hiddenDanger.add.voiceInput')
+                      $t('ehs.hiddenDanger.addVoiceInput')
                     }}</text>
                   </view>
                 </view>
@@ -273,6 +273,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useAddHiddenDangerFormInject } from '../composables/use-add-hidden-danger-form-inject.js';
 
 const {

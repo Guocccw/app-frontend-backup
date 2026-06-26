@@ -10,7 +10,7 @@
     <view class="hdr-method-tip">
       <view class="hdr-method-tip-head">
         <text class="hdr-method-tip-title">{{
-          $t('ehs.hiddenDanger.processing.methodHelpTitle')
+          $t('ehs.hiddenDanger.processingMethodHelpTitle')
         }}</text>
         <view
           class="hdr-method-tip-close"
@@ -18,7 +18,7 @@
           :hover-stay-time="100"
           @click="onCloseProcessMethodTip"
         >
-          <u-icon name="close" size="32rpx" color="#cccccc" />
+          <u-icon name="close" size="32rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
         </view>
       </view>
       <view class="hdr-method-tip-body">
@@ -59,7 +59,7 @@
     <view class="hdr-flow-popup">
       <view class="hdr-flow-popup-head">
         <text class="hdr-flow-popup-title">{{
-          $t('ehs.hiddenDanger.processing.flowAudit')
+          $t('ehs.hiddenDanger.processingFlowAudit')
         }}</text>
         <view
           class="hdr-flow-popup-close"
@@ -67,14 +67,14 @@
           :hover-stay-time="100"
           @click="onCloseFlowAuditPopup"
         >
-          <u-icon name="close" size="36rpx" color="#999999" />
+          <u-icon name="close" size="36rpx" :color="HIDDEN_DANGER_THEME.iconSub" />
         </view>
       </view>
 
       <view class="hdr-flow-popup-body">
         <view class="hdr-flow-audit-bar">
           <text class="hdr-flow-audit-label">{{
-            $t('ehs.hiddenDanger.processing.auditor')
+            $t('ehs.hiddenDanger.processingAuditor')
           }}</text>
           <text
             class="hdr-flow-audit-add"
@@ -82,7 +82,7 @@
             :hover-stay-time="100"
             @click="onAddFlowAuditor"
           >
-            {{ $t('ehs.hiddenDanger.processing.addAuditor') }}
+            {{ $t('ehs.hiddenDanger.processingAddAuditor') }}
           </text>
         </view>
 
@@ -106,13 +106,13 @@
               v-if="item.selected"
               name="checkbox-mark"
               size="22rpx"
-              color="#ffffff"
+              :color="HIDDEN_DANGER_THEME.iconInverse"
             />
           </view>
         </view>
 
         <text class="hdr-flow-opinion-label">{{
-          $t('ehs.hiddenDanger.processing.opinion')
+          $t('ehs.hiddenDanger.processingOpinion')
         }}</text>
         <textarea
           v-model="flowAuditDraft.comment"
@@ -152,6 +152,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useHiddenDangerProcessingInject } from '../composables/use-hidden-danger-processing-inject.js';
 
 const {

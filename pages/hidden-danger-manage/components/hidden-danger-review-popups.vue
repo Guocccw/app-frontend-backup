@@ -10,7 +10,7 @@
     <view class="hdr-method-tip">
       <view class="hdr-method-tip-head">
         <text class="hdr-method-tip-title">{{
-          $t('ehs.hiddenDanger.processing.methodHelpTitle')
+          $t('ehs.hiddenDanger.processingMethodHelpTitle')
         }}</text>
         <view
           class="hdr-method-tip-close"
@@ -18,7 +18,7 @@
           :hover-stay-time="100"
           @click="onCloseProcessMethodTip"
         >
-          <u-icon name="close" size="32rpx" color="#cccccc" />
+          <u-icon name="close" size="32rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
         </view>
       </view>
       <view class="hdr-method-tip-body">
@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useHiddenDangerReviewInject } from '../composables/use-hidden-danger-review-inject.js';
 
 const {

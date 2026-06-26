@@ -2,14 +2,14 @@
   <view class="hdp">
     <view v-if="loading" class="hdp-state">
       <text class="hdp-state-txt">{{
-        $t('ehs.hiddenDanger.add.loading')
+        $t('ehs.hiddenDanger.addLoading')
       }}</text>
     </view>
     <view v-else-if="!steps.length" class="hdp-state">
       <u-empty
         mode="list"
         :text="
-          $t('ehs.hiddenDanger.progress.empty')
+          $t('ehs.hiddenDanger.progressEmpty')
         "
         margin-top="80"
       />
@@ -22,17 +22,17 @@
         @click="expanded = !expanded"
       >
         <view class="hdp-head-icon">
-          <u-icon name="clock-fill" size="32rpx" color="#ffffff" />
+          <u-icon name="clock-fill" size="32rpx" :color="HIDDEN_DANGER_THEME.iconInverse" />
         </view>
         <text class="hdp-head-title">{{
           $t(
-            'ehs.hiddenDanger.progress.sourceLabel'
+            'ehs.hiddenDanger.progressSourceLabel'
           )
         }}</text>
         <u-icon
           :name="expanded ? 'arrow-up' : 'arrow-down'"
           size="28rpx"
-          color="#cccccc"
+          :color="HIDDEN_DANGER_THEME.iconMuted"
         />
       </view>
 
@@ -47,7 +47,7 @@
                 v-if="step.done"
                 name="checkmark"
                 size="24rpx"
-                color="#ffffff"
+                :color="HIDDEN_DANGER_THEME.iconInverse"
               />
               <text v-else class="hdp-node-dots">...</text>
             </view>
@@ -66,7 +66,7 @@
               <u-icon
                 name="account-fill"
                 size="40rpx"
-                :color="step.done ? '#ffffff' : '#b8c4d6'"
+                :color="step.done ? HIDDEN_DANGER_THEME.iconInverse : HIDDEN_DANGER_THEME.iconStepPending"
               />
             </view>
             <view class="hdp-card-main">
@@ -86,6 +86,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
@@ -133,7 +134,7 @@ const loadProgress = async () => {
     steps.value = [];
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.progress.loadFailed'
+        'ehs.hiddenDanger.progressLoadFailed'
       ),
       icon: 'none',
     });
@@ -170,7 +171,7 @@ watch(
 }
 
 .hdp-panel {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   overflow: hidden;
 }
@@ -181,7 +182,7 @@ watch(
   align-items: center;
   gap: 16rpx;
   padding: 20rpx 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -193,7 +194,7 @@ watch(
   width: 48rpx;
   height: 48rpx;
   border-radius: 50%;
-  background-color: #3dc99c;
+  background-color: $uni-color-success;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -241,17 +242,17 @@ watch(
 }
 
 .hdp-node--done {
-  background-color: #3dc99c;
+  background-color: $uni-color-success;
 }
 
 .hdp-node--pending {
-  background-color: #e8e8e8;
+  background-color: $borderLightColor;
 }
 
 .hdp-node-dots {
   font-size: 20rpx;
   font-weight: 700;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 1;
   letter-spacing: -2rpx;
 }
@@ -265,11 +266,11 @@ watch(
 }
 
 .hdp-line--done {
-  background-color: #3dc99c;
+  background-color: $uni-color-success;
 }
 
 .hdp-line--pending {
-  background-color: #e0e0e0;
+  background-color: $borderLightColor;
 }
 
 .hdp-card {
@@ -281,7 +282,7 @@ watch(
   gap: 20rpx;
   padding: 20rpx 24rpx;
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -290,7 +291,7 @@ watch(
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  background-color: #006fff;
+  background-color: $mainColor;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -298,7 +299,7 @@ watch(
 }
 
 .hdp-avatar--muted {
-  background-color: #d9e6f5;
+  background-color: rgba($mainColor, 0.12);
 }
 
 .hdp-card-main {

@@ -8,7 +8,7 @@
   >
     <view class="mlp">
       <view class="mlp-search">
-        <u-icon name="search" size="32rpx" color="#98a2b3" />
+        <u-icon name="search" size="32rpx" :color="HIDDEN_DANGER_THEME.iconArrow" />
         <input
           v-model="searchKeyword"
           class="mlp-search-input"
@@ -16,7 +16,7 @@
           confirm-type="search"
           :placeholder="
             $t(
-              'ehs.hiddenDanger.maintLeaderPicker.searchPlaceholder'
+              'ehs.hiddenDanger.maintLeaderPickerSearchPlaceholder'
             )
           "
           placeholder-class="mlp-search-ph"
@@ -41,7 +41,7 @@
               mode="list"
               :text="
                 $t(
-                  'ehs.hiddenDanger.maintLeaderPicker.empty'
+                  'ehs.hiddenDanger.maintLeaderPickerEmpty'
                 )
               "
               margin-top="80"
@@ -65,11 +65,11 @@
             </view>
             <view v-if="list.length" class="mlp-load-more">
               <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{
-                $t('ehs.hiddenDanger.add.loading')
+                $t('ehs.hiddenDanger.addLoading')
               }}</text>
               <text v-else-if="finished" class="mlp-load-more-txt">{{
                 $t(
-                  'ehs.hiddenDanger.faultInfoPicker.noMore'
+                  'ehs.hiddenDanger.faultInfoPickerNoMore'
                 )
               }}</text>
             </view>
@@ -81,6 +81,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { computed, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
@@ -245,7 +246,7 @@ const fetchAccountList = async (isRefresh = false) => {
     console.error('[maint-leader-picker] load failed', err);
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.maintLeaderPicker.loadFailed'
+        'ehs.hiddenDanger.maintLeaderPickerLoadFailed'
       ),
       icon: 'none',
     });
@@ -309,7 +310,7 @@ watch(
   display: flex;
   flex-direction: column;
   height: 88vh;
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -320,7 +321,7 @@ watch(
   margin: 24rpx 24rpx 16rpx;
   padding: 0 24rpx;
   height: 72rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -329,11 +330,11 @@ watch(
   flex: 1;
   height: 72rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .mlp-search-ph {
-  color: #cccccc;
+  color: $disabledColor;
   font-size: 28rpx;
 }
 
@@ -358,7 +359,7 @@ watch(
   min-height: 96rpx;
   margin-bottom: 16rpx;
   padding: 24rpx 28rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -370,11 +371,11 @@ watch(
 .mlp-name {
   flex: 1;
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .mlp-name--active {
-  color: #006fff;
+  color: $mainColor;
 }
 
 .mlp-load-more {
@@ -384,6 +385,6 @@ watch(
 
 .mlp-load-more-txt {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 </style>

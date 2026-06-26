@@ -4,10 +4,10 @@
     :class="{ 'hd-header--filter-open': filterVisible }"
   >
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.list.pageTitle')"
+      :title="$t('ehs.hiddenDanger.listPageTitle')"
       :show-back="true"
       bg-color="transparent"
-      tint-color="#1f1f1f"
+      :tint-color="HIDDEN_DANGER_THEME.navTint"
       :blur="false"
     />
 
@@ -23,7 +23,7 @@
           class="hd-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('ehs.hiddenDanger.list.searchPlaceholder')"
+          :placeholder="$t('ehs.hiddenDanger.listSearchPlaceholder')"
           placeholder-class="hd-search-ph"
           @input="onSearchInput"
           @confirm="$emit('search')"
@@ -34,7 +34,7 @@
           :hover-stay-time="100"
           @click="$emit('search')"
         >
-          <text class="hd-search-btn-txt">{{ $t('ehs.hiddenDanger.list.searchBtn') }}</text>
+          <text class="hd-search-btn-txt">{{ $t('ehs.hiddenDanger.listSearchBtn') }}</text>
         </view>
       </view>
       <view
@@ -97,6 +97,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import HiddenDangerListFilterPanel from './hidden-danger-list-filter-panel.vue';
 
 defineProps({

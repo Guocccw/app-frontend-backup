@@ -94,12 +94,12 @@ export function useAddHiddenDangerPage() {
     if (!id) {
       return;
     }
-    uni.showLoading({ title: $t('ehs.hiddenDanger.add.loading'), mask: true });
+    uni.showLoading({ title: $t('ehs.hiddenDanger.addLoading'), mask: true });
     try {
       const res = await API.hiddenDanger.getReportsInfo(id);
       if (res?.status !== 'success' || !res?.data) {
         uni.showToast({
-          title: res?.message || $t('ehs.hiddenDanger.add.loadDetailFailed'),
+          title: res?.message || $t('ehs.hiddenDanger.addLoadDetailFailed'),
           icon: 'none',
         });
         return;
@@ -109,7 +109,7 @@ export function useAddHiddenDangerPage() {
     } catch (err) {
       console.error('[add-hidden-danger] load detail failed', err);
       uni.showToast({
-        title: $t('ehs.hiddenDanger.add.loadFailed'),
+        title: $t('ehs.hiddenDanger.addLoadFailed'),
         icon: 'none',
       });
     } finally {
@@ -216,14 +216,14 @@ export function useAddHiddenDangerPage() {
         uni.showToast({ title: $t('common.saveSuccess'), icon: 'success' });
       } else {
         uni.showToast({
-          title: res?.message || $t('ehs.hiddenDanger.add.saveFailed'),
+          title: res?.message || $t('ehs.hiddenDanger.addSaveFailed'),
           icon: 'none',
         });
       }
     } catch (err) {
       console.error('[add-hidden-danger] save failed', err);
       uni.showToast({
-        title: err?.message || $t('ehs.hiddenDanger.add.saveFailed'),
+        title: err?.message || $t('ehs.hiddenDanger.addSaveFailed'),
         icon: 'none',
       });
     } finally {
@@ -239,14 +239,14 @@ export function useAddHiddenDangerPage() {
     const button = submitWorkflowButton.value;
     if (!button) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.add.cannotSubmitNow'),
+        title: $t('ehs.hiddenDanger.addCannotSubmitNow'),
         icon: 'none',
       });
       return;
     }
     if (!recordId.value) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.add.saveFirst'),
+        title: $t('ehs.hiddenDanger.addSaveFirst'),
         icon: 'none',
       });
       return;
@@ -256,14 +256,14 @@ export function useAddHiddenDangerPage() {
     }
     if (!workFlowDef.value) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.add.workflowNotReady'),
+        title: $t('ehs.hiddenDanger.addWorkflowNotReady'),
         icon: 'none',
       });
       return;
     }
     isSubmitting.value = true;
     uni.showLoading({
-      title: $t('ehs.hiddenDanger.add.submitting'),
+      title: $t('ehs.hiddenDanger.addSubmitting'),
       mask: true,
     });
     try {
@@ -286,7 +286,7 @@ export function useAddHiddenDangerPage() {
       const res = await API.hiddenDanger.updateReport(params);
       if (res?.status !== 'success') {
         uni.showToast({
-          title: res?.message || $t('ehs.hiddenDanger.add.submitFailed'),
+          title: res?.message || $t('ehs.hiddenDanger.addSubmitFailed'),
           icon: 'none',
         });
         return;
@@ -302,7 +302,7 @@ export function useAddHiddenDangerPage() {
       });
       if (wfRes?.status === 'success') {
         uni.showToast({
-          title: button.operateName || $t('ehs.hiddenDanger.add.submitSuccess'),
+          title: button.operateName || $t('ehs.hiddenDanger.addSubmitSuccess'),
           icon: 'success',
         });
         uni.setStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY, true);
@@ -314,14 +314,14 @@ export function useAddHiddenDangerPage() {
       } else {
         uni.showToast({
           title:
-            wfRes?.message || $t('ehs.hiddenDanger.add.workflowSubmitFailed'),
+            wfRes?.message || $t('ehs.hiddenDanger.addWorkflowSubmitFailed'),
           icon: 'none',
         });
       }
     } catch (err) {
       console.error('[add-hidden-danger] submit failed', err);
       uni.showToast({
-        title: err?.message || $t('ehs.hiddenDanger.add.submitFailed'),
+        title: err?.message || $t('ehs.hiddenDanger.addSubmitFailed'),
         icon: 'none',
       });
     } finally {
@@ -332,8 +332,8 @@ export function useAddHiddenDangerPage() {
 
   const onDelete = () => {
     uni.showModal({
-      title: $t('ehs.hiddenDanger.add.tipTitle'),
-      content: $t('ehs.hiddenDanger.add.confirmDeleteDraft'),
+      title: $t('ehs.hiddenDanger.addTipTitle'),
+      content: $t('ehs.hiddenDanger.addConfirmDeleteDraft'),
       confirmColor: '#006fff',
       success: async res => {
         if (!res.confirm) {
@@ -341,7 +341,7 @@ export function useAddHiddenDangerPage() {
         }
         if (recordId.value) {
           uni.showLoading({
-            title: $t('ehs.hiddenDanger.add.deleting'),
+            title: $t('ehs.hiddenDanger.addDeleting'),
             mask: true,
           });
           try {
@@ -351,13 +351,13 @@ export function useAddHiddenDangerPage() {
             if (deleteRes?.status !== 'success') {
               uni.showToast({
                 title:
-                  deleteRes?.message || $t('ehs.hiddenDanger.add.deleteFailed'),
+                  deleteRes?.message || $t('ehs.hiddenDanger.addDeleteFailed'),
                 icon: 'none',
               });
               return;
             }
             uni.showToast({
-              title: $t('ehs.hiddenDanger.add.deleteSuccess'),
+              title: $t('ehs.hiddenDanger.addDeleteSuccess'),
               icon: 'success',
             });
             resetPageState();
@@ -365,7 +365,7 @@ export function useAddHiddenDangerPage() {
             uni.navigateBack({
               fail: () => {
                 uni.showToast({
-                  title: $t('ehs.hiddenDanger.add.deleted'),
+                  title: $t('ehs.hiddenDanger.addDeleted'),
                   icon: 'none',
                 });
               },
@@ -373,7 +373,7 @@ export function useAddHiddenDangerPage() {
           } catch (err) {
             console.error('[add-hidden-danger] delete failed', err);
             uni.showToast({
-              title: $t('ehs.hiddenDanger.add.deleteFailed'),
+              title: $t('ehs.hiddenDanger.addDeleteFailed'),
               icon: 'none',
             });
           } finally {
@@ -385,7 +385,7 @@ export function useAddHiddenDangerPage() {
         uni.navigateBack({
           fail: () => {
             uni.showToast({
-              title: $t('ehs.hiddenDanger.add.cleared'),
+              title: $t('ehs.hiddenDanger.addCleared'),
               icon: 'none',
             });
           },

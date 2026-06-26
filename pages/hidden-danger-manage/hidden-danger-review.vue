@@ -1,10 +1,10 @@
 <template>
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
-    <!-- :title="$t('ehs.hiddenDanger.info.auditSection')" -->
+    <!-- :title="$t('ehs.hiddenDanger.infoAuditSection')" -->
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.info.auditSection')"
+      :title="$t('ehs.hiddenDanger.infoAuditSection')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
     />
 
@@ -42,7 +42,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('ehs.hiddenDanger.info.transferHandler')"
+      :title="$t('ehs.hiddenDanger.infoTransferHandler')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"
@@ -68,6 +68,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 import { provide } from 'vue';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import FaultInfoPickerPopup from './components/fault-info-picker-popup.vue';
@@ -138,7 +139,7 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 

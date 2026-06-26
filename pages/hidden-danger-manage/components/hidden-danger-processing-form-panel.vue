@@ -11,13 +11,13 @@
           <view class="hdr-section-title-wrap">
             <view class="hdr-section-bar" />
             <text class="hdr-section-title">{{
-              $t('ehs.hiddenDanger.info.sectionTitle')
+              $t('ehs.hiddenDanger.infoSectionTitle')
             }}</text>
           </view>
           <u-icon
             :name="sectionExpanded.info ? 'arrow-up' : 'arrow-down'"
             size="28rpx"
-            color="#cccccc"
+            :color="HIDDEN_DANGER_THEME.iconMuted"
           />
         </view>
 
@@ -26,7 +26,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.add.fieldEquipment')
+                $t('ehs.hiddenDanger.addFieldEquipment')
               }}</text>
             </view>
             <text class="hdr-field-value">{{
@@ -37,7 +37,7 @@
           <view class="hdr-field">
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.add.fieldFaultPosition')
+                $t('ehs.hiddenDanger.addFieldFaultPosition')
               }}</text>
             </view>
             <text
@@ -57,7 +57,7 @@
 
           <view class="hdr-field hdr-field--block">
             <text class="hdr-field-label">{{
-              $t('ehs.hiddenDanger.add.fieldSymptom')
+              $t('ehs.hiddenDanger.addFieldSymptom')
             }}</text>
             <view class="hdr-field-block-value">
               <text
@@ -90,7 +90,7 @@
                   <u-icon
                     :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
                     size="28rpx"
-                    color="#ffffff"
+                    :color="HIDDEN_DANGER_THEME.iconInverse"
                   />
                 </view>
               </view>
@@ -120,13 +120,13 @@
           <view class="hdr-section-title-wrap">
             <view class="hdr-section-bar" />
             <text class="hdr-section-title">{{
-              $t('ehs.hiddenDanger.info.auditSection')
+              $t('ehs.hiddenDanger.infoAuditSection')
             }}</text>
           </view>
           <u-icon
             :name="sectionExpanded.audit ? 'arrow-up' : 'arrow-down'"
             size="28rpx"
-            color="#cccccc"
+            :color="HIDDEN_DANGER_THEME.iconMuted"
           />
         </view>
 
@@ -140,7 +140,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.info.processMethod')
+                $t('ehs.hiddenDanger.infoProcessMethod')
               }}</text>
               <view
                 class="hdr-tip-icon"
@@ -148,7 +148,7 @@
                 :hover-stay-time="100"
                 @click.stop="onProcessMethodTip"
               >
-                <u-icon name="question-circle" size="28rpx" color="#cccccc" />
+                <u-icon name="question-circle" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
               </view>
             </view>
             <view class="hdr-field-value-row">
@@ -160,10 +160,10 @@
               >
                 {{
                   auditForm.processMethod ||
-                  $t('ehs.hiddenDanger.add.selectPlaceholder')
+                  $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
             </view>
           </view>
 
@@ -171,7 +171,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.info.repairType')
+                $t('ehs.hiddenDanger.infoRepairType')
               }}</text>
             </view>
             <view class="hdr-repair-group">
@@ -199,7 +199,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.add.fieldMajor')
+                $t('ehs.hiddenDanger.addFieldMajor')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -208,10 +208,10 @@
                 :class="{ 'hdr-field-value--filled': auditForm.specialty }"
               >
                 {{
-                  auditForm.specialty || $t('ehs.hiddenDanger.add.selectPlaceholder')
+                  auditForm.specialty || $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
             </view>
           </view>
 
@@ -223,7 +223,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.info.faultInfo')
+                $t('ehs.hiddenDanger.infoFaultInfo')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -232,10 +232,10 @@
                 :class="{ 'hdr-field-value--filled': auditForm.faultInfo }"
               >
                 {{
-                  auditForm.faultInfo || $t('ehs.hiddenDanger.add.selectPlaceholder')
+                  auditForm.faultInfo || $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
             </view>
           </view>
 
@@ -247,7 +247,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.info.maintLeader')
+                $t('ehs.hiddenDanger.infoMaintLeader')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -256,21 +256,21 @@
                 :class="{ 'hdr-field-value--filled': auditForm.maintLeader }"
               >
                 {{
-                  auditForm.maintLeader || $t('ehs.hiddenDanger.add.selectPlaceholder')
+                  auditForm.maintLeader || $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
             </view>
           </view>
 
           <view class="hdr-field hdr-field--block">
             <text class="hdr-field-label">{{
-              $t('ehs.hiddenDanger.info.techAdvice')
+              $t('ehs.hiddenDanger.infoTechAdvice')
             }}</text>
             <textarea
               v-model="auditForm.techAdvice"
               class="hdr-textarea"
-              :placeholder="$t('ehs.hiddenDanger.processing.inputPlaceholder')"
+              :placeholder="$t('ehs.hiddenDanger.processingInputPlaceholder')"
               placeholder-class="hdr-textarea-ph"
               maxlength="500"
               :show-confirm-bar="false"
@@ -286,6 +286,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useHiddenDangerProcessingInject } from '../composables/use-hidden-danger-processing-inject.js';
 
 const {

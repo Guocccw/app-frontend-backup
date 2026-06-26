@@ -8,7 +8,7 @@
   >
     <view class="fip">
       <view class="fip-search">
-        <u-icon name="search" size="32rpx" color="#98a2b3" />
+        <u-icon name="search" size="32rpx" :color="HIDDEN_DANGER_THEME.iconArrow" />
         <input
           v-model="searchKeyword"
           class="fip-search-input"
@@ -16,7 +16,7 @@
           confirm-type="search"
           :placeholder="
             $t(
-              'ehs.hiddenDanger.faultInfoPicker.searchPlaceholder'
+              'ehs.hiddenDanger.faultInfoPickerSearchPlaceholder'
             )
           "
           placeholder-class="fip-search-ph"
@@ -40,7 +40,7 @@
               mode="list"
               :text="
                 $t(
-                  'ehs.hiddenDanger.faultInfoPicker.empty'
+                  'ehs.hiddenDanger.faultInfoPickerEmpty'
                 )
               "
               margin-top="80"
@@ -65,17 +65,17 @@
                   v-if="isSelected(item.id)"
                   name="checkmark"
                   size="24rpx"
-                  color="#ffffff"
+                  :color="HIDDEN_DANGER_THEME.iconInverse"
                 />
               </view>
             </view>
             <view v-if="list.length" class="fip-load-more">
               <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
-                $t('ehs.hiddenDanger.add.loading')
+                $t('ehs.hiddenDanger.addLoading')
               }}</text>
               <text v-else-if="finished" class="fip-load-more-txt">{{
                 $t(
-                  'ehs.hiddenDanger.faultInfoPicker.noMore'
+                  'ehs.hiddenDanger.faultInfoPickerNoMore'
                 )
               }}</text>
             </view>
@@ -92,7 +92,7 @@
         >
           <text class="fip-confirm-btn-txt">{{
             $t(
-              'ehs.hiddenDanger.faultInfoPicker.confirm'
+              'ehs.hiddenDanger.faultInfoPickerConfirm'
             )
           }}</text>
         </view>
@@ -102,6 +102,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
@@ -267,7 +268,7 @@ const fetchFaultList = async (isRefresh = false) => {
     console.error('[fault-info-picker] load failed', err);
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.faultInfoPicker.loadFailed'
+        'ehs.hiddenDanger.faultInfoPickerLoadFailed'
       ),
       icon: 'none',
     });
@@ -316,7 +317,7 @@ watch(
   display: flex;
   flex-direction: column;
   height: 88vh;
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -327,7 +328,7 @@ watch(
   margin: 24rpx 24rpx 16rpx;
   padding: 0 24rpx;
   height: 72rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -336,11 +337,11 @@ watch(
   flex: 1;
   height: 72rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .fip-search-ph {
-  color: #cccccc;
+  color: $disabledColor;
   font-size: 28rpx;
 }
 
@@ -365,7 +366,7 @@ watch(
   min-height: 96rpx;
   margin-bottom: 16rpx;
   padding: 24rpx 28rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -378,7 +379,7 @@ watch(
   flex: 1;
   min-width: 0;
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -388,7 +389,7 @@ watch(
   width: 120rpx;
   margin: 0 24rpx;
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
   text-align: center;
   flex-shrink: 0;
 }
@@ -396,7 +397,7 @@ watch(
 .fip-check {
   width: 40rpx;
   height: 40rpx;
-  border: 2rpx solid #dcdfe6;
+  border: 2rpx solid $borderLightColor;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -406,8 +407,8 @@ watch(
 }
 
 .fip-check--on {
-  background-color: #006fff;
-  border-color: #006fff;
+  background-color: $mainColor;
+  border-color: $mainColor;
 }
 
 .fip-load-more {
@@ -417,19 +418,19 @@ watch(
 
 .fip-load-more-txt {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .fip-footer {
   padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .fip-confirm-btn {
   height: 88rpx;
   border-radius: 8rpx;
-  background-color: #006fff;
+  background-color: $mainColor;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -441,7 +442,7 @@ watch(
 
 .fip-confirm-btn-txt {
   font-size: 32rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 </style>

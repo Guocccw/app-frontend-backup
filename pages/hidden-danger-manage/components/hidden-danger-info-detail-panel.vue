@@ -19,7 +19,7 @@
           <u-icon
             :name="section.expanded ? 'arrow-up' : 'arrow-down'"
             size="28rpx"
-            color="#cccccc"
+            :color="HIDDEN_DANGER_THEME.iconMuted"
           />
         </view>
 
@@ -48,7 +48,7 @@
                 :hover-stay-time="100"
                 @click.stop="onFieldTip(field)"
               >
-                <u-icon name="question-circle" size="28rpx" color="#cccccc" />
+                <u-icon name="question-circle" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
               </view>
             </view>
 
@@ -78,7 +78,7 @@
                   <u-icon
                     :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
                     size="28rpx"
-                    color="#ffffff"
+                    :color="HIDDEN_DANGER_THEME.iconInverse"
                   />
                 </view>
               </view>
@@ -114,6 +114,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useHiddenDangerInfoInject } from '../composables/use-hidden-danger-info-inject.js';
 
 const {
