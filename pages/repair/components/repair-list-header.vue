@@ -7,7 +7,7 @@
       :title="$t('repair.repairPageTitle')"
       :show-back="true"
       bg-color="transparent"
-      tint-color="#1f1f1f"
+      :tint-color="REPAIR_THEME.navTint"
       :blur="false"
     />
 
@@ -97,6 +97,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import RepairListFilterPanel from './repair-list-filter-panel.vue';
 
 defineProps({

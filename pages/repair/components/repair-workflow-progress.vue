@@ -23,7 +23,7 @@
           @click="toggleSection(section.source)"
         >
           <view class="rwp-head-icon">
-            <u-icon name="clock-fill" size="32rpx" color="#ffffff" />
+            <u-icon name="clock-fill" size="32rpx" :color="REPAIR_THEME.iconInverse" />
           </view>
           <text class="rwp-head-title">{{ section.title }}</text>
           <u-icon
@@ -31,7 +31,7 @@
               isSectionExpanded(section.source) ? 'arrow-up' : 'arrow-down'
             "
             size="28rpx"
-            color="#cccccc"
+            :color="REPAIR_THEME.iconMuted"
           />
         </view>
 
@@ -50,7 +50,7 @@
                   v-if="step.done"
                   name="checkmark"
                   size="24rpx"
-                  color="#ffffff"
+                  :color="REPAIR_THEME.iconInverse"
                 />
                 <text v-else class="rwp-node-dots">...</text>
               </view>
@@ -69,7 +69,7 @@
                 <u-icon
                   name="account-fill"
                   size="40rpx"
-                  :color="step.done ? '#ffffff' : '#b8c4d6'"
+                  :color="step.done ? REPAIR_THEME.iconInverse : REPAIR_THEME.iconStepPending"
                 />
               </view>
               <view class="rwp-card-main">
@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -194,7 +195,7 @@ watch(
 }
 
 .rwp-section {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   overflow: hidden;
 }
@@ -205,7 +206,7 @@ watch(
   align-items: center;
   gap: 16rpx;
   padding: 20rpx 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -217,7 +218,7 @@ watch(
   width: 48rpx;
   height: 48rpx;
   border-radius: 50%;
-  background-color: #3dc99c;
+  background-color: $uni-color-success;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,17 +266,17 @@ watch(
 }
 
 .rwp-node--done {
-  background-color: #3dc99c;
+  background-color: $uni-color-success;
 }
 
 .rwp-node--pending {
-  background-color: #e8e8e8;
+  background-color: $borderLightColor;
 }
 
 .rwp-node-dots {
   font-size: 20rpx;
   font-weight: 700;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 1;
   letter-spacing: -2rpx;
 }
@@ -289,11 +290,11 @@ watch(
 }
 
 .rwp-line--done {
-  background-color: #3dc99c;
+  background-color: $uni-color-success;
 }
 
 .rwp-line--pending {
-  background-color: #e0e0e0;
+  background-color: $borderLightColor;
 }
 
 .rwp-card {
@@ -305,7 +306,7 @@ watch(
   gap: 20rpx;
   padding: 20rpx 24rpx;
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -314,7 +315,7 @@ watch(
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  background-color: #006fff;
+  background-color: $mainColor;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -322,7 +323,7 @@ watch(
 }
 
 .rwp-avatar--muted {
-  background-color: #d9e6f5;
+  background-color: rgba($mainColor, 0.12);
 }
 
 .rwp-card-main {

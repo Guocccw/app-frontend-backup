@@ -47,7 +47,7 @@
               :hover-stay-time="100"
               @click="onRemoveMaintItem(itemIdx)"
             >
-              <u-icon name="trash" size="40rpx" color="#e5483f" />
+              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconDanger" />
             </view>
           </view>
         </view>
@@ -101,7 +101,7 @@
             :hover-stay-time="100"
             @click="onRemoveMaterial(itemIdx, matIdx)"
           >
-            <u-icon name="close-circle" size="36rpx" color="#e5483f" />
+            <u-icon name="close-circle" size="36rpx" :color="REPAIR_THEME.iconDanger" />
           </view>
           <input
             v-model="mat.materialName"
@@ -134,6 +134,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
 
 const {

@@ -3,7 +3,7 @@
     <custom-nav-bar
       :title="$t('repair.repairTaskAddTitle')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
     />
 
@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { provide } from 'vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import RepairInfoFormPanel from './components/repair-info-form-panel.vue';

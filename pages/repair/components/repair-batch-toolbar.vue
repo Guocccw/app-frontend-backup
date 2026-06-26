@@ -8,7 +8,7 @@
       @click="$emit('check-all')"
     >
       <view class="rp-check-box" :class="{ 'rp-check-box--on': checkAll }">
-        <u-icon v-if="checkAll" name="checkmark" size="24rpx" color="#ffffff" />
+        <u-icon v-if="checkAll" name="checkmark" size="24rpx" :color="REPAIR_THEME.iconInverse" />
       </view>
       <text class="rp-batch-check-all-txt">{{
         $t('repair.repairBatchSelectAll')
@@ -58,6 +58,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 defineProps({
   batchFlag: { type: Boolean, default: false },
   checkAll: { type: Boolean, default: false },
@@ -74,7 +75,7 @@ defineEmits(['check-all', 'enter', 'confirm', 'cancel']);
   align-items: center;
   justify-content: space-between;
   padding: 16rpx 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
   margin-top: -140rpx;
   margin-bottom: 150rpx;
@@ -121,12 +122,12 @@ defineEmits(['check-all', 'enter', 'confirm', 'cancel']);
   width: 36rpx;
   height: 36rpx;
   border-radius: 8rpx;
-  border: 2rpx solid #cccccc;
+  border: 2rpx solid $disabledColor;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .rp-check-box--on {

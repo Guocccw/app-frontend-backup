@@ -3,7 +3,7 @@
     <custom-nav-bar
       :title="$t('repair.repairTaskRiskControl')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
     />
 
@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RISK_CONTROL_SHOW_DRAFT_KEY } from './utils/risk-control-nav.js';
@@ -88,7 +89,7 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #f5f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -106,7 +107,7 @@ export default {
 .rcs-card {
   margin: 0 30rpx 16rpx;
   padding: 20rpx 30rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 

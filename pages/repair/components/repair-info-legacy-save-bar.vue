@@ -23,7 +23,7 @@ defineEmits(['save']);
   bottom: 0;
   z-index: 100;
   padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -45,7 +45,7 @@ defineEmits(['save']);
 .ar-footer-btn-txt {
   font-size: 32rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 44rpx;
 }
 </style>

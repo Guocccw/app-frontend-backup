@@ -11,7 +11,7 @@
           :hover-stay-time="100"
           @click="$emit('cancel')"
         >
-          <u-icon name="close" size="36rpx" color="#999999" />
+          <u-icon name="close" size="36rpx" :color="REPAIR_THEME.iconSub" />
         </view>
       </view>
       <view class="rp-filter-section">
@@ -35,7 +35,7 @@
           >
             <text class="rp-filter-tag-txt">{{ opt.label }}</text>
             <view v-if="isStatusActive(opt.value)" class="rp-filter-tag-check">
-              <u-icon name="checkmark" size="20rpx" color="#ffffff" />
+              <u-icon name="checkmark" size="20rpx" :color="REPAIR_THEME.iconInverse" />
             </view>
           </view>
         </view>
@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 defineProps({
   show: { type: Boolean, default: false },
   statusOptions: { type: Array, default: () => [] },
@@ -78,7 +79,7 @@ defineEmits(['cancel', 'confirm', 'select-status']);
 
 <style lang="scss" scoped>
 .rp-filter-popup {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -159,14 +160,14 @@ defineEmits(['cancel', 'confirm', 'select-status']);
   align-items: center;
   justify-content: center;
   border-radius: 12rpx;
-  background-color: #ffffff;
-  border: 2rpx solid #e5e5e5;
+  background-color: $appLightBgColor;
+  border: 2rpx solid $borderLightColor;
   box-sizing: border-box;
   overflow: hidden;
 }
 
 .rp-filter-tag--active {
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
   border-color: $mainColor;
 
   .rp-filter-tag-txt {
@@ -181,7 +182,7 @@ defineEmits(['cancel', 'confirm', 'select-status']);
 
 .rp-filter-tag-txt {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 40rpx;
 }
 
@@ -221,7 +222,7 @@ defineEmits(['cancel', 'confirm', 'select-status']);
 }
 
 .rp-filter-btn-cancel {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border: 2rpx solid $mainColor;
 }
 
@@ -245,7 +246,7 @@ defineEmits(['cancel', 'confirm', 'select-status']);
 
 .rp-filter-btn-confirm-txt {
   font-size: 30rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 </style>

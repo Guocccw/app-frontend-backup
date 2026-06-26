@@ -15,7 +15,7 @@
       <u-icon
         :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'"
         size="28rpx"
-        color="#cccccc"
+        :color="REPAIR_THEME.iconMuted"
       />
     </view>
 
@@ -49,7 +49,7 @@
               class="rpea-image-del"
               @click.stop="onRemoveImage(imgIdx)"
             >
-              <u-icon name="close" size="20rpx" color="#ffffff" />
+              <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
             </view>
           </view>
         </view>
@@ -62,7 +62,7 @@
           :hover-stay-time="100"
           @click="onChooseImage"
         >
-          <u-icon name="camera-fill" size="32rpx" color="#006fff" />
+          <u-icon name="camera-fill" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
           <text class="rpea-media-btn-txt">{{
             $t('repair.repairPendingExecUploadPhoto')
           }}</text>
@@ -73,7 +73,7 @@
           :hover-stay-time="100"
           @click="onRecordVoice"
         >
-          <u-icon name="mic" size="32rpx" color="#006fff" />
+          <u-icon name="mic" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
           <text class="rpea-media-btn-txt">{{
             $t('repair.repairPendingExecVoiceInput')
           }}</text>
@@ -100,7 +100,7 @@
           >
             {{ form.actualStartTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
       </view>
 
@@ -123,7 +123,7 @@
           >
             {{ form.actualEndTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
       </view>
     </view>
@@ -131,6 +131,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
 
 const {

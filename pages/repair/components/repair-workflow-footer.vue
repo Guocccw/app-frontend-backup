@@ -244,7 +244,7 @@ defineExpose({
   align-items: center;
   gap: 24rpx;
   padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -296,7 +296,7 @@ defineExpose({
 }
 
 .rwf-footer-btn--ghost {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border: 2rpx solid $mainColor;
 }
 
@@ -307,7 +307,7 @@ defineExpose({
 .rwf-footer-btn-txt {
   font-size: 30rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 42rpx;
   text-align: center;
 }
@@ -336,7 +336,7 @@ defineExpose({
   padding: 20rpx;
   font-size: 28rpx;
   color: $textColor;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   box-sizing: border-box;
 }
@@ -366,7 +366,7 @@ defineExpose({
 }
 
 .rwf-reject-btn--ghost {
-  border: 2rpx solid #dddddd;
+  border: 2rpx solid $borderLightColor;
 }
 
 .rwf-reject-btn--active {
@@ -376,7 +376,7 @@ defineExpose({
 .rwf-reject-btn-txt {
   font-size: 28rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
 }
 
 .rwf-reject-btn-txt--ghost {

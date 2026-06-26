@@ -17,7 +17,7 @@
           :hover-stay-time="100"
           @click="onClose"
         >
-          <u-icon name="close" size="36rpx" color="#999999" />
+          <u-icon name="close" size="36rpx" :color="REPAIR_THEME.iconSub" />
         </view>
       </view>
 
@@ -45,7 +45,7 @@
               :hover-stay-time="100"
               @click="onDeleteItem"
             >
-              <u-icon name="trash" size="40rpx" color="#e5483f" />
+              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconDanger" />
             </view>
           </view>
         </view>
@@ -190,6 +190,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
@@ -419,7 +420,7 @@ const onSave = () => {
   display: flex;
   flex-direction: column;
   max-height: 82vh;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx 24rpx 0 0;
   box-sizing: border-box;
 }
@@ -547,7 +548,7 @@ const onSave = () => {
   border: 1rpx solid $borderLightColor;
   border-radius: 8rpx;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -561,7 +562,7 @@ const onSave = () => {
 }
 
 .rtip-material-thead {
-  background-color: #fafafa;
+  background-color: $uni-bg-color-grey;
   border-bottom: 1rpx solid $borderLightColor;
 }
 
@@ -624,11 +625,11 @@ const onSave = () => {
 }
 
 .rtip-material-icon-btn--minus {
-  background-color: #e5483f;
+  background-color: $errorColor;
 }
 
 .rtip-material-icon-btn--plus {
-  background-color: #52c41a;
+  background-color: $uni-color-success;
 }
 
 .rtip-material-icon-btn--hover {
@@ -638,7 +639,7 @@ const onSave = () => {
 .rtip-material-icon-txt {
   font-size: 32rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 1;
 }
 
@@ -684,7 +685,7 @@ const onSave = () => {
 }
 
 .rtip-material-tr--hover {
-  background-color: #fafafa;
+  background-color: $uni-bg-color-grey;
 }
 
 .rtip-foot {
@@ -710,7 +711,7 @@ const onSave = () => {
 .rtip-save-btn-txt {
   font-size: 32rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 44rpx;
 }
 </style>

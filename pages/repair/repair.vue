@@ -221,7 +221,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -250,7 +250,7 @@ export default {
   top: 0;
   bottom: 0;
   z-index: 80;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: $uni-bg-color-mask;
 }
 
 :deep(.z-paging-content),

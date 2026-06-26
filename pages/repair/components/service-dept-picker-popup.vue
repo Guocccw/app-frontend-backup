@@ -14,7 +14,7 @@
           :hover-stay-time="100"
           @click="onClose"
         >
-          <u-icon name="arrow-left" size="36rpx" color="#333333" />
+          <u-icon name="arrow-left" size="36rpx" :color="REPAIR_THEME.iconDark" />
         </view>
         <text class="sdp-head-title">{{ headTitle }}</text>
         <view class="sdp-head-placeholder" />
@@ -78,7 +78,7 @@
               <text class="sdp-cell-next-txt">{{
                 $t('repair.serviceDeptPickerNextLevel')
               }}</text>
-              <u-icon name="arrow-right" size="24rpx" color="#98a2b3" />
+              <u-icon name="arrow-right" size="24rpx" :color="REPAIR_THEME.iconArrow" />
             </view>
           </view>
         </view>
@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -402,7 +403,7 @@ watch(
   height: 85vh;
   display: flex;
   flex-direction: column;
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -413,7 +414,7 @@ watch(
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -452,7 +453,7 @@ watch(
   width: 100%;
   white-space: nowrap;
   padding: 16rpx 24rpx 0;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -481,7 +482,7 @@ watch(
 
 .sdp-gap {
   height: 20rpx;
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   flex-shrink: 0;
 }
 
@@ -505,7 +506,7 @@ watch(
   margin-bottom: 16rpx;
   padding: 24rpx;
   border-radius: 8rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 

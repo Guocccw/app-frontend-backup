@@ -15,7 +15,7 @@
       <u-icon
         :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
         size="28rpx"
-        color="#cccccc"
+        :color="REPAIR_THEME.iconMuted"
       />
     </view>
 
@@ -64,7 +64,7 @@
           >
             {{ form.safetyLeaderLabel || $t('repair.repairTaskPleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
       </view>
       <view class="rpea-field">
@@ -107,7 +107,7 @@
           >
             {{ form.planStartTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
       </view>
       <view
@@ -124,7 +124,7 @@
           >
             {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
       </view>
     </view>
@@ -132,6 +132,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
 
 const {

@@ -3,13 +3,13 @@
     <custom-nav-bar
       :title="$t('device.repairTaskBugNo')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
     />
 
     <view class="sbr-search-wrap">
       <view class="sbr-search">
-        <u-icon name="search" size="32rpx" color="#999999" />
+        <u-icon name="search" size="32rpx" :color="REPAIR_THEME.iconSub" />
         <input
           v-model="keyword"
           class="sbr-search-input"
@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -391,7 +392,7 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -408,7 +409,7 @@ export default {
   height: 72rpx;
   padding: 0 24rpx;
   border-radius: 12rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -416,12 +417,12 @@ export default {
   flex: 1;
   min-width: 0;
   height: 72rpx;
-  color: #333333;
+  color: $textColor;
   font-size: 28rpx;
 }
 
 .sbr-search-ph {
-  color: #999999;
+  color: $textLighterColor;
   font-size: 28rpx;
 }
 
@@ -442,7 +443,7 @@ export default {
   align-items: center;
   justify-content: center;
   min-height: 320rpx;
-  color: #999999;
+  color: $textLighterColor;
   font-size: 28rpx;
 }
 
@@ -450,10 +451,10 @@ export default {
   margin-bottom: 16rpx;
   padding: 28rpx 24rpx;
   border-radius: 12rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 
-  box-shadow: 0 4px 10px 0 #00000008;
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.03);
 
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
@@ -476,7 +477,7 @@ export default {
 .sbr-card-code {
   flex: 1;
   min-width: 0;
-  color: #006fff;
+  color: $mainColor;
   font-size: 32rpx;
   font-weight: 600;
   line-height: 44rpx;
@@ -487,11 +488,11 @@ export default {
   flex-shrink: 0;
   padding: 4rpx 16rpx;
   border-radius: 8rpx;
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
 }
 
 .sbr-tag-txt {
-  color: #1677ff;
+  color: $mainColor;
   font-size: 24rpx;
   line-height: 34rpx;
 }
@@ -506,7 +507,7 @@ export default {
 .sbr-row-label {
   flex-shrink: 0;
   width: 120rpx;
-  color: #999999;
+  color: $textLighterColor;
   font-size: 26rpx;
   line-height: 38rpx;
 }
@@ -514,7 +515,7 @@ export default {
 .sbr-row-value {
   flex: 1;
   min-width: 0;
-  color: #333333;
+  color: $textColor;
   font-size: 26rpx;
   line-height: 38rpx;
   word-break: break-all;

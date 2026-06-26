@@ -3,7 +3,7 @@
     <custom-nav-bar
       :title="$t('repair.repairTaskRiskControl')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
       @back="onGoBack"
     />
@@ -42,7 +42,7 @@
               :hover-stay-time="100"
               @click="onRemoveItem(index)"
             >
-              <u-icon name="trash" size="40rpx" color="#999999" />
+              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconSub" />
             </view>
           </view>
 
@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -230,7 +231,7 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -273,7 +274,7 @@ export default {
 
 .rc-card {
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .rc-card-head {
@@ -282,7 +283,7 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 32rpx;
-  background-color: #f5f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 

@@ -3,13 +3,13 @@
     <custom-nav-bar
       :title="$t('device.repairTaskSelectMaterialTitle')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
     />
 
     <view class="sm-search-wrap">
       <view class="sm-search">
-        <u-icon name="search" size="32rpx" color="#999999" />
+        <u-icon name="search" size="32rpx" :color="REPAIR_THEME.iconSub" />
         <input
           v-model="keyword"
           class="sm-search-input"
@@ -76,6 +76,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -296,14 +297,14 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .sm-search-wrap {
   flex-shrink: 0;
   padding: 16rpx 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -314,7 +315,7 @@ export default {
   gap: 12rpx;
   height: 72rpx;
   padding: 0 24rpx;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   border-radius: 36rpx;
   box-sizing: border-box;
 }
@@ -355,7 +356,7 @@ export default {
 
 .sm-card {
   margin: 16rpx 24rpx 0;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 12rpx;
   overflow: hidden;
   box-sizing: border-box;

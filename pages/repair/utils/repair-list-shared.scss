@@ -4,7 +4,7 @@
   right: 0;
   top: 100%;
   z-index: 1;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   padding: 28rpx 24rpx 32rpx;
   box-sizing: border-box;
   border-radius: 0 0 24rpx 24rpx;
@@ -34,15 +34,15 @@
   align-items: center;
   justify-content: center;
   border-radius: 12rpx;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .rp-filter-tag--active {
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
 
   .rp-filter-tag-txt {
-    color: #1677ff;
+    color: $mainColor;
     font-weight: 500;
   }
 }
@@ -53,7 +53,7 @@
 
 .rp-filter-tag-txt {
   font-size: 26rpx;
-  color: #666666;
+  color: $selectColor;
   line-height: 36rpx;
 }
 
@@ -77,7 +77,7 @@
 }
 
 .rp-filter-btn-reset {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 }
 
 .rp-filter-btn-reset--active {
@@ -86,12 +86,12 @@
 
 .rp-filter-btn-reset-txt {
   font-size: 30rpx;
-  color: #666666;
+  color: $selectColor;
   font-weight: 500;
 }
 
 .rp-filter-btn-confirm {
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
 }
 
 .rp-filter-btn-confirm--active {
@@ -100,7 +100,7 @@
 
 .rp-filter-btn-confirm-txt {
   font-size: 30rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
@@ -111,9 +111,9 @@
   width: 100%;
   background: linear-gradient(
     188deg,
-    #1da2ff -2.12%,
-    #a4deff99 43.58%,
-    #ffffff00 83.03%
+    lighten($mainColor, 8%) -2.12%,
+    rgba($mainColor, 0.35) 43.58%,
+    transparent 83.03%
   );
   /* 渐变延伸区不拦截下方列表点击与滚动 */
   pointer-events: none;
@@ -146,7 +146,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 100rpx;
   padding: 4rpx 4rpx 4rpx 20rpx;
   box-sizing: border-box;
@@ -169,7 +169,7 @@
 }
 
 .rp-search-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .rp-search-btn {
@@ -180,7 +180,7 @@
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
 }
 
 .rp-search-btn--active {
@@ -189,7 +189,7 @@
 
 .rp-search-btn-txt {
   font-size: 26rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
@@ -256,14 +256,14 @@
 
 .rp-tab-txt {
   font-size: 28rpx;
-  color: #666666;
+  color: $selectColor;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .rp-tab--active .rp-tab-txt {
-  // color: #333333;
-  color: #1778fd;
+  // color: $textColor;
+  color: $mainColor;
   font-weight: 600;
 }
 
@@ -275,8 +275,8 @@
   transform: translateX(-50%);
   width: 70%;
   height: 6rpx;
-  // background-color: #333333;
-  background-color: #1778fd;
+  // background-color: $textColor;
+  background-color: $mainColor;
   border-radius: 6rpx;
 }
 
@@ -292,12 +292,12 @@
   height: 32rpx;
   padding: 0 8rpx;
   border-radius: 20rpx;
-  background: linear-gradient(135deg, #ff4d4f 0%, #ff7875 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, $errorColor 0%, lighten($errorColor, 8%) 100%);
+  color: $appLightBgColor;
   font-size: 20rpx;
   line-height: 32rpx;
   text-align: center;
-  box-shadow: 0 2rpx 8rpx rgba(255, 77, 79, 0.35);
+  box-shadow: 0 2rpx 8rpx rgba($errorColor, 0.35);
 }
 
 .rp-filter-btn {
@@ -323,7 +323,7 @@
   top: 0;
   bottom: 0;
   z-index: 80;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: $uni-bg-color-mask;
 }
 
 .rp-list-scroll {
@@ -341,7 +341,7 @@
 
 .rp-card {
   position: relative;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -373,12 +373,12 @@
   width: 36rpx;
   height: 36rpx;
   border-radius: 8rpx;
-  border: 2rpx solid #cccccc;
+  border: 2rpx solid $disabledColor;
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .rp-check-box--on {
@@ -400,7 +400,7 @@
   min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -410,7 +410,7 @@
 .rp-card-type {
   flex-shrink: 0;
   font-size: 24rpx;
-  color: #1890ff;
+  color: $mainColor;
   line-height: 36rpx;
   font-weight: 500;
 }
@@ -428,34 +428,34 @@
 }
 
 .rp-tag--dispatch {
-  background-color: #fff7e6;
+  background-color: rgba($uni-color-warning, 0.12);
 
   .rp-tag-txt {
-    color: #fa8c16;
+    color: $uni-color-warning;
   }
 }
 
 .rp-tag--pending {
-  background-color: #e6f7ff;
+  background-color: rgba($mainColor, 0.06);
 
   .rp-tag-txt {
-    color: #1890ff;
+    color: $mainColor;
   }
 }
 
 .rp-tag--executed {
-  background-color: #e6f7ff;
+  background-color: rgba($mainColor, 0.06);
 
   .rp-tag-txt {
-    color: #1890ff;
+    color: $mainColor;
   }
 }
 
 .rp-tag--accepted {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 
   .rp-tag-txt {
-    color: #999999;
+    color: $textLighterColor;
   }
 }
 
@@ -483,7 +483,7 @@
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 40rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -492,7 +492,7 @@
 
 .rp-card-divider {
   height: 1rpx;
-  background-color: #eeeeee;
+  background-color: $borderLightColor;
   margin: 20rpx 0 16rpx;
 }
 
@@ -512,14 +512,14 @@
 
 .rp-time-txt {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 36rpx;
 }
 
 .rp-row-label {
   flex-shrink: 0;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 40rpx;
 }
 
@@ -527,7 +527,7 @@
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 40rpx;
 }
 
@@ -544,7 +544,7 @@
 
 .rp-load-more-txt {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 36rpx;
 }
 
@@ -563,8 +563,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #4a9dff 0%, #1677ff 100%);
-  box-shadow: 0 12rpx 32rpx rgba(22, 119, 255, 0.45);
+  background: linear-gradient(180deg, lighten($mainColor, 15%) 0%, $mainColor 100%);
+  box-shadow: 0 12rpx 32rpx rgba($mainColor, 0.45);
 }
 
 .rp-fab--active {

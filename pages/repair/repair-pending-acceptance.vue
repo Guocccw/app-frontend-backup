@@ -3,7 +3,7 @@
     <custom-nav-bar
       :title="$t('repair.repairPendingAcceptTitle')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
     />
 
@@ -24,6 +24,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { provide } from 'vue';
 import RepairPendingAcceptAuditPanel from './components/repair-pending-accept-audit-panel.vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';

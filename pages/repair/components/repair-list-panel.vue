@@ -21,7 +21,7 @@
             v-if="isItemSelected(item.id)"
             name="checkmark"
             size="24rpx"
-            color="#ffffff"
+            :color="REPAIR_THEME.iconInverse"
           />
         </view>
       </view>
@@ -44,10 +44,10 @@
       <view class="rp-card-divider" />
       <view class="rp-card-foot">
         <view class="rp-time-wrap">
-          <u-icon name="clock" size="24rpx" color="#999999" />
+          <u-icon name="clock" size="24rpx" :color="REPAIR_THEME.iconSub" />
           <text class="rp-time-txt">{{ item.completeTimeText }}</text>
         </view>
-        <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+        <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
       </view>
     </view>
 
@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 defineProps({
   recordList: { type: Array, default: () => [] },
   batchFlag: { type: Boolean, default: false },

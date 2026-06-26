@@ -28,7 +28,7 @@ defineEmits(['change']);
   flex-shrink: 0;
   display: flex;
   flex-direction: row;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-bottom: 1rpx solid $borderLightColor;
 }
 

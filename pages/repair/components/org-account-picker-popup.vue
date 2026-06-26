@@ -30,7 +30,7 @@
       </view>
 
       <view class="oap-search">
-        <u-icon name="search" size="32rpx" color="#98a2b3" />
+        <u-icon name="search" size="32rpx" :color="REPAIR_THEME.iconArrow" />
         <input
           v-model="searchValue"
           class="oap-search-input"
@@ -49,7 +49,7 @@
           <u-icon
             name="close"
             size="24rpx"
-            color="#ffffff"
+            :color="REPAIR_THEME.iconInverse"
             @click="removeSelectedUser(user)"
           />
         </view>
@@ -146,6 +146,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -646,7 +647,7 @@ const onConfirm = () => {
   height: 70vh;
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -691,7 +692,7 @@ const onConfirm = () => {
   height: 72rpx;
   padding: 0 20rpx;
   border-radius: 8rpx;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -739,7 +740,7 @@ const onConfirm = () => {
   flex: 1;
   min-width: 0;
   font-size: 24rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 34rpx;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -758,7 +759,7 @@ const onConfirm = () => {
   width: 240rpx;
   flex-shrink: 0;
   height: 100%;
-  background-color: #f7f8fa;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -768,7 +769,7 @@ const onConfirm = () => {
 }
 
 .oap-dept-item--active {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .oap-dept-item--hover {
@@ -858,7 +859,7 @@ const onConfirm = () => {
   width: 36rpx;
   height: 36rpx;
   border-radius: 50%;
-  border: 2rpx solid #cccccc;
+  border: 2rpx solid $disabledColor;
   flex-shrink: 0;
   box-sizing: border-box;
 }
@@ -876,8 +877,8 @@ const onConfirm = () => {
   top: 6rpx;
   width: 10rpx;
   height: 18rpx;
-  border-right: 3rpx solid #ffffff;
-  border-bottom: 3rpx solid #ffffff;
+  border-right: 3rpx solid $appLightBgColor;
+  border-bottom: 3rpx solid $appLightBgColor;
   transform: rotate(45deg);
 }
 

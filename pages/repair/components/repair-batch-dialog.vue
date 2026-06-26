@@ -31,7 +31,7 @@
             >
               {{ maintainerLabel || $t('repair.repairTaskPleaseSelect') }}
             </text>
-            <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+            <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
         </view>
         <view
@@ -52,7 +52,7 @@
             >
               {{ safetyLeaderLabel || $t('repair.repairTaskPleaseSelect') }}
             </text>
-            <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+            <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
         </view>
         <view class="rp-batch-field">
@@ -107,7 +107,7 @@
             >
               {{ actualStartText || $t('repair.repairTaskPleaseSelect') }}
             </text>
-            <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+            <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
         </view>
         <view
@@ -129,7 +129,7 @@
             >
               {{ actualEndText || $t('repair.repairTaskPleaseSelect') }}
             </text>
-            <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+            <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
         </view>
       </template>
@@ -179,6 +179,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 defineProps({
   show: { type: Boolean, default: false },
   title: { type: String, default: '' },
@@ -218,7 +219,7 @@ const onDelayDescInput = event => {
   max-width: 92vw;
   padding: 32rpx;
   box-sizing: border-box;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
 }
 
@@ -239,7 +240,7 @@ const onDelayDescInput = event => {
   justify-content: space-between;
   gap: 16rpx;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-bottom: 1rpx solid $uni-bg-color-hover;
   box-sizing: border-box;
 }
 
@@ -273,7 +274,7 @@ const onDelayDescInput = event => {
 
 .rp-batch-required {
   font-size: 28rpx;
-  color: #ff4d4f;
+  color: $errorColor;
   line-height: 40rpx;
 }
 
@@ -297,7 +298,7 @@ const onDelayDescInput = event => {
 }
 
 .rp-batch-field-value--empty {
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .rp-batch-input {
@@ -310,7 +311,7 @@ const onDelayDescInput = event => {
 }
 
 .rp-batch-input-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .rp-batch-textarea {
@@ -321,13 +322,13 @@ const onDelayDescInput = event => {
   font-size: 28rpx;
   color: $textColor;
   line-height: 40rpx;
-  background-color: #f7f8fa;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   box-sizing: border-box;
 }
 
 .rp-batch-textarea-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .rp-batch-dialog-actions {
@@ -350,7 +351,7 @@ const onDelayDescInput = event => {
 
 .rp-batch-dialog-btn--cancel {
   border: 2rpx solid $mainColor;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .rp-batch-dialog-btn--confirm {
@@ -363,7 +364,7 @@ const onDelayDescInput = event => {
 
 .rp-batch-dialog-btn-txt {
   font-size: 30rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 

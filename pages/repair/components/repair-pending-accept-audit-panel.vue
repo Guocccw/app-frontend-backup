@@ -35,7 +35,7 @@
               $t('repair.repairTaskRepairSection')
             }}</text>
           </view>
-          <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+          <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
 
         <view v-if="repairSectionExpanded" class="rpaa-section-body">
@@ -128,7 +128,7 @@
               $t('repair.repairPendingExecCompletionSection')
             }}</text>
           </view>
-          <u-icon :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+          <u-icon :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
 
         <view v-if="completionSectionExpanded" class="rpaa-section-body rpaa-section-body--completion">
@@ -142,7 +142,7 @@
               completionAudioDuration
             }}</text>
             <view class="rpaa-audio-play">
-              <u-icon :name="isCompletionAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" color="#ffffff" />
+              <u-icon :name="isCompletionAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" :color="REPAIR_THEME.iconInverse" />
             </view>
           </view>
 
@@ -232,7 +232,7 @@
               $t('repair.repairPendingAcceptSection')
             }}</text>
           </view>
-          <u-icon :name="acceptSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+          <u-icon :name="acceptSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
 
         <view v-if="acceptSectionExpanded" class="rpaa-section-body rpaa-section-body--completion">
@@ -244,7 +244,7 @@
               <view v-for="(img, imgIdx) in form.acceptImages" :key="imgIdx" class="rpaa-image-wrap">
                 <image class="rpaa-image" :src="img" mode="aspectFill" @click="onPreviewAcceptImage(imgIdx)" />
                 <view class="rpaa-image-del" @click.stop="onRemoveAcceptImage(imgIdx)">
-                  <u-icon name="close" size="20rpx" color="#ffffff" />
+                  <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
                 </view>
               </view>
             </view>
@@ -253,14 +253,14 @@
           <view class="rpaa-media-actions">
             <view class="rpaa-media-btn" hover-class="rpaa-media-btn--hover" :hover-stay-time="100"
               @click="onChooseAcceptImage">
-              <u-icon name="camera-fill" size="32rpx" color="#006fff" />
+              <u-icon name="camera-fill" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
               <text class="rpaa-media-btn-txt">{{
                 $t('repair.repairPendingExecUploadPhoto')
               }}</text>
             </view>
             <view class="rpaa-media-btn" hover-class="rpaa-media-btn--hover" :hover-stay-time="100"
               @click="onRecordAcceptVoice">
-              <u-icon name="mic" size="32rpx" color="#006fff" />
+              <u-icon name="mic" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
               <text class="rpaa-media-btn-txt">{{
                 $t('repair.repairPendingExecVoiceInput')
               }}</text>
@@ -275,6 +275,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { inject } from 'vue';
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
 
@@ -319,14 +320,14 @@ const {
 }
 
 .rpaa-summary {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   padding: 0 24rpx 8rpx;
   box-sizing: border-box;
 }
 
 .rpaa-section {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   overflow: hidden;
 }
@@ -453,7 +454,7 @@ const {
 .rpaa-risk-tag {
   padding: 4rpx 16rpx;
   border-radius: 8rpx;
-  background-color: #fff7e8;
+  background-color: rgba($uni-color-warning, 0.12);
   flex-shrink: 0;
 }
 
@@ -463,7 +464,7 @@ const {
 
 .rpaa-risk-tag-txt {
   font-size: 24rpx;
-  color: #ff8f1f;
+  color: $uni-color-warning;
   line-height: 34rpx;
 }
 
@@ -483,7 +484,7 @@ const {
   gap: 16rpx;
   padding: 16rpx 24rpx;
   border-radius: 40rpx;
-  background: linear-gradient(90deg, #e8f3ff 0%, #f0f7ff 100%);
+  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
   box-sizing: border-box;
 }
 
@@ -536,7 +537,7 @@ const {
   width: 160rpx;
   height: 160rpx;
   border-radius: 12rpx;
-  background-color: #f0f0f0;
+  background-color: $uni-bg-color-hover;
 }
 
 .rpaa-image-del {
@@ -546,7 +547,7 @@ const {
   width: 36rpx;
   height: 36rpx;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: $uni-bg-color-mask;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -621,7 +622,7 @@ const {
   gap: 16rpx;
   padding: 12rpx 20rpx;
   margin-top: 8rpx;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -684,7 +685,7 @@ const {
   min-height: 200rpx;
   padding: 20rpx;
   border-radius: 12rpx;
-  background-color: #f6f8fb;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -719,7 +720,7 @@ const {
   gap: 10rpx;
   height: 72rpx;
   border-radius: 36rpx;
-  background: linear-gradient(90deg, #e8f3ff 0%, #f0f7ff 100%);
+  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
 }
 
 .rpaa-media-btn--hover {

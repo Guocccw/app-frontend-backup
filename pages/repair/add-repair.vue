@@ -1,6 +1,6 @@
 <template>
   <view class="ar-page ar-page--footer">
-    <custom-nav-bar :title="$t('repair.repairTaskAddTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar :title="$t('repair.repairTaskAddTitle')" :show-back="true" :bg-color="REPAIR_THEME.navBg" :blur="false" />
 
     <scroll-view class="ar-scroll" scroll-y :show-scrollbar="false">
       <view class="ar-content">
@@ -14,7 +14,7 @@
                 $t('repair.repairTaskHazardSection')
               }}</text>
             </view>
-            <u-icon :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+            <u-icon :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
 
           <view v-if="hazardSectionExpanded" class="ar-section-body">
@@ -27,7 +27,7 @@
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.bugReportLabel }">
                   {{ form.bugReportLabel || '' }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -81,7 +81,7 @@
                 $t('repair.repairTaskRepairSection')
               }}</text>
             </view>
-            <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#cccccc" />
+            <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
 
           <view v-if="repairSectionExpanded" class="ar-section-body">
@@ -97,7 +97,7 @@
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.inOutLabel }">
                   {{ form.inOutLabel || $t('repair.repairTaskPleaseSelect') }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -112,7 +112,7 @@
                     form.serviceDeptLabel || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -127,7 +127,7 @@
                     form.specialtyLabel || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -145,7 +145,7 @@
                     form.maintainerLabel || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -161,7 +161,7 @@
                     $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -184,7 +184,7 @@
                     form.planStartTime || $t('repair.repairTaskPleaseSelect')
                   }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
 
@@ -197,7 +197,7 @@
                 <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planEndTime }">
                   {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
                 </text>
-                <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+                <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
               </view>
             </view>
           </view>
@@ -239,7 +239,7 @@
                   </template>
                 </text>
               </view>
-              <u-icon name="arrow-right" size="28rpx" color="#cccccc" />
+              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
             </view>
           </view>
         </view>
@@ -279,6 +279,7 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -864,7 +865,7 @@ export default {
 }
 
 .ar-section {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   overflow: hidden;
 }
@@ -1032,7 +1033,7 @@ export default {
 .ar-risk-tag {
   padding: 4rpx 16rpx;
   border-radius: 8rpx;
-  background-color: #fff7e8;
+  background-color: rgba($uni-color-warning, 0.12);
   flex-shrink: 0;
 }
 
@@ -1042,7 +1043,7 @@ export default {
 
 .ar-risk-tag-txt {
   font-size: 24rpx;
-  color: #ff8f1f;
+  color: $uni-color-warning;
   line-height: 34rpx;
 }
 
@@ -1076,14 +1077,14 @@ export default {
 
 .ar-maint-section {
   margin-top: 24rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 16rpx;
   overflow: hidden;
 }
 
 .ar-maint-bar {
   padding: 28rpx 24rpx;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1128,7 +1129,7 @@ export default {
 
 .ar-maint-add-btn-txt {
   font-size: 24rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 34rpx;
   white-space: nowrap;
 }
@@ -1186,7 +1187,7 @@ export default {
   bottom: 0;
   z-index: 100;
   padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
@@ -1208,7 +1209,7 @@ export default {
 .ar-footer-btn-txt {
   font-size: 32rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 44rpx;
 }
 </style>
