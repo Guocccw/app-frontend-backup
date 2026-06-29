@@ -29,7 +29,13 @@
             class="hdi-stamp"
             :class="`hdi-stamp--${pageStatus}`"
           >
-            <text class="hdi-stamp-txt">{{ statusStampText }}</text>
+            <image
+              v-if="pageStatus === 'audit'"
+              class="hdi-stamp-img"
+              src="/static/image/hidden-danger-manage/pending-review.png"
+              mode="aspectFit"
+            />
+            <text v-else class="hdi-stamp-txt">{{ statusStampText }}</text>
           </view>
 
           <view

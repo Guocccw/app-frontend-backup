@@ -98,7 +98,10 @@
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.findDate }"
               >
-                {{ form.findDate || $t('ehs.hiddenDanger.addInputTimePlaceholder') }}
+                {{
+                  form.findDate ||
+                  $t('ehs.hiddenDanger.addInputTimePlaceholder')
+                }}
               </text>
             </view>
 
@@ -133,7 +136,9 @@
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.specialty }"
               >
-                {{ form.specialty || $t('ehs.hiddenDanger.addSelectPlaceholder') }}
+                {{
+                  form.specialty || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                }}
               </text>
             </view>
 
@@ -152,7 +157,9 @@
                 class="hda-field-placeholder"
                 :class="{ 'hda-field-value--filled': form.expectDate }"
               >
-                {{ form.expectDate || $t('ehs.hiddenDanger.addSelectPlaceholder') }}
+                {{
+                  form.expectDate || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                }}
               </text>
             </view>
 
@@ -197,7 +204,11 @@
                         class="hda-image-del"
                         @click.stop="onRemoveImage(imgIdx)"
                       >
-                        <u-icon name="close" size="20rpx" :color="HIDDEN_DANGER_THEME.iconInverse" />
+                        <u-icon
+                          name="close"
+                          size="20rpx"
+                          :color="HIDDEN_DANGER_THEME.iconInverse"
+                        />
                       </view>
                     </view>
                   </view>
@@ -225,7 +236,11 @@
                       />
                     </view>
                     <view class="hda-audio-del" @click.stop="onDeleteAudio">
-                      <u-icon name="close" size="20rpx" :color="HIDDEN_DANGER_THEME.iconInverse" />
+                      <u-icon
+                        name="close"
+                        size="20rpx"
+                        :color="HIDDEN_DANGER_THEME.iconInverse"
+                      />
                     </view>
                   </view>
                 </view>
@@ -239,7 +254,11 @@
                     :hover-stay-time="100"
                     @click="onChooseImage"
                   >
-                    <u-icon name="camera-fill" size="32rpx" :color="HIDDEN_DANGER_THEME.iconPrimary" />
+                    <u-icon
+                      name="camera-fill"
+                      size="30rpx"
+                      :color="HIDDEN_DANGER_THEME.iconPrimary"
+                    />
                     <text class="hda-media-btn-txt">{{
                       $t('ehs.hiddenDanger.addUploadPhoto')
                     }}</text>
@@ -255,7 +274,11 @@
                     @touchend.stop.prevent="onVoiceTouchEnd"
                     @touchcancel.stop.prevent="onVoiceTouchCancel"
                   >
-                    <u-icon name="mic" size="32rpx" :color="HIDDEN_DANGER_THEME.iconPrimary" />
+                    <u-icon
+                      name="mic"
+                      size="30rpx"
+                      :color="HIDDEN_DANGER_THEME.iconPrimary"
+                    />
                     <text class="hda-media-btn-txt">{{
                       $t('ehs.hiddenDanger.addVoiceInput')
                     }}</text>
@@ -302,3 +325,4 @@ const {
 <style lang="scss" scoped>
 @import '../utils/add-hidden-danger-shared.scss';
 </style>
+

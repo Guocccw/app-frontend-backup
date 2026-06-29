@@ -44,16 +44,16 @@ const emit = defineEmits(['click']);
 // }
 
 .repair-risk-entry__txt {
-  font-size: 28rpx;
-  color: $uni-color-warning;
-  // line-height: 40rpx;
+  font-size: 24rpx;
+  color: #ff8f1f;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 24px;
-  // position: absolute;
-  border-radius: 2px;
-  background: rgba($errorColor, 0.12);
+  padding: 0 16rpx;
+  height: 48rpx;
+  border-radius: 4rpx;
+  background: rgba(255, 143, 31, 0.12);
+  white-space: nowrap;
 }
 </style>
+

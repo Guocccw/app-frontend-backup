@@ -7,9 +7,7 @@
     }"
   >
     <custom-nav-bar
-      :title="
-        $t('ehs.hiddenDanger.infoSectionTitle')
-      "
+      :title="$t('ehs.hiddenDanger.infoSectionTitle')"
       :show-back="true"
       :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
@@ -157,3 +155,4 @@ export default {
 
 @import './utils/hidden-danger-info-shared.scss';
 </style>
+
