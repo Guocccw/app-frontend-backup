@@ -1,40 +1,9 @@
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
-import { useConfigStore } from '@/stores/config';
 import { $t } from '@/locale';
 
-const BUG_REPORT_OSS_SERVICE = 'imom-business-equipment';
-const BUG_REPORT_OSS_MENU = 'opBugManage';
-
-function getRequestBaseUrl() {
-  const configStore = useConfigStore();
-  return (
-    configStore.getRequestBaseUrl?.() ||
-    configStore.fullBaseUrl ||
-    ''
-  ).replace(/\/$/, '');
-}
-
-/** 与旧版 attadd upload opBugManage 对称的 OSS 下载地址 */
+/** 与旧版 Util.DownloadAtt 一致：{baseUrl}/leapower-oss/download/{no} */
 export function buildBugReportOssDownloadUrl(no) {
-  if (no === undefined || no === null || no === '') {
-    return '';
-  }
-  const value = String(no).trim();
-  if (!value) {
-    return '';
-  }
-  if (/^https?:\/\//i.test(value)) {
-    return value;
-  }
-
-  const base = getRequestBaseUrl();
-
-  if (!base) {
-    return buildOssDownloadUrl(value);
-  }
-
-  const encoded = encodeURIComponent(value);
-  return `${base}/file/leapower-oss/download/${BUG_REPORT_OSS_SERVICE}/${BUG_REPORT_OSS_MENU}?no=${encoded}`;
+  return buildOssDownloadUrl(no);
 }
 
 /** App 本地临时路径转可访问 URL（图片/录音预览与播放共用） */

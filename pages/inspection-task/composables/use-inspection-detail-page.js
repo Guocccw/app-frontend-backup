@@ -167,9 +167,18 @@ export function useInspectionDetailPage() {
     return unwrapApiData(res) || [];
   }
 
-  function initSubmitState(status) {
+  function isScannedEntry(options = {}) {
+    const scanned = options.scanned;
+    return scanned === '1' || scanned === 1 || scanned === 'true';
+  }
+
+  function initSubmitState(status, options = {}) {
     // 归档：待检从列表进入需扫码后才可提交；漏检可直接填写说明提交
-    canSubmit.value = isLossPatrolStatus(status);
+    if (isLossPatrolStatus(status)) {
+      canSubmit.value = true;
+      return;
+    }
+    canSubmit.value = isScannedEntry(options);
   }
 
   function applyLoadedTasks(tasks) {
@@ -228,7 +237,7 @@ export function useInspectionDetailPage() {
       routeNavTitle.value = decodeURIComponent(
         options.title || options.navTitle || ''
       );
-      initSubmitState(routeStatus.value);
+      initSubmitState(routeStatus.value, options);
 
       const equipment = await loadEquipmentByCode(code);
       const [runState, tasks] = await Promise.all([
@@ -346,6 +355,15 @@ export function useInspectionDetailPage() {
     return text;
   }
 
+  function enablePatrolAfterScan() {
+    canSubmit.value = true;
+    prefetchOpcValues(rawTaskList.value);
+    uni.showToast({
+      title: t('inspectionTask.detail.scanMatched'),
+      icon: 'none',
+    });
+  }
+
   function onScanPatrol() {
     const expectedCode = equipmentView.value?.code;
     if (!expectedCode) return;
@@ -355,12 +373,7 @@ export function useInspectionDetailPage() {
       success: res => {
         const scannedCode = normalizeScanResult(res?.result);
         if (scannedCode === expectedCode) {
-          canSubmit.value = true;
-          prefetchOpcValues(rawTaskList.value);
-          uni.showToast({
-            title: t('inspectionTask.detail.scanMatched'),
-            icon: 'none',
-          });
+          enablePatrolAfterScan();
           return;
         }
         uni.showToast({

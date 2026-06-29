@@ -46,7 +46,7 @@
 </template>
 
 <script setup>
-import { INSPECTION_TASK_THEME } from '../../utils/inspection-task-theme.js';
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {

@@ -308,7 +308,7 @@ export function useInspectionTaskPage() {
         const code = String(res?.result || '').trim();
         if (!code) return;
         uni.navigateTo({
-          url: `/pages/inspection-task/inspection-task-detail?code=${encodeURIComponent(code)}&status=TOPATROL`,
+          url: `/pages/inspection-task/inspection-task-detail?code=${encodeURIComponent(code)}&status=TOPATROL&scanned=1`,
         });
       },
       fail: error => {

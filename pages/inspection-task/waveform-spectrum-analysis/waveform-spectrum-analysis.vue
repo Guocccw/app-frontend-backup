@@ -87,7 +87,7 @@
 </template>
 
 <script setup>
-import { INSPECTION_TASK_THEME } from '../../utils/inspection-task-theme.js';
+import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';

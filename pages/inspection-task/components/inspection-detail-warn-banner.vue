@@ -14,7 +14,9 @@
       src="/static/image/device-alarm/level-2.png"
       mode="aspectFit"
     />
-    <text class="id-warn-text">{{ $t('inspectionTask.detail.warnPrefix') }} {{ message }}</text>
+    <text class="id-warn-text"
+      >{{ $t('inspectionTask.detail.warnPrefix') }} {{ message }}</text
+    >
     <image
       class="id-warn-arrow"
       src="/static/image/mine/arrow-right.png"
@@ -84,3 +86,4 @@ defineEmits(['click']);
   opacity: 0.92;
 }
 </style>
+

@@ -231,7 +231,7 @@
 </template>
 
 <script setup>
-import { STAT_ANALYSIS_THEME } from 'utils/stat-analysis-theme.js';
+import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -1026,7 +1026,7 @@ export default {
   box-sizing: border-box;
 
   &--repair {
-    background: linear-gradient(135deg, $lightText8f1 0%, #ffeede 100%);
+    background: linear-gradient(135deg, #fff8f1 0%, #ffeede 100%);
   }
 
   &--maintenance {

@@ -272,12 +272,11 @@ function onLossDescInput(task, event) {
 }
 
 .id-scheme-list--pending .id-item-title {
-  color: $textLighterColor;
+  color: $textColor;
 }
 
 .id-scheme-list--pending .id-item {
-  padding-top: 24rpx;
-  padding-bottom: 24rpx;
+  padding: 28rpx 32rpx;
 }
 
 .id-scheme-list--editable .id-item-editor + .id-item-editor {

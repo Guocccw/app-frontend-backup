@@ -1,7 +1,19 @@
 <template>
   <view class="id-equipment" :class="equipmentClasses">
     <view class="id-equipment-top">
-      <view v-if="equipment.hasMedia" class="id-equipment-media">
+      <view
+        v-if="equipment.hasMedia && variant === 'pending'"
+        class="id-equipment-thumb-wrap"
+        @click="previewImage(equipment.photoUrl)"
+      >
+        <image
+          class="id-equipment-thumb"
+          :src="equipment.photoUrl"
+          mode="aspectFill"
+        />
+      </view>
+
+      <view v-else-if="equipment.hasMedia" class="id-equipment-media">
         <swiper
           class="id-equipment-swiper"
           circular
@@ -33,23 +45,23 @@
                 object-fit="cover"
               />
               <view class="id-equipment-video-mask">
-                <u-icon name="play-circle" size="48rpx" :color="INSPECTION_TASK_THEME.iconInverse" />
+                <u-icon
+                  name="play-circle"
+                  size="48rpx"
+                  :color="INSPECTION_TASK_THEME.iconInverse"
+                />
               </view>
             </view>
           </swiper-item>
         </swiper>
       </view>
 
-      <view class="id-equipment-main">
-        <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
-        <view v-if="variant !== 'pending'" class="id-equipment-divider" />
-        <view v-if="variant === 'pending'" class="id-pending-meta">
-          <text v-if="equipment.modelText" class="id-equipment-model">
-            {{ $t('inspectionTask.detail.modelSpec') }}：{{ equipment.modelText }}
-          </text>
-          <view class="id-pending-run-state">
+      <view class="id-equipment-main" :class="{ 'id-equipment-main--pending': variant === 'pending' }">
+        <view v-if="variant === 'pending'" class="id-equipment-head-row">
+          <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+          <view class="id-status-col id-status-col--pending">
             <text class="id-status-label">
-              {{ $t('inspectionTask.detail.deviceStatus') }}：
+              {{ $t('inspectionTask.detail.runStateLabel') }}
             </text>
             <text
               class="id-status-value"
@@ -59,7 +71,11 @@
             </text>
           </view>
         </view>
-        <view v-else-if="summary" class="id-status-grid">
+        <template v-else>
+          <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+        </template>
+        <view v-if="variant !== 'pending'" class="id-equipment-divider" />
+        <view v-if="variant !== 'pending' && summary" class="id-status-grid">
           <view class="id-status-col">
             <text class="id-status-label">{{
               $t('inspectionTask.detail.runStateLabel')
@@ -204,19 +220,29 @@ function closeVideo() {
 }
 
 .id-equipment--pending .id-equipment-top {
-  padding-bottom: 32rpx;
+  align-items: center;
+  padding: 32rpx;
 }
 
-.id-equipment-top {
-  display: flex;
+.id-equipment--pending.id-equipment--with-media .id-equipment-top {
   flex-direction: row;
-  align-items: flex-start;
-  gap: 24rpx;
-  padding: 32rpx 32rpx 0;
-  box-sizing: border-box;
 }
 
-.id-equipment--with-media .id-equipment-top {
+.id-equipment-thumb-wrap {
+  flex-shrink: 0;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
+  background-color: $uni-bg-color-hover;
+}
+
+.id-equipment-thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.id-equipment--with-media:not(.id-equipment--pending) .id-equipment-top {
   flex-direction: column;
 }
 
@@ -255,20 +281,39 @@ function closeVideo() {
   background-color: rgba(0, 0, 0, 0.18);
 }
 
-.id-pending-meta {
-  margin-top: 16rpx;
+.id-equipment-top {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24rpx;
+  padding: 32rpx 32rpx 0;
+  box-sizing: border-box;
 }
 
-.id-equipment-model {
-  display: block;
-  font-size: 26rpx;
-  color: $selectColor;
-  line-height: 38rpx;
-  word-break: break-all;
+.id-equipment-main--pending {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.id-pending-run-state {
-  margin-top: 12rpx;
+.id-equipment-head-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.id-status-col--pending {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.id-equipment-main--pending .id-equipment-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  line-height: 40rpx;
 }
 
 .id-equipment-main {
@@ -394,3 +439,4 @@ function closeVideo() {
   height: 56vh;
 }
 </style>
+

@@ -3,30 +3,11 @@
     <view class="id-item-editor-row">
       <view class="id-item-editor-main">
         <text class="id-item-editor-title">{{ itemTitle }}</text>
-        <text v-if="item.guide" class="id-item-editor-guide">
-          {{ $t('inspectionTask.detail.itemGuide') }}：{{ item.guide }}
-        </text>
       </view>
 
       <view class="id-item-editor-right">
-        <view v-if="isBinarySelect" class="id-binary-wrap">
-          <switch
-            class="id-item-switch"
-            :checked="item.patrolDecide !== 'NORMAL'"
-            color="#FA5454"
-            @change="onSwitchChange"
-          />
-          <text
-            v-if="decideText"
-            class="id-decide-text id-decide-text--inline"
-            :class="decideClass"
-          >
-            {{ decideText }}
-          </text>
-        </view>
-
         <view
-          v-else-if="isSelectItem"
+          v-if="isSelectItem"
           class="id-item-value-wrap"
           hover-class="id-item-value-wrap--hover"
           :hover-stay-time="100"
@@ -42,7 +23,24 @@
           />
         </view>
 
-        <view v-else-if="isOpcItem || isMeasureItem" class="id-readonly-wrap">
+        <view
+          v-else-if="isOpcItem"
+          class="id-item-value-wrap id-item-value-wrap--opc"
+          hover-class="id-item-value-wrap--hover"
+          :hover-stay-time="100"
+          @click="handleActionTap"
+        >
+          <text class="id-item-value id-item-value--opc" :class="valueClass">{{
+            displayValue
+          }}</text>
+          <u-icon
+            name="reload"
+            size="28rpx"
+            :color="INSPECTION_TASK_THEME.iconPrimary"
+          />
+        </view>
+
+        <view v-else-if="isMeasureItem" class="id-readonly-wrap">
           <view
             class="id-readonly-input"
             hover-class="id-readonly-input--hover"
@@ -74,14 +72,6 @@
           @input="onInput"
           @blur="onBlur"
         />
-
-        <text
-          v-if="showDecideText && !isBinarySelect"
-          class="id-decide-text"
-          :class="decideClass"
-        >
-          {{ decideText }}
-        </text>
       </view>
     </view>
 
@@ -212,9 +202,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import InspectionDetailAudioChip from './inspection-detail-audio-chip.vue';
 import {
-  getDecideText,
   getItemTitle,
-  getSelectOptions,
   hasValue,
   isAbnormalItem,
   isInputItem,
@@ -258,9 +246,6 @@ const itemTitle = computed(() =>
   getItemTitle(props.item, { includePosition: false })
 );
 const localPhotos = computed(() => props.item.localPhotos || []);
-const isBinarySelect = computed(
-  () => isSelectItem(props.item) && getSelectOptions(props.item).length === 2
-);
 const showActionButton = computed(() => {
   if (isOpcItem(props.item)) return true;
   return (
@@ -289,10 +274,6 @@ const displayValue = computed(() => {
   }
   return t('inspectionTask.detail.inputPlaceholder');
 });
-const decideText = computed(() => getDecideText(props.item.patrolDecide));
-const showDecideText = computed(
-  () => !!decideText.value && !isBinarySelect.value
-);
 const showAbnormalPanel = computed(() => isAbnormalItem(props.item));
 const isTreatedOnSite = computed(() => props.item.submitStatus === 'TREATED');
 const localAudioView = computed(() => ({
@@ -304,12 +285,6 @@ const valueClass = computed(() => ({
   'id-item-value--normal': props.item.patrolDecide === 'NORMAL',
   'id-item-value--light': props.item.patrolDecide === 'LIGHT',
   'id-item-value--serival': props.item.patrolDecide === 'SERIVAL',
-}));
-
-const decideClass = computed(() => ({
-  'id-decide-text--normal': props.item.patrolDecide === 'NORMAL',
-  'id-decide-text--light': props.item.patrolDecide === 'LIGHT',
-  'id-decide-text--serival': props.item.patrolDecide === 'SERIVAL',
 }));
 
 function handleReadonlyTap() {
@@ -326,10 +301,6 @@ function handleActionTap() {
   if (showActionButton.value) {
     emit('measure-action', props.item);
   }
-}
-
-function onSwitchChange() {
-  emit('switch-select', props.item);
 }
 
 function onInput(event) {
@@ -349,7 +320,7 @@ function onTreatDescInput(event) {
 .id-item-editor-row {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   gap: 20rpx;
   padding: 28rpx 32rpx;
   box-sizing: border-box;
@@ -386,8 +357,21 @@ function onTreatDescInput(event) {
   max-width: 52%;
 }
 
-.id-item-switch {
-  transform: scale(0.82);
+.id-item-value-wrap--opc {
+  padding: 0 12rpx;
+  height: 48rpx;
+  border-radius: 24rpx;
+  background-color: rgba($mainColor, 0.08);
+}
+
+.id-item-value--opc {
+  max-width: 140rpx;
+  font-size: 22rpx;
+  color: $mainColor;
+}
+
+.id-item-value--opc.id-item-value--muted {
+  color: $mainColor;
 }
 
 .id-item-value-wrap {

@@ -70,7 +70,7 @@
 </template>
 
 <script setup>
-import { STAT_ANALYSIS_THEME } from 'utils/stat-analysis-theme.js';
+import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';

@@ -1,13 +1,17 @@
 <template>
   <view class="id-pending-footer">
-    <text class="id-pending-footer-hint">{{ $t('inspectionTask.detail.scanHint') }}</text>
+    <text class="id-pending-footer-hint">{{
+      $t('inspectionTask.detail.scanHint')
+    }}</text>
     <view
       class="id-pending-footer-btn"
       hover-class="id-pending-footer-btn--hover"
       :hover-stay-time="100"
       @click="$emit('scan')"
     >
-      <text class="id-pending-footer-btn-txt">{{ $t('inspectionTask.detail.scanBtn') }}</text>
+      <text class="id-pending-footer-btn-txt">{{
+        $t('inspectionTask.detail.scanBtn')
+      }}</text>
     </view>
   </view>
 </template>
@@ -54,3 +58,4 @@ defineEmits(['scan']);
   line-height: 44rpx;
 }
 </style>
+

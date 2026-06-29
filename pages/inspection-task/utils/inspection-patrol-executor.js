@@ -81,8 +81,7 @@ export function getOptionLabel(option) {
 
 export function getItemTitle(item, options = {}) {
   const { includePosition = true } = options;
-  const name =
-    item?.patrolItem?.name || item?.patrolItem?.itemName || '巡检项';
+  const name = item?.patrolItem?.name || item?.patrolItem?.itemName || '巡检项';
   if (!includePosition) return name;
   return [item?.position, name].filter(Boolean).join(' ');
 }
@@ -278,15 +277,17 @@ export function prepareEditableTasks(
       abnormalItemIds: Array.isArray(task.abnormalItemIds)
         ? task.abnormalItemIds
         : [],
-      taskItemList: sortPatrolTaskItems(task.taskItemList || []).map((item, index) => {
-        const nextItem = { ...item };
-        ensureItemDraftFields(nextItem, index, taskIndex);
-        const localItem =
-          localMap.get(String(nextItem.draftKey)) ||
-          localMap.get(String(nextItem.id));
-        applyInitialValue(nextItem, localItem);
-        return nextItem;
-      }),
+      taskItemList: sortPatrolTaskItems(task.taskItemList || []).map(
+        (item, index) => {
+          const nextItem = { ...item };
+          ensureItemDraftFields(nextItem, index, taskIndex);
+          const localItem =
+            localMap.get(String(nextItem.draftKey)) ||
+            localMap.get(String(nextItem.id));
+          applyInitialValue(nextItem, localItem);
+          return nextItem;
+        }
+      ),
     };
     return nextTask;
   });
@@ -433,7 +434,10 @@ async function uploadItemMedia(item, t) {
 
   if (audioAttachment) {
     item.localAudio = item.localAudio || {};
-    item.localAudio.attachment = normalizeSubmitAttachment(audioAttachment, 'audio');
+    item.localAudio.attachment = normalizeSubmitAttachment(
+      audioAttachment,
+      'audio'
+    );
     item.patrolItemAudio = {
       id: item.patrolItemAudio?.id || null,
       orgId: item.orgId || getUserContext().orgId,
@@ -446,7 +450,12 @@ function normalizeSubmitAttachment(attachment, fallbackType = 'picture') {
   return {
     id: null,
     name: attachment?.name || attachment?.fileName || '',
-    no: attachment?.no || attachment?.fileNo || attachment?.ossNo || attachment?.url || '',
+    no:
+      attachment?.no ||
+      attachment?.fileNo ||
+      attachment?.ossNo ||
+      attachment?.url ||
+      '',
     type: attachment?.type || attachment?.objectType || fallbackType,
     size: attachment?.size || attachment?.fileSize || 0,
     status: attachment?.status || 'success',
@@ -555,7 +564,9 @@ async function buildSubmitPayload(task, equipmentId, t) {
   }
 
   // 归档 submitDao 提交整包 task，但 taskItemList 须清洗；保留 planId/排程等后端依赖字段
-  const approveStatus = abnormalItemIds.length ? 'APPROVED' : task.approveStatus;
+  const approveStatus = abnormalItemIds.length
+    ? 'APPROVED'
+    : task.approveStatus;
   const payload = {
     ...task,
     orgId: task.orgId || user.orgId,

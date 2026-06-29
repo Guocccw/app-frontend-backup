@@ -143,12 +143,17 @@ const footerButtonCount = computed(() => {
   return count;
 });
 
-/** 仅一个操作按钮时全宽放大，与保存按钮一致；多个时并排缩小 */
-const isSingleButtonLayout = computed(() => footerButtonCount.value === 1);
-
-const footerLayoutClass = computed(() =>
-  isSingleButtonLayout.value ? 'rwf-footer--single' : 'rwf-footer--multi'
-);
+/** 底栏布局：1 个全宽放大；2 个各半宽放大；3+ 并排紧凑 */
+const footerLayoutClass = computed(() => {
+  const count = footerButtonCount.value;
+  if (count === 1) {
+    return 'rwf-footer--single';
+  }
+  if (count === 2) {
+    return 'rwf-footer--dual';
+  }
+  return 'rwf-footer--multi';
+});
 
 const rejectPopupTitle = computed(
   () =>
@@ -256,6 +261,21 @@ defineExpose({
   .rwf-footer-btn {
     flex: none;
     width: 100%;
+    height: 88rpx;
+  }
+
+  .rwf-footer-btn-txt {
+    font-size: 32rpx;
+    line-height: 44rpx;
+  }
+}
+
+.rwf-footer--dual {
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+
+  .rwf-footer-btn {
+    flex: 1;
+    min-width: 0;
     height: 88rpx;
   }
 
