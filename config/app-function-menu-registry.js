@@ -93,6 +93,16 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureDeviceAlarm',
     pagePath: '/pages/device-alarm/device-alarm',
   },
+  appEquipmentLedger: {
+    iconFile: 'feature-1',
+    i18nKey: 'system.homeFeatureEquipmentLedger',
+    pagePath: '/pages/device-ledger/device-ledger',
+  },
+  eqtInfo: {
+    iconFile: 'feature-1',
+    i18nKey: 'system.homeFeatureEquipmentLedger',
+    pagePath: '/pages/device-ledger/device-ledger',
+  },
   appEquipmentAlarm: {
     iconFile: 'feature-2',
     i18nKey: 'system.homeFeatureDeviceAlarm',

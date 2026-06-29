@@ -94,6 +94,27 @@
       "style": {}
     },
     {
+      "path": "pages/device-ledger/device-ledger",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/device-ledger/device-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/device-ledger/device-info",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/device-alarm/device-alarm",
       "style": {
         "navigationBarTitleText": "",
@@ -337,6 +358,26 @@
         "disableScroll": true,
         "navigationStyle": "custom",
         "pageOrientation": "landscape"
+      }
+    },
+    {
+      "path": "pages/common/oss-file-preview",
+      "style": {
+        "navigationBarTitleText": "文档预览",
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
+      }
+    },
+    {
+      "path": "pages/common/oss-video-preview",
+      "style": {
+        "navigationBarTitleText": "视频预览",
+        "navigationStyle": "custom",
+        "app-plus": {
+          "titleNView": false
+        }
       }
     },
     {

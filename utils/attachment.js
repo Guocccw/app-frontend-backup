@@ -1,15 +1,16 @@
 import { useConfigStore } from '@/stores/config';
+import { $t } from '@/locale/index.js';
 
 /** 与老小程序 Util.DownloadAtt 一致：{baseUrl}/leapower-oss/download/{no} */
 const OSS_DOWNLOAD_PATH = '/leapower-oss/download/';
 
 /**
- * 获取 OSS 附件下载前缀（依赖登录后 configStore 中的服务器地址）
+ * 获取 OSS 附件下载前缀（与 Web 端一致：{baseUrl}/leapower-oss/download/）
+ * H5 开发走 Vite 代理 /lapi；App/小程序走登录后配置的服务器地址
  */
 export function getOssDownloadPrefix() {
   const configStore = useConfigStore();
-  // const base = configStore.fullBaseUrl || '';
-  const base = 'https://www.icplant.com/tongchuan/';
+  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
   if (!base) {
     return '';
   }
@@ -31,9 +32,339 @@ export function buildOssDownloadUrl(no) {
     return value;
   }
   const prefix = getOssDownloadPrefix();
-
+  
   if (!prefix) {
     return value;
   }
   return `${prefix}${value}`;
+}
+
+// ========== 以下为台账技术文档等增量，勿改上方 getOssDownloadPrefix / buildOssDownloadUrl ==========
+
+/** 工具层 toast 文案：走全局 i18n，避免组件传入 t 与当前语言不一致 */
+function resolveAttachmentMessage(key, fallback) {
+  const text = $t(key);
+  return text && text !== key ? text : fallback;
+}
+
+/** 与老小程序 Util.previewAtt 一致 */
+const OSS_PREVIEW_PATH = '/leapower-oss/filePreview/';
+/** 与老小程序 preViewFile → kkfile/onlinePreview 一致 */
+const KKFILE_PREVIEW_PATH = '/kkfile/onlinePreview';
+
+/** 旧版 preViewFile 可在线预览的扩展名 */
+const PREVIEW_FILE_EXT_LIST = ['.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.pdf', '.txt'];
+
+/** 预览/kkfile 用 base（规则与 getOssDownloadPrefix 一致，独立维护避免动下载主干） */
+function getPreviewApiBase() {
+  const configStore = useConfigStore();
+  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  return base ? String(base).replace(/\/$/, '') : '';
+}
+
+/** 取文件扩展名（含点，对齐旧版 Util.getExtension） */
+export function getFileExtension(fileName) {
+  const name = String(fileName || '');
+  const index = name.lastIndexOf('.');
+  if (index < 0) {
+    return '';
+  }
+  return name.substring(index);
+}
+
+/** 旧版 Util.previewAtt：{base}/leapower-oss/filePreview/{no}（视频流，无扩展名） */
+export function buildOssPreviewAttUrl(no) {
+  if (!no) {
+    return '';
+  }
+  const base = getPreviewApiBase();
+  if (!base) {
+    return '';
+  }
+  return `${base}${OSS_PREVIEW_PATH}${no}`;
+}
+
+/** 旧版 filePreview 地址：{base}/leapower-oss/filePreview/{no}{ext} */
+export function buildOssFilePreviewUrl(no, fileName) {
+  if (!no) {
+    return '';
+  }
+  const base = getPreviewApiBase();
+  if (!base) {
+    return '';
+  }
+  const ext = getFileExtension(fileName);
+  return `${base}${OSS_PREVIEW_PATH}${no}${ext}`;
+}
+
+/** OSS 下载/预览请求头（与 api/service.js 鉴权一致） */
+export function getOssRequestHeaders() {
+  const token = uni.getStorageSync('token');
+  return {
+    'Terminal-Type': 'APP',
+    ...(token ? { Authentication: token } : {}),
+  };
+}
+
+function encodeUtf8ToBase64(str) {
+  try {
+    if (typeof TextEncoder !== 'undefined' && typeof btoa === 'function') {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      bytes.forEach(byte => {
+        binary += String.fromCharCode(byte);
+      });
+      return btoa(binary);
+    }
+  } catch (e) {
+    /* 继续 fallback */
+  }
+
+  // eslint-disable-next-line no-undef
+  const escaped = encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, hex) =>
+    String.fromCharCode(parseInt(hex, 16))
+  );
+  if (typeof btoa === 'function') {
+    return btoa(escaped);
+  }
+
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+  let output = '';
+  let index = 0;
+  while (index < escaped.length) {
+    const chr1 = escaped.charCodeAt(index++);
+    const chr2 = escaped.charCodeAt(index++);
+    const chr3 = escaped.charCodeAt(index++);
+    const enc1 = chr1 >> 2;
+    const enc2 = ((chr1 & 3) << 4) | (chr2 >> 4);
+    let enc3 = ((chr2 & 15) << 2) | (chr3 >> 6);
+    let enc4 = chr3 & 63;
+    if (Number.isNaN(chr2)) {
+      enc3 = 64;
+      enc4 = 64;
+    } else if (Number.isNaN(chr3)) {
+      enc4 = 64;
+    }
+    output += chars.charAt(enc1) + chars.charAt(enc2) + chars.charAt(enc3) + chars.charAt(enc4);
+  }
+  return output;
+}
+
+function encodeUrlForKkfile(url) {
+  try {
+    if (typeof btoa === 'function') {
+      return btoa(url);
+    }
+  } catch (e) {
+    /* 非 H5 走下方 fallback */
+  }
+  // #ifdef APP-PLUS || APP-HARMONY
+  if (typeof plus !== 'undefined' && plus.base64?.encode) {
+    return plus.base64.encode(url);
+  }
+  // #endif
+  return encodeUtf8ToBase64(url);
+}
+
+/** 旧版 kkfile 在线预览地址 */
+export function buildKkfilePreviewUrl(filePreviewUrl) {
+  if (!filePreviewUrl) {
+    return '';
+  }
+  const base = getPreviewApiBase();
+  if (!base) {
+    return '';
+  }
+  return `${base}${KKFILE_PREVIEW_PATH}?url=${encodeUrlForKkfile(filePreviewUrl)}`;
+}
+
+/** 是否属于旧版 preViewFile 白名单扩展名 */
+export function canPreviewOssFile(fileName) {
+  const ext = getFileExtension(fileName).toLowerCase();
+  return PREVIEW_FILE_EXT_LIST.includes(ext);
+}
+
+function openKkfilePreview(kkUrl, title) {
+  // #ifdef H5
+  window.open(kkUrl, '_blank');
+  // #endif
+  // #ifndef H5
+  uni.navigateTo({
+    url: `/pages/common/oss-file-preview?title=${encodeURIComponent(title || '')}&url=${encodeURIComponent(kkUrl)}`,
+  });
+  // #endif
+}
+
+/** 旧版 HorbigVideo：独立视频页，src 为 previewAtt(no) */
+function openOssVideoPreview(no, title) {
+  uni.navigateTo({
+    url: `/pages/common/oss-video-preview?no=${encodeURIComponent(no)}&title=${encodeURIComponent(title || '')}`,
+    fail: () => {
+      const failMsg = resolveAttachmentMessage('device.detail.videoOpenFail', '无法打开视频');
+      uni.showToast({ title: failMsg, icon: 'none' });
+    },
+  });
+}
+
+/**
+ * 下载 OSS 附件（对齐旧版 downloadAtt → getAppFunction download_file）
+ * @param {{ no: string, name?: string }} options
+ * @returns {Promise<boolean>}
+ */
+export function downloadOssAttachment({ no, name }) {
+  const failMsg = resolveAttachmentMessage('device.detail.docDownloadFail', '下载失败');
+  const successMsg = resolveAttachmentMessage('device.detail.docDownloadSuccess', '下载成功');
+  const loadingMsg = resolveAttachmentMessage('device.detail.docDownloading', '下载中...');
+
+  return new Promise(resolve => {
+    const url = buildOssDownloadUrl(no);
+    if (!url) {
+      uni.showToast({ title: failMsg, icon: 'none' });
+      resolve(false);
+      return;
+    }
+
+    const fileName = name || 'download';
+    uni.showLoading({ title: loadingMsg, mask: true });
+
+    // #ifdef H5
+    fetch(url, { headers: getOssRequestHeaders() })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('download failed');
+        }
+        return res.blob();
+      })
+      .then(blob => {
+        const objectUrl = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = objectUrl;
+        anchor.download = fileName;
+        anchor.click();
+        URL.revokeObjectURL(objectUrl);
+        showDownloadSuccessToast(successMsg);
+        resolve(true);
+      })
+      .catch(() => {
+        uni.showToast({ title: failMsg, icon: 'none' });
+        resolve(false);
+      })
+      .finally(() => {
+        uni.hideLoading();
+      });
+    return;
+    // #endif
+
+    uni.downloadFile({
+      url,
+      header: getOssRequestHeaders(),
+      success: res => {
+        if (res.statusCode !== 200 || !res.tempFilePath) {
+          uni.showToast({ title: failMsg, icon: 'none' });
+          resolve(false);
+          return;
+        }
+
+        // #ifdef MP-WEIXIN
+        uni.saveFile({
+          tempFilePath: res.tempFilePath,
+          success: () => {
+            showDownloadSuccessToast(successMsg);
+            resolve(true);
+          },
+          fail: () => {
+            uni.showToast({ title: failMsg, icon: 'none' });
+            resolve(false);
+          },
+        });
+        // #endif
+
+        // #ifndef MP-WEIXIN
+        uni.saveFile({
+          tempFilePath: res.tempFilePath,
+          success: () => {
+            showDownloadSuccessToast(successMsg);
+            resolve(true);
+          },
+          fail: () => {
+            showDownloadSuccessToast(successMsg);
+            resolve(true);
+          },
+        });
+        // #endif
+      },
+      fail: () => {
+        uni.showToast({ title: failMsg, icon: 'none' });
+        resolve(false);
+      },
+      complete: () => {
+        uni.hideLoading();
+      },
+    });
+  });
+}
+
+/** App 端 icon:success 可能显示系统英文，统一用文字 toast */
+function showDownloadSuccessToast(title) {
+  uni.showToast({ title, icon: 'none' });
+}
+
+/**
+ * 附件预览（对齐旧版 Util.preViewFile）
+ * @param {{ no: string, type?: string, name?: string, t?: Function }} options
+ */
+export function previewOssAttachment({ no, type, name }) {
+  const failMsg = resolveAttachmentMessage('device.detail.docOpenFail', '无法打开文档');
+  const unsupportedMsg = resolveAttachmentMessage('device.detail.docPreviewUnsupported', '暂不支持预览');
+
+  const showFail = () => uni.showToast({ title: failMsg, icon: 'none' });
+  const showUnsupported = () => uni.showToast({ title: unsupportedMsg, icon: 'none' });
+
+  if (!no) {
+    showFail();
+    return;
+  }
+
+  const fileType = String(type || '').toLowerCase();
+  const fileName = name || '';
+
+  // 旧版 type === picture
+  if (fileType === 'picture') {
+    const url = buildOssDownloadUrl(no);
+    if (!url) {
+      showFail();
+      return;
+    }
+    uni.previewImage({ urls: [url], current: url });
+    return;
+  }
+
+  // 旧版 type === video → HorbigVideo，src 为 previewAtt(no)
+  if (fileType === 'video') {
+    const url = buildOssPreviewAttUrl(no);
+    if (!url) {
+      showFail();
+      return;
+    }
+    openOssVideoPreview(no, fileName);
+    return;
+  }
+
+  // 旧版 type === file（type 为空时不兜底，与 preViewFile 一致）
+  if (fileType === 'file') {
+    if (!canPreviewOssFile(fileName)) {
+      showUnsupported();
+      return;
+    }
+    const previewUrl = buildOssFilePreviewUrl(no, fileName);
+    const kkUrl = buildKkfilePreviewUrl(previewUrl);
+    if (!kkUrl) {
+      showFail();
+      return;
+    }
+    openKkfilePreview(kkUrl, fileName);
+    return;
+  }
+
+  showUnsupported();
 }

@@ -200,7 +200,7 @@ export default {
     //   console.log('inf', inf.versionCode)
     //   uni.$API.common
     //     .newest({
-    //       editionType: '__UNI__D1B4CC7',
+    //       editionType: '__UNI__58C37CC',
     //       versionType: uni.getSystemInfoSync().platform, //android或者ios
     //       editionNumber: inf.versionCode // 打包时manifest设置的版本号
     //     })
