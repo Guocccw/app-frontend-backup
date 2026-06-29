@@ -24,27 +24,27 @@
         />
         <view v-if="currentWare.type === 'video'" class="fs-fab" hover-class="fs-fab--active"
           @tap.stop="requestTrainingFullscreen">
-          <text class="fs-fab-text">全屏</text>
+          <text class="fs-fab-text">{{ $t('onlineCourse.fullscreen') }}</text>
         </view>
         <view v-else class="file-stage" @tap="openFilePreview">
           <image class="file-first" :src="fileFirstSrc" mode="aspectFit" />
           <view class="file-mask">
             <uni-icons type="eye" size="22" color="#ffffff" />
-            <text class="file-mask-text">点击进入预览</text>
+            <text class="file-mask-text">{{ $t('onlineCourse.tapToPreview') }}</text>
           </view>
         </view>
       </view>
 
       <view class="info-card">
-        <text v-if="fromTraining" class="info-dates">开始时间：{{ course.start }}　结束时间：{{ course.end }}</text>
+        <text v-if="fromTraining" class="info-dates">{{ $t('onlineCourse.dateRange', { start: course.start, end: course.end }) }}</text>
         <view class="info-row">
-          <text class="info-course">课程：{{ course.courseName }}</text>
+          <text class="info-course">{{ $t('onlineCourse.courseNameLabel', { name: course.courseName }) }}</text>
           <view class="badge" :class="'badge--' + course.studyStatus">{{ studyStatusLabel }}</view>
         </view>
-        <text class="info-chapter">课件进度：{{ completedCount }}/{{ course.courseware.length }}</text>
+        <text class="info-chapter">{{ $t('onlineCourse.coursewareProgress', { completed: completedCount, total: course.courseware.length }) }}</text>
       </view>
 
-      <view class="section-title">课件</view>
+      <view class="section-title">{{ $t('onlineCourse.courseware') }}</view>
       <view class="timeline">
         <view
           v-for="(item, index) in course.courseware"
@@ -67,7 +67,7 @@
                 <text v-else class="type-p">P</text>
               </view>
               <text class="tl-duration">
-                需要用时：{{ item.durationMin != null && item.durationMin !== '' ? item.durationMin + 'min' : '—' }}
+                {{ $t('onlineCourse.durationRequired', { duration: formatWareDuration(item) }) }}
               </text>
             </view>
           </view>
@@ -75,7 +75,7 @@
       </view>
 
       <view v-if="course.exam" class="exam-card">
-        <text class="exam-title">考试：{{ course.exam.title }}</text>
+        <text class="exam-title">{{ $t('onlineCourse.examTitle', { title: course.exam.title }) }}</text>
         <view class="badge badge--muted">{{ examStatusLabel }}</view>
       </view>
 
@@ -83,13 +83,14 @@
     </scroll-view>
 
     <view v-else class="loading-wrap">
-      <text class="loading-text">加载中…</text>
+      <text class="loading-text">{{ $t('common.loadingMore') }}</text>
     </view>
   </view>
 </template>
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -106,7 +107,7 @@ const fromTraining = ref(false);
 const pageLoading = ref(true);
 
 const course = ref({
-  title: '线上课程',
+  title: $t('onlineCourse.defaultTitle'),
   start: '--',
   end: '--',
   courseName: '',
@@ -129,12 +130,20 @@ const canDragVideo = computed(
   () => course.value.isOperate || !!currentWare.value.completed
 );
 const studyStatusLabel = computed(() => {
-  const m = { not_started: '未学习', in_progress: '学习中', completed: '已完成' };
+  const m = {
+    not_started: $t('onlineCourse.statusUnlearned'),
+    in_progress: $t('onlineCourse.statusLearning'),
+    completed: $t('onlineCourse.statusCompleted'),
+  };
   return m[course.value.studyStatus] || '';
 });
 const examStatusLabel = computed(() => {
-  const m = { pending: '待考试', done: '已完成', missed: '缺考' };
-  return m[course.value.exam?.status] || '待考试';
+  const m = {
+    pending: $t('onlineCourse.examPending'),
+    done: $t('onlineCourse.examDone'),
+    missed: $t('onlineCourse.examMissed'),
+  };
+  return m[course.value.exam?.status] || $t('onlineCourse.examPending');
 });
 const completedCount = computed(() => course.value.courseware.filter((w) => w.completed).length);
 
@@ -145,6 +154,13 @@ const fileFirstSrc = computed(() => {
   if (Array.isArray(p) && p.length) return p[0] || '';
   return '/static/image/learning-center/course_def_cover.png';
 });
+
+function formatWareDuration(item) {
+  if (item.durationMin != null && item.durationMin !== '') {
+    return `${item.durationMin}min`;
+  }
+  return '—';
+}
 
 function accountId() {
   return userStore.userInfo?.accountId || userStore.userInfo?.userId || '';
@@ -222,7 +238,7 @@ async function updateWareStatus(status) {
       }
     }
   } catch {
-    uni.showToast({ title: '进度保存失败', icon: 'none' });
+    uni.showToast({ title: $t('onlineCourse.progressSaveFail'), icon: 'none' });
   }
 }
 
@@ -313,7 +329,7 @@ async function onVideoEnded() {
 
 function buildPreviewPayload(ware, index) {
   return {
-    title: ware.title || '课件预览',
+    title: ware.title || $t('onlineCourse.coursewarePreview'),
     pages: Array.isArray(ware.pages) ? ware.pages : [],
     wareIndex: index,
     processId: ware.progressId,
@@ -337,7 +353,7 @@ function onPickWare(index) {
   const w = course.value.courseware[index];
   if (!w) return;
   if (!w.activated) {
-    uni.showToast({ title: '请按顺序学习', icon: 'none' });
+    uni.showToast({ title: $t('onlineCourse.learnInOrder'), icon: 'none' });
     return;
   }
   switchWare(index);
@@ -369,7 +385,7 @@ async function loadCourseDetail(id, useTrainRel) {
     };
     switchWare(mapped.startIndex ?? 0);
   } catch {
-    uni.showToast({ title: '课程加载失败', icon: 'none' });
+    uni.showToast({ title: $t('onlineCourse.courseLoadFail'), icon: 'none' });
     setTimeout(() => uni.navigateBack(), 1500);
   } finally {
     pageLoading.value = false;
@@ -394,7 +410,7 @@ onLoad((options) => {
     }
   }
   if (!id) {
-    uni.showToast({ title: '缺少课程参数', icon: 'none' });
+    uni.showToast({ title: $t('onlineCourse.missingCourseParam'), icon: 'none' });
     return;
   }
   courseId.value = id;

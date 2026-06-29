@@ -1,22 +1,22 @@
 <template>
   <view class="page">
     <view class="nav-wrap">
-      <custom-nav-bar title="考前签名" :show-back="true" bg-color="#ffffff" :blur="false" />
+      <custom-nav-bar :title="$t('learningCenter.preExamSignTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
     </view>
 
     <scroll-view class="body" scroll-y :show-scrollbar="false">
       <view class="content">
-        <text class="section-title">考前签名</text>
+        <text class="section-title">{{ $t('learningCenter.preExamSignTitle') }}</text>
 
         <view class="sign-card">
-          <text class="sign-card-tag">考前签名</text>
+          <text class="sign-card-tag">{{ $t('learningCenter.preExamSignTitle') }}</text>
 
           <view class="sign-card-body">
             <view v-if="displayMode === 'show'" class="result-pane">
               <image class="result-img" :src="previewSrc" mode="aspectFit" />
             </view>
             <view v-else class="canvas-pane" @touchstart.capture="hasDrawn = true">
-              <text v-show="!hasDrawn" class="placeholder-text">手写签名</text>
+              <text v-show="!hasDrawn" class="placeholder-text">{{ $t('learningCenter.handwriteSign') }}</text>
               <up-signature :key="canvasKey" ref="sigRef" class="embed-signature" :width="canvasW" :height="canvasH"
                 bg-color="#ffffff" :show-toolbar="false" @confirm="onSignatureExported" @error="onSignatureError" />
             </view>
@@ -25,10 +25,10 @@
 
         <view class="actions-row">
           <view class="btn-rewrite" hover-class="btn-rewrite--active" @tap="onRewrite">
-            <text class="btn-rewrite-text">重写</text>
+            <text class="btn-rewrite-text">{{ $t('learningCenter.rewrite') }}</text>
           </view>
           <view class="btn-submit" hover-class="btn-submit--active" @tap="onComplete">
-            <text class="btn-submit-text">完成进入考试</text>
+            <text class="btn-submit-text">{{ $t('learningCenter.completeEnterExam') }}</text>
           </view>
         </view>
       </view>
@@ -39,6 +39,7 @@
 
 <script setup>
 import { ref, nextTick } from 'vue';
+import { $t } from '@/locale';
 const STORAGE_KEY = 'learning_center_pre_exam_signature_v1';
 
 const sigRef = ref(null);
@@ -170,22 +171,22 @@ function onRewrite() {
 async function onSignatureExported(filePath) {
   const url = await persistSignatureFromPath(filePath);
   if (!url) {
-    uni.showToast({ title: '保存失败，请重试', icon: 'none' });
+    uni.showToast({ title: $t('learningCenter.signSaveFail'), icon: 'none' });
     return;
   }
   previewSrc.value = url;
   displayMode.value = 'show';
   hasDrawn.value = false;
-  uni.showToast({ title: '签名已保存', icon: 'success' });
+  uni.showToast({ title: $t('learningCenter.signSaved'), icon: 'success' });
 }
 
 function onSignatureError() {
-  uni.showToast({ title: '导出签名失败', icon: 'none' });
+  uni.showToast({ title: $t('learningCenter.signExportFail'), icon: 'none' });
 }
 
 function goExam() {
   if (!previewSrc.value && !readCachedSignature()) {
-    uni.showToast({ title: '请先完成签名', icon: 'none' });
+    uni.showToast({ title: $t('learningCenter.signCompleteFirst'), icon: 'none' });
     return;
   }
   const q =
@@ -204,13 +205,13 @@ function onComplete() {
     return;
   }
   if (!hasDrawn.value) {
-    uni.showToast({ title: '请先手写签名', icon: 'none' });
+    uni.showToast({ title: $t('learningCenter.signDrawFirst'), icon: 'none' });
     return;
   }
   nextTick(() => {
     const inst = sigRef.value;
     if (!inst || typeof inst.exportSignature !== 'function') {
-      uni.showToast({ title: '签名组件未就绪', icon: 'none' });
+      uni.showToast({ title: $t('learningCenter.signComponentNotReady'), icon: 'none' });
       return;
     }
     inst.exportSignature();

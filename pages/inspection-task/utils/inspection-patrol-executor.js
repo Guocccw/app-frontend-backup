@@ -1,0 +1,688 @@
+import { API } from '@/api/index.js';
+import {
+  buildUploadFiles,
+  getUserContext,
+  normalizeUploadAttachments,
+  pickFirst,
+  unwrapData,
+} from '@/pages/mine/scan/utils/scan-device.js';
+import { sortPatrolTaskItems } from './inspection-task-sort.js';
+
+export const LOCAL_PATROL_ITEMS_KEY = 'localPatrolItems';
+
+export function hasValue(value) {
+  return value !== undefined && value !== null && value !== '';
+}
+
+export function getValueMethod(item) {
+  const method = String(
+    item?.patrolItem?.valueMethod || item?.valueMethod || ''
+  ).toUpperCase();
+  if (method === 'TEMPERATURE') return 'TEMPATRUE';
+  if (method === 'VIBRATION') return 'VIRBRATION';
+  return method;
+}
+
+export function isSelectItem(item) {
+  return getValueMethod(item) === 'SELECT';
+}
+
+export function isInputItem(item) {
+  return getValueMethod(item) === 'INPUT';
+}
+
+export function isOpcItem(item) {
+  return getValueMethod(item) === 'OPC';
+}
+
+export function isTemperatureItem(item) {
+  return getValueMethod(item) === 'TEMPATRUE';
+}
+
+export function isVibrationItem(item) {
+  return getValueMethod(item) === 'VIRBRATION';
+}
+
+export function isMeasureItem(item) {
+  return isTemperatureItem(item) || isVibrationItem(item);
+}
+
+export function isNumberInput(item) {
+  return (
+    String(item?.patrolItem?.dataType || item?.dataType || '').toUpperCase() ===
+    'NUMBER'
+  );
+}
+
+export function isAbnormalItem(item) {
+  const decide = String(item?.patrolDecide || '').toUpperCase();
+  return decide === 'LIGHT' || decide === 'SERIVAL';
+}
+
+export function getSelectOptions(item) {
+  const options =
+    item?.patrolItem?.itemDList ||
+    item?.patrolItem?.options ||
+    item?.itemDList ||
+    [];
+  return Array.isArray(options) ? options : [];
+}
+
+export function getOptionValue(option) {
+  return (
+    pickFirst(option, ['value', 'name', 'label', 'text']) ||
+    String(option || '')
+  );
+}
+
+export function getOptionLabel(option) {
+  return getOptionValue(option);
+}
+
+export function getItemTitle(item, options = {}) {
+  const { includePosition = true } = options;
+  const name = item?.patrolItem?.name || item?.patrolItem?.itemName || '巡检项';
+  if (!includePosition) return name;
+  return [item?.position, name].filter(Boolean).join(' ');
+}
+
+export function getItemPrecision(item) {
+  const value = pickFirst(item, [
+    'precision',
+    'decimalDigits',
+    'decimalPlaces',
+    'scale',
+    'patrolItem.precision',
+    'patrolItem.decimalDigits',
+    'patrolItem.decimalPlaces',
+    'patrolItem.scale',
+    'patrolItem.unit.precision',
+    'patrolItem.unit.decimalDigits',
+    'patrolItem.unit.decimalPlaces',
+    'patrolItem.unit.scale',
+    'unit.precision',
+    'unit.decimalDigits',
+    'unit.decimalPlaces',
+    'unit.scale',
+  ]);
+  const precision = Number(value);
+  return Number.isInteger(precision) && precision >= 0 ? precision : -1;
+}
+
+export function formatNumberByPrecision(value, precision) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '';
+  if (precision < 0) return String(num);
+  const fixed = num.toFixed(precision);
+  return precision > 0 ? fixed.replace(/\.?0+$/, '') : fixed;
+}
+
+export function normalizeNumberInput(item, value, forceFormat = false) {
+  if (!isNumberInput(item)) return value;
+  let text = String(value ?? '').replace(/[^\d.-]/g, '');
+  text = text.replace(/(?!^)-/g, '');
+  const parts = text.split('.');
+  if (parts.length > 2) {
+    text = `${parts.shift()}.${parts.join('')}`;
+  }
+  const precision = getItemPrecision(item);
+  if (precision >= 0 && text.includes('.')) {
+    const [intPart, decimalPart = ''] = text.split('.');
+    text = `${intPart}.${decimalPart.slice(0, precision)}`;
+    if (precision === 0) text = intPart;
+  }
+  return forceFormat ? formatNumberByPrecision(text, precision) : text;
+}
+
+export function getFactoryObjParamId(item) {
+  return pickFirst(item, [
+    'factoryObjParam.id',
+    'factoryObjectParam.id',
+    'objParam.id',
+    'factoryObjParamId',
+    'factoryObjectParamId',
+    'objParamId',
+    'paramId',
+  ]);
+}
+
+export function resolveRealtimeValue(data, paramId) {
+  if (Array.isArray(data)) {
+    const target =
+      data.find(
+        row =>
+          String(pickFirst(row, ['id', 'paramId', 'factoryObjParamId'])) ===
+          String(paramId)
+      ) || data[0];
+    return pickFirst(target, [
+      'value',
+      'val',
+      'dataValue',
+      'realValue',
+      'result',
+    ]);
+  }
+  if (data && typeof data === 'object') {
+    return (
+      data[paramId] ||
+      pickFirst(data, ['value', 'val', 'dataValue', 'realValue', 'result'])
+    );
+  }
+  return data || '';
+}
+
+/** 归档 judgeItemDecide：按采集方式与阈值判定巡检项结果 */
+export function judgeItemDecide(item) {
+  if (!hasValue(item?.patrolValue) || !item?.patrolItem) {
+    item.patrolDecide = null;
+    return;
+  }
+
+  const method = getValueMethod(item);
+  if (method === 'SELECT') {
+    const option = getSelectOptions(item).find(
+      row => getOptionValue(row) === item.patrolValue
+    );
+    item.patrolDecide = option?.decide || option?.patrolDecide || 'NORMAL';
+  } else if (isNumberInput(item)) {
+    const value = Number(item.patrolValue);
+    if (!Number.isFinite(value)) {
+      item.patrolDecide = 'NORMAL';
+    } else if (
+      (hasValue(item.hhAlarm) && value > Number(item.hhAlarm)) ||
+      (hasValue(item.llAlarm) && value < Number(item.llAlarm))
+    ) {
+      item.patrolDecide = 'SERIVAL';
+    } else if (
+      (hasValue(item.halarm) && value > Number(item.halarm)) ||
+      (hasValue(item.lalarm) && value < Number(item.lalarm))
+    ) {
+      item.patrolDecide = 'LIGHT';
+    } else {
+      item.patrolDecide = 'NORMAL';
+    }
+  } else {
+    item.patrolDecide = 'NORMAL';
+  }
+
+  if (isAbnormalItem(item) && !item.treatDesc) {
+    item.treatDesc = `${item.position ? `${item.position} ` : ''}${item.patrolItem.name || ''}-${item.patrolValue}-`;
+  }
+}
+
+function ensureItemDraftFields(item, index, taskIndex) {
+  if (!item.draftKey) {
+    item.draftKey = String(item.id || `${taskIndex}-${index}`);
+  }
+  if (!Array.isArray(item.localPhotos)) {
+    item.localPhotos = pickLocalPhotos(item);
+  }
+  if (item.localAudio === undefined) {
+    item.localAudio = null;
+  }
+}
+
+function pickLocalPhotos(item) {
+  const attachments = item?.patrolItemPic?.attachments || [];
+  return attachments
+    .map(row => row?.url || row?.path || row?.no || '')
+    .filter(Boolean);
+}
+
+function applyInitialValue(item, localItem) {
+  if (localItem) {
+    item.patrolValue = localItem.patrolValue;
+    item.patrolDecide = localItem.patrolDecide;
+    item.treatDesc = localItem.treatDesc;
+    item.treatMode = localItem.treatMode;
+    item.submitStatus = localItem.submitStatus;
+    item.localPhotos = Array.isArray(localItem.localPhotos)
+      ? localItem.localPhotos
+      : [];
+    item.localAudio = localItem.localAudio || null;
+    return;
+  }
+
+  if (!item.resultRequired) {
+    const referenceValue =
+      item.referenceValue || item.patrolItem?.referenceValue;
+    if (hasValue(referenceValue)) {
+      item.patrolValue = referenceValue;
+      judgeItemDecide(item);
+    }
+  }
+
+  const options = getSelectOptions(item);
+  if (
+    isSelectItem(item) &&
+    options.length === 2 &&
+    !hasValue(item.patrolValue)
+  ) {
+    item.patrolValue = getOptionValue(options[0]);
+    judgeItemDecide(item);
+  }
+}
+
+/** 归档 listPatrol / listTopatrol 返回后初始化任务默认值 */
+export function prepareEditableTasks(
+  tasks = [],
+  localMap = buildLocalItemMap()
+) {
+  return (Array.isArray(tasks) ? tasks : []).map((task, taskIndex) => {
+    const nextTask = {
+      ...task,
+      patrolResult: task.patrolResult || 'NORMAL',
+      patrolSchemeName:
+        task.patrolSchemeName || task.eqtPatrolScheme?.name || '无巡检计划',
+      abnormalItemIds: Array.isArray(task.abnormalItemIds)
+        ? task.abnormalItemIds
+        : [],
+      taskItemList: sortPatrolTaskItems(task.taskItemList || []).map(
+        (item, index) => {
+          const nextItem = { ...item };
+          ensureItemDraftFields(nextItem, index, taskIndex);
+          const localItem =
+            localMap.get(String(nextItem.draftKey)) ||
+            localMap.get(String(nextItem.id));
+          applyInitialValue(nextItem, localItem);
+          return nextItem;
+        }
+      ),
+    };
+    return nextTask;
+  });
+}
+
+export function readLocalItems() {
+  try {
+    const value = uni.getStorageSync(LOCAL_PATROL_ITEMS_KEY);
+    const rows = typeof value === 'string' ? JSON.parse(value) : value;
+    return Array.isArray(rows) ? rows : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+export function buildLocalItemMap() {
+  return new Map(
+    readLocalItems().map(item => [String(item.draftKey || item.id), item])
+  );
+}
+
+export function getTaskDraftKeys(taskList = []) {
+  const keys = new Set();
+  taskList.forEach(task => {
+    (task.taskItemList || []).forEach(item => {
+      if (item.draftKey) keys.add(String(item.draftKey));
+    });
+  });
+  return keys;
+}
+
+export function clearLocalTasks(keys = new Set()) {
+  if (!keys.size) return;
+  const rows = readLocalItems().filter(
+    item => !keys.has(String(item.draftKey || item.id))
+  );
+  if (rows.length) {
+    uni.setStorageSync(LOCAL_PATROL_ITEMS_KEY, JSON.stringify(rows));
+  } else {
+    uni.removeStorageSync(LOCAL_PATROL_ITEMS_KEY);
+  }
+}
+
+export function saveLocalTasks(taskList = []) {
+  if (!Array.isArray(taskList) || !taskList.length) return;
+  const currentKeys = getTaskDraftKeys(taskList);
+  const rows = readLocalItems().filter(
+    item => !currentKeys.has(String(item.draftKey || item.id))
+  );
+  taskList.forEach(task => {
+    (task.taskItemList || []).forEach(item => {
+      if (
+        hasValue(item.patrolValue) ||
+        item.localPhotos?.length ||
+        item.localAudio?.url
+      ) {
+        rows.push({
+          id: item.id,
+          draftKey: item.draftKey,
+          patrolValue: item.patrolValue,
+          patrolDecide: item.patrolDecide,
+          treatDesc: item.treatDesc,
+          treatMode: item.treatMode,
+          submitStatus: item.submitStatus,
+          localPhotos: item.localPhotos,
+          localAudio: item.localAudio,
+        });
+      }
+    });
+  });
+  if (rows.length) {
+    uni.setStorageSync(LOCAL_PATROL_ITEMS_KEY, JSON.stringify(rows));
+  } else {
+    clearLocalTasks(currentKeys);
+  }
+}
+
+function hasItemPhotos(item) {
+  return (
+    (item.localPhotos || []).length > 0 ||
+    (item.patrolItemPic?.attachments || []).length > 0
+  );
+}
+
+export function validateTask(task, t) {
+  for (let i = 0; i < (task.taskItemList || []).length; i += 1) {
+    const item = task.taskItemList[i];
+    const title = getItemTitle(item);
+    if (!hasValue(item.patrolValue)) {
+      return t
+        ? t('inspectionTask.detail.validateFillItem', { title })
+        : `请填写${title}`;
+    }
+    // 异常项须上传隐患照片（与归档 patroltasks 校验一致）
+    if (isAbnormalItem(item) && !hasItemPhotos(item)) {
+      return t
+        ? t('inspectionTask.detail.validateUploadPhoto', { title })
+        : `请上传${title}隐患照片`;
+    }
+  }
+  return '';
+}
+
+function hasSubmitPhotos(item) {
+  return (item.patrolItemPic?.attachments || []).length > 0;
+}
+
+async function uploadItemMedia(item, t) {
+  const audioPath = item.localAudio?.filePath || item.localAudio?.url || '';
+  const paths = (item.localPhotos || []).concat(audioPath ? [audioPath] : []);
+  if (!paths.length) return;
+
+  const res = await API.patrol.uploadPatrolTaskAttachment({
+    files: buildUploadFiles(paths),
+    formData: {
+      name: '附件包',
+      filename: '附件包',
+    },
+  });
+  const attachments = normalizeUploadAttachments(res, paths);
+  const photoAttachments = attachments.slice(0, item.localPhotos.length);
+  const audioAttachment = audioPath
+    ? attachments[item.localPhotos.length]
+    : null;
+
+  if (photoAttachments.length) {
+    const currentAttachments = item.patrolItemPic?.attachments || [];
+    item.patrolItemPic = {
+      id: item.patrolItemPic?.id || null,
+      orgId: item.orgId || getUserContext().orgId,
+      attachments: currentAttachments
+        .concat(
+          photoAttachments.map(row => normalizeSubmitAttachment(row, 'picture'))
+        )
+        .slice(0, 3),
+    };
+    item.localPhotos = [];
+  } else if ((item.localPhotos || []).length) {
+    const uploadFailedText = t
+      ? t('inspectionTask.detail.validateUploadPhotoFailed')
+      : '隐患照片上传失败，请重试';
+    throw new Error(uploadFailedText);
+  }
+
+  if (audioAttachment) {
+    item.localAudio = item.localAudio || {};
+    item.localAudio.attachment = normalizeSubmitAttachment(
+      audioAttachment,
+      'audio'
+    );
+    item.patrolItemAudio = {
+      id: item.patrolItemAudio?.id || null,
+      orgId: item.orgId || getUserContext().orgId,
+      attachments: [item.localAudio.attachment],
+    };
+  }
+}
+
+function normalizeSubmitAttachment(attachment, fallbackType = 'picture') {
+  return {
+    id: null,
+    name: attachment?.name || attachment?.fileName || '',
+    no:
+      attachment?.no ||
+      attachment?.fileNo ||
+      attachment?.ossNo ||
+      attachment?.url ||
+      '',
+    type: attachment?.type || attachment?.objectType || fallbackType,
+    size: attachment?.size || attachment?.fileSize || 0,
+    status: attachment?.status || 'success',
+  };
+}
+
+function cleanAttachmentPackage(packageValue, fallbackType = 'picture') {
+  if (!packageValue?.attachments?.length) return null;
+  return {
+    id: null,
+    orgId: packageValue.orgId || getUserContext().orgId,
+    attachments: packageValue.attachments.map(row =>
+      normalizeSubmitAttachment(row, fallbackType)
+    ),
+  };
+}
+
+function normalizeTreatMode(value) {
+  if (value === 'XIANCHANGYICHULI') return 'SITING';
+  if (value === 'SITING' || value === 'FAULT' || value === 'TODO') return value;
+  return value || null;
+}
+
+function cleanSubmitItem(item) {
+  return {
+    orgId: item.orgId,
+    patrolItem: item.patrolItem,
+    position: item.position,
+    sortOrder: item.sortOrder,
+    resultRequired: item.resultRequired,
+    factoryObjParam: item.factoryObjParam,
+    llAlarm: item.llAlarm,
+    hhAlarm: item.hhAlarm,
+    referenceValue: item.referenceValue,
+    guide: item.guide,
+    scoreWt: item.scoreWt,
+    lalarm: item.lalarm,
+    halarm: item.halarm,
+    patrolValue: item.patrolValue,
+    patrolDecide: item.patrolDecide,
+    treatMode: normalizeTreatMode(item.treatMode),
+    major: item.major,
+    treatDesc: item.treatDesc,
+    submitStatus: item.submitStatus,
+    bugReportId: item.bugReportId,
+    bugReportCode: item.bugReportCode,
+    vibra: item.vibra,
+    patrolItemPic: cleanAttachmentPackage(item.patrolItemPic, 'picture'),
+    patrolItemAudio: cleanAttachmentPackage(item.patrolItemAudio, 'audio'),
+    id: Number(item.id) < 0 ? null : item.id,
+    patrolTaskItemTempId: item.patrolTaskItemTempId,
+  };
+}
+
+/** 解析提交接口错误文案，过滤 service 层默认的 "Error" */
+export function resolveSubmitErrorMessage(error) {
+  if (error instanceof Error && error.message && error.message !== 'Error') {
+    return String(error.message).trim();
+  }
+  const data = unwrapData(error);
+  const message = pickFirst(data, [
+    'message',
+    'msg',
+    'error',
+    'data.message',
+    'data.msg',
+    'data.error',
+  ]);
+  const text = message ? String(message).trim() : '';
+  if (!text || text === 'Error') return '';
+  return text;
+}
+
+async function buildSubmitPayload(task, equipmentId, t) {
+  const user = getUserContext();
+  const abnormalItemIds = [];
+  const taskItemList = [];
+  let hasAbnormal = false;
+
+  for (let i = 0; i < (task.taskItemList || []).length; i += 1) {
+    const item = task.taskItemList[i];
+    judgeItemDecide(item);
+    if (!item.patrolDecide) item.patrolDecide = 'NORMAL';
+
+    if (isAbnormalItem(item)) {
+      hasAbnormal = true;
+      if (item.submitStatus !== 'TREATED') {
+        item.treatMode = 'FAULT';
+        item.submitStatus = item.submitStatus || 'TOREPORT';
+      } else {
+        item.treatMode = 'SITING';
+      }
+      abnormalItemIds.push(item.id || item.patrolTaskItemTempId);
+      await uploadItemMedia(item, t);
+      if (!hasSubmitPhotos(item)) {
+        const title = getItemTitle(item);
+        throw new Error(
+          t
+            ? t('inspectionTask.detail.validateUploadPhoto', { title })
+            : `请上传${title}隐患照片`
+        );
+      }
+    }
+
+    taskItemList.push(cleanSubmitItem(item));
+  }
+
+  // 归档 submitDao 提交整包 task，但 taskItemList 须清洗；保留 planId/排程等后端依赖字段
+  const approveStatus = abnormalItemIds.length
+    ? 'APPROVED'
+    : task.approveStatus;
+  const payload = {
+    ...task,
+    orgId: task.orgId || user.orgId,
+    equipment: task.equipment || { id: equipmentId },
+    patrolResult: hasAbnormal ? 'EXCEPTION' : 'NORMAL',
+    patrolStatus: 'PATROLED',
+    actualEndTime: Date.now(),
+    actualAccount: { id: user.accountId },
+    abnormalItemIds,
+    taskItemList,
+    ...(approveStatus ? { approveStatus } : {}),
+  };
+  if (hasValue(task.id)) payload.id = task.id;
+  if (hasValue(task.code)) payload.code = task.code;
+  return payload;
+}
+
+/** 归档 submitTask：逐条校验并提交巡检任务 */
+export async function submitPatrolTaskList(taskList = [], equipmentId, t) {
+  const failedTasks = [];
+  const errorMessages = [];
+  let okNum = 0;
+
+  for (let i = 0; i < taskList.length; i += 1) {
+    const task = taskList[i];
+    const errorMessage = validateTask(task, t);
+    if (errorMessage) {
+      failedTasks.push(task);
+      errorMessages.push(errorMessage);
+      continue;
+    }
+
+    try {
+      const payload = await buildSubmitPayload(task, equipmentId, t);
+      await API.patrol.submitPatrolTask(payload);
+      okNum += 1;
+    } catch (error) {
+      failedTasks.push(task);
+      const message =
+        resolveSubmitErrorMessage(error) ||
+        (error instanceof Error ? error.message : '');
+      errorMessages.push(message === 'Error' ? '' : message);
+    }
+  }
+
+  return { okNum, failedTasks, errorMessages };
+}
+
+export async function fetchOpcValue(item, silent = false) {
+  const paramId = getFactoryObjParamId(item);
+  if (!paramId) {
+    if (!silent) {
+      uni.showToast({ title: '未绑定采集参数', icon: 'none' });
+    }
+    return false;
+  }
+
+  try {
+    const res = await API.patrol.getRealTimeByObjParam([paramId]);
+    const value = resolveRealtimeValue(unwrapData(res), paramId);
+    if (hasValue(value)) {
+      item.patrolValue = normalizeNumberInput(item, String(value), true);
+      judgeItemDecide(item);
+      return true;
+    }
+  } catch (error) {
+    if (!silent) {
+      uni.showToast({ title: '实时值获取失败', icon: 'none' });
+    }
+  }
+  return false;
+}
+
+export async function prefetchOpcValues(taskList = []) {
+  const jobs = [];
+  taskList.forEach(task => {
+    (task.taskItemList || []).forEach(item => {
+      if (isOpcItem(item)) {
+        jobs.push(fetchOpcValue(item, true));
+      }
+    });
+  });
+  await Promise.all(jobs);
+}
+
+export function toggleTreatedOnSite(item) {
+  if (item.submitStatus === 'TREATED') {
+    item.submitStatus = 'TOREPORT';
+    item.treatMode = 'FAULT';
+  } else {
+    item.submitStatus = 'TREATED';
+    item.treatMode = 'SITING';
+  }
+}
+
+export function switchBinarySelectItem(item) {
+  const options = getSelectOptions(item);
+  if (options.length !== 2) return;
+  const firstValue = getOptionValue(options[0]);
+  item.patrolValue =
+    item.patrolValue === firstValue ? getOptionValue(options[1]) : firstValue;
+  judgeItemDecide(item);
+}
+
+export function displayPatrolValue(item) {
+  if (hasValue(item.patrolValue)) return item.patrolValue;
+  if (isSelectItem(item)) return '点击选择';
+  if (isOpcItem(item)) return '点击获取';
+  if (isTemperatureItem(item)) return '点击测温';
+  if (isVibrationItem(item)) return '点击测振';
+  return '点击输入';
+}
+
+export function getDecideText(decide) {
+  if (decide === 'NORMAL') return '正常';
+  if (decide === 'LIGHT' || decide === 'SERIVAL') return '异常';
+  return '';
+}
+

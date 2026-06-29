@@ -21,10 +21,18 @@ export function useStatQuery() {
 
   const orgId = computed(() => {
     const info = userStore.userInfo || {};
-    return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+    return (
+      info.currentOrgId ||
+      info.orgId ||
+      info.orgUnit?.id ||
+      info.orgUnit?.orgId ||
+      ''
+    );
   });
 
-  const dateRange = computed(() => buildStatDateRange(currentDate.value, curSpan.value.id));
+  const dateRange = computed(() =>
+    buildStatDateRange(currentDate.value, curSpan.value.id)
+  );
 
   const dateText = computed(() =>
     formatStatDateText(currentDate.value, curSpan.value.id, locale.value, t)
@@ -33,9 +41,9 @@ export function useStatQuery() {
   const objectName = computed(() => selectedObject.value?.name || '');
 
   const spanOptions = computed(() => [
-    { id: 'DAY', label: t('device.taskStatSpanDay') },
-    { id: 'MONTH', label: t('device.taskStatSpanMonth') },
-    { id: 'YEAR', label: t('device.taskStatSpanYear') },
+    { id: 'DAY', label: t('statAnalysis.taskStatSpanDay') },
+    { id: 'MONTH', label: t('statAnalysis.taskStatSpanMonth') },
+    { id: 'YEAR', label: t('statAnalysis.taskStatSpanYear') },
   ]);
 
   function buildNodeParams(extra = {}) {

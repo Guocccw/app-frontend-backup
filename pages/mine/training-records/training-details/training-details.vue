@@ -1,6 +1,6 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="培训详情" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar :title="$t('trainingRecords.trainDetailTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="title-bar">
 			<text class="title-bar-text">{{ trainingTitle }}</text>
@@ -10,69 +10,75 @@
 			<view class="toolbar">
 				<view class="search-box">
 					<uni-icons class="search-icon" type="search" size="18" color="#b8c1cc" />
-					<input class="search-input" type="text" confirm-type="search" placeholder="请输入姓名"
+					<input class="search-input" type="text" confirm-type="search" :placeholder="$t('trainingRecords.searchNamePh')"
 						placeholder-class="search-placeholder" v-model="nameKeyword" @confirm="onSearchConfirm" />
 				</view>
 			</view>
 
 			<view class="tabs">
 				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'all' }" @tap="onStatusTabTap('all')">
-					<text class="tab-text">全部</text>
+					<text class="tab-text">{{ $t('common.all') }}</text>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'done' }" @tap="onStatusTabTap('done')">
-					<text class="tab-text">已完成</text>
+					<text class="tab-text">{{ $t('trainingRecords.tabDone') }}</text>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'undone' }"
 					@tap="onStatusTabTap('undone')">
-					<text class="tab-text">未完成</text>
+					<text class="tab-text">{{ $t('trainingRecords.tabUndone') }}</text>
 				</view>
 			</view>
 		</view>
 
-		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false" :lower-threshold="120" refresher-enabled
-			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-			@scrolltolower="loadMore">
-			<view class="list-inner">
-				<view v-for="row in memberList" :key="row.id" class="record-card">
-					<view class="card-row card-row--top">
-						<text class="dept">{{ row.department }}</text>
-						<view class="status-tag" :class="'status-tag--' + row.status">{{ statusLabel(row.status) }}</view>
-					</view>
-					<text class="time-text">{{ row.timestamp }}</text>
-					<view class="user-row">
-						<view class="user-avatar">
-							<uni-icons type="person-filled" size="22" color="#ffffff" />
+		<view class="list-body">
+			<z-paging
+				v-if="listReady"
+				:key="pagingKey"
+				ref="pagingRef"
+				v-model="memberList"
+				class="list-paging"
+				:fixed="false"
+				:auto="true"
+				:default-page-size="pageSize"
+				:safe-area-inset-bottom="true"
+				:loading-more-default-text="$t('common.loadingMore')"
+				:loading-more-no-more-text="$t('common.noMore')"
+				@query="queryList"
+			>
+				<view class="list-inner">
+					<view v-for="row in memberList" :key="row.id" class="record-card">
+						<view class="card-row card-row--top">
+							<text class="dept">{{ row.department }}</text>
+							<view class="status-tag" :class="'status-tag--' + row.status">{{ statusLabel(row.status) }}</view>
 						</view>
-						<text class="user-name">{{ row.userName }}</text>
+						<text class="time-text">{{ row.timestamp }}</text>
+						<view class="user-row">
+							<view class="user-avatar">
+								<uni-icons type="person-filled" size="22" color="#ffffff" />
+							</view>
+							<text class="user-name">{{ row.userName }}</text>
+						</view>
 					</view>
 				</view>
-
-				<view v-if="listLoading && !memberList.length" class="state-tip">
-					<text class="state-tip-text">加载中...</text>
-				</view>
-				<view v-else-if="!memberList.length" class="empty-tip">
-					<text class="empty-tip-text">暂无人员</text>
-				</view>
-				<view v-else-if="loadMoreLoading" class="state-tip">
-					<text class="state-tip-text">加载中...</text>
-				</view>
-				<view v-else-if="listNoMore" class="state-tip">
-					<text class="state-tip-text state-tip-text--muted">没有更多了</text>
-				</view>
-			</view>
-			<view class="scroll-bottom-space" />
-		</scroll-view>
+				<template #empty>
+					<view class="empty-tip">
+						<text class="empty-tip-text">{{ $t('trainingRecords.emptyMember') }}</text>
+					</view>
+				</template>
+			</z-paging>
+		</view>
 	</view>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
+	ARCHIVE_PAGE_SIZE,
 	TRAINEE_STATUS_LABEL,
 	TRAINEE_TAB_STATUS,
-	fetchArchivePage,
+	buildListParams,
 	mapTraineeDetailRow,
 } from '@/utils/training-archives.js';
 
@@ -85,11 +91,10 @@ const nameKeyword = ref('');
 const statusTab = ref('all');
 
 const memberList = ref([]);
-const listPage = ref(0);
-const listNoMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
+const pageSize = ARCHIVE_PAGE_SIZE;
 
 const buildQueryChildren = () => {
 	const children = [
@@ -127,70 +132,63 @@ const buildQueryChildren = () => {
 	return children;
 };
 
-const reloadList = async (isRefresh = false) => {
-	if (!archiveItem.value?.id) return;
-	listLoading.value = listPage.value === 0;
-	try {
-		await fetchArchivePage({
-			request: API.trainingRecords.searchTraineeDetailPage,
-			orgId: orgId.value,
-			pageNo: listPage,
-			extraChildren: buildQueryChildren(),
-			mapRow: mapTraineeDetailRow,
-			isRefresh,
-			list: memberList,
-			noMore: listNoMore,
-		});
-	} catch (e) {
-		uni.showToast({ title: '获取培训详情失败', icon: 'none' });
-	} finally {
-		listLoading.value = false;
+function reloadPaging() {
+	nextTick(() => {
+		const paging = pagingRef.value;
+		if (paging && typeof paging.reload === 'function') {
+			paging.reload().catch(() => {});
+			return;
+		}
+		pagingKey.value += 1;
+	});
+}
+
+async function queryList(pageNo, pageSizeParam) {
+	if (!archiveItem.value?.id || !orgId.value) {
+		pagingRef.value?.complete([]);
+		return;
 	}
-};
+	try {
+		const params = buildListParams(orgId.value, pageNo - 1, buildQueryChildren());
+		if (pageSizeParam && pageSizeParam !== pageSize) {
+			params.page.size = pageSizeParam;
+		}
+		const res = await API.trainingRecords.searchTraineeDetailPage(params);
+		if (res.status !== 'success') throw new Error('request failed');
+		const rows = (res.data || []).map(mapTraineeDetailRow);
+		const total = res.pageable?.totalElements ?? -1;
+		const paging = pagingRef.value;
+		if (total >= 0 && paging && typeof paging.completeByTotal === 'function') {
+			paging.completeByTotal(rows, total);
+		} else {
+			paging?.complete(rows);
+		}
+	} catch (e) {
+		uni.showToast({ title: $t('trainingRecords.trainDetailLoadFail'), icon: 'none' });
+		pagingRef.value?.complete(false);
+	}
+}
 
 const onStatusTabTap = (tab) => {
 	if (statusTab.value === tab) return;
 	statusTab.value = tab;
-	reloadList(true);
+	reloadPaging();
 };
 
-const onSearchConfirm = () => reloadList(true);
-
-const onRefresh = async () => {
-	isRefreshing.value = true;
-	try {
-		await reloadList(true);
-	} finally {
-		isRefreshing.value = false;
-	}
-};
-
-const onRefreshRestore = () => {
-	isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-	if (listNoMore.value || loadMoreLoading.value || listLoading.value || isRefreshing.value) return;
-	loadMoreLoading.value = true;
-	try {
-		await reloadList(false);
-	} finally {
-		loadMoreLoading.value = false;
-	}
-};
+const onSearchConfirm = () => reloadPaging();
 
 onLoad((options) => {
 	if (!options?.item) return;
 	try {
 		archiveItem.value = JSON.parse(decodeURIComponent(options.item));
 		trainingTitle.value = archiveItem.value?.title || '';
-		reloadList(true);
+		listReady.value = true;
 	} catch (e) {
 		console.error('解析培训档案项失败', e);
 	}
 });
 
-const statusLabel = (status) => TRAINEE_STATUS_LABEL[status] || '';
+const statusLabel = (status) => TRAINEE_STATUS_LABEL[status]?.() || '';
 </script>
 
 <style lang="scss" scoped>
@@ -282,11 +280,20 @@ const statusLabel = (status) => TRAINEE_STATUS_LABEL[status] || '';
 	border-radius: 3rpx;
 }
 
-.list-scroll {
+.list-body {
 	flex: 1;
+	min-height: 0;
 	height: 0;
-	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
 	background: #f5f5f5;
+}
+
+.list-paging {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
 }
 
 .list-inner {
@@ -378,24 +385,14 @@ const statusLabel = (status) => TRAINEE_STATUS_LABEL[status] || '';
 	font-weight: 500;
 }
 
-.empty-tip,
-.state-tip {
+.empty-tip {
 	padding: 48rpx 0 32rpx;
 	display: flex;
 	justify-content: center;
 }
 
-.empty-tip-text,
-.state-tip-text {
+.empty-tip-text {
 	font-size: 28rpx;
 	color: #b8c1cc;
-}
-
-.state-tip-text--muted {
-	color: #d9d9d9;
-}
-
-.scroll-bottom-space {
-	height: calc(32rpx + env(safe-area-inset-bottom));
 }
 </style>

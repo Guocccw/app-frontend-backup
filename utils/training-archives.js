@@ -1,5 +1,7 @@
 /** 培训考试档案：与  learning/archives 模块对齐的通用工具 */
 
+import { $t } from '@/locale';
+
 export const ARCHIVE_PAGE_SIZE = 15;
 
 export function buildAndCondition(children = []) {
@@ -142,9 +144,9 @@ export function mapExamArchiveItem(item) {
 }
 
 export const ARCHIVE_STATUS_LABEL = {
-  not_started: '未开始',
-  in_progress: '进行中',
-  ended: '已结束',
+  not_started: () => $t('trainingRecords.statusNotStarted'),
+  in_progress: () => $t('trainingRecords.statusInProgress'),
+  ended: () => $t('trainingRecords.statusEnded'),
 };
 
 // —— 培训详情：学员列表 ——
@@ -170,9 +172,9 @@ export function mapTraineeDetailRow(item) {
 }
 
 export const TRAINEE_STATUS_LABEL = {
-  completed: '已完成',
-  in_progress: '进行中',
-  not_started: '未开始',
+  completed: () => $t('trainingRecords.traineeCompleted'),
+  in_progress: () => $t('trainingRecords.traineeInProgress'),
+  not_started: () => $t('trainingRecords.traineeNotStarted'),
 };
 
 // —— 考试详情：考生列表 ——
@@ -203,11 +205,11 @@ export function mapExamDetailRow(item) {
 }
 
 export const EXAM_DETAIL_STATUS_LABEL = {
-  passed: '合格',
-  failed: '不合格',
-  to_be_marked: '待阅卷',
-  not_participated: '未参加',
-  incomplete: '进行中',
+  passed: () => $t('trainingRecords.examPassed'),
+  failed: () => $t('trainingRecords.examFailed'),
+  to_be_marked: () => $t('trainingRecords.examToBeMarked'),
+  not_participated: () => $t('trainingRecords.examNotParticipated'),
+  incomplete: () => $t('trainingRecords.examIncomplete'),
 };
 
 /**

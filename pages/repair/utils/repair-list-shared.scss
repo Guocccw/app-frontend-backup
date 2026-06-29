@@ -1,0 +1,574 @@
+.rp-filter-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 1;
+  background-color: $appLightBgColor;
+  padding: 28rpx 24rpx 32rpx;
+  box-sizing: border-box;
+  border-radius: 0 0 24rpx 24rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.08);
+}
+
+.rp-filter-section-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 42rpx;
+  margin-bottom: 24rpx;
+}
+
+.rp-filter-tags {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  column-gap: 20rpx;
+  row-gap: 20rpx;
+}
+
+.rp-filter-tag {
+  width: 100%;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  background-color: $uni-bg-color-grey;
+  box-sizing: border-box;
+}
+
+.rp-filter-tag--active {
+  background-color: rgba($mainColor, 0.08);
+
+  .rp-filter-tag-txt {
+    color: $mainColor;
+    font-weight: 500;
+  }
+}
+
+.rp-filter-tag--hover {
+  opacity: 0.88;
+}
+
+.rp-filter-tag-txt {
+  font-size: 26rpx;
+  color: $selectColor;
+  line-height: 36rpx;
+}
+
+.rp-filter-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24rpx;
+  margin-top: 60rpx;
+}
+
+.rp-filter-btn-reset,
+.rp-filter-btn-confirm {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  box-sizing: border-box;
+}
+
+.rp-filter-btn-reset {
+  background-color: $uni-bg-color-grey;
+}
+
+.rp-filter-btn-reset--active {
+  opacity: 0.88;
+}
+
+.rp-filter-btn-reset-txt {
+  font-size: 30rpx;
+  color: $selectColor;
+  font-weight: 500;
+}
+
+.rp-filter-btn-confirm {
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
+}
+
+.rp-filter-btn-confirm--active {
+  opacity: 0.9;
+}
+
+.rp-filter-btn-confirm-txt {
+  font-size: 30rpx;
+  color: $appLightBgColor;
+  font-weight: 500;
+}
+
+.rp-header {
+  flex-shrink: 0;
+  position: relative;
+  padding-bottom: 150rpx;
+  width: 100%;
+  background: linear-gradient(
+    188deg,
+    lighten($mainColor, 8%) -2.12%,
+    rgba($mainColor, 0.35) 43.58%,
+    transparent 83.03%
+  );
+  /* 渐变延伸区不拦截下方列表点击与滚动 */
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  &--filter-open {
+    z-index: 90;
+  }
+}
+
+.rp-tabs-wrap {
+  position: relative;
+}
+
+.rp-search-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8rpx 24rpx 16rpx;
+  box-sizing: border-box;
+  gap: 16rpx;
+}
+
+.rp-search-box {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: $appLightBgColor;
+  border-radius: 100rpx;
+  padding: 4rpx 4rpx 4rpx 20rpx;
+  box-sizing: border-box;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.rp-search-icon {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 12rpx;
+}
+
+.rp-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 50rpx;
+  font-size: 28rpx;
+  color: $textColor;
+}
+
+.rp-search-ph {
+  color: $textLighterColor;
+}
+
+.rp-search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56rpx;
+  padding: 0 28rpx;
+  flex-shrink: 0;
+  border-radius: 56rpx;
+  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
+}
+
+.rp-search-btn--active {
+  opacity: 0.88;
+}
+
+.rp-search-btn-txt {
+  font-size: 26rpx;
+  color: $appLightBgColor;
+  font-weight: 500;
+}
+
+.rp-scan-wrap {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .scan-icon {
+    width: 48rpx;
+    height: 48rpx;
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
+.filter-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.rp-scan-wrap--active {
+  opacity: 0.85;
+}
+
+.rp-tabs-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 0 8rpx 0 0;
+  box-sizing: border-box;
+}
+
+.rp-tabs-scroll {
+  flex: 1;
+  min-width: 0;
+  height: 88rpx;
+}
+
+.rp-tabs-inner {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 8rpx 0 16rpx;
+  box-sizing: border-box;
+}
+
+.rp-tab {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0 28rpx;
+  height: 88rpx;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.rp-tab-txt {
+  font-size: 28rpx;
+  color: $selectColor;
+  white-space: nowrap;
+  line-height: 40rpx;
+}
+
+.rp-tab--active .rp-tab-txt {
+  // color: $textColor;
+  color: $mainColor;
+  font-weight: 600;
+}
+
+.rp-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 10rpx;
+  transform: translateX(-50%);
+  width: 70%;
+  height: 6rpx;
+  // background-color: $textColor;
+  background-color: $mainColor;
+  border-radius: 6rpx;
+}
+
+.rp-tab--hover {
+  opacity: 0.88;
+}
+
+.rp-tab-badge {
+  position: absolute;
+  top: 6rpx;
+  right: 0;
+  min-width: 36rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, $errorColor 0%, lighten($errorColor, 8%) 100%);
+  color: $appLightBgColor;
+  font-size: 20rpx;
+  line-height: 32rpx;
+  text-align: center;
+  box-shadow: 0 2rpx 8rpx rgba($errorColor, 0.35);
+}
+
+.rp-filter-btn {
+  width: 88rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rp-filter-btn--active {
+  opacity: 0.8;
+}
+
+.rp-filter-btn--open {
+  opacity: 1;
+}
+
+.rp-filter-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 80;
+  background-color: $uni-bg-color-mask;
+}
+
+.rp-list-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.rp-list-pad {
+  padding: 20rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.rp-card {
+  position: relative;
+  background-color: $appLightBgColor;
+  border-radius: 24rpx;
+  padding: 28rpx 28rpx 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
+}
+
+.rp-card:has(.rp-card-check) {
+  padding-left: 80rpx;
+}
+
+.rp-card--hover {
+  opacity: 0.96;
+}
+
+.rp-card-check {
+  position: absolute;
+  left: 24rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.rp-check-box {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid $disabledColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-color: $appLightBgColor;
+}
+
+.rp-check-box--on {
+  border-color: $mainColor;
+  background-color: $mainColor;
+}
+
+.rp-card-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.rp-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 44rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rp-card-type {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: $mainColor;
+  line-height: 36rpx;
+  font-weight: 500;
+}
+
+.rp-tag {
+  flex-shrink: 0;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.rp-tag-txt {
+  font-size: 24rpx;
+  font-weight: 500;
+  line-height: 32rpx;
+}
+
+.rp-tag--dispatch {
+  background-color: rgba($uni-color-warning, 0.12);
+
+  .rp-tag-txt {
+    color: $uni-color-warning;
+  }
+}
+
+.rp-tag--pending {
+  background-color: rgba($mainColor, 0.06);
+
+  .rp-tag-txt {
+    color: $mainColor;
+  }
+}
+
+.rp-tag--executed {
+  background-color: rgba($mainColor, 0.06);
+
+  .rp-tag-txt {
+    color: $mainColor;
+  }
+}
+
+.rp-tag--accepted {
+  background-color: $uni-bg-color-grey;
+
+  .rp-tag-txt {
+    color: $textLighterColor;
+  }
+}
+
+.rp-card-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.rp-card-row:last-child {
+  margin-bottom: 0;
+}
+
+.rp-card-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.rp-meta-item {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: $selectColor;
+  line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rp-card-divider {
+  height: 1rpx;
+  background-color: $borderLightColor;
+  margin: 20rpx 0 16rpx;
+}
+
+.rp-card-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rp-time-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.rp-time-txt {
+  font-size: 24rpx;
+  color: $textLighterColor;
+  line-height: 36rpx;
+}
+
+.rp-row-label {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: $selectColor;
+  line-height: 40rpx;
+}
+
+.rp-row-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: $textColor;
+  line-height: 40rpx;
+}
+
+.rp-empty {
+  padding-top: 40rpx;
+}
+
+.rp-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 0 8rpx;
+}
+
+.rp-load-more-txt {
+  font-size: 24rpx;
+  color: $textLighterColor;
+  line-height: 36rpx;
+}
+
+.rp-list-footer-space {
+  height: 160rpx;
+}
+
+.rp-fab {
+  position: fixed;
+  right: 32rpx;
+  bottom: calc(48rpx + env(safe-area-inset-bottom));
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 56rpx;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, lighten($mainColor, 15%) 0%, $mainColor 100%);
+  box-shadow: 0 12rpx 32rpx rgba($mainColor, 0.45);
+}
+
+.rp-fab--active {
+  transform: scale(0.96);
+  opacity: 0.95;
+}
+

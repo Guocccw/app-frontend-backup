@@ -1,6 +1,20 @@
 <template>
   <view class="scan-result-page">
-    <custom-nav-bar title="扫一扫" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <view class="device-card-wrap">
+      <custom-nav-bar title="扫一扫" bg-color="transparent" tint-color="#111111" :blur="false" />
+      <scan-device-card class="result-device-card" :title="deviceTitle" :model="equipment.model"
+        :image-url="equipment.imageUrl" :status-text="runningStatusText" :status-class="runningStatusClass" />
+      <view class="quick-card">
+        <view v-for="item in quickActions" :key="item.key" class="quick-item" hover-class="quick-item--hover"
+          :hover-stay-time="100" @tap="openQuickAction(item)">
+          <view class="quick-icon">
+            <image class="quick-icon-image" :src="item.icon" mode="aspectFit" />
+          </view>
+          <text class="quick-label">{{ item.label }}</text>
+        </view>
+      </view>
+    </view>
+
 
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="40" />
@@ -8,31 +22,7 @@
 
     <scroll-view v-else class="page-scroll" scroll-y :show-scrollbar="false">
       <view class="content-wrap">
-        <view class="device-card">
-          <view class="device-main">
-            <view class="device-title-row">
-              <text class="device-title">{{ deviceTitle }}</text>
-              <text class="status-tag" :class="`status-tag--${runningStatusClass}`">{{ runningStatusText }}</text>
-            </view>
-            <text class="device-model">设备型号：{{ equipment.model || '--' }}</text>
-          </view>
-          <image class="device-image" :src="equipment.imageUrl || fallbackImage" mode="aspectFill" />
-        </view>
-
-        <view class="quick-card">
-          <view v-for="item in quickActions" :key="item.key" class="quick-item" hover-class="quick-item--hover"
-            :hover-stay-time="100" @tap="showPending(item.label)">
-            <view class="quick-icon">
-              <u-icon :name="item.icon" size="44rpx" color="#1677ff" />
-            </view>
-            <text class="quick-label">{{ item.label }}</text>
-          </view>
-        </view>
-
-        <view class="section-head">
-          <view class="section-bar" />
-          <text class="section-title">设备信息</text>
-        </view>
+        <scan-section-head title="设备信息" />
         <view class="info-card">
           <view v-for="item in infoRows" :key="item.key" class="info-row">
             <text class="info-label">{{ item.label }}</text>
@@ -41,10 +31,7 @@
           </view>
         </view>
 
-        <view class="section-head">
-          <view class="section-bar" />
-          <text class="section-title">设备任务</text>
-        </view>
+        <scan-section-head title="设备任务" />
         <view class="task-card">
           <view v-for="item in taskRows" :key="item.key" class="task-row" hover-class="task-row--hover"
             :hover-stay-time="100" @tap="openTask(item)">
@@ -58,9 +45,9 @@
       </view>
     </scroll-view>
 
-    <view class="scan-fab" hover-class="scan-fab--hover" :hover-stay-time="100" @tap="scanAgain">
+    <!-- <view class="scan-fab" hover-class="scan-fab--hover" :hover-stay-time="100" @tap="scanAgain">
       <u-icon name="scan" color="#ffffff" size="48rpx" />
-    </view>
+    </view> -->
   </view>
 </template>
 
@@ -69,10 +56,15 @@ import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import ScanDeviceCard from './components/scan-device-card.vue';
+import ScanSectionHead from './components/scan-section-head.vue';
+import { buildScanDeviceQuery } from './utils/scan-device.js';
 
 const userStore = userInfoStore();
-const fallbackImage = '/static/image/image.png';
+const SCAN_RESULT_PATROL_REFRESH_KEY = 'scanResultPatrolNeedRefresh';
+const SCAN_RESULT_MAINTENANCE_REFRESH_KEY = 'scanResultMaintenanceNeedRefresh';
 const loading = ref(true);
+const hasShownOnce = ref(false);
 const currentCode = ref('');
 const runningStatus = ref('');
 const stas = ref({});
@@ -88,11 +80,13 @@ const equipment = reactive({
   raw: null,
 });
 
-const quickActions = [
-  { key: 'inspection', label: '快速巡检', icon: 'scan' },
-  { key: 'maintenance', label: '快速保养', icon: 'setting' },
-  { key: 'repair', label: '快速报修', icon: 'edit-pen' },
+const QUICK_ACTIONS = [
+  { key: 'inspection', label: '快速巡检', icon: '/static/image/mine/scan/quick-inspection.png', url: '/pages/mine/scan/quick-inspection' },
+  { key: 'maintenance', label: '快速保养', icon: '/static/image/mine/scan/quick-maintenance.png', url: '/pages/mine/scan/quick-maintenance' },
+  { key: 'repair', label: '快速报修', icon: '/static/image/mine/scan/quick-repair.png', url: '/pages/mine/scan/quick-repair' },
 ];
+
+const quickActions = computed(() => QUICK_ACTIONS.filter(canShowQuickAction));
 
 const deviceTitle = computed(() => {
   if (!equipment.code && !equipment.name) return '--';
@@ -106,32 +100,38 @@ const runningStatusText = computed(() => {
 
 const runningStatusClass = computed(() => (runningStatusText.value === '停止' ? 'stop' : 'run'));
 
-const infoRows = computed(() => [
-  {
-    key: 'patrol',
-    label: '最近巡检',
-    person: pickFirst(stas.value, ['latestPatrolPerson', 'latestPatrolAccountName', 'patrolPerson', 'patrolAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestPatrolTime', 'latestPatrolDate', 'patrolTime'])),
-  },
-  {
-    key: 'maint',
-    label: '最近保养',
-    person: pickFirst(stas.value, ['latestMaintPerson', 'latestMaintAccountName', 'maintPerson', 'maintAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestMaintTime', 'latestMaintDate', 'maintTime'])),
-  },
-  {
-    key: 'bug',
-    label: '最近隐患',
-    person: pickFirst(stas.value, ['latestBugPerson', 'latestBugAccountName', 'bugPerson', 'bugAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestBugTime', 'latestBugDate', 'bugTime'])),
-  },
-  {
-    key: 'repair',
-    label: '最近维修',
-    person: pickFirst(stas.value, ['latestRepairPerson', 'latestRepairAccountName', 'repairPerson', 'repairAccountName']),
-    time: formatDateTime(pickFirst(stas.value, ['latestRepairTime', 'latestRepairDate', 'repairTime'])),
-  },
-]);
+const infoRows = computed(() => {
+  const patrolData = stas.value.patrolData || {};
+  const taskMap = stas.value.taskForStatusStatisMap || {};
+  const bugMap = stas.value.bugReportForStatusStatisMap || {};
+
+  return [
+    {
+      key: 'patrol',
+      label: '最近巡检',
+      person: patrolData.lastActualPatrolMan || '',
+      time: formatDateTime(patrolData.lastPatrolTime),
+    },
+    {
+      key: 'maint',
+      label: '最近保养',
+      person: readByPath(taskMap, 'lastMaintTaskExecutorAccount.personName') || '',
+      time: formatDateTime(taskMap.lastMaintTaskEndDate),
+    },
+    {
+      key: 'bug',
+      label: '最近隐患',
+      person: readByPath(bugMap, 'finderAccount.personName') || '',
+      time: formatDateTime(bugMap.lastFindDate),
+    },
+    {
+      key: 'repair',
+      label: '最近维修',
+      person: readByPath(taskMap, 'lastInspectTaskExecutorAccount.personName') || '',
+      time: formatDateTime(taskMap.lastInspectTaskEndDate),
+    },
+  ];
+});
 
 const taskRows = computed(() => [
   { key: 'inspection', label: '巡检任务', count: toNumber(pickFirst(pendingNums.value, ['inspectTaskNum', 'patrolTaskNum', 'inspectionTaskNum'])), url: '/pages/stat-analysis/inspection-list' },
@@ -146,6 +146,14 @@ onLoad(options => {
     return;
   }
   loadByCode(code);
+});
+
+onShow(() => {
+  if (!hasShownOnce.value) {
+    hasShownOnce.value = true;
+    return;
+  }
+  refreshAfterQuickAction();
 });
 
 async function loadByCode(code) {
@@ -189,14 +197,60 @@ async function loadExtraData() {
   }
 }
 
+async function refreshAfterQuickAction() {
+  const refreshInfo = readQuickActionRefreshInfo();
+  if (!refreshInfo || !equipment.id) return;
+  if (refreshInfo.id && String(refreshInfo.id) !== String(equipment.id)) {
+    removeQuickActionRefreshKeys();
+    return;
+  }
+  removeQuickActionRefreshKeys();
+  await loadExtraData();
+}
+
+function readQuickActionRefreshInfo() {
+  return readRefreshInfo(SCAN_RESULT_PATROL_REFRESH_KEY) || readRefreshInfo(SCAN_RESULT_MAINTENANCE_REFRESH_KEY);
+}
+
+function readRefreshInfo(key) {
+  const value = uni.getStorageSync(key);
+  if (!value) return null;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch (error) {
+      return {};
+    }
+  }
+  return value;
+}
+
+function removeQuickActionRefreshKeys() {
+  uni.removeStorageSync(SCAN_RESULT_PATROL_REFRESH_KEY);
+  uni.removeStorageSync(SCAN_RESULT_MAINTENANCE_REFRESH_KEY);
+}
+
 function buildStasParams() {
+  const { startDate, endDate } = buildStasDateRange();
+  // 与旧版 eqttask.js / comprehensiveStas 契约一致：用 levelCode 定位设备树节点，不传 id/eqtId
   return {
-    id: equipment.id,
-    eqtId: equipment.id,
-    orgId: equipment.orgId || getOrgId(),
+    levelCode: equipment.levelCode,
+    additionFlag: true,
     nodeType: 'EQT',
-    levelCode: equipment.levelCode || null,
-    hasChild: false,
+    hasChild: true,
+    startDate,
+    endDate,
+    orgId: getOrgId() || equipment.orgId,
+  };
+}
+
+// 统计周期取当年 1 月 1 日至今，避免旧版写死 2021 测试区间导致查不到数据
+function buildStasDateRange() {
+  const now = new Date();
+  const year = now.getFullYear();
+  return {
+    startDate: new Date(year, 0, 1, 0, 0, 0, 0).getTime(),
+    endDate: new Date(year, now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime(),
   };
 }
 
@@ -221,7 +275,7 @@ function setEquipment(row) {
   equipment.id = String(pickFirst(row, ['id', 'equipmentId', 'eqtId']) || '');
   equipment.code = String(pickFirst(row, ['code', 'equipmentCode', 'eqtCode', 'uuid']) || '');
   equipment.name = String(pickFirst(row, ['name', 'equipmentName', 'eqtName']) || '');
-  equipment.model = stringifyLabel(pickFirst(row, ['model', 'spec', 'equipmentModel.name', 'equipmentModel', 'modelNo']));
+  equipment.model = String(pickFirst(row, ['equipmentModel.code', 'eqt.equipmentModel.code']) || '');
   equipment.levelCode = String(pickFirst(row, ['levelCode', 'factoryObject.levelCode', 'area.levelCode']) || '');
   equipment.orgId = String(pickFirst(row, ['orgId', 'org.id', 'orgUnit.id']) || getOrgId() || '');
   equipment.imageUrl = resolveImageUrl(row);
@@ -244,31 +298,43 @@ function resetData() {
   });
 }
 
-function scanAgain() {
-  uni.scanCode({
-    scanType: ['qrCode', 'barCode'],
-    success: res => {
-      const code = String(res.result || '').trim();
-      if (!code) return;
-      if (/signature/i.test(code)) {
-        uni.showToast({ title: '签名流程暂未接入', icon: 'none' });
-        return;
-      }
-      loadByCode(code);
-    },
-    fail: error => {
-      if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
-      }
-    },
+// function scanAgain() {
+//   uni.scanCode({
+//     scanType: ['qrCode', 'barCode'],
+//     success: res => {
+//       const code = String(res.result || '').trim();
+//       if (!code) return;
+//       if (/signature/i.test(code)) {
+//         uni.showToast({ title: '签名流程暂未接入', icon: 'none' });
+//         return;
+//       }
+//       loadByCode(code);
+//     },
+//     fail: error => {
+//       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
+//         uni.showToast({ title: error.errMsg, icon: 'none' });
+//       }
+//     },
+//   });
+// }
+
+function openQuickAction(item) {
+  if (!canShowQuickAction(item)) {
+    uni.showToast({ title: '暂无操作权限', icon: 'none' });
+    return;
+  }
+  const query = buildScanDeviceQuery(equipment, currentCode.value, runningStatusText.value);
+  uni.navigateTo({
+    url: query ? `${item.url}?${query}` : item.url,
+    fail: () => uni.showToast({ title: '页面打开失败', icon: 'none' }),
   });
 }
 
-function showPending(label) {
-  uni.showToast({ title: `${label}暂未开放`, icon: 'none' });
-}
-
 function openTask(item) {
+  if (item.key === 'inspection' && item.count <= 0) {
+    uni.showToast({ title: '没有可执行的巡检任务！', icon: 'none' });
+    return;
+  }
   const keyword = encodeURIComponent(equipment.code || currentCode.value);
   const url = item.key === 'inspection'
     ? `${item.url}?keyword=${keyword}`
@@ -277,6 +343,27 @@ function openTask(item) {
     url,
     fail: () => uni.showToast({ title: '页面打开失败', icon: 'none' }),
   });
+}
+
+function canShowQuickAction(item) {
+  if (item.key !== 'inspection') return true;
+  return hasMenuNo('opPatrolTask');
+}
+
+function hasMenuNo(menuNo) {
+  const rows = Array.isArray(userStore.menuPermissions) && userStore.menuPermissions.length
+    ? userStore.menuPermissions
+    : readStorageObject('menuPermissions');
+  if (!Array.isArray(rows) || !rows.length) return true;
+  return rows.some(row => menuNodeHasMenuNo(row, menuNo));
+}
+
+function menuNodeHasMenuNo(node, menuNo) {
+  if (!node || typeof node !== 'object') return false;
+  const data = node.data || {};
+  if (String(node.menuNo || data.menuNo || node.id || data.id || '') === menuNo) return true;
+  const children = node.children || data.children || [];
+  return Array.isArray(children) && children.some(child => menuNodeHasMenuNo(child, menuNo));
 }
 
 function toastAndBack(title) {
@@ -338,6 +425,7 @@ function stringifyLabel(value) {
 
 function resolveImageUrl(row) {
   const direct = pickFirst(row, [
+    'photo.attachments.0.url',
     'imageUrl',
     'picUrl',
     'photoUrl',
@@ -350,7 +438,9 @@ function resolveImageUrl(row) {
     'image.url',
   ]);
   if (direct) return buildOssDownloadUrl(direct);
+  // 设备图片优先取 photo.attachments[0].no，经 OSS 下载前缀拼成可展示 URL
   const no = pickFirst(row, [
+    'photo.attachments.0.no',
     'attachmentPackage.attachments.0.no',
     'images.attachments.0.no',
     'imagePackage.attachments.0.no',
@@ -399,12 +489,18 @@ function readStorageObject(key) {
 <style lang="scss" scoped>
 .scan-result-page {
   min-height: 100vh;
-  background:
-    linear-gradient(180deg, #dceeff 0%, rgba(238, 243, 247, 0) 300rpx),
-    $appBgColor;
+  // background-color: $appBgColor;
   box-sizing: border-box;
   font-family: "PingFang SC", sans-serif;
   overflow: hidden;
+  background: url('/static/image/mine/scan/background.png') no-repeat center center;
+  background-size: 100% auto;
+  background-position: top center;
+}
+
+.device-card-wrap {
+  padding: 0 24rpx 24rpx;
+  box-sizing: border-box;
 }
 
 .loading-wrap {
@@ -415,101 +511,24 @@ function readStorageObject(key) {
 }
 
 .page-scroll {
-  height: calc(100vh - 88rpx);
+  height: calc(100vh - 542rpx);
   box-sizing: border-box;
 }
 
 .content-wrap {
-  padding: 24rpx 24rpx 150rpx;
+  min-height: 100%;
+  padding: 24rpx 24rpx 160rpx;
   box-sizing: border-box;
+  background-color: #EEF3F9;
+  border-radius: 14rpx 14rpx 0 0;
 }
 
-.device-card,
 .quick-card,
 .info-card,
 .task-card {
   background-color: #ffffff;
   border-radius: 14rpx;
   box-shadow: 0 6rpx 18rpx rgba(31, 67, 124, 0.08);
-}
-
-.device-card {
-  min-height: 172rpx;
-  padding: 34rpx 24rpx 28rpx 40rpx;
-  display: flex;
-  align-items: center;
-  box-sizing: border-box;
-  background:
-    linear-gradient(154deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 250, 255, 0.98) 58%, rgba(232, 243, 255, 0.94) 100%),
-    #ffffff;
-}
-
-.device-main {
-  flex: 1;
-  min-width: 0;
-  padding-right: 24rpx;
-  box-sizing: border-box;
-}
-
-.device-title-row {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.device-title {
-  min-width: 0;
-  max-width: 360rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: #111111;
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 44rpx;
-}
-
-.status-tag {
-  min-width: 64rpx;
-  height: 36rpx;
-  margin-left: 16rpx;
-  padding: 0 12rpx;
-  border-radius: 4rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24rpx;
-  line-height: 36rpx;
-  box-sizing: border-box;
-}
-
-.status-tag--run {
-  color: #1677ff;
-  background: rgba(22, 119, 255, 0.12);
-}
-
-.status-tag--stop {
-  color: #ff4d4f;
-  background: rgba(255, 77, 79, 0.12);
-}
-
-.device-model {
-  display: block;
-  margin-top: 10rpx;
-  color: #333333;
-  font-size: 24rpx;
-  line-height: 34rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.device-image {
-  width: 104rpx;
-  height: 104rpx;
-  border-radius: 4rpx;
-  background: #eef3f7;
-  flex-shrink: 0;
 }
 
 .quick-card {
@@ -541,33 +560,16 @@ function readStorageObject(key) {
   justify-content: center;
 }
 
+.quick-icon-image {
+  width: 54rpx;
+  height: 54rpx;
+}
+
 .quick-label {
   margin-top: 12rpx;
   color: #333333;
   font-size: 24rpx;
   line-height: 34rpx;
-}
-
-.section-head {
-  height: 96rpx;
-  display: flex;
-  align-items: center;
-}
-
-.section-bar {
-  width: 6rpx;
-  height: 30rpx;
-  border-radius: 3rpx;
-  background: #1677ff;
-  flex-shrink: 0;
-}
-
-.section-title {
-  margin-left: 12rpx;
-  color: #111111;
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 44rpx;
 }
 
 .info-card {
@@ -605,12 +607,15 @@ function readStorageObject(key) {
   flex: 1;
   min-width: 0;
   color: #999999;
-  font-size: 28rpx;
+  font-size: 26rpx;
   line-height: 40rpx;
-  text-align: right;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-family: "SFMono";
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  text-align: right;
 }
 
 .task-card {
@@ -650,22 +655,22 @@ function readStorageObject(key) {
   box-sizing: border-box;
 }
 
-.scan-fab {
-  position: fixed;
-  right: 66rpx;
-  bottom: calc(66rpx + env(safe-area-inset-bottom));
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 56rpx;
-  background: #3d91ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 10rpx 22rpx rgba(22, 119, 255, 0.32);
-  z-index: 50;
-}
+// .scan-fab {
+//   position: fixed;
+//   right: 66rpx;
+//   bottom: calc(66rpx + env(safe-area-inset-bottom));
+//   width: 112rpx;
+//   height: 112rpx;
+//   border-radius: 56rpx;
+//   background: #3d91ff;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   box-shadow: 0 10rpx 22rpx rgba(22, 119, 255, 0.32);
+//   z-index: 50;
+// }
 
-.scan-fab--hover {
-  opacity: 0.88;
-}
+// .scan-fab--hover {
+//   opacity: 0.88;
+// }
 </style>

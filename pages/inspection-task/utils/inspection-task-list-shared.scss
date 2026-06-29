@@ -1,0 +1,161 @@
+// 列表左右留白一致，与统计/维修列表页对齐
+.it-card-list {
+  padding: 0 24rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.it-card {
+  position: relative;
+  margin-bottom: 20rpx;
+  border-radius: 24rpx;
+  background-color: $appLightBgColor;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
+}
+
+.it-card--selectable {
+  padding-left: 72rpx;
+}
+
+.it-card--hover {
+  opacity: 0.96;
+}
+
+.it-card-check {
+  position: absolute;
+  left: 24rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.it-card-check-box {
+  width: 32rpx;
+  height: 32rpx;
+  border: 2rpx solid $disabledColor;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-color: $appLightBgColor;
+}
+
+.it-card-check-box--checked {
+  border-color: $mainColor;
+  background-color: $mainColor;
+}
+
+.it-card-check-mark {
+  font-size: 20rpx;
+  color: $appLightBgColor;
+  line-height: 1;
+}
+
+.it-card-content {
+  padding: 28rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.it-card-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.it-card-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 44rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it-card-tag {
+  flex-shrink: 0;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  background: #00b7ff1f;
+}
+
+.it-card-tag-txt {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #00b7ff;
+  line-height: 32rpx;
+  white-space: nowrap;
+}
+
+.it-card-divider {
+  height: 1rpx;
+  margin: 20rpx 0 16rpx;
+  background: linear-gradient(
+    90deg,
+    rgba(230, 234, 240, 0) 0%,
+    $borderLightColor 50%,
+    rgba(230, 234, 240, 0) 100%
+  );
+}
+
+.it-card-body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.it-card-rows {
+  flex: 1;
+  min-width: 0;
+}
+
+.it-card-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 8rpx;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.it-card-row-label {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: $selectColor;
+  line-height: 38rpx;
+}
+
+.it-card-row-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  color: $selectColor;
+  line-height: 38rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.it-card-arrow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32rpx;
+  align-self: center;
+}
+

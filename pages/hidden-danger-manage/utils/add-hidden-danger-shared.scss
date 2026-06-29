@@ -1,0 +1,392 @@
+.hda-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.hda-content {
+  padding: 24rpx 24rpx 0;
+  box-sizing: border-box;
+}
+
+.hda-section {
+  background-color: $appLightBgColor;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.hda-section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.hda-section-head--hover {
+  opacity: 0.92;
+}
+
+.hda-section-title-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.hda-section-bar {
+  width: 6rpx;
+  height: 28rpx;
+  border-radius: 4rpx;
+  background-color: $mainColor;
+  flex-shrink: 0;
+}
+
+.hda-section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 44rpx;
+}
+
+.hda-section-body {
+  padding: 0 24rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.hda-fields-after-equipment--locked {
+  opacity: 0.55;
+}
+
+.hda-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 96rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid $borderLightColor;
+  box-sizing: border-box;
+}
+
+.hda-field--hover {
+  opacity: 0.92;
+}
+
+.hda-field--equipment {
+  align-items: center;
+}
+
+.hda-field--block {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16rpx;
+}
+
+.hda-field-label-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hda-required {
+  font-size: 28rpx;
+  color: $errorColor;
+  line-height: 40rpx;
+  margin-right: 4rpx;
+}
+
+.hda-field-label {
+  font-size: 28rpx;
+  color: $selectColor;
+  line-height: 40rpx;
+}
+
+.hda-field-label--block {
+  color: $textColor;
+}
+
+.hda-recording-tip {
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: $mainColor;
+  line-height: 40rpx;
+}
+
+.hda-field-value-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16rpx;
+}
+
+.hda-field-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hda-field-placeholder {
+  font-size: 28rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+  text-align: right;
+}
+
+.hda-field-value--filled {
+  color: $textColor;
+}
+
+.hda-scan-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hda-scan-btn--hover {
+  opacity: 0.85;
+}
+
+.hda-scan-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.hda-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 40rpx;
+  text-align: right;
+}
+
+.hda-input-ph,
+.hda-textarea-ph {
+  color: $textLighterColor;
+  font-size: 28rpx;
+}
+
+.hda-symptom-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  width: 100%;
+}
+
+.hda-symptom-input {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  background-color: $uni-bg-color-grey;
+  box-sizing: border-box;
+}
+
+.hda-textarea {
+  width: 100%;
+  min-height: 160rpx;
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 44rpx;
+  box-sizing: border-box;
+}
+
+.hda-media-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.hda-media-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+}
+
+.hda-media-btn--hover {
+  opacity: 0.9;
+}
+
+.hda-media-btn-txt {
+  font-size: 26rpx;
+  color: $mainColor;
+  line-height: 36rpx;
+}
+
+.hda-audio {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 72rpx;
+  margin-top: 16rpx;
+  padding: 0 20rpx 0 24rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+  box-sizing: border-box;
+}
+
+.hda-audio-wave {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 6rpx;
+  flex: 1;
+  min-width: 0;
+  height: 36rpx;
+}
+
+.hda-audio-bar {
+  width: 6rpx;
+  border-radius: 4rpx;
+  background-color: $mainColor;
+  opacity: 0.85;
+}
+
+.hda-audio-duration {
+  font-size: 26rpx;
+  color: $mainColor;
+  margin: 0 16rpx;
+  flex-shrink: 0;
+}
+
+.hda-audio-play {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background-color: $mainColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hda-audio-del {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.hda-images {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.hda-image-wrap {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+}
+
+.hda-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  background-color: $uni-bg-color-hover;
+}
+
+.hda-image-del {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background-color: $uni-bg-color-mask;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hda-scroll-bottom {
+  height: 32rpx;
+}
+
+.hda-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24rpx;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background-color: $appLightBgColor;
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+.hda-footer-btn {
+  height: 88rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.hda-footer-btn--ghost {
+  flex: 0 0 200rpx;
+  background-color: $appLightBgColor;
+  border: 2rpx solid $borderLightColor;
+}
+
+.hda-footer-btn--primary {
+  flex: 1;
+  background-color: $mainColor;
+}
+
+.hda-footer-btn--full {
+  flex: 1;
+}
+
+.hda-footer-btn--disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.hda-footer-btn--active {
+  opacity: 0.92;
+}
+
+.hda-footer-btn-txt {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: $appLightBgColor;
+  line-height: 44rpx;
+}
+
+.hda-footer-btn-txt--ghost {
+  color: $selectColor;
+  font-weight: 500;
+}

@@ -1,25 +1,25 @@
 <template>
 	<view class="page">
-		<custom-nav-bar title="培训考试档案" :show-back="true" bg-color="#ffffff" :blur="false" />
+		<custom-nav-bar :title="$t('trainingRecords.pageTitle')" :show-back="true" bg-color="#ffffff" :blur="false" />
 
 		<view class="archive-panel">
 			<view class="panel-head">
-				<text class="panel-title">档案统计</text>
+				<text class="panel-title">{{ $t('trainingRecords.archiveStats') }}</text>
 				<view class="panel-action" hover-class="panel-action--active" @tap="toggleMonthly">
-					<text class="panel-action-text">{{ monthlyMode ? '切换全部统计' : '切换当月统计' }}</text>
+					<text class="panel-action-text">{{ monthlyMode ? $t('trainingRecords.switchAllStats') : $t('trainingRecords.switchMonthlyStats') }}</text>
 				</view>
 			</view>
 			<view class="stats-grid">
 				<view class="stat-block">
-					<text class="stat-label">培训总数</text>
+					<text class="stat-label">{{ $t('trainingRecords.trainTotal') }}</text>
 					<text class="stat-value">{{ topData.courseTaskNum || 0 }}</text>
 				</view>
 				<view class="stat-block">
-					<text class="stat-label">课程总数</text>
+					<text class="stat-label">{{ $t('trainingRecords.courseTotal') }}</text>
 					<text class="stat-value">{{ Number(Number(topData.courseNum || 0).toFixed(0)) }}</text>
 				</view>
 				<view class="stat-block">
-					<text class="stat-label">考试总数</text>
+					<text class="stat-label">{{ $t('trainingRecords.examTotal') }}</text>
 					<text class="stat-value">{{ Number(Number(topData.trainExamTaskNum || 0).toFixed(0)) }}</text>
 				</view>
 			</view>
@@ -35,81 +35,120 @@
 
 		<view class="tabs">
 			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'train' }" @tap="onTabTap('train')">
-				<text class="tab-text">培训统计</text>
+				<text class="tab-text">{{ $t('trainingRecords.tabTrainStats') }}</text>
 			</view>
 			<view class="tab-item" :class="{ 'tab-item--active': activeTab === 'exam' }" @tap="onTabTap('exam')">
-				<text class="tab-text">考试统计</text>
+				<text class="tab-text">{{ $t('trainingRecords.tabExamStats') }}</text>
 			</view>
 		</view>
 
-		<!-- 仅 Tab 下列表区域可滚动、下拉刷新与上拉加载 -->
-		<scroll-view class="list-scroll" scroll-y :show-scrollbar="false" refresher-enabled
-			:refresher-triggered="isRefreshing" @refresherrefresh="onRefresh" @refresherrestore="onRefreshRestore"
-			@scrolltolower="loadMore">
-			<view class="list-inner">
-				<view v-for="item in displayList" :key="item.id" class="archive-card" hover-class="archive-card--active"
-					@tap="onArchiveCardTap(item)">
-					<view class="card-top">
-						<text class="card-title">{{ item.title }}</text>
-						<view class="status-tag" :class="'status-tag--' + item.status">{{ statusText(item.status) }}</view>
-					</view>
-					<text class="card-range">{{ item.dateRange }}</text>
-					<view v-if="activeTab === 'train'" class="card-metrics">
-						<view class="metric-col">
-							<text class="metric-label">总人数</text>
-							<text class="metric-num">{{ item.totalPeople }}</text>
+		<view class="list-body">
+			<z-paging
+				v-if="listReady && activeTab === 'train'"
+				ref="trainPagingRef"
+				v-model="trainList"
+				class="list-paging"
+				:fixed="false"
+				:auto="true"
+				:default-page-size="pageSize"
+				:safe-area-inset-bottom="true"
+				:empty-view-fixed="true"
+				:empty-view-text="$t('common.noData')"
+				:loading-more-default-text="$t('common.loadingMore')"
+				:loading-more-no-more-text="$t('common.noMore')"
+				@query="queryTrainList"
+			>
+				<view class="list-inner">
+					<view v-for="item in trainList" :key="item.id" class="archive-card" hover-class="archive-card--active"
+						@tap="onArchiveCardTap(item)">
+						<view class="card-top">
+							<text class="card-title">{{ item.title }}</text>
+							<view class="status-tag" :class="'status-tag--' + item.status">{{ statusText(item.status) }}</view>
 						</view>
-						<view class="metric-col">
-							<text class="metric-label">已完成人数</text>
-							<text class="metric-num">{{ formatDonePeople(item) }}</text>
-						</view>
-						<view class="metric-col">
-							<text class="metric-label">完成率</text>
-							<text class="metric-num" :class="{ 'metric-num--rate': item.rate != null }">{{ formatRateText(item.rate)
-							}}</text>
-						</view>
-					</view>
-					<view v-else class="card-metrics card-metrics--exam">
-						<view class="metric-col metric-col--exam">
-							<text class="metric-label metric-label--exam-top">总人数</text>
-							<text class="metric-num metric-num--exam">{{ item.totalPeople }}</text>
-						</view>
-						<view class="metric-col metric-col--exam">
-							<text class="metric-label metric-label--exam-top">已完成人数</text>
-							<text class="metric-num metric-num--exam">{{ formatDonePeople(item) }}</text>
-						</view>
-						<view class="metric-col metric-col--exam">
-							<text class="metric-label metric-label--exam-top">平均分</text>
-							<text class="metric-num metric-num--exam">{{ item.avgScore }}</text>
-						</view>
-						<view class="metric-col metric-col--exam">
-							<text class="metric-label metric-label--exam-top">完成率</text>
-							<text class="metric-num metric-num--exam" :class="{ 'metric-num--rate': item.completionRate != null }">{{
-								formatRateText(item.completionRate) }}</text>
-						</view>
-						<view class="metric-col metric-col--exam">
-							<text class="metric-label metric-label--exam-top">合格率</text>
-							<text class="metric-num metric-num--exam" :class="{ 'metric-num--rate': item.passRate != null }">{{
-								formatRateText(item.passRate) }}</text>
+						<text class="card-range">{{ item.dateRange }}</text>
+						<view class="card-metrics">
+							<view class="metric-col">
+								<text class="metric-label">{{ $t('trainingRecords.totalPeople') }}</text>
+								<text class="metric-num">{{ item.totalPeople }}</text>
+							</view>
+							<view class="metric-col">
+								<text class="metric-label">{{ $t('trainingRecords.donePeople') }}</text>
+								<text class="metric-num">{{ formatDonePeople(item) }}</text>
+							</view>
+							<view class="metric-col">
+								<text class="metric-label">{{ $t('trainingRecords.completionRate') }}</text>
+								<text class="metric-num" :class="{ 'metric-num--rate': item.rate != null }">{{ formatRateText(item.rate)
+								}}</text>
+							</view>
 						</view>
 					</view>
 				</view>
-				<view v-if="!listLoading && !displayList.length" class="empty-tip">
-					<text class="empty-tip-text">暂无数据</text>
+			</z-paging>
+
+			<z-paging
+				v-if="listReady && activeTab === 'exam'"
+				ref="examPagingRef"
+				v-model="examList"
+				class="list-paging"
+				:fixed="false"
+				:auto="true"
+				:default-page-size="pageSize"
+				:safe-area-inset-bottom="true"
+				:empty-view-fixed="true"
+				:empty-view-text="$t('common.noData')"
+				:loading-more-default-text="$t('common.loadingMore')"
+				:loading-more-no-more-text="$t('common.noMore')"
+				@query="queryExamList"
+			>
+				<view class="list-inner">
+					<view v-for="item in examList" :key="item.id" class="archive-card" hover-class="archive-card--active"
+						@tap="onArchiveCardTap(item)">
+						<view class="card-top">
+							<text class="card-title">{{ item.title }}</text>
+							<view class="status-tag" :class="'status-tag--' + item.status">{{ statusText(item.status) }}</view>
+						</view>
+						<text class="card-range">{{ item.dateRange }}</text>
+						<view class="card-metrics card-metrics--exam">
+							<view class="metric-col metric-col--exam">
+								<text class="metric-label metric-label--exam-top">{{ $t('trainingRecords.totalPeople') }}</text>
+								<text class="metric-num metric-num--exam">{{ item.totalPeople }}</text>
+							</view>
+							<view class="metric-col metric-col--exam">
+								<text class="metric-label metric-label--exam-top">{{ $t('trainingRecords.donePeople') }}</text>
+								<text class="metric-num metric-num--exam">{{ formatDonePeople(item) }}</text>
+							</view>
+							<view class="metric-col metric-col--exam">
+								<text class="metric-label metric-label--exam-top">{{ $t('trainingRecords.avgScore') }}</text>
+								<text class="metric-num metric-num--exam">{{ item.avgScore }}</text>
+							</view>
+							<view class="metric-col metric-col--exam">
+								<text class="metric-label metric-label--exam-top">{{ $t('trainingRecords.completionRate') }}</text>
+								<text class="metric-num metric-num--exam" :class="{ 'metric-num--rate': item.completionRate != null }">{{
+									formatRateText(item.completionRate) }}</text>
+							</view>
+							<view class="metric-col metric-col--exam">
+								<text class="metric-label metric-label--exam-top">{{ $t('trainingRecords.passRate') }}</text>
+								<text class="metric-num metric-num--exam" :class="{ 'metric-num--rate': item.passRate != null }">{{
+									formatRateText(item.passRate) }}</text>
+							</view>
+						</view>
+					</view>
 				</view>
-			</view>
-			<view class="scroll-bottom-space" />
-		</scroll-view>
+			</z-paging>
+		</view>
 	</view>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, nextTick } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
+	ARCHIVE_PAGE_SIZE,
 	ARCHIVE_STATUS_LABEL,
-	fetchArchivePage,
+	buildAndCondition,
+	buildOrgBaseChildren,
 	formatRateText,
 	mapExamArchiveItem,
 	mapTrainArchiveItem,
@@ -125,26 +164,104 @@ const topData = ref({});
 
 const trainList = ref([]);
 const examList = ref([]);
-const displayList = computed(() => (activeTab.value === 'train' ? trainList.value : examList.value));
+const listReady = ref(false);
+const trainPagingRef = ref(null);
+const examPagingRef = ref(null);
+const pageSize = ARCHIVE_PAGE_SIZE;
 
 const searchPlaceholder = computed(() =>
-	activeTab.value === 'train' ? '请输入培训名称' : '请输入考试名称'
+	activeTab.value === 'train'
+		? $t('trainingRecords.searchTrainPh')
+		: $t('trainingRecords.searchExamPh')
 );
 
-const trainPage = ref(0);
-const examPage = ref(0);
-const trainNoMore = ref(false);
-const examNoMore = ref(false);
-const listLoading = ref(false);
-const loadMoreLoading = ref(false);
-const isRefreshing = ref(false);
+function buildListRequest(pageNo, pageSizeParam, tab) {
+	return {
+		page: {
+			orders: [{ property: 'id', direction: 'DESC' }],
+			page: pageNo - 1,
+			size: pageSizeParam || pageSize,
+		},
+		condition: buildAndCondition(
+			buildOrgBaseChildren(orgId.value, (() => {
+				const k = keyword.value.trim();
+				if (!k) return [];
+				const property = tab === 'train' ? 'taskName' : 'examName';
+				return [{ property, value: [k], operator: 'LIKE', connect: 'SINGLE', children: null }];
+			})())
+		),
+		addition: null,
+	};
+}
 
-const buildSearchChildren = () => {
-	const k = keyword.value.trim();
-	if (!k) return [];
-	const property = activeTab.value === 'train' ? 'taskName' : 'examName';
-	return [{ property, value: [k], operator: 'LIKE', connect: 'SINGLE', children: null }];
-};
+function getActivePagingRef() {
+	return activeTab.value === 'train' ? trainPagingRef.value : examPagingRef.value;
+}
+
+function completePaging(pagingRef, rows, total) {
+	const paging = pagingRef.value;
+	if (!paging) return;
+	if (total >= 0 && typeof paging.completeByTotal === 'function') {
+		paging.completeByTotal(rows, total);
+		return;
+	}
+	if (typeof paging.complete === 'function') {
+		paging.complete(rows);
+	}
+}
+
+function reloadPaging() {
+	nextTick(() => {
+		const paging = getActivePagingRef();
+		if (paging && typeof paging.reload === 'function') {
+			paging.reload().catch(() => {});
+		}
+	});
+}
+
+async function queryTrainList(pageNo, pageSizeParam) {
+	if (!orgId.value) {
+		trainPagingRef.value?.complete([]);
+		return;
+	}
+	try {
+		if (pageNo === 1) {
+			fetchArchivesOverView();
+		}
+		const res = await API.trainingRecords.findArchivesCourseTask(
+			buildListRequest(pageNo, pageSizeParam, 'train')
+		);
+		if (res.status !== 'success') throw new Error('request failed');
+		const rows = (res.data || []).map(mapTrainArchiveItem);
+		const total = res.pageable?.totalElements ?? -1;
+		completePaging(trainPagingRef, rows, total);
+	} catch (e) {
+		uni.showToast({ title: $t('trainingRecords.trainListLoadFail'), icon: 'none' });
+		trainPagingRef.value?.complete(false);
+	}
+}
+
+async function queryExamList(pageNo, pageSizeParam) {
+	if (!orgId.value) {
+		examPagingRef.value?.complete([]);
+		return;
+	}
+	try {
+		if (pageNo === 1) {
+			fetchArchivesOverView();
+		}
+		const res = await API.trainingRecords.searchPost(
+			buildListRequest(pageNo, pageSizeParam, 'exam')
+		);
+		if (res.status !== 'success') throw new Error('request failed');
+		const rows = (res.data || []).map(mapExamArchiveItem);
+		const total = res.pageable?.totalElements ?? -1;
+		completePaging(examPagingRef, rows, total);
+	} catch (e) {
+		uni.showToast({ title: $t('trainingRecords.examListLoadFail'), icon: 'none' });
+		examPagingRef.value?.complete(false);
+	}
+}
 
 const fetchArchivesOverView = async () => {
 	try {
@@ -154,93 +271,20 @@ const fetchArchivesOverView = async () => {
 			topData.value = res.data || {};
 		}
 	} catch (e) {
-		uni.showToast({ title: '档案统计加载失败', icon: 'none' });
+		uni.showToast({ title: $t('trainingRecords.statsLoadFail'), icon: 'none' });
 	}
-};
-
-const loadTrainList = async (isRefresh) => {
-	listLoading.value = trainPage.value === 0;
-	try {
-		await fetchArchivePage({
-			request: API.trainingRecords.findArchivesCourseTask,
-			orgId: orgId.value,
-			pageNo: trainPage,
-			extraChildren: buildSearchChildren(),
-			mapRow: mapTrainArchiveItem,
-			isRefresh,
-			list: trainList,
-			noMore: trainNoMore,
-		});
-	} catch (e) {
-		uni.showToast({ title: '培训列表加载失败', icon: 'none' });
-	} finally {
-		listLoading.value = false;
-	}
-};
-
-const loadExamList = async (isRefresh) => {
-	listLoading.value = examPage.value === 0;
-	try {
-		await fetchArchivePage({
-			request: API.trainingRecords.searchPost,
-			orgId: orgId.value,
-			pageNo: examPage,
-			extraChildren: buildSearchChildren(),
-			mapRow: mapExamArchiveItem,
-			isRefresh,
-			list: examList,
-			noMore: examNoMore,
-		});
-	} catch (e) {
-		uni.showToast({ title: '考试列表加载失败', icon: 'none' });
-	} finally {
-		listLoading.value = false;
-	}
-};
-
-const reloadCurrentList = async (isRefresh = false) => {
-	if (activeTab.value === 'train') {
-		await loadTrainList(isRefresh);
-		return;
-	}
-	await loadExamList(isRefresh);
 };
 
 const onTabTap = (tab) => {
 	if (activeTab.value === tab) return;
 	activeTab.value = tab;
-	reloadCurrentList(true);
 };
 
-const onSearchConfirm = () => reloadCurrentList(true);
-
-const onRefresh = async () => {
-	isRefreshing.value = true;
-	try {
-		await Promise.all([fetchArchivesOverView(), reloadCurrentList(true)]);
-	} finally {
-		isRefreshing.value = false;
-	}
-};
-
-const onRefreshRestore = () => {
-	isRefreshing.value = false;
-};
-
-const loadMore = async () => {
-	const noMore = activeTab.value === 'train' ? trainNoMore.value : examNoMore.value;
-	if (noMore || loadMoreLoading.value || listLoading.value) return;
-	loadMoreLoading.value = true;
-	try {
-		await reloadCurrentList(false);
-	} finally {
-		loadMoreLoading.value = false;
-	}
-};
+const onSearchConfirm = () => reloadPaging();
 
 onMounted(() => {
 	fetchArchivesOverView();
-	reloadCurrentList(true);
+	listReady.value = true;
 });
 
 /** 与旧版 top.js 一致：仅切换统计总览，不刷新列表 */
@@ -249,7 +293,7 @@ const toggleMonthly = () => {
 	fetchArchivesOverView();
 };
 
-const statusText = (status) => ARCHIVE_STATUS_LABEL[status] || '';
+const statusText = (status) => ARCHIVE_STATUS_LABEL[status]?.() || '';
 
 const formatCount = (v) => (v == null ? '--' : String(v));
 
@@ -278,11 +322,20 @@ const onArchiveCardTap = (item) => {
 	box-sizing: border-box;
 }
 
-.list-scroll {
+.list-body {
 	flex: 1;
+	min-height: 0;
 	height: 0;
-	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
 	background: #f5f5f5;
+}
+
+.list-paging {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	min-height: 0;
 }
 
 .list-inner {
@@ -425,10 +478,6 @@ const onArchiveCardTap = (item) => {
 	border-radius: 3rpx;
 }
 
-.scroll-bottom-space {
-	height: calc(32rpx + env(safe-area-inset-bottom));
-}
-
 .archive-card {
 	background: #ffffff;
 	border-radius: 16rpx;
@@ -556,16 +605,5 @@ const onArchiveCardTap = (item) => {
 
 .card-metrics--exam .metric-num--rate {
 	color: #ff4d4f;
-}
-
-.empty-tip {
-	padding: 48rpx 0 80rpx;
-	display: flex;
-	justify-content: center;
-}
-
-.empty-tip-text {
-	font-size: 28rpx;
-	color: #b8c1cc;
 }
 </style>

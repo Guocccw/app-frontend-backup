@@ -1,39 +1,59 @@
 <template>
   <view class="rc-page">
     <custom-nav-bar
-      :title="$t('device.repairTaskRiskControl')"
+      :title="$t('repair.repairTaskRiskControl')"
       :show-back="true"
-      bg-color="#ffffff"
+      :bg-color="REPAIR_THEME.navBg"
       :blur="false"
       @back="onGoBack"
     />
 
     <scroll-view class="rc-scroll" scroll-y :show-scrollbar="false">
       <view class="rc-toolbar">
-        <text class="rc-toolbar-title">{{ $t('device.repairTaskRiskItemSection') }}</text>
-        <text class="rc-toolbar-add" hover-class="rc-toolbar-add--hover" :hover-stay-time="100" @click="onAddItem">
-          {{ $t('device.repairTaskRiskAdd') }}
+        <text class="rc-toolbar-title">{{
+          $t('repair.repairTaskRiskItemSection')
+        }}</text>
+        <text
+          class="rc-toolbar-add"
+          hover-class="rc-toolbar-add--hover"
+          :hover-stay-time="100"
+          @click="onAddItem"
+        >
+          {{ $t('repair.repairTaskRiskAdd') }}
         </text>
       </view>
 
       <view v-if="riskList.length" class="rc-list">
-        <view v-for="(item, index) in riskList" :key="item.localKey" class="rc-card">
+        <view
+          v-for="(item, index) in riskList"
+          :key="item.localKey"
+          class="rc-card"
+        >
           <view class="rc-card-head">
             <view class="rc-card-head-left">
               <view class="rc-card-dot" />
-              <text class="rc-card-head-title">{{ getRiskItemTitle(index) }}</text>
+              <text class="rc-card-head-title">{{
+                getRiskItemTitle(index)
+              }}</text>
             </view>
-            <view class="rc-card-trash" hover-class="rc-card-trash--hover" :hover-stay-time="100" @click="onRemoveItem(index)">
-              <u-icon name="trash" size="40rpx" color="#999999" />
+            <view
+              class="rc-card-trash"
+              hover-class="rc-card-trash--hover"
+              :hover-stay-time="100"
+              @click="onRemoveItem(index)"
+            >
+              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconSub" />
             </view>
           </view>
 
           <view class="rc-field">
-            <text class="rc-field-label">{{ $t('device.repairTaskRiskAnalysis') }}</text>
+            <text class="rc-field-label">{{
+              $t('repair.repairTaskRiskAnalysis')
+            }}</text>
             <textarea
               v-model="item.riskAnalysis"
               class="rc-textarea"
-              :placeholder="$t('device.repairTaskMaintDescPh')"
+              :placeholder="$t('repair.repairTaskMaintDescPh')"
               placeholder-class="rc-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -42,11 +62,13 @@
           </view>
 
           <view class="rc-field">
-            <text class="rc-field-label">{{ $t('device.repairTaskRiskControlMeasures') }}</text>
+            <text class="rc-field-label">{{
+              $t('repair.repairTaskRiskControlMeasures')
+            }}</text>
             <textarea
               v-model="item.controlMeasures"
               class="rc-textarea"
-              :placeholder="$t('device.repairTaskMaintDescPh')"
+              :placeholder="$t('repair.repairTaskMaintDescPh')"
               placeholder-class="rc-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -60,12 +82,16 @@
 </template>
 
 <script setup>
+import { REPAIR_THEME } from './utils/repair-theme.js';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
-import { RISK_CONTROL_DRAFT_KEY, RISK_CONTROL_SELECTION_KEY } from './utils/risk-control-nav.js';
+import {
+  RISK_CONTROL_DRAFT_KEY,
+  RISK_CONTROL_SELECTION_KEY,
+} from './utils/risk-control-nav.js';
 
 const riskList = ref([]);
 let localKeySeed = 0;
@@ -83,8 +109,8 @@ const createRiskItem = () => ({
   remark: '',
 });
 
-const getRiskItemTitle = (index) => {
-  return $t('device.repairTaskRiskItemTitle', { index: index + 1 });
+const getRiskItemTitle = index => {
+  return $t('repair.repairTaskRiskItemTitle', { index: index + 1 });
 };
 
 const loadDraft = () => {
@@ -95,7 +121,7 @@ const loadDraft = () => {
     riskList.value = [];
     return;
   }
-  riskList.value = list.map((item) => ({
+  riskList.value = list.map(item => ({
     localKey: item.localKey || nextLocalKey(),
     sortOrder: item.sortOrder || 0,
     riskAnalysis: item.riskAnalysis || '',
@@ -109,11 +135,17 @@ const validateRiskList = () => {
   if (!riskList.value.length) {
     return true;
   }
-  const hasEmpty = riskList.value.some((item) => {
-    return !String(item.riskAnalysis || '').trim() || !String(item.controlMeasures || '').trim();
+  const hasEmpty = riskList.value.some(item => {
+    return (
+      !String(item.riskAnalysis || '').trim() ||
+      !String(item.controlMeasures || '').trim()
+    );
   });
   if (hasEmpty) {
-    uni.showToast({ title: $t('device.repairTaskRiskDataRequired'), icon: 'none' });
+    uni.showToast({
+      title: $t('repair.repairTaskRiskDataRequired'),
+      icon: 'none',
+    });
     return false;
   }
   return true;
@@ -150,13 +182,13 @@ const onAddItem = () => {
   riskList.value.push(createRiskItem());
 };
 
-const onRemoveItem = (index) => {
+const onRemoveItem = index => {
   uni.showModal({
     title: '',
-    content: $t('device.repairTaskRiskDeleteConfirm'),
+    content: $t('repair.repairTaskRiskDeleteConfirm'),
     confirmText: $t('common.confirm'),
     cancelText: $t('common.cancel'),
-    success: (res) => {
+    success: res => {
       if (res.confirm) {
         riskList.value.splice(index, 1);
       }
@@ -164,17 +196,34 @@ const onRemoveItem = (index) => {
   });
 };
 
-onLoad(() => {
+function initRiskControlPage() {
   loadDraft();
-});
+}
 
 // 物理返回键：校验通过后 return false 走系统默认返回，不可在 onBackPress 内调用 navigateBack
-onBackPress(() => {
+function handleRiskControlBackPress() {
   if (!saveRiskSelection()) {
     return true;
   }
   return false;
-});
+}
+
+riskControlPageApi.initRiskControlPage = initRiskControlPage;
+riskControlPageApi.handleRiskControlBackPress = handleRiskControlBackPress;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const riskControlPageApi = {};
+
+export default {
+  onLoad() {
+    riskControlPageApi.initRiskControlPage?.();
+  },
+  onBackPress() {
+    return riskControlPageApi.handleRiskControlBackPress?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -182,7 +231,7 @@ onBackPress(() => {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -225,7 +274,7 @@ onBackPress(() => {
 
 .rc-card {
   margin-bottom: 16rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
 }
 
 .rc-card-head {
@@ -234,7 +283,7 @@ onBackPress(() => {
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 32rpx;
-  background-color: #f5f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 

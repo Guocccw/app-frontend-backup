@@ -1,76 +1,97 @@
 <template>
   <view class="eqt-page">
-    <custom-nav-bar :title="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.5a29c5')" :show-back="true"
-      bg-color="#ffffff" :blur="false" />
+    <custom-nav-bar
+      :title="$t('device.selectEquipmentTitle')"
+      :show-back="true"
+      :bg-color="HIDDEN_DANGER_THEME.navBg"
+      :blur="false"
+    />
 
-    <view class="eqt-search-wrap">
-      <view class="eqt-search">
-        <u-icon name="search" size="32rpx" color="#999999" />
-        <input v-model="keyword" class="eqt-search-input" type="text"
-          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.653851')"
-          placeholder-class="eqt-search-ph" confirm-type="search" @confirm="loadList" @input="onSearchInput" />
-      </view>
-    </view>
-
-    <!-- 仅列表区域滚动；搜索框固定在导航栏下方 -->
-    <z-paging ref="pagingRef" v-model="list" class="eqt-list" :fixed="false" :auto="false" :default-page-size="pageSize"
-      :empty-view-text="$t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.b79f50')" @query="queryList">
-      <view v-for="item in list" :key="item.id" class="eqt-card" hover-class="eqt-card--hover" :hover-stay-time="100"
-        @click="onSelectItem(item)">
-        <view class="eqt-card-row" :class="{ 'eqt-card-row--active': isSelected(item) }">
-          <view class="eqt-col">
-            <text class="eqt-main">{{ item.code || '—' }}</text>
-            <text class="eqt-sub">{{ $t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.f6f715') }}</text>
-          </view>
-          <view class="eqt-col eqt-col--right">
-            <text class="eqt-main">{{ item.name || '—' }}</text>
-            <text class="eqt-sub">{{ item.areaName || '—' }}</text>
-          </view>
-        </view>
-      </view>
-      <view class="eqt-list-bottom" />
-    </z-paging>
+    <equipment-select-list
+      ref="listRef"
+      v-model:keyword="keyword"
+      :selected-id="selectedId"
+      @query="queryList"
+      @select="onSelectItem"
+    />
   </view>
 </template>
 
 <script setup>
-import { useI18n } from 'vue-i18n';
+import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 import { nextTick, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
-import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+import EquipmentSelectList from '@/components/equipment-select-list/equipment-select-list.vue';
+
 const { t } = useI18n();
 
 // 与隐患登记页约定：选择结果写入本地缓存后 navigateBack
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
 const userStore = userInfoStore();
-const pagingRef = ref(null);
+const listRef = ref(null);
 const pageSize = 10;
 
 const keyword = ref('');
-const list = ref([]);
 const selectedId = ref('');
 const orgId = ref('');
 
-let searchTimer = null;
-
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
-  return info.currentOrgId || info.orgId || info.orgUnit?.id || info.orgUnit?.orgId || '';
+  return (
+    info.currentOrgId ||
+    info.orgId ||
+    info.orgUnit?.id ||
+    info.orgUnit?.orgId ||
+    ''
+  );
 };
 
-const isSelected = (item) => item?.id && item.id === selectedId.value;
-
-const normalizeItem = (row) => ({
+const normalizeItem = row => ({
   ...row,
   areaName: row.areaName || row.area?.name || '',
 });
 
-const buildEquipmentParams = (pageIndex = 0) => {
+const getPagingInstance = () => {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+};
+
+const reloadPaging = () => {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+};
+
+const completePaging = rows => {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+};
+
+const buildEquipmentParams = pageNo => {
   const children = [
-    { property: 'orgId', value: [orgId.value], operator: 'EQ', connect: 'SINGLE', children: null },
-    { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+    {
+      property: 'orgId',
+      value: [orgId.value],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
+    {
+      property: 'isDelete',
+      value: [false],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    },
   ];
   const kw = keyword.value.trim();
   if (kw) {
@@ -81,15 +102,27 @@ const buildEquipmentParams = (pageIndex = 0) => {
       operator: null,
       connect: 'OR',
       children: [
-        { property: 'code', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
-        { property: 'name', value: [kw], operator: 'LIKE', connect: 'SINGLE', children: null },
+        {
+          property: 'code',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
+        {
+          property: 'name',
+          value: [kw],
+          operator: 'LIKE',
+          connect: 'SINGLE',
+          children: null,
+        },
       ],
     });
   }
   return {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
-      page: pageIndex,
+      page: pageNo,
       size: pageSize,
     },
     condition: {
@@ -107,70 +140,62 @@ const buildEquipmentParams = (pageIndex = 0) => {
   };
 };
 
-const queryList = async (pageNo, pageSize) => {
+const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
     uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'), icon: 'none' });
-    pagingRef.value?.complete(false);
+    listRef.value?.complete(false);
     return;
   }
+
   try {
-    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(buildEquipmentParams(pageNo - 1));
+    const params = buildEquipmentParams(pageNo - 1);
+    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode({
+      ...params,
+      page: {
+        ...params.page,
+        size: pageSizeParam || pageSize,
+      },
+    });
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
-    pagingRef.value?.complete(rows);
+    listRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
     uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.d291b7'), icon: 'none' });
-    pagingRef.value?.complete(false);
+    listRef.value?.complete(false);
   }
 };
 
-const loadList = () => {
-  pagingRef.value?.reload();
-};
-
-const onSearchInput = () => {
-  if (searchTimer) {
-    clearTimeout(searchTimer);
-  }
-  searchTimer = setTimeout(() => {
-    loadList();
-  }, 300);
-};
-
-const formatEquipmentLabel = (item) => {
+const formatEquipmentLabel = item => {
   const code = item.code || '';
   const name = item.name || '';
   if (code && name) {
     return `【${code}】${name}`;
   }
-  console.log(code, name)
-  console.log(code || name || '')
   return code || name || '';
 };
 
-const onSelectItem = (item) => {
+const onSelectItem = item => {
   selectedId.value = item.id;
-
-
-  console.log(item)
-
   uni.setStorageSync(SELECTION_KEY, {
-    item: item,
+    item,
     label: formatEquipmentLabel(item),
     time: Date.now(),
   });
   uni.navigateBack();
 };
 
-onLoad(async (options) => {
+onLoad(async options => {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
-    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'), icon: 'none' });
+    uni.showToast({
+      title: $t('ehs.hiddenDanger.selectEquipmentMissingOrg'),
+      icon: 'none',
+    });
     return;
   }
   await nextTick();
-  pagingRef.value?.reload();
+  listRef.value?.reload();
 });
 </script>
 
@@ -180,124 +205,7 @@ onLoad(async (options) => {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
-}
-
-.eqt-search-wrap {
-  flex-shrink: 0;
-  padding: 24rpx;
-  box-sizing: border-box;
-}
-
-.eqt-search {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  height: 72rpx;
-  padding: 0 24rpx;
-  border-radius: 12rpx;
-  background-color: #ffffff;
-  box-sizing: border-box;
-}
-
-.eqt-search-input {
-  flex: 1;
-  min-width: 0;
-  height: 72rpx;
-  color: #333333;
-  font-size: 28rpx;
-}
-
-.eqt-search-ph {
-  color: #999999;
-  font-size: 28rpx;
-}
-
-.eqt-list {
-  flex: 1;
-  height: 0;
-  min-height: 0;
-  padding: 0 24rpx;
-  box-sizing: border-box;
-}
-
-.eqt-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 320rpx;
-  color: #999999;
-  font-size: 28rpx;
-}
-
-.eqt-card {
-  margin-bottom: 16rpx;
-}
-
-.eqt-card:last-child {
-  margin-bottom: 0;
-}
-
-.eqt-card--hover {
-  opacity: 0.92;
-}
-
-.eqt-card-row {
-  display: flex;
-  align-items: stretch;
-  padding: 28rpx 24rpx;
-  border-radius: 12rpx;
-  background-color: #ffffff;
-  box-sizing: border-box;
-}
-
-.eqt-col {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12rpx;
-}
-
-.eqt-col--right {
-  align-items: flex-end;
-  text-align: right;
-}
-
-.eqt-main {
-  color: #333333;
-  font-size: 32rpx;
-  font-weight: 600;
-  line-height: 44rpx;
-  word-break: break-all;
-}
-
-.eqt-sub {
-  color: #999999;
-  font-size: 24rpx;
-  line-height: 34rpx;
-}
-
-/* 选中态：卡片内文案统一为主题蓝 */
-.eqt-card-row--active .eqt-main,
-.eqt-card-row--active .eqt-sub {
-  color: #006fff;
-}
-
-.eqt-load-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24rpx 0 8rpx;
-}
-
-.eqt-load-more-text {
-  color: #999999;
-  font-size: 24rpx;
-}
-
-.eqt-list-bottom {
-  height: calc(24rpx + env(safe-area-inset-bottom));
 }
 </style>

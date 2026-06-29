@@ -1,8 +1,14 @@
 <template>
-  <view class="repair-risk-entry" hover-class="repair-risk-entry--hover" :hover-stay-time="100"
-    @click.stop="emit('click')">
+  <view
+    class="repair-risk-entry"
+    hover-class="repair-risk-entry--hover"
+    :hover-stay-time="100"
+    @click.stop="emit('click')"
+  >
     <!-- <view class="repair-risk-entry__icon" /> -->
-    <text class="repair-risk-entry__txt">{{ $t('device.repairTaskRiskControl') }}</text>
+    <text class="repair-risk-entry__txt">{{
+      $t('repair.repairTaskRiskControl')
+    }}</text>
   </view>
 </template>
 
@@ -14,7 +20,7 @@ const emit = defineEmits(['click']);
 </script>
 
 <style lang="scss" scoped>
-/* 与旧版 icon-risk-control + #ffa502 文案样式对齐 */
+/* 与旧版 icon-risk-control + $uni-color-warning 文案样式对齐 */
 .repair-risk-entry {
   display: flex;
   flex-direction: row;
@@ -39,7 +45,7 @@ const emit = defineEmits(['click']);
 
 .repair-risk-entry__txt {
   font-size: 28rpx;
-  color: #ffa502;
+  color: $uni-color-warning;
   // line-height: 40rpx;
   display: flex;
   align-items: center;
@@ -48,6 +54,6 @@ const emit = defineEmits(['click']);
   height: 24px;
   // position: absolute;
   border-radius: 2px;
-  background: #fd77171f;
+  background: rgba($errorColor, 0.12);
 }
 </style>

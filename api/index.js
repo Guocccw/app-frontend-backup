@@ -28,6 +28,8 @@ import * as repair from './modules/repair';
 import * as deviceAlarm from './modules/device-alarm';
 import * as deviceLedger from './modules/device-ledger';
 import * as statAnalysis from './modules/stat-analysis';
+import * as patrol from './modules/patrol';
+import * as inspectionTask from './modules/inspection-task';
 
 export const API = {
   login,
@@ -52,6 +54,8 @@ export const API = {
   deviceAlarm,
   deviceLedger,
   statAnalysis,
+  patrol,
+  inspectionTask,
 };
 
 const install = function (app) {

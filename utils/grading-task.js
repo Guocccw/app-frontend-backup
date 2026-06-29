@@ -1,14 +1,16 @@
 /** 阅卷任务：与  learning/marking 模块对齐 */
 
+import { $t } from '@/locale';
+
 export const GRADING_PAGE_SIZE = 15;
 
 const QUESTION_TYPE_LABEL = {
-  SINGLE_CHOICE: '单选题',
-  MULTIPLE_CHOICE: '多选题',
-  JUDGMENT: '判断题',
-  FILL_BLANK: '填空题',
-  SHORT_ANSWER: '简答题',
-  ESSAY: '问答题',
+  SINGLE_CHOICE: () => $t('gradingTask.typeSingle'),
+  MULTIPLE_CHOICE: () => $t('gradingTask.typeMultiple'),
+  JUDGMENT: () => $t('gradingTask.typeJudgment'),
+  FILL_BLANK: () => $t('gradingTask.typeFillBlank'),
+  SHORT_ANSWER: () => $t('gradingTask.typeShortAnswer'),
+  ESSAY: () => $t('gradingTask.typeEssay'),
 };
 
 export function formatDateTime(ts) {
@@ -87,7 +89,7 @@ export function mapGradedTask(item) {
 }
 
 export function questionTypeLabel(questionType) {
-  return QUESTION_TYPE_LABEL[questionType] || questionType || '题目';
+  return QUESTION_TYPE_LABEL[questionType]?.() || questionType || $t('gradingTask.typeDefault');
 }
 
 /** 接口答卷详情 -> 页面题目列表 */
@@ -125,14 +127,17 @@ export function applyScoresToForm(form, questions) {
 export function validateQuestionScore(myScore, maxScore) {
   const raw = String(myScore ?? '').trim();
   if (!raw) {
-    return { ok: false, message: '请填写本题得分' };
+    return { ok: false, message: $t('gradingTask.scoreRequired') };
   }
   const n = Number.parseFloat(raw);
   if (!Number.isFinite(n)) {
-    return { ok: false, message: '得分格式不正确' };
+    return { ok: false, message: $t('gradingTask.scoreInvalid') };
   }
   if (n < 0 || n > maxScore) {
-    return { ok: false, message: `得分需在 0～${maxScore} 之间` };
+    return {
+      ok: false,
+      message: $t('gradingTask.scoreRange', { min: 0, max: maxScore }),
+    };
   }
   return { ok: true, value: Number(n.toFixed(2)) };
 }

@@ -1,33 +1,79 @@
 <template>
   <view class="task-stat-page">
-    <view class="task-stat-header app-gradient-header">
-      <custom-nav-bar :title="$t('system.homeFeatureStatAnalysis')" :show-back="true" bg-color="transparent"
-        tint-color="#ffffff" :blur="false" @back="goBack" />
+    <view class="task-stat-header task-stat-header--gap">
+      <custom-nav-bar
+        :title="pageTitle"
+        :show-back="true"
+        bg-color="transparent"
+        :tint-color="STAT_ANALYSIS_THEME.navTint"
+        :blur="false"
+        @back="goBack"
+      >
+        <template #right>
+          <view
+            class="date-picker"
+            hover-class="date-picker--hover"
+            :hover-stay-time="100"
+            @click="showDatePopup = true"
+          >
+            <text class="date-text">{{ dateText }}</text>
+            <u-icon
+              name="arrow-down-fill"
+              size="18rpx"
+              :color="STAT_ANALYSIS_THEME.iconSecondary"
+            />
+          </view>
+        </template>
+      </custom-nav-bar>
 
-      <view class="filter-row">
-        <view class="search-box" hover-class="search-box--hover" :hover-stay-time="100" @click="onSelectObject">
-          <u-icon name="search" size="32rpx" color="#bbbbbb" />
-          <text class="search-placeholder">{{ objectName || $t('device.taskStatSelectObject') }}</text>
-          <u-icon v-if="objectName" name="close-circle" size="28rpx" color="#cccccc" @click.stop="clearObject" />
-        </view>
-        <view class="date-picker" hover-class="date-picker--hover" :hover-stay-time="100" @click="showDatePopup = true">
-          <text class="date-text">{{ dateText }}</text>
-          <u-icon name="arrow-down-fill" size="18rpx" color="#ffffff" />
+      <view
+        class="search-row"
+        hover-class="search-row--hover"
+        :hover-stay-time="100"
+        @click="onSelectObject"
+      >
+        <view class="search-box">
+          <image
+            class="search-icon"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
+          />
+          <text class="search-placeholder">{{
+            objectName || searchPlaceholderText
+          }}</text>
+          <u-icon
+            v-if="objectName"
+            name="close-circle"
+            size="28rpx"
+            :color="STAT_ANALYSIS_THEME.iconMuted"
+            @click.stop="clearObject"
+          />
         </view>
       </view>
 
-      <scroll-view class="tab-scroll" scroll-x :show-scrollbar="false">
+      <scroll-view
+        class="tab-scroll"
+        :class="{ 'tab-scroll--accent-blue': activeTab !== 'task' }"
+        scroll-x
+        :show-scrollbar="false"
+      >
         <view class="tab-row">
-          <view v-for="tab in tabs" :key="tab.key" class="tab-item"
-            :class="{ 'tab-item--active': activeTab === tab.key }" hover-class="tab-item--hover" :hover-stay-time="100"
-            @click="onTabChange(tab.key)">
+          <view
+            v-for="tab in tabs"
+            :key="tab.key"
+            class="tab-item"
+            :class="{ 'tab-item--active': activeTab === tab.key }"
+            hover-class="tab-item--hover"
+            :hover-stay-time="100"
+            @click="onTabChange(tab.key)"
+          >
             <text class="tab-item__text">{{ tab.label }}</text>
           </view>
         </view>
       </scroll-view>
     </view>
 
-    <StatContentScroll v-if="activeTab === 'task'">
+    <stat-content-scroll v-if="activeTab === 'task'">
       <view v-if="loading" class="loading-wrap">
         <u-loading-icon mode="circle" size="42" />
       </view>
@@ -35,13 +81,26 @@
       <template v-else>
         <view class="card">
           <view class="card-head">
-            <text class="card-title">{{ $t('device.taskStatInspectionTitle') }}</text>
-            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ inspectionStat.total }}</text>
+            <text class="card-title">{{
+              $t('statAnalysis.taskStatInspectionTitle')
+            }}</text>
+            <text class="card-total"
+              >{{ $t('statAnalysis.taskStatTotalTasks') }}
+              {{ inspectionStat.total }}</text
+            >
           </view>
           <view class="stat-row">
-            <view v-for="item in inspectionStat.items" :key="item.key" class="stat-col"
-              hover-class="stat-col--hover" :hover-stay-time="100" @click="onInspectionStatClick(item.key)">
-              <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
+            <view
+              v-for="item in inspectionStat.items"
+              :key="item.key"
+              class="stat-col"
+              hover-class="stat-col--hover"
+              :hover-stay-time="100"
+              @click="onInspectionStatClick(item.key)"
+            >
+              <text class="stat-percent" :style="{ color: item.color }"
+                >{{ item.percent }}%</text
+              >
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
           </view>
@@ -49,59 +108,130 @@
 
         <view class="card">
           <view class="card-head">
-            <text class="card-title">{{ $t('device.taskStatHazardTitle') }}</text>
-            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ hazardStat.total }}</text>
+            <text class="card-title">{{
+              $t('statAnalysis.taskStatHazardTitle')
+            }}</text>
+            <text class="card-total"
+              >{{ $t('statAnalysis.taskStatTotalTasks') }}
+              {{ hazardStat.total }}</text
+            >
           </view>
           <view class="stat-row">
-            <view v-for="item in hazardStat.items" :key="item.key" class="stat-col"
-              hover-class="stat-col--hover" :hover-stay-time="100" @click="onHazardStatClick(item.key)">
-              <text class="stat-percent" :style="{ color: item.color }">{{ item.percent }}%</text>
+            <view
+              v-for="item in hazardStat.items"
+              :key="item.key"
+              class="stat-col"
+              hover-class="stat-col--hover"
+              :hover-stay-time="100"
+              @click="onHazardStatClick(item.key)"
+            >
+              <text class="stat-percent" :style="{ color: item.color }"
+                >{{ item.percent }}%</text
+              >
               <text class="stat-label">{{ item.label }} {{ item.count }}</text>
             </view>
           </view>
         </view>
 
-        <view class="card card--last">
-          <view class="card-head card-head--clickable" hover-class="card-head--hover" :hover-stay-time="100"
-            @click="onMaintRepairClick()">
-            <text class="card-title">{{ $t('device.taskStatMaintRepairTitle') }}</text>
-            <text class="card-total">{{ $t('device.taskStatTotalTasks') }} {{ maintRepairStat.total }}</text>
+        <view class="card card--last card--maint">
+          <view
+            class="card-head card-head--clickable"
+            hover-class="card-head--hover"
+            :hover-stay-time="100"
+            @click="onMaintRepairClick()"
+          >
+            <text class="card-title">{{
+              $t('statAnalysis.taskStatMaintRepairTitle')
+            }}</text>
+            <text class="card-total"
+              >{{ $t('statAnalysis.taskStatTotalTasks') }}
+              {{ maintRepairStat.total }}</text
+            >
+          </view>
+
+          <view class="summary-row">
+            <view
+              v-for="item in maintRepairStat.summary"
+              :key="item.key"
+              class="summary-box"
+              :class="`summary-box--${item.key}`"
+              hover-class="summary-box--hover"
+              :hover-stay-time="100"
+              @click="onMaintRepairClick(item.key)"
+            >
+              <view class="summary-box__main">
+                <text class="summary-label"
+                  >{{ item.label }} {{ item.count }}</text
+                >
+                <text class="summary-percent" :style="{ color: item.color }"
+                  >{{ item.percent }}%</text
+                >
+              </view>
+              <image
+                class="summary-box__icon"
+                :src="getSummaryIcon(item.key)"
+                mode="aspectFit"
+              />
+            </view>
           </view>
 
           <view class="legend-row">
-            <view v-for="item in maintRepairStat.legend" :key="item.key" class="legend-item"
-              :class="{ 'legend-item--inactive': isLegendHidden(item.key) }" hover-class="legend-item--hover"
-              :hover-stay-time="100" @click.stop="toggleLegend(item.key)">
-              <view class="legend-dot" :style="{ backgroundColor: item.color }" />
+            <view
+              v-for="item in maintRepairStat.legend"
+              :key="item.key"
+              class="legend-item"
+              :class="{ 'legend-item--inactive': isLegendHidden(item.key) }"
+              hover-class="legend-item--hover"
+              :hover-stay-time="100"
+              @click.stop="toggleLegend(item.key)"
+            >
+              <view
+                class="legend-dot"
+                :style="{ backgroundColor: item.color }"
+              />
               <text class="legend-text">{{ item.label }}</text>
             </view>
           </view>
 
           <view class="chart-row">
-            <view v-for="chart in maintRepairStat.charts" :key="chart.key" class="chart-box"
-              hover-class="chart-box--hover" :hover-stay-time="100" @click="onMaintRepairClick(chart.key)">
-              <StatDonutChart :segments="filterVisibleSegments(chart.segments)" :center-title="chart.title"
-                :center-value="sumVisibleSegments(chart.segments)" />
+            <view
+              v-for="chart in maintRepairStat.charts"
+              :key="chart.key"
+              class="chart-box"
+            >
+              <stat-donut-chart
+                :segments="filterVisibleSegments(chart.segments)"
+                :center-title="chart.title"
+                :center-value="sumVisibleSegments(chart.segments)"
+                @segment-click="
+                  payload => onMaintRepairSegmentClick(chart.key, payload)
+                "
+              />
             </view>
           </view>
         </view>
       </template>
-    </StatContentScroll>
+    </stat-content-scroll>
 
-    <MaintenanceAnalysis v-if="activeTab === 'maintenance'" />
-    <HazardAnalysis v-if="activeTab === 'hazard'" />
-    <FaultAnalysis v-if="activeTab === 'fault'" />
-    <MaterialAnalysis v-if="activeTab === 'material'" />
-    <AlarmAnalysis v-if="activeTab === 'alarm'" />
+    <maintenance-analysis v-if="activeTab === 'maintenance'" />
+    <hazard-analysis v-if="activeTab === 'hazard'" />
+    <fault-analysis v-if="activeTab === 'fault'" />
+    <material-analysis v-if="activeTab === 'material'" />
+    <alarm-analysis v-if="activeTab === 'alarm'" />
 
-    <StatDateSpanPopup :show="showDatePopup" :current-date="currentDate" :cur-span-id="curSpan.id"
-      :span-options="spanOptions" @close="showDatePopup = false" @confirm="onDateConfirm" />
-
-
+    <stat-date-span-popup
+      :show="showDatePopup"
+      :current-date="currentDate"
+      :cur-span-id="curSpan.id"
+      :span-options="spanOptions"
+      @close="showDatePopup = false"
+      @confirm="onDateConfirm"
+    />
   </view>
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -160,21 +290,51 @@ const {
 } = useStatLegendToggle();
 
 const tabs = computed(() => [
-  { key: 'task', label: t('device.taskStatTabTask') },
-  { key: 'maintenance', label: t('device.taskStatTabMaintenance') },
-  { key: 'hazard', label: t('device.taskStatTabHazard') },
-  { key: 'fault', label: t('device.taskStatTabFault') },
-  { key: 'material', label: t('device.taskStatTabMaterial') },
-  { key: 'alarm', label: t('device.taskStatTabAlarm') },
+  { key: 'task', label: t('statAnalysis.taskStatTabTask') },
+  { key: 'maintenance', label: t('statAnalysis.taskStatTabMaintenance') },
+  { key: 'hazard', label: t('statAnalysis.taskStatTabHazard') },
+  { key: 'fault', label: t('statAnalysis.taskStatTabFault') },
+  { key: 'material', label: t('statAnalysis.taskStatTabMaterial') },
+  { key: 'alarm', label: t('statAnalysis.taskStatTabAlarm') },
 ]);
+
+const pageTitle = computed(() =>
+  activeTab.value === 'task'
+    ? t('statAnalysis.taskStatPageTitle')
+    : t('system.homeFeatureStatAnalysis')
+);
+
+const searchPlaceholderText = computed(() =>
+  activeTab.value === 'task'
+    ? t('statAnalysis.taskStatInputObject')
+    : t('statAnalysis.taskStatSelectObject')
+);
 
 function createEmptyInspectionStat() {
   return {
     total: 0,
     items: [
-      { key: 'pending', percent: 0, count: 0, color: '#f5a623', label: t('device.taskStatPendingInspection') },
-      { key: 'missed', percent: 0, count: 0, color: '#ff4d4f', label: t('device.taskStatMissedInspection') },
-      { key: 'done', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatInspected') },
+      {
+        key: 'pending',
+        percent: 0,
+        count: 0,
+        color: '#f5a623',
+        label: t('statAnalysis.taskStatPendingInspection'),
+      },
+      {
+        key: 'missed',
+        percent: 0,
+        count: 0,
+        color: '#ff4d4f',
+        label: t('statAnalysis.taskStatMissedInspection'),
+      },
+      {
+        key: 'done',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('statAnalysis.taskStatInspected'),
+      },
     ],
   };
 }
@@ -183,9 +343,27 @@ function createEmptyHazardStat() {
   return {
     total: 0,
     items: [
-      { key: 'audited', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAudited') },
-      { key: 'processed', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatProcessed') },
-      { key: 'accepted', percent: 0, count: 0, color: '#1677ff', label: t('device.taskStatAccepted') },
+      {
+        key: 'audited',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('statAnalysis.taskStatAudited'),
+      },
+      {
+        key: 'processed',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('statAnalysis.taskStatProcessed'),
+      },
+      {
+        key: 'accepted',
+        percent: 0,
+        count: 0,
+        color: '#1677ff',
+        label: t('statAnalysis.taskStatAccepted'),
+      },
     ],
   };
 }
@@ -195,37 +373,47 @@ function createEmptyMaintRepairStat() {
     total: 0,
     summary: [
       {
-        key: 'pending',
-        label: t('device.taskStatPendingExecute'),
+        key: 'repair',
+        label: t('statAnalysis.taskStatPendingExecute'),
         count: 0,
         percent: 0,
         color: '#ff8a00',
-        bg: '#fff6ec',
       },
       {
-        key: 'executed',
-        label: t('device.taskStatExecuted'),
+        key: 'maintenance',
+        label: t('statAnalysis.taskStatPendingExecute'),
         count: 0,
         percent: 0,
         color: '#1677ff',
-        bg: '#edf4ff',
       },
     ],
     legend: [
-      { key: 'pending', label: t('device.taskStatPendingExecute'), color: STAT_TASK_PIE_COLORS.pending },
-      { key: 'executed', label: t('device.taskStatExecuted'), color: STAT_TASK_PIE_COLORS.executed },
-      { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: STAT_TASK_PIE_COLORS.acceptance },
+      {
+        key: 'pending',
+        label: t('statAnalysis.taskStatPendingExecute'),
+        color: STAT_TASK_PIE_COLORS.pending,
+      },
+      {
+        key: 'executed',
+        label: t('statAnalysis.taskStatExecuted'),
+        color: STAT_TASK_PIE_COLORS.executed,
+      },
+      {
+        key: 'acceptance',
+        label: t('statAnalysis.taskStatPendingAcceptance'),
+        color: STAT_TASK_PIE_COLORS.acceptance,
+      },
     ],
     charts: [
       {
         key: 'repair',
-        title: t('device.taskStatRepair'),
+        title: t('statAnalysis.taskStatRepair'),
         total: 0,
         segments: [],
       },
       {
         key: 'maintenance',
-        title: t('device.taskStatMaintenance'),
+        title: t('statAnalysis.taskStatMaintenance'),
         total: 0,
         segments: [],
       },
@@ -247,21 +435,21 @@ function mapInspectionStat(data) {
         count: pending,
         percent: calcPercent(pending, total),
         color: '#f5a623',
-        label: t('device.taskStatPendingInspection'),
+        label: t('statAnalysis.taskStatPendingInspection'),
       },
       {
         key: 'missed',
         count: missed,
         percent: calcPercent(missed, total),
         color: '#ff4d4f',
-        label: t('device.taskStatMissedInspection'),
+        label: t('statAnalysis.taskStatMissedInspection'),
       },
       {
         key: 'done',
         count: done,
         percent: calcPercent(done, total),
         color: '#1677ff',
-        label: t('device.taskStatInspected'),
+        label: t('statAnalysis.taskStatInspected'),
       },
     ],
   };
@@ -281,21 +469,21 @@ function mapHazardStat(data) {
         count: audited,
         percent: calcPercent(audited, total),
         color: '#1677ff',
-        label: t('device.taskStatAudited'),
+        label: t('statAnalysis.taskStatAudited'),
       },
       {
         key: 'processed',
         count: processed,
         percent: calcPercent(processed, total),
         color: '#1677ff',
-        label: t('device.taskStatProcessed'),
+        label: t('statAnalysis.taskStatProcessed'),
       },
       {
         key: 'accepted',
         count: accepted,
         percent: calcPercent(accepted, total),
         color: '#1677ff',
-        label: t('device.taskStatAccepted'),
+        label: t('statAnalysis.taskStatAccepted'),
       },
     ],
   };
@@ -313,6 +501,7 @@ function mapMaintRepairStat(data) {
   const maintExecuted = Number(nums.baoYangYiZhiXing || executed);
   const maintAccepted = Number(nums.baoYangYiYanShou || accepted);
   const total = pending + executed + accepted;
+  const pendingTotal = repairPending + maintPending;
 
   const buildSegments = (p, e, a) => {
     const sum = p + e + a;
@@ -320,19 +509,19 @@ function mapMaintRepairStat(data) {
     return [
       {
         key: 'pending',
-        label: t('device.taskStatPendingExecute'),
+        label: t('statAnalysis.taskStatPendingExecute'),
         color: STAT_TASK_PIE_COLORS.pending,
         value: p,
       },
       {
         key: 'executed',
-        label: t('device.taskStatExecuted'),
+        label: t('statAnalysis.taskStatExecuted'),
         color: STAT_TASK_PIE_COLORS.executed,
         value: e,
       },
       {
         key: 'acceptance',
-        label: t('device.taskStatPendingAcceptance'),
+        label: t('statAnalysis.taskStatPendingAcceptance'),
         color: STAT_TASK_PIE_COLORS.acceptance,
         value: a,
       },
@@ -343,37 +532,47 @@ function mapMaintRepairStat(data) {
     total,
     summary: [
       {
-        key: 'pending',
-        label: t('device.taskStatPendingExecute'),
-        count: pending,
-        percent: calcPercent(pending, total),
+        key: 'repair',
+        label: t('statAnalysis.taskStatPendingExecute'),
+        count: repairPending,
+        percent: calcPercent(repairPending, pendingTotal),
         color: '#ff8a00',
-        bg: '#fff6ec',
       },
       {
-        key: 'executed',
-        label: t('device.taskStatExecuted'),
-        count: executed + accepted,
-        percent: calcPercent(executed + accepted, total),
+        key: 'maintenance',
+        label: t('statAnalysis.taskStatPendingExecute'),
+        count: maintPending,
+        percent: calcPercent(maintPending, pendingTotal),
         color: '#1677ff',
-        bg: '#edf4ff',
       },
     ],
     legend: [
-      { key: 'pending', label: t('device.taskStatPendingExecute'), color: STAT_TASK_PIE_COLORS.pending },
-      { key: 'executed', label: t('device.taskStatExecuted'), color: STAT_TASK_PIE_COLORS.executed },
-      { key: 'acceptance', label: t('device.taskStatPendingAcceptance'), color: STAT_TASK_PIE_COLORS.acceptance },
+      {
+        key: 'pending',
+        label: t('statAnalysis.taskStatPendingExecute'),
+        color: STAT_TASK_PIE_COLORS.pending,
+      },
+      {
+        key: 'executed',
+        label: t('statAnalysis.taskStatExecuted'),
+        color: STAT_TASK_PIE_COLORS.executed,
+      },
+      {
+        key: 'acceptance',
+        label: t('statAnalysis.taskStatPendingAcceptance'),
+        color: STAT_TASK_PIE_COLORS.acceptance,
+      },
     ],
     charts: [
       {
         key: 'repair',
-        title: t('device.taskStatRepair'),
+        title: t('statAnalysis.taskStatRepair'),
         total: repairPending + repairExecuted + repairAccepted,
         segments: buildSegments(repairPending, repairExecuted, repairAccepted),
       },
       {
         key: 'maintenance',
-        title: t('device.taskStatMaintenance'),
+        title: t('statAnalysis.taskStatMaintenance'),
         total: maintPending + maintExecuted + maintAccepted,
         segments: buildSegments(maintPending, maintExecuted, maintAccepted),
       },
@@ -399,13 +598,14 @@ async function loadTaskStats() {
     inspectionStat.value = createEmptyInspectionStat();
     hazardStat.value = createEmptyHazardStat();
     maintRepairStat.value = createEmptyMaintRepairStat();
-    uni.showToast({ title: t('device.taskStatLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.taskStatLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
 }
-
-
 
 function onSelectObject() {
   uni.navigateTo({
@@ -462,14 +662,17 @@ const WORK_ORDER_TYPE_TAB_MAP = {
   maintenance: 'maintenance',
 };
 
-function onMaintRepairClick(chartKey) {
-  const typeTab = chartKey ? WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all' : 'all';
-
+function navigateToWorkOrderList({
+  typeTab = 'all',
+  taskStatsStatusKey = '',
+} = {}) {
   uni.setStorageSync(STAT_WORK_ORDER_LIST_CONTEXT_KEY, {
     selectedObject: selectedObject.value,
     curSpan: curSpan.value,
     currentDate: currentDate.value,
     typeTab,
+    statusFilter: 'all',
+    taskStatsStatusKey,
     time: Date.now(),
   });
 
@@ -477,6 +680,26 @@ function onMaintRepairClick(chartKey) {
   uni.navigateTo({
     url: `/pages/stat-analysis/work-order-list/work-order-list${query}`,
   });
+}
+
+function onMaintRepairSegmentClick(chartKey, payload) {
+  if (!payload?.key || !Number(payload.value)) return;
+  const typeTab = WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all';
+  navigateToWorkOrderList({
+    typeTab,
+    taskStatsStatusKey: payload.key,
+  });
+}
+
+function onMaintRepairClick(chartKey) {
+  const typeTab = chartKey ? WORK_ORDER_TYPE_TAB_MAP[chartKey] || 'all' : 'all';
+  navigateToWorkOrderList({ typeTab });
+}
+
+function getSummaryIcon(key) {
+  return key === 'repair'
+    ? '/static/image/stat-analysis/summary-repair.png'
+    : '/static/image/stat-analysis/summary-maintenance.png';
 }
 
 function clearObject() {
@@ -511,14 +734,27 @@ watch(activeTab, value => {
   }
 });
 
-onShow(() => {
+function refreshStatAnalysisPage() {
   if (readObjectSelection()) return;
   if (activeTab.value === 'task') {
     loadTaskStats();
   } else {
     triggerRefresh();
   }
-});
+}
+
+statAnalysisPageApi.refreshStatAnalysisPage = refreshStatAnalysisPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const statAnalysisPageApi = {};
+
+export default {
+  onShow() {
+    statAnalysisPageApi.refreshStatAnalysisPage?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -533,55 +769,78 @@ onShow(() => {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background: #f5f5f5;
+  background: $uni-bg-color-grey;
   font-family: 'PingFang SC', sans-serif;
 }
 
 .task-stat-header {
-  padding-bottom: 120rpx;
+  flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
+
+  &--gap {
+    padding-bottom: 100rpx;
+  }
 }
 
-.filter-row {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
+.search-row {
   padding: 8rpx 24rpx 16rpx;
   box-sizing: border-box;
 }
 
+.search-row--hover {
+  opacity: 0.96;
+}
+
 .search-box {
-  flex: 1;
-  min-width: 0;
   height: 68rpx;
   display: flex;
   align-items: center;
   gap: 12rpx;
   padding: 0 24rpx;
   border-radius: 999rpx;
-  background: #ffffff;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  background: $appLightBgColor;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
 }
 
-.search-box--hover {
-  opacity: 0.92;
+.search-icon {
+  flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .search-placeholder {
   flex: 1;
   min-width: 0;
   font-size: 28rpx;
-  color: #bbbbbb;
+  color: $textLighterColor;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .date-picker {
-  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 4rpx;
-  padding: 8rpx 0 8rpx 4rpx;
+  gap: 6rpx;
+  padding: 8rpx 0;
+  max-width: 260rpx;
 }
 
 .date-picker--hover {
@@ -589,10 +848,12 @@ onShow(() => {
 }
 
 .date-text {
-  font-size: 28rpx;
-  color: #ffffff;
+  font-size: 26rpx;
+  color: $textColor;
   font-weight: 500;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tab-scroll {
@@ -606,6 +867,8 @@ onShow(() => {
   height: 88rpx;
   padding: 0 24rpx;
   white-space: nowrap;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .tab-item {
@@ -616,17 +879,18 @@ onShow(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .tab-item__text {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: $textLighterColor;
   line-height: 40rpx;
   white-space: nowrap;
 }
 
 .tab-item--active .tab-item__text {
-  color: #ffffff;
+  color: $textColor;
   font-weight: 600;
 }
 
@@ -634,12 +898,23 @@ onShow(() => {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 62rpx;
-  height: 5rpx;
+  // width: 56rpx;
+  width: 70%;
+  height: 6rpx;
   border-radius: 6rpx;
-  background: #ffffff;
+  background: $textColor;
+}
+
+.tab-scroll--accent-blue {
+  .tab-item--active .tab-item__text {
+    // color: $mainColor;
+  }
+
+  .tab-item--active::after {
+    // background: $mainColor;
+  }
 }
 
 .tab-item--hover {
@@ -647,14 +922,19 @@ onShow(() => {
 }
 
 .card {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 24rpx;
+  margin-bottom: 20rpx;
   padding: 28rpx 24rpx 32rpx;
-  border-radius: 16rpx;
-  background: #ffffff;
-  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  border-radius: 24rpx;
+  background: $appLightBgColor;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+.card--maint {
+  background-image: url(/static/image/todo/item_bg.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center 2px;
 }
 
 .card--last {
@@ -679,21 +959,20 @@ onShow(() => {
 .card-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 42rpx;
 }
 
 .card-total {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
 .stat-row {
-  flex: 1;
   display: flex;
-  align-items: center;
-  padding: 4rpx 0;
+  align-items: stretch;
+  padding: 8rpx 0 4rpx;
 }
 
 .stat-col {
@@ -702,10 +981,10 @@ onShow(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 12rpx 8rpx;
+  padding: 16rpx 8rpx;
 
-  &+& {
-    border-left: 1rpx solid #eef1f6;
+  & + & {
+    border-left: 1rpx solid $uni-bg-color-grey;
   }
 }
 
@@ -714,17 +993,75 @@ onShow(() => {
 }
 
 .stat-percent {
-  font-size: 52rpx;
-  font-weight: 700;
-  line-height: 64rpx;
+  font-size: 40rpx;
+  font-weight: 500;
+  line-height: 56rpx;
 }
 
 .stat-label {
-  margin-top: 6rpx;
+  margin-top: 8rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textColor;
   line-height: 34rpx;
   text-align: center;
+}
+
+.summary-row {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.summary-box {
+  flex: 1;
+  min-width: 0;
+  min-height: 128rpx;
+  padding: 20rpx 20rpx 20rpx 24rpx;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  box-sizing: border-box;
+
+  &--repair {
+    background: linear-gradient(135deg, #fff8f1 0%, #ffeede 100%);
+  }
+
+  &--maintenance {
+    background: linear-gradient(135deg, #f2f8ff 0%, #e3efff 100%);
+  }
+}
+
+.summary-box__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.summary-box__icon {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+}
+
+.summary-box--hover {
+  opacity: 0.88;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: $selectColor;
+  line-height: 34rpx;
+}
+
+.summary-percent {
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 50rpx;
 }
 
 .legend-row {
@@ -750,11 +1087,11 @@ onShow(() => {
   opacity: 0.45;
 
   .legend-dot {
-    background-color: #cccccc !important;
+    background-color: $disabledColor !important;
   }
 
   .legend-text {
-    color: #cccccc;
+    color: $disabledColor;
   }
 }
 
@@ -766,25 +1103,28 @@ onShow(() => {
 
 .legend-text {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
   line-height: 34rpx;
 }
 
 .chart-row {
-  flex: 1;
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  justify-content: space-between;
+  gap: 16rpx;
 }
 
 .chart-box {
   flex: 1;
   min-width: 0;
+  height: 280rpx;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .chart-box--hover {
   opacity: 0.88;
 }
 </style>
+

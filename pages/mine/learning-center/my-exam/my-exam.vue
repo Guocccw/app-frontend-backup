@@ -5,7 +5,7 @@
     </view>
 
     <view v-if="paperLoading" class="paper-loading">
-      <text class="paper-loading-text">试卷加载中...</text>
+      <text class="paper-loading-text">{{ $t('learningCenter.paperLoading') }}</text>
     </view>
 
     <view v-else-if="phase === 'exam'" class="exam-body">
@@ -22,14 +22,14 @@
               <text class="q-num-slash">/{{ questions.length }}</text>
             </view>
             <view class="badge-unanswered">
-              <text class="badge-unanswered-text">{{ unansweredCount }}题未答</text>
+              <text class="badge-unanswered-text">{{ $t('learningCenter.unansweredBadge', { count: unansweredCount }) }}</text>
             </view>
           </view>
 
           <view class="q-head">
             <text class="q-type">{{ typeLabel(currentQuestion.type) }}</text>
             <text class="q-title">{{ currentQuestion.title }}</text>
-            <text class="q-score">（{{ currentQuestion.score }}分）</text>
+            <text class="q-score">{{ $t('learningCenter.questionScore', { score: currentQuestion.score }) }}</text>
           </view>
 
           <text v-if="currentQuestion.content" class="q-content">{{ currentQuestion.content }}</text>
@@ -80,12 +80,12 @@
 
       <view class="exam-footer-dock">
         <view v-if="!isLastQuestion" class="submit-float">
-          <text class="link-submit" @tap="onTapSubmit">交卷</text>
+          <text class="link-submit" @tap="onTapSubmit">{{ $t('learningCenter.submitPaper') }}</text>
         </view>
         <view class="footer">
           <view class="btn-prev" :class="{ 'btn-prev--disabled': currentIndex <= 0 }" hover-class="btn-prev--active"
             @tap="prev">
-            <text class="btn-prev-text">上一题</text>
+            <text class="btn-prev-text">{{ $t('learningCenter.prevQuestion') }}</text>
           </view>
           <view class="btn-next" :class="{ 'btn-next--disabled': isNextNavDisabled }" hover-class="btn-next--active"
             @tap="onFooterPrimary">
@@ -108,15 +108,15 @@
         <view class="submit-modal-actions">
           <view class="submit-modal-btn submit-modal-btn--outline" hover-class="submit-modal-btn--active"
             @tap="closeSubmitConfirmModal">
-            <text class="submit-modal-btn-outline-text">继续答题</text>
+            <text class="submit-modal-btn-outline-text">{{ $t('learningCenter.continueAnswer') }}</text>
           </view>
           <view v-if="submitConfirmMode === 'unanswered'" class="submit-modal-btn submit-modal-btn--danger"
             hover-class="submit-modal-btn--active" @tap="confirmSubmitConfirmModal">
-            <text class="submit-modal-btn-danger-text">仍要交卷</text>
+            <text class="submit-modal-btn-danger-text">{{ $t('learningCenter.submitAnyway') }}</text>
           </view>
           <view v-else class="submit-modal-btn submit-modal-btn--primary" hover-class="submit-modal-btn--active"
             @tap="confirmSubmitConfirmModal">
-            <text class="submit-modal-btn-primary-text">交卷</text>
+            <text class="submit-modal-btn-primary-text">{{ $t('learningCenter.submitPaper') }}</text>
           </view>
         </view>
       </view>
@@ -127,17 +127,17 @@
         <view class="sum-legend">
           <view class="sum-legend-item">
             <view class="sum-legend-dot sum-legend-dot--done" />
-            <text class="sum-legend-text">已做</text>
+            <text class="sum-legend-text">{{ $t('learningCenter.answeredLegend') }}</text>
           </view>
           <view class="sum-legend-item">
             <view class="sum-legend-dot sum-legend-dot--todo" />
-            <text class="sum-legend-text">未做</text>
+            <text class="sum-legend-text">{{ $t('learningCenter.unansweredLegend') }}</text>
           </view>
         </view>
         <view v-for="grp in summaryGroups" :key="grp.type" class="sum-section">
           <view class="sum-section-head">
             <text class="sum-type-title">{{ grp.typeTitle }}</text>
-            <text class="sum-type-sub">共{{ grp.items.length }}道题</text>
+            <text class="sum-type-sub">{{ $t('learningCenter.questionCountInType', { count: grp.items.length }) }}</text>
           </view>
           <view class="sum-grid">
             <view v-for="item in grp.items" :key="item.index" class="sum-cell"
@@ -151,7 +151,7 @@
       </scroll-view>
       <view class="summary-footer">
         <view class="btn-back" hover-class="btn-back--active" @tap="backToExam">
-          <text class="btn-back-text">返回</text>
+          <text class="btn-back-text">{{ $t('learningCenter.back') }}</text>
         </view>
       </view>
     </view>
@@ -160,6 +160,7 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
+import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import {
   flattenExamPaper,
@@ -169,7 +170,7 @@ import {
 } from '@/utils/learning-center.js';
 
 const phase = ref('exam');
-const examTitle = ref('考试');
+const examTitle = ref($t('learningCenter.examDefaultTitle'));
 const durationSec = ref(30 * 60);
 const remainSec = ref(30 * 60);
 let timerId = null;
@@ -187,19 +188,23 @@ const questions = ref([]);
 /** 与 questions 下标对齐：单选 string | 多选 string[] | 判断 'T'|'F' */
 const userAnswers = ref([]);
 
-const judgeOptions = [
-  { label: '正确', value: 'T' },
-  { label: '错误', value: 'F' },
-];
+const judgeOptions = computed(() => [
+  { label: $t('learningCenter.judgeCorrect'), value: 'T' },
+  { label: $t('learningCenter.judgeWrong'), value: 'F' },
+]);
 
-const navTitle = computed(() => (phase.value === 'summary' ? '未答题' : examTitle.value));
+const navTitle = computed(() =>
+  phase.value === 'summary' ? $t('learningCenter.unansweredNavTitle') : examTitle.value,
+);
 
 const countdownLine = computed(() => {
   const s = Math.max(0, remainSec.value);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  return `剩余时间: ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  return $t('learningCenter.remainTime', {
+    time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`,
+  });
 });
 
 const currentQuestion = computed(() => questions.value[currentIndex.value] || null);
@@ -208,16 +213,18 @@ const isLastQuestion = computed(
   () => questions.value.length > 0 && currentIndex.value >= questions.value.length - 1,
 );
 
-const footerPrimaryLabel = computed(() => (isLastQuestion.value ? '交卷' : '下一题'));
+const footerPrimaryLabel = computed(() =>
+  isLastQuestion.value ? $t('learningCenter.submitPaper') : $t('learningCenter.nextQuestion'),
+);
 
 /** 最后一题为「交卷」，不再禁用主按钮 */
 const isNextNavDisabled = computed(() => !isLastQuestion.value && currentIndex.value >= questions.value.length - 1);
 
 function typeLabel(t) {
-  if (t === 'single') return '【单选题】';
-  if (t === 'multiple') return '【多选题】';
-  if (t === 'judge') return '【判断题】';
-  return '【题】';
+  if (t === 'single') return $t('learningCenter.typeSingle');
+  if (t === 'multiple') return $t('learningCenter.typeMultiple');
+  if (t === 'judge') return $t('learningCenter.typeJudge');
+  return $t('learningCenter.typeDefault');
 }
 
 function answerAt(idx) {
@@ -242,10 +249,10 @@ const unansweredCount = computed(() => {
 
 const submitConfirmMainText = computed(() => {
   if (submitConfirmMode.value === 'unanswered') {
-    return `您还有 ${unansweredCount.value} 道题尚未作答，确定要交卷吗？`;
+    return $t('learningCenter.submitConfirmUnanswered', { count: unansweredCount.value });
   }
   if (submitConfirmMode.value === 'ready') {
-    return '所有题目已作答，确定提交试卷吗？';
+    return $t('learningCenter.submitConfirmReady');
   }
   return '';
 });
@@ -253,15 +260,19 @@ const submitConfirmMainText = computed(() => {
 const submitConfirmSubText = computed(() => {
   if (!submitConfirmMode.value) return '';
   const total = questions.value.length;
-  const tail = countdownLine.value.replace(/^剩余时间:\s*/, '');
-  return `试卷共 ${total} 题 · 剩余时间 ${tail}`;
+  const s = Math.max(0, remainSec.value);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  return $t('learningCenter.submitConfirmSub', { total, time });
 });
 
 const summaryGroups = computed(() => {
   const order = [
-    { type: 'single', typeTitle: '单选题' },
-    { type: 'multiple', typeTitle: '多选题' },
-    { type: 'judge', typeTitle: '判断题' },
+    { type: 'single', typeTitle: $t('learningCenter.typeTitleSingle') },
+    { type: 'multiple', typeTitle: $t('learningCenter.typeTitleMultiple') },
+    { type: 'judge', typeTitle: $t('learningCenter.typeTitleJudge') },
   ];
   return order
     .map(({ type, typeTitle }) => {
@@ -367,10 +378,10 @@ async function finishExam() {
     const res = await API.learningCenter.submitPaper(examForm.value);
     if (res.status !== 'success') throw new Error('submit failed');
     stopTimer();
-    uni.showToast({ title: '交卷成功', icon: 'success' });
+    uni.showToast({ title: $t('learningCenter.submitSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack({ delta: 2 }), 1200);
   } catch (e) {
-    uni.showToast({ title: '交卷失败', icon: 'none' });
+    uni.showToast({ title: $t('learningCenter.submitFail'), icon: 'none' });
   }
 }
 
@@ -398,8 +409,8 @@ function startTimer() {
     if (remainSec.value <= 0) {
       stopTimer();
       uni.showModal({
-        title: '提示',
-        content: '考试时间已结束，系统将自动交卷。',
+        title: $t('learningCenter.modalTip'),
+        content: $t('learningCenter.examTimeUp'),
         showCancel: false,
         success: () => finishExam(),
       });
@@ -445,7 +456,7 @@ async function loadExamPaper() {
     if (!durationSec.value) durationSec.value = dm * 60;
     startTimer();
   } catch (e) {
-    uni.showToast({ title: '试卷加载失败', icon: 'none' });
+    uni.showToast({ title: $t('learningCenter.paperLoadFail'), icon: 'none' });
     setTimeout(() => uni.navigateBack(), 1500);
   } finally {
     paperLoading.value = false;
@@ -470,7 +481,7 @@ onLoad((options) => {
     }
   }
   if (!historyId.value) {
-    uni.showToast({ title: '缺少考试参数', icon: 'none' });
+    uni.showToast({ title: $t('learningCenter.missingExamParam'), icon: 'none' });
     return;
   }
   loadExamPaper();

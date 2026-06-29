@@ -1,0 +1,151 @@
+<template>
+  <view class="rpea-section rpea-section--gap">
+    <view
+      class="rpea-section-head"
+      hover-class="rpea-section-head--hover"
+      :hover-stay-time="100"
+      @click="toggleCompletionSection"
+    >
+      <view class="rpea-section-title-wrap">
+        <view class="rpea-section-bar" />
+        <text class="rpea-section-title">{{
+          $t('repair.repairPendingExecCompletionSection')
+        }}</text>
+      </view>
+      <u-icon
+        :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'"
+        size="28rpx"
+        :color="REPAIR_THEME.iconMuted"
+      />
+    </view>
+
+    <view
+      v-if="completionSectionExpanded"
+      class="rpea-section-body rpea-section-body--completion"
+    >
+      <view class="rpea-completion-input">
+        <textarea
+          v-model="form.completeDesc"
+          class="rpea-textarea"
+          :placeholder="$t('repair.repairPendingExecCompletionDescPh')"
+          placeholder-class="rpea-textarea-ph"
+          maxlength="200"
+          :show-confirm-bar="false"
+          :auto-height="false"
+        />
+        <view v-if="form.images.length" class="rpea-images">
+          <view
+            v-for="(img, imgIdx) in form.images"
+            :key="imgIdx"
+            class="rpea-image-wrap"
+          >
+            <image
+              class="rpea-image"
+              :src="img"
+              mode="aspectFill"
+              @click="onPreviewImage(imgIdx)"
+            />
+            <view
+              class="rpea-image-del"
+              @click.stop="onRemoveImage(imgIdx)"
+            >
+              <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="rpea-media-actions">
+        <view
+          class="rpea-media-btn"
+          hover-class="rpea-media-btn--hover"
+          :hover-stay-time="100"
+          @click="onChooseImage"
+        >
+          <u-icon name="camera-fill" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
+          <text class="rpea-media-btn-txt">{{
+            $t('repair.repairPendingExecUploadPhoto')
+          }}</text>
+        </view>
+        <view
+          class="rpea-media-btn"
+          hover-class="rpea-media-btn--hover"
+          :hover-stay-time="100"
+          @click="onRecordVoice"
+        >
+          <u-icon name="mic" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
+          <text class="rpea-media-btn-txt">{{
+            $t('repair.repairPendingExecVoiceInput')
+          }}</text>
+        </view>
+      </view>
+
+      <view
+        class="rpea-field rpea-field--select"
+        style="margin-top: 20rpx"
+        hover-class="rpea-field--hover"
+        :hover-stay-time="100"
+        @click="openDatetimePicker('actualStartTime')"
+      >
+        <view class="rpea-field-label-row">
+          <text class="rpea-required">*</text>
+          <text class="rpea-field-label">{{
+            $t('repair.repairBatchActualStart')
+          }}</text>
+        </view>
+        <view class="rpea-field-right">
+          <text
+            class="rpea-field-placeholder"
+            :class="{ 'rpea-field-value--filled': form.actualStartTime }"
+          >
+            {{ form.actualStartTime || $t('repair.repairTaskPleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+        </view>
+      </view>
+
+      <view
+        class="rpea-field rpea-field--select"
+        hover-class="rpea-field--hover"
+        :hover-stay-time="100"
+        @click="openDatetimePicker('actualEndTime')"
+      >
+        <view class="rpea-field-label-row">
+          <text class="rpea-required">*</text>
+          <text class="rpea-field-label">{{
+            $t('repair.repairBatchActualEnd')
+          }}</text>
+        </view>
+        <view class="rpea-field-right">
+          <text
+            class="rpea-field-placeholder"
+            :class="{ 'rpea-field-value--filled': form.actualEndTime }"
+          >
+            {{ form.actualEndTime || $t('repair.repairTaskPleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { REPAIR_THEME } from '../utils/repair-theme.js';
+import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
+
+const {
+  form,
+  completionSectionExpanded,
+  toggleCompletionSection,
+  openDatetimePicker,
+  onChooseImage,
+  onRecordVoice,
+  onRemoveImage,
+  onPreviewImage,
+} = usePendingExecFormInject();
+</script>
+
+<style lang="scss" scoped>
+@import '../utils/repair-pending-exec-audit-shared.scss';
+</style>

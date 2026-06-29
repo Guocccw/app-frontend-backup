@@ -1,33 +1,51 @@
 <template>
   <view class="hl-page">
-    <view class="hl-header app-gradient-header hl-header--gap">
+    <view class="hl-header hl-header--gap">
       <custom-nav-bar
-        :title="$t('device.hazardListTitle')"
+        :title="$t('statAnalysis.hazardListTitle')"
         :show-back="true"
         bg-color="transparent"
-        tint-color="#ffffff"
+        :tint-color="STAT_ANALYSIS_THEME.navTint"
         :blur="false"
         @back="goBack"
       />
 
       <view class="hl-search-row">
         <view class="hl-search-box">
-          <u-icon class="hl-search-icon" name="search" size="32rpx" color="#999999" />
+          <image
+            class="hl-search-icon"
+            src="/static/image/stat-analysis/search.png"
+            mode="aspectFit"
+          />
           <input
             v-model="searchKeyword"
             class="hl-search-input"
             type="text"
             confirm-type="search"
-            :placeholder="$t('device.inspectionSearchPlaceholder')"
+            :placeholder="$t('statAnalysis.inspectionSearchPlaceholder')"
             placeholder-class="hl-search-ph"
             @confirm="onSearchConfirm"
           />
-          <view class="hl-search-btn" hover-class="hl-search-btn--active" :hover-stay-time="100" @click="onSearchConfirm">
-            <text class="hl-search-btn-txt">{{ $t('device.repairSearch') }}</text>
+          <view
+            class="hl-search-btn"
+            hover-class="hl-search-btn--active"
+            :hover-stay-time="100"
+            @click="onSearchConfirm"
+          >
+            <text class="hl-search-btn-txt">{{ $t('common.search') }}</text>
           </view>
         </view>
-        <view class="hl-scan-wrap" hover-class="hl-scan-wrap--active" :hover-stay-time="100" @click="onScanTap">
-          <image class="hl-scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" />
+        <view
+          class="hl-scan-wrap"
+          hover-class="hl-scan-wrap--active"
+          :hover-stay-time="100"
+          @click="onScanTap"
+        >
+          <image
+            class="hl-scan-icon"
+            src="/static/image/stat-analysis/scan-code.png"
+            mode="aspectFit"
+          />
         </view>
       </view>
 
@@ -49,91 +67,101 @@
     </view>
 
     <view class="hl-body">
-      <scroll-view
-        class="hl-list-scroll"
-        scroll-y
-        :show-scrollbar="false"
-        :lower-threshold="120"
-        refresher-enabled
-        :refresher-triggered="refresherTriggered"
-        @scrolltolower="loadMore"
-        @refresherrefresh="onPullRefresh"
-        @refresherrestore="onRefreshRestore"
+      <z-paging
+        v-if="listReady"
+        :key="pagingKey"
+        ref="pagingRef"
+        v-model="recordList"
+        class="hl-list-paging"
+        :fixed="false"
+        :auto="true"
+        :default-page-size="pageSize"
+        :safe-area-inset-bottom="true"
+        :empty-view-fixed="true"
+        :empty-view-text="$t('statAnalysis.hazardEmptyList')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
+        @query="queryList"
       >
         <view class="hl-list-pad">
-          <view v-if="loading" class="loading-wrap">
-            <u-loading-icon mode="circle" size="40" />
-          </view>
-
-          <view v-else-if="recordList.length === 0" class="hl-empty">
-            <u-empty mode="list" :text="$t('device.hazardEmptyList')" margin-top="80" />
-          </view>
-
-          <template v-else>
-            <view
-              v-for="item in recordList"
-              :key="item.id"
-              class="hl-card"
-              hover-class="hl-card--hover"
-              :hover-stay-time="100"
-              @click="onCardClick(item)"
-            >
-              <view class="hl-card-head">
-                <text class="hl-card-title">{{ item.equipmentTitle }}</text>
-                <view v-if="item.statusLabel" class="hl-tag" :class="item.statusTagClass">
-                  <text class="hl-tag-txt">{{ item.statusLabel }}</text>
-                </view>
-              </view>
-
-              <view class="hl-card-row">
-                <text class="hl-row-label">{{ $t('device.hazardDiscoverer') }}</text>
-                <text class="hl-row-value">{{ item.discoverer }}</text>
-              </view>
-
-              <view class="hl-card-row">
-                <text class="hl-row-label">{{ $t('device.hazardDiscoverTime') }}</text>
-                <text class="hl-row-value">{{ item.discoverTimeText }}</text>
-              </view>
-
-              <view class="hl-card-row">
-                <text class="hl-row-label">{{ $t('device.hazardSymptomTime') }}</text>
-                <view class="hl-row-value-wrap">
-                  <text class="hl-row-value">{{ getSymptomDisplay(item) }}</text>
-                  <view
-                    v-if="shouldShowSymptomExpand(item)"
-                    class="hl-row-expand"
-                    hover-class="hl-row-expand--hover"
-                    :hover-stay-time="100"
-                    @click.stop="toggleSymptomExpand(item.id)"
-                  >
-                    <u-icon name="arrow-right-double" size="28rpx" color="#1677ff" />
-                  </view>
-                </view>
+          <view
+            v-for="item in recordList"
+            :key="item.id"
+            class="hl-card"
+            hover-class="hl-card--hover"
+            :hover-stay-time="100"
+            @click="onCardClick(item)"
+          >
+            <view class="hl-card-head">
+              <text class="hl-card-title">{{ item.equipmentTitle }}</text>
+              <view
+                v-if="item.statusLabel"
+                class="hl-tag"
+                :class="item.statusTagClass"
+              >
+                <text class="hl-tag-txt">{{ item.statusLabel }}</text>
               </view>
             </view>
 
-            <view v-if="recordList.length" class="hl-load-more">
-              <text v-if="noMore" class="hl-load-more-txt">{{ $t('device.repairNoMore') }}</text>
-              <text v-else-if="loadMoreLoading" class="hl-load-more-txt">{{ $t('device.repairLoadingMore') }}</text>
+            <view class="hl-card-row">
+              <text class="hl-row-label">{{
+                $t('statAnalysis.hazardDiscoverer')
+              }}</text>
+              <text class="hl-row-value">{{ item.discoverer }}</text>
             </view>
-          </template>
+
+            <view class="hl-card-row">
+              <text class="hl-row-label">{{
+                $t('statAnalysis.hazardDiscoverTime')
+              }}</text>
+              <text class="hl-row-value">{{ item.discoverTimeText }}</text>
+            </view>
+
+            <view class="hl-card-row">
+              <text class="hl-row-label">{{
+                $t('statAnalysis.hazardSymptomTime')
+              }}</text>
+              <view class="hl-row-value-wrap">
+                <text class="hl-row-value">{{ getSymptomDisplay(item) }}</text>
+                <view
+                  v-if="shouldShowSymptomToggle(item)"
+                  class="hl-row-expand"
+                  hover-class="hl-row-expand--hover"
+                  :hover-stay-time="100"
+                  @click.stop="toggleSymptomExpand(item.id)"
+                >
+                  <image
+                    class="hl-row-expand-icon"
+                    :src="getSymptomToggleIcon(item)"
+                    mode="aspectFit"
+                  />
+                </view>
+              </view>
+            </view>
+          </view>
         </view>
-      </scroll-view>
+      </z-paging>
     </view>
   </view>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
-import { useStatQuery, STAT_HAZARD_LIST_CONTEXT_KEY } from './composables/use-stat-query.js';
+import {
+  useStatQuery,
+  STAT_HAZARD_LIST_CONTEXT_KEY,
+} from './composables/use-stat-query.js';
 import {
   buildHazardSearchRequest,
   normalizeHazardItem,
   parseHazardRows,
 } from './utils/hazard-search.js';
+import { navigateToBugReportDetail } from '@/pages/hidden-danger-manage/utils/hidden-danger-list-nav.js';
+import { BUG_REPORT_STATUS_KEY } from '@/pages/hidden-danger-manage/utils/hidden-danger-list-constants.js';
 
 const SYMPTOM_DISPLAY_MAX = 16;
 
@@ -142,24 +170,28 @@ const userStore = userInfoStore();
 const statQuery = useStatQuery();
 const { dateRange, selectedObject, curSpan, currentDate } = statQuery;
 
-const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
+const orgId = computed(
+  () =>
+    userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || ''
+);
 
 const searchKeyword = ref('');
 const activeTabKey = ref('processed');
 const recordList = ref([]);
-const loading = ref(false);
-const loadMoreLoading = ref(false);
-const noMore = ref(false);
-const refresherTriggered = ref(false);
-const currentPage = ref(0);
+const listReady = ref(false);
+const pagingKey = ref(0);
+const pagingRef = ref(null);
 const pageSize = 15;
 const expandedSymptomIds = ref({});
+const hazardMajor = ref(null);
+const equipmentCode = ref('');
+const faultName = ref('');
 
 const tabs = computed(() => [
-  { key: 'all', label: t('device.taskStatAllScope') },
-  { key: 'processed', label: t('device.taskStatProcessed') },
-  { key: 'audited', label: t('device.taskStatAudited') },
-  { key: 'accepted', label: t('device.taskStatAccepted') },
+  { key: 'all', label: t('common.all') },
+  { key: 'processed', label: t('statAnalysis.taskStatProcessed') },
+  { key: 'audited', label: t('statAnalysis.taskStatAudited') },
+  { key: 'accepted', label: t('statAnalysis.taskStatAccepted') },
 ]);
 
 function goBack() {
@@ -172,10 +204,16 @@ function isSymptomExpanded(id) {
   return !!expandedSymptomIds.value[id];
 }
 
-function shouldShowSymptomExpand(item) {
+function shouldShowSymptomToggle(item) {
   const text = item?.symptomText;
   if (!text || text === '--') return false;
-  return text.length > SYMPTOM_DISPLAY_MAX && !isSymptomExpanded(item.id);
+  return text.length > SYMPTOM_DISPLAY_MAX;
+}
+
+function getSymptomToggleIcon(item) {
+  return isSymptomExpanded(item.id)
+    ? '/static/image/stat-analysis/chevron-collapse.png'
+    : '/static/image/stat-analysis/chevron-expand.png';
 }
 
 function getSymptomDisplay(item) {
@@ -187,6 +225,28 @@ function getSymptomDisplay(item) {
   return `${text.slice(0, SYMPTOM_DISPLAY_MAX)}...`;
 }
 
+function getPagingInstance() {
+  const paging = pagingRef.value;
+  return paging && typeof paging.reload === 'function' ? paging : null;
+}
+
+function reloadPaging() {
+  nextTick(() => {
+    const paging = getPagingInstance();
+    if (paging) {
+      paging.reload().catch(() => {});
+      return;
+    }
+    pagingKey.value += 1;
+  });
+}
+
+function completePaging(rows) {
+  const paging = pagingRef.value;
+  if (!paging || typeof paging.complete !== 'function') return;
+  paging.complete(rows);
+}
+
 function toggleSymptomExpand(id) {
   expandedSymptomIds.value = {
     ...expandedSymptomIds.value,
@@ -194,23 +254,14 @@ function toggleSymptomExpand(id) {
   };
 }
 
-async function fetchList(isRefresh = false) {
+async function queryList(pageNo, pageSizeParam) {
   if (!orgId.value) {
-    recordList.value = [];
-    noMore.value = true;
+    completePaging([]);
     return;
   }
 
-  if (isRefresh) {
-    currentPage.value = 0;
-    noMore.value = false;
+  if (pageNo === 1) {
     expandedSymptomIds.value = {};
-  }
-
-  if (isRefresh || currentPage.value === 0) {
-    loading.value = true;
-  } else {
-    loadMoreLoading.value = true;
   }
 
   try {
@@ -221,51 +272,50 @@ async function fetchList(isRefresh = false) {
         statusTab: activeTabKey.value,
         dateRange: dateRange.value,
         selectedObject: selectedObject.value,
+        hazardMajor: hazardMajor.value,
+        equipmentCode: equipmentCode.value,
+        faultName: faultName.value,
       },
-      currentPage.value,
-      pageSize,
+      pageNo - 1,
+      pageSizeParam || pageSize
     );
 
     if (!request) {
-      recordList.value = [];
-      noMore.value = true;
+      completePaging([]);
       return;
     }
 
     const res = await API.shiftHandover.getBugReports(request);
     const rows = parseHazardRows(res).map(item => normalizeHazardItem(item, t));
-
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = rows;
-    } else {
-      recordList.value = [...recordList.value, ...rows];
-    }
-
-    noMore.value = rows.length < pageSize;
-    if (!noMore.value) {
-      currentPage.value += 1;
-    }
+    completePaging(rows);
   } catch (error) {
     console.error('[隐患列表] 加载失败:', error);
-    if (isRefresh || currentPage.value === 0) {
-      recordList.value = [];
+    uni.showToast({
+      title: t('statAnalysis.hazardLoadListFailed'),
+      icon: 'none',
+    });
+    const paging = pagingRef.value;
+    if (paging && typeof paging.complete === 'function') {
+      paging.complete(false);
     }
-    noMore.value = true;
-    uni.showToast({ title: t('device.hazardLoadListFailed'), icon: 'none' });
-  } finally {
-    loading.value = false;
-    loadMoreLoading.value = false;
   }
+}
+
+function clearHazardDrillContext() {
+  hazardMajor.value = null;
+  equipmentCode.value = '';
+  faultName.value = '';
 }
 
 function onTabChange(key) {
   if (activeTabKey.value === key) return;
+  clearHazardDrillContext();
   activeTabKey.value = key;
-  fetchList(true);
+  reloadPaging();
 }
 
 function onSearchConfirm() {
-  fetchList(true);
+  reloadPaging();
 }
 
 function onScanTap() {
@@ -273,35 +323,28 @@ function onScanTap() {
     scanType: ['qrCode', 'barCode'],
     success: res => {
       searchKeyword.value = res.result || '';
-      fetchList(true);
+      reloadPaging();
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        uni.showToast({ title: t('statAnalysis.scanFailed'), icon: 'none' });
       }
     },
   });
 }
 
-function onPullRefresh() {
-  refresherTriggered.value = true;
-  fetchList(true).finally(() => {
-    refresherTriggered.value = false;
-  });
-}
-
-function onRefreshRestore() {
-  refresherTriggered.value = false;
-}
-
-function loadMore() {
-  if (loading.value || loadMoreLoading.value || noMore.value) return;
-  fetchList(false);
-}
-
 function onCardClick(item) {
   if (!item?.id) return;
-  console.log('[隐患列表] 点击记录:', item.id);
+  const statusCode = String(item.status || '').toUpperCase();
+  navigateToBugReportDetail(
+    {
+      id: item.id,
+      status: statusCode,
+      statusKey: BUG_REPORT_STATUS_KEY[statusCode] || '',
+    },
+    // 统计分析下钻为只读查看，按「已处理」视角跳转详情
+    '2'
+  );
 }
 
 function applyRouteOptions(options = {}) {
@@ -327,14 +370,40 @@ function readHazardListContext() {
   if (cached.currentDate) {
     currentDate.value = cached.currentDate;
   }
+  if (cached.statusTab) {
+    activeTabKey.value = cached.statusTab;
+  }
+  if (cached.hazardMajor != null) {
+    hazardMajor.value = cached.hazardMajor;
+  }
+  if (cached.equipmentCode) {
+    equipmentCode.value = cached.equipmentCode;
+  }
+  if (cached.faultName) {
+    faultName.value = cached.faultName;
+  }
   uni.removeStorageSync(STAT_HAZARD_LIST_CONTEXT_KEY);
 }
 
-onLoad(options => {
+function initStatHiddenDangerListPage(options) {
   applyRouteOptions(options || {});
   readHazardListContext();
-  fetchList(true);
-});
+  listReady.value = true;
+}
+
+statHiddenDangerListPageApi.initStatHiddenDangerListPage =
+  initStatHiddenDangerListPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const statHiddenDangerListPageApi = {};
+
+export default {
+  onLoad(options) {
+    statHiddenDangerListPageApi.initStatHiddenDangerListPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>
@@ -343,15 +412,32 @@ onLoad(options => {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .hl-header {
   flex-shrink: 0;
+  background:
+    radial-gradient(
+      circle at 8% 0%,
+      rgba(203, 235, 255, 0.72) 0,
+      rgba(203, 235, 255, 0) 38%
+    ),
+    radial-gradient(
+      circle at 92% 0%,
+      rgba(232, 224, 255, 0.72) 0,
+      rgba(232, 224, 255, 0) 40%
+    ),
+    linear-gradient(
+      180deg,
+      #ecf6ff 0%,
+      #f7fbff 58%,
+      rgba(247, 251, 255, 0) 100%
+    );
 
   &--gap {
-    padding-bottom: 24rpx;
+    padding-bottom: 8rpx;
   }
 }
 
@@ -370,7 +456,7 @@ onLoad(options => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 100rpx;
   padding: 4rpx 4rpx 4rpx 20rpx;
   box-sizing: border-box;
@@ -379,6 +465,8 @@ onLoad(options => {
 
 .hl-search-icon {
   flex-shrink: 0;
+  width: 32rpx;
+  height: 32rpx;
   margin-right: 12rpx;
 }
 
@@ -391,7 +479,7 @@ onLoad(options => {
 }
 
 .hl-search-ph {
-  color: #bbbbbb;
+  color: $textLighterColor;
 }
 
 .hl-search-btn {
@@ -402,7 +490,11 @@ onLoad(options => {
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, #185bff 1.47%, #179eff 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .hl-search-btn--active {
@@ -411,7 +503,7 @@ onLoad(options => {
 
 .hl-search-btn-txt {
   font-size: 26rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 
@@ -439,6 +531,7 @@ onLoad(options => {
 }
 
 .hl-tabs-inner {
+  width: 100%;
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -455,17 +548,18 @@ onLoad(options => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1;
 }
 
 .hl-tab-txt {
   font-size: 28rpx;
-  color: rgba(255, 255, 255, 0.75);
+  color: $textLighterColor;
   white-space: nowrap;
   line-height: 40rpx;
 }
 
 .hl-tab--active .hl-tab-txt {
-  color: #ffffff;
+  color: $textColor;
   font-weight: 600;
 }
 
@@ -473,11 +567,11 @@ onLoad(options => {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 8rpx;
+  bottom: 10rpx;
   transform: translateX(-50%);
-  width: 48rpx;
+  width: 56rpx;
   height: 6rpx;
-  background-color: #ffffff;
+  background-color: $textColor;
   border-radius: 6rpx;
 }
 
@@ -494,7 +588,7 @@ onLoad(options => {
   overflow: hidden;
 }
 
-.hl-list-scroll {
+.hl-list-paging {
   flex: 1;
   width: 100%;
   height: 100%;
@@ -506,16 +600,10 @@ onLoad(options => {
   box-sizing: border-box;
 }
 
-.loading-wrap,
-.hl-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400rpx;
-}
-
 .hl-card {
-  background-color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  background-color: $appLightBgColor;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
   margin-bottom: 20rpx;
@@ -545,7 +633,7 @@ onLoad(options => {
   min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
   line-height: 44rpx;
   word-break: break-all;
 }
@@ -563,23 +651,23 @@ onLoad(options => {
 }
 
 .hl-tag--audited {
-  background-color: #e8f3ff;
+  background-color: rgba($mainColor, 0.08);
 
   .hl-tag-txt {
-    color: #1677ff;
+    color: $mainColor;
   }
 }
 
 .hl-tag--processed {
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
 
   .hl-tag-txt {
-    color: #666666;
+    color: $textLighterColor;
   }
 }
 
 .hl-tag--accepted {
-  background-color: #f0f0f0;
+  background-color: $uni-bg-color-hover;
 
   .hl-tag-txt {
     color: #8c8c8c;
@@ -598,7 +686,7 @@ onLoad(options => {
   flex-shrink: 0;
   width: 168rpx;
   font-size: 26rpx;
-  color: #888888;
+  color: $selectColor;
   line-height: 38rpx;
 }
 
@@ -615,7 +703,7 @@ onLoad(options => {
   flex: 1;
   min-width: 0;
   font-size: 26rpx;
-  color: #333333;
+  color: $textColor;
   line-height: 38rpx;
   word-break: break-all;
 }
@@ -629,17 +717,13 @@ onLoad(options => {
   justify-content: center;
 }
 
+.hl-row-expand-icon {
+  width: 28rpx;
+  height: 28rpx;
+}
+
 .hl-row-expand--hover {
   opacity: 0.75;
 }
-
-.hl-load-more {
-  padding: 16rpx 0 8rpx;
-  text-align: center;
-}
-
-.hl-load-more-txt {
-  font-size: 24rpx;
-  color: #999999;
-}
 </style>
+

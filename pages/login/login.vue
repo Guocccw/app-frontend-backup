@@ -1,5 +1,6 @@
 <template>
   <view class="login" :class="screenClass" :style="loginStyle">
+    <image class="login-decor-vector" src="/static/image/login/vector.png" mode="aspectFit"></image>
     <view class="login-panel" :style="loginPanelStyle">
       <view class="login-hero">
         <view class="ai-icon-container">
@@ -404,7 +405,7 @@ onShow(() => {
   min-height: 100vh;
   min-height: 100dvh;
   padding: calc(64rpx + env(safe-area-inset-top)) 40rpx calc(36rpx + env(safe-area-inset-bottom));
-  background-image: url('/static/image/login/login-bg.png');
+  background-image: url('/static/image/login/login-bg-2.png');
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;
@@ -412,6 +413,16 @@ onShow(() => {
   box-sizing: border-box;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.login-decor-vector {
+  position: absolute;
+  top: calc(44rpx + env(safe-area-inset-top));
+  right: 52rpx;
+  width: 114rpx;
+  height: 114rpx;
+  opacity: 0.02;
+  pointer-events: none;
 }
 
 .login-panel {

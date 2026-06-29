@@ -1,0 +1,470 @@
+.rpea-summary {
+  background-color: $appLightBgColor;
+  border-radius: 16rpx;
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+
+.rpea-section {
+  background-color: $appLightBgColor;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.rpea-section--gap {
+  margin-top: 24rpx;
+}
+
+.rpea-section-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.rpea-section-head--hover {
+  opacity: 0.92;
+}
+
+.rpea-section-title-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.rpea-section-bar {
+  width: 6rpx;
+  height: 28rpx;
+  border-radius: 4rpx;
+  background-color: $mainColor;
+  flex-shrink: 0;
+}
+
+.rpea-section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 44rpx;
+}
+
+.rpea-section-body {
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+
+.rpea-section-body--completion {
+  padding-bottom: 24rpx;
+}
+
+.rpea-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 96rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid $borderLightColor;
+  box-sizing: border-box;
+}
+
+.rpea-field--summary:first-child {
+  border-top: none;
+}
+
+.rpea-field--hover {
+  opacity: 0.92;
+}
+
+.rpea-field--select {
+  min-height: 96rpx;
+}
+
+.rpea-field--block {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16rpx;
+}
+
+.rpea-field-block-head {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rpea-field-label-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rpea-required {
+  font-size: 28rpx;
+  color: $errorColor;
+  line-height: 40rpx;
+  margin-right: 4rpx;
+}
+
+.rpea-field-label {
+  font-size: 28rpx;
+  color: $selectColor;
+  line-height: 40rpx;
+  flex-shrink: 0;
+}
+
+.rpea-field-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+}
+
+.rpea-field-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 40rpx;
+  text-align: right;
+  word-break: break-all;
+}
+
+.rpea-field-value--multiline {
+  text-align: left;
+  line-height: 44rpx;
+  width: 100%;
+}
+
+.rpea-field-value--empty {
+  color: $textLighterColor;
+}
+
+.rpea-field-placeholder {
+  font-size: 28rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+  text-align: right;
+  word-break: break-all;
+}
+
+.rpea-field-value--filled {
+  color: $textColor;
+}
+
+.rpea-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 40rpx;
+  text-align: right;
+}
+
+.rpea-input-ph {
+  color: $textLighterColor;
+  font-size: 28rpx;
+}
+
+.rpea-completion-input {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  background-color: $uni-bg-color-grey;
+  box-sizing: border-box;
+}
+
+.rpea-textarea {
+  width: 100%;
+  min-height: 160rpx;
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 44rpx;
+  box-sizing: border-box;
+}
+
+.rpea-textarea-ph {
+  color: $textLighterColor;
+  font-size: 28rpx;
+}
+
+.rpea-media-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 20rpx;
+  margin-top: 20rpx;
+}
+
+.rpea-media-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 72rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+}
+
+.rpea-media-btn--hover {
+  opacity: 0.9;
+}
+
+.rpea-media-btn-txt {
+  font-size: 26rpx;
+  color: $mainColor;
+  line-height: 36rpx;
+}
+
+.rpea-images {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.rpea-image-wrap {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+}
+
+.rpea-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  background-color: $uni-bg-color-hover;
+}
+
+.rpea-image-del {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background-color: $uni-bg-color-mask;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rpea-maint-section {
+  margin-top: 24rpx;
+  background-color: $appLightBgColor;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.rpea-maint-bar {
+  padding: 28rpx 24rpx;
+  background-color: $uni-bg-color-grey;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  box-sizing: border-box;
+}
+
+.rpea-maint-bar-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.rpea-maint-bar-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 42rpx;
+}
+
+.rpea-maint-bar-count {
+  font-size: 24rpx;
+  color: $textLighterColor;
+  line-height: 34rpx;
+}
+
+.rpea-maint-add-btn {
+  flex-shrink: 0;
+  padding: 12rpx 20rpx;
+  border-radius: 8rpx;
+  background-color: $mainColor;
+}
+
+.rpea-maint-add-btn--hover {
+  opacity: 0.92;
+}
+
+.rpea-maint-add-btn-txt {
+  font-size: 24rpx;
+  color: $appLightBgColor;
+  line-height: 34rpx;
+  white-space: nowrap;
+}
+
+.rpea-maint-list {
+  padding: 0 24rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.rpea-maint-card {
+  padding: 20rpx 0;
+  border-top: 1rpx solid $borderLightColor;
+  box-sizing: border-box;
+}
+
+.rpea-maint-card-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 88rpx;
+  box-sizing: border-box;
+}
+
+.rpea-maint-card-label-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rpea-maint-card-label {
+  font-size: 28rpx;
+  color: $selectColor;
+  line-height: 40rpx;
+  flex-shrink: 0;
+}
+
+.rpea-maint-card-input-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.rpea-maint-card-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  color: $textColor;
+  line-height: 40rpx;
+  text-align: right;
+}
+
+.rpea-maint-card-trash {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rpea-maint-card-trash--hover {
+  opacity: 0.85;
+}
+
+.rpea-material-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  padding: 12rpx 0;
+  box-sizing: border-box;
+}
+
+.rpea-material-del {
+  flex-shrink: 0;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rpea-material-del--hover {
+  opacity: 0.85;
+}
+
+.rpea-material-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: $textColor;
+  background-color: $uni-bg-color-grey;
+  border-radius: 8rpx;
+  box-sizing: border-box;
+}
+
+.rpea-material-qty {
+  width: 180rpx;
+  flex-shrink: 0;
+  height: 72rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: $textColor;
+  background-color: $uni-bg-color-grey;
+  border-radius: 8rpx;
+  box-sizing: border-box;
+}
+
+.rpea-add-material {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  color: $mainColor;
+  line-height: 40rpx;
+}
+
+.rpea-add-material--hover {
+  opacity: 0.9;
+}
+
+.rpea-manhour-section {
+  margin-top: 24rpx;
+  background-color: $appLightBgColor;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.rpea-manhour-bar {
+  padding: 28rpx 24rpx;
+  background-color: $uni-bg-color-grey;
+  box-sizing: border-box;
+}
+
+.rpea-manhour-bar-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 42rpx;
+}
+
+.rpea-manhour-body {
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}

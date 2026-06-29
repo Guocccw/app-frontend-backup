@@ -1,11 +1,26 @@
 <template>
   <view class="selector-page">
-    <custom-nav-bar :title="$t('device.taskStatSelectObject')" :show-back="true" bg-color="#ffffff"
-      tint-color="#111111" :blur="false" />
+    <custom-nav-bar
+      :title="$t('statAnalysis.taskStatSelectObject')"
+      :show-back="true"
+      :bg-color="STAT_ANALYSIS_THEME.navBg"
+      :tint-color="STAT_ANALYSIS_THEME.navTintDark"
+      :blur="false"
+    />
 
     <view class="breadcrumb">
-      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ $t('device.taskStatAllScope') }}</text>
-      <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
+      <text
+        class="crumb"
+        :class="{ active: pickerPath.length === 0 }"
+        @tap="resetPicker"
+        >{{ $t('common.all') }}</text
+      >
+      <text
+        v-for="(node, index) in pickerPath"
+        :key="node.id"
+        class="crumb"
+        @tap="backToLevel(index)"
+      >
         / {{ node.name }}
       </text>
     </view>
@@ -13,23 +28,41 @@
     <view v-if="currentNode" class="current-card">
       <view class="current-main">
         <text class="current-title">{{ currentNode.name }}</text>
-        <text class="current-subtitle">{{ currentNode.type || 'ORG' }}</text>
+        <text class="current-subtitle">{{
+          formatNodeType(currentNode.type)
+        }}</text>
       </view>
-      <view class="select-btn" @tap="selectNode(currentNode)">{{ $t('device.taskStatSelectCurrent') }}</view>
+      <view class="select-btn" @tap="selectNode(currentNode)">{{
+        $t('statAnalysis.taskStatSelectCurrent')
+      }}</view>
     </view>
 
     <scroll-view scroll-y class="selector-list">
       <view v-if="loading" class="empty-state">{{ $t('common.loading') }}</view>
-      <view v-else-if="!currentChildren.length" class="empty-state">{{ $t('device.taskStatNoChildNode') }}</view>
+      <view v-else-if="!currentChildren.length" class="empty-state">{{
+        $t('statAnalysis.taskStatNoChildNode')
+      }}</view>
 
       <view v-for="node in currentChildren" :key="node.id" class="selector-row">
         <view class="selector-main" @tap="enterNode(node)">
           <text class="selector-title">{{ node.name }}</text>
-          <text class="selector-subtitle">{{ node.children?.length ? $t('device.taskStatEnterNextLevel') : $t('device.taskStatNoChildNode') }}</text>
+          <text class="selector-subtitle">{{
+            node.children?.length
+              ? $t('statAnalysis.taskStatEnterNextLevel')
+              : $t('statAnalysis.taskStatNoChildNode')
+          }}</text>
         </view>
         <view class="row-actions">
-          <view class="select-btn small" @tap.stop="selectNode(node)">{{ $t('device.taskStatSelectCurrent') }}</view>
-          <u-icon v-if="node.children?.length" name="arrow-right" size="18" color="#98a2b3" @tap="enterNode(node)" />
+          <view class="select-btn small" @tap.stop="selectNode(node)">{{
+            $t('statAnalysis.taskStatSelectCurrent')
+          }}</view>
+          <u-icon
+            v-if="node.children?.length"
+            name="arrow-right"
+            size="18"
+            color="#98a2b3"
+            @tap="enterNode(node)"
+          />
         </view>
       </view>
     </scroll-view>
@@ -37,11 +70,14 @@
 </template>
 
 <script setup>
+import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import { STAT_OBJECT_SELECTION_KEY } from './composables/use-stat-query.js';
 
+const { t } = useI18n();
 const userStore = userInfoStore();
 
 const orgId = ref('');
@@ -72,9 +108,23 @@ function normalizeTree(node, isRoot = false) {
   };
 }
 
+function formatNodeType(type) {
+  const normalized = String(type || 'ORG').toUpperCase();
+  if (normalized === 'EQP' || normalized === 'EQUIPMENT') {
+    return t('statAnalysis.objectTypeEqp');
+  }
+  if (normalized === 'AREA') {
+    return t('statAnalysis.objectTypeArea');
+  }
+  return t('statAnalysis.objectTypeOrg');
+}
+
 async function loadTree() {
   if (!orgId.value) {
-    uni.showToast({ title: '未获取到组织信息', icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.objectSelectorNoOrg'),
+      icon: 'none',
+    });
     return;
   }
   loading.value = true;
@@ -98,7 +148,10 @@ async function loadTree() {
       data: { levelCode: null },
       children: [],
     };
-    uni.showToast({ title: '加载对象失败', icon: 'none' });
+    uni.showToast({
+      title: t('statAnalysis.objectSelectorLoadFailed'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -134,18 +187,33 @@ function selectNode(node) {
   uni.navigateBack();
 }
 
-onLoad(async () => {
+async function initStatObjectSelectorPage() {
   const info = userStore.userInfo || {};
   orgId.value = info.currentOrgId || info.orgId || info.orgUnit?.id || '';
-  orgName.value = info.orgUnit?.name || info.orgName || info.currentOrgName || '';
+  orgName.value =
+    info.orgUnit?.name || info.orgName || info.currentOrgName || '';
   await loadTree();
-});
+}
+
+statObjectSelectorPageApi.initStatObjectSelectorPage =
+  initStatObjectSelectorPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const statObjectSelectorPageApi = {};
+
+export default {
+  onLoad() {
+    statObjectSelectorPageApi.initStatObjectSelectorPage?.();
+  },
+};
 </script>
 
 <style lang="scss" scoped>
 .selector-page {
   min-height: 100vh;
-  background: #f5f5f5;
+  background: $uni-bg-color-grey;
 }
 
 .breadcrumb {
@@ -153,12 +221,12 @@ onLoad(async () => {
   flex-wrap: wrap;
   gap: 8rpx;
   padding: 20rpx 24rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
 }
 
 .crumb {
   font-size: 24rpx;
-  color: #1677ff;
+  color: $mainColor;
 }
 
 .crumb.active {
@@ -170,7 +238,7 @@ onLoad(async () => {
   margin: 16rpx 24rpx 0;
   padding: 24rpx;
   border-radius: 16rpx;
-  background: #ffffff;
+  background: $appLightBgColor;
   box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
 }
 
@@ -185,14 +253,14 @@ onLoad(async () => {
   display: block;
   font-size: 30rpx;
   font-weight: 600;
-  color: #333333;
+  color: $textColor;
 }
 
 .current-subtitle {
   display: block;
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .selector-list {
@@ -210,14 +278,14 @@ onLoad(async () => {
 .selector-title {
   display: block;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .selector-subtitle {
   display: block;
   margin-top: 8rpx;
   font-size: 22rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .row-actions {
@@ -230,7 +298,7 @@ onLoad(async () => {
   padding: 10rpx 20rpx;
   border-radius: 999rpx;
   background: #edf4ff;
-  color: #1677ff;
+  color: $mainColor;
   font-size: 24rpx;
   white-space: nowrap;
 }
@@ -243,6 +311,7 @@ onLoad(async () => {
   padding: 80rpx 24rpx;
   text-align: center;
   font-size: 26rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 </style>
+

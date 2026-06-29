@@ -1,37 +1,85 @@
 <template>
   <view v-if="visible" class="rwf-footer" :class="footerLayoutClass">
-    <view v-if="showTransfer" class="rwf-footer-btn rwf-footer-btn--ghost" hover-class="rwf-footer-btn--active"
-      :hover-stay-time="100" @click="$emit('transfer')">
-      <text class="rwf-footer-btn-txt rwf-footer-btn-txt--ghost">{{ transferLabel }}</text>
+    <view
+      v-if="showTransfer"
+      class="rwf-footer-btn rwf-footer-btn--ghost"
+      hover-class="rwf-footer-btn--active"
+      :hover-stay-time="100"
+      @click="$emit('transfer')"
+    >
+      <text class="rwf-footer-btn-txt rwf-footer-btn-txt--ghost">{{
+        transferLabel
+      }}</text>
     </view>
-    <view v-for="btn in workflowButtons" :key="btn.id || btn.operateVal" class="rwf-footer-btn"
-      :class="isPrimaryWorkflowButton(btn) ? 'rwf-footer-btn--primary' : 'rwf-footer-btn--ghost'"
-      hover-class="rwf-footer-btn--active" :hover-stay-time="100" @click="handleWorkflowButtonTap(btn)">
-      <text class="rwf-footer-btn-txt" :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+    <view
+      v-for="btn in workflowButtons"
+      :key="btn.id || btn.operateVal"
+      class="rwf-footer-btn"
+      :class="
+        isPrimaryWorkflowButton(btn)
+          ? 'rwf-footer-btn--primary'
+          : 'rwf-footer-btn--ghost'
+      "
+      hover-class="rwf-footer-btn--active"
+      :hover-stay-time="100"
+      @click="handleWorkflowButtonTap(btn)"
+    >
+      <text
+        class="rwf-footer-btn-txt"
+        :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }"
+      >
         {{ btn.operateName }}
       </text>
     </view>
-    <u-popup :show="rejectPopupShow" mode="center" round="16" :close-on-click-overlay="false"
-      @close="onCloseRejectPopup">
+    <u-popup
+      :show="rejectPopupShow"
+      mode="center"
+      round="16"
+      :close-on-click-overlay="false"
+      @close="onCloseRejectPopup"
+    >
       <view class="rwf-reject-popup">
         <text class="rwf-reject-title">{{ rejectPopupTitle }}</text>
-        <textarea v-model="rejectComment" class="rwf-reject-input" :placeholder="rejectPopupPlaceholder"
-          placeholder-class="rwf-reject-ph" maxlength="500" :show-confirm-bar="false" />
+        <textarea
+          v-model="rejectComment"
+          class="rwf-reject-input"
+          :placeholder="rejectPopupPlaceholder"
+          placeholder-class="rwf-reject-ph"
+          maxlength="500"
+          :show-confirm-bar="false"
+        />
         <view class="rwf-reject-actions">
-          <view class="rwf-reject-btn rwf-reject-btn--ghost" hover-class="rwf-reject-btn--active" :hover-stay-time="100"
-            @click="onCloseRejectPopup">
-            <text class="rwf-reject-btn-txt rwf-reject-btn-txt--ghost">{{ $t('common.cancel') }}</text>
+          <view
+            class="rwf-reject-btn rwf-reject-btn--ghost"
+            hover-class="rwf-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onCloseRejectPopup"
+          >
+            <text class="rwf-reject-btn-txt rwf-reject-btn-txt--ghost">{{
+              $t('common.cancel')
+            }}</text>
           </view>
-          <view class="rwf-reject-btn rwf-reject-btn--primary" hover-class="rwf-reject-btn--active" :hover-stay-time="100"
-            @click="onConfirmReject">
-            <text class="rwf-reject-btn-txt">{{ $t('device.repairConfirm') }}</text>
+          <view
+            class="rwf-reject-btn rwf-reject-btn--primary"
+            hover-class="rwf-reject-btn--active"
+            :hover-stay-time="100"
+            @click="onConfirmReject"
+          >
+            <text class="rwf-reject-btn-txt">{{
+              $t('repair.repairConfirm')
+            }}</text>
           </view>
         </view>
       </view>
     </u-popup>
 
-    <org-account-picker-popup :show="transferPickerShow" :title="transferPickerTitle"
-      :default-user="transferDefaultUser" @close="transferPickerShow = false" @confirm="onTransferConfirm" />
+    <org-account-picker-popup
+      :show="transferPickerShow"
+      :title="transferPickerTitle"
+      :default-user="transferDefaultUser"
+      @close="transferPickerShow = false"
+      @confirm="onTransferConfirm"
+    />
   </view>
 </template>
 
@@ -60,7 +108,12 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['transfer', 'workflow-click', 'reject-confirm', 'transfer-confirm']);
+const emit = defineEmits([
+  'transfer',
+  'workflow-click',
+  'reject-confirm',
+  'transfer-confirm',
+]);
 
 const { t: $t } = useI18n();
 
@@ -72,11 +125,13 @@ const pendingTransferButton = ref(null);
 const transferDefaultUser = ref([]);
 
 const transferPickerTitle = computed(
-  () => props.transferLabel || $t('device.repairPendingExecTransferMaintainer')
+  () => props.transferLabel || $t('repair.repairPendingExecTransferMaintainer')
 );
 
 const visible = computed(
-  () => props.showTransfer || (props.workflowButtons && props.workflowButtons.length > 0)
+  () =>
+    props.showTransfer ||
+    (props.workflowButtons && props.workflowButtons.length > 0)
 );
 
 /** 底栏按钮总数（转交 + 工作流） */
@@ -88,28 +143,37 @@ const footerButtonCount = computed(() => {
   return count;
 });
 
-/** 仅一个操作按钮时全宽放大，与保存按钮一致；多个时并排缩小 */
-const isSingleButtonLayout = computed(() => footerButtonCount.value === 1);
-
-const footerLayoutClass = computed(() =>
-  isSingleButtonLayout.value ? 'rwf-footer--single' : 'rwf-footer--multi'
-);
+/** 底栏布局：1 个全宽放大；2 个各半宽放大；3+ 并排紧凑 */
+const footerLayoutClass = computed(() => {
+  const count = footerButtonCount.value;
+  if (count === 1) {
+    return 'rwf-footer--single';
+  }
+  if (count === 2) {
+    return 'rwf-footer--dual';
+  }
+  return 'rwf-footer--multi';
+});
 
 const rejectPopupTitle = computed(
-  () => pendingRejectButton.value?.operateName || $t('device.repairPendingExecSubmitAudit')
+  () =>
+    pendingRejectButton.value?.operateName ||
+    $t('repair.repairPendingExecSubmitAudit')
 );
 
-const rejectPopupPlaceholder = computed(() => '请输入处理意见');
+const rejectPopupPlaceholder = computed(() =>
+  $t('repair.repairWorkflowCommentRequired')
+);
 
 /** 由页面在点击退回/撤回类按钮时调用 */
-const openRejectPopup = (button) => {
+const openRejectPopup = button => {
   pendingRejectButton.value = button;
   rejectComment.value = '';
   rejectPopupShow.value = true;
 };
 
 /** 由页面在点击工作流转交时调用 */
-const openTransferPicker = (button) => {
+const openTransferPicker = button => {
   pendingTransferButton.value = button;
   transferDefaultUser.value = [];
   transferPickerShow.value = true;
@@ -123,7 +187,10 @@ const onCloseRejectPopup = () => {
 const onConfirmReject = () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
-    uni.showToast({ title: '请输入处理意见', icon: 'none' });
+    uni.showToast({
+      title: $t('repair.repairWorkflowCommentRequired'),
+      icon: 'none',
+    });
     return;
   }
   emit('reject-confirm', {
@@ -133,7 +200,7 @@ const onConfirmReject = () => {
   onCloseRejectPopup();
 };
 
-const onTransferConfirm = (users) => {
+const onTransferConfirm = users => {
   transferPickerShow.value = false;
   const user = users && users[0];
   if (!pendingTransferButton.value || !user?.id) {
@@ -148,7 +215,7 @@ const onTransferConfirm = (users) => {
 };
 
 /** 页面 onWorkflowButtonClick 可先判断类型再调此方法 */
-const handleWorkflowButtonTap = (button) => {
+const handleWorkflowButtonTap = button => {
   if (!button) {
     return;
   }
@@ -182,10 +249,11 @@ defineExpose({
   align-items: center;
   gap: 24rpx;
   padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
+// .rwf-footer--multi .rwf-footer-btn
 
 .rwf-footer--single {
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
@@ -202,11 +270,28 @@ defineExpose({
   }
 }
 
+.rwf-footer--dual {
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+
+  .rwf-footer-btn {
+    flex: 1;
+    min-width: 0;
+    height: 88rpx;
+  }
+
+  .rwf-footer-btn-txt {
+    font-size: 32rpx;
+    line-height: 44rpx;
+  }
+}
+
 .rwf-footer--multi {
   .rwf-footer-btn {
     flex: 1;
     min-width: 0;
     height: 80rpx;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .rwf-footer-btn-txt {
@@ -231,7 +316,7 @@ defineExpose({
 }
 
 .rwf-footer-btn--ghost {
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border: 2rpx solid $mainColor;
 }
 
@@ -242,7 +327,7 @@ defineExpose({
 .rwf-footer-btn-txt {
   font-size: 30rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
   line-height: 42rpx;
   text-align: center;
 }
@@ -271,7 +356,7 @@ defineExpose({
   padding: 20rpx;
   font-size: 28rpx;
   color: $textColor;
-  background-color: #f5f5f5;
+  background-color: $uni-bg-color-grey;
   border-radius: 12rpx;
   box-sizing: border-box;
 }
@@ -301,7 +386,7 @@ defineExpose({
 }
 
 .rwf-reject-btn--ghost {
-  border: 2rpx solid #dddddd;
+  border: 2rpx solid $borderLightColor;
 }
 
 .rwf-reject-btn--active {
@@ -311,7 +396,7 @@ defineExpose({
 .rwf-reject-btn-txt {
   font-size: 28rpx;
   font-weight: 600;
-  color: #ffffff;
+  color: $appLightBgColor;
 }
 
 .rwf-reject-btn-txt--ghost {

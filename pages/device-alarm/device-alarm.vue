@@ -931,7 +931,6 @@ onLoad(async () => {
       white-space: nowrap;
       color: #2f2f2f;
       font-size: 28rpx;
-      line-height: 40rpx;
     }
   }
 

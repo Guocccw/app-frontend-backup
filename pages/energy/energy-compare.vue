@@ -4,7 +4,7 @@
     <template #nav-right>
       <view class="template-trigger" @tap="showTemplatePicker = true">
         <text class="template-trigger__text">{{ currentTemplateName || $t('energy.energyEnergyCompare.747179') }}</text>
-        <image class="template-trigger__arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+        <image class="template-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
       </view>
     </template>
 
@@ -45,7 +45,7 @@
 
       <view class="line-selector" @tap="showLinePicker = true">
         <text class="line-name">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="line-arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+        <image class="line-arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
       </view>
 
       <view class="data-grid" v-if="kpiDataList.length > 0">

@@ -1,61 +1,30 @@
 <template>
-  <app-page-shell
-    :title="$t('energy.energyEnergyPeakValley.7c5881')"
-    page-class="app-energy-page"
-    header-class="app-energy-page__header"
-    nav-tint-color="#2F2F2F"
-    nav-title-align="left"
-    @back="goBack"
-  >
+  <app-page-shell :title="$t('energy.energyEnergyPeakValley.7c5881')" page-class="app-energy-page"
+    header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
     <template #nav-right>
       <view class="peak-line-trigger" @tap="showLinePicker = true">
         <text class="peak-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="peak-line-trigger__arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+        <image class="peak-line-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
       </view>
     </template>
 
     <template #header>
-      <energy-filter-bar
-        :show-selector="false"
-        :selector-placeholder="$t('energy.selectProductionLine')"
-        :date-text="currentDate"
-        :tabs="timeTabs"
-        :active-tab="activeTab"
-        @selector-click="showLinePicker = true"
-        @date-click="showDatePicker = true"
-        @tab-change="onTimeTabChange"
-      />
+      <energy-filter-bar :show-selector="false" :selector-placeholder="$t('energy.selectProductionLine')"
+        :date-text="currentDate" :tabs="timeTabs" :active-tab="activeTab" @selector-click="showLinePicker = true"
+        @date-click="showDatePicker = true" @tab-change="onTimeTabChange" />
     </template>
 
-    <energy-peak-valley-summary-card
-      ref="summaryCardRef"
-      :elect-cost-data="electCostData"
-      :stats-cards="statsCards"
-      :format-number="formatNumber"
-    />
+    <energy-peak-valley-summary-card ref="summaryCardRef" :elect-cost-data="electCostData" :stats-cards="statsCards"
+      :format-number="formatNumber" />
     <energy-peak-valley-charts-card ref="chartsCardRef" />
-    <energy-peak-valley-rank-card
-      :price-rank-list="priceRankList"
-      :format-number="formatNumber"
-    />
+    <energy-peak-valley-rank-card :price-rank-list="priceRankList" :format-number="formatNumber" />
 
     <!-- 产线选择器 -->
-    <u-picker
-      :show="showLinePicker"
-      :columns="lineColumns"
-      @confirm="onLineConfirm"
-      @cancel="showLinePicker = false"
-    />
+    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
 
     <!-- 日期选择器 -->
-    <u-picker
-      :key="pickerKey"
-      :show="showDatePicker"
-      :columns="dateColumns"
-      :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm"
-      @cancel="showDatePicker = false"
-    />
+    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
+      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />

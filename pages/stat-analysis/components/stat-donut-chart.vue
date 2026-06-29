@@ -1,13 +1,18 @@
 <template>
-  <view class="stat-donut-chart" :class="{ 'stat-donut-chart--outside': FULL_WIDTH_VARIANTS.includes(variant) }"
-    :style="chartStyle">
-    <l-echart ref="chartRef" />
+  <view
+    class="stat-donut-chart"
+    :class="{
+      'stat-donut-chart--outside': FULL_WIDTH_VARIANTS.includes(variant),
+    }"
+    :style="chartStyle"
+  >
+    <app-echart :option="chartOption" @chart-click="onChartClick" />
   </view>
 </template>
 
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue';
-import * as echarts from 'echarts';
+import { computed, ref, watch } from 'vue';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 import {
   buildDonutChartOption,
   buildFaultDistributionDonutOption,
@@ -50,6 +55,10 @@ const props = defineProps({
   },
 });
 
+const emit = defineEmits(['segmentClick']);
+
+const chartOption = ref({});
+
 const chartStyle = computed(() => {
   if (FULL_WIDTH_VARIANTS.includes(props.variant)) {
     return { width: '100%', height: props.height };
@@ -75,32 +84,20 @@ function buildChartOption() {
   }
 }
 
-// const emit = defineEmits(['segmentClick']);
-
-const chartRef = ref(null);
-
-function bindChartClick(chart) {
-  chart.off('click');
-  chart.on('click', params => {
-    const segment = props.segments[params.dataIndex];
-    if (!segment) return;
-    // emit('segmentClick', {
-    //   dataIndex: params.dataIndex,
-    //   key: segment.key || params.data?.key,
-    //   value: Number(segment.value ?? params.value ?? 0),
-    // });
-  });
+function refreshChart() {
+  chartOption.value = JSON.parse(JSON.stringify(buildChartOption()));
 }
 
-function refreshChart() {
-  nextTick(() => {
-    setTimeout(() => {
-      if (!chartRef.value) return;
-      chartRef.value.init(echarts, chart => {
-        chart.setOption(buildChartOption(), true);
-        bindChartClick(chart);
-      });
-    }, 80);
+function onChartClick(params) {
+  const key = params.data?.key;
+  const segment = key
+    ? props.segments.find(item => String(item.key) === String(key))
+    : props.segments[params.dataIndex];
+  if (!segment) return;
+  emit('segmentClick', {
+    dataIndex: params.dataIndex,
+    key: segment.key || key,
+    value: Number(segment.value ?? params.value ?? 0),
   });
 }
 
@@ -117,7 +114,7 @@ watch(
 }
 
 .stat-donut-chart--outside {
-  flex: 1;
+  width: 100%;
   min-width: 0;
 }
 </style>

@@ -4,7 +4,7 @@
     <template #nav-right>
       <view class="overview-line-trigger" @tap="showLinePicker = true">
         <text class="overview-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="overview-line-trigger__arrow" src="/static/image/common/down-arrow@2x.png" mode="aspectFit" />
+        <image class="overview-line-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
       </view>
     </template>
 

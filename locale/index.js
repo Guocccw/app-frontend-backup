@@ -7,6 +7,13 @@ import zhCNEnergy from './modules/zh-CN/energy.json';
 import zhCNEhs from './modules/zh-CN/ehs.json';
 import zhCNQuality from './modules/zh-CN/quality.json';
 import zhCNSystem from './modules/zh-CN/system.json';
+import zhCNInspectionTask from './modules/zh-CN/inspectionTask.json';
+import zhCNRepair from './modules/zh-CN/repair.json';
+import zhCNStatAnalysis from './modules/zh-CN/statAnalysis.json';
+import zhCNOnlineCourse from './modules/zh-CN/onlineCourse.json';
+import zhCNLearningCenter from './modules/zh-CN/learningCenter.json';
+import zhCNGradingTask from './modules/zh-CN/gradingTask.json';
+import zhCNTrainingRecords from './modules/zh-CN/trainingRecords.json';
 
 import enUSCommon from './modules/en-US/common.json';
 import enUSMenu from './modules/en-US/menu.json';
@@ -15,6 +22,13 @@ import enUSEnergy from './modules/en-US/energy.json';
 import enUSEhs from './modules/en-US/ehs.json';
 import enUSQuality from './modules/en-US/quality.json';
 import enUSSystem from './modules/en-US/system.json';
+import enUSInspectionTask from './modules/en-US/inspectionTask.json';
+import enUSRepair from './modules/en-US/repair.json';
+import enUSStatAnalysis from './modules/en-US/statAnalysis.json';
+import enUSOnlineCourse from './modules/en-US/onlineCourse.json';
+import enUSLearningCenter from './modules/en-US/learningCenter.json';
+import enUSGradingTask from './modules/en-US/gradingTask.json';
+import enUSTrainingRecords from './modules/en-US/trainingRecords.json';
 
 const LANGUAGE_ID_STORAGE_KEY = 'language_id';
 const languageIdToLocale = {
@@ -30,6 +44,13 @@ const zhCN = {
   ...zhCNEhs,
   ...zhCNQuality,
   ...zhCNSystem,
+  ...zhCNInspectionTask,
+  ...zhCNRepair,
+  ...zhCNStatAnalysis,
+  ...zhCNOnlineCourse,
+  ...zhCNLearningCenter,
+  ...zhCNGradingTask,
+  ...zhCNTrainingRecords,
 };
 
 const enUS = {
@@ -40,6 +61,13 @@ const enUS = {
   ...enUSEhs,
   ...enUSQuality,
   ...enUSSystem,
+  ...enUSInspectionTask,
+  ...enUSRepair,
+  ...enUSStatAnalysis,
+  ...enUSOnlineCourse,
+  ...enUSLearningCenter,
+  ...enUSGradingTask,
+  ...enUSTrainingRecords,
 };
 
 const messages = {

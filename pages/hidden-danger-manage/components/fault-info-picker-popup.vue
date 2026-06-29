@@ -1,14 +1,24 @@
 <template>
-  <u-popup :show="show" mode="bottom" round="0" :close-on-click-overlay="false" @close="onCancel">
+  <u-popup
+    :show="show"
+    mode="bottom"
+    round="0"
+    :close-on-click-overlay="false"
+    @close="onCancel"
+  >
     <view class="fip">
       <view class="fip-search">
-        <u-icon name="search" size="32rpx" color="#98a2b3" />
+        <u-icon name="search" size="32rpx" :color="HIDDEN_DANGER_THEME.iconArrow" />
         <input
           v-model="searchKeyword"
           class="fip-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.2daa96')"
+          :placeholder="
+            $t(
+              'ehs.hiddenDanger.faultInfoPickerSearchPlaceholder'
+            )
+          "
           placeholder-class="fip-search-ph"
           @confirm="onSearchConfirm"
         />
@@ -26,7 +36,15 @@
             <u-loading-icon mode="circle" size="40" />
           </view>
           <view v-else-if="!list.length && finished" class="fip-empty">
-            <u-empty mode="list" :text="$t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.8fec8c')" margin-top="80" />
+            <u-empty
+              mode="list"
+              :text="
+                $t(
+                  'ehs.hiddenDanger.faultInfoPickerEmpty'
+                )
+              "
+              margin-top="80"
+            />
           </view>
           <template v-else>
             <view
@@ -39,13 +57,27 @@
             >
               <text class="fip-name">{{ item.name || '—' }}</text>
               <text class="fip-code">{{ item.code || '—' }}</text>
-              <view class="fip-check" :class="{ 'fip-check--on': isSelected(item.id) }">
-                <u-icon v-if="isSelected(item.id)" name="checkmark" size="24rpx" color="#ffffff" />
+              <view
+                class="fip-check"
+                :class="{ 'fip-check--on': isSelected(item.id) }"
+              >
+                <u-icon
+                  v-if="isSelected(item.id)"
+                  name="checkmark"
+                  size="24rpx"
+                  :color="HIDDEN_DANGER_THEME.iconInverse"
+                />
               </view>
             </view>
             <view v-if="list.length" class="fip-load-more">
-              <text v-if="loadMoreLoading" class="fip-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageAddHiddenDanger.469f76') }}</text>
-              <text v-else-if="finished" class="fip-load-more-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.dd5147') }}</text>
+              <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
+                $t('ehs.hiddenDanger.addLoading')
+              }}</text>
+              <text v-else-if="finished" class="fip-load-more-txt">{{
+                $t(
+                  'ehs.hiddenDanger.faultInfoPickerNoMore'
+                )
+              }}</text>
             </view>
           </template>
         </view>
@@ -58,7 +90,11 @@
           :hover-stay-time="100"
           @click="onConfirm"
         >
-          <text class="fip-confirm-btn-txt">{{ $t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.84b4c5') }}</text>
+          <text class="fip-confirm-btn-txt">{{
+            $t(
+              'ehs.hiddenDanger.faultInfoPickerConfirm'
+            )
+          }}</text>
         </view>
       </view>
     </view>
@@ -66,6 +102,7 @@
 </template>
 
 <script setup>
+import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
@@ -108,7 +145,7 @@ const resetListState = () => {
 
 const syncDefaultSelection = () => {
   const map = {};
-  (props.defaultSelected || []).forEach((item) => {
+  (props.defaultSelected || []).forEach(item => {
     if (item?.id != null) {
       map[item.id] = item;
     }
@@ -116,9 +153,9 @@ const syncDefaultSelection = () => {
   selectedMap.value = map;
 };
 
-const isSelected = (id) => Boolean(selectedMap.value[id]);
+const isSelected = id => Boolean(selectedMap.value[id]);
 
-const toggleItem = (item) => {
+const toggleItem = item => {
   if (!item?.id) {
     return;
   }
@@ -131,7 +168,7 @@ const toggleItem = (item) => {
   selectedMap.value = next;
 };
 
-const parseFaultRows = (res) => {
+const parseFaultRows = res => {
   if (Array.isArray(res?.data)) {
     return res.data;
   }
@@ -229,7 +266,12 @@ const fetchFaultList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[fault-info-picker] load failed', err);
-    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageComponentsFaultInfoPickerPopup.395787'), icon: 'none' });
+    uni.showToast({
+      title: t(
+        'ehs.hiddenDanger.faultInfoPickerLoadFailed'
+      ),
+      icon: 'none',
+    });
     if (currentPage.value === 0) {
       list.value = [];
     }
@@ -259,7 +301,7 @@ const onConfirm = () => {
 
 watch(
   () => props.show,
-  (visible) => {
+  visible => {
     if (!visible) {
       return;
     }
@@ -275,7 +317,7 @@ watch(
   display: flex;
   flex-direction: column;
   height: 88vh;
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
@@ -286,7 +328,7 @@ watch(
   margin: 24rpx 24rpx 16rpx;
   padding: 0 24rpx;
   height: 72rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -295,11 +337,11 @@ watch(
   flex: 1;
   height: 72rpx;
   font-size: 28rpx;
-  color: #333333;
+  color: $textColor;
 }
 
 .fip-search-ph {
-  color: #cccccc;
+  color: $disabledColor;
   font-size: 28rpx;
 }
 
@@ -324,7 +366,7 @@ watch(
   min-height: 96rpx;
   margin-bottom: 16rpx;
   padding: 24rpx 28rpx;
-  background-color: #ffffff;
+  background-color: $appLightBgColor;
   border-radius: 8rpx;
   box-sizing: border-box;
 }
@@ -337,7 +379,7 @@ watch(
   flex: 1;
   min-width: 0;
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -347,7 +389,7 @@ watch(
   width: 120rpx;
   margin: 0 24rpx;
   font-size: 30rpx;
-  color: #333333;
+  color: $textColor;
   text-align: center;
   flex-shrink: 0;
 }
@@ -355,7 +397,7 @@ watch(
 .fip-check {
   width: 40rpx;
   height: 40rpx;
-  border: 2rpx solid #dcdfe6;
+  border: 2rpx solid $borderLightColor;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -365,8 +407,8 @@ watch(
 }
 
 .fip-check--on {
-  background-color: #006fff;
-  border-color: #006fff;
+  background-color: $mainColor;
+  border-color: $mainColor;
 }
 
 .fip-load-more {
@@ -376,19 +418,19 @@ watch(
 
 .fip-load-more-txt {
   font-size: 24rpx;
-  color: #999999;
+  color: $textLighterColor;
 }
 
 .fip-footer {
   padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
-  background-color: #f4f6f8;
+  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .fip-confirm-btn {
   height: 88rpx;
   border-radius: 8rpx;
-  background-color: #006fff;
+  background-color: $mainColor;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -400,7 +442,7 @@ watch(
 
 .fip-confirm-btn-txt {
   font-size: 32rpx;
-  color: #ffffff;
+  color: $appLightBgColor;
   font-weight: 500;
 }
 </style>

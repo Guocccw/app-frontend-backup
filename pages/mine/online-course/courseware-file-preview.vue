@@ -16,7 +16,7 @@
           <view class="sheet">
             <image v-if="src" class="sheet-img" :src="src" mode="widthFix" />
             <view v-else class="sheet-placeholder">
-              <text class="placeholder-text">文字</text>
+              <text class="placeholder-text">{{ $t('onlineCourse.placeholderText') }}</text>
             </view>
           </view>
         </scroll-view>
@@ -24,7 +24,7 @@
     </swiper>
 
     <view v-else class="empty">
-      <text class="empty-text">暂无课件内容</text>
+      <text class="empty-text">{{ $t('onlineCourse.emptyCourseware') }}</text>
     </view>
 
     <view class="footer">
@@ -35,10 +35,11 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import { $t } from '@/locale';
 const PREVIEW_KEY = '__courseware_file_preview__';
 const FILE_DONE_EVENT = 'onlineCourseFileDone';
 
-const title = ref('课件预览');
+const title = ref($t('onlineCourse.coursewarePreview'));
 const pageImages = ref([]);
 const current = ref(0);
 const wareMeta = ref(null);
@@ -49,8 +50,8 @@ const pageTotal = computed(() => pageImages.value.length);
 const footerLabel = computed(() => {
   const n = pageTotal.value;
   if (n === 0) return '';
-  if (current.value >= n - 1) return '最后一页';
-  return `第${current.value + 1}页`;
+  if (current.value >= n - 1) return $t('onlineCourse.lastPage');
+  return $t('onlineCourse.pageNumber', { page: current.value + 1 });
 });
 
 function clearCompleteTimer() {

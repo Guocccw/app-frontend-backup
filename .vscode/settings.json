@@ -23,7 +23,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[vue]": {
-    "editor.defaultFormatter": "Vue.volar"
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[json]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
@@ -39,5 +39,13 @@
   },
   "[markdown]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  },
+  "i18n-ally.localesPaths": [
+    "locale",
+    "uni_modules/uni-table/i18n",
+    "uni_modules/uview-plus/libs/i18n",
+    "uni_modules/uni-datetime-picker/components/uni-datetime-picker/i18n",
+    "uni_modules/uview-plus/libs/i18n/locales",
+    "uni_modules/z-paging/components/z-paging/i18n"
+  ]
 }

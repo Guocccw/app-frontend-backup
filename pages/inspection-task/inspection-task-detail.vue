@@ -1,0 +1,285 @@
+<template>
+  <view class="id-page" :class="{ 'id-page--pending': isPendingDetail }">
+    <view class="id-header">
+      <custom-nav-bar
+        :title="navTitle"
+        :show-back="true"
+        :bg-color="INSPECTION_TASK_THEME.navBg"
+        :tint-color="INSPECTION_TASK_THEME.navTint"
+        :blur="false"
+        @back="goBack"
+      />
+    </view>
+
+    <view v-if="pageLoading" class="id-loading">
+      <u-loading-icon mode="circle" size="40" />
+    </view>
+
+    <template v-else>
+      <scroll-view
+        scroll-y
+        class="id-scroll"
+        :class="{
+          'id-scroll--pending': isPendingDetail,
+          'id-scroll--footer': showSubmitFooter || showScanFooter,
+        }"
+      >
+        <inspection-detail-warn-banner
+          v-if="hasWarning"
+          :message="warnMessage"
+          :level="warnLevel"
+          @click="openWarningPopup"
+        />
+
+        <view v-if="isLossDetail" class="id-loss-card">
+          <inspection-detail-equipment-panel
+            v-if="equipmentView"
+            variant="loss"
+            embedded
+            :equipment="equipmentView"
+            :summary="showSummary ? summaryView : null"
+          />
+
+          <inspection-detail-scheme-list
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
+            :read-only="!showLossEditor"
+            :editable="false"
+            :show-loss-editor="showLossEditor"
+            simple-list
+            embedded
+            @preview-photos="previewPhotos"
+            @play-audio="playAudio"
+            @view-waveform="openWaveform"
+            @loss-desc-change="persistDraft"
+          />
+        </view>
+
+        <template v-else-if="isPendingDetail">
+          <inspection-detail-equipment-panel
+            v-if="equipmentView"
+            variant="pending"
+            :equipment="equipmentView"
+          />
+
+          <inspection-detail-scheme-list
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
+            :read-only="!canEditItems"
+            :editable="canEditItems"
+            :simple-list="showSimpleList"
+            :is-s60="isS60"
+            :is-recording="isRecording"
+            :recording-item-id="recordingItemId"
+            @preview-photos="previewPhotos"
+            @play-audio="playAudio"
+            @view-waveform="openWaveform"
+            @open-select="openSelectItem"
+            @fetch-opc="onFetchOpc"
+            @measure-main="onMeasureMain"
+            @measure-action="onMeasureAction"
+            @input-change="onItemInputChange"
+            @input-blur="onItemInputBlur"
+            @toggle-treated="onToggleTreated"
+            @choose-photo="chooseItemPhoto"
+            @remove-photo="removeItemPhoto"
+            @remove-audio="removeItemAudio"
+            @audio-press-start="onAudioPressStart"
+            @audio-press-end="onAudioPressEnd"
+            @audio-press-cancel="onAudioPressCancel"
+            @switch-select="onSwitchSelect"
+          />
+        </template>
+
+        <template v-else>
+          <inspection-detail-equipment-panel
+            v-if="equipmentView"
+            :equipment="equipmentView"
+            :summary="showSummary ? summaryView : null"
+          />
+
+          <inspection-detail-scheme-list
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
+            :read-only="showSummary"
+            @preview-photos="previewPhotos"
+            @play-audio="playAudio"
+            @view-waveform="openWaveform"
+          />
+        </template>
+      </scroll-view>
+
+      <inspection-detail-pending-footer
+        v-if="showScanFooter"
+        @scan="onScanPatrol"
+      />
+
+      <inspection-detail-submit-footer
+        v-if="showSubmitFooter"
+        :text="submitButtonText"
+        :disabled="submitting"
+        @submit="onSubmit"
+      />
+    </template>
+
+    <inspection-detail-warn-popup
+      :show="warnPopupShow"
+      :level="warnLevel"
+      :bug-reports="warnPopupData.bugReports"
+      :repair-tasks="warnPopupData.repairTasks"
+      @close="warnPopupShow = false"
+    />
+  </view>
+</template>
+
+<script setup>
+import { INSPECTION_TASK_THEME } from './utils/inspection-task-theme.js';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import InspectionDetailWarnBanner from './components/inspection-detail-warn-banner.vue';
+import InspectionDetailWarnPopup from './components/inspection-detail-warn-popup.vue';
+import InspectionDetailEquipmentPanel from './components/inspection-detail-equipment-panel.vue';
+import InspectionDetailSchemeList from './components/inspection-detail-scheme-list.vue';
+import InspectionDetailPendingFooter from './components/inspection-detail-pending-footer.vue';
+import InspectionDetailSubmitFooter from './components/inspection-detail-submit-footer.vue';
+import { useInspectionDetailPage } from './composables/use-inspection-detail-page.js';
+
+const { t } = useI18n();
+const pageApi = useInspectionDetailPage();
+
+const {
+  pageLoading,
+  submitting,
+  equipmentView,
+  rawTaskList,
+  taskList,
+  summaryView,
+  showSummary,
+  isLossDetail,
+  isPendingDetail,
+  canEditItems,
+  showSimpleList,
+  showLossEditor,
+  showSubmitFooter,
+  showScanFooter,
+  navTitle,
+  hasWarning,
+  warnLevel,
+  warnMessage,
+  warnPopupShow,
+  warnPopupData,
+  isS60,
+  isRecording,
+  recordingItemId,
+  initInspectionDetailPage,
+  destroyInspectionDetailPage,
+  openWarningPopup,
+  previewPhotos,
+  playAudio,
+  onScanPatrol,
+  openWaveform,
+  openSelectItem,
+  onItemInputChange,
+  onItemInputBlur,
+  onFetchOpc,
+  onToggleTreated,
+  onSwitchSelect,
+  chooseItemPhoto,
+  removeItemPhoto,
+  removeItemAudio,
+  onAudioPressStart,
+  onAudioPressEnd,
+  onAudioPressCancel,
+  onMeasureMain,
+  onMeasureAction,
+  onSubmit,
+  persistDraft,
+} = pageApi;
+
+const submitButtonText = computed(() => {
+  if (isLossDetail.value) {
+    return t('common.submit');
+  }
+  return submitting.value ? t('common.submitting') : t('common.submit');
+});
+
+function goBack() {
+  uni.navigateBack({
+    fail: () => uni.switchTab({ url: '/pages/home/home' }),
+  });
+}
+
+inspectionDetailPageApi.initInspectionDetailPage =
+  pageApi.initInspectionDetailPage;
+inspectionDetailPageApi.destroyInspectionDetailPage =
+  pageApi.destroyInspectionDetailPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const inspectionDetailPageApi = {};
+
+export default {
+  onLoad(options) {
+    inspectionDetailPageApi.initInspectionDetailPage?.(options);
+  },
+  onUnload() {
+    inspectionDetailPageApi.destroyInspectionDetailPage?.();
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+.id-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background-color: $uni-bg-color-grey;
+  box-sizing: border-box;
+}
+
+.id-page--pending {
+  background-color: $uni-bg-color-grey;
+}
+
+.id-header {
+  flex-shrink: 0;
+  background-color: $appLightBgColor;
+}
+
+.id-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.id-scroll {
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
+
+.id-scroll--pending {
+  background-color: $uni-bg-color-grey;
+}
+
+.id-scroll--footer {
+  padding-bottom: 8rpx;
+}
+
+.id-loss-card {
+  margin-bottom: 16rpx;
+  background-color: $appLightBgColor;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+:deep(.u-popup) {
+  flex: none !important;
+  height: 0;
+  overflow: visible;
+}
+</style>
+

@@ -1,0 +1,786 @@
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils/bug-report-audio.js';
+import {
+  buildPatrolDetailQueryParams,
+  buildWarningMessage,
+  formatInspectionSubmitToast,
+  interpolateI18nMessage,
+  isLossPatrolStatus,
+  isPendingPatrolStatus,
+  isReadOnlyPatrolStatus,
+  normalizeEquipmentView,
+  normalizePatrolTaskList,
+  normalizeWarningPopupData,
+  pickLossSummaryFromTasks,
+  pickSummaryFromTasks,
+  unwrapApiData,
+} from '../utils/inspection-detail.js';
+import {
+  clearLocalTasks,
+  fetchOpcValue,
+  getOptionLabel,
+  getOptionValue,
+  getSelectOptions,
+  getTaskDraftKeys,
+  judgeItemDecide,
+  normalizeNumberInput,
+  prefetchOpcValues,
+  prepareEditableTasks,
+  resolveSubmitErrorMessage,
+  saveLocalTasks,
+  submitPatrolTaskList,
+  switchBinarySelectItem,
+  toggleTreatedOnSite,
+} from '../utils/inspection-patrol-executor.js';
+import {
+  buildLocalVibraChartPayload,
+  buildThermalModelText,
+  detectThermalDevice,
+} from '../utils/inspection-measure.js';
+import { sortPatrolTasks } from '../utils/inspection-task-sort.js';
+import {
+  buildWaveformNavigateUrl,
+  hasChartData,
+  WAVE_STORAGE_KEY,
+  writeWaveformPayloadToStorage,
+} from '../utils/waveform-spectrum.js';
+
+export function useInspectionDetailPage() {
+  const { t } = useI18n();
+
+  const pageLoading = ref(true);
+  const submitting = ref(false);
+  const routeStatus = ref('PATROLED');
+  const routeNavTitle = ref('');
+  const equipmentView = ref(null);
+  const rawTaskList = ref([]);
+  const summaryView = ref(null);
+  const canSubmit = ref(false);
+  const isS60 = ref(false);
+  const isRecording = ref(false);
+  const recordingItemId = ref('');
+  let allowSaveDraft = true;
+  let recordingItem = null;
+
+  const taskList = computed(() =>
+    normalizePatrolTaskList(rawTaskList.value, t)
+  );
+  const showSummary = computed(() => isReadOnlyPatrolStatus(routeStatus.value));
+  const isLossDetail = computed(() => isLossPatrolStatus(routeStatus.value));
+  const isPendingDetail = computed(() =>
+    isPendingPatrolStatus(routeStatus.value)
+  );
+  const canEditItems = computed(() => canSubmit.value && isPendingDetail.value);
+  const showSimpleList = computed(
+    () => isPendingDetail.value && !canSubmit.value
+  );
+  const showLossEditor = computed(() => isLossDetail.value && canSubmit.value);
+  const showSubmitFooter = computed(
+    () => canSubmit.value && (isPendingDetail.value || isLossDetail.value)
+  );
+  const showScanFooter = computed(
+    () =>
+      isPendingDetail.value && !canSubmit.value && rawTaskList.value.length > 0
+  );
+  const navTitle = computed(
+    () =>
+      routeNavTitle.value ||
+      equipmentView.value?.navTitle ||
+      equipmentView.value?.title ||
+      ''
+  );
+
+  const hasWarning = ref(false);
+  const warnLevel = ref('');
+  const warnMessage = ref('');
+  const warnPopupShow = ref(false);
+  const warnPopupData = ref({ bugReports: [], repairTasks: [] });
+
+  const audioRecorder = createBugReportAudioRecorder({
+    onStarted: () => {
+      isRecording.value = true;
+      recordingItemId.value = recordingItem?.id || '';
+    },
+    onStopped: res => {
+      isRecording.value = false;
+      recordingItemId.value = '';
+      if (recordingItem) {
+        recordingItem.localAudio = audioRecorder.buildLocalAudioItem(res);
+        persistDraft();
+      }
+      recordingItem = null;
+    },
+    onError: () => {
+      isRecording.value = false;
+      recordingItemId.value = '';
+      recordingItem = null;
+    },
+  });
+
+  function detectThermalDeviceByEquipment(equipment) {
+    isS60.value = detectThermalDevice(buildThermalModelText(equipment));
+  }
+
+  async function loadEquipmentByCode(code) {
+    const res = await API.repair.queryEquipmentByCodeOrRfid({ code });
+    const equipment = unwrapApiData(res);
+    if (!equipment?.id) {
+      throw new Error('equipment not found');
+    }
+    return equipment;
+  }
+
+  async function loadRunState(eqtId) {
+    try {
+      const res = await API.inspectionTask.findEqtRunningStatus(eqtId);
+      const data = unwrapApiData(res);
+      if (typeof data === 'string') return data;
+      return (
+        data?.runningStatusName ||
+        data?.runningStatus ||
+        data?.statusName ||
+        data?.status ||
+        data?.name ||
+        ''
+      );
+    } catch (error) {
+      console.warn('[巡检详情] 运行状态加载失败:', error);
+      return '';
+    }
+  }
+
+  async function loadPatrolTasks(equipmentId, options) {
+    const params = buildPatrolDetailQueryParams({
+      equipmentId,
+      planId: options.planId,
+      status: options.status,
+    });
+
+    if (options.planId !== undefined && options.planId !== '') {
+      const res = await API.inspectionTask.listPatrolByParams(params);
+      return unwrapApiData(res) || [];
+    }
+
+    const res = await API.inspectionTask.listTopatrolByEqt(equipmentId);
+    return unwrapApiData(res) || [];
+  }
+
+  function isScannedEntry(options = {}) {
+    const scanned = options.scanned;
+    return scanned === '1' || scanned === 1 || scanned === 'true';
+  }
+
+  function initSubmitState(status, options = {}) {
+    // 归档：待检从列表进入需扫码后才可提交；漏检可直接填写说明提交
+    if (isLossPatrolStatus(status)) {
+      canSubmit.value = true;
+      return;
+    }
+    canSubmit.value = isScannedEntry(options);
+  }
+
+  function applyLoadedTasks(tasks) {
+    rawTaskList.value = prepareEditableTasks(sortPatrolTasks(tasks));
+    summaryView.value = isLossPatrolStatus(routeStatus.value)
+      ? pickLossSummaryFromTasks(taskList.value, t)
+      : pickSummaryFromTasks(taskList.value);
+  }
+
+  async function refreshWarningBanner(eqtId) {
+    try {
+      const res = await API.inspectionTask.queryBugReportViewType(eqtId);
+      const data = unwrapApiData(res);
+      if (data?.bugReportViewTypeEnum) {
+        hasWarning.value = true;
+        warnLevel.value = data.bugReportViewTypeEnum;
+        warnMessage.value = buildWarningMessage(data, t);
+      } else {
+        hasWarning.value = false;
+        warnLevel.value = '';
+        warnMessage.value = '';
+      }
+    } catch (error) {
+      console.warn('[巡检详情] 警告信息加载失败:', error);
+      hasWarning.value = false;
+    }
+  }
+
+  async function openWarningPopup() {
+    if (!equipmentView.value?.id || !warnLevel.value) return;
+    try {
+      const res = await API.inspectionTask.queryBugReportRecent(
+        equipmentView.value.id,
+        warnLevel.value
+      );
+      warnPopupData.value = normalizeWarningPopupData(unwrapApiData(res));
+      warnPopupShow.value = true;
+    } catch (error) {
+      console.error('[巡检详情] 警告明细加载失败:', error);
+      uni.showToast({
+        title: t('inspectionTask.detail.warnLoadFailed'),
+        icon: 'none',
+      });
+    }
+  }
+
+  async function fetchDetail(options = {}) {
+    pageLoading.value = true;
+    try {
+      const code = decodeURIComponent(options.code || '');
+      if (!code) {
+        throw new Error('missing code');
+      }
+
+      routeStatus.value = options.status || 'PATROLED';
+      routeNavTitle.value = decodeURIComponent(
+        options.title || options.navTitle || ''
+      );
+      initSubmitState(routeStatus.value, options);
+
+      const equipment = await loadEquipmentByCode(code);
+      const [runState, tasks] = await Promise.all([
+        loadRunState(equipment.id),
+        loadPatrolTasks(equipment.id, {
+          planId: options.planId,
+          status: routeStatus.value,
+        }),
+      ]);
+
+      if (!Array.isArray(tasks) || !tasks.length) {
+        uni.showToast({
+          title: t('inspectionTask.detail.emptyItems'),
+          icon: 'none',
+        });
+        setTimeout(() => uni.navigateBack(), 1200);
+        return;
+      }
+
+      equipmentView.value = normalizeEquipmentView(equipment, runState, t);
+      detectThermalDeviceByEquipment(equipmentView.value);
+      applyLoadedTasks(tasks);
+
+      if (canEditItems.value) {
+        await prefetchOpcValues(rawTaskList.value);
+      }
+
+      await refreshWarningBanner(equipment.id);
+    } catch (error) {
+      console.error('[巡检详情] 加载失败:', error);
+      equipmentView.value = null;
+      rawTaskList.value = [];
+      summaryView.value = null;
+      uni.showToast({
+        title: t('inspectionTask.detail.loadFailed'),
+        icon: 'none',
+      });
+      setTimeout(() => uni.navigateBack(), 1500);
+    } finally {
+      pageLoading.value = false;
+    }
+  }
+
+  function persistDraft() {
+    if (!allowSaveDraft) return;
+    saveLocalTasks(rawTaskList.value);
+  }
+
+  function previewPhotos(urls, index) {
+    if (!Array.isArray(urls) || !urls.length) return;
+    uni.previewImage({
+      current: urls[index] || urls[0],
+      urls,
+    });
+  }
+
+  let audioContext = null;
+
+  function playAudio(audio) {
+    const url = audio?.url || audio?.filePath;
+    if (!url) return;
+
+    try {
+      // 本地录音统一走录音器播放器（含 App 路径归一化与 onCanplay 重试）
+      if (
+        audio?.filePath ||
+        audio?.blob ||
+        !/^https?:\/\//i.test(String(url))
+      ) {
+        audioRecorder.play(audio.filePath || audio.url);
+        return;
+      }
+
+      if (audioContext) {
+        audioContext.stop();
+        audioContext.destroy?.();
+        audioContext = null;
+      }
+
+      if (typeof uni?.createInnerAudioContext !== 'function') {
+        uni.showToast({
+          title: t('inspectionTask.detail.audioUnsupported'),
+          icon: 'none',
+        });
+        return;
+      }
+
+      audioContext = uni.createInnerAudioContext();
+      audioContext.obeyMuteSwitch = false;
+      audioContext.src = url;
+      audioContext.play();
+      audioContext.onError(() => {
+        uni.showToast({
+          title: t('inspectionTask.detail.audioPlayFailed'),
+          icon: 'none',
+        });
+      });
+    } catch (error) {
+      console.error('[巡检详情] 播放录音失败:', error);
+      uni.showToast({
+        title: t('inspectionTask.detail.audioPlayFailed'),
+        icon: 'none',
+      });
+    }
+  }
+
+  function normalizeScanResult(raw) {
+    if (!raw) return '';
+    const text = String(raw).trim();
+    if (!text) return '';
+    const queryMatch = text.match(/[?&]code=([^&]+)/i);
+    if (queryMatch?.[1]) {
+      return decodeURIComponent(queryMatch[1]);
+    }
+    return text;
+  }
+
+  function enablePatrolAfterScan() {
+    canSubmit.value = true;
+    prefetchOpcValues(rawTaskList.value);
+    uni.showToast({
+      title: t('inspectionTask.detail.scanMatched'),
+      icon: 'none',
+    });
+  }
+
+  function onScanPatrol() {
+    const expectedCode = equipmentView.value?.code;
+    if (!expectedCode) return;
+
+    uni.scanCode({
+      scanType: ['qrCode', 'barCode'],
+      success: res => {
+        const scannedCode = normalizeScanResult(res?.result);
+        if (scannedCode === expectedCode) {
+          enablePatrolAfterScan();
+          return;
+        }
+        uni.showToast({
+          title: t('inspectionTask.detail.scanMismatch'),
+          icon: 'none',
+        });
+      },
+      fail: error => {
+        if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
+          uni.showToast({
+            title: error.errMsg,
+            icon: 'none',
+          });
+        }
+      },
+    });
+  }
+
+  async function openWaveform(payload = {}) {
+    const item = payload?.item || payload;
+    const task = payload?.task || {};
+    if (!item?.showWaveformAction) return;
+    if (!item?.id) {
+      uni.showToast({
+        title: t('inspectionTask.waveform.missingId'),
+        icon: 'none',
+      });
+      return;
+    }
+
+    uni.showLoading({ title: t('common.loading'), mask: true });
+    try {
+      const res = await API.inspectionTask.getPatrolTaskVibra(item.id);
+      const chartPayload = unwrapApiData(res);
+      if (!hasChartData(chartPayload)) {
+        uni.showToast({
+          title: t('inspectionTask.waveform.emptyData'),
+          icon: 'none',
+        });
+        return;
+      }
+
+      writeWaveformPayloadToStorage(WAVE_STORAGE_KEY, chartPayload);
+
+      const breadcrumb = [
+        equipmentView.value?.displayTitle || equipmentView.value?.title,
+        task?.patrolSchemeName,
+        item.title || item.itemName,
+      ]
+        .map(segment => String(segment || '').trim())
+        .filter(Boolean);
+
+      uni.navigateTo({
+        url: buildWaveformNavigateUrl({
+          id: item.id,
+          unit: item.vibrationUnitLabel || 'm/s²',
+          storageKey: WAVE_STORAGE_KEY,
+          breadcrumb,
+        }),
+      });
+    } catch (error) {
+      console.error('[巡检详情] 加载波形频谱失败:', error);
+      uni.showToast({
+        title: t('inspectionTask.waveform.loadFailed'),
+        icon: 'none',
+      });
+    } finally {
+      uni.hideLoading();
+    }
+  }
+
+  function openSelectItem(item) {
+    const options = getSelectOptions(item);
+    if (!options.length) {
+      uni.showToast({ title: '无可选项', icon: 'none' });
+      return;
+    }
+    uni.showActionSheet({
+      itemList: options.map(getOptionLabel),
+      success: res => {
+        item.patrolValue = getOptionValue(options[res.tapIndex]);
+        judgeItemDecide(item);
+        persistDraft();
+      },
+    });
+  }
+
+  function onItemInputChange(item, value) {
+    item.patrolValue = normalizeNumberInput(item, value);
+    judgeItemDecide(item);
+    persistDraft();
+  }
+
+  function onItemInputBlur(item) {
+    if (!item) return;
+    const formatted = normalizeNumberInput(item, item.patrolValue, true);
+    if (formatted !== '' && formatted !== item.patrolValue) {
+      item.patrolValue = formatted;
+      judgeItemDecide(item);
+      persistDraft();
+    }
+  }
+
+  async function onFetchOpc(item) {
+    const ok = await fetchOpcValue(item);
+    if (ok) persistDraft();
+  }
+
+  function onToggleTreated(item) {
+    toggleTreatedOnSite(item);
+    persistDraft();
+  }
+
+  function onSwitchSelect(item) {
+    switchBinarySelectItem(item);
+    persistDraft();
+  }
+
+  function chooseItemPhoto(item) {
+    uni.chooseImage({
+      count: Math.max(1, 3 - (item.localPhotos || []).length),
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      success: res => {
+        const paths = Array.isArray(res.tempFilePaths) ? res.tempFilePaths : [];
+        item.localPhotos = (item.localPhotos || [])
+          .concat(paths.filter(Boolean))
+          .slice(0, 3);
+        persistDraft();
+      },
+    });
+  }
+
+  function removeItemPhoto(item, index) {
+    item.localPhotos.splice(index, 1);
+    persistDraft();
+  }
+
+  function removeItemAudio(item) {
+    if (!item) return;
+    uni.showModal({
+      title: t('common.confirmDelete'),
+      content: t('inspectionTask.detail.confirmDeleteAudio'),
+      confirmColor: '#1677ff',
+      success: res => {
+        if (!res.confirm) return;
+        audioRecorder.stopPlayback();
+        item.localAudio = null;
+        item.patrolItemAudio = null;
+        persistDraft();
+      },
+    });
+  }
+
+  function onAudioPressStart(item) {
+    if (isRecording.value || item.localAudio?.url) return;
+    recordingItem = item;
+    audioRecorder.onPressStart();
+  }
+
+  function onAudioPressEnd() {
+    audioRecorder.onPressEnd();
+  }
+
+  function onAudioPressCancel() {
+    audioRecorder.onPressCancel();
+  }
+
+  const MEASURE_CONTEXT_KEY = 'inspectionMeasureContext';
+  const MEASURE_RESULT_KEY = 'inspectionMeasureResult';
+
+  function applyMeasureResult(item, result = {}) {
+    if (!item || !result?.item) return;
+    item.patrolValue = result.item.patrolValue;
+    item.patrolDecide = result.item.patrolDecide;
+    item.treatDesc = result.item.treatDesc;
+    item.treatMode = result.item.treatMode;
+    item.submitStatus = result.item.submitStatus;
+    item.vibra = result.item.vibra || item.vibra;
+    judgeItemDecide(item);
+    persistDraft();
+    if (result.openWaveform) {
+      openLocalWaveform(item);
+    }
+  }
+
+  function openMeasureCapturePage(item) {
+    if (!item || !canEditItems.value) return;
+    try {
+      uni.setStorageSync(MEASURE_CONTEXT_KEY, {
+        item: {
+          ...item,
+          patrolItem: item.patrolItem,
+        },
+        equipment: equipmentView.value || {},
+        isS60: isS60.value,
+      });
+    } catch (error) {
+      uni.showToast({
+        title: t('inspectionTask.measureCapture.loadFailed'),
+        icon: 'none',
+      });
+      return;
+    }
+
+    uni.navigateTo({
+      url: `/pages/inspection-task/inspection-measure-capture/inspection-measure-capture?storageKey=${encodeURIComponent(MEASURE_CONTEXT_KEY)}`,
+      events: {
+        measureResult: result => applyMeasureResult(item, result),
+      },
+      success: () => {
+        try {
+          const cached = uni.getStorageSync(MEASURE_RESULT_KEY);
+          if (cached?.item) {
+            uni.removeStorageSync(MEASURE_RESULT_KEY);
+            applyMeasureResult(item, cached);
+          }
+        } catch (error) {
+          // ignore
+        }
+      },
+    });
+  }
+
+  function onMeasureMain(item) {
+    openMeasureCapturePage(item);
+  }
+
+  function onMeasureAction(item) {
+    openMeasureCapturePage(item);
+  }
+
+  function openLocalWaveform(item) {
+    const payload = buildLocalVibraChartPayload(item?.vibra);
+    if (!payload || !hasChartData(payload)) {
+      uni.showToast({
+        title: t('inspectionTask.waveform.emptyData'),
+        icon: 'none',
+      });
+      return;
+    }
+    writeWaveformPayloadToStorage(WAVE_STORAGE_KEY, payload);
+    uni.navigateTo({
+      url: buildWaveformNavigateUrl({
+        id: item?.id || '',
+        unit: item?.vibrationUnitLabel || 'm/s²',
+        storageKey: WAVE_STORAGE_KEY,
+        breadcrumb: [
+          equipmentView.value?.displayTitle || equipmentView.value?.title,
+          item?.title || item?.itemName,
+        ]
+          .map(segment => String(segment || '').trim())
+          .filter(Boolean),
+      }),
+    });
+  }
+
+  async function submitPatrol() {
+    if (submitting.value || !equipmentView.value?.id) return;
+    submitting.value = true;
+    const submittedKeys = getTaskDraftKeys(rawTaskList.value);
+    try {
+      const { okNum, failedTasks, errorMessages } = await submitPatrolTaskList(
+        rawTaskList.value,
+        equipmentView.value.id,
+        (key, params) => interpolateI18nMessage(t, key, params)
+      );
+
+      if (failedTasks.length) {
+        rawTaskList.value = failedTasks;
+        try {
+          persistDraft();
+        } catch (draftError) {
+          console.warn('[巡检详情] 草稿保存失败:', draftError);
+        }
+        const specificError = errorMessages.find(
+          message => message && message !== 'Error'
+        );
+        uni.showToast({
+          title:
+            specificError ||
+            formatInspectionSubmitToast(t, {
+              okNum,
+              failNum: failedTasks.length,
+            }),
+          icon: 'none',
+          duration: specificError ? 5000 : 3000,
+        });
+        return;
+      }
+
+      allowSaveDraft = false;
+      clearLocalTasks(submittedKeys);
+      uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+      setTimeout(() => uni.navigateBack(), 500);
+    } catch (error) {
+      console.error('[巡检详情] 提交失败:', error);
+      uni.showToast({
+        title: resolveSubmitErrorMessage(error) || t('common.submitFail'),
+        icon: 'none',
+        duration: 5000,
+      });
+    } finally {
+      submitting.value = false;
+    }
+  }
+
+  async function submitLoss() {
+    if (submitting.value) return;
+    const params = rawTaskList.value.map(task => ({
+      id: task.id,
+      lossDesc: String(task.lossDesc || '').trim(),
+    }));
+
+    if (params.some(row => !row.lossDesc)) {
+      uni.showToast({
+        title: t('inspectionTask.fillLossDesc'),
+        icon: 'none',
+      });
+      return;
+    }
+
+    submitting.value = true;
+    try {
+      await API.inspectionTask.submitPatrolLoss(params);
+      uni.showToast({
+        title: t('inspectionTask.batchLossSuccess'),
+        icon: 'none',
+      });
+      setTimeout(() => uni.navigateBack(), 500);
+    } catch (error) {
+      console.error('[巡检详情] 漏检说明提交失败:', error);
+      uni.showToast({
+        title: t('inspectionTask.batchLossFailed'),
+        icon: 'none',
+      });
+    } finally {
+      submitting.value = false;
+    }
+  }
+
+  function onSubmit() {
+    if (isLossDetail.value) {
+      submitLoss();
+      return;
+    }
+    submitPatrol();
+  }
+
+  function initInspectionDetailPage(options = {}) {
+    fetchDetail(options);
+  }
+
+  function destroyInspectionDetailPage() {
+    audioRecorder.destroy();
+    if (allowSaveDraft) {
+      persistDraft();
+    }
+  }
+
+  return {
+    pageLoading,
+    submitting,
+    equipmentView,
+    rawTaskList,
+    taskList,
+    summaryView,
+    showSummary,
+    isLossDetail,
+    isPendingDetail,
+    canEditItems,
+    showSimpleList,
+    showLossEditor,
+    showSubmitFooter,
+    showScanFooter,
+    navTitle,
+    hasWarning,
+    warnLevel,
+    warnMessage,
+    warnPopupShow,
+    warnPopupData,
+    isS60,
+    isRecording,
+    recordingItemId,
+    initInspectionDetailPage,
+    destroyInspectionDetailPage,
+    openWarningPopup,
+    previewPhotos,
+    playAudio,
+    onScanPatrol,
+    openWaveform,
+    openSelectItem,
+    onItemInputChange,
+    onItemInputBlur,
+    onFetchOpc,
+    onToggleTreated,
+    onSwitchSelect,
+    chooseItemPhoto,
+    removeItemPhoto,
+    removeItemAudio,
+    onAudioPressStart,
+    onAudioPressEnd,
+    onAudioPressCancel,
+    onMeasureMain,
+    onMeasureAction,
+    onSubmit,
+    persistDraft,
+  };
+}
+
