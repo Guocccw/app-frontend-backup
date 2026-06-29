@@ -2,7 +2,7 @@
 
 本目录存放**与具体业务弱绑定、可跨模块复用**的通用组件，遵循 `.cursor/rules/05-components-scope.mdc`。
 
-当前共 **13** 个组件目录（含 1 个遗留未接入、1 个仅内部使用）。业务专属组件放在 `pages/<模块>/components/`，由页面**显式 import**，不放入本目录。
+当前共 **14** 个组件目录（含 1 个遗留未接入、1 个仅内部使用）。业务专属组件放在 `pages/<模块>/components/`，由页面**显式 import**，不放入本目录。
 
 ## easycom 与 import
 
@@ -15,7 +15,7 @@
 | 注册方式 | 组件 |
 |----------|------|
 | **easycom**（模板直接写标签） | `custom-nav-bar`、`custom-page-wrapper`、`custom-bottom-popup`、`custom-selector-popup`、`custom-global-modal`、`custom-date-single-picker`、`custom-date-range-picker`、`custom-app-tab-bar` |
-| **须显式 import** | `app-echart`、`app-page-shell`、`float-image`、`equipment-select-list` |
+| **须显式 import** | `app-echart`、`app-page-shell`、`float-image`、`equipment-select-list`、`org-account-picker` |
 | **勿在业务页 import** | `dev-status-bar-mock`（由 `custom-nav-bar` 内部挂载） |
 
 `custom-global-modal` 虽可走 easycom，但已在 `App.vue` 全局挂载一次；业务侧通过 `utils/modal.js` 调用，无需再引入组件。
@@ -35,6 +35,7 @@
 | custom-date-range-picker | [custom-date-range-picker/README.md](./custom-date-range-picker/README.md) | 日期范围选择 | 交接班历史 |
 | float-image | [float-image/README.md](./float-image/README.md) | 可拖动悬浮入口图 | 能源模块 |
 | equipment-select-list | [equipment-select-list/README.md](./equipment-select-list/README.md) | 设备选择列表（搜索 + z-paging 分页） | 安环选择设备页 |
+| org-account-picker | [org-account-picker/README.md](./org-account-picker/README.md) | 组织人员选择（部门侧栏 + 搜索 + 单/多选） | 维修、隐患管理等 |
 | dev-status-bar-mock | [dev-status-bar-mock/README.md](./dev-status-bar-mock/README.md) | H5 开发态状态栏示意 | 仅 `custom-nav-bar` 内部 |
 | custom-app-tab-bar | [custom-app-tab-bar/README.md](./custom-app-tab-bar/README.md) | 自定义 TabBar | **遗留，未接入** |
 
@@ -47,6 +48,7 @@
 | 底部列表/表单弹层 | `custom-bottom-popup` |
 | 带搜索的选项列表弹层 | `custom-selector-popup` |
 | 全屏设备选择（编码/名称 + 区域 + 分页） | `equipment-select-list` |
+| 按组织/部门选人员（维修人、负责人等） | `org-account-picker` |
 | 删除/操作二次确认 | `showConfirmModal` / `showInfoModal`（见 [custom-global-modal](./custom-global-modal/README.md)） |
 | 图表 | `app-echart`（见 `.cursor/skills/app-echart/SKILL.md`） |
 | 列表分页 | `z-paging`（见 `.cursor/skills/z-paging/SKILL.md`） |

@@ -75,12 +75,12 @@ export default {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background-color: $appBgColor;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
 .ar-page--footer {
-  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(136rpx + env(safe-area-inset-bottom));
 }
 
 .ri-loading {
@@ -91,3 +91,4 @@ export default {
   min-height: 60vh;
 }
 </style>
+

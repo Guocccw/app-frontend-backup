@@ -7,3 +7,4 @@ export const COMPLETION_AUDIO_BAR_HEIGHTS = [
   '32rpx',
   '18rpx',
 ];
+

@@ -45,7 +45,11 @@
               :hover-stay-time="100"
               @click="onDeleteItem"
             >
-              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconDanger" />
+              <u-icon
+                name="trash"
+                size="40rpx"
+                :color="REPAIR_THEME.iconDanger"
+              />
             </view>
           </view>
         </view>
@@ -92,83 +96,65 @@
           />
         </view>
 
-        <!-- 物料：表头 + 动态行 + 添加行（与旧版 eqtrepair 项目物料表一致） -->
+        <!-- 物料：添加链接 + 行列表（与设计稿一致） -->
         <view class="rtip-material-block">
-          <view class="rtip-material-table">
-            <view class="rtip-material-thead">
-              <text class="rtip-material-th rtip-material-th--left">{{
-                $t('repair.repairTaskMaintItemMaterialCol')
-              }}</text>
-              <view class="rtip-material-vline" />
-              <text class="rtip-material-th rtip-material-th--right">{{
-                $t('repair.repairTaskMaintItemMaterialQty')
-              }}</text>
-            </view>
+          <view
+            class="rtip-material-add-link"
+            hover-class="rtip-material-add-link--hover"
+            :hover-stay-time="100"
+            @click="onAddMaterial"
+          >
+            <text class="rtip-material-add-link-txt">{{
+              $t('repair.repairTaskMaintItemAddMaterial')
+            }}</text>
+          </view>
 
+          <view
+            v-for="(mat, matIdx) in draft.taskMaterialList"
+            :key="mat.localKey"
+            class="rtip-material-row"
+          >
             <view
-              v-for="(mat, matIdx) in draft.taskMaterialList"
-              :key="mat.localKey"
-              class="rtip-material-tr"
-            >
-              <view class="rtip-material-tr-left">
-                <view
-                  class="rtip-material-icon-btn rtip-material-icon-btn--minus"
-                  hover-class="rtip-material-icon-btn--hover"
-                  :hover-stay-time="100"
-                  @click="onRemoveMaterial(matIdx)"
-                >
-                  <text class="rtip-material-icon-txt">−</text>
-                </view>
-                <view
-                  class="rtip-material-select"
-                  hover-class="rtip-material-select--hover"
-                  :hover-stay-time="100"
-                  @click="onSelectMaterial(matIdx)"
-                >
-                  <text
-                    class="rtip-material-select-txt"
-                    :class="{
-                      'rtip-material-select-txt--filled': mat.materialName,
-                    }"
-                  >
-                    {{
-                      mat.materialName ||
-                      $t('repair.repairTaskMaintItemSelectMaterial')
-                    }}
-                  </text>
-                </view>
-              </view>
-              <view class="rtip-material-vline" />
-              <view class="rtip-material-tr-right">
-                <input
-                  v-model="mat.realUsage"
-                  class="rtip-material-qty-input"
-                  type="digit"
-                  maxlength="12"
-                  placeholder-class="rtip-input-ph"
-                />
-              </view>
-            </view>
-
-            <view
-              class="rtip-material-tr rtip-material-tr--add"
-              hover-class="rtip-material-tr--hover"
+              class="rtip-material-remove"
+              hover-class="rtip-material-remove--hover"
               :hover-stay-time="100"
-              @click="onAddMaterial"
+              @click="onRemoveMaterial(matIdx)"
             >
-              <view class="rtip-material-tr-left">
-                <view
-                  class="rtip-material-icon-btn rtip-material-icon-btn--plus"
-                >
-                  <text class="rtip-material-icon-txt">+</text>
-                </view>
-                <text class="rtip-material-add-txt">{{
-                  $t('repair.repairTaskMaintItemAddMaterial')
-                }}</text>
-              </view>
-              <view class="rtip-material-vline" />
-              <view class="rtip-material-tr-right" />
+              <!-- <u-icon
+                name="minus-circle"
+                size="40rpx"
+                :color="REPAIR_THEME.iconMuted"
+              /> -->
+
+              <img
+                style="width: 36rpx; height: 36rpx"
+                src="/static/image/repair/close.png"
+                alt=""
+              />
             </view>
+            <view
+              class="rtip-material-name"
+              hover-class="rtip-material-name--hover"
+              :hover-stay-time="100"
+              @click="onSelectMaterial(matIdx)"
+            >
+              <text
+                class="rtip-material-name-txt"
+                :class="{
+                  'rtip-material-name-txt--filled': mat.materialName,
+                }"
+              >
+                {{ mat.materialName || $t('repair.repairTaskPleaseEnter') }}
+              </text>
+            </view>
+            <input
+              v-model="mat.realUsage"
+              class="rtip-material-qty"
+              type="digit"
+              maxlength="12"
+              :placeholder="$t('repair.repairTaskPleaseEnter')"
+              placeholder-class="rtip-input-ph"
+            />
           </view>
         </view>
       </scroll-view>
@@ -431,8 +417,7 @@ const onSave = () => {
   align-items: center;
   justify-content: center;
   min-height: 96rpx;
-  padding: 0 88rpx;
-  border-bottom: 1rpx solid $borderLightColor;
+  padding: 0 80rpx;
   box-sizing: border-box;
 }
 
@@ -462,7 +447,7 @@ const onSave = () => {
 .rtip-scroll {
   flex: 1;
   min-height: 0;
-  max-height: calc(82vh - 96rpx - 120rpx - env(safe-area-inset-bottom));
+  max-height: calc(82vh - 96rpx - 136rpx - env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -472,9 +457,9 @@ const onSave = () => {
   align-items: center;
   justify-content: space-between;
   gap: 24rpx;
-  min-height: 96rpx;
-  padding: 20rpx 32rpx;
-  border-bottom: 1rpx solid $borderLightColor;
+  min-height: 100rpx;
+  padding: 0 24rpx;
+  border-top: 1rpx solid $borderLightColor;
   box-sizing: border-box;
 }
 
@@ -509,7 +494,8 @@ const onSave = () => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 12rpx;
+  justify-content: flex-end;
+  gap: 16rpx;
 }
 
 .rtip-input {
@@ -540,163 +526,93 @@ const onSave = () => {
 }
 
 .rtip-material-block {
-  padding: 8rpx 32rpx 24rpx;
+  padding-bottom: 8rpx;
   box-sizing: border-box;
 }
 
-.rtip-material-table {
-  border: 1rpx solid $borderLightColor;
-  border-radius: 8rpx;
-  overflow: hidden;
-  background-color: $appLightBgColor;
-  box-sizing: border-box;
-}
-
-.rtip-material-thead,
-.rtip-material-tr {
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-  min-height: 88rpx;
-  box-sizing: border-box;
-}
-
-.rtip-material-thead {
-  background-color: $uni-bg-color-grey;
-  border-bottom: 1rpx solid $borderLightColor;
-}
-
-.rtip-material-tr {
-  border-bottom: 1rpx solid $borderLightColor;
-}
-
-.rtip-material-tr:last-child {
-  border-bottom: none;
-}
-
-.rtip-material-th,
-.rtip-material-tr-left,
-.rtip-material-tr-right {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  box-sizing: border-box;
-}
-
-.rtip-material-th--left,
-.rtip-material-tr-left {
-  flex: 1;
-  min-width: 0;
-  padding: 0 16rpx;
-}
-
-.rtip-material-th--right,
-.rtip-material-tr-right {
-  width: 160rpx;
-  flex-shrink: 0;
-  justify-content: center;
-  padding: 0 12rpx;
-}
-
-.rtip-material-th {
-  font-size: 28rpx;
-  color: $selectColor;
-  line-height: 40rpx;
-  min-height: 88rpx;
-}
-
-.rtip-material-vline {
-  width: 1rpx;
-  flex-shrink: 0;
-  align-self: stretch;
-  background-color: $borderLightColor;
-}
-
-.rtip-material-icon-btn {
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 50%;
+.rtip-material-add-link {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-right: 12rpx;
+  min-height: 88rpx;
+  padding: 0 24rpx;
+  border-top: 1rpx solid $borderLightColor;
   box-sizing: border-box;
 }
 
-.rtip-material-icon-btn--minus {
-  background-color: $errorColor;
-}
-
-.rtip-material-icon-btn--plus {
-  background-color: $uni-color-success;
-}
-
-.rtip-material-icon-btn--hover {
+.rtip-material-add-link--hover {
   opacity: 0.88;
 }
 
-.rtip-material-icon-txt {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: $appLightBgColor;
-  line-height: 1;
+.rtip-material-add-link-txt {
+  font-size: 28rpx;
+  color: $mainColor;
+  line-height: 40rpx;
 }
 
-.rtip-material-select {
-  flex: 1;
-  min-width: 0;
-  min-height: 72rpx;
+.rtip-material-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 100rpx;
+  padding: 0 24rpx;
+  border-top: 1rpx solid $borderLightColor;
+  box-sizing: border-box;
+}
+
+.rtip-material-remove {
+  flex-shrink: 0;
+  width: 48rpx;
+  height: 48rpx;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
-.rtip-material-select--hover {
+.rtip-material-remove--hover {
+  opacity: 0.85;
+}
+
+.rtip-material-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: 72rpx;
+}
+
+.rtip-material-name--hover {
   opacity: 0.9;
 }
 
-.rtip-material-select-txt {
+.rtip-material-name-txt {
   font-size: 28rpx;
   color: $textLighterColor;
   line-height: 40rpx;
   word-break: break-all;
 }
 
-.rtip-material-select-txt--filled {
+.rtip-material-name-txt--filled {
   color: $textColor;
 }
 
-.rtip-material-qty-input {
-  width: 100%;
+.rtip-material-qty {
+  width: 200rpx;
+  flex-shrink: 0;
   font-size: 28rpx;
   color: $textColor;
   line-height: 40rpx;
-  text-align: center;
-}
-
-.rtip-material-add-txt {
-  font-size: 28rpx;
-  color: $textColor;
-  line-height: 40rpx;
-}
-
-.rtip-material-tr--add {
-  min-height: 88rpx;
-}
-
-.rtip-material-tr--hover {
-  background-color: $uni-bg-color-grey;
+  text-align: right;
 }
 
 .rtip-foot {
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid $borderLightColor;
+  padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .rtip-save-btn {
   height: 88rpx;
-  border-radius: 12rpx;
+  border-radius: 8rpx;
   display: flex;
   align-items: center;
   justify-content: center;

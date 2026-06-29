@@ -24,11 +24,8 @@
       :hover-stay-time="100"
       @click="handleWorkflowButtonTap(btn)"
     >
-      <text
-        class="rwf-footer-btn-txt"
-        :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }"
-      >
-        {{ btn.operateName }}
+      <text class="rwf-footer-btn-txt" :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+        {{ getWorkflowButtonLabel(btn) }}
       </text>
     </view>
     <u-popup
@@ -91,6 +88,7 @@ import {
   isPrimaryWorkflowButton,
   isRejectWorkflowButton,
   isTransferWorkflowButton,
+  resolveWorkflowButtonLabel,
 } from '../utils/repair-workflow.js';
 
 const props = defineProps({
@@ -157,9 +155,12 @@ const footerLayoutClass = computed(() => {
 
 const rejectPopupTitle = computed(
   () =>
-    pendingRejectButton.value?.operateName ||
+    (pendingRejectButton.value &&
+      getWorkflowButtonLabel(pendingRejectButton.value)) ||
     $t('repair.repairPendingExecSubmitAudit')
 );
+
+const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
 
 const rejectPopupPlaceholder = computed(() =>
   $t('repair.repairWorkflowCommentRequired')
@@ -247,21 +248,21 @@ defineExpose({
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 24rpx;
-  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  gap: 16rpx;
+  padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
   background-color: $appLightBgColor;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
 }
-// .rwf-footer--multi .rwf-footer-btn
 
 .rwf-footer--single {
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
 
   .rwf-footer-btn {
-    flex: none;
+    flex: 1;
     width: 100%;
     height: 88rpx;
+    border-radius: 8rpx;
   }
 
   .rwf-footer-btn-txt {
@@ -271,17 +272,31 @@ defineExpose({
 }
 
 .rwf-footer--dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
 
   .rwf-footer-btn {
-    flex: 1;
+    flex: none;
+    width: 100%;
     min-width: 0;
     height: 88rpx;
+    border-radius: 8rpx;
+  }
+
+  .rwf-footer-btn--ghost {
+    border-color: #dddddd;
   }
 
   .rwf-footer-btn-txt {
     font-size: 32rpx;
     line-height: 44rpx;
+  }
+
+  .rwf-footer-btn-txt--ghost {
+    color: $textColor;
+    font-weight: 400;
   }
 }
 
@@ -290,8 +305,7 @@ defineExpose({
     flex: 1;
     min-width: 0;
     height: 80rpx;
-    padding-left: 10px;
-    padding-right: 10px;
+    border-radius: 8rpx;
   }
 
   .rwf-footer-btn-txt {
@@ -317,7 +331,7 @@ defineExpose({
 
 .rwf-footer-btn--ghost {
   background-color: $appLightBgColor;
-  border: 2rpx solid $mainColor;
+  border: 2rpx solid #dddddd;
 }
 
 .rwf-footer-btn--active {
@@ -333,7 +347,8 @@ defineExpose({
 }
 
 .rwf-footer-btn-txt--ghost {
-  color: $mainColor;
+  color: $textColor;
+  font-weight: 400;
 }
 
 .rwf-reject-popup {
@@ -403,3 +418,4 @@ defineExpose({
   color: $textColor;
 }
 </style>
+

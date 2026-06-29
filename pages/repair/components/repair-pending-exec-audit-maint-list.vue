@@ -47,7 +47,11 @@
               :hover-stay-time="100"
               @click="onRemoveMaintItem(itemIdx)"
             >
-              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconDanger" />
+              <u-icon
+                name="trash"
+                size="40rpx"
+                :color="REPAIR_THEME.iconDanger"
+              />
             </view>
           </view>
         </view>
@@ -101,7 +105,11 @@
             :hover-stay-time="100"
             @click="onRemoveMaterial(itemIdx, matIdx)"
           >
-            <u-icon name="close-circle" size="36rpx" :color="REPAIR_THEME.iconDanger" />
+            <u-icon
+              name="close-circle"
+              size="36rpx"
+              :color="REPAIR_THEME.iconDanger"
+            />
           </view>
           <input
             v-model="mat.materialName"

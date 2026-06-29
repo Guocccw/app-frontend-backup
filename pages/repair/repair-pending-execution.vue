@@ -102,7 +102,7 @@ export default {
 }
 
 .rpe-page--footer {
-  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(144rpx + env(safe-area-inset-bottom));
 }
 
 .rpe-loading {
@@ -113,3 +113,4 @@ export default {
   min-height: 60vh;
 }
 </style>
+
