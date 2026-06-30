@@ -116,14 +116,7 @@
   z-index: 2;
 }
 
-.hdi-stamp--accepted {
-  border: 3rpx solid rgba(140, 140, 140, 0.35);
-
-  .hdi-stamp-txt {
-    color: rgba(140, 140, 140, 0.55);
-  }
-}
-
+.hdi-stamp--accepted,
 .hdi-stamp--audit {
   top: 0;
   right: 8rpx;
