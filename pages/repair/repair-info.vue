@@ -91,4 +91,3 @@ export default {
   min-height: 60vh;
 }
 </style>
-

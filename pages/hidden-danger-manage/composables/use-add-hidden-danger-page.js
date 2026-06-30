@@ -28,8 +28,7 @@ export function useAddHiddenDangerPage() {
   const userInfo = computed(() => userStore.userInfo || {});
 
   const orgId = computed(
-    () =>
-      userInfo.value?.currentOrgId || userInfo.value?.orgUnit?.id || ''
+    () => userInfo.value?.currentOrgId || userInfo.value?.orgUnit?.id || ''
   );
 
   const formApi = useAddHiddenDangerForm(orgId);
@@ -49,7 +48,9 @@ export function useAddHiddenDangerPage() {
     getSubmitReportButtonLabel(submitWorkflowButton.value)
   );
 
-  const showSaveBtn = computed(() => shouldShowBugReportSave(workFlowDef.value));
+  const showSaveBtn = computed(() =>
+    shouldShowBugReportSave(workFlowDef.value)
+  );
 
   const showSubmitDelete = computed(() =>
     shouldShowBugReportSubmit(workFlowDef.value, recordId.value)

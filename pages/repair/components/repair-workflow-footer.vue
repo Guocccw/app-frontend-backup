@@ -8,7 +8,7 @@
       @click="$emit('transfer')"
     >
       <text class="rwf-footer-btn-txt rwf-footer-btn-txt--ghost">{{
-        transferLabel
+        transferLabel || $t('repair.repairPendingExecTransfer')
       }}</text>
     </view>
     <view
@@ -24,7 +24,10 @@
       :hover-stay-time="100"
       @click="handleWorkflowButtonTap(btn)"
     >
-      <text class="rwf-footer-btn-txt" :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }">
+      <text
+        class="rwf-footer-btn-txt"
+        :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }"
+      >
         {{ getWorkflowButtonLabel(btn) }}
       </text>
     </view>
@@ -321,7 +324,7 @@ defineExpose({
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12rpx;
+  border-radius: 8rpx;
   box-sizing: border-box;
 }
 
@@ -344,6 +347,12 @@ defineExpose({
   color: $appLightBgColor;
   line-height: 42rpx;
   text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  padding: 0 8rpx;
+  box-sizing: border-box;
 }
 
 .rwf-footer-btn-txt--ghost {
@@ -418,4 +427,3 @@ defineExpose({
   color: $textColor;
 }
 </style>
-

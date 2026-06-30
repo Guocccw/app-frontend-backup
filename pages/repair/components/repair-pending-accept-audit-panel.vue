@@ -425,14 +425,14 @@ const {
 
 .rpaa-summary {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   padding: 0 24rpx 8rpx;
   box-sizing: border-box;
 }
 
 .rpaa-section {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   overflow: hidden;
 }
 
@@ -856,4 +856,3 @@ const {
   height: 32rpx;
 }
 </style>
-

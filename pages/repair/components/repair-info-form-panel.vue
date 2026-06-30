@@ -3,167 +3,250 @@
     <view class="ar-content">
       <!-- 隐患信息 -->
       <view class="ar-section">
-        <view class="ar-section-head" hover-class="ar-section-head--hover" :hover-stay-time="100"
-          @click="toggleHazardSection">
+        <view
+          class="ar-section-head"
+          hover-class="ar-section-head--hover"
+          :hover-stay-time="100"
+          @click="toggleHazardSection"
+        >
           <view class="ar-section-title-wrap">
             <view class="ar-section-bar" />
             <text class="ar-section-title">{{
               $t('repair.repairTaskHazardSection')
             }}</text>
           </view>
-          <u-icon :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
 
         <view v-if="hazardSectionExpanded" class="ar-section-body">
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="onSelectBugReport">
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="onSelectBugReport"
+          >
             <text class="ar-field-label">{{
               $t('repair.repairTaskBugNo')
             }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{
-                'ar-field-value--filled': form.bugReportLabel,
-                'ar-field-value--link': form.bugReportLabel,
-              }">
-                {{
-                  form.bugReportLabel || $t('repair.repairTaskPleaseSelect')
-                }}
+              <text
+                class="ar-field-placeholder"
+                :class="{
+                  'ar-field-value--filled': form.bugReportLabel,
+                  'ar-field-value--link': form.bugReportLabel,
+                }"
+              >
+                {{ form.bugReportLabel || $t('repair.repairTaskPleaseSelect') }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
           <view class="ar-field ar-field--equipment">
-            <view class="ar-field-label-row">
-              <text class="ar-required">*</text>
-              <text class="ar-field-label">{{
-                $t('repair.repairTaskEquipment')
-              }}</text>
-            </view>
+            <text class="ar-field-label required">{{
+              $t('repair.repairTaskEquipment')
+            }}</text>
             <view class="ar-field-value-wrap">
-              <view class="ar-field-select" hover-class="ar-field--hover" :hover-stay-time="100"
-                @click="onSelectEquipment">
-                <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.equipmentLabel }">
+              <view
+                class="ar-field-select"
+                hover-class="ar-field--hover"
+                :hover-stay-time="100"
+                @click="onSelectEquipment"
+              >
+                <text
+                  class="ar-field-placeholder"
+                  :class="{ 'ar-field-value--filled': form.equipmentLabel }"
+                >
                   {{
                     form.equipmentLabel ||
                     $t('repair.repairTaskEquipmentPlaceholder')
                   }}
                 </text>
               </view>
-              <view class="ar-scan-btn" hover-class="ar-scan-btn--hover" :hover-stay-time="100"
-                @click.stop="onScanEquipment">
-                <image class="ar-scan-icon" src="/static/image/hidden-danger-manage/scan-code.png" mode="aspectFit" />
+              <view
+                class="ar-scan-btn"
+                hover-class="ar-scan-btn--hover"
+                :hover-stay-time="100"
+                @click.stop="onScanEquipment"
+              >
+                <view class="ar-scan-corners" />
               </view>
             </view>
           </view>
 
           <view class="ar-field ar-field--block">
             <view class="ar-field-block-head">
-              <view class="ar-field-label-row">
-                <text class="ar-required">*</text>
-                <text class="ar-field-label">{{
-                  $t('repair.repairTaskMaintDesc')
-                }}</text>
-              </view>
+              <text class="ar-field-label required">{{
+                $t('repair.repairTaskMaintDesc')
+              }}</text>
               <repair-risk-control-entry @click="onRiskControl" />
             </view>
-            <textarea v-model="form.maintDesc" class="ar-textarea" :placeholder="$t('repair.repairTaskMaintDescPh')"
-              placeholder-class="ar-textarea-ph" maxlength="200" :show-confirm-bar="false" :auto-height="false" />
+            <textarea
+              v-model="form.maintDesc"
+              class="ar-textarea"
+              :placeholder="$t('repair.repairTaskMaintDescPh')"
+              placeholder-class="ar-textarea-ph"
+              maxlength="200"
+              :show-confirm-bar="false"
+              :auto-height="false"
+            />
           </view>
         </view>
       </view>
 
-      <!-- 缁翠慨淇℃伅 -->
-      <view class="ar-section ar-section--gap">
-        <view class="ar-section-head" hover-class="ar-section-head--hover" :hover-stay-time="100"
-          @click="toggleRepairSection">
+      <!-- 维修信息 -->
+      <view class="ar-section">
+        <view
+          class="ar-section-head"
+          hover-class="ar-section-head--hover"
+          :hover-stay-time="100"
+          @click="toggleRepairSection"
+        >
           <view class="ar-section-title-wrap">
             <view class="ar-section-bar" />
             <text class="ar-section-title">{{
               $t('repair.repairTaskRepairSection')
             }}</text>
           </view>
-          <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
 
         <view v-if="repairSectionExpanded" class="ar-section-body">
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="openInOutPicker">
-            <view class="ar-field-label-row">
-              <text class="ar-required">*</text>
-              <text class="ar-field-label">{{
-                $t('repair.repairTaskInOut')
-              }}</text>
-            </view>
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="openInOutPicker"
+          >
+            <text class="ar-field-label required">{{
+              $t('repair.repairTaskInOut')
+            }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.inOutLabel }">
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.inOutLabel }"
+              >
                 {{ form.inOutLabel || $t('repair.repairTaskPleaseSelect') }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="onSelectDepartment">
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="onSelectDepartment"
+          >
             <text class="ar-field-label">{{
               $t('repair.repairTaskServiceDept')
             }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.serviceDeptLabel }">
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.serviceDeptLabel }"
+              >
                 {{
                   form.serviceDeptLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="openSpecialtyPicker">
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="openSpecialtyPicker"
+          >
             <text class="ar-field-label">{{
               $t('repair.repairTaskSpecialty')
             }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.specialtyLabel }">
-                {{
-                  form.specialtyLabel || $t('repair.repairTaskPleaseSelect')
-                }}
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.specialtyLabel }"
+              >
+                {{ form.specialtyLabel || $t('repair.repairTaskPleaseSelect') }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="onSelectMaintainer">
-            <view class="ar-field-label-row">
-              <text class="ar-required">*</text>
-              <text class="ar-field-label">{{
-                $t('repair.repairTaskMaintainer')
-              }}</text>
-            </view>
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="onSelectMaintainer"
+          >
+            <text class="ar-field-label required">{{
+              $t('repair.repairTaskMaintainer')
+            }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.maintainerLabel }">
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.maintainerLabel }"
+              >
                 {{
                   form.maintainerLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="onSelectSafetyLeader">
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="onSelectSafetyLeader"
+          >
             <text class="ar-field-label">{{
               $t('repair.repairTaskSafetyLeader')
             }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }">
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }"
+              >
                 {{
-                  form.safetyLeaderLabel ||
-                  $t('repair.repairTaskPleaseSelect')
+                  form.safetyLeaderLabel || $t('repair.repairTaskPleaseSelect')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
@@ -171,35 +254,61 @@
             <text class="ar-field-label">{{
               $t('repair.repairTaskCooperateStaff')
             }}</text>
-            <input v-model="form.cooperateStaff" class="ar-input" type="text" maxlength="20"
-              :placeholder="$t('repair.repairTaskCooperateStaffPh')" placeholder-class="ar-input-ph" />
+            <input
+              v-model="form.cooperateStaff"
+              class="ar-input"
+              type="text"
+              maxlength="20"
+              :placeholder="$t('repair.repairTaskCooperateStaffPh')"
+              placeholder-class="ar-input-ph"
+            />
           </view>
 
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="openDatetimePicker('planStartTime')">
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="openDatetimePicker('planStartTime')"
+          >
             <text class="ar-field-label">{{
               $t('repair.repairTaskPlanStart')
             }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planStartTime }">
-                {{
-                  form.planStartTime || $t('repair.repairTaskPleaseSelect')
-                }}
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.planStartTime }"
+              >
+                {{ form.planStartTime || $t('repair.repairTaskPleaseSelect') }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
 
-          <view class="ar-field ar-field--select" hover-class="ar-field--hover" :hover-stay-time="100"
-            @click="openDatetimePicker('planEndTime')">
+          <view
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="openDatetimePicker('planEndTime')"
+          >
             <text class="ar-field-label">{{
               $t('repair.repairTaskPlanEnd')
             }}</text>
             <view class="ar-field-right">
-              <text class="ar-field-placeholder" :class="{ 'ar-field-value--filled': form.planEndTime }">
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.planEndTime }"
+              >
                 {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
             </view>
           </view>
         </view>
@@ -214,8 +323,12 @@
             }}</text>
             <text class="ar-maint-bar-count">{{ maintItemCountText }}</text>
           </view>
-          <view class="ar-maint-add-btn" hover-class="ar-maint-add-btn--hover" :hover-stay-time="100"
-            @click="onAddMaintItems">
+          <view
+            class="ar-maint-add-btn"
+            hover-class="ar-maint-add-btn--hover"
+            :hover-stay-time="100"
+            @click="onAddMaintItems"
+          >
             <text class="ar-maint-add-btn-txt">{{
               $t('repair.repairTaskSelectMaintItems')
             }}</text>
@@ -223,8 +336,14 @@
         </view>
 
         <view v-if="maintItems.length" class="ar-maint-list">
-          <view v-for="item in maintItems" :key="item.localKey" class="ar-maint-item" hover-class="ar-maint-item--hover"
-            :hover-stay-time="100" @click="onEditMaintItem(item)">
+          <view
+            v-for="item in maintItems"
+            :key="item.localKey"
+            class="ar-maint-item"
+            hover-class="ar-maint-item--hover"
+            :hover-stay-time="100"
+            @click="onEditMaintItem(item)"
+          >
             <view class="ar-maint-item-main">
               <text class="ar-maint-item-name">{{ item.itemName }}</text>
               <text v-if="item.qaStandard" class="ar-maint-item-sub">{{
@@ -235,13 +354,19 @@
                 {{ item.workerCount || '1' }} ·
                 {{ $t('repair.repairTaskMaintItemWorkHour') }}
                 {{ item.workHour || '—' }}
-                <template v-if="item.taskMaterialList && item.taskMaterialList.length">
+                <template
+                  v-if="item.taskMaterialList && item.taskMaterialList.length"
+                >
                   · {{ item.taskMaterialList.length
                   }}{{ $t('repair.repairTaskMaintItemMaterialUnit') }}
                 </template>
               </text>
             </view>
-            <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+            <u-icon
+              name="arrow-right"
+              size="28rpx"
+              :color="REPAIR_THEME.iconMuted"
+            />
           </view>
         </view>
       </view>
@@ -250,27 +375,65 @@
     </view>
   </scroll-view>
 
-  <u-datetime-picker :show="datetimePickerShow" v-model="datetimePickerValue" mode="datetime"
-    @confirm="onDatetimeConfirm" @cancel="datetimePickerShow = false" @close="datetimePickerShow = false" />
+  <u-datetime-picker
+    :show="datetimePickerShow"
+    v-model="datetimePickerValue"
+    mode="datetime"
+    @confirm="onDatetimeConfirm"
+    @cancel="datetimePickerShow = false"
+    @close="datetimePickerShow = false"
+  />
 
-  <u-picker :show="inOutPickerShow" :columns="inOutPickerColumns" key-name="label" @confirm="onInOutConfirm"
-    @cancel="inOutPickerShow = false" @close="inOutPickerShow = false" />
+  <u-picker
+    :show="inOutPickerShow"
+    :columns="inOutPickerColumns"
+    key-name="label"
+    @confirm="onInOutConfirm"
+    @cancel="inOutPickerShow = false"
+    @close="inOutPickerShow = false"
+  />
 
-  <u-picker :show="specialtyPickerShow" :columns="specialtyPickerColumns" key-name="label" @confirm="onSpecialtyConfirm"
-    @cancel="specialtyPickerShow = false" @close="specialtyPickerShow = false" />
+  <u-picker
+    :show="specialtyPickerShow"
+    :columns="specialtyPickerColumns"
+    key-name="label"
+    @confirm="onSpecialtyConfirm"
+    @cancel="specialtyPickerShow = false"
+    @close="specialtyPickerShow = false"
+  />
 
-  <repair-task-item-popup :show="maintItemPopupShow" :edit-item="editingMaintItem"
-    :material-select-tick="materialSelectTick" @close="onCloseMaintItemPopup" @save="onSaveMaintItem"
-    @delete="onDeleteMaintItem" />
+  <repair-task-item-popup
+    :show="maintItemPopupShow"
+    :edit-item="editingMaintItem"
+    :material-select-tick="materialSelectTick"
+    @close="onCloseMaintItemPopup"
+    @save="onSaveMaintItem"
+    @delete="onDeleteMaintItem"
+  />
 
-  <org-account-picker-popup :show="safetyLeaderPickerShow" :default-user="safetyLeaderDefaultUser"
-    @close="safetyLeaderPickerShow = false" @confirm="onSafetyLeaderConfirm" />
+  <org-account-picker-popup
+    :show="safetyLeaderPickerShow"
+    :default-user="safetyLeaderDefaultUser"
+    @close="safetyLeaderPickerShow = false"
+    @confirm="onSafetyLeaderConfirm"
+  />
 
-  <org-account-picker-popup :show="maintainerPickerShow" :title="$t('repair.repairTaskMaintainer')" multiple
-    :default-user="maintainerDefaultUsers" @close="maintainerPickerShow = false" @confirm="onMaintainerConfirm" />
+  <org-account-picker-popup
+    :show="maintainerPickerShow"
+    :title="$t('repair.repairTaskMaintainer')"
+    multiple
+    :default-user="maintainerDefaultUsers"
+    @close="maintainerPickerShow = false"
+    @confirm="onMaintainerConfirm"
+  />
 
-  <service-dept-picker-popup :show="serviceDeptPickerShow" :mode="serviceDeptPickerMode"
-    :selected-id="form.serviceDeptId" @close="serviceDeptPickerShow = false" @confirm="onServiceDeptConfirm" />
+  <service-dept-picker-popup
+    :show="serviceDeptPickerShow"
+    :mode="serviceDeptPickerMode"
+    :selected-id="form.serviceDeptId"
+    @close="serviceDeptPickerShow = false"
+    @confirm="onServiceDeptConfirm"
+  />
 </template>
 
 <script setup>
