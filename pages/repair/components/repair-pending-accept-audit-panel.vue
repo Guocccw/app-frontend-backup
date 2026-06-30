@@ -27,15 +27,23 @@
 
       <!-- 缁翠慨淇℃伅锛堝彧璇伙級 -->
       <view class="rpaa-section rpaa-section--gap">
-        <view class="rpaa-section-head" hover-class="rpaa-section-head--hover" :hover-stay-time="100"
-          @click="toggleRepairSection">
+        <view
+          class="rpaa-section-head"
+          hover-class="rpaa-section-head--hover"
+          :hover-stay-time="100"
+          @click="toggleRepairSection"
+        >
           <view class="rpaa-section-title-wrap">
             <view class="rpaa-section-bar" />
             <text class="rpaa-section-title">{{
               $t('repair.repairTaskRepairSection')
             }}</text>
           </view>
-          <u-icon :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
 
         <view v-if="repairSectionExpanded" class="rpaa-section-body">
@@ -89,7 +97,10 @@
             <text class="rpaa-field-label">{{
               $t('repair.repairTaskCooperateStaff')
             }}</text>
-            <text class="rpaa-field-value" :class="{ 'rpaa-field-value--empty': !form.cooperateStaff }">
+            <text
+              class="rpaa-field-value"
+              :class="{ 'rpaa-field-value--empty': !form.cooperateStaff }"
+            >
               {{ form.cooperateStaff || '—' }}
             </text>
           </view>
@@ -97,7 +108,10 @@
             <text class="rpaa-field-label">{{
               $t('repair.repairPendingExecDelayDesc')
             }}</text>
-            <text class="rpaa-field-value" :class="{ 'rpaa-field-value--empty': !form.delayDescription }">
+            <text
+              class="rpaa-field-value"
+              :class="{ 'rpaa-field-value--empty': !form.delayDescription }"
+            >
               {{ form.delayDescription || '—' }}
             </text>
           </view>
@@ -120,35 +134,65 @@
 
       <!-- 完工信息 -->
       <view class="rpaa-section rpaa-section--gap">
-        <view class="rpaa-section-head" hover-class="rpaa-section-head--hover" :hover-stay-time="100"
-          @click="toggleCompletionSection">
+        <view
+          class="rpaa-section-head"
+          hover-class="rpaa-section-head--hover"
+          :hover-stay-time="100"
+          @click="toggleCompletionSection"
+        >
           <view class="rpaa-section-title-wrap">
             <view class="rpaa-section-bar" />
             <text class="rpaa-section-title">{{
               $t('repair.repairPendingExecCompletionSection')
             }}</text>
           </view>
-          <u-icon :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
 
-        <view v-if="completionSectionExpanded" class="rpaa-section-body rpaa-section-body--completion">
+        <view
+          v-if="completionSectionExpanded"
+          class="rpaa-section-body rpaa-section-body--completion"
+        >
           <text class="rpaa-readonly-desc">{{ form.completeDesc || '—' }}</text>
 
-          <view v-if="completionAudioDuration" class="rpaa-audio" @click="onCompletionAudioTap">
+          <view
+            v-if="completionAudioDuration"
+            class="rpaa-audio"
+            @click="onCompletionAudioTap"
+          >
             <view class="rpaa-audio-wave">
-              <view v-for="n in 5" :key="n" class="rpaa-audio-bar" :style="{ height: audioBarHeights[n - 1] }" />
+              <view
+                v-for="n in 5"
+                :key="n"
+                class="rpaa-audio-bar"
+                :style="{ height: audioBarHeights[n - 1] }"
+              />
             </view>
             <text class="rpaa-audio-duration">{{
               completionAudioDuration
             }}</text>
             <view class="rpaa-audio-play">
-              <u-icon :name="isCompletionAudioPlaying ? 'pause' : 'play-right-fill'" size="28rpx" :color="REPAIR_THEME.iconInverse" />
+              <u-icon
+                :name="isCompletionAudioPlaying ? 'pause' : 'play-right-fill'"
+                size="28rpx"
+                :color="REPAIR_THEME.iconInverse"
+              />
             </view>
           </view>
 
           <view v-if="completionImages.length" class="rpaa-images">
-            <image v-for="(img, imgIdx) in completionImages" :key="imgIdx" class="rpaa-image" :src="img"
-              mode="aspectFill" @click="onPreviewCompletionImage(imgIdx)" />
+            <image
+              v-for="(img, imgIdx) in completionImages"
+              :key="imgIdx"
+              class="rpaa-image"
+              :src="img"
+              mode="aspectFill"
+              @click="onPreviewCompletionImage(imgIdx)"
+            />
           </view>
 
           <!-- 维修项目 -->
@@ -161,7 +205,11 @@
                 maintItemCountText
               }}</text>
             </view>
-            <view v-for="item in maintItems" :key="item.localKey" class="rpaa-maint-card">
+            <view
+              v-for="item in maintItems"
+              :key="item.localKey"
+              class="rpaa-maint-card"
+            >
               <view class="rpaa-maint-card-row">
                 <text class="rpaa-maint-card-label">{{
                   $t('repair.repairTaskMaintItemName')
@@ -194,7 +242,11 @@
                   formatWorkHour(item.workHour)
                 }}</text>
               </view>
-              <view v-for="mat in item.taskMaterialList" :key="mat.localKey" class="rpaa-material-row">
+              <view
+                v-for="mat in item.taskMaterialList"
+                :key="mat.localKey"
+                class="rpaa-material-row"
+              >
                 <text class="rpaa-material-name">{{
                   mat.materialName || '—'
                 }}</text>
@@ -210,7 +262,11 @@
             <text class="rpaa-manhour-block-title">{{
               $t('repair.repairPendingExecManHourSection')
             }}</text>
-            <view v-for="(row, rowIdx) in manHourList" :key="row.localKey" class="rpaa-manhour-row">
+            <view
+              v-for="(row, rowIdx) in manHourList"
+              :key="row.localKey"
+              class="rpaa-manhour-row"
+            >
               <text class="rpaa-manhour-label">{{
                 getRepairerLabel(rowIdx)
               }}</text>
@@ -224,43 +280,92 @@
 
       <!-- 验收说明 -->
       <view class="rpaa-section rpaa-section--gap">
-        <view class="rpaa-section-head" hover-class="rpaa-section-head--hover" :hover-stay-time="100"
-          @click="toggleAcceptSection">
+        <view
+          class="rpaa-section-head"
+          hover-class="rpaa-section-head--hover"
+          :hover-stay-time="100"
+          @click="toggleAcceptSection"
+        >
           <view class="rpaa-section-title-wrap">
             <view class="rpaa-section-bar" />
             <text class="rpaa-section-title">{{
               $t('repair.repairPendingAcceptSection')
             }}</text>
           </view>
-          <u-icon :name="acceptSectionExpanded ? 'arrow-up' : 'arrow-down'" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            :name="acceptSectionExpanded ? 'arrow-up' : 'arrow-down'"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
 
-        <view v-if="acceptSectionExpanded" class="rpaa-section-body rpaa-section-body--completion">
+        <view
+          v-if="acceptSectionExpanded"
+          class="rpaa-section-body rpaa-section-body--completion"
+        >
           <view class="rpaa-completion-input">
-            <textarea v-model="form.acceptDesc" class="rpaa-textarea"
-              :placeholder="$t('repair.repairPendingAcceptDescPh')" placeholder-class="rpaa-textarea-ph" maxlength="200"
-              :show-confirm-bar="false" :auto-height="false" />
+            <textarea
+              v-model="form.acceptDesc"
+              class="rpaa-textarea"
+              :placeholder="$t('repair.repairPendingAcceptDescPh')"
+              placeholder-class="rpaa-textarea-ph"
+              maxlength="200"
+              :show-confirm-bar="false"
+              :auto-height="false"
+            />
             <view v-if="form.acceptImages.length" class="rpaa-images">
-              <view v-for="(img, imgIdx) in form.acceptImages" :key="imgIdx" class="rpaa-image-wrap">
-                <image class="rpaa-image" :src="img" mode="aspectFill" @click="onPreviewAcceptImage(imgIdx)" />
-                <view class="rpaa-image-del" @click.stop="onRemoveAcceptImage(imgIdx)">
-                  <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
+              <view
+                v-for="(img, imgIdx) in form.acceptImages"
+                :key="imgIdx"
+                class="rpaa-image-wrap"
+              >
+                <image
+                  class="rpaa-image"
+                  :src="img"
+                  mode="aspectFill"
+                  @click="onPreviewAcceptImage(imgIdx)"
+                />
+                <view
+                  class="rpaa-image-del"
+                  @click.stop="onRemoveAcceptImage(imgIdx)"
+                >
+                  <u-icon
+                    name="close"
+                    size="20rpx"
+                    :color="REPAIR_THEME.iconInverse"
+                  />
                 </view>
               </view>
             </view>
           </view>
 
           <view class="rpaa-media-actions">
-            <view class="rpaa-media-btn" hover-class="rpaa-media-btn--hover" :hover-stay-time="100"
-              @click="onChooseAcceptImage">
-              <u-icon name="camera-fill" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
+            <view
+              class="rpaa-media-btn"
+              hover-class="rpaa-media-btn--hover"
+              :hover-stay-time="100"
+              @click="onChooseAcceptImage"
+            >
+              <u-icon
+                name="camera-fill"
+                size="32rpx"
+                :color="REPAIR_THEME.iconPrimary"
+              />
               <text class="rpaa-media-btn-txt">{{
                 $t('repair.repairPendingExecUploadPhoto')
               }}</text>
             </view>
-            <view class="rpaa-media-btn" hover-class="rpaa-media-btn--hover" :hover-stay-time="100"
-              @click="onRecordAcceptVoice">
-              <u-icon name="mic" size="32rpx" :color="REPAIR_THEME.iconPrimary" />
+            <view
+              class="rpaa-media-btn"
+              hover-class="rpaa-media-btn--hover"
+              :hover-stay-time="100"
+              @click="onRecordAcceptVoice"
+            >
+              <u-icon
+                name="mic"
+                size="32rpx"
+                :color="REPAIR_THEME.iconPrimary"
+              />
               <text class="rpaa-media-btn-txt">{{
                 $t('repair.repairPendingExecVoiceInput')
               }}</text>
@@ -315,20 +420,20 @@ const {
 }
 
 .rpaa-content {
-  padding: 24rpx 24rpx 0;
+  // padding: 24rpx 24rpx 0;
   box-sizing: border-box;
 }
 
 .rpaa-summary {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   padding: 0 24rpx 8rpx;
   box-sizing: border-box;
 }
 
 .rpaa-section {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   overflow: hidden;
 }
 
@@ -484,7 +589,11 @@ const {
   gap: 16rpx;
   padding: 16rpx 24rpx;
   border-radius: 40rpx;
-  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba($mainColor, 0.08) 0%,
+    rgba($mainColor, 0.04) 100%
+  );
   box-sizing: border-box;
 }
 
@@ -720,7 +829,11 @@ const {
   gap: 10rpx;
   height: 72rpx;
   border-radius: 36rpx;
-  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba($mainColor, 0.08) 0%,
+    rgba($mainColor, 0.04) 100%
+  );
 }
 
 .rpaa-media-btn--hover {

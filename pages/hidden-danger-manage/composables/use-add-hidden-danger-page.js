@@ -194,7 +194,6 @@ export function useAddHiddenDangerPage() {
     isSubmitting.value = true;
     uni.showLoading({ title: $t('ehs.hiddenDanger.saving'), mask: true });
     try {
-      debugger;
       await formApi.uploadFormAttachments(
         API.hiddenDanger.uploadBugReportAttachments
       );
@@ -284,7 +283,6 @@ export function useAddHiddenDangerPage() {
         major: formApi.form.major,
         attachmentPackage: getAttachmentPackage(),
       };
-      debugger;
 
       const res = await API.hiddenDanger.updateReport(params);
       if (res?.status !== 'success') {

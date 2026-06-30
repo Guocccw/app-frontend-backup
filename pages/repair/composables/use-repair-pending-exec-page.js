@@ -113,7 +113,6 @@ export function useRepairPendingExecPage() {
   };
 
   const persistTaskBeforeWorkflow = async () => {
-    debugger;
     const payload = formApi.buildSubmitPayload();
     const res = await API.repair.updateRepairTask(taskId.value, payload);
     if (res?.status !== 'success') {
@@ -153,7 +152,7 @@ export function useRepairPendingExecPage() {
     try {
       await persistTaskBeforeWorkflow();
       await submitRepairWorkflow({ button });
-      debugger;
+
       finishWorkflowSuccess(
         button.operateName || $t('repair.repairTaskSaveSuccess')
       );

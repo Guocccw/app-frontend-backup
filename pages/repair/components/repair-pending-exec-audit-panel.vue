@@ -31,7 +31,7 @@ import RepairPendingExecAuditPopups from './repair-pending-exec-audit-popups.vue
 }
 
 .rpea-content {
-  padding: 24rpx 24rpx 0;
+  // padding: 24rpx 24rpx 0;
   box-sizing: border-box;
 }
 
