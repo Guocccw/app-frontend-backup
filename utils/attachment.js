@@ -32,7 +32,7 @@ export function buildOssDownloadUrl(no) {
     return value;
   }
   const prefix = getOssDownloadPrefix();
-  
+
   if (!prefix) {
     return value;
   }
@@ -55,11 +55,29 @@ const KKFILE_PREVIEW_PATH = '/kkfile/onlinePreview';
 /** 旧版 preViewFile 可在线预览的扩展名 */
 const PREVIEW_FILE_EXT_LIST = ['.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.pdf', '.txt'];
 
-/** 预览/kkfile 用 base（规则与 getOssDownloadPrefix 一致，独立维护避免动下载主干） */
+/** App 文档预览页读取 payload 用（kkfile URL 较长，不宜放 navigateTo query） */
+export const OSS_FILE_PREVIEW_STORAGE_KEY = '__oss_file_preview__';
+
+/**
+ * 预览流/组件 src 用 base（与 getOssDownloadPrefix 规则一致，可含 H5 /lapi 代理）
+ */
 function getPreviewApiBase() {
   const configStore = useConfigStore();
   const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
   return base ? String(base).replace(/\/$/, '') : '';
+}
+
+/**
+ * kkfile 专用 base：须 http(s) 绝对地址（对齐旧 App getApiUrl）。
+ * kkfile 服务端拉 filePreview 无法解析 /lapi 等相对路径，仅文档在线预览使用。
+ */
+function getKkfileApiBase() {
+  const configStore = useConfigStore();
+  const base = configStore.fullBaseUrl || '';
+  if (!base || !/^https?:\/\//i.test(base)) {
+    return '';
+  }
+  return String(base).replace(/\/$/, '');
 }
 
 /** 取文件扩展名（含点，对齐旧版 Util.getExtension） */
@@ -95,6 +113,20 @@ export function buildOssFilePreviewUrl(no, fileName) {
   }
   const ext = getFileExtension(fileName);
   return `${base}${OSS_PREVIEW_PATH}${no}${ext}`;
+}
+
+/**
+ * kkfile 文档在线预览完整地址（台账 type=file 专用）。
+ * 内层 filePreview、外层 kkfile 均须绝对地址，与 buildOssFilePreviewUrl + buildKkfilePreviewUrl 分离，避免改动原有 export。
+ */
+function buildKkfileDocumentPreviewUrl(no, fileName) {
+  const base = getKkfileApiBase();
+  if (!base || !no) {
+    return '';
+  }
+  const ext = getFileExtension(fileName);
+  const sourceUrl = `${base}${OSS_PREVIEW_PATH}${no}${ext}`;
+  return `${base}${KKFILE_PREVIEW_PATH}?url=${encodeUrlForKkfile(sourceUrl)}`;
 }
 
 /** OSS 下载/预览请求头（与 api/service.js 鉴权一致） */
@@ -158,11 +190,12 @@ function encodeUrlForKkfile(url) {
   } catch (e) {
     /* 非 H5 走下方 fallback */
   }
-  // #ifdef APP-PLUS || APP-HARMONY
+  // #ifdef APP-PLUS
   if (typeof plus !== 'undefined' && plus.base64?.encode) {
     return plus.base64.encode(url);
   }
   // #endif
+  // 鸿蒙无 plus 对象，走下方 encodeUtf8ToBase64
   return encodeUtf8ToBase64(url);
 }
 
@@ -189,8 +222,14 @@ function openKkfilePreview(kkUrl, title) {
   window.open(kkUrl, '_blank');
   // #endif
   // #ifndef H5
+  uni.setStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY, { title: title || '', url: kkUrl });
   uni.navigateTo({
-    url: `/pages/common/oss-file-preview?title=${encodeURIComponent(title || '')}&url=${encodeURIComponent(kkUrl)}`,
+    url: '/pages/common/oss-file-preview',
+    fail: () => {
+      uni.removeStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY);
+      const failMsg = resolveAttachmentMessage('device.detail.docOpenFail', '无法打开文档');
+      uni.showToast({ title: failMsg, icon: 'none' });
+    },
   });
   // #endif
 }
@@ -349,15 +388,13 @@ export function previewOssAttachment({ no, type, name }) {
     openOssVideoPreview(no, fileName);
     return;
   }
-
   // 旧版 type === file（type 为空时不兜底，与 preViewFile 一致）
   if (fileType === 'file') {
     if (!canPreviewOssFile(fileName)) {
       showUnsupported();
       return;
     }
-    const previewUrl = buildOssFilePreviewUrl(no, fileName);
-    const kkUrl = buildKkfilePreviewUrl(previewUrl);
+    const kkUrl = buildKkfileDocumentPreviewUrl(no, fileName);
     if (!kkUrl) {
       showFail();
       return;
