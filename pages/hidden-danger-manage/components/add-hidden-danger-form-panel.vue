@@ -218,10 +218,10 @@
                   :hover-stay-time="100"
                   @click="onChooseImage"
                 >
-                  <u-icon
-                    name="camera-fill"
-                    size="32rpx"
-                    :color="HIDDEN_DANGER_THEME.iconPrimary"
+                  <image
+                    class="hda-media-btn-icon"
+                    src="/static/image/hidden-danger-manage/camera.png"
+                    mode="aspectFit"
                   />
                   <text class="hda-media-btn-txt">{{
                     $t('ehs.hiddenDanger.addUploadPhoto')
@@ -236,10 +236,10 @@
                   :hover-stay-time="100"
                   @click="openVoicePopup"
                 >
-                  <u-icon
-                    name="mic"
-                    size="32rpx"
-                    :color="HIDDEN_DANGER_THEME.iconPrimary"
+                  <image
+                    class="hda-media-btn-icon"
+                    src="/static/image/hidden-danger-manage/voice.png"
+                    mode="aspectFit"
                   />
                   <text class="hda-media-btn-txt">{{
                     $t('ehs.hiddenDanger.addVoiceInput')

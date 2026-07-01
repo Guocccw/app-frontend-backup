@@ -246,6 +246,12 @@
   margin-left: 24rpx;
 }
 
+.hda-media-btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
 .hda-media-btn-txt {
   font-size: 28rpx;
   color: $mainColor;

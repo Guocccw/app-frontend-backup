@@ -303,70 +303,72 @@
           v-if="acceptSectionExpanded"
           class="rpaa-section-body rpaa-section-body--accept"
         >
-          <textarea
-            v-model="form.acceptDesc"
-            class="rpaa-accept-textarea"
-            :placeholder="$t('repair.repairPendingAcceptDescPh')"
-            placeholder-class="rpaa-accept-textarea-ph"
-            maxlength="200"
-            :show-confirm-bar="false"
-            :auto-height="false"
-          />
+          <view class="rpaa-accept-block">
+            <textarea
+              v-model="form.acceptDesc"
+              class="rpaa-accept-textarea"
+              :placeholder="$t('repair.repairPendingAcceptDescPh')"
+              placeholder-class="rpaa-accept-textarea-ph"
+              maxlength="200"
+              :show-confirm-bar="false"
+              :auto-height="false"
+            />
 
-          <view class="rpaa-accept-media-actions">
-            <view
-              class="rpaa-accept-media-btn"
-              hover-class="rpaa-accept-media-btn--hover"
-              :hover-stay-time="100"
-              @click="onChooseAcceptImage"
-            >
-              <u-icon
-                name="camera-fill"
-                size="32rpx"
-                :color="REPAIR_THEME.iconPrimary"
-              />
-              <text class="rpaa-accept-media-btn-txt">{{
-                $t('repair.repairPendingExecUploadPhoto')
-              }}</text>
-            </view>
-            <view
-              class="rpaa-accept-media-btn"
-              hover-class="rpaa-accept-media-btn--hover"
-              :hover-stay-time="100"
-              @click="onRecordAcceptVoice"
-            >
-              <u-icon
-                name="mic"
-                size="32rpx"
-                :color="REPAIR_THEME.iconPrimary"
-              />
-              <text class="rpaa-accept-media-btn-txt">{{
-                $t('repair.repairPendingExecVoiceInput')
-              }}</text>
-            </view>
-          </view>
-
-          <view v-if="form.acceptImages.length" class="rpaa-accept-images">
-            <view
-              v-for="(img, imgIdx) in form.acceptImages"
-              :key="imgIdx"
-              class="rpaa-image-wrap"
-            >
-              <image
-                class="rpaa-image"
-                :src="img"
-                mode="aspectFill"
-                @click="onPreviewAcceptImage(imgIdx)"
-              />
+            <view v-if="form.acceptImages.length" class="rpaa-accept-images">
               <view
-                class="rpaa-image-del"
-                @click.stop="onRemoveAcceptImage(imgIdx)"
+                v-for="(img, imgIdx) in form.acceptImages"
+                :key="imgIdx"
+                class="rpaa-image-wrap"
               >
-                <u-icon
-                  name="close"
-                  size="20rpx"
-                  :color="REPAIR_THEME.iconInverse"
+                <image
+                  class="rpaa-image"
+                  :src="img"
+                  mode="aspectFill"
+                  @click="onPreviewAcceptImage(imgIdx)"
                 />
+                <view
+                  class="rpaa-image-del"
+                  @click.stop="onRemoveAcceptImage(imgIdx)"
+                >
+                  <u-icon
+                    name="close"
+                    size="20rpx"
+                    :color="REPAIR_THEME.iconInverse"
+                  />
+                </view>
+              </view>
+            </view>
+
+            <view class="rpaa-accept-media-actions">
+              <view
+                class="rpaa-accept-media-btn"
+                hover-class="rpaa-accept-media-btn--hover"
+                :hover-stay-time="100"
+                @click="onChooseAcceptImage"
+              >
+                <image
+                  class="rpaa-accept-media-btn-icon"
+                  src="/static/image/hidden-danger-manage/camera.png"
+                  mode="aspectFit"
+                />
+                <text class="rpaa-accept-media-btn-txt">{{
+                  $t('repair.repairPendingExecUploadPhoto')
+                }}</text>
+              </view>
+              <view
+                class="rpaa-accept-media-btn"
+                hover-class="rpaa-accept-media-btn--hover"
+                :hover-stay-time="100"
+                @click="onRecordAcceptVoice"
+              >
+                <image
+                  class="rpaa-accept-media-btn-icon"
+                  src="/static/image/hidden-danger-manage/voice.png"
+                  mode="aspectFit"
+                />
+                <text class="rpaa-accept-media-btn-txt">{{
+                  $t('repair.repairPendingExecVoiceInput')
+                }}</text>
               </view>
             </view>
           </view>
@@ -797,12 +799,18 @@ const {
   box-sizing: border-box;
 }
 
+.rpaa-accept-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
 .rpaa-accept-textarea {
   width: 100%;
-  min-height: 160rpx;
+  min-height: 132rpx;
   font-size: 28rpx;
   color: $textColor;
-  line-height: 44rpx;
+  line-height: 42rpx;
   box-sizing: border-box;
 }
 
@@ -815,9 +823,6 @@ const {
   display: flex;
   flex-direction: row;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16rpx;
-  margin-top: 24rpx;
 }
 
 .rpaa-accept-media-btn {
@@ -826,16 +831,26 @@ const {
   align-items: center;
   justify-content: center;
   gap: 8rpx;
-  height: 56rpx;
-  padding: 0 24rpx;
-  border-radius: 28rpx;
-  background-color: #eaf3ff;
+  height: 58rpx;
+  padding: 0 20rpx;
+  border-radius: 29rpx;
+  background-color: #ddecff;
   flex-shrink: 0;
   box-sizing: border-box;
 }
 
+.rpaa-accept-media-btn + .rpaa-accept-media-btn {
+  margin-left: 24rpx;
+}
+
 .rpaa-accept-media-btn--hover {
   opacity: 0.9;
+}
+
+.rpaa-accept-media-btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
 }
 
 .rpaa-accept-media-btn-txt {
@@ -849,7 +864,6 @@ const {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin-top: 24rpx;
 }
 
 .rpaa-scroll-bottom {
