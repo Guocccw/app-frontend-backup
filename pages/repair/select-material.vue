@@ -98,6 +98,7 @@ const pagingRef = ref(null);
 const selectedId = ref('');
 const orgId = ref('');
 const matIndex = ref('');
+const itemIndex = ref('');
 
 let searchTimer = null;
 
@@ -264,6 +265,7 @@ const onSelectItem = item => {
   selectedId.value = item.id;
   uni.setStorageSync(MATERIAL_SELECTION_KEY, {
     matIndex: matIndex.value,
+    itemIndex: itemIndex.value,
     item,
     label: formatMaterialLabel(item),
     time: Date.now(),
@@ -275,6 +277,7 @@ function initSelectMaterialPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   matIndex.value = options?.matIndex ?? '';
+  itemIndex.value = options?.itemIndex ?? '';
   listReady.value = true;
 }
 

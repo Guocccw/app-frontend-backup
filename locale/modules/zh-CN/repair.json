@@ -78,6 +78,11 @@
   "repair.repairPendingExecValidateCompleteDesc": "请填写完工说明",
   "repair.repairPendingExecVoiceInput": "语音录入",
   "repair.repairPendingExecVoicePending": "语音录入（待接入）",
+  "repair.repairPendingExecVoicePopupTitle": "语音录入完工说明",
+  "repair.repairPendingExecDeleteVoiceFirst": "请先删除已有录音",
+  "repair.repairPendingExecDeleteVoiceTitle": "提示",
+  "repair.repairPendingExecConfirmDeleteVoice": "确定删除该录音吗？",
+  "repair.repairPendingExecAttachmentUploadFail": "附件上传失败",
   "repair.repairReset": "重置",
   "repair.repairSearch": "搜索",
   "repair.repairSearchPlaceholder": "查询",
@@ -182,3 +187,4 @@
   "repair.serviceDeptPickerNextLevel": "下一级",
   "repair.taskStatProcessed": "已处理"
 }
+

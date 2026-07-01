@@ -168,9 +168,6 @@
                 <text class="hda-field-label hda-field-label--block">{{
                   $t('ehs.hiddenDanger.addFieldSymptom')
                 }}</text>
-                <text v-if="isRecording" class="hda-recording-tip">{{
-                  $t('ehs.hiddenDanger.addRecording')
-                }}</text>
               </view>
               <textarea
                 v-model="form.description"
@@ -186,6 +183,31 @@
                 :auto-height="false"
                 :disabled="!hasEquipmentSelected"
               />
+
+              <view v-if="form.images.length" class="hda-images">
+                <view
+                  v-for="(img, imgIdx) in form.images"
+                  :key="imgIdx"
+                  class="hda-image-wrap"
+                >
+                  <image
+                    class="hda-image"
+                    :src="resolveBugReportImageUrl(img)"
+                    mode="aspectFill"
+                    @click="onPreviewImage(imgIdx)"
+                  />
+                  <view
+                    class="hda-image-del"
+                    @click.stop="onRemoveImage(imgIdx)"
+                  >
+                    <u-icon
+                      name="close"
+                      size="20rpx"
+                      :color="HIDDEN_DANGER_THEME.iconInverse"
+                    />
+                  </view>
+                </view>
+              </view>
 
               <view class="hda-media-actions">
                 <view
@@ -212,9 +234,7 @@
                     hasEquipmentSelected ? 'hda-media-btn--hover' : ''
                   "
                   :hover-stay-time="100"
-                  @touchstart.stop.prevent="onVoiceTouchStart"
-                  @touchend.stop.prevent="onVoiceTouchEnd"
-                  @touchcancel.stop.prevent="onVoiceTouchCancel"
+                  @click="openVoicePopup"
                 >
                   <u-icon
                     name="mic"
@@ -224,31 +244,6 @@
                   <text class="hda-media-btn-txt">{{
                     $t('ehs.hiddenDanger.addVoiceInput')
                   }}</text>
-                </view>
-              </view>
-
-              <view v-if="form.images.length" class="hda-images">
-                <view
-                  v-for="(img, imgIdx) in form.images"
-                  :key="imgIdx"
-                  class="hda-image-wrap"
-                >
-                  <image
-                    class="hda-image"
-                    :src="resolveBugReportImageUrl(img)"
-                    mode="aspectFill"
-                    @click="onPreviewImage(imgIdx)"
-                  />
-                  <view
-                    class="hda-image-del"
-                    @click.stop="onRemoveImage(imgIdx)"
-                  >
-                    <u-icon
-                      name="close"
-                      size="20rpx"
-                      :color="HIDDEN_DANGER_THEME.iconInverse"
-                    />
-                  </view>
                 </view>
               </view>
 
@@ -295,7 +290,6 @@ const {
   form,
   isSectionExpanded,
   hasEquipmentSelected,
-  isRecording,
   isAudioPlaying,
   audioBarHeights,
   resolveBugReportImageUrl,
@@ -306,9 +300,7 @@ const {
   onChooseImage,
   onRemoveImage,
   onPreviewImage,
-  onVoiceTouchStart,
-  onVoiceTouchEnd,
-  onVoiceTouchCancel,
+  openVoicePopup,
   onAudioTap,
   onDeleteAudio,
 } = useAddHiddenDangerFormInject();

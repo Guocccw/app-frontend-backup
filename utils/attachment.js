@@ -37,3 +37,23 @@ export function buildOssDownloadUrl(no) {
   }
   return `${prefix}${value}`;
 }
+
+/** App 本地临时路径转可访问 URL（图片/录音预览与播放共用） */
+export function normalizeLocalMediaPath(path) {
+  if (!path) {
+    return '';
+  }
+  if (/^(https?:|blob:|data:|file:|wxfile:)/i.test(path)) {
+    return path;
+  }
+
+  // #ifdef APP-PLUS
+  try {
+    return plus.io.convertLocalFileSystemURL(path);
+  } catch (error) {
+    return path;
+  }
+  // #endif
+
+  return path;
+}

@@ -1,4 +1,5 @@
 import { $t } from '@/locale';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { mapRiskListFromDetail } from './risk-control-nav.js';
 import {
   ENTRUST_TYPE_LABEL,
@@ -8,6 +9,7 @@ import {
   formatDisplayDatetime,
   parseDisplayDatetime,
 } from './repair-list-format.js';
+import { parseCompletionAttachments } from './repair-pending-accept-form.js';
 
 export const formatEquipmentLabel = equipment => {
   if (!equipment) {
@@ -33,8 +35,10 @@ export const getMajorLabel = value => {
 export function createMaterialRow() {
   return {
     localKey: `mat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    materialId: '',
+    materialCode: '',
     materialName: '',
-    realUsage: '',
+    realUsage: '0',
   };
 }
 
@@ -57,6 +61,8 @@ export function createEmptyPendingExecForm() {
     actualStartTime: '',
     actualEndTime: '',
     images: [],
+    audioPath: '',
+    audioDuration: '',
   };
 }
 
@@ -68,6 +74,8 @@ export function mapDetailToPendingExecState(data) {
       maintItems: [],
       manHourList: [],
       riskList: [],
+      attachmentPackageId: null,
+      completionAudio: null,
     };
   }
 
@@ -100,6 +108,28 @@ export function mapDetailToPendingExecState(data) {
   form.planEndTime = formatDisplayDatetime(data.scheduleEndDate);
   form.completeDesc = data.completeDesc || '';
 
+  const completionAtt = parseCompletionAttachments(data.attachmentPackage);
+  form.images = (data.attachmentPackage?.attachments || [])
+    .filter(att => {
+      const type = String(att?.type || '').toLowerCase();
+      return type === 'picture' || type === 'image';
+    })
+    .map(att => ({
+      url: buildOssDownloadUrl(att?.no || att?.url) || '',
+      attachment: {
+        id: att?.id ?? null,
+        name: att?.name || att?.fileName || '',
+        no: att?.no || att?.url || '',
+        type: att?.type || 'picture',
+        size: att?.size || att?.fileSize || 0,
+        status: att?.status || 'success',
+      },
+    }))
+    .filter(item => item.url || item.attachment?.no);
+  if (!form.images.length && completionAtt.images.length) {
+    form.images = completionAtt.images;
+  }
+
   const today = new Date();
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -121,11 +151,14 @@ export function mapDetailToPendingExecState(data) {
       row.workHour != null && row.workHour !== '' ? String(row.workHour) : '',
     taskMaterialList: (row.taskMaterialList || []).map((mat, matIndex) => ({
       localKey: mat.id || `mat-${index}-${matIndex}`,
-      materialName: mat.materialName || mat.name || '',
+      materialId: mat.materialId || mat.material?.id || '',
+      materialCode: mat.materialCode || mat.material?.code || mat.code || '',
+      materialName:
+        mat.materialName || mat.name || mat.material?.name || '',
       realUsage:
         mat.realUsage != null && mat.realUsage !== ''
           ? String(mat.realUsage)
-          : '',
+          : '0',
     })),
   }));
 
@@ -146,7 +179,20 @@ export function mapDetailToPendingExecState(data) {
     }));
   }
 
-  return { form, maintItems, manHourList, riskList };
+  return {
+    form,
+    maintItems,
+    manHourList,
+    riskList,
+    attachmentPackageId: data.attachmentPackage?.id ?? null,
+    completionAudio: completionAtt.audioUrl
+      ? {
+          url: completionAtt.audioUrl,
+          duration: completionAtt.audioDuration,
+          attachment: completionAtt.audioAttachment,
+        }
+      : null,
+  };
 }
 
 /** 提交审核前校验：完工说明、实际时间与项目名称必填 */
@@ -202,6 +248,7 @@ export function buildPendingExecSubmitPayload({
   maintItems,
   manHourList,
   riskList,
+  attachmentPackage,
 }) {
   const base = taskDetail ? { ...taskDetail } : { id: taskId };
   base.status = 'YIZHIXING';
@@ -236,6 +283,11 @@ export function buildPendingExecSubmitPayload({
   }
   if (maintTaskEndDate) {
     base.maintTaskEndDate = maintTaskEndDate;
+  }
+  if (attachmentPackage) {
+    base.attachmentPackage = attachmentPackage;
+  } else if (taskDetail?.attachmentPackage) {
+    base.attachmentPackage = taskDetail.attachmentPackage;
   }
   return base;
 }

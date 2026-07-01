@@ -153,5 +153,6 @@
   "ehs.hiddenDanger.statusProcessing": "处理中",
   "ehs.hiddenDanger.submittedWithAuditorCount": "已提交，审核人 {count} 人",
   "ehs.hiddenDanger.voicePlayPending": "播放（待接入）",
+  "ehs.hiddenDanger.voicePopupTitle": "长按描述设备隐患情况",
   "ehs.hiddenDanger.workflowSelectMaintLeaderRequired": "请选择维修负责人"
 }

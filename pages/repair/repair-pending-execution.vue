@@ -69,6 +69,7 @@ const {
   transferPickerShow,
   transferDefaultUsers,
   initRepairPendingExecutionPage,
+  refreshRepairPendingExecutionPage,
   onTabChange,
   onTransfer,
   onTransferConfirm,
@@ -79,6 +80,8 @@ const {
 
 repairPendingExecutionPageApi.initRepairPendingExecutionPage =
   initRepairPendingExecutionPage;
+repairPendingExecutionPageApi.refreshRepairPendingExecutionPage =
+  refreshRepairPendingExecutionPage;
 </script>
 
 <script>
@@ -88,6 +91,9 @@ const repairPendingExecutionPageApi = {};
 export default {
   onLoad(options) {
     repairPendingExecutionPageApi.initRepairPendingExecutionPage?.(options);
+  },
+  onShow() {
+    repairPendingExecutionPageApi.refreshRepairPendingExecutionPage?.();
   },
 };
 </script>

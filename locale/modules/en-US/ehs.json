@@ -153,5 +153,6 @@
   "ehs.hiddenDanger.statusProcessing": "In Progress",
   "ehs.hiddenDanger.submittedWithAuditorCount": "Submitted with {count} auditor(s)",
   "ehs.hiddenDanger.voicePlayPending": "Play (pending)",
+  "ehs.hiddenDanger.voicePopupTitle": "Describe equipment hazard by voice",
   "ehs.hiddenDanger.workflowSelectMaintLeaderRequired": "Please select maintenance lead"
 }

@@ -41,7 +41,7 @@
           >
             <image
               class="rpea-image"
-              :src="img"
+              :src="resolvePendingExecImageUrl(img)"
               mode="aspectFill"
               @click="onPreviewImage(imgIdx)"
             />
@@ -51,6 +51,28 @@
             >
               <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
             </view>
+          </view>
+        </view>
+
+        <view v-if="form.audioPath" class="rpea-audio" @click="onAudioTap">
+          <view class="rpea-audio-wave">
+            <view
+              v-for="n in 5"
+              :key="n"
+              class="rpea-audio-bar"
+              :style="{ height: audioBarHeights[n - 1] }"
+            />
+          </view>
+          <text class="rpea-audio-duration">{{ form.audioDuration }}</text>
+          <view class="rpea-audio-play">
+            <u-icon
+              :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
+              size="28rpx"
+              :color="REPAIR_THEME.iconInverse"
+            />
+          </view>
+          <view class="rpea-audio-del" @click.stop="onDeleteAudio">
+            <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
           </view>
         </view>
       </view>
@@ -68,6 +90,7 @@
           }}</text>
         </view>
         <view
+          v-if="!form.audioPath"
           class="rpea-media-btn"
           hover-class="rpea-media-btn--hover"
           :hover-stay-time="100"
@@ -132,15 +155,20 @@
 
 <script setup>
 import { REPAIR_THEME } from '../utils/repair-theme.js';
+import { resolvePendingExecImageUrl } from '../utils/repair-pending-exec-attachment.js';
 import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
 
 const {
   form,
   completionSectionExpanded,
+  isAudioPlaying,
+  audioBarHeights,
   toggleCompletionSection,
   openDatetimePicker,
   onChooseImage,
   onRecordVoice,
+  onAudioTap,
+  onDeleteAudio,
   onRemoveImage,
   onPreviewImage,
 } = usePendingExecFormInject();

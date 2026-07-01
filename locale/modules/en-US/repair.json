@@ -78,6 +78,11 @@
   "repair.repairPendingExecValidateCompleteDesc": "Please enter completion description",
   "repair.repairPendingExecVoiceInput": "Voice Input",
   "repair.repairPendingExecVoicePending": "Voice input (Failed)",
+  "repair.repairPendingExecVoicePopupTitle": "Voice completion description",
+  "repair.repairPendingExecDeleteVoiceFirst": "Please delete the existing recording first",
+  "repair.repairPendingExecDeleteVoiceTitle": "Notice",
+  "repair.repairPendingExecConfirmDeleteVoice": "Delete this recording?",
+  "repair.repairPendingExecAttachmentUploadFail": "Attachment upload failed",
   "repair.repairReset": "Reset",
   "repair.repairSearch": "Search",
   "repair.repairSearchPlaceholder": "Search",
@@ -182,3 +187,4 @@
   "repair.serviceDeptPickerNextLevel": "Next",
   "repair.taskStatProcessed": "Processed"
 }
+

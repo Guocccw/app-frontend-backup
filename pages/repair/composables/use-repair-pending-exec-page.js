@@ -16,6 +16,7 @@ import {
   loadRepairTaskWorkflowDef,
   shouldShowRepairWorkflowFooter,
 } from '../utils/repair-workflow.js';
+import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
 
 /** 待执行页：详情加载、工作流、转交，并组合表单 composable */
 export function useRepairPendingExecPage() {
@@ -113,10 +114,23 @@ export function useRepairPendingExecPage() {
   };
 
   const persistTaskBeforeWorkflow = async () => {
+    try {
+      await formApi.uploadFormAttachments(API.repair.uploadRepairTaskAttachments);
+    } catch (error) {
+      console.error('[维修任务待执行] 附件上传失败:', error);
+      throw new Error(
+        resolveRepairApiErrorMessage(
+          error,
+          $t('repair.repairPendingExecAttachmentUploadFail')
+        )
+      );
+    }
     const payload = formApi.buildSubmitPayload();
     const res = await API.repair.updateRepairTask(taskId.value, payload);
     if (res?.status !== 'success') {
-      throw new Error(res?.message || 'save failed');
+      throw new Error(
+        resolveRepairApiErrorMessage(res, $t('repair.repairPendingExecSubmitPending'))
+      );
     }
     taskDetail.value = { ...taskDetail.value, ...payload };
     return payload;
@@ -132,7 +146,9 @@ export function useRepairPendingExecPage() {
       handlers,
     });
     if (res?.status !== 'success') {
-      throw new Error(res?.message || 'workflow failed');
+      throw new Error(
+        resolveRepairApiErrorMessage(res, $t('repair.repairPendingExecSubmitPending'))
+      );
     }
     return res;
   };
@@ -159,10 +175,10 @@ export function useRepairPendingExecPage() {
     } catch (error) {
       console.error('[维修任务待执行] 工作流提交失败:', error);
       uni.showToast({
-        title:
-          error?.message ||
-          error?.msg ||
-          $t('repair.repairPendingExecSubmitPending'),
+        title: resolveRepairApiErrorMessage(
+          error,
+          $t('repair.repairPendingExecSubmitPending')
+        ),
         icon: 'none',
       });
     } finally {
@@ -185,7 +201,7 @@ export function useRepairPendingExecPage() {
     } catch (error) {
       console.error('[维修任务待执行] 退回失败:', error);
       uni.showToast({
-        title: error?.message || $t('repair.repairSubmitFail'),
+        title: resolveRepairApiErrorMessage(error, $t('repair.repairSubmitFail')),
         icon: 'none',
       });
     } finally {
@@ -211,7 +227,7 @@ export function useRepairPendingExecPage() {
     } catch (error) {
       console.error('[维修任务待执行] 转交失败:', error);
       uni.showToast({
-        title: error?.message || $t('repair.repairTransferFail'),
+        title: resolveRepairApiErrorMessage(error, $t('repair.repairTransferFail')),
         icon: 'none',
       });
     } finally {
@@ -264,11 +280,13 @@ export function useRepairPendingExecPage() {
         await fetchDetail();
         return;
       }
-      throw new Error(res?.message || 'transfer failed');
+      throw new Error(
+        resolveRepairApiErrorMessage(res, $t('repair.repairTransferFail'))
+      );
     } catch (error) {
       console.error('[维修任务待执行] 转交失败:', error);
       uni.showToast({
-        title: error?.message || error?.msg || $t('repair.repairTransferFail'),
+        title: resolveRepairApiErrorMessage(error, $t('repair.repairTransferFail')),
         icon: 'none',
       });
     } finally {
@@ -276,6 +294,10 @@ export function useRepairPendingExecPage() {
       isTransferring.value = false;
     }
   };
+
+  function refreshRepairPendingExecutionPage() {
+    formApi.refreshMaterialSelection();
+  }
 
   return {
     formApi,
@@ -290,6 +312,7 @@ export function useRepairPendingExecPage() {
     transferPickerShow,
     transferDefaultUsers,
     initRepairPendingExecutionPage,
+    refreshRepairPendingExecutionPage,
     onTabChange,
     onTransfer,
     onTransferConfirm,
