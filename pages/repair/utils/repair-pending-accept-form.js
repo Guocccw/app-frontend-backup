@@ -32,6 +32,8 @@ export function createEmptyAcceptForm() {
     completeDesc: '',
     acceptDesc: '',
     acceptImages: [],
+    audioPath: '',
+    audioDuration: '',
   };
 }
 
@@ -207,15 +209,13 @@ export function validateAcceptForm(form) {
 }
 
 /** 合并验收表单到详情实体，供后续工作流/验收接口使用 */
-export function buildAcceptSubmitPayload(taskDetail, form) {
+export function buildAcceptSubmitPayload(taskDetail, form, attachmentPackage) {
   const base = taskDetail ? { ...taskDetail } : {};
   base.checkSuggestion = String(form.acceptDesc || '').trim();
-  if (!base.acceptanceAttachmentPackage) {
-    base.acceptanceAttachmentPackage = {
-      id: null,
-      orgId: base.orgId || null,
-      attachments: [],
-    };
-  }
+  base.acceptanceAttachmentPackage = attachmentPackage || {
+    id: base.acceptanceAttachmentPackage?.id ?? null,
+    orgId: base.orgId || null,
+    attachments: [],
+  };
   return base;
 }

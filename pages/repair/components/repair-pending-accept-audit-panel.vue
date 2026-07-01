@@ -322,7 +322,7 @@
               >
                 <image
                   class="rpaa-image"
-                  :src="img"
+                  :src="resolveAcceptImageUrl(img)"
                   mode="aspectFill"
                   @click="onPreviewAcceptImage(imgIdx)"
                 />
@@ -336,6 +336,32 @@
                     :color="REPAIR_THEME.iconInverse"
                   />
                 </view>
+              </view>
+            </view>
+
+            <view v-if="form.audioPath" class="rpaa-audio" @click="onAcceptAudioTap">
+              <view class="rpaa-audio-wave">
+                <view
+                  v-for="n in 5"
+                  :key="n"
+                  class="rpaa-audio-bar"
+                  :style="{ height: audioBarHeights[n - 1] }"
+                />
+              </view>
+              <text class="rpaa-audio-duration">{{ form.audioDuration }}</text>
+              <view class="rpaa-audio-play">
+                <u-icon
+                  :name="isAcceptAudioPlaying ? 'pause' : 'play-right-fill'"
+                  size="28rpx"
+                  :color="REPAIR_THEME.iconInverse"
+                />
+              </view>
+              <view class="rpaa-audio-del" @click.stop="onDeleteAcceptAudio">
+                <u-icon
+                  name="close"
+                  size="20rpx"
+                  :color="REPAIR_THEME.iconInverse"
+                />
               </view>
             </view>
 
@@ -356,6 +382,7 @@
                 }}</text>
               </view>
               <view
+                v-if="!form.audioPath"
                 class="rpaa-accept-media-btn"
                 hover-class="rpaa-accept-media-btn--hover"
                 :hover-stay-time="100"
@@ -377,6 +404,8 @@
 
       <view class="rpaa-scroll-bottom" />
     </view>
+
+    <repair-pending-accept-audit-popups />
   </scroll-view>
 </template>
 
@@ -384,11 +413,16 @@
 import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { inject } from 'vue';
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
+import RepairPendingAcceptAuditPopups from './repair-pending-accept-audit-popups.vue';
+import { resolvePendingExecImageUrl } from '../utils/repair-pending-exec-attachment.js';
+
+const resolveAcceptImageUrl = resolvePendingExecImageUrl;
 
 const {
   form,
   audioBarHeights,
   isCompletionAudioPlaying,
+  isAcceptAudioPlaying,
   repairSectionExpanded,
   completionSectionExpanded,
   acceptSectionExpanded,
@@ -407,6 +441,8 @@ const {
   onPreviewCompletionImage,
   onChooseAcceptImage,
   onRecordAcceptVoice,
+  onAcceptAudioTap,
+  onDeleteAcceptAudio,
   onRemoveAcceptImage,
   onPreviewAcceptImage,
 } = inject('pendingAcceptForm');
@@ -627,6 +663,17 @@ const {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.rpaa-audio-del {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background-color: $uni-bg-color-mask;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .rpaa-images {
