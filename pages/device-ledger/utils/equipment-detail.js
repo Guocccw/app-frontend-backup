@@ -7,7 +7,7 @@ export const EQUIPMENT_COLLECTION_EVENT = 'device-ledger:collection-changed';
 /** 收藏图标（已收藏 / 未收藏占位） */
 export const COLLECTION_ICON = {
   collected: '/static/image/equipment-ledger/completeCollection.png',
-  uncollected: '/static/image/equipment-ledger/details-unCompleteCollection2.png',
+  uncollected: '/static/image/equipment-ledger/details-unCompleteCollection.png',
 };
 
 /** 设备详情卡片装饰背景（高保：list-bg=summary 含收藏角标区，item=各 Tab 列表卡） */
@@ -35,34 +35,44 @@ export const EQUIPMENT_LEDGER_SUMMARY_CARD_BG_STYLE = {
 /** 设备照片缺省图 */
 export const EQUIPMENT_PHOTO_FALLBACK = '/static/image/image1.svg';
 
+/** App 端部分场景 vue-i18n 占位符未替换时，兜底手动插值（仅设备台账时长展示使用） */
+function interpolateDurationMessage(t, key, params = {}) {
+  let text = t(key, params);
+  Object.entries(params).forEach(([name, value]) => {
+    text = text.replace(new RegExp(`\\{${name}\\}`, 'g'), String(value ?? ''));
+  });
+  return text;
+}
+
 /**
- * 小时数转「X天X小时」（对齐旧版 Util.timeStamp）
+ * 小时数转「X年X天X小时」（对齐旧版 Util.timeStamp；文案走 common.duration*）
  */
 export function formatEquipmentHours(allHour, t) {
   const value = Number(allHour);
   if (!Number.isFinite(value) || value <= 0) {
     return '';
   }
-
-  const formatPart = (key, n) => {
-    if (typeof t === 'function') {
-      return t(key, { n });
-    }
-    return String(n);
-  };
-
-  if (value < 1) {
-    return formatPart('device.detail.durationMinutes', Math.round(value * 60));
+  if (typeof t !== 'function') {
+    return '';
   }
 
-  const year = Math.floor(value / 24 / 365);
-  const day = Math.floor((value / 24) % 365);
-  const hour = Math.floor(value % 24);
-  let text = '';
-  if (year > 0) text += formatPart('device.detail.durationYears', year);
-  if (day > 0) text += formatPart('device.detail.durationDays', day);
-  if (hour > 0) text += formatPart('device.detail.durationHours', hour);
-  return text || formatPart('device.detail.durationHours', Math.floor(value));
+  if (value < 1) {
+    return interpolateDurationMessage(t, 'common.durationMinute', {
+      minutes: Math.round(value * 60),
+    });
+  }
+
+  const years = Math.floor(value / 24 / 365);
+  const days = Math.floor((value / 24) % 365);
+  const hours = Math.floor(value % 24);
+  const parts = [];
+  if (years > 0) parts.push(interpolateDurationMessage(t, 'common.durationYear', { years }));
+  if (days > 0) parts.push(interpolateDurationMessage(t, 'common.durationDay', { days }));
+  if (hours > 0) parts.push(interpolateDurationMessage(t, 'common.durationHour', { hours }));
+  return (
+    parts.join('') ||
+    interpolateDurationMessage(t, 'common.durationHour', { hours: Math.floor(value) })
+  );
 }
 
 /** 毫秒时间戳 → yyyy-MM-dd */
@@ -89,39 +99,24 @@ export function resolveEquipmentPhotoUrl(baseInfo) {
   return url || EQUIPMENT_PHOTO_FALLBACK;
 }
 
-/** 运行状态 i18n 未命中时兜底（避免热更新未加载新 key 时展示 raw key） */
-const RUN_STATUS_FALLBACK_ZH = {
-  'device.ledger.statusRunning': '运行',
-  'device.ledger.statusStop': '停机',
-  'device.ledger.statusUnknown': '未知',
-};
-
-function resolveRunStatusLabel(i18nKey, t) {
-  if (typeof t === 'function') {
-    const text = t(i18nKey);
-    if (text && text !== i18nKey) return text;
-  }
-  return RUN_STATUS_FALLBACK_ZH[i18nKey] || '';
-}
-
 /** 运行状态展示（RUN/STOP/UN_KNOW；无有效枚举时 label 为空，页面展示空） */
 export function buildRunStatusView(runStatus, t) {
   const key = String(runStatus || '').trim().toUpperCase();
   if (key === 'RUN') {
     return {
-      label: resolveRunStatusLabel('device.ledger.statusRunning', t),
+      label: typeof t === 'function' ? t('device.ledger.statusRunning') : '',
       tone: 'running',
     };
   }
   if (key === 'STOP') {
     return {
-      label: resolveRunStatusLabel('device.ledger.statusStop', t),
+      label: typeof t === 'function' ? t('device.ledger.statusStop') : '',
       tone: 'stop',
     };
   }
   if (key === 'UN_KNOW' || key === 'UNKNOWN') {
     return {
-      label: resolveRunStatusLabel('device.ledger.statusUnknown', t),
+      label: typeof t === 'function' ? t('device.ledger.statusUnknown') : '',
       tone: 'unknown',
     };
   }

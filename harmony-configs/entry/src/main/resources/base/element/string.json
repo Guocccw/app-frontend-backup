@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "IMOM新应用"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "IMOM新应用"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "IMOM新应用"
+    },
+    {
+      "name": "permission_camera_reason",
+      "value": "用于拍照上传图片"
+    },
+    {
+      "name": "permission_microphone_reason",
+      "value": "用于隐患登记、巡检等录制语音说明"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿{
+{
   "common.confirm": "确认",
   "common.cancel": "取消",
   "common.all": "全部",
@@ -29,6 +29,7 @@
   "common.submitting": "提交中",
   "common.submit": "提交",
   "common.timeTo": "至",
+  "common.durationYear": "{years}年",
   "common.durationDay": "{days}天",
   "common.durationHour": "{hours}小时",
   "common.durationMinute": "{minutes}分",

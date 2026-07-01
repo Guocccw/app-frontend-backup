@@ -1,4 +1,4 @@
-﻿{
+{
   "common.confirm": "Confirm",
   "common.cancel": "Cancel",
   "common.all": "All",
@@ -29,6 +29,7 @@
   "common.submitting": "Submitting",
   "common.submit": "Submit",
   "common.timeTo": "to",
+  "common.durationYear": "{years}y",
   "common.durationDay": "{days}d",
   "common.durationHour": "{hours}h",
   "common.durationMinute": "{minutes}m",

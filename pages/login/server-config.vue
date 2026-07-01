@@ -422,8 +422,8 @@ const testServerConnection = (item, index, showSuccessToast = true) => {
         }
         // #endif
 
-        // #ifdef APP-PLUS || MP-WEIXIN
-        // App/小程序环境：使用完整的 IP:端口 URL
+        // #ifdef APP-PLUS || APP-HARMONY || MP-WEIXIN
+        // App/小程序：使用完整的 IP:端口 URL
         const testUrl = `http://${serverIp}:${serverPort}${apiPath}`;
         console.log('[连接测试] App/小程序环境，请求URL:', testUrl);
 

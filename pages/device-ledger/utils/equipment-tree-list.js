@@ -198,24 +198,10 @@ export function getFavoriteStatusI18nKey(statusKey) {
   return FAVORITE_STATUS_I18N_KEY[statusKey] || FAVORITE_STATUS_I18N_KEY.UN_KNOW;
 }
 
-/** i18n 未命中时兜底（与语言包文案一致，避免热更新未加载新 key 时展示 raw key） */
-const FAVORITE_STATUS_FALLBACK_ZH = {
-  'device.ledger.statusNormal': '运行（正常）',
-  'device.ledger.statusWarningRunning': '运行（预警）',
-  'device.ledger.statusAlarmRunning': '运行（报警）',
-  'device.ledger.statusStop': '停机',
-  'device.ledger.statusRunning': '运行',
-  'device.ledger.statusUnknown': '未知',
-};
-
 /** 收藏列表状态文案：脚本内 t()，与设备报警等列表页一致 */
 export function getFavoriteStatusLabel(statusKey, t) {
   const labelKey = getFavoriteStatusI18nKey(statusKey);
-  if (typeof t === 'function') {
-    const text = t(labelKey);
-    if (text && text !== labelKey) return text;
-  }
-  return FAVORITE_STATUS_FALLBACK_ZH[labelKey] || FAVORITE_STATUS_FALLBACK_ZH['device.ledger.statusUnknown'];
+  return typeof t === 'function' ? t(labelKey) : '';
 }
 
 /** 收藏列表状态 → 圆点/标签样式 */

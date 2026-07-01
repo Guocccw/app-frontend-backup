@@ -121,8 +121,8 @@ function getBaseUrl() {
   return '';
   // #endif
 
-  // #ifdef APP-PLUS
-  // App 环境下使用动态配置的地址
+  // #ifdef APP-PLUS || APP-HARMONY
+  // App / 鸿蒙：使用登录后动态配置的服务器地址（APP-PLUS 不匹配鸿蒙，须并列编译）
   try {
     const configStore = useConfigStore();
     const dynamicUrl = configStore.fullBaseUrl;
