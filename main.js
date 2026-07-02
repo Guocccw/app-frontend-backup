@@ -8,6 +8,11 @@ import uviewPlus from '@/uni_modules/uview-plus';
 // End of Selection
 import './style/index.scss';
 
+// #ifdef APP-HARMONY
+// 侧链引入空 index.js，避免摇树删掉 UTS 插件包
+import '@/uni_modules/tsib-harmony-runtime/index.js';
+// #endif
+
 function markFlexGapSupport() {
   if (typeof document === 'undefined' || !document.body) return;
   const node = document.createElement('div');
