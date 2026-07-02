@@ -12,7 +12,7 @@ description: 用于 uniapp 项目在鸿蒙平台的兼容性改造。当需要�
 1. **官方可靠**：以 [uni-app 鸿蒙专题]及华为官方文档为准；可参考网上相关社区等文档。非官方方案须向用户说明来源。
 2. **满足业务，尽量少改动**：不改变原本业务，兼容需对齐安卓/iOS 语义。例：`plus.runtime.restart` 为冷重启；`uni.exit` 不能替代 restart；鸿蒙冷重启用 **`ApplicationContext.restartApp(want)`**（API 12+），勿仅用 `terminateSelf`。原业务改动、行为不一致须说明。
 3. **直接替换**：优先 `uni.` API搭配条件编译直接替换。例：鸿蒙用 `uni.hideKeyboard` 替代 `plus.key.hideSoftKeybord`。
-4. **plusCompat 何时用**：多处复用或必须 UTS（震动、屏幕方向、冷重启、外链）→ `plusCompat` / `uni_modules`；
+4. **plusCompat 何时用**：多处复用或必须 UTS（震动、屏幕方向、冷重启、外链）→ `harmony-api` / `uni_modules`；
     单页且已有惯例 → 写在页面，勿为统一强行抽公共层。
 5. **条件编译**：无法直接替换的 `plus.` API 用 `#ifdef APP-HARMONY` / `#ifdef APP-PLUS` 隔离。**`APP-PLUS` 不匹配鸿蒙。**
 
@@ -65,7 +65,7 @@ function _doVibrateShort() {
 
 ## 项目已有兼容层（优先复用）
 
-- `src/common/plusCompat.js`：外链、屏幕方向、震动、冷重启（鸿蒙走 UTS / 内页 webview）。
+- `src/utils/harmony-api.js`：外链、屏幕方向、震动、冷重启（鸿蒙走 UTS / 内页 webview）。
 - 勿在鸿蒙假装实现无官方等价的能力（如 `plus.runtime.install` wgt 安装）。
 
 ## 新建 UTS 插件 checklist（仅 `uni.` / 条件编译无法满足时）
@@ -73,7 +73,7 @@ function _doVibrateShort() {
 1. **先确认是否真要 UTS**（按顺序过一遍，任一步能过则不做 UTS）：
    - 官方 `uni.` 能否直接替代该 `plus.` 能力？
    - 能否只在业务页 `#ifdef APP-HARMONY` 写几行，且仅这一处用到？
-   - 能否扩 **`plusCompat.js`** 或已有插件（`tsib-harmony-orientation` 屏幕方向 / `runtime` 重启·外链 / `device` 震动）？
+   - 能否扩 **`harmony-api.js`** 或已有插件（`tsib-harmony-orientation` 屏幕方向 / `runtime` 重启·外链 / `device` 震动）？
    - 以上都不行、且必须调鸿蒙原生 API → 再考虑新建 `uni_modules`；**禁止**为只用一次的能力单独建包。
 2. **目录**：`src/uni_modules/<id>/` → `utssdk/app-harmony/index.uts` + `config.json`；需系统权限时加 `utssdk/app-harmony/module.json5`，**勿与主工程 `harmony-configs` 重复声明同一权限**。
 3. **导出**：UTS 内 `export`；根目录 `index.js` 可 `{}` 占位；`main.js` 在 `#ifdef APP-HARMONY` 侧链 `import '@/uni_modules/<id>/index.js'`，防摇树删掉插件。

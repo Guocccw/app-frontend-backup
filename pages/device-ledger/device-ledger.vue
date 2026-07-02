@@ -122,7 +122,6 @@ import {
   LEDGER_PAGE_SIZE,
   buildEquipmentSearchRequest,
   buildFavoriteCollectionRequest,
-  buildFavoriteStatusPreviewRows,
   buildTreeNodeMap,
   equipmentDtoToRow,
   favoriteEquipmentToRow,
@@ -273,12 +272,8 @@ async function loadFavoriteList(isRefresh = false) {
       .map(item => favoriteEquipmentToRow(item, t))
       .filter(Boolean);
 
-    // 首屏无搜索时前置状态预览行（mock-fav-*），便于验收各态样式
-    const previewRows =
-      (isRefresh || listPage.value === 0) && !searchKeyword.value.trim() ? buildFavoriteStatusPreviewRows(t) : [];
-
     if (isRefresh || listPage.value === 0) {
-      displayList.value = [...previewRows, ...rows];
+      displayList.value = rows;
     } else {
       displayList.value = [...displayList.value, ...rows];
     }
