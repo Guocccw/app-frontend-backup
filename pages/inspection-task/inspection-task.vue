@@ -124,9 +124,7 @@ const {
 } = pageApi;
 
 function goBack() {
-  uni.navigateBack({
-    fail: () => uni.switchTab({ url: '/pages/home/home' }),
-  });
+  uni.navigateBack();
 }
 
 inspectionTaskPageApi.initInspectionTaskPage = pageApi.initInspectionTaskPage;
@@ -214,4 +212,3 @@ export default {
   overflow: visible;
 }
 </style>
-

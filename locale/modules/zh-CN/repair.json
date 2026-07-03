@@ -58,6 +58,7 @@
   "repair.repairPendingAcceptSuccess": "验收提交成功",
   "repair.repairPendingAcceptTitle": "待验收维修单",
   "repair.repairPendingAcceptValidateDesc": "请填写验收说明",
+  "repair.repairPendingAcceptVoicePopupTitle": "语音录入验收说明",
   "repair.repairPendingExecCompletionDescPh": "请输入完工说明",
   "repair.repairPendingExecCompletionSection": "完工信息",
   "repair.repairPendingExecDelayDesc": "延期说明",

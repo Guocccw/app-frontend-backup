@@ -24,21 +24,9 @@
     <repair-workflow-footer
       v-if="!pageLoading"
       :workflow-buttons="workflowButtons"
-      :show-transfer="canShowTransfer"
-      :transfer-label="$t('repair.repairPendingExecTransfer')"
-      @transfer="onTransfer"
       @workflow-click="onWorkflowApprove"
       @reject-confirm="onWorkflowRejectConfirm"
       @transfer-confirm="onWorkflowTransferConfirm"
-    />
-
-    <org-account-picker-popup
-      :show="transferPickerShow"
-      :title="$t('repair.repairPendingExecTransferMaintainer')"
-      multiple
-      :default-user="transferDefaultUsers"
-      @close="transferPickerShow = false"
-      @confirm="onTransferConfirm"
     />
   </view>
 </template>
@@ -46,7 +34,6 @@
 <script setup>
 import { REPAIR_THEME } from './utils/repair-theme.js';
 import { computed, provide } from 'vue';
-import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import RepairPendingExecFlowPanel from './components/repair-pending-exec-flow-panel.vue';
 import RepairPendingExecAuditPanel from './components/repair-pending-exec-audit-panel.vue';
@@ -63,16 +50,11 @@ const {
   activeTabKey,
   taskId,
   pageLoading,
-  canShowTransfer,
   workflowButtons,
   showWorkflowFooter,
-  transferPickerShow,
-  transferDefaultUsers,
   initRepairPendingExecutionPage,
   refreshRepairPendingExecutionPage,
   onTabChange,
-  onTransfer,
-  onTransferConfirm,
   onWorkflowApprove,
   onWorkflowRejectConfirm,
   onWorkflowTransferConfirm,
@@ -119,4 +101,3 @@ export default {
   min-height: 60vh;
 }
 </style>
-

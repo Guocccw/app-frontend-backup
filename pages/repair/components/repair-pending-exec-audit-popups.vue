@@ -19,6 +19,7 @@
   <custom-voice-input-popup
     :show="voicePopupShow"
     :title="$t('repair.repairPendingExecVoicePopupTitle')"
+    :text-label="$t('repair.repairBatchCompleteDesc')"
     :initial-text="form.completeDesc"
     :max-record-sec="0"
     @close="closeVoicePopup"

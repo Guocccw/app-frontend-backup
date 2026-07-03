@@ -1,6 +1,7 @@
 <template>
   <scroll-view class="rpaa-scroll" scroll-y :show-scrollbar="false">
     <view class="rpaa-content">
+      <view class="rpaa-content--value-left">
       <!-- 设备摘要 -->
       <view class="rpaa-summary">
         <view class="rpaa-field rpaa-field--summary">
@@ -130,6 +131,7 @@
             <text class="rpaa-field-value">{{ form.planEndTime || '—' }}</text>
           </view>
         </view>
+      </view>
       </view>
 
       <!-- 完工信息 -->
@@ -915,5 +917,77 @@ const {
 
 .rpaa-scroll-bottom {
   height: 32rpx;
+}
+
+/* 设备与维修信息：右侧内容左对齐，与隐患详情/新增维修页一致 */
+.rpaa-content--value-left {
+  $rpaa-label-width: 216rpx;
+
+  .rpaa-summary {
+    .rpaa-field.rpaa-field--summary:not(.rpaa-field--block) {
+      position: relative;
+      justify-content: flex-start;
+      align-items: center;
+      border-top: none;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1rpx;
+        background-color: $borderLightColor;
+      }
+    }
+
+    .rpaa-field-label-row {
+      width: $rpaa-label-width;
+      max-width: $rpaa-label-width;
+    }
+
+    .rpaa-field.rpaa-field--summary:not(.rpaa-field--block) .rpaa-field-value {
+      text-align: left;
+    }
+  }
+
+  .rpaa-section-body:not(.rpaa-section-body--completion):not(.rpaa-section-body--accept) {
+    .rpaa-field {
+      position: relative;
+      justify-content: flex-start;
+      align-items: flex-start;
+      border-top: none;
+    }
+
+    .rpaa-field:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1rpx;
+      background-color: $borderLightColor;
+    }
+
+    .rpaa-field-label {
+      width: $rpaa-label-width;
+      max-width: $rpaa-label-width;
+    }
+
+    .rpaa-field-value {
+      text-align: left;
+    }
+  }
+}
+
+/* 维修项目：保持右侧文本右对齐 */
+.rpaa-maint-block {
+  .rpaa-maint-card-row {
+    justify-content: space-between;
+  }
+
+  .rpaa-maint-card-value {
+    text-align: right;
+  }
 }
 </style>

@@ -154,5 +154,10 @@
   "ehs.hiddenDanger.submittedWithAuditorCount": "Submitted with {count} auditor(s)",
   "ehs.hiddenDanger.voicePlayPending": "Play (pending)",
   "ehs.hiddenDanger.voicePopupTitle": "Describe equipment hazard by voice",
+  "ehs.hiddenDanger.workflowBtnApprove": "Approve",
+  "ehs.hiddenDanger.workflowBtnInitiate": "Initiate",
+  "ehs.hiddenDanger.workflowBtnReject": "Reject",
+  "ehs.hiddenDanger.workflowBtnRevoke": "Revoke",
+  "ehs.hiddenDanger.workflowBtnTransfer": "Transfer",
   "ehs.hiddenDanger.workflowSelectMaintLeaderRequired": "Please select maintenance lead"
 }

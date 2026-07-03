@@ -204,9 +204,7 @@ const submitButtonText = computed(() => {
 });
 
 function goBack() {
-  uni.navigateBack({
-    fail: () => uni.switchTab({ url: '/pages/home/home' }),
-  });
+  uni.navigateBack();
 }
 
 inspectionDetailPageApi.initInspectionDetailPage =
@@ -282,4 +280,3 @@ export default {
   overflow: visible;
 }
 </style>
-

@@ -1,7 +1,8 @@
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { createBugReportAudioRecorder } from '../utils/bug-report-audio.js';
 import { HIDDEN_DANGER_LIST_REFRESH_KEY } from '../utils/add-hidden-danger-constants.js';
 import {
   actWorkflowButton,
@@ -43,6 +44,7 @@ export function useHiddenDangerInfoPage() {
   const pageStatus = ref('accepted');
   const activeTabKey = ref('detail');
   const recordId = ref('');
+  const audioRecorder = createBugReportAudioRecorder();
   const isAudioPlaying = ref(false);
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
   const sectionExpanded = ref(createDefaultSectionExpanded());
@@ -119,15 +121,16 @@ export function useHiddenDangerInfoPage() {
     });
   };
 
-  const onAudioTap = () => {
-    isAudioPlaying.value = !isAudioPlaying.value;
-    uni.showToast({
-      title: isAudioPlaying.value
-        ? $t('ehs.hiddenDanger.voicePlayPending')
-        : $t('ehs.hiddenDanger.paused'),
-      icon: 'none',
-    });
+  const onAudioTap = url => {
+    if (!url) {
+      return;
+    }
+    audioRecorder.play(url);
   };
+
+  onUnmounted(() => {
+    audioRecorder.destroy();
+  });
 
   const onPreviewImage = (urls, index) => {
     uni.previewImage({ urls, current: index });

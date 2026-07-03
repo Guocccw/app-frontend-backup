@@ -296,6 +296,54 @@ export const getCreatorWithdrawButtons = workFlowDef => {
   return getWorkflowButtons(workFlowDef).filter(isWithdrawWorkflowButton);
 };
 
+/** 后端 operateName 常见英文值 → i18n 键 */
+const WORKFLOW_NAME_I18N_KEY = {
+  initiate: 'ehs.hiddenDanger.workflowBtnInitiate',
+  agree: 'ehs.hiddenDanger.workflowBtnApprove',
+  approval: 'ehs.hiddenDanger.workflowBtnApprove',
+  approve: 'ehs.hiddenDanger.workflowBtnApprove',
+  reject: 'ehs.hiddenDanger.workflowBtnReject',
+  transfer: 'ehs.hiddenDanger.workflowBtnTransfer',
+  revoke: 'ehs.hiddenDanger.workflowBtnRevoke',
+  withdraw: 'ehs.hiddenDanger.workflowBtnRevoke',
+  submit: 'ehs.hiddenDanger.addSubmitReport',
+  submitreport: 'ehs.hiddenDanger.addSubmitReport',
+};
+
+/** operateVal → i18n 键（operateName 无中文时的兜底） */
+const WORKFLOW_VAL_I18N_KEY = {
+  tongyi: 'ehs.hiddenDanger.workflowBtnApprove',
+  faqi: 'ehs.hiddenDanger.workflowBtnInitiate',
+  tuihui: 'ehs.hiddenDanger.workflowBtnReject',
+  repeal: 'ehs.hiddenDanger.workflowBtnRevoke',
+  weipai: 'ehs.hiddenDanger.workflowBtnTransfer',
+};
+
+/**
+ * 工作流按钮展示文案：优先保留后端中文名，英文 operateName 映射为 i18n
+ */
+export const resolveWorkflowButtonLabel = (button, t) => {
+  const name = String(button?.operateName || '').trim();
+  const val = String(button?.operateVal || '').trim().toLowerCase();
+
+  if (/[\u4e00-\u9fff]/.test(name)) {
+    return name;
+  }
+
+  const normalizedName = name.toLowerCase().replace(/\s+/g, '');
+  const nameKey = WORKFLOW_NAME_I18N_KEY[normalizedName];
+  if (nameKey && typeof t === 'function') {
+    return t(nameKey);
+  }
+
+  const valKey = WORKFLOW_VAL_I18N_KEY[val];
+  if (valKey && typeof t === 'function') {
+    return t(valKey);
+  }
+
+  return name;
+};
+
 /** 主按钮样式：同意/发起 */
 export const isPrimaryWorkflowButton = btn => {
   return getWorkflowActionKind(btn?.operateVal) === 'approve';

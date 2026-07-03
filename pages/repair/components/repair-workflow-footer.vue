@@ -1,25 +1,15 @@
 <template>
   <view v-if="visible" class="rwf-footer" :class="footerLayoutClass">
     <view
-      v-if="showTransfer"
-      class="rwf-footer-btn rwf-footer-btn--ghost"
-      hover-class="rwf-footer-btn--active"
-      :hover-stay-time="100"
-      @click="$emit('transfer')"
-    >
-      <text class="rwf-footer-btn-txt rwf-footer-btn-txt--ghost">{{
-        transferLabel || $t('repair.repairPendingExecTransfer')
-      }}</text>
-    </view>
-    <view
       v-for="btn in workflowButtons"
       :key="btn.id || btn.operateVal"
       class="rwf-footer-btn"
-      :class="
+      :class="[
         isPrimaryWorkflowButton(btn)
           ? 'rwf-footer-btn--primary'
-          : 'rwf-footer-btn--ghost'
-      "
+          : 'rwf-footer-btn--ghost',
+        { 'rwf-footer-btn--full': isSingleFooterButton },
+      ]"
       hover-class="rwf-footer-btn--active"
       :hover-stay-time="100"
       @click="handleWorkflowButtonTap(btn)"
@@ -99,18 +89,9 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
-  showTransfer: {
-    type: Boolean,
-    default: false,
-  },
-  transferLabel: {
-    type: String,
-    default: '',
-  },
 });
 
 const emit = defineEmits([
-  'transfer',
   'workflow-click',
   'reject-confirm',
   'transfer-confirm',
@@ -125,26 +106,24 @@ const transferPickerShow = ref(false);
 const pendingTransferButton = ref(null);
 const transferDefaultUser = ref([]);
 
-const transferPickerTitle = computed(
-  () => props.transferLabel || $t('repair.repairPendingExecTransferMaintainer')
-);
-
-const visible = computed(
-  () =>
-    props.showTransfer ||
-    (props.workflowButtons && props.workflowButtons.length > 0)
-);
-
-/** 底栏按钮总数（转交 + 工作流） */
-const footerButtonCount = computed(() => {
-  let count = props.workflowButtons?.length || 0;
-  if (props.showTransfer) {
-    count += 1;
+const transferPickerTitle = computed(() => {
+  const btnName = String(pendingTransferButton.value?.operateName || '').trim();
+  if (btnName) {
+    return btnName;
   }
-  return count;
+  return $t('repair.repairPendingExecTransferMaintainer');
 });
 
+const visible = computed(
+  () => props.workflowButtons && props.workflowButtons.length > 0
+);
+
+/** 底栏按钮总数 */
+const footerButtonCount = computed(() => props.workflowButtons?.length || 0);
+
 /** 底栏布局：1 个全宽放大；2 个各半宽放大；3+ 并排紧凑 */
+const isSingleFooterButton = computed(() => footerButtonCount.value === 1);
+
 const footerLayoutClass = computed(() => {
   const count = footerButtonCount.value;
   if (count === 1) {
@@ -259,11 +238,12 @@ defineExpose({
 }
 
 .rwf-footer--single {
+  display: block;
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
 
   .rwf-footer-btn {
-    flex: 1;
     width: 100%;
+    max-width: 100%;
     height: 88rpx;
     border-radius: 8rpx;
   }
@@ -272,6 +252,12 @@ defineExpose({
     font-size: 32rpx;
     line-height: 44rpx;
   }
+}
+
+.rwf-footer-btn--full {
+  flex: none;
+  width: 100%;
+  max-width: 100%;
 }
 
 .rwf-footer--dual {

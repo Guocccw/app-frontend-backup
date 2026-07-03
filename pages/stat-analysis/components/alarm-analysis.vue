@@ -148,10 +148,46 @@ function formatDurationLabel(item) {
   return name || code || '';
 }
 
+// app-echart 经 renderjs 传参时函数会丢失，X 轴文案需预先换行/截断
+function wrapFrequencyAxisLabel(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return '';
+
+  const maxLen = 6;
+  const maxLines = 2;
+  if (text.length <= maxLen) return text;
+
+  const lines = [];
+  let cursor = 0;
+  while (lines.length < maxLines && cursor < text.length) {
+    let end = Math.min(cursor + maxLen, text.length);
+    if (end < text.length) {
+      const slice = text.slice(cursor, end);
+      const breakAt = Math.max(slice.lastIndexOf(' '), slice.lastIndexOf('_'));
+      if (breakAt > 1) {
+        end = cursor + breakAt;
+      }
+    }
+    lines.push(text.slice(cursor, end).replace(/[_\s]+$/g, ''));
+    cursor = end;
+    while (cursor < text.length && /[\s_]/.test(text[cursor])) {
+      cursor += 1;
+    }
+  }
+
+  if (cursor < text.length && lines.length) {
+    const lastIndex = lines.length - 1;
+    const last = lines[lastIndex];
+    lines[lastIndex] = last.length > 1 ? `${last.slice(0, -1)}…` : `${last}…`;
+  }
+
+  return lines.join('\n');
+}
+
 function mapFrequencyStat(rows) {
   const list = Array.isArray(rows) ? rows : [];
   frequencyStat.value = {
-    categories: list.map(item => item.objName || ''),
+    categories: list.map(item => wrapFrequencyAxisLabel(item.objName || '')),
     counts: list.map(item => Number(item.alarmNum || 0)),
     percents: list.map(item =>
       Number(((item.cumulativePercentage || 0) * 100).toFixed(2))
@@ -217,7 +253,7 @@ function buildFrequencyOption() {
       left: 8,
       right: 8,
       top: 16,
-      bottom: 4,
+      bottom: 8,
       containLabel: true,
     },
     tooltip: {
@@ -244,9 +280,10 @@ function buildFrequencyOption() {
       axisLabel: {
         color: '#999999',
         fontSize: 10,
+        lineHeight: 14,
         interval: 0,
-        formatter: value =>
-          String(value).length > 3 ? `${String(value).slice(0, 3)}...` : value,
+        rotate: 40,
+        margin: 10,
       },
     },
     yAxis: [
@@ -429,7 +466,7 @@ watch(hiddenKeys, () => {
 
 .combo-chart {
   width: 100%;
-  height: 360rpx;
+  height: 400rpx;
   margin-top: 16rpx;
 }
 

@@ -253,7 +253,7 @@ export function useInspectionDetailPage() {
           title: t('inspectionTask.detail.emptyItems'),
           icon: 'none',
         });
-        setTimeout(() => uni.navigateBack(), 1200);
+        // setTimeout(() => uni.navigateBack(), 1200);
         return;
       }
 
@@ -368,28 +368,28 @@ export function useInspectionDetailPage() {
     const expectedCode = equipmentView.value?.code;
     if (!expectedCode) return;
 
-    uni.scanCode({
-      scanType: ['qrCode', 'barCode'],
-      success: res => {
-        const scannedCode = normalizeScanResult(res?.result);
-        if (scannedCode === expectedCode) {
-          enablePatrolAfterScan();
-          return;
-        }
-        uni.showToast({
-          title: t('inspectionTask.detail.scanMismatch'),
-          icon: 'none',
-        });
-      },
-      fail: error => {
-        if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-          uni.showToast({
-            title: error.errMsg,
-            icon: 'none',
-          });
-        }
-      },
-    });
+    // uni.scanCode({
+    //   scanType: ['qrCode', 'barCode'],
+    //   success: res => {
+    //     const scannedCode = normalizeScanResult(res?.result);
+    //     if (scannedCode === expectedCode) {
+    enablePatrolAfterScan();
+    //       return;
+    //     }
+    //     uni.showToast({
+    //       title: t('inspectionTask.detail.scanMismatch'),
+    //       icon: 'none',
+    //     });
+    //   },
+    //   fail: error => {
+    //     if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
+    //       uni.showToast({
+    //         title: error.errMsg,
+    //         icon: 'none',
+    //       });
+    //     }
+    //   },
+    // });
   }
 
   async function openWaveform(payload = {}) {
@@ -783,4 +783,3 @@ export function useInspectionDetailPage() {
     persistDraft,
   };
 }
-

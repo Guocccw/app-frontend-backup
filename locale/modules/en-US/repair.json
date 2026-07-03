@@ -58,6 +58,7 @@
   "repair.repairPendingAcceptSuccess": "Acceptance submitted",
   "repair.repairPendingAcceptTitle": "Pending Acceptance",
   "repair.repairPendingAcceptValidateDesc": "Please enter acceptance description",
+  "repair.repairPendingAcceptVoicePopupTitle": "Voice acceptance description",
   "repair.repairPendingExecCompletionDescPh": "Enter completion description",
   "repair.repairPendingExecCompletionSection": "Completion Info",
   "repair.repairPendingExecDelayDesc": "Extension Description",

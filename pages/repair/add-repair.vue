@@ -9,7 +9,7 @@
     />
 
     <scroll-view class="ar-scroll" scroll-y :show-scrollbar="false">
-      <view class="ar-content">
+      <view class="ar-content ar-content--value-left">
         <!-- 隐患信息 -->
         <view class="ar-section">
           <view
@@ -83,7 +83,11 @@
                   :hover-stay-time="100"
                   @click.stop="onScanEquipment"
                 >
-                  <view class="ar-scan-corners" />
+                  <image
+                    class="ar-scan-icon"
+                    src="/static/image/hidden-danger-manage/scan-code.png"
+                    mode="aspectFit"
+                  />
                 </view>
               </view>
             </view>
@@ -1034,4 +1038,60 @@ export default {
 .ar-page--footer {
   padding-bottom: calc(136rpx + env(safe-area-inset-bottom));
 }
+
+/* 新增维修：右侧内容左对齐，与隐患详情/处理页一致 */
+.ar-content--value-left {
+  $ar-label-width: 216rpx;
+
+  .ar-section-body {
+    .ar-field {
+      position: relative;
+      justify-content: flex-start;
+      border-top: none;
+    }
+
+    .ar-field:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1rpx;
+      background-color: $borderLightColor;
+    }
+  }
+
+  .ar-field-label {
+    width: $ar-label-width;
+    max-width: $ar-label-width;
+  }
+
+  .ar-field-right,
+  .ar-field-value-wrap {
+    justify-content: space-between;
+  }
+
+  .ar-field-select {
+    justify-content: flex-start;
+  }
+
+  .ar-field-placeholder {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    text-align: left;
+  }
+
+  .ar-input {
+    text-align: left;
+  }
+
+  .ar-field--block {
+    .ar-field-label {
+      width: auto;
+      max-width: none;
+    }
+  }
+}
 </style>
+

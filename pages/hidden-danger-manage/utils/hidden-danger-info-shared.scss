@@ -99,6 +99,21 @@
   position: relative;
   padding: 0 24rpx 8rpx;
   box-sizing: border-box;
+
+  .hdi-field {
+    position: relative;
+    border-top: none;
+  }
+
+  .hdi-field:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1rpx;
+    background-color: $borderLightColor;
+  }
 }
 
 .hdi-stamp {
@@ -148,7 +163,6 @@
   gap: 24rpx;
   min-height: 96rpx;
   padding: 28rpx 0;
-  border-top: 1rpx solid $borderLightColor;
   box-sizing: border-box;
 }
 
@@ -158,8 +172,37 @@
   gap: 16rpx;
 
   .hdi-field-label-row {
+    width: auto;
     max-width: none;
   }
+}
+
+.hdi-field--symptom {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24rpx;
+  padding-top: 28rpx;
+  padding-bottom: 28rpx;
+
+  .hdi-field-label-row {
+    width: 200rpx;
+    max-width: 200rpx;
+    padding-top: 2rpx;
+  }
+}
+
+.hdi-field-symptom-value {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.hdi-field-value--symptom {
+  flex: none;
+  text-align: left;
+  line-height: 44rpx;
 }
 
 .hdi-field-label-row {
@@ -167,7 +210,8 @@
   flex-direction: row;
   align-items: center;
   flex-shrink: 0;
-  max-width: 240rpx;
+  width: 200rpx;
+  max-width: 200rpx;
 }
 
 .hdi-required {
@@ -222,6 +266,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  align-self: flex-start;
+  max-width: 100%;
   height: 72rpx;
   padding: 0 20rpx 0 24rpx;
   border-radius: 36rpx;
@@ -233,21 +279,10 @@
   box-sizing: border-box;
 }
 
-.hdi-audio-wave {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  gap: 6rpx;
-  flex: 1;
-  min-width: 0;
-  height: 36rpx;
-}
-
-.hdi-audio-bar {
-  width: 6rpx;
-  border-radius: 4rpx;
-  background-color: $mainColor;
-  opacity: 0.85;
+.hdi-audio-sound {
+  width: 96rpx;
+  height: 32rpx;
+  flex-shrink: 0;
 }
 
 .hdi-audio-duration {
@@ -273,12 +308,13 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 16rpx;
+  align-self: flex-start;
 }
 
 .hdi-image {
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 12rpx;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 8rpx;
   background-color: $uni-bg-color-hover;
 }
 
