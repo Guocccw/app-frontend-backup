@@ -1,0 +1,38 @@
+/**
+ * 鸿蒙震动：对齐 plus.device.vibrate(duration)
+ * 参考：https://developer.huawei.com/consumer/cn/doc/harmonyos-references-V5/js-apis-vibrator-V5
+ */
+import { vibrator } from '@kit.SensorServiceKit'
+import { BusinessError } from '@kit.BasicServicesKit'
+
+const MIN_DURATION_MS = 15
+
+export function deviceVibrate(durationMs: number): void {
+	let ms = durationMs
+	if (ms == null || ms < MIN_DURATION_MS) {
+		ms = MIN_DURATION_MS
+	}
+
+	const effect: vibrator.VibrateTime = {
+		type: 'time',
+		duration: ms
+	}
+	const attribute: vibrator.VibrateAttribute = {
+		id: 0,
+		usage: 'touch'
+	}
+
+	try {
+		vibrator.startVibration(effect, attribute, (err: BusinessError) => {
+			if (err != null) {
+				console.warn(
+					'[harmony-device] startVibration failed:',
+					err.code,
+					err.message
+				)
+			}
+		})
+	} catch (e) {
+		console.warn('[harmony-device] startVibration exception:', e)
+	}
+}

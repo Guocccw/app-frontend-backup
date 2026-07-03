@@ -30,7 +30,7 @@ export function restartApp(): void {
 	} catch (err) {
 		const e = err as BusinessError
 		console.error(
-			'[tsib-harmony-runtime] restartApp fail, code:',
+			'[harmony-runtime] restartApp fail, code:',
 			e.code,
 			'message:',
 			e.message
@@ -59,7 +59,7 @@ export function openAppGalleryDetail(bundleName: string): void {
 	} catch (err) {
 		const e = err as BusinessError
 		console.error(
-			'[tsib-harmony-runtime] openAppGalleryDetail fail, code:',
+			'[harmony-runtime] openAppGalleryDetail fail, code:',
 			e.code,
 			'message:',
 			e.message
@@ -100,7 +100,7 @@ function openAppGalleryByUri(uri: string): void {
 	} catch (err) {
 		const e = err as BusinessError
 		console.error(
-			'[tsib-harmony-runtime] openAppGalleryByUri fail, code:',
+			'[harmony-runtime] openAppGalleryByUri fail, code:',
 			e.code,
 			'message:',
 			e.message
@@ -114,7 +114,7 @@ function openAppGalleryByUri(uri: string): void {
  */
 export function openOuterUrl(url: string): void {
 	if (url == null || url.length === 0) {
-		console.warn('[tsib-harmony-runtime] openOuterUrl: empty url')
+		console.warn('[harmony-runtime] openOuterUrl: empty url')
 		return
 	}
 	try {
@@ -128,7 +128,7 @@ export function openOuterUrl(url: string): void {
 	} catch (err) {
 		const e = err as BusinessError
 		console.error(
-			'[tsib-harmony-runtime] openOuterUrl fail, code:',
+			'[harmony-runtime] openOuterUrl fail, code:',
 			e.code,
 			'message:',
 			e.message

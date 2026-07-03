@@ -22,6 +22,9 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+// #ifdef APP-HARMONY
+import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
+// #endif
 const pageTitle = ref('监控画面');
 const frameUrl = ref('');
 const showBall = ref(false);
@@ -47,6 +50,9 @@ const lockOrientation = landscape => {
     console.warn('[landscapeIframePage] lock orientation failed', e);
   }
   // #endif
+  // #ifdef APP-HARMONY
+  lockAppScreenOrientation(landscape ? 'landscape-primary' : 'portrait-primary');
+  // #endif
 };
 
 const goBack = () => {
@@ -71,6 +77,9 @@ onUnload(() => {
   } catch (e) {
     console.warn('[landscapeIframePage] restore orientation failed', e);
   }
+  // #endif
+  // #ifdef APP-HARMONY
+  lockAppScreenOrientation('portrait-primary');
   // #endif
 });
 </script>

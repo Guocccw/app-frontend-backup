@@ -1,0 +1,126 @@
+/**
+ * 鸿蒙屏幕方向：Window.setPreferredOrientation
+ * 参考：https://ask.dcloud.net.cn/article/42209
+ * 注意：module.json5 中 EntryAbility 不可写死 "portrait"，否则动态横屏无效。
+ */
+
+import {
+	SetScreenOrientationOptions,
+	SetScreenOrientationSuccess,
+	SetScreenOrientationFail,
+	SetScreenOrientationComplete
+} from '../interface.uts'
+
+export {
+	SetScreenOrientationOptions,
+	SetScreenOrientationSuccess,
+	SetScreenOrientationFail,
+	SetScreenOrientationComplete
+}
+
+// 鸿蒙窗口模块：官方用于控制屏幕方向、窗口尺寸等
+import window from '@ohos.window'
+// UIAbility 的 Context，getLastWindow 需要传入
+import type { common } from '@kit.AbilityKit'
+// 鸿蒙统一错误类型
+import { BusinessError } from '@kit.BasicServicesKit'
+
+/**
+ * 把业务侧字符串（含 plus 时代的 portrait-primary / landscape-primary）
+ * 映射为鸿蒙 window.Orientation 枚举
+ */
+function mapToWindowOrientation(mode: string): window.Orientation {
+	const m = mode.toLowerCase()
+	if (m.indexOf('landscape') >= 0) {
+		return window.Orientation.LANDSCAPE
+	}
+	return window.Orientation.PORTRAIT
+}
+
+/**
+ * 统一触发 fail + complete（避免每个分支重复写回调）
+ */
+function emitFail(
+	options: SetScreenOrientationOptions,
+	errMsg: string
+): void {
+	const fail: SetScreenOrientationFail = { errMsg: errMsg }
+	const done: SetScreenOrientationComplete = { errMsg: errMsg }
+	options.fail?.(fail)
+	options.complete?.(done)
+}
+
+function emitOk(options: SetScreenOrientationOptions): void {
+	const ok: SetScreenOrientationSuccess = {
+		errMsg: 'setScreenOrientation:ok'
+	}
+	const doneOk: SetScreenOrientationComplete = { errMsg: ok.errMsg }
+	options.success?.(ok)
+	options.complete?.(doneOk)
+}
+
+function applyOrientation(
+	win: window.Window,
+	target: window.Orientation,
+	options: SetScreenOrientationOptions
+): void {
+	win.setPreferredOrientation(target, (err: BusinessError | null) => {
+		if (err != null && err.code != 0) {
+			emitFail(
+				options,
+				`setPreferredOrientation: code=${err.code} ${err.message}`
+			)
+			return
+		}
+		emitOk(options)
+	})
+}
+
+/**
+ * 优先 windowStage.getMainWindowSync（与华为文档一致），失败再 getLastWindow
+ */
+function obtainMainWindow(ctx: common.UIAbilityContext): window.Window | null {
+	try {
+		const stage = ctx.windowStage
+		if (stage != null) {
+			const win = stage.getMainWindowSync()
+			if (win != null) {
+				return win
+			}
+		}
+	} catch (e) {
+		console.warn('[harmony-orientation] getMainWindowSync', e)
+	}
+	return null
+}
+
+
+/**
+ * 设置屏幕方向 —— 本插件对外暴露的核心函数
+ *
+ * 【重要】函数名 setScreenOrientation 必须与 package.json 里
+ * uni-ext-api.uni.setScreenOrientation.name 一致，才能挂到 uni 上。
+ */
+export function setScreenOrientation(options: SetScreenOrientationOptions): void {
+	const raw = options.orientation ?? 'portrait'
+	const target = mapToWindowOrientation(raw)
+	const ctx = getContext() as common.UIAbilityContext
+
+	const syncWin = obtainMainWindow(ctx)
+	if (syncWin != null) {
+		applyOrientation(syncWin, target, options)
+		return
+	}
+
+	window.getLastWindow(ctx, (err: BusinessError | null, win: window.Window | null) => {
+		if (err != null) {
+			emitFail(options, `getLastWindow: ${err.message}`)
+			return
+		}
+		if (win == null) {
+			emitFail(options, 'getLastWindow: window is null')
+			return
+		}
+		applyOrientation(win, target, options)
+	})
+}

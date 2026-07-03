@@ -23,3 +23,8 @@ alwaysApply: false
 - 增量代码必须简洁，去掉多余防御性代码，只保留必要的空态判断与 loading 处理等，避免代码逻辑复杂。
 - 原有代码中的所有注释（`//`、`/* */`、`/** */`）必须原样保留，不得修改或删除。
 - 只能新增注释来解释鸿蒙适配逻辑，uts 文件需添加详细注释。
+
+## 5. embed 型 UTS 硬性约束
+- 新建 embed 须遵守 Skill 中 **「embed 型新建规则」**：`defineNativeEmbed` tag、业务页 `<embed tag>`、`index.js` 注释三处一致。
+- embed **不经 `harmony-api`**；`main.js` 须**具名** `import { ensureHarmonyXxxEmbed }` 并调用，仅侧链 `index.js` 不够。
+- 事件桥接：Vue `@scanresult` ↔ 原生 `options.on.get('scanresult')`（小写、无 `on` 前缀）。

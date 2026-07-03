@@ -1,0 +1,61 @@
+/**
+ * =============================================================================
+ * 【本文件作用】跨平台「类型契约」，给编译器和 uni-ext-api 用
+ * =============================================================================
+ *
+ * 当 package.json 里配置了 uni-ext-api 时，这里扩展了全局 `Uni` 接口，
+ * 编译到鸿蒙后会把 app-harmony/index.uts 里的实现挂到 `uni.setScreenOrientation` 上。
+ *
+ * 参考：https://uniapp.dcloud.net.cn/tutorial/harmony/native-api.html
+ *
+ * 【注意】interface.uts 里只写类型/接口，不要写具体业务逻辑。
+ */
+
+/**
+ * 扩展后的 uni 对象类型（仅文档/编译期；运行时仍是全局 uni）
+ */
+export interface Uni {
+	/**
+	 * 设置当前窗口的首选显示方向（仅 App-Harmony 有实现）
+	 *
+	 * @param options.orientation
+	 *   - `portrait` / `portrait-primary` → 竖屏
+	 *   - `landscape` / `landscape-primary` → 横屏
+	 *   （与原先 plus.screen.lockOrientation 传入的字符串习惯兼容）
+	 */
+	setScreenOrientation(options: SetScreenOrientationOptions): void
+}
+
+/** 与 uni API 一致的函数类型别名 */
+export type SetScreenOrientation = (options: SetScreenOrientationOptions) => void
+
+/** 成功回调参数（与 uni 其它 API 风格一致：errMsg 表示结果说明） */
+export type SetScreenOrientationSuccess = {
+	errMsg: string
+}
+
+export type SetScreenOrientationSuccessCallback = (result: SetScreenOrientationSuccess) => void
+
+/** 失败回调参数 */
+export type SetScreenOrientationFail = {
+	errMsg: string
+}
+
+export type SetScreenOrientationFailCallback = (result: SetScreenOrientationFail) => void
+
+/** 结束回调（成功或失败都会执行） */
+export type SetScreenOrientationComplete = {
+	errMsg: string
+}
+
+export type SetScreenOrientationCompleteCallback = (result: SetScreenOrientationComplete) => void
+
+/**
+ * 调用参数（与 uni.request 等 API 一样：success / fail / complete 可选）
+ */
+export type SetScreenOrientationOptions = {
+	orientation?: string | null
+	success?: SetScreenOrientationSuccessCallback | null
+	fail?: SetScreenOrientationFailCallback | null
+	complete?: SetScreenOrientationCompleteCallback | null
+}

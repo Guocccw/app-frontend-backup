@@ -40,9 +40,9 @@
 | `entry/src/main/resources/base/element/string.json` | 相机/麦克风授权说明（对齐 iOS 隐私文案） |
 | `requestPermissions.fragment.json5` | 待合并的权限列表（**不能单独当 module.json5**） |
 
-震动权限在 `src/uni_modules/tsib-harmony-device/utssdk/app-harmony/module.json5`（`VIBRATE`），勿重复加入主工程。
+震动权限在 `uni_modules/harmony-device/utssdk/app-harmony/module.json5`（`VIBRATE`），勿重复加入主工程。
 
-## 横竖屏（与 `tsib-harmony-orientation`）
+## 横竖屏（与 `harmony-orientation`）
 
 `EntryAbility.orientation` **不要** 写死 `"portrait"` 或 `"landscape"`。  
 Ability 级方向优先级高于 `setPreferredOrientation`，写死竖屏会导致业务里 `lockAppScreenOrientation('landscape-primary')` 无效。

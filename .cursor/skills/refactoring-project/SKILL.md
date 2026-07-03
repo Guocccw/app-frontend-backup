@@ -38,6 +38,10 @@ description: 旧项目重构为uniapp的vue3项目时应使用此技能。核心
 
 3. **冲突处理**：一般高保和旧项目的业务是一致的；未提前说明而出现出入时，先按高保实现，完成后告知差异点，由我决定是否回退或调整逻辑。
 
+## 鸿蒙兼容
+
+新建或适配鸿蒙能力、UTS 插件时，查阅 **`.cursor/skills/harmony-compat/SKILL.md`**（本 skill 不重复其正文）。
+
 ## 关联 skill / rule（细节查阅）
 
 | 场景 | 查阅 |
@@ -46,6 +50,6 @@ description: 旧项目重构为uniapp的vue3项目时应使用此技能。核心
 | 业务/通用组件边界与 easycom | `.cursor/rules/05-components-scope.mdc`、`.cursor/skills/uniapp-components/SKILL.md` |
 | 文案与 locale 分模块 | `.cursor/skills/locale-i18n-modules/SKILL.md`、`.cursor/rules/08-i18n-locale-modules.mdc` |
 | 鸿蒙 / plus 兼容 | `.cursor/skills/harmony-compat/SKILL.md`、`.cursor/rules/harmony-compat.mdc` |
-| 列表分页（z-paging） | `.cursor/skills/z-paging/SKILL.md`；或参考已改造页（如 `pages/device-ledger/`） |
+| 列表分页（z-paging） | 按需：扁平分页列表优先 `.cursor/skills/z-paging/SKILL.md`；树形/混合列表不做要求按需使用，可用 scroll-view 等（如 `pages/device-ledger/`） |
 | 图表 | `.cursor/skills/app-echart/SKILL.md` |
 | 公共组件入库与业务迁移 | `.cursor/skills/component-onboard-migrate/SKILL.md` |

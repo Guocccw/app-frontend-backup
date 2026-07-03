@@ -1,0 +1,50 @@
+{
+  "id": "harmony-orientation",
+  "displayName": "鸿蒙屏幕方向 UTS",
+  "version": "1.0.0",
+  "description": "通过鸿蒙 window.setPreferredOrientation 设置窗口方向，供 uni.setScreenOrientation 调用，替代 plus.screen.lockOrientation（仅 App-Harmony）。实现思路参考 https://ask.dcloud.net.cn/article/42209 与 https://uniapp.dcloud.net.cn/tutorial/harmony/native-api.html",
+  "keywords": ["harmony", "orientation", "uts", "screen"],
+  "repository": "",
+  "engines": {
+    "HBuilderX": "^4.24"
+  },
+  "dcloudext": {
+    "sale": {
+      "regular": { "price": "0.00" },
+      "sourcecode": { "price": "0.00" }
+    },
+    "contact": {},
+    "declaration": {
+      "ads": "无",
+      "data": "无",
+      "permissions": "无"
+    },
+    "npmurl": "",
+    "type": "uts"
+  },
+  "uni_modules": {
+    "uni-ext-api": {
+      "uni": {
+        "setScreenOrientation": {
+          "name": "setScreenOrientation",
+          "app": {
+            "js": false,
+            "kotlin": false,
+            "swift": false,
+            "arkts": true
+          }
+        }
+      }
+    },
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "cloud": {},
+      "client": {
+        "Vue": {
+          "vue3": "y"
+        }
+      }
+    }
+  }
+}
