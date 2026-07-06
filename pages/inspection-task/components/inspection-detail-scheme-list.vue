@@ -5,6 +5,7 @@
       'id-scheme-list--embedded': embedded,
       'id-scheme-list--pending': simpleList,
       'id-scheme-list--editable': editable,
+      'id-scheme-list--readonly': readOnly && !editable && !simpleList,
     }"
   >
     <view
@@ -61,9 +62,9 @@
             :key="item.id"
             class="id-item-wrap"
           >
-            <view class="id-item" :class="{ 'id-item--simple': simpleList }">
+            <view class="id-item" :class="{ 'id-item--simple': simpleList, 'id-item--readonly': readOnly && !editable && !simpleList }">
               <text class="id-item-title">{{
-                simpleList ? item.itemName : item.title
+                simpleList || (readOnly && !editable) ? item.itemName : item.title
               }}</text>
               <view v-if="!simpleList" class="id-item-right">
                 <view
@@ -123,7 +124,7 @@
               </view>
 
               <template v-if="item.hasHazardContent">
-                <view v-if="item.photoUrls.length" class="id-hazard-row">
+                <view v-if="item.photoUrls.length" class="id-hazard-row id-hazard-row--photos">
                   <text class="id-hazard-row-label">
                     {{ $t('inspectionTask.detail.hazardPhotos') }}
                   </text>
@@ -261,6 +262,30 @@ function onLossDescInput(task, event) {
 
 .id-scheme-list--embedded {
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.id-scheme-list--readonly {
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.id-scheme-list--readonly .id-scheme-head {
+  padding-top: 28rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid $uni-bg-color-hover;
+}
+
+.id-scheme-list--readonly .id-item {
+  align-items: flex-start;
+  padding: 28rpx 32rpx 8rpx;
+}
+
+.id-scheme-list--readonly .id-item-guide {
+  padding: 0 32rpx 24rpx;
+}
+
+.id-scheme-list--readonly .id-item-right-txt {
+  font-size: 28rpx;
+  color: $textColor;
 }
 
 .id-scheme-list--pending {
@@ -509,6 +534,10 @@ function onLossDescInput(task, event) {
   border-top: 1rpx solid $borderLightColor;
 }
 
+.id-hazard-row--photos {
+  align-items: center;
+}
+
 .id-hazard-row-label {
   flex-shrink: 0;
   font-size: 26rpx;
@@ -525,16 +554,19 @@ function onLossDescInput(task, event) {
 }
 
 .id-photo-list {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
-  gap: 12rpx;
+  gap: 16rpx;
 }
 
 .id-photo {
-  width: 96rpx;
-  height: 96rpx;
+  flex-shrink: 0;
+  width: 120rpx;
+  height: 120rpx;
   border-radius: 8rpx;
   background-color: $borderLightColor;
 }

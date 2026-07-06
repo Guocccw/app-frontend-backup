@@ -1,0 +1,25 @@
+---
+description: uni-app 鸿蒙适配硬性约束；与 harmony-compat-skill 配套。涉及权限时见 harmony-configs/README.md
+globs: "**/*.vue, **/*.js, **/*.uts"
+alwaysApply: false
+---
+
+# 鸿蒙兼容改造强制性规则
+
+> 本 Rule 与 `.cursor/skills/harmony-compat-skill/SKILL.md` 配套。鸿蒙/plus/UTS 相关改动须同时遵循该 Skill。
+
+## 1. 禁止更改原业务
+- 禁止更改app业务，如果改了需要告知我，页面 diff 尽量小。
+
+## 2. 不可兼容的 API 必须明确告知
+- 若无 `uni.` API 替代且无法通过 UTS 合理实现，必须告知用户该 API 在鸿蒙不可用，并给出降级方案。
+
+## 3. 敏感权限必须配置并在回复中提醒
+- UTS 插件涉及振动、相机、麦克风、存储等，必须告知权限名、是否动态申请、`reason` 文案。
+- 主工程权限合并见 **`harmony-configs/README.md`**；`requestPermissions.fragment.json5` 仅作片段合并，**禁止**单独当完整 `module.json5` 覆盖发行。
+
+## 4. 代码风格要求
+- 避免过度封装，优先直接条件编译或复用项目惯例，勿强行抽公共层进 plusCompat / uni_modules，除非多处复用或必须 UTS。
+- 增量代码必须简洁，去掉多余防御性代码，只保留必要的空态判断与 loading 处理等，避免代码逻辑复杂。
+- 原有代码中的所有注释（`//`、`/* */`、`/** */`）必须原样保留，不得修改或删除。
+- 只能新增注释来解释鸿蒙适配逻辑，uts 文件需添加详细注释。

@@ -1,4 +1,4 @@
-﻿{
+{
   "system.localeAuto": "System",
   "system.localeEnUs": "English",
   "system.localeZhCn": "Simplified Chinese",
@@ -522,6 +522,8 @@
   "system.cockpitPeriodToday": "Today",
   "system.cockpitPeriodYesterday": "Yesterday",
   "system.cockpitPeriodMonth": "This Month",
+  "system.cockpitProductionLine": "XX Cement Plant Line 1",
+  "system.cockpitProductionLineComingSoon": "Production line switch coming soon",
   "system.cockpitProductionDataTitle": "Production & Operations",
   "system.cockpitTabSalesAnalysis": "Sales Analysis",
   "system.cockpitTabEquipmentStatus": "Equipment Status",
@@ -554,3 +556,4 @@
   "system.cockpitTrafficTotalTrips": "Total inbound trips {count}",
   "system.cockpitTrafficInPlant": "In plant {value}"
 }
+

@@ -1,4 +1,4 @@
-﻿{
+{
   "system.localeAuto": "系统",
   "system.localeEnUs": "English",
   "system.localeZhCn": "简体中文",
@@ -522,6 +522,8 @@
   "system.cockpitPeriodToday": "今日",
   "system.cockpitPeriodYesterday": "昨日",
   "system.cockpitPeriodMonth": "本月",
+  "system.cockpitProductionLine": "XX水泥厂 1号产线",
+  "system.cockpitProductionLineComingSoon": "产线切换功能开发中",
   "system.cockpitProductionDataTitle": "生产经营数据",
   "system.cockpitTabSalesAnalysis": "产销分析",
   "system.cockpitTabEquipmentStatus": "设备状态",
@@ -554,3 +556,4 @@
   "system.cockpitTrafficTotalTrips": "累计进厂 {count} 车次",
   "system.cockpitTrafficInPlant": "当前厂内 {value}"
 }
+

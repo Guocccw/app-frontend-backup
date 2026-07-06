@@ -1,162 +1,140 @@
 <template>
   <view class="id-equipment" :class="equipmentClasses">
-    <view class="id-equipment-top">
-      <view
-        v-if="equipment.hasMedia && variant === 'pending'"
-        class="id-equipment-thumb-wrap"
-        @click="previewImage(equipment.photoUrl)"
-      >
-        <image
-          class="id-equipment-thumb"
-          :src="equipment.photoUrl"
-          mode="aspectFill"
-        />
-      </view>
-
-      <view v-else-if="equipment.hasMedia" class="id-equipment-media">
-        <swiper
-          class="id-equipment-swiper"
-          circular
-          :indicator-dots="equipment.mediaList.length > 1"
-          indicator-color="rgba(255,255,255,0.45)"
-          :indicator-active-color="INSPECTION_TASK_THEME.iconInverse"
+    <!-- 已检/漏检：左侧设备缩略图 + 标题状态 + 元信息 -->
+    <template v-if="isSummaryLayout">
+      <view class="id-equipment-top id-equipment-top--summary">
+        <view
+          v-if="equipment.hasMedia"
+          class="id-equipment-thumb-wrap"
+          @click="previewImage(equipment.photoUrl)"
         >
-          <swiper-item
-            v-for="(media, index) in equipment.mediaList"
-            :key="`${media.type}-${index}`"
-          >
-            <image
-              v-if="media.type === 'image'"
-              class="id-equipment-media-item"
-              :src="media.url"
-              mode="aspectFill"
-              @click="previewImage(media.url)"
-            />
-            <view
-              v-else
-              class="id-equipment-media-item id-equipment-media-item--video"
-              @click="openVideo(media.url)"
-            >
-              <video
-                class="id-equipment-video"
-                :src="media.url"
-                :controls="false"
-                :show-center-play-btn="false"
-                object-fit="cover"
-              />
-              <view class="id-equipment-video-mask">
-                <u-icon
-                  name="play-circle"
-                  size="48rpx"
-                  :color="INSPECTION_TASK_THEME.iconInverse"
-                />
-              </view>
+          <image
+            class="id-equipment-thumb"
+            :src="equipment.photoUrl"
+            mode="aspectFill"
+          />
+        </view>
+
+        <view class="id-equipment-main id-equipment-main--summary">
+          <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+
+          <view v-if="summary" class="id-status-grid">
+            <view class="id-status-col">
+              <text class="id-status-label">{{
+                $t('inspectionTask.detail.runStateLabel')
+              }}</text>
+              <text
+                class="id-status-value"
+                :class="`id-status-value--${equipment.runStateClass}`"
+              >
+                {{ equipment.runStateText }}
+              </text>
             </view>
-          </swiper-item>
-        </swiper>
-      </view>
-
-      <view class="id-equipment-main" :class="{ 'id-equipment-main--pending': variant === 'pending' }">
-        <view v-if="variant === 'pending'" class="id-equipment-head-row">
-          <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
-          <view class="id-status-col id-status-col--pending">
-            <text class="id-status-label">
-              {{ $t('inspectionTask.detail.runStateLabel') }}
-            </text>
-            <text
-              class="id-status-value"
-              :class="`id-status-value--${equipment.runStateClass}`"
-            >
-              {{ equipment.runStateText }}
-            </text>
-          </view>
-        </view>
-        <template v-else>
-          <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
-        </template>
-        <view v-if="variant !== 'pending'" class="id-equipment-divider" />
-        <view v-if="variant !== 'pending' && summary" class="id-status-grid">
-          <view class="id-status-col">
-            <text class="id-status-label">{{
-              $t('inspectionTask.detail.runStateLabel')
-            }}</text>
-            <text
-              class="id-status-value"
-              :class="`id-status-value--${equipment.runStateClass}`"
-            >
-              {{ equipment.runStateText }}
-            </text>
-          </view>
-          <view class="id-status-col">
-            <text class="id-status-label">{{
-              $t('inspectionTask.detail.resultLabel')
-            }}</text>
-            <text class="id-status-value" :class="summary.resultClass">
-              {{ summary.resultText }}
-            </text>
-          </view>
-          <view class="id-status-col">
-            <text class="id-status-label">{{
-              $t('inspectionTask.detail.approveLabel')
-            }}</text>
-            <text class="id-status-value id-status-value--default">
-              {{ summary.approveText }}
-            </text>
+            <view class="id-status-col">
+              <text class="id-status-label">{{
+                $t('inspectionTask.detail.resultLabel')
+              }}</text>
+              <text class="id-status-value" :class="summary.resultClass">
+                {{ summary.resultText }}
+              </text>
+            </view>
+            <view class="id-status-col">
+              <text class="id-status-label">{{
+                $t('inspectionTask.detail.approveLabel')
+              }}</text>
+              <text class="id-status-value id-status-value--default">
+                {{ summary.approveText }}
+              </text>
+            </view>
           </view>
         </view>
       </view>
-    </view>
 
-    <view v-if="summary" class="id-meta-list">
-      <template v-if="variant === 'loss'">
-        <view class="id-meta-row">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.inspectorLabel')
-          }}</text>
-          <text class="id-meta-value">{{ summary.inspector }}</text>
+      <view v-if="summary" class="id-meta-list">
+          <template v-if="variant === 'loss'">
+            <view class="id-meta-row">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.inspectorLabel')
+              }}</view>
+              <text class="id-meta-value">{{ summary.inspector }}</text>
+            </view>
+            <view class="id-meta-row">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.lossExplainerLabel')
+              }}</view>
+              <text class="id-meta-value">{{ summary.lossExplainer }}</text>
+            </view>
+            <view class="id-meta-row">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.scheduleStartLabel')
+              }}</view>
+              <text class="id-meta-value">{{ summary.scheduleStartTime }}</text>
+            </view>
+            <view class="id-meta-row">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.scheduleEndLabel')
+              }}</view>
+              <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
+            </view>
+            <view class="id-meta-row id-meta-row--desc">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.lossDescLabel')
+              }}</view>
+              <text class="id-meta-value id-meta-value--desc">{{
+                summary.lossDesc
+              }}</text>
+            </view>
+          </template>
+          <template v-else>
+            <view class="id-meta-row">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.inspectorLabel')
+              }}</view>
+              <text class="id-meta-value">{{ summary.inspector }}</text>
+            </view>
+            <view class="id-meta-row">
+              <view class="id-meta-label">{{
+                $t('inspectionTask.detail.inspectTimeLabel')
+              }}</view>
+              <text class="id-meta-value">{{ summary.inspectTime }}</text>
+            </view>
+          </template>
         </view>
-        <view class="id-meta-row">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.lossExplainerLabel')
-          }}</text>
-          <text class="id-meta-value">{{ summary.lossExplainer }}</text>
+    </template>
+
+    <!-- 待检：缩略图 + 标题 + 运行状态 -->
+    <template v-else>
+      <view class="id-equipment-top">
+        <view
+          v-if="equipment.hasMedia"
+          class="id-equipment-thumb-wrap"
+          @click="previewImage(equipment.photoUrl)"
+        >
+          <image
+            class="id-equipment-thumb"
+            :src="equipment.photoUrl"
+            mode="aspectFill"
+          />
         </view>
-        <view class="id-meta-row">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.scheduleStartLabel')
-          }}</text>
-          <text class="id-meta-value">{{ summary.scheduleStartTime }}</text>
+
+        <view class="id-equipment-main id-equipment-main--pending">
+          <view class="id-equipment-head-row">
+            <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+            <view class="id-status-col id-status-col--pending">
+              <text class="id-status-label">
+                {{ $t('inspectionTask.detail.runStateLabel') }}
+              </text>
+              <text
+                class="id-status-value"
+                :class="`id-status-value--${equipment.runStateClass}`"
+              >
+                {{ equipment.runStateText }}
+              </text>
+            </view>
+          </view>
         </view>
-        <view class="id-meta-row">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.scheduleEndLabel')
-          }}</text>
-          <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
-        </view>
-        <view class="id-meta-row id-meta-row--desc">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.lossDescLabel')
-          }}</text>
-          <text class="id-meta-value id-meta-value--desc">{{
-            summary.lossDesc
-          }}</text>
-        </view>
-      </template>
-      <template v-else>
-        <view class="id-meta-row">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.inspectorLabel')
-          }}</text>
-          <text class="id-meta-value">{{ summary.inspector }}</text>
-        </view>
-        <view class="id-meta-row">
-          <text class="id-meta-label">{{
-            $t('inspectionTask.detail.inspectTimeLabel')
-          }}</text>
-          <text class="id-meta-value">{{ summary.inspectTime }}</text>
-        </view>
-      </template>
-    </view>
+      </view>
+    </template>
 
     <view v-if="videoPreviewShow" class="id-video-preview" @click="closeVideo">
       <video
@@ -188,8 +166,11 @@ const videoPreviewUrl = ref('');
 const equipmentClasses = computed(() => ({
   'id-equipment--embedded': props.embedded,
   'id-equipment--pending': props.variant === 'pending',
+  'id-equipment--summary': isSummaryLayout.value,
   'id-equipment--with-media': props.equipment?.hasMedia,
 }));
+
+const isSummaryLayout = computed(() => props.variant !== 'pending');
 
 function previewImage(url) {
   if (!url) return;
@@ -219,6 +200,30 @@ function closeVideo() {
   margin-bottom: 0;
 }
 
+.id-equipment--summary .id-equipment-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 44rpx;
+}
+
+.id-equipment-top--summary {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24rpx;
+  padding: 32rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+.id-equipment-main--summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.id-equipment-main--summary .id-status-grid {
+  margin-top: 16rpx;
+}
+
 .id-equipment--pending .id-equipment-top {
   align-items: center;
   padding: 32rpx;
@@ -230,8 +235,8 @@ function closeVideo() {
 
 .id-equipment-thumb-wrap {
   flex-shrink: 0;
-  width: 120rpx;
-  height: 120rpx;
+  width: 160rpx;
+  height: 160rpx;
   border-radius: 8rpx;
   overflow: hidden;
   background-color: $uni-bg-color-hover;
@@ -242,51 +247,11 @@ function closeVideo() {
   height: 100%;
 }
 
-.id-equipment--with-media:not(.id-equipment--pending) .id-equipment-top {
-  flex-direction: column;
-}
-
-.id-equipment-media {
-  width: 100%;
-}
-
-.id-equipment-swiper {
-  width: 100%;
-  height: 280rpx;
-  border-radius: 12rpx;
-  overflow: hidden;
-}
-
-.id-equipment-media-item {
-  width: 100%;
-  height: 280rpx;
-  background-color: $uni-bg-color-hover;
-}
-
-.id-equipment-media-item--video {
-  position: relative;
-}
-
-.id-equipment-video {
-  width: 100%;
-  height: 100%;
-}
-
-.id-equipment-video-mask {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgba(0, 0, 0, 0.18);
-}
-
 .id-equipment-top {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
   gap: 24rpx;
-  padding: 32rpx 32rpx 0;
   box-sizing: border-box;
 }
 
@@ -294,6 +259,8 @@ function closeVideo() {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  flex: 1;
+  min-width: 0;
 }
 
 .id-equipment-head-row {
@@ -316,12 +283,6 @@ function closeVideo() {
   line-height: 40rpx;
 }
 
-.id-equipment-main {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-}
-
 .id-equipment-title {
   display: block;
   font-size: 32rpx;
@@ -331,16 +292,11 @@ function closeVideo() {
   word-break: break-all;
 }
 
-.id-equipment-divider {
-  height: 1rpx;
-  margin: 20rpx 0 24rpx;
-  background-color: $uni-bg-color-hover;
-}
-
 .id-status-grid {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
+  margin-top: 24rpx;
 }
 
 .id-status-col {
@@ -361,6 +317,7 @@ function closeVideo() {
   font-size: 28rpx;
   color: $textColor;
   line-height: 40rpx;
+  word-break: break-all;
 }
 
 .id-status-value--running {
@@ -385,16 +342,19 @@ function closeVideo() {
 
 .id-meta-list {
   margin-top: 8rpx;
-  padding: 0 32rpx 8rpx;
+}
+
+.id-equipment--summary .id-meta-row {
+  padding: 28rpx 32rpx 28rpx 48rpx;
 }
 
 .id-meta-row {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 24rpx;
-  padding: 28rpx 0;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 28rpx 32rpx;
   border-top: 1rpx solid $uni-bg-color-hover;
   box-sizing: border-box;
 }
@@ -405,6 +365,7 @@ function closeVideo() {
 
 .id-meta-label {
   flex-shrink: 0;
+  width: 180rpx;
   font-size: 28rpx;
   color: $selectColor;
   line-height: 40rpx;
@@ -416,12 +377,21 @@ function closeVideo() {
   font-size: 28rpx;
   color: $textColor;
   line-height: 40rpx;
-  text-align: right;
+  text-align: left;
   word-break: break-all;
 }
 
 .id-meta-value--desc {
   line-height: 44rpx;
+}
+
+.id-equipment-video-mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.18);
 }
 
 .id-video-preview {
