@@ -116,5 +116,30 @@
   },
   "vueVersion": "3",
   "fallbackLocale": "zh-Hans",
-  "locale": "zh-Hans"
+  "locale": "zh-Hans",
+  "app-harmony": {
+    "distribute": {
+      "bundleName": "uni.app.58C37CC",
+      "signingConfigs": {
+        "default": {
+          "certpath": "c:\\Users\\Farben\\AppData\\Roaming\\HBuilder X\\extensions\\launcher\\agc-certs\\1778671041277.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B4647CB32469B78881CF7FBD04EBF99B1C28ECA59FD20F3F871F19C012CE4420F74AFFA436BAEF1",
+          "profile": "c:\\Users\\Farben\\AppData\\Roaming\\HBuilder X\\extensions\\launcher\\agc-certs\\1782888032699.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "c:\\Users\\Farben\\AppData\\Roaming\\HBuilder X\\extensions\\launcher\\agc-certs\\1778671041277.p12",
+          "storePassword": "0000001B4647CB32469B78881CF7FBD04EBF99B1C28ECA59FD20F3F871F19C012CE4420F74AFFA436BAEF1"
+        },
+        "release": {
+          "certpath": "C:/Users/Farben/Desktop/IMMO开发环境证书/immo__prod_release.cer",
+          "keyAlias": "uni.app.UNI58C37CC",
+          "keyPassword": "00000023A346F95AB88609455958452729F7D33F5905C7821C2DB3192F5CDF89C72FF07E318165AFB4F31FDB5D9553B4BB84FE",
+          "profile": "C:/Users/Farben/Desktop/IMMO开发环境证书/tszn_prod_release.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:/Users/Farben/Desktop/IMMO开发环境证书/immo_prod_huawei.p12",
+          "storePassword": "00000023B4BEED2D222DAE9E055EE252CFD48E07B79BE38C2962DC81B807D3D70C5078758356517B867BED16EB41B784D3624C"
+        }
+      }
+    }
+  }
 }

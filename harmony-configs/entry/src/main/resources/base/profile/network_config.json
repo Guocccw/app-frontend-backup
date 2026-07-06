@@ -1,0 +1,17 @@
+{
+  "network-security-config": {
+    "base-config": {
+      "cleartext-traffic-permitted": true
+    },
+    "domain-config": [
+      {
+        "domains": [
+          {
+            "name": "192.168.13.103"
+          }
+        ],
+        "cleartext-traffic-permitted": true
+      }
+    ]
+  }
+}

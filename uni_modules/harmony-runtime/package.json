@@ -1,0 +1,26 @@
+{
+  "id": "harmony-runtime",
+  "displayName": "鸿蒙重启/打开外链能力 UTS",
+  "version": "1.0.0",
+  "description": "鸿蒙 restart、应用市场整包更新跳转、外链。供 harmony-api / rt-uni-update 调用（仅 App-Harmony）。",
+  "keywords": ["harmony", "runtime", "restart", "uts"],
+  "engines": {
+    "HBuilderX": "^4.24"
+  },
+  "dcloudext": {
+    "type": "uts",
+    "declaration": {
+      "permissions": "无"
+    }
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "platforms": {
+      "client": {
+        "Vue": {
+          "vue3": "y"
+        }
+      }
+    }
+  }
+}

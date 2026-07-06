@@ -1,0 +1,137 @@
+
+/**
+ * 引入系统级ArkTS API => 操作鸿蒙系统能力
+ * want=>启动与跳转
+ * common=>上下文入口，许多公共能力从这个模块拿到
+ * BusinessError=>处理错误
+ */
+import { common, Want } from '@kit.AbilityKit'
+import { BusinessError } from '@kit.BasicServicesKit'
+
+const DEFAULT_ENTRY_ABILITY = 'EntryAbility'
+
+/**
+ * 重启当前应用（common=>通过包名和能力名=>重启/跳转）
+ */
+export function restartApp(): void {
+	try {
+		const ctx = getContext() as common.UIAbilityContext
+		const abilityName =
+			ctx.abilityInfo.name != null && ctx.abilityInfo.name.length > 0
+				? ctx.abilityInfo.name
+				: DEFAULT_ENTRY_ABILITY
+
+		const want: Want = {
+			bundleName: ctx.abilityInfo.bundleName,
+			abilityName: abilityName
+		}
+
+		ctx.getApplicationContext().restartApp(want)
+	} catch (err) {
+		const e = err as BusinessError
+		console.error(
+			'[harmony-runtime] restartApp fail, code:',
+			e.code,
+			'message:',
+			e.message
+		)
+	}
+}
+
+/**
+ * 打开华为应用市场本应用或指定包名的详情页（整包更新）
+ * @see https://developer.huawei.com/consumer/cn/doc/harmonyos-guides-V5/want-overview-V5
+ * URI: store://appgallery.huawei.com/app/detail?id={bundleName}
+ */
+export function openAppGalleryDetail(bundleName: string): void {
+	try {
+		const ctx = getContext() as common.UIAbilityContext
+		const id =
+			bundleName != null && bundleName.length > 0
+				? bundleName
+				: ctx.abilityInfo.bundleName
+
+		const want: Want = {
+			action: 'ohos.want.action.appdetail',
+			uri: `store://appgallery.huawei.com/app/detail?id=${id}`
+		}
+		ctx.startAbility(want)
+	} catch (err) {
+		const e = err as BusinessError
+		console.error(
+			'[harmony-runtime] openAppGalleryDetail fail, code:',
+			e.code,
+			'message:',
+			e.message
+		)
+	}
+}
+
+/**
+ * 整包更新入口：使用后台 editionUrl；空则打开当前应用华为市场详情
+ */
+export function openHarmonyAppUpdate(editionUrl: string): void {
+	let url = editionUrl != null ? editionUrl.trim() : ''
+	if (url.length === 0) {
+		openAppGalleryDetail('')
+		return
+	}
+	if (url.indexOf('store//') === 0) {
+		url = 'store://' + url.substring(8)
+	}
+	if (
+		url.indexOf('appgallery.huawei.com') >= 0 ||
+		url.indexOf('store://appgallery') === 0
+	) {
+		openAppGalleryByUri(url)
+		return
+	}
+	openOuterUrl(url)
+}
+
+function openAppGalleryByUri(uri: string): void {
+	try {
+		const ctx = getContext() as common.UIAbilityContext
+		const want: Want = {
+			action: 'ohos.want.action.appdetail',
+			uri: uri
+		}
+		ctx.startAbility(want)
+	} catch (err) {
+		const e = err as BusinessError
+		console.error(
+			'[harmony-runtime] openAppGalleryByUri fail, code:',
+			e.code,
+			'message:',
+			e.message
+		)
+	}
+}
+
+/**
+ * 打开系统浏览器 / 应用市场等外链（对齐 plus.runtime.openURL）
+ * 使用 Want action.viewData，由系统选择可处理该 URI 的应用
+ */
+export function openOuterUrl(url: string): void {
+	if (url == null || url.length === 0) {
+		console.warn('[harmony-runtime] openOuterUrl: empty url')
+		return
+	}
+	try {
+		const ctx = getContext() as common.UIAbilityContext
+		const want: Want = {
+			action: 'ohos.want.action.viewData',
+			entities: ['entity.system.browsable'],
+			uri: url
+		}
+		ctx.startAbility(want)
+	} catch (err) {
+		const e = err as BusinessError
+		console.error(
+			'[harmony-runtime] openOuterUrl fail, code:',
+			e.code,
+			'message:',
+			e.message
+		)
+	}
+}

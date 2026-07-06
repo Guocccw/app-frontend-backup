@@ -1,0 +1,27 @@
+{
+  "id": "harmony-device",
+  "displayName": "鸿蒙设备能力 UTS（震动等）",
+  "version": "1.0.0",
+  "description": "鸿蒙原生设备能力封装，供 harmony-api 调用。当前提供 deviceVibrate，对应 plus.device.vibrate。",
+  "keywords": ["harmony", "vibrate", "device", "uts"],
+  "repository": "",
+  "engines": {
+    "HBuilderX": "^4.24"
+  },
+  "dcloudext": {
+    "type": "uts",
+    "declaration": {
+      "permissions": "震动 ohos.permission.VIBRATE（系统授权类，见 utssdk/app-harmony/module.json5）"
+    }
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "platforms": {
+      "client": {
+        "Vue": {
+          "vue3": "y"
+        }
+      }
+    }
+  }
+}

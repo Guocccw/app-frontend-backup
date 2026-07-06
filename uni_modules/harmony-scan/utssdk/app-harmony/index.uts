@@ -1,0 +1,13 @@
+/**
+ * embed 型插件入口（非业务 API，业务页用 <embed>，勿从此 export 引方法）
+ *
+ * 【为何只 import scan.ets + 导出一个空函数】
+ * - scan.ets 内的 defineNativeEmbed(...) 在模块加载时执行，完成原生组件注册
+ * - main.js 须「具名」import ensureHarmonyScanEmbed，HBuilderX 才会把本包编入鸿蒙工程
+ *   （侧链 import index.js 对 embed 不够，见 uni-app 原生 embed 文档）
+ * - ensureHarmonyScanEmbed 无业务逻辑，仅触发上述编链
+ */
+import './scan.ets'
+
+/** 供 main.js 具名 import，确保 embed 注册代码进入原生工程 */
+export function ensureHarmonyScanEmbed(): void {}

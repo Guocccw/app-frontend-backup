@@ -244,7 +244,16 @@ const loadDeskMenus = async () => {
     {
       menuNo: 'appDeviceAlarm',
       label: t('system.homeFeatureDeviceAlarm'),
-    }
+    },
+    {
+      menuNo: 'appEquipmentLedger',
+      label: t('system.homeFeatureEquipmentLedger'),
+    },
+    // TODO(test): 设备巡检快捷入口，验证完成后删除
+    {
+      menuNo: 'appEquipmentInspectionTask',
+      label: t('device.repairFlowSourcePatrol'),
+    },
   ];
   const existingMenuNos = new Set(
     featureList.value.map(item => item?.menuNo).filter(Boolean)

@@ -5,10 +5,13 @@ page {
   --app-page-header-gradient: linear-gradient(180deg, #1677ff 57%, rgba(255, 255, 255, 0) 100%);
   --app-card-soft-gradient: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   --app-white-panel-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, #ffffff 100%);
-  --app-energy-page-bg-image: url('/static/image/energy-class/commom-e-bg.png');
+  --app-energy-page-bg-image: url('/static/image/energy-class/commom-e-bg.png'); // 公共浅色背景
   --app-energy-list-bg-image: url('/static/image/energy-class/list-bg-2.png');
   --app-energy-page-fallback: #f8faff;
   --app-energy-tab-active-bg: #e8f3ff;
+
+  --app-ledger-list-bg-image: url('/static/image/energy-class/list-bg-2.png'); // 设备台账list背景
+  
 }
 
 .app-page {

@@ -228,6 +228,32 @@ export function useInspectionDetailPage() {
   async function fetchDetail(options = {}) {
     pageLoading.value = true;
     try {
+      // 台账等：taskId 精确查（旧 patroldetail → getPatrolTask）
+      if (options.taskId) {
+        allowSaveDraft = false;
+        routeStatus.value = options.status || 'PATROLED';
+        initSubmitState(routeStatus.value, options);
+
+        const task = unwrapApiData(
+          await API.inspectionTask.getPatrolTask(options.taskId)
+        );
+        if (!task?.taskItemList?.length) {
+          uni.showToast({
+            title: t('inspectionTask.detail.emptyItems'),
+            icon: 'none',
+          });
+          setTimeout(() => uni.navigateBack(), 1200);
+          return;
+        }
+
+        const equipment = task.equipment || {};
+        const runState = equipment.id ? await loadRunState(equipment.id) : '';
+        equipmentView.value = normalizeEquipmentView(equipment, runState, t);
+        detectThermalDeviceByEquipment(equipmentView.value);
+        applyLoadedTasks([task]);
+        return;
+      }
+
       const code = decodeURIComponent(options.code || '');
       if (!code) {
         throw new Error('missing code');

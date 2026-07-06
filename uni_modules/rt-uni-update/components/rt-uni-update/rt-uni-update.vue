@@ -34,6 +34,10 @@
 </template>
 
 <script>
+// #ifdef APP-HARMONY
+import { HARMONY_APP_GALLERY_URL, openHarmonyAppStore } from '@/utils/harmony-api.js';
+// #endif
+
 export default {
 	data() {
 		return {
@@ -64,9 +68,15 @@ export default {
 		if (this.data.edition_force == 0) {
 			this.cancleBtn = true;
 		}
+		// #ifdef APP-PLUS
 		plus.runtime.getProperty(plus.runtime.appid, (inf) => {
 			this.version = inf.version;
 		})
+		// #endif
+		// #ifdef APP-HARMONY
+		const base = uni.getAppBaseInfo();
+		this.version = base.appVersion || '';
+		// #endif
 	},
 
 	onBackPress() {
@@ -86,6 +96,7 @@ export default {
 		confirm() {
 			if (this.data.package_type == 0) {
 				//apk整包升级 下载地址必须以.apk结尾
+				// #ifdef APP-PLUS
 				if (this.data.edition_url.includes('.apk')) {
 					this.updateBtn = false;
 					this.cancleBtn = false;
@@ -99,11 +110,30 @@ export default {
 						delta: 1
 					});
 				}
+				// #endif
+				// #ifdef APP-HARMONY
+				this.data.edition_force = 0;
+				openHarmonyAppStore(this.data.edition_url || HARMONY_APP_GALLERY_URL);
+				uni.navigateBack({ delta: 1 });
+				// #endif
 			} else {
+				// #ifdef APP-PLUS
 				this.updateBtn = false;
 				this.cancleBtn = false;
 				//wgt资源包升级 下载地址必须以.wgt结尾
 				this.download();
+				// #endif
+				// #ifdef APP-HARMONY
+				uni.showModal({
+					title: '更新提示',
+					content: '鸿蒙暂不支持 wgt 热更新，请通过应用市场安装新版本',
+					showCancel: false,
+					success: () => {
+						openHarmonyAppStore(this.data.edition_url || HARMONY_APP_GALLERY_URL);
+						uni.navigateBack({ delta: 1 });
+					}
+				});
+				// #endif
 			}
 		},
 		download() {

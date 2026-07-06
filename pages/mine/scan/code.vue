@@ -2,6 +2,23 @@
   <view class="scan-page">
     <custom-nav-bar :title="$t('mine.scan')" :tintColor="'#fff'" class="nav-bar" />
 
+    <!-- #ifdef APP-HARMONY -->
+
+    <!-- 原生嵌入桥，Vue 文件中使用的 embed 组件是经过 uni-app 封装的，更便于使用，支持传递额外的属性和事件 -->
+    <!-- 所有 embed 组件上注册的事件均会转发到原生层 -->
+    <!-- tag	string	必填，原生组件的标签名 -->
+    <!-- options	object	可选，原生组件的属性集合，具体属性请参考原生组件 BuilderOptions 中的定义，更新时需要对 options 重新赋值 -->
+    <embed
+      v-if="harmonyEmbedReady"
+      class="harmony-scan-embed"
+      :style="harmonyEmbedStyle"
+      tag="harmony-scan-layout"
+      :options="harmonyScanOptions"
+      @scanresult="onHarmonyScanResult"
+      @scanerror="onHarmonyScanError"
+    />
+    <!-- #endif -->
+
     <view class="overlay-container">
       <view class="scan-window">
         <view class="corner corner-tl"></view>
@@ -24,26 +41,85 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { $t } from '@/locale/index.js'
+// #ifdef APP-HARMONY
+import { deviceVibrate } from '@/utils/harmony-api.js'
+// #endif
+
+// 扫码原生区域布局：与 custom-nav-bar、底部 footer + bottom-nav 对齐
+// 核心计算：避开顶部导航栏 (状态栏 + 44)；底部留出 150px 给 Vue 显示文字和按钮
+const SCAN_NAV_BAR_HEIGHT = 44
+const SCAN_BOTTOM_UI_SPACE = 150
+
+function getScanViewportLayout() {
+  const sys = uni.getSystemInfoSync()
+  const top = sys.statusBarHeight + SCAN_NAV_BAR_HEIGHT
+  const height = sys.screenHeight - top - SCAN_BOTTOM_UI_SPACE
+  const width = sys.windowWidth || sys.screenWidth
+  return { top, height, width }
+}
 
 let barcode = null
 const isReady = ref(false)
+// #ifdef APP-HARMONY
+const harmonyEmbedReady = ref(false) // 控制鸿蒙相机生命周期重建
+const harmonyScanOptions = ref({   // 相机配置
+  enableMultiMode: false,
+  enableAlbum: false,
+  embedWidthPx: 0,
+  embedHeightPx: 0,
+})
+const harmonyEmbedStyle = ref({}) // 相机样式
+// #endif
 
 onMounted(() => {
+  const { top, height, width } = getScanViewportLayout()
   // #ifdef APP-PLUS
-  const sys = uni.getSystemInfoSync()
-  // 核心计算：避开顶部导航栏 (状态栏 + 44)
-  const top = sys.statusBarHeight + 44
-  // 底部留出 150px 给 Vue 显示文字和按钮
-  const bottomSpace = 150
-  const height = sys.screenHeight - top - bottomSpace
-
   setTimeout(() => {
     createBarcode(top, height)
   }, 400)
   // #endif
+  // #ifdef APP-HARMONY
+  harmonyEmbedStyle.value = {
+    top: `${top}px`,
+    left: '0',
+    width: '100%',
+    height: `${height}px`,
+  }
+  harmonyScanOptions.value = {
+    enableMultiMode: false,
+    enableAlbum: false,
+    embedWidthPx: width,
+    embedHeightPx: height,
+  }
+  nextTick(() => {
+    harmonyEmbedReady.value = true
+  })
+  // #endif
 })
+
+// #ifdef APP-HARMONY
+/** 鸿蒙 embed 扫码成功：对齐 plus.barcode onmarked */
+function onHarmonyScanResult(e) {
+  const detail = e?.detail || {}
+  const text =
+    detail.text ||
+    (Array.isArray(detail.results) && detail.results[0]
+      ? detail.results[0].originalValue || detail.results[0].value
+      : '')
+  handleScanResult(text)
+}
+
+/** 鸿蒙 embed 初始化失败：能力缺失、权限拒绝等 */
+function onHarmonyScanError(e) {
+  const message = e?.detail?.message || '扫码不可用'
+  uni.showToast({ title: message, icon: 'none' })
+  setTimeout(() => {
+    uni.navigateBack()
+  }, 1500)
+}
+// #endif
 
 const createBarcode = (top, height) => {
   const currentWebview = getCurrentPages()[getCurrentPages().length - 1].$getAppWebview()
@@ -80,35 +156,47 @@ const closeScan = () => {
   uni.navigateBack()
 }
 
+// 扫码成功跳转
 const handleScanResult = (result) => {
   const code = String(result || '').trim()
   if (!code) return
+  // #ifdef APP-PLUS
   uni.vibrateShort()
+  // #endif
+  // #ifdef APP-HARMONY
+  deviceVibrate(15)
+  // #endif
   if (/signature/i.test(code)) {
     uni.showToast({ title: '签名流程暂未接入', icon: 'none' })
     return
   }
+  // #ifdef APP-PLUS
   if (barcode) {
     barcode.close()
     barcode = null
   }
+  // #endif
   uni.redirectTo({
     url: `/pages/mine/scan/result?code=${encodeURIComponent(code)}`
   })
 }
 
 const goQuickReport = () => {
+  // #ifdef APP-PLUS
   if (barcode) {
     barcode.close()
     barcode = null
   }
+  // #endif
   uni.redirectTo({
     url: '/pages/mine/scan/quick-report'
   })
 }
 
 onUnmounted(() => {
+  // #ifdef APP-PLUS
   if (barcode) barcode.close()
+  // #endif
 })
 </script>
 
@@ -123,6 +211,14 @@ onUnmounted(() => {
   position: relative;
   z-index: 100;
   background-color: #000;
+}
+
+/* 鸿蒙原生相机预览区域（与 APP-PLUS barcode 占位一致） */
+.harmony-scan-embed {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  z-index: 1;
 }
 
 /* 装饰层：中间的框 */

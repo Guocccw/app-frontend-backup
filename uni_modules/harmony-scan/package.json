@@ -1,0 +1,27 @@
+{
+  "id": "harmony-scan",
+  "displayName": "IMOM 鸿蒙自定义扫码",
+  "version": "1.0.0",
+  "description": "鸿蒙 Scan Kit customScan + embed 原生组件，页内嵌相机预览扫码，替代 plus.barcode（仅 App-Harmony）。参考 https://ask.dcloud.net.cn/article/42236",
+  "keywords": ["harmony", "scan", "uts", "barcode", "qrcode"],
+  "repository": "",
+  "engines": {
+    "HBuilderX": "^4.62"
+  },
+  "dcloudext": {
+    "type": "uts",
+    "declaration": {
+      "permissions": "ohos.permission.CAMERA"
+    }
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "platforms": {
+      "client": {
+        "Vue": {
+          "vue3": "y"
+        }
+      }
+    }
+  }
+}

@@ -26,6 +26,7 @@ import * as maintenance from './modules/maintenance';
 import * as hiddenDanger from './modules/hidden-danger';
 import * as repair from './modules/repair';
 import * as deviceAlarm from './modules/device-alarm';
+import * as deviceLedger from './modules/device-ledger';
 import * as statAnalysis from './modules/stat-analysis';
 import * as patrol from './modules/patrol';
 import * as inspectionTask from './modules/inspection-task';
@@ -51,6 +52,7 @@ export const API = {
   hiddenDanger,
   repair,
   deviceAlarm,
+  deviceLedger,
   statAnalysis,
   patrol,
   inspectionTask,

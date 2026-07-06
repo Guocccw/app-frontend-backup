@@ -8,7 +8,12 @@
 @import "./uni_modules/uview-plus/index.scss";
 </style>
 <script>
+// #ifdef APP-PLUS
 import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js' //引入静默更新
+// #endif
+// #ifdef APP-HARMONY
+import { HARMONY_APP_GALLERY_URL, openHarmonyAppStore } from '@/utils/harmony-api.js';
+// #endif
 import { needAuth, hasToken, hasServerConfig } from './router/permission'
 import { useConfigStore } from '@/stores/config'
 import { userInfoStore } from '@/stores/user'
@@ -200,7 +205,7 @@ export default {
     //   console.log('inf', inf.versionCode)
     //   uni.$API.common
     //     .newest({
-    //       editionType: '__UNI__D1B4CC7',
+    //       editionType: '__UNI__58C37CC',
     //       versionType: uni.getSystemInfoSync().platform, //android或者ios
     //       editionNumber: inf.versionCode // 打包时manifest设置的版本号
     //     })
@@ -247,6 +252,56 @@ export default {
     //     })
     // })
     //#endif
+
+    // #ifdef APP-HARMONY
+    // const harmonyBase = uni.getAppBaseInfo()
+    // const harmonyVersionCode = harmonyBase.appVersionCode || ''
+    // uni.$API.common
+    //   .newest({
+    //     editionType: '__UNI__58C37CC',
+    //     versionType: uni.getSystemInfoSync().osName || 'harmonyos',
+    //     editionNumber: String(harmonyVersionCode),
+    //   })
+    //   .then(response => {
+    //     console.log('版本相关：', response)
+    //     const res = response.data
+    //     //判断后台返回版本号是否大于当前应用版本号 && 是否发行 （上架应用市场时一定不能弹出更新提示）
+    //     if (Number(res.editionNumber) > Number(harmonyVersionCode) && res.editionIssue) {
+    //       // 鸿蒙不支持 wgt 热更新，引导应用市场
+    //       if (res.packageType && res.editionSilence) {
+    //         uni.showModal({
+    //           title: '更新提示',
+    //           content: '鸿蒙暂不支持 wgt 热更新，请通过应用市场安装新版本',
+    //           showCancel: false,
+    //           success: () => {
+    //             openHarmonyAppStore(HARMONY_APP_GALLERY_URL)
+    //           },
+    //         })
+    //       } else {
+    //         setTimeout(() => {
+    //           uni.navigateTo({
+    //             url:
+    //               '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update?obj=' +
+    //               JSON.stringify({
+    //                 describe: res.description,
+    //                 edition_url: HARMONY_APP_GALLERY_URL,
+    //                 edition_force: res.editionForce,
+    //                 package_type: res.packageType,
+    //                 edition_issue: res.editionIssue,
+    //                 edition_number: res.editionNumber,
+    //                 edition_name: res.editionName,
+    //                 edition_silence: res.editionSilence,
+    //               }),
+    //           })
+    //         }, 2000)
+    //       }
+    //     }
+    //   })
+    //   .catch(err => {
+    //     console.log('errr', err)
+    //     console.log(err)
+    //   })
+    // #endif
   },
   onHide: function () {
     console.log('App Hide');

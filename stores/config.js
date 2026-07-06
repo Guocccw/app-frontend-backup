@@ -169,8 +169,8 @@ export const useConfigStore = defineStore('config', () => {
     return fullBaseUrl.value;
     // #endif
 
-    // #ifdef APP-PLUS
-    // App 环境下使用动态配置的地址
+    // #ifdef APP-PLUS || APP-HARMONY
+    // App / 鸿蒙端使用动态配置的地址
     return fullBaseUrl.value;
     // #endif
 
