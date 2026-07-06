@@ -57,9 +57,12 @@
             </view>
 
             <view class="ar-field ar-field--equipment">
-              <text class="ar-field-label required">{{
-                $t('repair.repairTaskEquipment')
-              }}</text>
+              <view class="ar-field-label-row">
+                <text class="ar-required">*</text>
+                <text class="ar-field-label">{{
+                  $t('repair.repairTaskEquipment')
+                }}</text>
+              </view>
               <view class="ar-field-value-wrap">
                 <view
                   class="ar-field-select"
@@ -94,9 +97,12 @@
 
             <view class="ar-field ar-field--block">
               <view class="ar-field-block-head">
-                <text class="ar-field-label required">{{
-                  $t('repair.repairTaskMaintDesc')
-                }}</text>
+                <view class="ar-field-label-row">
+                  <text class="ar-required">*</text>
+                  <text class="ar-field-label">{{
+                    $t('repair.repairTaskMaintDesc')
+                  }}</text>
+                </view>
                 <repair-risk-control-entry @click="onRiskControl" />
               </view>
               <textarea
@@ -113,7 +119,7 @@
         </view>
 
         <!-- 维修信息 -->
-        <view class="ar-section">
+        <view class="ar-section ar-section--gap">
           <view
             class="ar-section-head"
             hover-class="ar-section-head--hover"
@@ -140,7 +146,7 @@
               :hover-stay-time="100"
               @click="openInOutPicker"
             >
-              <text class="ar-field-label required">{{
+              <text class="ar-field-label">{{
                 $t('repair.repairTaskInOut')
               }}</text>
               <view class="ar-field-right">
@@ -216,9 +222,12 @@
               :hover-stay-time="100"
               @click="onSelectMaintainer"
             >
-              <text class="ar-field-label required">{{
-                $t('repair.repairTaskMaintainer')
-              }}</text>
+              <view class="ar-field-label-row">
+                <text class="ar-required">*</text>
+                <text class="ar-field-label">{{
+                  $t('repair.repairTaskMaintainer')
+                }}</text>
+              </view>
               <view class="ar-field-right">
                 <text
                   class="ar-field-placeholder"

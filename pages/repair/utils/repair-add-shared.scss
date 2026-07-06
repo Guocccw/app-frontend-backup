@@ -185,7 +185,8 @@
 
 .ar-textarea {
   width: 100%;
-  min-height: 160rpx;
+  // min-height: 160rpx;
+  height: 160rpx;
   font-size: 28rpx;
   color: $textColor;
   line-height: 44rpx;
@@ -350,3 +351,4 @@
   color: $appLightBgColor;
   line-height: 44rpx;
 }
+
