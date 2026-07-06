@@ -47,9 +47,11 @@ function resolveAttachmentMessage(key, fallback) {
   return text && text !== key ? text : fallback;
 }
 
-/** 与老小程序 Util.previewAtt 一致 */
+/** 除图片及视频的文档预览流程说明：App 请求 kkfile → kkfile 根据 url 去拉原文件 → kkfile 转成预览页 HTML → WebView 显示*/
+
+/** 与老项目 Util.previewAtt 一致 */
 const OSS_PREVIEW_PATH = '/leapower-oss/filePreview/';
-/** 与老小程序 preViewFile → kkfile/onlinePreview 一致 */
+/** 与老项目 preViewFile → kkfile/onlinePreview 一致 */
 const KKFILE_PREVIEW_PATH = '/kkfile/onlinePreview';
 
 /** 旧版 preViewFile 可在线预览的扩展名 */
