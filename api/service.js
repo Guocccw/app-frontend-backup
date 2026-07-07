@@ -1,37 +1,28 @@
-import { $t, getStoredLanguageId } from '@/locale/index.js';
+import { $t } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
+import { getFixedProductionBaseUrl } from '@/utils/server-config';
 
 const LOGIN_PATH = '/pages/login/login';
 let isRedirectingToLogin = false;
 
-const LANGUAGE_ID_TO_I18N_LANG = {
-  zh_CN: 'zh-CN',
-  en_US: 'en-US',
-};
-
-/** 多语言请求头：App/小程序无 localStorage，须走 uni 存储 */
-function getI18nLangHeader() {
-  return LANGUAGE_ID_TO_I18N_LANG[getStoredLanguageId()] || 'zh-CN';
-}
-
 function getCodeMessage(code) {
   const codeMessageKey = {
-    200: 'common.apiSuccess',
-    201: 'common.apiCreateSuccess',
-    202: 'common.apiAsyncTask',
-    204: 'common.apiDeleteSuccess',
-    400: 'common.apiBadRequest',
-    401: 'common.apiUnauthorized',
-    403: 'common.apiForbidden',
-    404: 'common.apiNotFound',
-    406: 'common.apiUnprocessable',
-    410: 'common.apiGone',
-    422: 'common.apiValidationError',
-    500: 'common.apiServerError',
-    502: 'common.apiGatewayError',
-    503: 'common.apiUnavailable',
-    504: 'common.apiGatewayTimeout',
-    614: 'common.apiFilenameConflict',
+    200: 'common.request.apiService.8fae11',
+    201: 'common.request.apiService.1f8300',
+    202: 'common.request.apiService.db1210',
+    204: 'common.request.apiService.2c00ba',
+    400: 'common.request.apiService.8e8c26',
+    401: 'common.request.apiService.205bdd',
+    403: 'common.request.apiService.3c8c3d',
+    404: 'common.request.apiService.e69d26',
+    406: 'common.request.apiService.e7b4d8',
+    410: 'common.request.apiService.ab8149',
+    422: 'common.request.apiService.ca2946',
+    500: 'common.request.apiService.db3051',
+    502: 'common.request.apiService.970cd5',
+    503: 'common.request.apiService.bb411a',
+    504: 'common.request.apiService.604150',
+    614: 'common.request.apiService.1096df',
   };
   return codeMessageKey[code] ? $t(codeMessageKey[code]) : undefined;
 }
@@ -80,8 +71,8 @@ function rejectUnauthorized(reject, payload) {
  *
  * 根据环境返回不同的地址：
  * - H5 开发环境：使用 Vite Proxy 代理路径（/lapi）
- * - H5 生产环境：使用动态配置的 IP:端口
- * - App/小程序：使用动态配置的 IP:端口
+ * - H5 生产环境：使用代码内置外网地址
+ * - App/小程序：使用代码内置外网地址
  *
  * @returns {string} 基础 URL
  */
@@ -95,55 +86,49 @@ function getBaseUrl() {
     );
     return import.meta.env.VITE_PROXY_H5_API || '';
   }
-  // 生产环境：使用动态配置的地址
+  // 生产环境：使用固定外网地址
   try {
     const configStore = useConfigStore();
-    const dynamicUrl = configStore.fullBaseUrl;
-    if (dynamicUrl) {
-      console.log(
-        '[Request] H5 生产环境，使用动态配置的服务器地址:',
-        dynamicUrl
-      );
-      return dynamicUrl;
+    const fixedUrl = configStore.fullBaseUrl || getFixedProductionBaseUrl();
+    if (fixedUrl) {
+      console.log('[Request] H5 生产环境，使用固定外网地址:', fixedUrl);
+      return fixedUrl;
     }
   } catch (e) {
-    console.error('[Request] H5 生产环境获取动态配置失败:', e);
+    console.error('[Request] H5 生产环境获取固定外网地址失败:', e);
   }
-  return '';
+  return getFixedProductionBaseUrl();
   // #endif
 
-  // #ifdef APP-PLUS || APP-HARMONY
-  // App / 鸿蒙：使用登录后动态配置的服务器地址（APP-PLUS 不匹配鸿蒙，须并列编译）
+  // #ifdef APP-PLUS
+  // App 环境下使用固定外网地址，区分 Android 内网调试包。
   try {
     const configStore = useConfigStore();
-    const dynamicUrl = configStore.fullBaseUrl;
-    if (dynamicUrl) {
-      console.log('[Request] App 环境，使用动态配置的服务器地址:', dynamicUrl);
-      return dynamicUrl;
+    const fixedUrl = configStore.fullBaseUrl || getFixedProductionBaseUrl();
+    if (fixedUrl) {
+      console.log('[Request] App 环境，使用固定外网地址:', fixedUrl);
+      return fixedUrl;
     }
-    console.warn('[Request] App 环境，服务器地址未配置，fullBaseUrl 为空');
+    console.warn('[Request] App 环境，固定外网地址为空');
   } catch (e) {
-    console.error('[Request] App 环境获取动态配置失败:', e);
+    console.error('[Request] App 环境获取固定外网地址失败:', e);
   }
-  return '';
+  return getFixedProductionBaseUrl();
   // #endif
 
   // #ifdef MP-WEIXIN
-  // 微信小程序环境下使用动态配置的地址
+  // 微信小程序环境下使用固定外网地址
   try {
     const configStore = useConfigStore();
-    const dynamicUrl = configStore.fullBaseUrl;
-    if (dynamicUrl) {
-      console.log(
-        '[Request] 微信小程序环境，使用动态配置的服务器地址:',
-        dynamicUrl
-      );
-      return dynamicUrl;
+    const fixedUrl = configStore.fullBaseUrl || getFixedProductionBaseUrl();
+    if (fixedUrl) {
+      console.log('[Request] 微信小程序环境，使用固定外网地址:', fixedUrl);
+      return fixedUrl;
     }
   } catch (e) {
-    console.error('[Request] 微信小程序环境获取动态配置失败:', e);
+    console.error('[Request] 微信小程序环境获取固定外网地址失败:', e);
   }
-  return '';
+  return getFixedProductionBaseUrl();
   // #endif
 
   // 默认返回空字符串
@@ -174,7 +159,7 @@ export function fetch(options) {
   // #ifndef H5
   if (!BASE_URL) {
     console.warn('[Request] 服务器地址未配置，跳过请求:', options.url);
-    return Promise.reject(new Error($t('common.apiServerNotConfigured')));
+    return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
   }
   // #endif
 
@@ -190,22 +175,16 @@ export function fetch(options) {
     if (method === 'POST' && Array.isArray(requestData)) {
       requestData = JSON.stringify(requestData);
     }
-    const i18nLang = getI18nLangHeader();
     const requestHeader = {
       'Terminal-Type': 'APP',
       'Content-Type': ContentType,
       ...(token ? { Authentication: token } : {}),
       ...(options?.settings?.header || {}),
-      'Accept-Language': i18nLang,
-      'i18n-lang': i18nLang,
-
       // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
       // 'X-Solution-Id': uni.getStorageSync('solutionId')
     };
     const acceptLanguage =
-      requestHeader['Accept-Language'] ||
-      requestHeader['accept-language'] ||
-      '未设置';
+      requestHeader['Accept-Language'] || requestHeader['accept-language'] || '未设置';
     console.log('[Request] Accept-Language:', acceptLanguage, options.url);
 
     uni.request({
@@ -236,16 +215,10 @@ export function fetch(options) {
           return;
         }
 
-        let resData = res.data;
-        if (typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())) {
-          try {
-            resData = JSON.parse(res.data);
-          } catch (error) {
-            console.warn('[Request] JSON parse failed', options.url, error);
-            reject(error);
-            return;
-          }
-        }
+        const resData =
+          typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())
+            ? JSON.parse(res.data)
+            : res.data;
         if (
           (resData === '' || resData === null || resData === undefined) &&
           res.statusCode >= 200 &&
@@ -255,15 +228,11 @@ export function fetch(options) {
           return;
         }
 
-        // App 端 res.data 可能仍是字符串，统一回传已解析对象，避免业务侧 unwrap 失败
-        if (resData?.status === 'success') {
-          resolve(resData);
+        if (resData.status === 'success') {
+          resolve(res.data);
           return;
         }
-        if (
-          Number(resData?.code) === 401 ||
-          Number(resData?.statusCode) === 401
-        ) {
+        if (Number(resData?.code) === 401 || Number(resData?.statusCode) === 401) {
           rejectUnauthorized(reject, resData);
           return;
         }
@@ -271,11 +240,7 @@ export function fetch(options) {
       },
       fail: err => {
         console.log(BASE_URL + options.url);
-        uni.showToast({
-          title: $t('common.apiRequestException'),
-          icon: 'none',
-          duration: 3000,
-        });
+        uni.showToast({ title: $t('common.request.apiService.ae6fb7'), icon: 'none', duration: 3000 });
         console.log('[Request] request failed', err);
         reject(err);
       },
@@ -300,12 +265,10 @@ export function uploadFile(options) {
     if (!options?.settings?.hideLoading) {
       uni.hideLoading();
     }
-    return Promise.reject(new Error($t('common.apiServerNotConfigured')));
+    return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
   }
   return new Promise((resolve, reject) => {
-    const uploadFiles = Array.isArray(options?.data?.files)
-      ? options.data.files
-      : [];
+    const uploadFiles = Array.isArray(options?.data?.files) ? options.data.files : [];
     if (!options?.data?.filePath && !uploadFiles.length) {
       if (!options?.settings?.hideLoading) {
         uni.hideLoading();
@@ -370,7 +333,7 @@ export function uploadFile(options) {
           }
         } else {
           uni.showToast({
-            title: $t('common.apiRequestException'),
+            title: $t('common.request.apiService.ae6fb7'),
             icon: 'none',
             duration: 3000,
           });
@@ -378,11 +341,7 @@ export function uploadFile(options) {
         }
       },
       fail: err => {
-        uni.showToast({
-          title: $t('common.apiRequestException'),
-          icon: 'none',
-          duration: 3000,
-        });
+        uni.showToast({ title: $t('common.request.apiService.ae6fb7'), icon: 'none', duration: 3000 });
         reject(err);
       },
     });
