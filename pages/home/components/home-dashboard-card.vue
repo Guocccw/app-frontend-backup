@@ -3,7 +3,11 @@
     <view class="dashboard-card">
       <view class="dashboard-header">
         <view class="dashboard-title-group">
-          <image class="dashboard-robot" src="/static/image/home/rabote.png" mode="aspectFit"></image>
+          <image
+            class="dashboard-robot"
+            src="/static/image/home/rabote.png"
+            mode="aspectFit"
+          ></image>
           <view class="title-wrap" @click="onOpenDashboardDrawer">
             <text class="title-text">{{ dashboardTitle }}</text>
             <text class="title-arrow">▼</text>
@@ -16,30 +20,36 @@
       </view>
       <view class="main-metrics">
         <view class="metric-item" v-for="item in mainMetrics" :key="item.key">
-          <text class="metric-label">{{ resolveMetricLabel(item) }}</text>
-          <text class="metric-value">{{ item.value }}</text>
+          <view class="metric-label">{{ resolveMetricLabel(item) }}</view>
+          <view class="metric-value">{{ item.value }}</view>
         </view>
       </view>
 
       <view class="extra-metrics-wrap">
         <view class="extra-metrics">
-          <view class="extra-item" v-for="item in extraMetrics" :key="item.key">
-            <text class="extra-label">{{ resolveMetricLabel(item) }}</text>
-            <text class="extra-value">{{ item.value }}</text>
+          <view
+            class="extra-row"
+            v-for="(row, rowIndex) in extraMetricRows"
+            :key="rowIndex"
+          >
+            <view class="extra-item" v-for="item in row" :key="item.key">
+              <view class="extra-label">{{ resolveMetricLabel(item) }}</view>
+              <view class="extra-value">{{ item.value }}</view>
+            </view>
           </view>
         </view>
       </view>
     </view>
-
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { $t } from '@/locale';
 
 const emit = defineEmits(['open-dashboard-drawer']);
 
-defineProps({
+const props = defineProps({
   dashboardTitle: {
     type: String,
     default: '',
@@ -52,6 +62,15 @@ defineProps({
     type: Array,
     default: () => [],
   },
+});
+
+const extraMetricRows = computed(() => {
+  const rows = [];
+  const list = Array.isArray(props.extraMetrics) ? props.extraMetrics : [];
+  for (let i = 0; i < list.length; i += 2) {
+    rows.push(list.slice(i, i + 2));
+  }
+  return rows;
 });
 
 const onOpenDashboardDrawer = () => {
@@ -140,6 +159,7 @@ const resolveMetricLabel = item => {
   margin-top: 20rpx;
   display: flex;
   align-items: flex-start;
+  min-height: 92rpx;
 }
 
 .metric-item {
@@ -171,9 +191,9 @@ const resolveMetricLabel = item => {
 }
 
 .metric-value {
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   color: $appLightBgColor;
-  font-size: 40rpx;
+  font-size: 38rpx;
   font-weight: 600;
   font-family: 'DIN';
   white-space: nowrap;
@@ -187,37 +207,43 @@ const resolveMetricLabel = item => {
 }
 
 .extra-metrics {
-  margin-top: 60rpx;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 36rpx;
-  row-gap: 42rpx;
+  // App 端展开指标使用显式行结构，避免 grid/flex-wrap 高度差异导致上下叠加。
+  margin-top: 34rpx;
+  display: flex;
+  flex-direction: column;
 }
 
-.extra-item {
-  width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 130rpx;
-  column-gap: 8rpx;
+.extra-row {
+  min-height: 30rpx;
+  margin-bottom: 18rpx;
+  display: flex;
   align-items: center;
 }
 
-.extra-item:nth-child(odd) {
-  justify-self: stretch;
-  text-align: left;
+.extra-row:last-child {
+  margin-bottom: 0;
 }
 
-.extra-item:nth-child(even) {
-  justify-self: stretch;
-  text-align: left;
+.extra-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-right: 18rpx;
+}
+
+.extra-item + .extra-item {
+  padding-right: 0;
+  padding-left: 18rpx;
 }
 
 .extra-label {
   color: rgba(255, 255, 255, 0.75);
-  font-size: 24rpx;
-  line-height: 30rpx;
+  font-size: 22rpx;
+  line-height: 28rpx;
   white-space: nowrap;
-  display: block;
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -225,10 +251,11 @@ const resolveMetricLabel = item => {
 
 .extra-value {
   color: $appLightBgColor;
-  font-size: 28rpx;
-  line-height: 32rpx;
+  font-size: 26rpx;
+  line-height: 30rpx;
   font-weight: 500;
   white-space: nowrap;
-  display: block;
+  flex: 0 0 100rpx;
+  text-align: right;
 }
 </style>
