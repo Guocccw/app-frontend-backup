@@ -10,16 +10,27 @@ function isZeroCssValue(value) {
   return !value || value === '0' || value === '0px' || value === '0rpx';
 }
 
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import postcss from 'postcss';
-
 function prefixSelector(selector, prefix) {
   if (!prefix) return selector;
   return selector
     .split(',')
     .map(item => `${prefix} ${item.trim()}`)
     .join(', ');
+}
+
+/** 按 uni-app 编译平台返回 flex-gap PostCSS 插件参数 */
+export function resolveFlexGapPostcssOptions() {
+  const platform = process.env.UNI_PLATFORM || '';
+  const isAppPlus = platform === 'app' || platform === 'app-plus' || platform === 'app-harmony';
+  if (isAppPlus) {
+    // App WebView 无 document，无法挂载 .no-flex-gap；编译期直接输出无前缀 margin 兜底
+    return {
+      assumeFlexForGapOnly: true,
+      selectorPrefix: '',
+      resetGap: true,
+    };
+  }
+  return {};
 }
 
 export function flexGapFallbackPostcssPlugin(options = {}) {
@@ -32,6 +43,11 @@ export function flexGapFallbackPostcssPlugin(options = {}) {
   return {
     postcssPlugin: 'flex-gap-fallback',
     Rule(rule) {
+      // 跳过已生成的 gap 兜底规则，避免重复插入破坏 CSS 结构
+      if (/> \*(\s*\+\s*\*)?/.test(rule.selector)) {
+        return;
+      }
+
       let display = '';
       let direction = 'row';
       let wrap = 'nowrap';
@@ -136,71 +152,3 @@ export function flexGapFallbackPostcssPlugin(options = {}) {
 }
 
 flexGapFallbackPostcssPlugin.postcss = true;
-
-async function listCssFiles(dir) {
-  const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
-  const files = await Promise.all(entries.map(async entry => {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) return listCssFiles(fullPath);
-    return entry.isFile() && entry.name.endsWith('.css') ? [fullPath] : [];
-  }));
-  return files.flat();
-}
-
-async function listAppPlusOutputDirs(root) {
-  const unpackageDir = path.join(root, 'unpackage');
-  const dirs = [];
-
-  async function walk(dir) {
-    const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => []);
-    const normalized = dir.replace(/\\/g, '/');
-    const isAppPlusOutput = /\/app-plus$/.test(normalized) || /\/cache\/wgt\/[^/]+$/.test(normalized) || /\/resources\/[^/]+\/www$/.test(normalized);
-    if (isAppPlusOutput && entries.some(entry => entry.isFile() && entry.name === 'app.css')) {
-      dirs.push(dir);
-    }
-    await Promise.all(entries.map(entry => {
-      if (!entry.isDirectory()) return null;
-      return walk(path.join(dir, entry.name));
-    }));
-  }
-
-  await walk(unpackageDir);
-  return dirs;
-}
-
-export function appPlusFlexGapFallbackVitePlugin(root) {
-  return {
-    name: 'app-plus-flex-gap-fallback',
-    apply: 'build',
-    async closeBundle() {
-      const targets = await listAppPlusOutputDirs(root);
-      let fileCount = 0;
-      let ruleCount = 0;
-
-      for (const target of targets) {
-        const cssFiles = await listCssFiles(target);
-        for (const file of cssFiles) {
-          const css = await fs.readFile(file, 'utf8');
-          const stats = { count: 0 };
-          const result = await postcss([
-            flexGapFallbackPostcssPlugin({
-              assumeFlexForGapOnly: true,
-              selectorPrefix: '',
-              resetGap: true,
-              stats,
-            }),
-          ]).process(css, { from: file, to: file });
-          if (stats.count > 0 && result.css !== css) {
-            await fs.writeFile(file, result.css);
-            fileCount += 1;
-            ruleCount += stats.count;
-          }
-        }
-      }
-
-      if (ruleCount > 0) {
-        console.log(`[flex-gap-fallback] app-plus patched ${ruleCount} rules in ${fileCount} css files`);
-      }
-    },
-  };
-}
