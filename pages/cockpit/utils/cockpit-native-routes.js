@@ -34,8 +34,8 @@ export function navigateNativeCockpit(id) {
     return true;
   }
 
-  // 生产能源驾驶舱为 tabBar 页，需 switchTab
-  if (id === NATIVE_COCKPIT_IDS.energy) {
+  // 综合管理驾驶舱为 tabBar 页，需 switchTab
+  if (id === NATIVE_COCKPIT_IDS.composite) {
     uni.switchTab({ url: route });
     return true;
   }

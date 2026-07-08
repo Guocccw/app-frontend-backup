@@ -75,7 +75,7 @@ const tabList = computed(() => [
     isMidButton: true,
   },
   {
-    pagePath: '/pages/cockpit/cockpit-energy',
+    pagePath: '/pages/cockpit/cockpit',
     text: t('common.cockpit'),
     icon: '/static/image/tabbar/cockpit.png',
     selectedIcon: '/static/image/tabbar/cockpit-active.png',

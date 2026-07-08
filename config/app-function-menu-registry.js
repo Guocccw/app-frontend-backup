@@ -260,3 +260,4 @@ export function enrichDeskMenuFeatureItem(item, t) {
     appNavigateUrl,
   };
 }
+

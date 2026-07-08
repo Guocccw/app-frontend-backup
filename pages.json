@@ -776,7 +776,7 @@
         "text": "待办"
       },
       {
-        "pagePath": "pages/cockpit/cockpit-energy",
+        "pagePath": "pages/cockpit/cockpit",
         "iconPath": "static/image/tabbar/cockpit.png",
         "selectedIconPath": "static/image/tabbar/cockpit-active.png",
         "text": "驾驶舱"

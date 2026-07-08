@@ -42,7 +42,10 @@ export function useHiddenDangerList(orgId) {
   const pageSize = HIDDEN_DANGER_LIST_PAGE_SIZE;
 
   const statusOptions = createHiddenDangerStatusFilterOptions();
-  const showCreateFab = computed(() => true);
+  /** 仅「已发起」Tab 展示右下角新增按钮，与 UI 稿一致 */
+  const showCreateFab = computed(
+    () => activeTabKey.value === 'inewlyCreatedNum'
+  );
 
   const isDraftStatusActive = value => {
     if (value === 'all') {
