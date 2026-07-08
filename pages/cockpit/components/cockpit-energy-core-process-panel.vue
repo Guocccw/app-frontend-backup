@@ -1,7 +1,7 @@
 <template>
   <view class="ck-energy-core">
     <cockpit-period-tabs
-      block
+      variant="process"
       :tabs="processTabs"
       :active-key="activeProcess"
       @update:active-key="onProcessChange"
@@ -42,7 +42,6 @@ import {
   cloneChartOption,
   createDualLineAreaOption,
   createOperationGaugeOption,
-  createPeakValleyDonutOption,
   createSingleLineAreaOption,
 } from '../composables/use-cockpit-energy-core-charts.js';
 
@@ -77,22 +76,11 @@ const buildChartFromConfig = (chartConfig, section) => {
   }
 
   if (section.layout === 'peakValley') {
-    return createPeakValleyDonutOption({
-      totalValue: section.donut.totalValue,
-      centerLabel: t(section.donut.centerLabelKey || 'cockpit.peakTotalFee'),
-      segments: section.donut.segments.map(item => ({
-        name: item.key,
-        value: item.value,
-        color: item.color,
-      })),
-    });
+    return null;
   }
 
   if (section.layout === 'operationGauge') {
-    return createOperationGaugeOption(
-      section.gauge?.percent,
-      t(section.gauge?.labelKey || 'cockpit.energyRawMealGaugeLabel')
-    );
+    return createOperationGaugeOption(section.gauge?.percent);
   }
 
   if (chartConfig.type === 'single') {

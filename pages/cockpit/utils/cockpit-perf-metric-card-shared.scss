@@ -103,6 +103,12 @@
 
 .ck-perf-metric-grid--col-3 .ck-perf-metric-card {
   width: calc((100% - 24rpx) / 3);
+  min-height: 136rpx;
+}
+
+.ck-perf-metric-grid--col-3 .ck-perf-metric-card__value {
+  font-size: 32rpx;
+  line-height: 42rpx;
 }
 
 .ck-perf-metric-grid--stack .ck-perf-metric-card,

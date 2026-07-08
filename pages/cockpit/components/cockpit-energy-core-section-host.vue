@@ -1,18 +1,24 @@
 <template>
   <view class="ck-energy-core-section">
-    <view class="ck-energy-core-section__inner">
-      <text class="ck-energy-core-section__title">{{ title }}</text>
-
+    <cockpit-panel-card
+      :title="title"
+      :variant="panelVariant"
+      :deco="panelDeco"
+      :block="false"
+    >
       <template v-if="section.layout === 'metricRow3'">
         <cockpit-perf-metric-grid
           :metrics="section.metrics"
           :columns="3"
           compare-direction="column"
         />
-        <view v-if="chartLegend" class="ck-energy-core-section__legend">
+        <view
+          v-if="chartLegend"
+          class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
+        >
           <view class="ck-energy-core-section__legend-item">
             <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--orange"
+              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--orange ck-energy-core-section__legend-dot--hollow"
             />
             <text class="ck-energy-core-section__legend-txt">{{
               $t(chartLegend.legendAKey)
@@ -20,7 +26,7 @@
           </view>
           <view class="ck-energy-core-section__legend-item">
             <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue"
+              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue ck-energy-core-section__legend-dot--hollow"
             />
             <text class="ck-energy-core-section__legend-txt">{{
               $t(chartLegend.legendBKey)
@@ -56,10 +62,13 @@
             <text class="ck-energy-output-sub__value">{{ item.value }}</text>
           </view>
         </view>
-        <view v-if="chartLegend" class="ck-energy-core-section__legend">
+        <view
+          v-if="chartLegend"
+          class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
+        >
           <view class="ck-energy-core-section__legend-item">
             <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue"
+              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue ck-energy-core-section__legend-dot--hollow"
             />
             <text class="ck-energy-core-section__legend-txt">{{
               $t(chartLegend.legendKey)
@@ -74,7 +83,12 @@
       <template v-else-if="section.layout === 'peakValley'">
         <view class="ck-energy-peak">
           <view class="ck-energy-peak__chart">
-            <app-echart :option="chartOption" />
+            <stat-donut-chart
+              :segments="peakDonutChartSegments"
+              :center-title="$t(section.donut.centerLabelKey)"
+              :center-value="section.donut.totalValue"
+              size="240rpx"
+            />
           </view>
           <view class="ck-energy-peak__legend">
             <view
@@ -110,16 +124,24 @@
 
       <template v-else-if="section.layout === 'operationGauge'">
         <view class="ck-energy-operation">
-          <view class="ck-energy-gauge-wrap">
-            <app-echart :option="chartOption" />
-          </view>
-          <view class="ck-energy-operation__metrics">
-            <cockpit-perf-metric-grid
-              :metrics="section.metrics"
-              :columns="1"
-              direction="column"
+          <view class="ck-energy-operation__gauge">
+            <app-echart
+              class="ck-energy-operation__gauge-chart"
+              :option="chartOption"
             />
+            <view class="ck-energy-operation__gauge-text">
+              <text class="ck-energy-operation__gauge-value">{{
+                formatGaugePercent(section.gauge?.percent)
+              }}</text>
+              <text class="ck-energy-operation__gauge-label">{{
+                $t(section.gauge?.labelKey || 'cockpit.energyRawMealGaugeLabel')
+              }}</text>
+            </view>
           </view>
+          <cockpit-perf-metric-grid
+            :metrics="section.metrics"
+            :columns="2"
+          />
         </view>
       </template>
 
@@ -155,17 +177,21 @@
           <app-echart :option="chartOption" />
         </view>
       </template>
-    </view>
+    </cockpit-panel-card>
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import AppEchart from '@/components/app-echart/app-echart.vue';
+import StatDonutChart from '@/pages/stat-analysis/components/stat-donut-chart.vue';
+import CockpitPanelCard from './cockpit-panel-card.vue';
 import CockpitPerfMetricGrid from './cockpit-perf-metric-grid.vue';
 import CockpitEnergyCoreCompare from './cockpit-energy-core-compare.vue';
 import CockpitPeriodTabs from './cockpit-period-tabs.vue';
 
-defineProps({
+const props = defineProps({
   title: {
     type: String,
     default: '',
@@ -189,6 +215,46 @@ defineProps({
 });
 
 const emit = defineEmits(['update:activeChartKey']);
+
+const { t } = useI18n();
+
+/** 峰尖谷平环图：复用统计分析 buildDonutChartOption，扇区顺序与 UI 稿一致 */
+const peakDonutChartSegments = computed(() => {
+  const donut = props.section.donut;
+  if (!donut?.segments?.length) return [];
+
+  const segmentMap = Object.fromEntries(
+    donut.segments.map(item => [item.key, item])
+  );
+  const order =
+    donut.chartSegmentOrder || donut.segments.map(item => item.key);
+
+  return order
+    .map(key => segmentMap[key])
+    .filter(Boolean)
+    .map(item => ({
+      key: item.key,
+      label: t(item.labelKey),
+      value: Number(item.value),
+      color: item.color,
+    }));
+});
+
+/** 与 perf-metric-section 一致：gradient + deco 或 plain 白底 */
+const panelVariant = computed(() =>
+  props.section.shell === 'gradient' ? 'gradient' : 'plain'
+);
+
+const panelDeco = computed(() =>
+  props.section.showDeco ? 'image' : 'none'
+);
+
+/** 运转率百分比展示，与能源运行报告卡片一致 */
+const formatGaugePercent = percent => {
+  const num = Number(percent);
+  if (Number.isNaN(num)) return '--';
+  return `${num}%`;
+};
 
 const onToggleChange = key => {
   emit('update:activeChartKey', key);

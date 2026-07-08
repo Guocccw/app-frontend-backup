@@ -176,128 +176,66 @@ export function createSingleLineAreaOption({
   };
 }
 
-export function createPeakValleyDonutOption({
-  segments = [],
-  totalValue = '52.00',
-  centerLabel = '',
-}) {
-  return {
-    color: segments.map(item => item.color),
-    series: [
-      {
-        type: 'pie',
-        radius: ['58%', '78%'],
-        center: ['50%', '50%'],
-        silent: true,
-        label: {
-          show: true,
-          position: 'center',
-          formatter: `{a|${centerLabel}}\n{b|${totalValue}}`,
-          rich: {
-            a: {
-              fontSize: 11,
-              color: '#999999',
-              lineHeight: 18,
-            },
-            b: {
-              fontSize: 16,
-              fontWeight: 'bold',
-              color: '#2F2F2F',
-              lineHeight: 22,
-            },
-          },
-        },
-        labelLine: { show: false },
-        data: segments.map(item => ({
-          value: item.value,
-          name: item.name,
-          itemStyle: { color: item.color },
-        })),
-      },
-    ],
-  };
-}
-
-export function createOperationGaugeOption(percent = 83.3, label = '') {
+export function createOperationGaugeOption(percent = 83.3) {
   const safePercent = Math.max(0, Math.min(100, Number(percent) || 0));
+  const remainPercent = Math.max(0, 100 - safePercent);
+
+  // 参考 pages/energy/composables/useEnergyRunningReportCharts.js：
+  // 内圈 gauge 刻度 + 外圈 pie 半环进度；center/radius 与能源运行报告同比例，便于 DOM 文案对齐底部
   return {
+    animation: false,
+    backgroundColor: 'transparent',
     series: [
       {
         type: 'gauge',
+        radius: '118%',
+        center: ['50%', '90%'],
         startAngle: 180,
         endAngle: 0,
         min: 0,
         max: 100,
-        radius: '96%',
-        center: ['50%', '80%'],
-        progress: {
-          show: true,
-          width: 18,
-          roundCap: true,
-          itemStyle: {
-            color: {
-              type: 'linear',
-              x: 0,
-              y: 0,
-              x2: 1,
-              y2: 0,
-              colorStops: [
-                { offset: 0, color: '#3d8bff' },
-                { offset: 1, color: '#006fff' },
-              ],
-            },
-          },
-        },
+        splitNumber: 10,
+        silent: true,
+        axisLine: { show: false },
+        progress: { show: false },
         pointer: { show: false },
-        axisLine: {
-          roundCap: true,
-          lineStyle: {
-            width: 18,
-            color: [[1, 'rgba(0, 111, 255, 0.1)']],
-          },
-        },
+        anchor: { show: false },
+        axisLabel: { show: false },
         axisTick: {
           show: true,
-          splitNumber: 24,
-          distance: -24,
-          length: 4,
-          lineStyle: {
-            color: 'rgba(160, 178, 200, 0.5)',
-            width: 1,
-          },
+          splitNumber: 4,
+          length: 7,
+          distance: -18,
+          lineStyle: { color: '#c6d0dc', width: 1 },
         },
         splitLine: {
           show: true,
-          distance: -24,
-          length: 8,
-          lineStyle: {
-            color: 'rgba(160, 178, 200, 0.38)',
-            width: 1,
-          },
+          length: 12,
+          distance: -18,
+          lineStyle: { color: '#9aa8b5', width: 1.5 },
         },
-        splitNumber: 8,
-        axisLabel: { show: false },
         title: { show: false },
-        detail: {
-          valueAnimation: false,
-          offsetCenter: [0, '-8%'],
-          formatter: `{val|${safePercent}%}\n{lbl|${label}}`,
-          rich: {
-            val: {
-              fontSize: 22,
-              fontWeight: 'bold',
-              color: '#2F2F2F',
-              lineHeight: 30,
-            },
-            lbl: {
-              fontSize: 11,
-              color: '#999999',
-              lineHeight: 18,
-              fontWeight: 'normal',
-            },
+        detail: { show: false },
+        data: [{ value: 0 }],
+      },
+      {
+        type: 'pie',
+        radius: ['135%', '155%'],
+        center: ['50%', '90%'],
+        startAngle: 180,
+        clockwise: true,
+        silent: true,
+        avoidLabelOverlap: false,
+        label: { show: false },
+        labelLine: { show: false },
+        data: [
+          { value: safePercent, itemStyle: { color: '#4A86F7' } },
+          {
+            value: remainPercent,
+            itemStyle: { color: 'rgba(0, 111, 255, 0.12)' },
           },
-        },
-        data: [{ value: safePercent }],
+          { value: 100, itemStyle: { color: 'transparent' } },
+        ],
       },
     ],
   };

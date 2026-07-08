@@ -45,7 +45,12 @@ const props = defineProps({
     type: String,
     default: 'default',
   },
-  /** 是否均分铺满容器宽度 */
+  /** capsule 胶囊分段（今日/昨日/本月）| process 工序独立按钮 */
+  variant: {
+    type: String,
+    default: 'capsule',
+  },
+  /** 是否均分铺满容器宽度（capsule 模式） */
   block: {
     type: Boolean,
     default: false,
@@ -66,8 +71,9 @@ const resolvedActiveKey = computed(() => {
 });
 
 const rootClass = computed(() => ({
-  'ck-period-tabs--compact': props.size === 'compact',
-  'ck-period-tabs--block': props.block,
+  'ck-period-tabs--compact': props.size === 'compact' && props.variant === 'capsule',
+  'ck-period-tabs--block': props.block && props.variant === 'capsule',
+  'ck-period-tabs--process': props.variant === 'process',
 }));
 
 const getTabLabel = tab => {
