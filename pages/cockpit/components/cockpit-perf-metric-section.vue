@@ -2,8 +2,9 @@
   <cockpit-panel-card
     :title="title"
     :title-key="titleKey"
-    variant="gradient"
-    :deco="showDeco ? 'chart' : 'none'"
+    :variant="showDeco ? 'gradient' : 'plain'"
+    :deco="showDeco ? 'image' : 'none'"
+    :deco-image="decoImage"
   >
     <cockpit-perf-metric-grid :metrics="metrics" :columns="2" />
   </cockpit-panel-card>
@@ -12,6 +13,7 @@
 <script setup>
 import CockpitPanelCard from './cockpit-panel-card.vue';
 import CockpitPerfMetricGrid from './cockpit-perf-metric-grid.vue';
+import { COCKPIT_ASSETS } from '../utils/cockpit-assets.js';
 
 defineProps({
   title: {
@@ -26,9 +28,15 @@ defineProps({
     type: Array,
     default: () => [],
   },
+  /** 是否显示右上角装饰切图 */
   showDeco: {
     type: Boolean,
     default: false,
+  },
+  /** 右上角装饰切图，默认与生产经营数据一致 */
+  decoImage: {
+    type: String,
+    default: COCKPIT_ASSETS.metricDeco,
   },
 });
 </script>

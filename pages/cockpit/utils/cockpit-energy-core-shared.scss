@@ -3,36 +3,8 @@
   box-sizing: border-box;
 }
 
-.ck-energy-core__process-tabs {
-  display: flex;
-  flex-direction: row;
-  gap: 12rpx;
+.ck-energy-core .ck-period-tabs {
   margin-bottom: 20rpx;
-}
-
-.ck-energy-core__process-tab {
-  flex: 1;
-  height: 56rpx;
-  border-radius: 28rpx;
-  background: rgba(255, 255, 255, 0.72);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ck-energy-core__process-tab--active {
-  background: $mainColor;
-}
-
-.ck-energy-core__process-tab-txt {
-  font-size: 24rpx;
-  color: $selectColor;
-  line-height: 34rpx;
-}
-
-.ck-energy-core__process-tab--active .ck-energy-core__process-tab-txt {
-  color: #ffffff;
-  font-weight: 600;
 }
 
 .ck-energy-core__banner {
@@ -77,32 +49,8 @@
   line-height: 42rpx;
 }
 
-.ck-energy-core-section__toggle {
-  display: flex;
-  flex-direction: row;
-  gap: 12rpx;
+.ck-energy-core-section__toggle-wrap {
   margin: 20rpx 0 12rpx;
-}
-
-.ck-energy-core-section__toggle-item {
-  padding: 8rpx 20rpx;
-  border-radius: 24rpx;
-  background: #f3f7fc;
-}
-
-.ck-energy-core-section__toggle-item--active {
-  background: rgba(0, 111, 255, 0.12);
-}
-
-.ck-energy-core-section__toggle-txt {
-  font-size: 24rpx;
-  color: $selectColor;
-  line-height: 34rpx;
-}
-
-.ck-energy-core-section__toggle-item--active .ck-energy-core-section__toggle-txt {
-  color: $mainColor;
-  font-weight: 600;
 }
 
 .ck-energy-core-section__legend {

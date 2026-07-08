@@ -49,23 +49,10 @@
       <view class="ck-header__filter-row">
         <slot name="filter-row">
           <view class="ck-header__period-row">
-            <view class="ck-header__period-tabs">
-              <view
-                v-for="tab in periodTabs"
-                :key="tab.key"
-                class="ck-header__period-tab"
-                :class="{
-                  'ck-header__period-tab--active': activePeriod === tab.key,
-                }"
-                hover-class="ck-header__period-tab--hover"
-                :hover-stay-time="100"
-                @click="onPeriodChange(tab.key)"
-              >
-                <text class="ck-header__period-tab-txt">{{
-                  $t(tab.labelKey)
-                }}</text>
-              </view>
-            </view>
+            <cockpit-period-tabs
+              :active-period="activePeriod"
+              @update:active-period="onPeriodChange"
+            />
           </view>
         </slot>
       </view>
@@ -80,7 +67,7 @@
 <script setup>
 import { computed } from 'vue';
 import { COCKPIT_ASSETS } from '../utils/cockpit-assets.js';
-import { COCKPIT_PERIOD_TABS } from '../utils/cockpit-dashboard-mock.js';
+import CockpitPeriodTabs from './cockpit-period-tabs.vue';
 
 const emit = defineEmits([
   'update:activePeriod',
@@ -102,8 +89,6 @@ const props = defineProps({
     default: 'today',
   },
 });
-
-const periodTabs = COCKPIT_PERIOD_TABS;
 
 /** 标题前两字单独加渐变下划线，与 UI 稿「综合」装饰线一致 */
 const titlePrefix = computed(() =>

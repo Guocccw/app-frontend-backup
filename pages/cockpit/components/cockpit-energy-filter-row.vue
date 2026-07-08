@@ -19,28 +19,16 @@
         />
       </view>
     </view>
-    <view class="ck-energy-header__period-tabs">
-      <view
-        v-for="tab in periodTabs"
-        :key="tab.key"
-        class="ck-energy-header__period-tab"
-        :class="{
-          'ck-energy-header__period-tab--active': activePeriod === tab.key,
-        }"
-        hover-class="ck-energy-header__period-tab--hover"
-        :hover-stay-time="100"
-        @click="onPeriodChange(tab.key)"
-      >
-        <text class="ck-energy-header__period-tab-txt">{{
-          $t(tab.labelKey)
-        }}</text>
-      </view>
-    </view>
+    <cockpit-period-tabs
+      size="compact"
+      :active-period="activePeriod"
+      @update:active-period="onPeriodChange"
+    />
   </view>
 </template>
 
 <script setup>
-import { COCKPIT_PERIOD_TABS } from '../utils/cockpit-dashboard-mock.js';
+import CockpitPeriodTabs from './cockpit-period-tabs.vue';
 import { ENERGY_SECTION_TABS } from '../utils/cockpit-energy-mock.js';
 
 const emit = defineEmits(['update:activePeriod', 'update:activeSection']);
@@ -56,7 +44,6 @@ defineProps({
   },
 });
 
-const periodTabs = COCKPIT_PERIOD_TABS;
 const sectionTabs = ENERGY_SECTION_TABS;
 
 const onPeriodChange = key => {

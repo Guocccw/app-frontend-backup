@@ -147,46 +147,6 @@
   margin-bottom: 20rpx;
 }
 
-.ck-header__period-tabs {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  padding: 4rpx;
-  border-radius: 28rpx;
-  background-color: rgba($mainColor, 0.1);
-}
-
-.ck-header__period-tab {
-  min-width: 88rpx;
-  height: 48rpx;
-  padding: 0 20rpx;
-  border-radius: 24rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.ck-header__period-tab--active {
-  background-color: $mainColor;
-  box-shadow: 0 4rpx 12rpx rgba(0, 111, 255, 0.24);
-}
-
-.ck-header__period-tab--hover {
-  opacity: 0.92;
-}
-
-.ck-header__period-tab-txt {
-  font-size: 24rpx;
-  color: $selectColor;
-  line-height: 34rpx;
-}
-
-.ck-header__period-tab--active .ck-header__period-tab-txt {
-  color: $appLightBgColor;
-  font-weight: 600;
-}
-
 .ck-header__hero {
   padding-bottom: 8rpx;
 }

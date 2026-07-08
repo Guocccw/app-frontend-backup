@@ -1,20 +1,11 @@
 <template>
   <view class="ck-energy-core">
-    <view class="ck-energy-core__process-tabs">
-      <view
-        v-for="tab in processTabs"
-        :key="tab.key"
-        class="ck-energy-core__process-tab"
-        :class="{
-          'ck-energy-core__process-tab--active': activeProcess === tab.key,
-        }"
-        @click="onProcessChange(tab.key)"
-      >
-        <text class="ck-energy-core__process-tab-txt">{{
-          $t(tab.labelKey)
-        }}</text>
-      </view>
-    </view>
+    <cockpit-period-tabs
+      block
+      :tabs="processTabs"
+      :active-key="activeProcess"
+      @update:active-key="onProcessChange"
+    />
 
     <view v-if="showBanner" class="ck-energy-core__banner">
       <view class="ck-energy-core__banner-icon">
@@ -42,6 +33,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CockpitEnergyCoreSectionHost from './cockpit-energy-core-section-host.vue';
+import CockpitPeriodTabs from './cockpit-period-tabs.vue';
 import {
   ENERGY_PROCESS_TABS,
   getCoreProcessData,

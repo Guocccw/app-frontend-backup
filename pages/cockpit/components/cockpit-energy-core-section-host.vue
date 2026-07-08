@@ -125,22 +125,14 @@
 
       <template v-else>
         <cockpit-perf-metric-grid :metrics="section.metrics" :columns="2" />
-        <view v-if="section.chartToggles?.length" class="ck-energy-core-section__toggle">
-          <view
-            v-for="tab in section.chartToggles"
-            :key="tab.key"
-            class="ck-energy-core-section__toggle-item"
-            :class="{
-              'ck-energy-core-section__toggle-item--active':
-                activeChartKey === tab.key,
-            }"
-            @click="onToggleChange(tab.key)"
-          >
-            <text class="ck-energy-core-section__toggle-txt">{{
-              $t(tab.labelKey)
-            }}</text>
-          </view>
-        </view>
+        <cockpit-period-tabs
+          v-if="section.chartToggles?.length"
+          class="ck-energy-core-section__toggle-wrap"
+          size="compact"
+          :tabs="section.chartToggles"
+          :active-key="activeChartKey"
+          @update:active-key="onToggleChange"
+        />
         <view v-if="chartLegend?.legendAKey" class="ck-energy-core-section__legend">
           <view class="ck-energy-core-section__legend-item">
             <view
@@ -171,6 +163,7 @@
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import CockpitPerfMetricGrid from './cockpit-perf-metric-grid.vue';
 import CockpitEnergyCoreCompare from './cockpit-energy-core-compare.vue';
+import CockpitPeriodTabs from './cockpit-period-tabs.vue';
 
 defineProps({
   title: {
