@@ -11,9 +11,7 @@
       <view class="ck-energy-core__banner-icon">
         <u-icon name="volume-fill" size="28rpx" color="#006fff" />
       </view>
-      <text class="ck-energy-core__banner-txt">{{
-        $t('cockpit.energySafetyDays', { days: safetyDays })
-      }}</text>
+      <text class="ck-energy-core__banner-txt">{{ bannerText }}</text>
     </view>
 
     <cockpit-energy-core-section-host
@@ -63,8 +61,13 @@ const activeProcess = computed({
 });
 
 const processData = computed(() => getCoreProcessData(activeProcess.value));
-const showBanner = computed(() => processData.value.showBanner !== false);
+const showBanner = computed(() => processData.value.showBanner === true);
 const safetyDays = computed(() => processData.value.safetyDays || 365);
+const bannerText = computed(() =>
+  t(processData.value.bannerKey || 'cockpit.energySafetyDays', {
+    days: safetyDays.value,
+  })
+);
 const sections = computed(() => processData.value.sections);
 
 const sectionToggleMap = reactive({});

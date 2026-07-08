@@ -146,19 +146,26 @@
       </template>
 
       <template v-else>
-        <cockpit-perf-metric-grid :metrics="section.metrics" :columns="2" />
+        <cockpit-perf-metric-grid
+          :metrics="section.metrics"
+          :columns="section.columns || 2"
+          :compare-direction="section.compareDirection || 'row'"
+        />
         <cockpit-period-tabs
           v-if="section.chartToggles?.length"
           class="ck-energy-core-section__toggle-wrap"
-          size="compact"
+          variant="segment"
           :tabs="section.chartToggles"
           :active-key="activeChartKey"
           @update:active-key="onToggleChange"
         />
-        <view v-if="chartLegend?.legendAKey" class="ck-energy-core-section__legend">
+        <view
+          v-if="chartLegend?.legendAKey"
+          class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
+        >
           <view class="ck-energy-core-section__legend-item">
             <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--orange"
+              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--orange ck-energy-core-section__legend-dot--hollow"
             />
             <text class="ck-energy-core-section__legend-txt">{{
               $t(chartLegend.legendAKey)
@@ -166,7 +173,7 @@
           </view>
           <view class="ck-energy-core-section__legend-item">
             <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue"
+              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue ck-energy-core-section__legend-dot--hollow"
             />
             <text class="ck-energy-core-section__legend-txt">{{
               $t(chartLegend.legendBKey)

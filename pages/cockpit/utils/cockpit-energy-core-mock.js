@@ -34,6 +34,13 @@ const createMetric = (
   mom,
 });
 
+/** 无同比/环比的指标卡（如计划完成率、自用电率） */
+const createPlainMetric = (key, labelKey, value) => ({
+  key,
+  labelKey,
+  value,
+});
+
 export const ENERGY_PROCESS_TABS = [
   { key: 'rawMeal', labelKey: 'cockpit.energyProcessRawMeal' },
   { key: 'calcination', labelKey: 'cockpit.energyProcessCalcination' },
@@ -206,12 +213,14 @@ const RAW_MEAL_CORE = {
 
 const CALCINATION_CORE = {
   showBanner: true,
+  bannerKey: 'cockpit.energyKilnSafetyDays',
   safetyDays: 365,
   sections: [
     {
       key: 'production',
       layout: 'grid',
       titleKey: 'cockpit.energyCoreProductionOverview',
+      columns: 2,
       metrics: [
         createMetric('clinkerRate', 'cockpit.energyCoreClinkerRate'),
         createMetric('clinkerPower', 'cockpit.energyCoreClinkerPower'),
@@ -226,14 +235,16 @@ const CALCINATION_CORE = {
         ratePower: buildDualChart(
           'cockpit.energyLegendHourlyRate',
           'cockpit.energyLegendPowerConsumption',
-          CHART_SERIES_A,
-          CHART_SERIES_B
+          CHART_RAW_MEAL_RATE,
+          CHART_RAW_MEAL_POWER,
+          CHART_TIME_CATEGORIES
         ),
         comprehensive: buildDualChart(
           'cockpit.energyLegendComprehensivePower',
           'cockpit.energyLegendCoalConsumption',
-          CHART_SERIES_A,
-          CHART_SERIES_B
+          CHART_RAW_MEAL_SINGLE_POWER,
+          CHART_RAW_MEAL_POWER,
+          CHART_TIME_CATEGORIES
         ),
       },
     },
@@ -241,27 +252,29 @@ const CALCINATION_CORE = {
       key: 'planSales',
       layout: 'grid',
       titleKey: 'cockpit.energyCorePlanSales',
+      columns: 2,
       metrics: [
         createMetric('monthlyOutput', 'cockpit.energyCoreMonthlyOutput'),
         createMetric('monthlySales', 'cockpit.energyCoreMonthlySales'),
-        {
-          key: 'monthlyPlan',
-          labelKey: 'cockpit.energyCoreMonthlyPlan',
-          value: '5814',
-        },
-        {
-          key: 'planRate',
-          labelKey: 'cockpit.energyCorePlanRate',
-          value: '60.7%',
-        },
+        createPlainMetric(
+          'monthlyPlan',
+          'cockpit.energyCoreMonthlyPlan',
+          '5814'
+        ),
+        createPlainMetric(
+          'planRate',
+          'cockpit.energyCorePlanRate',
+          '60.7%'
+        ),
       ],
       chartToggles: [],
       charts: {
         default: buildDualChart(
           'cockpit.energyLegendOutput',
           'cockpit.energyLegendSalesVolume',
-          CHART_SERIES_A,
-          CHART_SERIES_B
+          CHART_UPWARD_A,
+          CHART_UPWARD_B,
+          CHART_TIME_CATEGORIES
         ),
       },
     },
@@ -269,11 +282,16 @@ const CALCINATION_CORE = {
       key: 'wasteHeatCoal',
       layout: 'grid',
       titleKey: 'cockpit.energyCoreWasteHeatCoal',
+      columns: 3,
       metrics: [
-        createMetric('powerGen', 'cockpit.energyCorePowerGen', '300,000'),
+        createMetric('powerGen', 'cockpit.energyCorePowerGen', '300000'),
         createMetric('powerPerClinker', 'cockpit.energyCorePowerPerClinker', '25'),
-        createMetric('selfUseRate', 'cockpit.energyCoreSelfUseRate', '13.3%'),
-        createMetric('coalMillOutput', 'cockpit.energyCoreCoalMillOutput', '300,000'),
+        createPlainMetric(
+          'selfUseRate',
+          'cockpit.energyCoreSelfUseRate',
+          '13.3%'
+        ),
+        createMetric('coalMillOutput', 'cockpit.energyCoreCoalMillOutput', '300000'),
         createMetric('coalMillRate', 'cockpit.energyCoreCoalMillRate', '25'),
         createMetric('coalMillPower', 'cockpit.energyCoreCoalMillPower'),
       ],
@@ -285,14 +303,16 @@ const CALCINATION_CORE = {
         wasteHeat: buildDualChart(
           'cockpit.energyLegendPowerGen',
           'cockpit.energyLegendPowerPerClinker',
-          CHART_SERIES_A,
-          CHART_SERIES_B
+          CHART_UPWARD_A,
+          CHART_UPWARD_B,
+          CHART_TIME_CATEGORIES
         ),
         coalMill: buildDualChart(
           'cockpit.energyLegendCoalMillOutput',
           'cockpit.energyLegendCoalMillPower',
-          CHART_SERIES_A,
-          CHART_SERIES_B
+          CHART_RAW_MEAL_RATE,
+          CHART_RAW_MEAL_POWER,
+          CHART_TIME_CATEGORIES
         ),
       },
     },

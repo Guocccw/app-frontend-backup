@@ -113,3 +113,44 @@
   font-weight: 500;
 }
 
+// 卡片内图表维度：浅灰轨道 + 左右均分 + 白底选中块（对齐 UI 稿图二）
+.ck-period-tabs--segment {
+  display: flex;
+  width: 100%;
+  padding: 4rpx;
+  border-radius: 12rpx;
+  background: #eef1f5;
+  border: none;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+.ck-period-tabs--segment .ck-period-tabs__item {
+  flex: 1;
+  min-width: 0;
+  height: 56rpx;
+  padding: 0 12rpx;
+  border-radius: 10rpx;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ck-period-tabs--segment .ck-period-tabs__item--active {
+  background-color: #ffffff;
+  box-shadow:
+    0 2rpx 8rpx rgba(22, 119, 255, 0.1),
+    0 1rpx 2rpx rgba(0, 0, 0, 0.04);
+}
+
+.ck-period-tabs--segment .ck-period-tabs__txt {
+  font-size: 24rpx;
+  color: $textColor;
+  line-height: 34rpx;
+  font-weight: 400;
+}
+
+.ck-period-tabs--segment .ck-period-tabs__item--active .ck-period-tabs__txt {
+  color: $mainColor;
+  font-weight: 500;
+}
+

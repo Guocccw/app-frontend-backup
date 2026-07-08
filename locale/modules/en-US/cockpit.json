@@ -86,6 +86,7 @@
   "cockpit.energyProcessCalcination": "Calcination Process",
   "cockpit.energyProcessCement": "Cement Process",
   "cockpit.energySafetyDays": "Continuous safe production for {days} days!",
+  "cockpit.energyKilnSafetyDays": "Kiln continuous safe production for {days} days!",
   "cockpit.energyCoreProductionOverview": "Production Overview",
   "cockpit.energyCorePlanSales": "Plan & Sales",
   "cockpit.energyCoreWasteHeatCoal": "Waste Heat & Coal Mill",

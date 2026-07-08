@@ -37,7 +37,9 @@
 }
 
 .ck-energy-core-section__toggle-wrap {
-  margin: 20rpx 0 12rpx;
+  margin: 16rpx 0 12rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .ck-energy-core-section__legend {
@@ -98,7 +100,9 @@
 
 .ck-energy-core-section__chart {
   width: 100%;
-  height: 300rpx;
+  height: 320rpx;
+  box-sizing: border-box;
+  padding-left: 4rpx;
 
   :deep(.app-echart) {
     width: 100%;

@@ -1,4 +1,103 @@
-/** 核心工序概况折线面积图 option 工厂 */
+/** 核心工序概况折线面积图 option 工厂（对齐 UI 稿：空心圆点 + 直线 + 浅渐变） */
+
+const CORE_LINE_ORANGE = '#FF9A3E';
+const CORE_LINE_BLUE = '#006fff';
+
+const CORE_AXIS_LABEL_COLOR = '#999999';
+const CORE_GRID_LINE_COLOR = '#eef1f5';
+const CORE_X_AXIS_LINE_COLOR = '#e8ecf0';
+
+const buildCoreLineGrid = () => ({
+  // 固定左侧留白，避免 120/150 等刻度在 uni-app 画布中被裁切
+  left: 30,
+  right: 16,
+  top: 40,
+  bottom: 28,
+  containLabel: false,
+});
+
+const buildCoreLineTooltip = axisPointerColor => ({
+  trigger: 'axis',
+  axisPointer: {
+    type: 'line',
+    lineStyle: { color: axisPointerColor, width: 1, type: 'dashed' },
+  },
+  backgroundColor: 'rgba(0, 0, 0, 0.75)',
+  borderWidth: 0,
+  textStyle: { color: '#ffffff', fontSize: 11 },
+  padding: [6, 10],
+});
+
+const buildCoreLineXAxis = categories => ({
+  type: 'category',
+  boundaryGap: false,
+  data: categories,
+  axisLine: {
+    show: true,
+    lineStyle: { color: CORE_X_AXIS_LINE_COLOR, width: 1 },
+  },
+  axisTick: { show: false },
+  axisLabel: {
+    color: CORE_AXIS_LABEL_COLOR,
+    fontSize: 10,
+    margin: 8,
+  },
+});
+
+const buildCoreLineYAxis = (yMax, yUnit) => ({
+  type: 'value',
+  min: 0,
+  max: yMax,
+  interval: yMax / 5,
+  name: yUnit,
+  nameLocation: 'end',
+  nameGap: 12,
+  nameTextStyle: {
+    color: CORE_AXIS_LABEL_COLOR,
+    fontSize: 10,
+    align: 'left',
+  },
+  axisLine: { show: false },
+  axisTick: { show: false },
+  axisLabel: {
+    color: CORE_AXIS_LABEL_COLOR,
+    fontSize: 10,
+    margin: 8,
+    align: 'right',
+  },
+  splitLine: {
+    lineStyle: { color: CORE_GRID_LINE_COLOR, type: 'dashed', width: 1 },
+  },
+});
+
+/** 空心圆点折线 + 纵向渐变面积，与 UI 稿图二一致 */
+const buildHollowLineAreaSeries = (data, lineColor, areaColor) => ({
+  type: 'line',
+  smooth: false,
+  symbol: 'circle',
+  symbolSize: 6,
+  showSymbol: true,
+  lineStyle: { width: 1.5, color: lineColor },
+  itemStyle: {
+    color: '#ffffff',
+    borderColor: lineColor,
+    borderWidth: 1.5,
+  },
+  areaStyle: {
+    color: {
+      type: 'linear',
+      x: 0,
+      y: 0,
+      x2: 0,
+      y2: 1,
+      colorStops: [
+        { offset: 0, color: areaColor },
+        { offset: 1, color: 'rgba(255, 255, 255, 0)' },
+      ],
+    },
+  },
+  data,
+});
 
 export function createDualLineAreaOption({
   categories = [],
@@ -8,92 +107,23 @@ export function createDualLineAreaOption({
   yUnit = 'kg/t',
 }) {
   return {
-    color: ['#FF9A3E', '#006fff'],
-    grid: {
-      left: 40,
-      right: 12,
-      top: 8,
-      bottom: 24,
-    },
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'line',
-        lineStyle: { color: '#006fff', width: 1, type: 'dashed' },
-      },
-      backgroundColor: 'rgba(0, 0, 0, 0.75)',
-      borderWidth: 0,
-      textStyle: { color: '#ffffff', fontSize: 11 },
-      padding: [6, 10],
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: categories,
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: '#999999', fontSize: 10, margin: 8 },
-    },
-    yAxis: {
-      type: 'value',
-      max: yMax,
-      interval: yMax / 5,
-      name: yUnit,
-      nameTextStyle: { color: '#999999', fontSize: 10, padding: [0, 0, 0, -8] },
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: '#999999', fontSize: 10 },
-      splitLine: { lineStyle: { color: '#eef3fb', type: 'dashed' } },
-    },
+    animation: false,
+    color: [CORE_LINE_ORANGE, CORE_LINE_BLUE],
+    grid: buildCoreLineGrid(),
+    tooltip: buildCoreLineTooltip(CORE_LINE_BLUE),
+    xAxis: buildCoreLineXAxis(categories),
+    yAxis: buildCoreLineYAxis(yMax, yUnit),
     series: [
-      {
-        name: 'seriesA',
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 6,
-        showSymbol: true,
-        lineStyle: { width: 2, color: '#FF9A3E' },
-        itemStyle: { color: '#FF9A3E', borderColor: '#ffffff', borderWidth: 2 },
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(255, 154, 62, 0.35)' },
-              { offset: 1, color: 'rgba(255, 154, 62, 0.02)' },
-            ],
-          },
-        },
-        data: seriesA,
-      },
-      {
-        name: 'seriesB',
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 6,
-        showSymbol: true,
-        lineStyle: { width: 2, color: '#006fff' },
-        itemStyle: { color: '#006fff', borderColor: '#ffffff', borderWidth: 2 },
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(0, 111, 255, 0.28)' },
-              { offset: 1, color: 'rgba(0, 111, 255, 0.02)' },
-            ],
-          },
-        },
-        data: seriesB,
-      },
+      buildHollowLineAreaSeries(
+        seriesA,
+        CORE_LINE_ORANGE,
+        'rgba(255, 154, 62, 0.22)'
+      ),
+      buildHollowLineAreaSeries(
+        seriesB,
+        CORE_LINE_BLUE,
+        'rgba(0, 111, 255, 0.16)'
+      ),
     ],
   };
 }
@@ -107,72 +137,21 @@ export function createSingleLineAreaOption({
   series = [],
   yMax = 150,
   yUnit = 'kg/t',
-  color = '#006fff',
+  color = CORE_LINE_BLUE,
 }) {
+  const areaColor =
+    color === CORE_LINE_ORANGE
+      ? 'rgba(255, 154, 62, 0.22)'
+      : 'rgba(0, 111, 255, 0.16)';
+
   return {
+    animation: false,
     color: [color],
-    grid: {
-      left: 40,
-      right: 12,
-      top: 8,
-      bottom: 24,
-    },
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'line',
-        lineStyle: { color, width: 1, type: 'dashed' },
-      },
-      backgroundColor: 'rgba(0, 0, 0, 0.75)',
-      borderWidth: 0,
-      textStyle: { color: '#ffffff', fontSize: 11 },
-      padding: [6, 10],
-    },
-    xAxis: {
-      type: 'category',
-      boundaryGap: false,
-      data: categories,
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: '#999999', fontSize: 10, margin: 8 },
-    },
-    yAxis: {
-      type: 'value',
-      max: yMax,
-      interval: yMax / 5,
-      name: yUnit,
-      nameTextStyle: { color: '#999999', fontSize: 10, padding: [0, 0, 0, -8] },
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: '#999999', fontSize: 10 },
-      splitLine: { lineStyle: { color: '#eef3fb', type: 'dashed' } },
-    },
-    series: [
-      {
-        name: 'series',
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 6,
-        showSymbol: true,
-        lineStyle: { width: 2, color },
-        itemStyle: { color, borderColor: '#ffffff', borderWidth: 2 },
-        areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0,
-            y: 0,
-            x2: 0,
-            y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(0, 111, 255, 0.28)' },
-              { offset: 1, color: 'rgba(0, 111, 255, 0.02)' },
-            ],
-          },
-        },
-        data: series,
-      },
-    ],
+    grid: buildCoreLineGrid(),
+    tooltip: buildCoreLineTooltip(color),
+    xAxis: buildCoreLineXAxis(categories),
+    yAxis: buildCoreLineYAxis(yMax, yUnit),
+    series: [buildHollowLineAreaSeries(series, color, areaColor)],
   };
 }
 
@@ -240,3 +219,4 @@ export function createOperationGaugeOption(percent = 83.3) {
     ],
   };
 }
+

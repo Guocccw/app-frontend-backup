@@ -86,6 +86,7 @@
   "cockpit.energyProcessCalcination": "烧成工序",
   "cockpit.energyProcessCement": "水泥工序",
   "cockpit.energySafetyDays": "已连续安全生产{days}天!",
+  "cockpit.energyKilnSafetyDays": "窑已连续安全生产{days}天!",
   "cockpit.energyCoreProductionOverview": "生产概况",
   "cockpit.energyCorePlanSales": "计划&销售",
   "cockpit.energyCoreWasteHeatCoal": "余热发电及煤磨",
