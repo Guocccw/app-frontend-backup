@@ -82,28 +82,32 @@
 
 .ck-energy-header__section-tab {
   position: relative;
-  padding-bottom: 10rpx;
+  padding-bottom: 8rpx;
   flex-shrink: 0;
 }
 
 .ck-energy-header__section-tab-txt {
+  font-family: 'PingFang SC', sans-serif;
   font-size: 28rpx;
-  color: $textLighterColor;
-  line-height: 40rpx;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 44rpx;
+  color: #2f2f2f;
+  opacity: 0.9;
 }
 
 .ck-energy-header__section-tab--active .ck-energy-header__section-tab-txt {
   color: $mainColor;
-  font-weight: 600;
+  opacity: 1;
 }
 
 .ck-energy-header__section-tab-line {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 40rpx;
+  width: 48rpx;
   height: 6rpx;
-  margin-left: -20rpx;
+  margin-left: -24rpx;
   border-radius: 3rpx;
   background-color: $mainColor;
 }

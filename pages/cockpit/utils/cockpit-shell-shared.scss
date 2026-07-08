@@ -136,8 +136,13 @@
 }
 
 .ck-header__selector-txt--muted {
+  font-family: 'PingFang SC', sans-serif;
+  font-size: 28rpx;
+  font-style: normal;
   font-weight: 500;
-  color: $selectColor;
+  line-height: 44rpx;
+  color: #2f2f2f;
+  opacity: 0.9;
 }
 
 .ck-header__period-row {

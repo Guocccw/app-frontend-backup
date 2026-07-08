@@ -1,25 +1,19 @@
 <template>
   <cockpit-panel-card :title-key="titleKey">
     <view class="rck-sales-summary">
-      <text class="rck-sales-summary-txt">
-        {{ $t('cockpit.monthlyProduction') }}
-        <text class="rck-sales-summary-val">{{ summary.monthlyProduction }}</text>
-      </text>
-      <text class="rck-sales-summary-txt">
-        {{ $t('cockpit.monthlySales') }}
-        <text class="rck-sales-summary-val">{{ summary.monthlySales }}</text>
-      </text>
-    </view>
-    <view class="rck-chart-legend">
-      <view class="rck-legend-item">
-        <view class="rck-legend-dot rck-legend-dot--blue" />
-        <text class="rck-legend-txt">{{ $t('cockpit.legendProduction') }}</text>
-      </view>
-      <view class="rck-legend-item">
-        <view class="rck-legend-dot rck-legend-dot--cyan" />
-        <text class="rck-legend-txt">{{
-          $t('cockpit.legendSalesVolume')
+      <view class="rck-sales-summary-item">
+        <text class="rck-sales-summary-label">{{
+          $t('cockpit.monthlyProduction')
         }}</text>
+        <text class="rck-sales-summary-value">{{
+          summary.monthlyProduction
+        }}</text>
+      </view>
+      <view class="rck-sales-summary-item">
+        <text class="rck-sales-summary-label">{{
+          $t('cockpit.monthlySales')
+        }}</text>
+        <text class="rck-sales-summary-value">{{ summary.monthlySales }}</text>
       </view>
     </view>
     <view class="rck-chart-wrap">

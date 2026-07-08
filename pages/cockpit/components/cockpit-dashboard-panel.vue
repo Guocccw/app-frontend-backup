@@ -112,20 +112,34 @@
 
     <view id="ck-anchor-material" class="rck-section-block">
       <cockpit-panel-card title-key="cockpit.rawMaterialInbound">
-        <template #subheader>
-          <view class="rck-traffic-summary">
-            <text class="rck-traffic-summary-txt">{{
-              $t('cockpit.trafficTotalTrips', {
-                count: envTrafficSummary.totalTrips,
-              })
+        <view class="rck-traffic-summary">
+          <view class="rck-traffic-summary-item">
+            <text class="rck-traffic-summary-label">{{
+              $t('cockpit.trafficCumulativeLabel')
             }}</text>
-            <text class="rck-traffic-summary-txt">{{
-              $t('cockpit.trafficInPlant', {
-                value: envTrafficSummary.inPlant,
-              })
-            }}</text>
+            <view class="rck-traffic-summary-value-wrap">
+              <text class="rck-traffic-summary-value">{{
+                envTrafficSummary.totalTrips
+              }}</text>
+              <text class="rck-traffic-summary-unit">{{
+                $t('cockpit.trafficTripUnit')
+              }}</text>
+            </view>
           </view>
-        </template>
+          <view class="rck-traffic-summary-item">
+            <text class="rck-traffic-summary-label">{{
+              $t('cockpit.trafficInPlantLabel')
+            }}</text>
+            <view class="rck-traffic-summary-value-wrap">
+              <text class="rck-traffic-summary-value">{{
+                envTrafficSummary.inPlantValue
+              }}</text>
+              <text class="rck-traffic-summary-unit">{{
+                envTrafficSummary.inPlantUnit
+              }}</text>
+            </view>
+          </view>
+        </view>
         <view
           v-for="row in envTrafficRank"
           :key="row.key"
@@ -140,14 +154,18 @@
             />
             <text v-else class="rck-traffic-rank-text">TOP{{ row.key }}</text>
           </view>
-          <text class="rck-traffic-name">{{ row.name }}</text>
-          <view class="rck-traffic-bar-wrap">
-            <view
-              class="rck-traffic-bar"
-              :style="{ width: `${getTrafficBarWidth(row.value)}%` }"
-            />
+          <view class="rck-traffic-row__content">
+            <view class="rck-traffic-row__head">
+              <text class="rck-traffic-name">{{ row.name }}</text>
+              <text class="rck-traffic-value">{{ row.value }}</text>
+            </view>
+            <view class="rck-traffic-bar-wrap">
+              <view
+                class="rck-traffic-bar"
+                :style="{ width: `${getTrafficBarWidth(row.value)}%` }"
+              />
+            </view>
           </view>
-          <text class="rck-traffic-value">{{ row.value }}</text>
         </view>
       </cockpit-panel-card>
     </view>
@@ -202,7 +220,11 @@ const buildBarChartOption = () =>
   createSalesBarOption(
     getSalesChartMonths(t),
     SALES_CHART_PRODUCTION,
-    SALES_CHART_SALES
+    SALES_CHART_SALES,
+    {
+      production: t('cockpit.legendProduction'),
+      sales: t('cockpit.legendSalesVolume'),
+    }
   );
 
 const clinkerChartOption = ref(buildBarChartOption());

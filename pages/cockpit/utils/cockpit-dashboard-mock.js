@@ -93,14 +93,15 @@ export const ENV_AIR_METRICS = [
 
 export const ENV_TRAFFIC_SUMMARY = {
   totalTrips: 99,
-  inPlant: '151.92t',
+  inPlantValue: '151.92',
+  inPlantUnit: 't',
 };
 
 export const ENV_TRAFFIC_RANK = [
-  { key: 1, name: 'XXX', value: 148509.84, rankType: 'gold' },
-  { key: 2, name: 'XXX', value: 148509.84, rankType: 'silver' },
-  { key: 3, name: 'XXX', value: 148509.84, rankType: 'bronze' },
-  { key: 4, name: 'XXX', value: 148509.84, rankType: 'text' },
-  { key: 5, name: 'XXX', value: 148509.84, rankType: 'text' },
+  { key: 1, name: 'XXX', value: 149509.84, rankType: 'gold' },
+  { key: 2, name: 'XXX', value: 133863.9, rankType: 'silver' },
+  { key: 3, name: 'XXX', value: 128420.15, rankType: 'bronze' },
+  { key: 4, name: 'XXX', value: 115680.42, rankType: 'text' },
+  { key: 5, name: 'XXX', value: 98234.56, rankType: 'text' },
 ];
 
