@@ -77,10 +77,23 @@ const nativeEnergyItem = computed(() => ({
   order: -2,
 }));
 
+/** 内置环保管理驾驶舱 */
+const nativeEnvironmentalItem = computed(() => ({
+  id: NATIVE_COCKPIT_IDS.environmental,
+  name: t('cockpit.environmentalName'),
+  shortName: t('cockpit.environmentalShort'),
+  desc: t('cockpit.environmentalDesc'),
+  url: '',
+  order: -3,
+}));
+
 const drawerCockpitList = computed(() =>
   mergeDrawerCockpitList(
-    nativeCompositeItem.value,
-    nativeEnergyItem.value,
+    [
+      nativeCompositeItem.value,
+      nativeEnergyItem.value,
+      nativeEnvironmentalItem.value,
+    ],
     cockpitList.value
   )
 );

@@ -143,6 +143,23 @@
   "cockpit.chartMonth4": "4月",
   "cockpit.chartMonth5": "5月",
   "cockpit.chartMonth6": "6月",
-  "cockpit.chartMonth7": "7月"
+  "cockpit.chartMonth7": "7月",
+  "cockpit.envAiDiagnosisTitle": "AI环保综合诊断分析",
+  "cockpit.envAiDiagnosisContent": "今日环保指标整体平稳，窑尾 NOx 峰值 220mg/m³、烟气 SO₂ 峰值 105mg/m³，均低于排放标准。建议关注 14:00–16:00 生产负荷偏高时段，适当优化脱硝投运策略，降低氨逃逸风险。",
+  "cockpit.envProductionOverview": "生产概况",
+  "cockpit.envMetricClinkerOutput": "熟料产量 (t)",
+  "cockpit.envMetricCoalMillOutput": "煤磨产量 (t)",
+  "cockpit.envMetricClinkerPower": "熟料综合电耗 (kWh/t)",
+  "cockpit.envDenitrificationRate": "脱硝投运率",
+  "cockpit.envOperationRate": "投运率",
+  "cockpit.envEfficiency": "效率",
+  "cockpit.envStatAverage": "平均值",
+  "cockpit.envStatMinimum": "最小值",
+  "cockpit.envEmissionMonitoring": "环保排放在线监测",
+  "cockpit.envFlueSo2": "烟气SO2含量",
+  "cockpit.envKilnTailNox": "窑尾NOx含量",
+  "cockpit.envFlueDust": "烟气含尘量",
+  "cockpit.envAmmoniaSlip": "氨逃逸",
+  "cockpit.envDateComingSoon": "日期选择功能开发中"
 }
 

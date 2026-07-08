@@ -2,20 +2,18 @@
 export const NATIVE_COCKPIT_IDS = {
   composite: '__native_composite__',
   energy: '__native_energy__',
+  environmental: '__native_environmental__',
 };
 
 export const NATIVE_COCKPIT_ROUTES = {
   [NATIVE_COCKPIT_IDS.composite]: '/pages/cockpit/cockpit',
   [NATIVE_COCKPIT_IDS.energy]: '/pages/cockpit/cockpit-energy',
+  [NATIVE_COCKPIT_IDS.environmental]: '/pages/cockpit/cockpit-environmental',
 };
 
 /** 合并内置驾驶舱与接口菜单，按名称去重避免列表重复 */
-export function mergeDrawerCockpitList(
-  nativeComposite,
-  nativeEnergy,
-  apiList = []
-) {
-  const natives = [nativeComposite, nativeEnergy].filter(Boolean);
+export function mergeDrawerCockpitList(nativeItems = [], apiList = []) {
+  const natives = (nativeItems || []).filter(Boolean);
   const occupied = new Set(natives.map(item => String(item.name || '').trim()));
   const extras = (apiList || []).filter(item => {
     const name = String(item?.name || '').trim();
@@ -61,10 +59,7 @@ export function openCockpitFrame(item) {
 export function handleCockpitDrawerChange(item) {
   if (!item?.id) return '';
 
-  if (
-    item.id === NATIVE_COCKPIT_IDS.energy ||
-    item.id === NATIVE_COCKPIT_IDS.composite
-  ) {
+  if (NATIVE_COCKPIT_ROUTES[item.id]) {
     navigateNativeCockpit(item.id);
     return item.id;
   }
@@ -76,4 +71,3 @@ export function handleCockpitDrawerChange(item) {
 
   return item.id;
 }
-

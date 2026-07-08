@@ -48,6 +48,7 @@ const AI_PAGE_PATH = '/pages/ai/ai';
 const COCKPIT_ROUTE_SET = new Set([
   '/pages/cockpit/cockpit',
   '/pages/cockpit/cockpit-energy',
+  '/pages/cockpit/cockpit-environmental',
   '/pages/cockpit/cockpit-equipment',
 ]);
 

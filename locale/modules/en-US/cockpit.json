@@ -143,6 +143,23 @@
   "cockpit.chartMonth4": "Apr",
   "cockpit.chartMonth5": "May",
   "cockpit.chartMonth6": "Jun",
-  "cockpit.chartMonth7": "Jul"
+  "cockpit.chartMonth7": "Jul",
+  "cockpit.envAiDiagnosisTitle": "AI Environmental Diagnosis",
+  "cockpit.envAiDiagnosisContent": "Today's environmental indicators are stable overall. Kiln tail NOx peaked at 220 mg/m³ and flue gas SO₂ at 105 mg/m³, both below emission limits. Consider optimizing denitrification during 14:00–16:00 when production load is higher to reduce ammonia slip risk.",
+  "cockpit.envProductionOverview": "Production Overview",
+  "cockpit.envMetricClinkerOutput": "Clinker Output (t)",
+  "cockpit.envMetricCoalMillOutput": "Coal Mill Output (t)",
+  "cockpit.envMetricClinkerPower": "Clinker Power (kWh/t)",
+  "cockpit.envDenitrificationRate": "Denitrification Operation Rate",
+  "cockpit.envOperationRate": "Operation Rate",
+  "cockpit.envEfficiency": "Efficiency",
+  "cockpit.envStatAverage": "Average",
+  "cockpit.envStatMinimum": "Minimum",
+  "cockpit.envEmissionMonitoring": "Online Emission Monitoring",
+  "cockpit.envFlueSo2": "Flue Gas SO₂",
+  "cockpit.envKilnTailNox": "Kiln Tail NOx",
+  "cockpit.envFlueDust": "Flue Gas Dust",
+  "cockpit.envAmmoniaSlip": "Ammonia Slip",
+  "cockpit.envDateComingSoon": "Date picker coming soon"
 }
 

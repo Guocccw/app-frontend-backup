@@ -21,6 +21,8 @@ export const COCKPIT_ASSETS = {
   /** 同比/环比趋势：上升、下降 */
   trendUp: `${COCKPIT_IMG_BASE}/up.png`,
   trendDown: `${COCKPIT_IMG_BASE}/down.png`,
+  /** AI 环保综合诊断图标 */
+  aiRobot: '/static/image/tabbar/ai-center.png',
 };
 
 /** 根据趋势方向返回 up/down 切图路径 */
