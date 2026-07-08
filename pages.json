@@ -35,6 +35,10 @@
       "style": {}
     },
     {
+      "path": "pages/cockpit/cockpit-energy",
+      "style": {}
+    },
+    {
       "path": "pages/cockpit/cockpit-frame",
       "style": {
         "disableScroll": true
@@ -768,7 +772,7 @@
         "text": "待办"
       },
       {
-        "pagePath": "pages/cockpit/cockpit",
+        "pagePath": "pages/cockpit/cockpit-energy",
         "iconPath": "static/image/tabbar/cockpit.png",
         "selectedIconPath": "static/image/tabbar/cockpit-active.png",
         "text": "驾驶舱"

@@ -1,38 +1,48 @@
 <template>
-  <view class="cockpit-page">
-    <custom-nav-bar :show-back="false" bg-color="transparent" :blur="false">
-      <template #center>
-        <text class="cockpit-nav-title">{{ $t('system.cockpitTitle') }}</text>
-      </template>
-    </custom-nav-bar>
-    <scroll-view class="cockpit-scroll" scroll-y>
-      <view v-if="loading" class="cockpit-state">
-        <u-loading-icon color="#1677ff" size="30"></u-loading-icon>
-      </view>
-      <view v-else-if="cockpitList.length === 0" class="cockpit-state">
-        <u-empty mode="list" :text="$t('system.homeDashboardListEmpty')"></u-empty>
-      </view>
-      <view v-else class="cockpit-list">
-        <view v-for="(item, index) in cockpitList" :key="item.id" class="cockpit-card" hover-class="cockpit-card--hover"
-          @click="openCockpit(item)">
-          <view class="cockpit-card-icon" :class="`cockpit-card-icon--${index}`">
-            <text class="cockpit-card-icon-text">{{ item.shortName }}</text>
-          </view>
-          <view class="cockpit-card-body">
-            <text class="cockpit-card-title">{{ item.name }}</text>
-            <text class="cockpit-card-desc">{{ item.desc }}</text>
-          </view>
-          <u-icon name="arrow-right" color="#9aa8c7" size="18"></u-icon>
-        </view>
-      </view>
-    </scroll-view>
-  </view>
+  <cockpit-page-layout
+    with-tab-bar
+    show-tab-bar
+    :dashboard-title="activeDashboardName"
+    :production-line-label="productionLineLabel"
+    v-model:active-period="activePeriod"
+    :scroll-into-view="scrollIntoView"
+    @open-dashboard-drawer="onOpenDashboardDrawer"
+    @open-line-picker="onOpenLinePicker"
+  >
+    <template #header-hero>
+      <cockpit-metric-panel
+        title-key="cockpit.productionDataTitle"
+        :metrics="productionMetrics"
+      />
+    </template>
+
+    <cockpit-dashboard-panel @section-anchor="onSectionAnchor" />
+
+    <template #overlay>
+      <cockpit-dashboard-drawer
+        ref="drawerRef"
+        :cockpit-list="drawerCockpitList"
+        :active-id="activeCockpitId"
+        @cockpit-change="onCockpitChange"
+      />
+    </template>
+  </cockpit-page-layout>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useConfigStore } from '@/stores/config';
+import CockpitPageLayout from './components/cockpit-page-layout.vue';
+import CockpitMetricPanel from './components/cockpit-metric-panel.vue';
+import CockpitDashboardPanel from './components/cockpit-dashboard-panel.vue';
+import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
+import { PRODUCTION_METRICS } from './utils/cockpit-dashboard-mock.js';
+import {
+  NATIVE_COCKPIT_IDS,
+  handleCockpitDrawerChange,
+  mergeDrawerCockpitList,
+} from './utils/cockpit-native-routes.js';
 
 const { t, te } = useI18n();
 const configStore = useConfigStore();
@@ -41,6 +51,48 @@ const APP_OVERVIEW_MENU_NO = 'appOverview';
 
 const cockpitList = ref([]);
 const loading = ref(false);
+const activeCockpitId = ref(NATIVE_COCKPIT_IDS.composite);
+const activePeriod = ref('today');
+const scrollIntoView = ref('');
+const drawerRef = ref(null);
+const productionMetrics = PRODUCTION_METRICS;
+
+/** 内置综合管理驾驶舱 */
+const nativeCompositeItem = computed(() => ({
+  id: NATIVE_COCKPIT_IDS.composite,
+  name: t('cockpit.compositeName'),
+  shortName: t('cockpit.compositeShort'),
+  desc: t('cockpit.compositeDesc'),
+  url: '',
+  order: -1,
+}));
+
+/** 内置生产能源驾驶舱 */
+const nativeEnergyItem = computed(() => ({
+  id: NATIVE_COCKPIT_IDS.energy,
+  name: t('cockpit.productionName'),
+  shortName: t('cockpit.productionShort'),
+  desc: t('cockpit.productionDesc'),
+  url: '',
+  order: -2,
+}));
+
+const drawerCockpitList = computed(() =>
+  mergeDrawerCockpitList(
+    nativeCompositeItem.value,
+    nativeEnergyItem.value,
+    cockpitList.value
+  )
+);
+
+const activeDashboardName = computed(() => {
+  const current = drawerCockpitList.value.find(
+    item => item.id === activeCockpitId.value
+  );
+  return current?.name || t('cockpit.compositeName');
+});
+
+const productionLineLabel = computed(() => t('cockpit.productionLine'));
 
 const normalizeApiRows = result => {
   if (Array.isArray(result)) return result;
@@ -79,7 +131,8 @@ const normalizeMenuName = item => {
 };
 
 const getApiBase = () => {
-  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  const base =
+    configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
   return String(base || '').replace(/\/$/, '');
 };
 
@@ -125,16 +178,31 @@ const loadCockpitMenus = async () => {
   }
 };
 
-const openCockpit = item => {
-  if (!item.url) {
-    uni.showToast({ title: t('system.reportMenuNoUrl'), icon: 'none' });
-    return;
-  }
-  const title = encodeURIComponent(item.name);
-  const url = encodeURIComponent(item.url);
-  uni.navigateTo({
-    url: `/pages/cockpit/cockpit-frame?title=${title}&url=${url}`,
+const onOpenDashboardDrawer = () => {
+  drawerRef.value?.open?.();
+};
+
+const onOpenLinePicker = () => {
+  uni.showToast({
+    title: t('cockpit.productionLineComingSoon'),
+    icon: 'none',
   });
+};
+
+/** 分类 Tab 点击后驱动外层 scroll-view 锚点滚动 */
+const onSectionAnchor = anchorId => {
+  if (!anchorId) return;
+  scrollIntoView.value = '';
+  nextTick(() => {
+    scrollIntoView.value = anchorId;
+  });
+};
+
+const onCockpitChange = item => {
+  const nextId = handleCockpitDrawerChange(item);
+  if (nextId) {
+    activeCockpitId.value = nextId;
+  }
 };
 
 onLoad(() => {
@@ -143,147 +211,6 @@ onLoad(() => {
 </script>
 
 <style lang="scss" scoped>
-.cockpit-page {
-  min-height: 100vh;
-  background: #f5f5f5;
-  box-sizing: border-box;
-  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
-}
-
-.cockpit-header {
-  height: calc(104rpx + var(--status-bar-height));
-  box-sizing: border-box;
-  padding: var(--status-bar-height) 32rpx 0;
-  display: flex;
-  align-items: center;
-  background: #ffffff;
-  border-bottom: 1rpx solid #edf0f5;
-}
-
-.cockpit-title {
-  display: block;
-  color: #121e34;
-  font-size: 34rpx;
-  font-weight: 600;
-  line-height: 48rpx;
-}
-
-.cockpit-nav-title {
-  color: $textColor;
-  font-size: 36rpx;
-  font-weight: 600;
-  letter-spacing: 2rpx;
-}
-
-.cockpit-scroll {
-  height: calc(100vh - 104rpx - var(--status-bar-height) - 120rpx - env(safe-area-inset-bottom));
-}
-
-.cockpit-list {
-  box-sizing: border-box;
-  padding: 24rpx 16rpx 32rpx;
-}
-
-.cockpit-state {
-  min-height: 360rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cockpit-card {
-  display: flex;
-  align-items: center;
-  min-height: 136rpx;
-  box-sizing: border-box;
-  margin-bottom: 16rpx;
-  padding: 24rpx;
-  border-radius: 16rpx;
-  background: #ffffff;
-  border: 1rpx solid #edf0f5;
-}
-
-.cockpit-card--hover {
-  background: #f7f9fd;
-}
-
-.cockpit-card-icon {
-  flex: 0 0 72rpx;
-  width: 72rpx;
-  height: 72rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12rpx;
-  margin-right: 24rpx;
-  background: #eaf2ff;
-}
-
-.cockpit-card-icon--1 {
-  background: #e9f7f2;
-}
-
-.cockpit-card-icon--2 {
-  background: #edf0ff;
-}
-
-.cockpit-card-icon--3 {
-  background: #fff7e6;
-}
-
-.cockpit-card-icon--4 {
-  background: #fff1f0;
-}
-
-.cockpit-card-icon--5 {
-  background: #f0f8e8;
-}
-
-.cockpit-card-icon-text {
-  color: #006fff;
-  font-size: 30rpx;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.cockpit-card-icon--1 .cockpit-card-icon-text {
-  color: #00a37a;
-}
-
-.cockpit-card-icon--2 .cockpit-card-icon-text {
-  color: #5b6ee1;
-}
-
-.cockpit-card-icon--3 .cockpit-card-icon-text {
-  color: #d48806;
-}
-
-.cockpit-card-icon--4 .cockpit-card-icon-text {
-  color: #f04438;
-}
-
-.cockpit-card-icon--5 .cockpit-card-icon-text {
-  color: #2f9e44;
-}
-
-.cockpit-card-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.cockpit-card-title {
-  display: block;
-  color: #121e34;
-  font-size: 30rpx;
-  font-weight: 500;
-  line-height: 42rpx;
-}
-
-.cockpit-card-desc {
-  display: block;
-  margin-top: 8rpx;
-  color: #999999;
-  font-size: 24rpx;
-  line-height: 34rpx;
-}
+@import './utils/cockpit-dashboard-shared.scss';
 </style>
+

@@ -1,0 +1,15 @@
+// 生产经营数据等指标网格（单卡见 cockpit-metric-card，壳层见 cockpit-panel-card）
+.ck-metric-panel__grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.ck-metric-panel__grid--col-2 .ck-metric-card {
+  width: calc((100% - 12rpx) / 2);
+}
+
+.ck-metric-panel__grid--col-3 .ck-metric-card {
+  width: calc((100% - 24rpx) / 3);
+}

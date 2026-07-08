@@ -1,0 +1,227 @@
+// 驾驶舱模块通用面板壳：渐变/白底两种外框 + 标题区，内容区由插槽注入
+.ck-panel-card {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ck-panel-card--block {
+  margin-bottom: 20rpx;
+}
+
+// 白底卡片（产销分析、设备健康、环保监测等）
+.ck-panel-card--plain {
+  background-color: $appLightBgColor;
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 32rpx rgba(22, 119, 255, 0.08);
+}
+
+// 浅蓝渐变卡片（生产经营数据、能源/生产/销售绩效等）
+.ck-panel-card--gradient {
+  min-height: 380rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 95% 75% at 100% 0%,
+      rgba(201, 224, 248, 0.5) 0%,
+      rgba(232, 242, 252, 0.18) 42%,
+      transparent 68%
+    ),
+    linear-gradient(140deg, #e8f2fc 0%, #f2f7fd 38%, #fafcff 72%, #ffffff 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8rpx 32rpx rgba(22, 119, 255, 0.07);
+}
+
+.ck-panel-card__deco-wrap {
+  position: absolute;
+  top: -16rpx;
+  right: -14rpx;
+  width: 460rpx;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-top-right-radius: 20rpx;
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 50%,
+    rgba(0, 0, 0, 0.35) 76%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    #000 50%,
+    rgba(0, 0, 0, 0.35) 76%,
+    transparent 100%
+  );
+}
+
+.ck-panel-card__deco-wrap--chart {
+  top: 0;
+  right: 0;
+  width: 280rpx;
+  height: 120rpx;
+}
+
+.ck-panel-card__deco {
+  display: block;
+  width: 100%;
+}
+
+.ck-panel-card__chart-deco {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  width: 200rpx;
+  height: 88rpx;
+}
+
+.ck-panel-card__chart-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(22, 119, 255, 0.08) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(22, 119, 255, 0.08) 1rpx, transparent 1rpx);
+  background-size: 20rpx 20rpx;
+  border-radius: 8rpx;
+}
+
+.ck-panel-card__chart-line {
+  position: absolute;
+  left: 8rpx;
+  right: 8rpx;
+  bottom: 16rpx;
+  height: 48rpx;
+  border-bottom: 3rpx solid rgba($mainColor, 0.35);
+  border-radius: 0 0 4rpx 4rpx;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48rpx;
+    background: linear-gradient(
+      to top right,
+      transparent 0%,
+      transparent 18%,
+      rgba($mainColor, 0.5) 18%,
+      rgba($mainColor, 0.5) 22%,
+      transparent 22%,
+      transparent 38%,
+      rgba($mainColor, 0.65) 38%,
+      rgba($mainColor, 0.65) 42%,
+      transparent 42%,
+      transparent 55%,
+      rgba($mainColor, 0.45) 55%,
+      rgba($mainColor, 0.45) 59%,
+      transparent 59%,
+      transparent 72%,
+      rgba($mainColor, 0.7) 72%,
+      rgba($mainColor, 0.7) 100%
+    );
+    clip-path: polygon(
+      0% 100%,
+      12% 72%,
+      28% 82%,
+      44% 48%,
+      60% 58%,
+      76% 28%,
+      100% 12%,
+      100% 100%
+    );
+    opacity: 0.85;
+  }
+}
+
+.ck-panel-card__deco-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #e8f2fc 0%,
+      rgba(232, 242, 252, 0.72) 14%,
+      rgba(242, 247, 253, 0.22) 36%,
+      transparent 54%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(250, 252, 255, 0) 48%,
+      rgba(250, 252, 255, 0.78) 80%,
+      #fafcff 100%
+    );
+}
+
+.ck-panel-card__deco-fade--chart {
+  background: linear-gradient(
+    90deg,
+    #e8f2fc 0%,
+    rgba(232, 242, 252, 0.72) 20%,
+    rgba(242, 247, 253, 0.22) 50%,
+    transparent 72%
+  );
+}
+
+.ck-panel-card__inner {
+  position: relative;
+  z-index: 1;
+  padding: 24rpx 20rpx;
+  box-sizing: border-box;
+}
+
+.ck-panel-card--gradient .ck-panel-card__inner {
+  padding: 28rpx 22rpx 22rpx;
+}
+
+.ck-panel-card__head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.ck-panel-card__head--compact {
+  margin-bottom: 16rpx;
+}
+
+.ck-panel-card__titles {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.ck-panel-card__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 42rpx;
+}
+
+.ck-panel-card--gradient .ck-panel-card__title {
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 44rpx;
+}
+
+.ck-panel-card__subtitle {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: $textLighterColor;
+  line-height: 34rpx;
+}
+
+.ck-panel-card__subheader {
+  margin-bottom: 16rpx;
+}
+
+.ck-panel-card__body {
+  box-sizing: border-box;
+}

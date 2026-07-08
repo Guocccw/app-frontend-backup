@@ -1,0 +1,178 @@
+// 生产能源驾驶舱样式
+.ck-energy-header {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ck-energy-header__inner {
+  position: relative;
+  z-index: 1;
+  padding: 0 24rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.ck-energy-header__status {
+  height: var(--status-bar-height);
+}
+
+.ck-energy-header__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.ck-energy-header__title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ck-energy-header__title-wrap--hover {
+  opacity: 0.88;
+}
+
+.ck-energy-header__title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: $textColor;
+  line-height: 48rpx;
+}
+
+.ck-energy-header__line-picker {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6rpx;
+  flex-shrink: 0;
+  max-width: 50%;
+}
+
+.ck-energy-header__line-picker--hover {
+  opacity: 0.88;
+}
+
+.ck-energy-header__line-txt {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: $selectColor;
+  line-height: 36rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-energy-header__tab-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.ck-energy-header__section-tabs {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 28rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.ck-energy-header__section-tab {
+  position: relative;
+  padding-bottom: 10rpx;
+  flex-shrink: 0;
+}
+
+.ck-energy-header__section-tab-txt {
+  font-size: 28rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+}
+
+.ck-energy-header__section-tab--active .ck-energy-header__section-tab-txt {
+  color: $mainColor;
+  font-weight: 600;
+}
+
+.ck-energy-header__section-tab-line {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 40rpx;
+  height: 6rpx;
+  margin-left: -20rpx;
+  border-radius: 3rpx;
+  background-color: $mainColor;
+}
+
+.ck-energy-header__period-tabs {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 4rpx;
+  border-radius: 28rpx;
+  background-color: rgba($mainColor, 0.1);
+  flex-shrink: 0;
+}
+
+.ck-energy-header__period-tab {
+  min-width: 72rpx;
+  height: 44rpx;
+  padding: 0 14rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.ck-energy-header__period-tab--active {
+  background-color: $appLightBgColor;
+  box-shadow: 0 4rpx 12rpx rgba(22, 119, 255, 0.08);
+}
+
+.ck-energy-header__period-tab--hover {
+  opacity: 0.92;
+}
+
+.ck-energy-header__period-tab-txt {
+  font-size: 22rpx;
+  color: $textLighterColor;
+  line-height: 32rpx;
+}
+
+.ck-energy-header__period-tab--active .ck-energy-header__period-tab-txt {
+  color: $mainColor;
+  font-weight: 600;
+}
+
+.ck-energy-panel {
+  padding: 8rpx 24rpx 32rpx;
+  box-sizing: border-box;
+}
+
+// 绩效指标网格已迁移至 cockpit-perf-metric-card-shared.scss
+
+.ck-energy-empty {
+  min-height: 400rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 24rpx;
+  box-sizing: border-box;
+}
+
+.ck-energy-empty__txt {
+  font-size: 28rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+}
+
+.ck-energy-scroll {
+  flex: 1;
+  height: calc(100vh - 120rpx - env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}

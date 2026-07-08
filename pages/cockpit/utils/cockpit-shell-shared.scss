@@ -1,0 +1,211 @@
+// 驾驶舱页面壳层：渐变背景 + 底部 tabBar 安全区，供各驾驶舱子页复用
+.ck-shell {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d6ebff 0%, #e8f3ff 28%, #f3f7fc 100%);
+  box-sizing: border-box;
+}
+
+.ck-shell--tabbar {
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.ck-shell__body {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+// 头部导航：背景图 + 驾驶舱切换 + 产线切换 + 时间筛选
+.ck-header {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ck-header__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ck-header__inner {
+  position: relative;
+  z-index: 1;
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+
+.ck-header__status {
+  height: var(--status-bar-height);
+}
+
+.ck-header__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.ck-header__selector {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6rpx;
+  min-width: 0;
+  max-width: 50%;
+}
+
+.ck-header__selector--right {
+  justify-content: flex-end;
+}
+
+.ck-header__selector--hover {
+  opacity: 0.88;
+}
+
+.ck-header__selector--title {
+  flex: 1;
+  min-width: 0;
+  max-width: 62%;
+  align-items: center;
+}
+
+.ck-header__title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.ck-header__title-text-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+
+.ck-header__title-prefix-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.ck-header__title-prefix,
+.ck-header__title-suffix {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: $textColor;
+  line-height: 50rpx;
+}
+
+.ck-header__title-suffix {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-header__title-line {
+  width: 100%;
+  height: 8rpx;
+  margin-top: 4rpx;
+  border-radius: 4rpx;
+}
+
+.ck-header__selector-txt {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $textColor;
+  line-height: 42rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-header__selector-txt--muted {
+  font-weight: 500;
+  color: $selectColor;
+}
+
+.ck-header__period-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-bottom: 20rpx;
+}
+
+.ck-header__period-tabs {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 4rpx;
+  border-radius: 28rpx;
+  background-color: rgba($mainColor, 0.1);
+}
+
+.ck-header__period-tab {
+  min-width: 88rpx;
+  height: 48rpx;
+  padding: 0 20rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.ck-header__period-tab--active {
+  background-color: $mainColor;
+  box-shadow: 0 4rpx 12rpx rgba(0, 111, 255, 0.24);
+}
+
+.ck-header__period-tab--hover {
+  opacity: 0.92;
+}
+
+.ck-header__period-tab-txt {
+  font-size: 24rpx;
+  color: $selectColor;
+  line-height: 34rpx;
+}
+
+.ck-header__period-tab--active .ck-header__period-tab-txt {
+  color: $appLightBgColor;
+  font-weight: 600;
+}
+
+.ck-header__hero {
+  padding-bottom: 8rpx;
+}
+
+// 驾驶舱滚动区高度（tabBar 页）
+.ck-scroll {
+  flex: 1;
+  height: calc(100vh - 120rpx - env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.ck-scroll--full {
+  height: 100vh;
+}
+
+.ck-state {
+  min-height: 360rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
