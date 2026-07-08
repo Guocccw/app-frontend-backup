@@ -18,7 +18,14 @@ export const COCKPIT_ASSETS = {
   order2: `${COCKPIT_IMG_BASE}/order-2.png`,
   order3: `${COCKPIT_IMG_BASE}/order-3.png`,
   rectangle: `${COCKPIT_IMG_BASE}/rectangle.png`,
+  /** 同比/环比趋势：上升、下降 */
+  trendUp: `${COCKPIT_IMG_BASE}/up.png`,
+  trendDown: `${COCKPIT_IMG_BASE}/down.png`,
 };
+
+/** 根据趋势方向返回 up/down 切图路径 */
+export const getCockpitTrendIcon = dir =>
+  dir === 'up' ? COCKPIT_ASSETS.trendUp : COCKPIT_ASSETS.trendDown;
 
 export const COCKPIT_ORDER_ICONS = {
   1: COCKPIT_ASSETS.order1,

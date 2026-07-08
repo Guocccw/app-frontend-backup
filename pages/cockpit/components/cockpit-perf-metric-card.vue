@@ -21,11 +21,16 @@
             <text class="ck-perf-metric-card__compare-key">{{
               $t('cockpit.energyYoY')
             }}</text>
+            <image
+              class="ck-perf-metric-card__compare-arrow"
+              :src="getTrendIcon(displayYoy.dir)"
+              mode="aspectFit"
+            />
             <text
               class="ck-perf-metric-card__compare-rate"
               :class="getRateClass(displayYoy.dir)"
             >
-              {{ getArrow(displayYoy.dir) }} {{ displayYoy.value }}
+              {{ displayYoy.value }}
             </text>
           </view>
           <view
@@ -35,11 +40,16 @@
             <text class="ck-perf-metric-card__compare-key">{{
               $t('cockpit.energyMoM')
             }}</text>
+            <image
+              class="ck-perf-metric-card__compare-arrow"
+              :src="getTrendIcon(displayMom.dir)"
+              mode="aspectFit"
+            />
             <text
               class="ck-perf-metric-card__compare-rate"
               :class="getRateClass(displayMom.dir)"
             >
-              {{ getArrow(displayMom.dir) }} {{ displayMom.value }}
+              {{ displayMom.value }}
             </text>
           </view>
         </view>
@@ -52,6 +62,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { getCockpitTrendIcon } from '../utils/cockpit-assets.js';
 
 const props = defineProps({
   /** 指标名称 */
@@ -133,7 +144,7 @@ const getRateClass = dir =>
     ? 'ck-perf-metric-card__compare-rate--up'
     : 'ck-perf-metric-card__compare-rate--down';
 
-const getArrow = dir => (dir === 'up' ? '▲' : '▼');
+const getTrendIcon = dir => getCockpitTrendIcon(dir);
 </script>
 
 <style lang="scss" scoped>
