@@ -231,7 +231,10 @@ export function useAddHiddenDangerForm(orgId) {
     if (!form.audioPath) {
       return;
     }
-    audioRecorder.play(form.audioPath);
+    audioRecorder.play(
+      form.audioPath,
+      audioItem.value?.rawFilePath || ''
+    );
   };
 
   const onDeleteAudio = () => {

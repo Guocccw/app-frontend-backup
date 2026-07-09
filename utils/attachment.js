@@ -10,7 +10,8 @@ const OSS_DOWNLOAD_PATH = '/leapower-oss/download/';
  */
 export function getOssDownloadPrefix() {
   const configStore = useConfigStore();
-  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  const base =
+    configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
   if (!base) {
     return '';
   }
@@ -75,7 +76,16 @@ const OSS_PREVIEW_PATH = '/leapower-oss/filePreview/';
 const KKFILE_PREVIEW_PATH = '/kkfile/onlinePreview';
 
 /** 旧版 preViewFile 可在线预览的扩展名 */
-const PREVIEW_FILE_EXT_LIST = ['.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.pdf', '.txt'];
+const PREVIEW_FILE_EXT_LIST = [
+  '.doc',
+  '.docx',
+  '.xls',
+  '.xlsx',
+  '.ppt',
+  '.pptx',
+  '.pdf',
+  '.txt',
+];
 
 /** App 文档预览页读取 payload 用（kkfile URL 较长，不宜放 navigateTo query） */
 export const OSS_FILE_PREVIEW_STORAGE_KEY = '__oss_file_preview__';
@@ -85,7 +95,8 @@ export const OSS_FILE_PREVIEW_STORAGE_KEY = '__oss_file_preview__';
  */
 function getPreviewApiBase() {
   const configStore = useConfigStore();
-  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
+  const base =
+    configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
   return base ? String(base).replace(/\/$/, '') : '';
 }
 
@@ -182,7 +193,8 @@ function encodeUtf8ToBase64(str) {
     return btoa(escaped);
   }
 
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+  const chars =
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
   let output = '';
   let index = 0;
   while (index < escaped.length) {
@@ -199,7 +211,11 @@ function encodeUtf8ToBase64(str) {
     } else if (Number.isNaN(chr3)) {
       enc4 = 64;
     }
-    output += chars.charAt(enc1) + chars.charAt(enc2) + chars.charAt(enc3) + chars.charAt(enc4);
+    output +=
+      chars.charAt(enc1) +
+      chars.charAt(enc2) +
+      chars.charAt(enc3) +
+      chars.charAt(enc4);
   }
   return output;
 }
@@ -244,12 +260,18 @@ function openKkfilePreview(kkUrl, title) {
   window.open(kkUrl, '_blank');
   // #endif
   // #ifndef H5
-  uni.setStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY, { title: title || '', url: kkUrl });
+  uni.setStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY, {
+    title: title || '',
+    url: kkUrl,
+  });
   uni.navigateTo({
     url: '/pages/common/oss-file-preview',
     fail: () => {
       uni.removeStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY);
-      const failMsg = resolveAttachmentMessage('device.detail.docOpenFail', '无法打开文档');
+      const failMsg = resolveAttachmentMessage(
+        'device.detail.docOpenFail',
+        '无法打开文档'
+      );
       uni.showToast({ title: failMsg, icon: 'none' });
     },
   });
@@ -261,7 +283,10 @@ function openOssVideoPreview(no, title) {
   uni.navigateTo({
     url: `/pages/common/oss-video-preview?no=${encodeURIComponent(no)}&title=${encodeURIComponent(title || '')}`,
     fail: () => {
-      const failMsg = resolveAttachmentMessage('device.detail.videoOpenFail', '无法打开视频');
+      const failMsg = resolveAttachmentMessage(
+        'device.detail.videoOpenFail',
+        '无法打开视频'
+      );
       uni.showToast({ title: failMsg, icon: 'none' });
     },
   });
@@ -273,9 +298,18 @@ function openOssVideoPreview(no, title) {
  * @returns {Promise<boolean>}
  */
 export function downloadOssAttachment({ no, name }) {
-  const failMsg = resolveAttachmentMessage('device.detail.docDownloadFail', '下载失败');
-  const successMsg = resolveAttachmentMessage('device.detail.docDownloadSuccess', '下载成功');
-  const loadingMsg = resolveAttachmentMessage('device.detail.docDownloading', '下载中...');
+  const failMsg = resolveAttachmentMessage(
+    'device.detail.docDownloadFail',
+    '下载失败'
+  );
+  const successMsg = resolveAttachmentMessage(
+    'device.detail.docDownloadSuccess',
+    '下载成功'
+  );
+  const loadingMsg = resolveAttachmentMessage(
+    'device.detail.docDownloading',
+    '下载中...'
+  );
 
   return new Promise(resolve => {
     const url = buildOssDownloadUrl(no);
@@ -375,11 +409,18 @@ function showDownloadSuccessToast(title) {
  * @param {{ no: string, type?: string, name?: string, t?: Function }} options
  */
 export function previewOssAttachment({ no, type, name }) {
-  const failMsg = resolveAttachmentMessage('device.detail.docOpenFail', '无法打开文档');
-  const unsupportedMsg = resolveAttachmentMessage('device.detail.docPreviewUnsupported', '暂不支持预览');
+  const failMsg = resolveAttachmentMessage(
+    'device.detail.docOpenFail',
+    '无法打开文档'
+  );
+  const unsupportedMsg = resolveAttachmentMessage(
+    'device.detail.docPreviewUnsupported',
+    '暂不支持预览'
+  );
 
   const showFail = () => uni.showToast({ title: failMsg, icon: 'none' });
-  const showUnsupported = () => uni.showToast({ title: unsupportedMsg, icon: 'none' });
+  const showUnsupported = () =>
+    uni.showToast({ title: unsupportedMsg, icon: 'none' });
 
   if (!no) {
     showFail();
@@ -427,3 +468,4 @@ export function previewOssAttachment({ no, type, name }) {
 
   showUnsupported();
 }
+

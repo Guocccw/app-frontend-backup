@@ -66,16 +66,21 @@
       <view
         v-if="draftAudioPath && !isRecording"
         class="custom-voice-input-popup__playback"
-        @click="onPlayAudio"
       >
-        <view class="custom-voice-input-popup__playback-play">
+        <view
+          class="custom-voice-input-popup__playback-play"
+          @tap.stop="onPlayAudio"
+        >
           <u-icon
             :name="isAudioPlaying ? 'pause' : 'play-right-fill'"
             size="24rpx"
             color="#006fff"
           />
         </view>
-        <view class="custom-voice-input-popup__playback-wave">
+        <view
+          class="custom-voice-input-popup__playback-wave"
+          @tap.stop="onPlayAudio"
+        >
           <view
             v-for="n in 12"
             :key="n"
@@ -83,12 +88,15 @@
             :style="{ height: waveBarHeights[n - 1] }"
           />
         </view>
-        <text class="custom-voice-input-popup__playback-duration">{{
+        <text
+          class="custom-voice-input-popup__playback-duration"
+          @tap.stop="onPlayAudio"
+        >{{
           playbackDuration
         }}</text>
         <view
           class="custom-voice-input-popup__playback-del"
-          @click.stop="onDeleteDraftAudio"
+          @tap.stop="onDeleteDraftAudio"
         >
           <u-icon name="trash" size="32rpx" color="#999999" />
         </view>
@@ -316,7 +324,10 @@ const onPlayAudio = () => {
   if (!draftAudioPath.value || isRecording.value) {
     return;
   }
-  audioRecorder.play(draftAudioPath.value);
+  audioRecorder.play(
+    draftAudioPath.value,
+    draftAudio.value?.rawFilePath || ''
+  );
 };
 
 const onDeleteDraftAudio = () => {

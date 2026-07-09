@@ -1,7 +1,10 @@
 /** 语音录入录音：App/小程序用 uni.getRecorderManager，H5 用 MediaRecorder 降级 */
 
 import { $t } from '@/locale';
-import { normalizeLocalMediaPath } from '@/utils/attachment.js';
+import {
+  getOssRequestHeaders,
+  normalizeLocalMediaPath,
+} from '@/utils/attachment.js';
 
 const DEFAULT_RECORD_MAX_MS = 60000;
 /** uni 录音 API 允许的单次最长时长（10 分钟） */
@@ -20,10 +23,10 @@ function resolveMaxRecordMs(maxRecordSec) {
 }
 
 function getRecordFormat() {
-  // #ifdef MP-WEIXIN
+  // #ifdef MP-WEIXIN || APP-PLUS || APP-HARMONY
   return 'aac';
   // #endif
-  // #ifndef MP-WEIXIN
+  // #ifndef MP-WEIXIN || APP-PLUS || APP-HARMONY
   return 'mp3';
   // #endif
 }
@@ -91,8 +94,22 @@ function canUseH5Recorder() {
   return false;
 }
 
-function createUniRecorderBackend({ maxRecordMs, onStarted, onStopped, onError }) {
+function createUniRecorderBackend({
+  maxRecordMs,
+  onStarted,
+  onStopped,
+  onError,
+}) {
   let recorderManager = null;
+  let recordStartTime = 0;
+  let pendingStartTime = 0;
+  let isActive = false;
+
+  const resetRecordTiming = () => {
+    recordStartTime = 0;
+    pendingStartTime = 0;
+    isActive = false;
+  };
 
   const ensureRecorder = () => {
     if (recorderManager) {
@@ -100,12 +117,29 @@ function createUniRecorderBackend({ maxRecordMs, onStarted, onStopped, onError }
     }
     recorderManager = uni.getRecorderManager();
     recorderManager.onStart(() => {
+      recordStartTime = pendingStartTime || Date.now();
+      pendingStartTime = 0;
+      isActive = true;
       onStarted();
     });
     recorderManager.onStop(res => {
-      onStopped(res);
+      const baseTime = recordStartTime || pendingStartTime;
+      const elapsedMs = baseTime ? Date.now() - baseTime : 0;
+      const wasActive = isActive;
+      resetRecordTiming();
+
+      if (!wasActive && !res?.tempFilePath) {
+        onError(new Error('record not started'));
+        return;
+      }
+
+      onStopped({
+        ...res,
+        duration: resolveRecordDurationMs(res?.duration, elapsedMs),
+      });
     });
     recorderManager.onError(err => {
+      resetRecordTiming();
       onError(err);
       uni.showToast({
         title: $t('common.voiceInput.recordFailed'),
@@ -117,6 +151,7 @@ function createUniRecorderBackend({ maxRecordMs, onStarted, onStopped, onError }
 
   return {
     start() {
+      pendingStartTime = Date.now();
       ensureRecorder().start({
         duration: maxRecordMs,
         sampleRate: 16000,
@@ -126,24 +161,36 @@ function createUniRecorderBackend({ maxRecordMs, onStarted, onStopped, onError }
       });
     },
     stop() {
-      if (recorderManager) {
-        recorderManager.stop();
+      if (!recorderManager) {
+        pendingStartTime = 0;
+        return;
       }
+      if (!isActive && !pendingStartTime) {
+        return;
+      }
+      recorderManager.stop();
     },
     destroy() {
-      if (recorderManager) {
+      if (recorderManager && (isActive || pendingStartTime)) {
         try {
           recorderManager.stop();
         } catch (error) {
           // ignore
         }
       }
+      resetRecordTiming();
       recorderManager = null;
     },
   };
 }
 
-function createH5RecorderBackend({ maxRecordMs, unlimited, onStarted, onStopped, onError }) {
+function createH5RecorderBackend({
+  maxRecordMs,
+  unlimited,
+  onStarted,
+  onStopped,
+  onError,
+}) {
   let mediaRecorder = null;
   let mediaStream = null;
   let chunks = [];
@@ -277,6 +324,18 @@ function createH5RecorderBackend({ maxRecordMs, unlimited, onStarted, onStopped,
   };
 }
 
+/** 合并平台 duration 与本地计时，兼容 Android 真机返回 0 或秒级单位 */
+function resolveRecordDurationMs(rawDuration, elapsedMs) {
+  const api = Number(rawDuration) || 0;
+  const elapsed = Math.max(0, Number(elapsedMs) || 0);
+  if (api <= 0) {
+    return elapsed;
+  }
+  // uni 文档为毫秒；部分 Android 真机误返回秒
+  const apiMs = api < 1000 && elapsed >= 1000 ? api * 1000 : api;
+  return Math.max(elapsed, apiMs);
+}
+
 function normalizePlaybackSrc(src) {
   if (!src) {
     return '';
@@ -285,27 +344,121 @@ function normalizePlaybackSrc(src) {
   if (!value) {
     return '';
   }
-  if (/^(https?:|blob:|data:)/i.test(value)) {
+  if (/^(https?:|blob:|data:|file:|wxfile:)/i.test(value)) {
     return value;
   }
   return normalizeLocalMediaPath(value);
+}
+
+/** 本地录音回放：归一化路径与原始 tempFilePath 在真机上兼容性不同，需依次尝试 */
+function getLocalPlaybackCandidates(src, fallbackSrc = '') {
+  const list = [src, fallbackSrc]
+    .map(item => String(item || '').trim())
+    .filter(Boolean);
+  const candidates = [];
+  list.forEach(item => {
+    const normalized = normalizePlaybackSrc(item);
+    if (normalized) {
+      candidates.push(normalized);
+    }
+    if (item !== normalized) {
+      candidates.push(item);
+    }
+  });
+  return [...new Set(candidates)];
+}
+
+function isRemoteHttpSrc(src) {
+  return /^https?:\/\//i.test(String(src || '').trim());
+}
+
+/** 远程 OSS 附件需带鉴权头，InnerAudioContext 无法直链播放，先 download 到临时目录 */
+const remoteAudioCache = new Map();
+
+function downloadRemoteAudioSrc(url) {
+  const key = String(url || '').trim();
+  if (!key) {
+    return Promise.reject(new Error('empty url'));
+  }
+  if (remoteAudioCache.has(key)) {
+    return Promise.resolve(remoteAudioCache.get(key));
+  }
+  return new Promise((resolve, reject) => {
+    uni.downloadFile({
+      url: key,
+      header: getOssRequestHeaders(),
+      success: res => {
+        if (res.statusCode === 200 && res.tempFilePath) {
+          const localPath = normalizeLocalMediaPath(res.tempFilePath);
+          remoteAudioCache.set(key, localPath);
+          resolve(localPath);
+          return;
+        }
+        reject(new Error(`download failed: ${res.statusCode}`));
+      },
+      fail: reject,
+    });
+  });
+}
+
+function resolvePlaybackSrcForPlatform(src) {
+  const normalizedSrc = normalizePlaybackSrc(src);
+  if (!normalizedSrc) {
+    return Promise.resolve('');
+  }
+  // #ifndef H5
+  if (isRemoteHttpSrc(normalizedSrc)) {
+    return downloadRemoteAudioSrc(normalizedSrc);
+  }
+  // #endif
+  return Promise.resolve(normalizedSrc);
 }
 
 function createUniPlayerBackend({ onPlayStateChange }) {
   let innerAudioContext = null;
   let playing = false;
   let pendingPlayTimer = null;
-  let canplayHandler = null;
+  let playGeneration = 0;
+  let currentPlayKey = '';
+  let playbackCandidates = [];
+  let playbackCandidateIndex = 0;
 
-  const clearPendingPlay = () => {
+  const clearPendingPlayTimer = () => {
     if (pendingPlayTimer) {
       clearTimeout(pendingPlayTimer);
       pendingPlayTimer = null;
     }
-    if (innerAudioContext && canplayHandler) {
-      innerAudioContext.offCanplay(canplayHandler);
-      canplayHandler = null;
+  };
+
+  const resetPlaybackState = () => {
+    playbackCandidates = [];
+    playbackCandidateIndex = 0;
+    playGeneration += 1;
+    clearPendingPlayTimer();
+  };
+
+  const failPlayback = () => {
+    playing = false;
+    currentPlayKey = '';
+    resetPlaybackState();
+    onPlayStateChange(false);
+    uni.showToast({
+      title: $t('common.voiceInput.playFailed'),
+      icon: 'none',
+    });
+  };
+
+  const safeStopPlayer = () => {
+    if (!innerAudioContext || !playing) {
+      playing = false;
+      return;
     }
+    try {
+      innerAudioContext.stop();
+    } catch (error) {
+      // ignore
+    }
+    playing = false;
   };
 
   const ensurePlayer = () => {
@@ -316,85 +469,158 @@ function createUniPlayerBackend({ onPlayStateChange }) {
     innerAudioContext.obeyMuteSwitch = false;
     innerAudioContext.onEnded(() => {
       playing = false;
+      currentPlayKey = '';
+      resetPlaybackState();
       onPlayStateChange(false);
     });
     innerAudioContext.onStop(() => {
+      if (!playing) {
+        return;
+      }
       playing = false;
+      currentPlayKey = '';
+      resetPlaybackState();
       onPlayStateChange(false);
     });
     innerAudioContext.onError(() => {
-      playing = false;
-      onPlayStateChange(false);
-      clearPendingPlay();
-      uni.showToast({
-        title: $t('common.voiceInput.playFailed'),
-        icon: 'none',
-      });
+      clearPendingPlayTimer();
+      playGeneration += 1;
+      if (playbackCandidateIndex + 1 < playbackCandidates.length) {
+        playbackCandidateIndex += 1;
+        loadAndPlaySrc(
+          playbackCandidates[playbackCandidateIndex],
+          currentPlayKey
+        );
+        return;
+      }
+      failPlayback();
     });
     return innerAudioContext;
   };
 
-  return {
-    play(src) {
-      if (!src) {
+  const loadAndPlaySrc = (resolvedSrc, playKey) => {
+    if (!resolvedSrc) {
+      if (playbackCandidateIndex + 1 < playbackCandidates.length) {
+        playbackCandidateIndex += 1;
+        loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
         return;
       }
-      const normalizedSrc = normalizePlaybackSrc(src);
-      if (!normalizedSrc) {
-        return;
-      }
-      const player = ensurePlayer();
-      clearPendingPlay();
+      failPlayback();
+      return;
+    }
 
-      if (playing && player.src === normalizedSrc) {
-        player.stop();
-        playing = false;
-        onPlayStateChange(false);
+    const player = ensurePlayer();
+    const generation = ++playGeneration;
+    clearPendingPlayTimer();
+
+    const startPlay = () => {
+      if (generation !== playGeneration) {
         return;
       }
-
-      let started = false;
-      const startPlay = () => {
-        if (started) {
+      try {
+        player.play();
+        playing = true;
+        currentPlayKey = playKey;
+        onPlayStateChange(true);
+      } catch (error) {
+        if (playbackCandidateIndex + 1 < playbackCandidates.length) {
+          playbackCandidateIndex += 1;
+          loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
           return;
         }
-        started = true;
-        clearPendingPlay();
-        try {
-          player.play();
-          playing = true;
-          onPlayStateChange(true);
-        } catch (error) {
-          playing = false;
-          onPlayStateChange(false);
-        }
-      };
+        failPlayback();
+      }
+    };
 
-      player.stop();
-      setTimeout(() => {
-        canplayHandler = () => startPlay();
-        player.onCanplay(canplayHandler);
-        player.src = normalizedSrc;
-        pendingPlayTimer = setTimeout(() => startPlay(), 300);
-      }, 80);
+    const assignSrc = () => {
+      if (generation !== playGeneration) {
+        return;
+      }
+      try {
+        player.src = resolvedSrc;
+        pendingPlayTimer = setTimeout(startPlay, 120);
+      } catch (error) {
+        if (playbackCandidateIndex + 1 < playbackCandidates.length) {
+          playbackCandidateIndex += 1;
+          loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
+          return;
+        }
+        failPlayback();
+      }
+    };
+
+    // 不读取 player.src，不调用 offCanplay，避免真机内部 indexOf 报错
+    if (playing) {
+      safeStopPlayer();
+      setTimeout(assignSrc, 80);
+      return;
+    }
+    assignSrc();
+  };
+
+  const playResolvedSrc = (playKey, candidates) => {
+    const list = (candidates || []).filter(Boolean);
+    if (!list.length) {
+      return;
+    }
+
+    if (playing && currentPlayKey === playKey) {
+      safeStopPlayer();
+      currentPlayKey = '';
+      resetPlaybackState();
+      onPlayStateChange(false);
+      return;
+    }
+
+    resetPlaybackState();
+    playbackCandidates = list;
+    playbackCandidateIndex = 0;
+    currentPlayKey = playKey;
+    loadAndPlaySrc(list[0], playKey);
+  };
+
+  return {
+    play(src, fallbackSrc = '') {
+      const candidates = getLocalPlaybackCandidates(src, fallbackSrc);
+      if (!candidates.length) {
+        return;
+      }
+      const playKey = candidates[0];
+      const remoteCandidate = candidates.find(item => isRemoteHttpSrc(item));
+      if (remoteCandidate) {
+        resolvePlaybackSrcForPlatform(remoteCandidate)
+          .then(resolvedSrc => {
+            const merged = getLocalPlaybackCandidates(resolvedSrc, fallbackSrc);
+            playResolvedSrc(playKey, merged.length ? merged : candidates);
+          })
+          .catch(() => {
+            playResolvedSrc(playKey, candidates);
+          });
+        return;
+      }
+      playResolvedSrc(playKey, candidates);
     },
     stop() {
-      clearPendingPlay();
-      if (innerAudioContext) {
-        innerAudioContext.stop();
-      }
-      if (playing) {
+      const wasPlaying = playing;
+      resetPlaybackState();
+      safeStopPlayer();
+      currentPlayKey = '';
+      if (wasPlaying) {
         onPlayStateChange(false);
       }
-      playing = false;
     },
     destroy() {
-      clearPendingPlay();
-      this.stop();
+      resetPlaybackState();
+      safeStopPlayer();
       if (innerAudioContext) {
-        innerAudioContext.destroy();
+        try {
+          innerAudioContext.destroy();
+        } catch (error) {
+          // ignore
+        }
         innerAudioContext = null;
       }
+      currentPlayKey = '';
     },
   };
 }
@@ -498,19 +724,23 @@ export function createVoiceInputRecorder(options = {}) {
   const maxRecordMs = resolveMaxRecordMs(maxRecordSec);
   let pressTimer = null;
   let recording = false;
+  let starting = false;
   const useUniRecorder = canUseUniRecorder();
   const recorderBackend = useUniRecorder
     ? createUniRecorderBackend({
         maxRecordMs,
         onStarted: () => {
+          starting = false;
           recording = true;
           onStarted();
         },
         onStopped: res => {
+          starting = false;
           recording = false;
           onStopped(res);
         },
         onError: err => {
+          starting = false;
           recording = false;
           onError(err);
         },
@@ -519,14 +749,17 @@ export function createVoiceInputRecorder(options = {}) {
         maxRecordMs,
         unlimited,
         onStarted: () => {
+          starting = false;
           recording = true;
           onStarted();
         },
         onStopped: res => {
+          starting = false;
           recording = false;
           onStopped(res);
         },
         onError: err => {
+          starting = false;
           recording = false;
           onError(err);
         },
@@ -537,7 +770,7 @@ export function createVoiceInputRecorder(options = {}) {
     : createHtmlAudioPlayerBackend({ onPlayStateChange });
 
   const startRecord = () => {
-    if (recording) {
+    if (recording || starting) {
       return;
     }
     if (!useUniRecorder && !canUseH5Recorder()) {
@@ -547,12 +780,12 @@ export function createVoiceInputRecorder(options = {}) {
       });
       return;
     }
+    starting = true;
     recorderBackend.start();
   };
 
   const stopRecord = () => {
-    if (!recording) {
-      recorderBackend.stop();
+    if (!recording && !starting) {
       return;
     }
     recorderBackend.stop();
@@ -572,6 +805,7 @@ export function createVoiceInputRecorder(options = {}) {
     if (pressTimer) {
       clearTimeout(pressTimer);
       pressTimer = null;
+      starting = false;
       return;
     }
     stopRecord();
@@ -582,6 +816,7 @@ export function createVoiceInputRecorder(options = {}) {
       clearTimeout(pressTimer);
       pressTimer = null;
     }
+    starting = false;
     stopRecord();
   };
 
@@ -593,15 +828,18 @@ export function createVoiceInputRecorder(options = {}) {
     recorderBackend.destroy();
     playerBackend.destroy();
     recording = false;
+    starting = false;
   };
 
   const buildLocalAudioItem = res => {
-    const tempFilePath = normalizePlaybackSrc(res?.tempFilePath || '');
+    const rawFilePath = String(res?.tempFilePath || '').trim();
+    const tempFilePath = normalizePlaybackSrc(rawFilePath);
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     const ext = res?.fileName?.split('.').pop() || getRecordExtension();
     return {
       url: tempFilePath,
       filePath: tempFilePath,
+      rawFilePath,
       blob: res?.blob || null,
       file: res?.file || null,
       duration: formatAudioDuration(durationSec),
@@ -627,7 +865,7 @@ export function createVoiceInputRecorder(options = {}) {
       }
       startRecord();
     },
-    play: src => playerBackend.play(src),
+    play: (src, fallbackSrc = '') => playerBackend.play(src, fallbackSrc),
     stopPlayback: () => playerBackend.stop(),
     destroy,
     buildLocalAudioItem,
@@ -636,3 +874,4 @@ export function createVoiceInputRecorder(options = {}) {
 
 /** @deprecated 使用 createVoiceInputRecorder */
 export const createBugReportAudioRecorder = createVoiceInputRecorder;
+
