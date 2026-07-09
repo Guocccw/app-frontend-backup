@@ -20,17 +20,22 @@
         class="ck-page-layout__scroll"
         :class="scrollClass"
         scroll-y
+        enable-flex
         :show-scrollbar="false"
         :scroll-into-view="scrollIntoView"
         :scroll-with-animation="scrollWithAnimation"
       >
-        <view v-if="$slots['header-hero']" class="ck-page-layout__hero">
-          <slot name="header-hero" />
+        <view class="ck-page-layout__scroll-body">
+          <view v-if="$slots['header-hero']" class="ck-page-layout__hero">
+            <slot name="header-hero" />
+          </view>
+          <slot />
         </view>
-        <slot />
       </scroll-view>
 
-      <slot name="overlay" />
+      <view v-if="$slots.overlay" class="ck-page-layout__overlay">
+        <slot name="overlay" />
+      </view>
     </view>
   </cockpit-page-shell>
 </template>

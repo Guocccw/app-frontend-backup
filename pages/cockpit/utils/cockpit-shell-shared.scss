@@ -1,16 +1,23 @@
 // 驾驶舱页面壳层：渐变背景 + 底部 tabBar 安全区，供各驾驶舱子页复用
 .ck-shell {
-  min-height: 100vh;
-  height: 100vh;
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #d6ebff 0%, #e8f3ff 28%, #f3f7fc 100%);
   box-sizing: border-box;
+  height: 100vh;
+  min-height: 100vh;
 }
 
-.ck-shell--tabbar {
+// 原生 tabBar 页：扣除系统 tabBar 高度，避免 100vh + padding 双预留导致底部空白
+.ck-shell--tabbar:not(.ck-shell--custom-tabbar) {
+  height: calc(100vh - var(--window-bottom, 0px));
+  min-height: calc(100vh - var(--window-bottom, 0px));
+}
+
+// navigateTo 栈页自定义底栏：为 fixed 底栏预留滚动空间
+.ck-shell--custom-tabbar {
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
@@ -48,14 +55,42 @@
   box-sizing: border-box;
 }
 
+.ck-page-layout__scroll-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
 .ck-page-layout__hero {
   padding: 0 24rpx 8rpx;
   box-sizing: border-box;
 }
 
-// u-popup 默认 flex:1，在 flex 页壳中会占位挤压 scroll 区域
+// 抽屉/弹层不参与 flex 占位；关闭态不拦截页面点击
+.ck-page-layout__overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  pointer-events: none;
+
+  // 弹层打开时需恢复点击，否则抽屉选项与遮罩无法响应
+  :deep(.u-overlay),
+  :deep(.u-popup),
+  :deep(.u-popup__content—transition),
+  :deep(.u-popup__content),
+  :deep(.custom-bottom-popup) {
+    pointer-events: auto;
+  }
+}
+
+// u-popup 默认 flex:1，在 flex 页壳中会占位挤压 scroll 区域；关闭态由内联 height:0 处理
 :deep(.u-popup) {
-  flex: 0;
+  flex: none !important;
+  min-height: 0 !important;
+  overflow: visible;
 }
 
 // 头部导航：背景图 + 驾驶舱切换 + 产线切换 + 时间筛选

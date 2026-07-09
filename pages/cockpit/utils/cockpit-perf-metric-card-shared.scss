@@ -12,6 +12,7 @@
 
 .ck-perf-metric-card--full {
   width: 100%;
+  grid-column: 1 / -1;
 }
 
 .ck-perf-metric-card__inner {
@@ -84,34 +85,30 @@
   color: #12b76a;
 }
 
-// 绩效指标网格
+// 绩效指标网格：用 grid 分列，避免 scoped 下无法给子组件设 width 导致真机单列堆叠
 .ck-perf-metric-grid {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+  display: grid;
   gap: 12rpx;
 }
 
-.ck-perf-metric-grid--stack {
-  flex-direction: column;
-  flex-wrap: nowrap;
+.ck-perf-metric-grid--col-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.ck-perf-metric-grid--col-2 .ck-perf-metric-card {
-  width: calc((100% - 12rpx) / 2);
+.ck-perf-metric-grid--col-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.ck-perf-metric-grid--col-3 .ck-perf-metric-card {
-  width: calc((100% - 24rpx) / 3);
+.ck-perf-metric-grid--stack,
+.ck-perf-metric-grid--col-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ck-perf-metric-grid--col-3 :deep(.ck-perf-metric-card) {
   min-height: 136rpx;
 }
 
-.ck-perf-metric-grid--col-3 .ck-perf-metric-card__value {
+.ck-perf-metric-grid--col-3 :deep(.ck-perf-metric-card__value) {
   font-size: 32rpx;
   line-height: 42rpx;
-}
-
-.ck-perf-metric-grid--stack .ck-perf-metric-card,
-.ck-perf-metric-grid--col-1 .ck-perf-metric-card {
-  width: 100%;
 }

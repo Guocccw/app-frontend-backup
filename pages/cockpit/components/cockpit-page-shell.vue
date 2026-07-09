@@ -1,5 +1,11 @@
 <template>
-  <view class="ck-shell" :class="{ 'ck-shell--tabbar': withTabBar }">
+  <view
+    class="ck-shell"
+    :class="{
+      'ck-shell--tabbar': withTabBar,
+      'ck-shell--custom-tabbar': showTabBar,
+    }"
+  >
     <view class="ck-shell__body">
       <slot />
     </view>

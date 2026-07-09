@@ -16,7 +16,7 @@
         class="cockpit-drawer-option"
         hover-class="cockpit-drawer-option--hover"
         :hover-stay-time="100"
-        @click="onSelect(item)"
+        @tap.stop="onSelect(item)"
       >
         <text
           class="cockpit-drawer-option-name"
