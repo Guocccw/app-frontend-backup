@@ -1,7 +1,6 @@
 <template>
   <cockpit-page-layout
     with-tab-bar
-    show-tab-bar
     :dashboard-title="activeDashboardName"
     :production-line-label="productionLineLabel"
     v-model:active-period="activePeriod"

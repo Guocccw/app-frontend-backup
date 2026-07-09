@@ -3,7 +3,7 @@
     <view class="ck-shell__body">
       <slot />
     </view>
-    <!-- 非 tabBar 栈页（如综合管理驾驶舱）挂载自定义底栏，与生产能源驾驶舱一致 -->
+    <!-- 非 tabBar 栈页（如生产能源/环保驾驶舱）挂载自定义底栏；tabBar 页本身已有原生底栏 -->
     <custom-app-tab-bar v-if="showTabBar" />
   </view>
 </template>
