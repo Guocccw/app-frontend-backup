@@ -135,7 +135,6 @@
 }
 
 .ck-energy-scroll {
-  flex: 1;
-  height: calc(100vh - 120rpx - env(safe-area-inset-bottom));
+  width: 100%;
   box-sizing: border-box;
 }

@@ -56,10 +56,6 @@
           </view>
         </slot>
       </view>
-
-      <view v-if="$slots.default" class="ck-header__hero">
-        <slot />
-      </view>
     </view>
   </view>
 </template>

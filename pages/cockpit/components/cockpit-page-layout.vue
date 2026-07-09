@@ -1,32 +1,37 @@
 <template>
   <cockpit-page-shell :with-tab-bar="withTabBar" :show-tab-bar="showTabBar">
-    <scroll-view
-      :class="scrollClass"
-      scroll-y
-      :show-scrollbar="false"
-      :scroll-into-view="scrollIntoView"
-      :scroll-with-animation="scrollWithAnimation"
-    >
-      <cockpit-page-header
-        :dashboard-title="dashboardTitle"
-        :production-line-label="productionLineLabel"
-        :active-period="activePeriod"
-        @update:active-period="onPeriodChange"
-        @open-dashboard-drawer="emit('open-dashboard-drawer')"
-        @open-line-picker="emit('open-line-picker')"
+    <view class="ck-page-layout">
+      <view class="ck-page-layout__header">
+        <cockpit-page-header
+          :dashboard-title="dashboardTitle"
+          :production-line-label="productionLineLabel"
+          :active-period="activePeriod"
+          @update:active-period="onPeriodChange"
+          @open-dashboard-drawer="emit('open-dashboard-drawer')"
+          @open-line-picker="emit('open-line-picker')"
+        >
+          <template v-if="$slots['filter-row']" #filter-row>
+            <slot name="filter-row" />
+          </template>
+        </cockpit-page-header>
+      </view>
+
+      <scroll-view
+        class="ck-page-layout__scroll"
+        :class="scrollClass"
+        scroll-y
+        :show-scrollbar="false"
+        :scroll-into-view="scrollIntoView"
+        :scroll-with-animation="scrollWithAnimation"
       >
-        <template v-if="$slots['filter-row']" #filter-row>
-          <slot name="filter-row" />
-        </template>
-        <template v-if="$slots['header-hero']">
+        <view v-if="$slots['header-hero']" class="ck-page-layout__hero">
           <slot name="header-hero" />
-        </template>
-      </cockpit-page-header>
+        </view>
+        <slot />
+      </scroll-view>
 
-      <slot />
-    </scroll-view>
-
-    <slot name="overlay" />
+      <slot name="overlay" />
+    </view>
   </cockpit-page-shell>
 </template>
 

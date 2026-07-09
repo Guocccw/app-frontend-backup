@@ -1,8 +1,11 @@
 // 驾驶舱页面壳层：渐变背景 + 底部 tabBar 安全区，供各驾驶舱子页复用
 .ck-shell {
   min-height: 100vh;
+  height: 100vh;
   position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(180deg, #d6ebff 0%, #e8f3ff 28%, #f3f7fc 100%);
   box-sizing: border-box;
 }
@@ -14,10 +17,45 @@
 .ck-shell__body {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   box-sizing: border-box;
+}
+
+// 页壳：顶栏固定 + 下方滚动（对齐待办中心 todo-page 结构）
+.ck-page-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ck-page-layout__header {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.ck-page-layout__scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ck-page-layout__hero {
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+
+// u-popup 默认 flex:1，在 flex 页壳中会占位挤压 scroll 区域
+:deep(.u-popup) {
+  flex: 0;
 }
 
 // 头部导航：背景图 + 驾驶舱切换 + 产线切换 + 时间筛选
@@ -156,15 +194,11 @@
   padding-bottom: 8rpx;
 }
 
-// 驾驶舱滚动区高度（tabBar 页）
-.ck-scroll {
-  flex: 1;
-  height: calc(100vh - 120rpx - env(safe-area-inset-bottom));
-  box-sizing: border-box;
-}
-
+// 驾驶舱滚动区（由 ck-page-layout__scroll 承担 flex 高度，此处仅作别名）
+.ck-scroll,
 .ck-scroll--full {
-  height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .ck-state {
