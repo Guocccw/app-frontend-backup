@@ -10,11 +10,13 @@
       <slot />
     </view>
     <!-- 非 tabBar 栈页（如生产能源/环保驾驶舱）挂载自定义底栏；tabBar 页本身已有原生底栏 -->
-    <custom-app-tab-bar v-if="showTabBar" />
+    <custom-app-tab-bar v-if="showTabBar && !tabBarMasked" />
   </view>
 </template>
 
 <script setup>
+import { inject, ref } from 'vue';
+
 defineProps({
   /** 是否为底部导航预留安全区 */
   withTabBar: {
@@ -27,6 +29,8 @@ defineProps({
     default: false,
   },
 });
+
+const tabBarMasked = inject('cockpitTabBarMasked', ref(false));
 </script>
 
 <style lang="scss" scoped>

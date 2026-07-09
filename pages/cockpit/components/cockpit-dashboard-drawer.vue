@@ -7,7 +7,7 @@
     header-border
     body-padding="0 24rpx"
     :scroll="false"
-    @close="onClose"
+    @close="onCancel"
   >
     <scroll-view class="cockpit-drawer-list" scroll-y>
       <view
@@ -16,12 +16,12 @@
         class="cockpit-drawer-option"
         hover-class="cockpit-drawer-option--hover"
         :hover-stay-time="100"
-        @tap.stop="onSelect(item)"
+        @tap.stop="onPendingChange(item)"
       >
         <text
           class="cockpit-drawer-option-name"
           :class="{
-            'cockpit-drawer-option-name--active': activeId === item.id,
+            'cockpit-drawer-option-name--active': pendingId === item.id,
           }"
         >
           {{ item.name }}
@@ -29,11 +29,11 @@
         <view
           class="cockpit-drawer-option-check"
           :class="{
-            'cockpit-drawer-option-check--active': activeId === item.id,
+            'cockpit-drawer-option-check--active': pendingId === item.id,
           }"
         >
           <u-icon
-            v-if="activeId === item.id"
+            v-if="pendingId === item.id"
             name="checkmark"
             color="#ffffff"
             size="14"
@@ -41,11 +41,25 @@
         </view>
       </view>
     </scroll-view>
+
+    <template #footer>
+      <view class="cockpit-drawer-footer">
+        <button class="cockpit-drawer-btn cockpit-drawer-btn--cancel" @tap="onCancel">
+          {{ $t('common.cancel') }}
+        </button>
+        <button class="cockpit-drawer-btn cockpit-drawer-btn--confirm" @tap="onConfirm">
+          {{ $t('common.confirm') }}
+        </button>
+      </view>
+    </template>
   </custom-bottom-popup>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { inject, onUnmounted, ref, watch } from 'vue';
+import {
+  setNativeTabBarMasked,
+} from '../utils/cockpit-tab-bar-mask.js';
 
 const emit = defineEmits(['cockpit-change']);
 
@@ -61,21 +75,49 @@ const props = defineProps({
 });
 
 const showDrawer = ref(false);
+const pendingId = ref('');
+const tabBarMasked = inject('cockpitTabBarMasked', null);
+
+const syncTabBarMask = masked => {
+  setNativeTabBarMasked(masked);
+  if (tabBarMasked) {
+    tabBarMasked.value = masked;
+  }
+};
+
+watch(showDrawer, masked => {
+  syncTabBarMask(!!masked);
+});
+
+onUnmounted(() => {
+  syncTabBarMask(false);
+});
 
 const open = () => {
+  pendingId.value = props.activeId;
   showDrawer.value = true;
 };
 
-const onClose = () => {
+const onPendingChange = item => {
+  if (!item?.id) {
+    return;
+  }
+  pendingId.value = item.id;
+};
+
+const onCancel = () => {
+  pendingId.value = props.activeId;
   showDrawer.value = false;
 };
 
-/** 点击选项即切换驾驶舱，与 UI 稿交互一致 */
-const onSelect = item => {
-  if (!item) return;
+/** 确认后再切换驾驶舱，与选择驾驶舱 UI 稿一致 */
+const onConfirm = () => {
+  const target = (props.cockpitList || []).find(item => item.id === pendingId.value);
   showDrawer.value = false;
-  if (item.id === props.activeId) return;
-  emit('cockpit-change', item);
+  if (!target || target.id === props.activeId) {
+    return;
+  }
+  emit('cockpit-change', target);
 };
 
 defineExpose({ open });
@@ -83,7 +125,7 @@ defineExpose({ open });
 
 <style lang="scss" scoped>
 .cockpit-drawer-list {
-  max-height: 62vh;
+  max-height: 560rpx;
   box-sizing: border-box;
 }
 
@@ -92,9 +134,8 @@ defineExpose({ open });
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  min-height: 96rpx;
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid #edf0f5;
+  height: 88rpx;
+  border-bottom: 1rpx solid #eceef1;
   box-sizing: border-box;
 }
 
@@ -105,22 +146,21 @@ defineExpose({ open });
 .cockpit-drawer-option-name {
   flex: 1;
   min-width: 0;
-  font-size: 30rpx;
-  color: $textColor;
-  line-height: 42rpx;
+  font-size: 32rpx;
+  color: #3b3b3b;
+  line-height: 44rpx;
 }
 
 .cockpit-drawer-option-name--active {
   color: $mainColor;
-  font-weight: 600;
 }
 
 .cockpit-drawer-option-check {
-  flex: 0 0 36rpx;
-  width: 36rpx;
-  height: 36rpx;
-  border-radius: 50%;
-  border: 2rpx solid #d9d9d9;
+  flex: 0 0 34rpx;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid #d2d6dc;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,5 +170,40 @@ defineExpose({ open });
 .cockpit-drawer-option-check--active {
   border-color: $mainColor;
   background-color: $mainColor;
+}
+
+.cockpit-drawer-footer {
+  padding-bottom: 8rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.cockpit-drawer-btn {
+  flex: 1;
+  height: 76rpx;
+  border-radius: 10rpx;
+  font-size: 30rpx;
+  line-height: 76rpx;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cockpit-drawer-btn::after {
+  border: none;
+}
+
+.cockpit-drawer-btn--cancel {
+  color: #444444;
+  background: #ffffff;
+  border: 1rpx solid #d2d6dc;
+}
+
+.cockpit-drawer-btn--confirm {
+  color: #ffffff;
+  background: $mainColor;
 }
 </style>

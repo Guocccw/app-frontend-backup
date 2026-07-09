@@ -18,7 +18,7 @@
   "cockpit.environmentalName": "环保管理驾驶舱",
   "cockpit.environmentalShort": "环",
   "cockpit.environmentalDesc": "环保排放、监测与治理数据总览",
-  "cockpit.drawerTitle": "切换驾驶舱",
+  "cockpit.drawerTitle": "选择驾驶舱",
   "cockpit.periodToday": "今日",
   "cockpit.periodYesterday": "昨日",
   "cockpit.periodMonth": "本月",

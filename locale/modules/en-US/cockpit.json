@@ -18,7 +18,7 @@
   "cockpit.environmentalName": "Environmental Management Cockpit",
   "cockpit.environmentalShort": "V",
   "cockpit.environmentalDesc": "Environmental emissions, monitoring, and governance overview",
-  "cockpit.drawerTitle": "Switch Cockpit",
+  "cockpit.drawerTitle": "Select Cockpit",
   "cockpit.periodToday": "Today",
   "cockpit.periodYesterday": "Yesterday",
   "cockpit.periodMonth": "This Month",

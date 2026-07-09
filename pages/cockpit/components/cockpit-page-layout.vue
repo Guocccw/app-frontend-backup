@@ -41,8 +41,13 @@
 </template>
 
 <script setup>
+import { provide, ref } from 'vue';
 import CockpitPageShell from './cockpit-page-shell.vue';
 import CockpitPageHeader from './cockpit-page-header.vue';
+
+/** 弹层（选择驾驶舱等）打开时隐藏自定义底栏 */
+const tabBarMasked = ref(false);
+provide('cockpitTabBarMasked', tabBarMasked);
 
 const emit = defineEmits([
   'update:activePeriod',
