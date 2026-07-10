@@ -6,6 +6,9 @@ const NATIVE_TAB_BAR_ROUTES = new Set([
   'pages/mine/mine',
 ]);
 
+/** showTabBar 重试间隔：App 端 midButton 需多次触发才稳定恢复 */
+const TAB_BAR_SHOW_RETRY_DELAYS = [0, 80, 280];
+
 /** 当前页是否为原生 tabBar 页 */
 export function isNativeTabBarRoute() {
   const pages = getCurrentPages();
@@ -13,20 +16,51 @@ export function isNativeTabBarRoute() {
   return NATIVE_TAB_BAR_ROUTES.has(route);
 }
 
+function invokeShowTabBar() {
+  uni.showTabBar({
+    animation: false,
+    fail: () => {},
+  });
+}
+
+/**
+ * 恢复原生 TabBar（含 midButton AI 图标）
+ * @param {boolean} forceRefresh App 端先 hide 再 show，强制重绘 midButton
+ */
+export function showNativeTabBar(forceRefresh = false) {
+  if (!isNativeTabBarRoute()) {
+    return;
+  }
+
+  let baseDelay = 0;
+  // #ifdef APP-PLUS
+  if (forceRefresh) {
+    uni.hideTabBar({ animation: false, fail: () => {} });
+    baseDelay = 40;
+  }
+  // #endif
+
+  TAB_BAR_SHOW_RETRY_DELAYS.forEach(delay => {
+    setTimeout(invokeShowTabBar, baseDelay + delay);
+  });
+}
+
 /** 弹层打开时隐藏原生 tabBar，关闭后恢复 */
 export function setNativeTabBarMasked(masked) {
   if (!isNativeTabBarRoute()) {
     return;
   }
-  const options = { animation: false, fail: () => {} };
   if (masked) {
-    uni.hideTabBar(options);
+    uni.hideTabBar({ animation: false, fail: () => {} });
     return;
   }
-  uni.showTabBar(options);
+  showNativeTabBar(true);
 }
 
-/** 页面卸载时兜底恢复 tabBar */
-export function resetNativeTabBarMask() {
-  setNativeTabBarMasked(false);
+/**
+ * 页面显示/离开时兜底恢复 tabBar
+ * @param {boolean} forceRefresh 离开驾驶舱弹层或进入「我的」等场景建议 true
+ */
+export function resetNativeTabBarMask(forceRefresh = true) {
+  showNativeTabBar(forceRefresh);
 }

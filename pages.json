@@ -803,13 +803,13 @@
       }
     ],
     "midButton": {
-      "width": "80px",
+      "width": "76px",
       "height": "80px",
       "text": "AI",
       "pagePath": "pages/ai/ai",
-      "iconPath": "/static/image/tabbar/ai-center.png",
+      "iconPath": "static/image/tabbar/ai-center.png",
       "iconWidth": "52px",
-      "backgroundImage": "/static/image/tabbar/ai-center-bg.png"
+      "backgroundImage": "static/image/tabbar/ai-center-bg.png"
     }
   },
   "globalStyle": {

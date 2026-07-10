@@ -89,7 +89,7 @@ const onScanClick = () => {
 .brand-wrap {
   width: auto;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 4rpx;
   flex-shrink: 0;
 }
@@ -106,8 +106,9 @@ const onScanClick = () => {
 
 .brand-name {
   color: $appLightBgColor;
+  font-family: 'AlimamaShuHeiTi', 'PingFang SC', sans-serif;
   font-size: 32rpx;
-  font-weight: 600;
+  font-weight: bold;
   line-height: 32rpx;
   display: inline-block;
   max-width: 6em;
@@ -131,8 +132,6 @@ const onScanClick = () => {
 .search-icon {
   width: 26rpx;
   height: 26rpx;
-  margin-top: -6rpx;
-
 }
 
 .search-placeholder {
@@ -142,6 +141,8 @@ const onScanClick = () => {
   flex: 1;
   white-space: nowrap;
   min-width: 0;
+  padding-top: 4rpx;
+  font-family: 'PingFang SC', sans-serif;
 }
 
 .search-btn {
@@ -158,6 +159,7 @@ const onScanClick = () => {
 .search-btn-txt {
   color: $appLightBgColor;
   font-size: 24rpx;
+  margin-top: 2rpx;
 
   span {
     display: inline-block;

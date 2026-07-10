@@ -1,9 +1,34 @@
 <template>
   <view class="status-detail-page">
+    <view class="status-detail-bg" />
     <view class="status-detail-header app-gradient-header">
-      <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceStatusDetail.2c89c9')" :show-back="true" bg-color="transparent" tint-color="#ffffff" :blur="false" />
+      <custom-nav-bar
+        :title="$t('device.alarm.deviceAlarmDeviceStatusDetail.2c89c9')"
+        :show-back="true"
+        bg-color="transparent"
+        tint-color="#111111"
+        :blur="false"
+        title-align="left"
+        body-padding-left="24rpx"
+        body-padding-right="24rpx"
+      >
+        <template #center>
+          <text class="status-detail-nav-title">{{ $t('device.alarm.deviceAlarmDeviceStatusDetail.2c89c9') }}</text>
+        </template>
+        <template #right>
+          <view
+            class="status-detail-date"
+            hover-class="status-detail-date--hover"
+            :hover-stay-time="100"
+            @click="showDatePicker = true"
+          >
+            <text class="status-detail-date__text">{{ dateSelectionText }}</text>
+            <u-icon name="arrow-down" size="28rpx" color="#111111" />
+          </view>
+        </template>
+      </custom-nav-bar>
 
-      <view class="status-detail-toolbar">
+      <view class="status-detail-search-row">
         <view
           class="status-detail-search"
           hover-class="status-detail-search--hover"
@@ -17,16 +42,6 @@
           <view v-if="currentNode.id" class="status-detail-search__clear" @click.stop="clearObjectFilter">
             <u-icon name="close-circle" size="28rpx" color="#b5b5b5" />
           </view>
-        </view>
-
-        <view
-          class="status-detail-date"
-          hover-class="status-detail-date--hover"
-          :hover-stay-time="100"
-          @click="showDatePicker = true"
-        >
-          <text class="status-detail-date__text">{{ dateSelectionText }}</text>
-          <u-icon name="arrow-down" size="26rpx" color="rgba(255, 255, 255, 0.84)" />
         </view>
       </view>
 
@@ -54,24 +69,30 @@
         :auto="false"
         :default-page-size="PAGE_SIZE"
         :empty-view-text="$t('device.alarm.deviceAlarmDeviceStatusDetail.c72aab')"
+        :empty-view-center="false"
+        :empty-view-style="emptyViewStyle"
+        :empty-view-img-style="emptyViewImgStyle"
+        :empty-view-title-style="emptyViewTitleStyle"
         @query="queryList"
       >
-        <view v-if="listLoadError && !deviceRows.length" class="status-detail-empty">
-          <text class="status-detail-error">{{ listErrorMessage || $t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7') }}</text>
-          <text class="status-detail-retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a') }}</text>
-        </view>
+        <view class="status-detail-list">
+          <view v-if="listLoadError && !deviceRows.length" class="status-detail-empty">
+            <text class="status-detail-error">{{ listErrorMessage || $t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7') }}</text>
+            <text class="status-detail-retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a') }}</text>
+          </view>
 
-        <view
-          v-for="item in deviceRows"
-          :key="item.id"
-          class="status-device-card"
-          hover-class="status-device-card--hover"
-          :hover-stay-time="100"
-        >
-          <view class="status-device-card__main">
-            <text class="status-device-card__title">{{ item.title }}</text>
-            <view class="health-tag" :class="`health-tag--${item.statusKey.toLowerCase()}`">
-              <text class="health-tag__text">{{ item.statusLabel }}</text>
+          <view
+            v-for="item in deviceRows"
+            :key="item.id"
+            class="status-device-card"
+            hover-class="status-device-card--hover"
+            :hover-stay-time="100"
+          >
+            <view class="status-device-card__main">
+              <text class="status-device-card__title">{{ item.title }}</text>
+              <view class="health-tag" :class="`health-tag--${item.statusKey.toLowerCase()}`">
+                <text class="health-tag__text">{{ item.statusLabel }}</text>
+              </view>
             </view>
           </view>
         </view>
@@ -106,6 +127,18 @@ const { t } = useI18n();
 const NODE_SELECTION_KEY = 'energyNodeSelection';
 const DEFAULT_NODE_TYPE = 'ORG';
 const PAGE_SIZE = 10;
+const emptyViewStyle = {
+  marginTop: '220rpx',
+};
+const emptyViewImgStyle = {
+  width: '180rpx',
+  height: '180rpx',
+};
+const emptyViewTitleStyle = {
+  marginTop: '8rpx',
+  color: '#999999',
+  fontSize: '24rpx',
+};
 
 const STATUS_ORDER = ['NORMAL', 'WARNING', 'ALARM', 'STOP'];
 const statusTabs = [
@@ -491,6 +524,7 @@ onLoad(async options => {
 
 <style lang="scss" scoped>
 .status-detail-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -501,29 +535,46 @@ onLoad(async options => {
   box-sizing: border-box;
 }
 
+.status-detail-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  height: 808rpx;
+  background: linear-gradient(188deg, #1da2ff -2.12%, rgba(164, 222, 255, 0.6) 43.58%, rgba(255, 255, 255, 0) 83.03%);
+  pointer-events: none;
+}
+
 .status-detail-header {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
-  padding-bottom: 22rpx;
+  padding-bottom: 18rpx;
+  background: transparent;
   box-sizing: border-box;
 }
 
-.status-detail-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 28rpx;
-  padding: 10rpx 24rpx 20rpx;
+.status-detail-nav-title {
+  color: #111111;
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 48rpx;
+  white-space: nowrap;
+}
+
+.status-detail-search-row {
+  padding: 24rpx 24rpx 22rpx;
   box-sizing: border-box;
 }
 
 .status-detail-search {
-  flex: 1;
-  min-width: 0;
   height: 64rpx;
   display: flex;
   align-items: center;
   padding: 0 20rpx 0 24rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.9);
   box-sizing: border-box;
 }
 
@@ -560,15 +611,17 @@ onLoad(async options => {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  min-width: 220rpx;
+  gap: 16rpx;
+  max-width: 330rpx;
   justify-content: flex-end;
 }
 
 .status-detail-date__text {
-  color: #ffffff;
+  color: #111111;
   font-size: 30rpx;
   line-height: 44rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -577,7 +630,7 @@ onLoad(async options => {
   align-items: center;
   justify-content: space-between;
   height: 88rpx;
-  padding: 0 24rpx;
+  padding: 0 24rpx 0;
   box-sizing: border-box;
 }
 
@@ -592,14 +645,14 @@ onLoad(async options => {
 }
 
 .status-detail-tab__text {
-  color: rgba(255, 255, 255, 0.78);
+  color: #666666;
   font-size: 30rpx;
   line-height: 42rpx;
   white-space: nowrap;
 }
 
 .status-detail-tab--active .status-detail-tab__text {
-  color: #ffffff;
+  color: #222222;
   font-weight: 600;
 }
 
@@ -607,15 +660,17 @@ onLoad(async options => {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 5rpx;
-  width: 122rpx;
+  bottom: 0;
+  width: 140rpx;
   height: 6rpx;
   transform: translateX(-50%);
   border-radius: 999rpx;
-  background: #ffffff;
+  background: #333333;
 }
 
 .status-detail-body {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -659,14 +714,16 @@ onLoad(async options => {
   min-height: 128rpx;
   margin-bottom: 24rpx;
   padding: 30rpx 48rpx 30rpx;
-  border-radius: 24rpx;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 16rpx;
   background-color: #ffffff;
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-position: center 2rpx;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4rpx 22rpx rgba(28, 47, 77, 0.04);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .status-device-card__main {
@@ -696,17 +753,17 @@ onLoad(async options => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6rpx;
+  border-radius: 4rpx;
 }
 
 .health-tag__text {
-  font-size: 24rpx;
+  font-size: 26rpx;
   line-height: 34rpx;
   white-space: nowrap;
 }
 
 .health-tag--normal {
-  background: #e8f3ff;
+  background: #dcebff;
 
   .health-tag__text {
     color: #1677ff;
@@ -714,15 +771,15 @@ onLoad(async options => {
 }
 
 .health-tag--warning {
-  background: #fff3e6;
+  background: #fff0e8;
 
   .health-tag__text {
-    color: #fa8c16;
+    color: #ff7a00;
   }
 }
 
 .health-tag--alarm {
-  background: #fff1f0;
+  background: #ffe7e7;
 
   .health-tag__text {
     color: #ff4d4f;
@@ -730,7 +787,7 @@ onLoad(async options => {
 }
 
 .health-tag--stop {
-  background: #eef1f5;
+  background: #eef1f4;
 
   .health-tag__text {
     color: #7d8592;
@@ -753,7 +810,7 @@ onLoad(async options => {
 .status-detail-fab {
   position: fixed;
   right: 48rpx;
-  bottom: calc(44rpx + env(safe-area-inset-bottom));
+  bottom: calc(48rpx + env(safe-area-inset-bottom));
   z-index: 20;
   width: 112rpx;
   height: 112rpx;
@@ -761,7 +818,7 @@ onLoad(async options => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #63b4ff 0%, #1677ff 100%);
-  box-shadow: 0 8rpx 28rpx rgba(22, 119, 255, 0.36);
+  background: linear-gradient(180deg, #5aa7ff 0%, #2588ff 100%);
+  box-shadow: 0 10rpx 30rpx rgba(25, 119, 255, 0.34);
 }
 </style>

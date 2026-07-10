@@ -178,6 +178,9 @@ export default {
     // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
     syncSelectedServiceToConfigStore()
     clearInvalidSession()
+    // #ifdef APP-PLUS
+    plus.navigator.setStatusBarStyle('light');
+    // #endif
   },
   onShow: function () {
     console.log('App Show');

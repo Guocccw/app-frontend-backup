@@ -7,7 +7,14 @@
         class="summary-card"
         :class="`summary-card--${item.key.toLowerCase()}`"
       >
-        <text class="summary-card__label">{{ item.label }}</text>
+        <view class="summary-card__head">
+          <image
+            class="summary-card__icon-img"
+            src="/static/image/maintenance/summary-icon@2x.png"
+            mode="aspectFit"
+          />
+          <text class="summary-card__label">{{ item.label }}</text>
+        </view>
         <text class="summary-card__value">{{ item.value }}</text>
       </view>
     </view>
@@ -159,8 +166,8 @@ watch(
   height: 124rpx;
   background: #f8fbff;
   border: 1rpx solid #e7edf6;
-  border-radius: 8rpx;
-  padding: 20rpx 16rpx 18rpx;
+  border-radius: 12rpx;
+  padding: 16rpx 14rpx 18rpx;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -168,10 +175,28 @@ watch(
   box-sizing: border-box;
 }
 
+.summary-card__head {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.summary-card__icon-img {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+}
+
 .summary-card__label {
+  min-width: 0;
   color: #343943;
   font-size: 24rpx;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .summary-card__value {

@@ -72,6 +72,7 @@ defineEmits(['update:modelValue']);
 
 .status-chip--active {
   color: #1778fd;
+  font-weight: 600;
   background: rgba(38, 58, 95, 0.05);
 }
 

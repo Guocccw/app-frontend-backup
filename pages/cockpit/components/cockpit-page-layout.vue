@@ -1,17 +1,16 @@
 <template>
   <cockpit-page-shell :with-tab-bar="withTabBar" :show-tab-bar="showTabBar">
     <view class="ck-page-layout">
+      <!-- 图一～图三：驾驶舱标题 + 右侧产线/日期，固定在 scroll 外 -->
       <view class="ck-page-layout__header">
         <cockpit-page-header
           :dashboard-title="dashboardTitle"
           :production-line-label="productionLineLabel"
-          :active-period="activePeriod"
-          @update:active-period="onPeriodChange"
           @open-dashboard-drawer="emit('open-dashboard-drawer')"
           @open-line-picker="emit('open-line-picker')"
         >
-          <template v-if="$slots['filter-row']" #filter-row>
-            <slot name="filter-row" />
+          <template v-if="$slots['header-right']" #header-right>
+            <slot name="header-right" />
           </template>
         </cockpit-page-header>
       </view>
@@ -26,9 +25,6 @@
         :scroll-with-animation="scrollWithAnimation"
       >
         <view class="ck-page-layout__scroll-body">
-          <view v-if="$slots['header-hero']" class="ck-page-layout__hero">
-            <slot name="header-hero" />
-          </view>
           <slot />
         </view>
       </scroll-view>
@@ -49,11 +45,7 @@ import CockpitPageHeader from './cockpit-page-header.vue';
 const tabBarMasked = ref(false);
 provide('cockpitTabBarMasked', tabBarMasked);
 
-const emit = defineEmits([
-  'update:activePeriod',
-  'open-dashboard-drawer',
-  'open-line-picker',
-]);
+const emit = defineEmits(['open-dashboard-drawer', 'open-line-picker']);
 
 defineProps({
   /** 是否为底部导航预留安全区 */
@@ -74,10 +66,6 @@ defineProps({
     type: String,
     default: '',
   },
-  activePeriod: {
-    type: String,
-    default: 'today',
-  },
   scrollIntoView: {
     type: String,
     default: '',
@@ -91,12 +79,9 @@ defineProps({
     default: 'ck-scroll',
   },
 });
-
-const onPeriodChange = key => {
-  emit('update:activePeriod', key);
-};
 </script>
 
 <style lang="scss" scoped>
 @import '../utils/cockpit-shell-shared.scss';
 </style>
+

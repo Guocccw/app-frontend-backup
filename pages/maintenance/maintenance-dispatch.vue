@@ -8,7 +8,7 @@
           <text class="form-label required">{{ $t('device.repairTaskEquipment') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !selectedEquipment }">{{ equipmentLabel }}</text>
-            <view class="scan-corners"></view>
+            <image class="scan-icon" src="/static/image/hidden-danger-manage/scan-code.png" mode="aspectFit" />
           </view>
         </view>
 
@@ -16,7 +16,7 @@
           <text class="form-label">{{ $t('device.repairTaskSpecialty') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !selectedSpecialty }">{{ specialtyLabel }}</text>
-            <uni-icons type="right" size="24" color="#b8b8b8"></uni-icons>
+            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
 
@@ -436,6 +436,9 @@ async function handleDispatch() {
 
 .form-value {
   @include app-form-value(#333333);
+  flex: 1;
+  max-width: none;
+  text-align: left;
 }
 
 .multi-value {
@@ -447,27 +450,10 @@ async function handleDispatch() {
   color: #999999;
 }
 
-.scan-corners {
-  position: relative;
-  width: 34rpx;
-  height: 34rpx;
+.scan-icon {
+  width: 40rpx;
+  height: 40rpx;
   flex-shrink: 0;
-}
-
-.scan-corners::before,
-.scan-corners::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 4rpx solid #1778fd;
-}
-
-.scan-corners::before {
-  clip-path: polygon(0 0, 42% 0, 42% 14%, 14% 14%, 14% 42%, 0 42%, 0 0, 58% 0, 100% 0, 100% 42%, 86% 42%, 86% 14%, 58% 14%);
-}
-
-.scan-corners::after {
-  clip-path: polygon(0 58%, 14% 58%, 14% 86%, 42% 86%, 42% 100%, 0 100%, 0 58%, 58% 86%, 86% 86%, 86% 58%, 100% 58%, 100% 100%, 58% 100%);
 }
 
 .date-row {
@@ -475,8 +461,10 @@ async function handleDispatch() {
 }
 
 .date-controls {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8rpx;
 }
 
@@ -494,9 +482,9 @@ async function handleDispatch() {
 }
 
 .desc-title {
-  color: #333333;
+  color: #666666;
   font-size: 28rpx;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .desc-input-wrap {

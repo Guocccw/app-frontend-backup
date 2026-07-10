@@ -130,9 +130,31 @@ import {
 
 /** 加号飞入动画时长（ms），落在 300–450ms 区间 */
 const FLY_DURATION_MS = 380;
+/** 虚影收尾时先移出屏幕并等待一帧以上，再卸载节点，避免低端机残留最后一帧 */
+const FLY_CLEANUP_DELAY_MS = 80;
 /** 虚影与指尖/中心的偏移，与历史 drag-ghost 对齐 */
 const GHOST_ANCHOR_OFFSET_X = 37.5;
 const GHOST_ANCHOR_OFFSET_Y = 40;
+
+const createFlyGhostResetStyle = () => ({
+  left: '-9999px',
+  top: '-9999px',
+  opacity: 0,
+  transform: 'translate3d(0px, 0px, 0)',
+  transition: 'none',
+});
+
+const runNextFrame = callback => {
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(callback);
+    return;
+  }
+  setTimeout(callback, 16);
+};
+
+const runDoubleFrame = callback => {
+  runNextFrame(() => runNextFrame(callback));
+};
 
 const { t } = useI18n();
 
@@ -257,6 +279,9 @@ const currentSwiperIndex = ref(0);
 
 // Tab 点击切换
 const onTabClick = (key, index) => {
+  if (isFlyAnimating.value || isFlyGhostVisible.value) {
+    finishFlyAdd();
+  }
   activeTab.value = key;
   currentSwiperIndex.value = index;
   // 计算滚动位置，使选中的 tab 居中显示
@@ -266,6 +291,9 @@ const onTabClick = (key, index) => {
 
 // Swiper 滑动切换
 const onSwiperChange = (e) => {
+  if (isFlyAnimating.value || isFlyGhostVisible.value) {
+    finishFlyAdd();
+  }
   const index = e.detail.current;
   currentSwiperIndex.value = index;
   const tab = categoryTabs.value[index];
@@ -302,21 +330,26 @@ const onCommonItemClick = (item, index) => {
 };
 
 /**
- * 编辑模式下从待选区添加：占位测量目标格 → 撤回占位 → 虚影飞入 → 落地后写入常用列表。
- * 测量阶段插入带 _flyPlaceholder 的临时项，避免手写网格与分割线导致的错位。
+ * 编辑模式下从待选区添加：先插入不可见占位测量目标格，虚影飞完后再写入真实图标。
+ * 收尾时先隐藏并移出屏幕，再卸载节点，降低移动端 WebView 合成层残留概率。
  */
 const isFlyAnimating = ref(false);
 const isFlyGhostVisible = ref(false);
 const flyGhostItem = ref(null);
-/** transition 结束后 push 的真实菜单项 */
 const pendingFlyItem = ref(null);
 const flyGhostStyle = ref({
-  left: '0px',
-  top: '0px',
-  transform: 'translate(0px, 0px)',
-  transition: 'none',
+  ...createFlyGhostResetStyle(),
 });
 let flyEndFallbackTimer = null;
+let flyCleanupTimer = null;
+let flyAnimationToken = 0;
+
+const nextFlyAnimationToken = () => {
+  flyAnimationToken += 1;
+  return flyAnimationToken;
+};
+
+const isCurrentFlyAnimation = token => token === flyAnimationToken;
 
 const clearFlyEndFallback = () => {
   if (flyEndFallbackTimer != null) {
@@ -325,39 +358,58 @@ const clearFlyEndFallback = () => {
   }
 };
 
+const clearFlyCleanup = () => {
+  if (flyCleanupTimer != null) {
+    clearTimeout(flyCleanupTimer);
+    flyCleanupTimer = null;
+  }
+};
+
 /** 取消编辑或复位时清理飞入动画状态，避免幽灵节点残留在数据中 */
 const resetFlyAnimationState = () => {
+  nextFlyAnimationToken();
   clearFlyEndFallback();
+  clearFlyCleanup();
   pendingFlyItem.value = null;
   isFlyGhostVisible.value = false;
   flyGhostItem.value = null;
   isFlyAnimating.value = false;
-  flyGhostStyle.value = {
-    left: '0px',
-    top: '0px',
-    transform: 'translate(0px, 0px)',
-    transition: 'none',
-  };
+  flyGhostStyle.value = createFlyGhostResetStyle();
   commonFeatures.value = commonFeatures.value.filter(row => !row._flyPlaceholder);
 };
 
-const finishFlyAdd = () => {
-  const item = pendingFlyItem.value;
-  pendingFlyItem.value = null;
-  clearFlyEndFallback();
-  isFlyGhostVisible.value = false;
-  flyGhostItem.value = null;
-  isFlyAnimating.value = false;
-  flyGhostStyle.value = {
-    left: '0px',
-    top: '0px',
-    transform: 'translate(0px, 0px)',
-    transition: 'none',
-  };
-  // 取消编辑后不再写入；占位已在动画前移除
-  if (item && isEditing.value) {
-    commonFeatures.value.push({ ...item });
+const finishFlyAdd = (token = flyAnimationToken) => {
+  if (!isCurrentFlyAnimation(token)) {
+    return;
   }
+  const wasVisible = isFlyGhostVisible.value;
+  const item = pendingFlyItem.value;
+  clearFlyEndFallback();
+  clearFlyCleanup();
+  flyGhostStyle.value = createFlyGhostResetStyle();
+  if (!wasVisible) {
+    pendingFlyItem.value = null;
+    flyGhostItem.value = null;
+    isFlyAnimating.value = false;
+    if (item && isEditing.value && !commonFeatureKeys.value.has(item.key)) {
+      commonFeatures.value.push({ ...item });
+    }
+    return;
+  }
+  flyCleanupTimer = setTimeout(() => {
+    flyCleanupTimer = null;
+    if (!isCurrentFlyAnimation(token)) {
+      return;
+    }
+    pendingFlyItem.value = null;
+    isFlyGhostVisible.value = false;
+    flyGhostItem.value = null;
+    isFlyAnimating.value = false;
+    flyGhostStyle.value = createFlyGhostResetStyle();
+    if (item && isEditing.value && !commonFeatureKeys.value.has(item.key)) {
+      commonFeatures.value.push({ ...item });
+    }
+  }, FLY_CLEANUP_DELAY_MS);
 };
 
 const onFlyGhostTransitionEnd = e => {
@@ -368,23 +420,33 @@ const onFlyGhostTransitionEnd = e => {
   finishFlyAdd();
 };
 
-const scheduleFlyEndFallback = () => {
+const scheduleFlyEndFallback = token => {
   clearFlyEndFallback();
   flyEndFallbackTimer = setTimeout(() => {
     flyEndFallbackTimer = null;
-    if (isFlyGhostVisible.value) {
-      finishFlyAdd();
+    if (isFlyGhostVisible.value && isCurrentFlyAnimation(token)) {
+      finishFlyAdd(token);
     }
-  }, FLY_DURATION_MS + 80);
+  }, FLY_DURATION_MS + 160);
 };
 
 const playFlyAddAnimation = item => {
+  const token = nextFlyAnimationToken();
+  isFlyAnimating.value = true;
+  pendingFlyItem.value = item;
+
   nextTick(() => {
+    if (!isCurrentFlyAnimation(token)) {
+      return;
+    }
     const inst = getCurrentInstanceProxy();
     const query = uni.createSelectorQuery().in(inst);
     query.select(`#cat-feature-${item.key}`).boundingClientRect();
     query.select(`#common-slot-${item.key}`).boundingClientRect();
     query.exec(res => {
+      if (!isCurrentFlyAnimation(token)) {
+        return;
+      }
       const catRect = res && res[0];
       const slotRect = res && res[1];
       const measureOk =
@@ -396,7 +458,8 @@ const playFlyAddAnimation = item => {
         slotRect.width > 0;
 
       if (!measureOk) {
-        finishFlyAdd();
+        commonFeatures.value = commonFeatures.value.filter(row => !row._flyPlaceholder);
+        finishFlyAdd(token);
         return;
       }
 
@@ -407,25 +470,29 @@ const playFlyAddAnimation = item => {
       const dx = endLeft - startLeft;
       const dy = endTop - startTop;
 
+      commonFeatures.value = commonFeatures.value.filter(row => !row._flyPlaceholder);
       flyGhostItem.value = item;
       flyGhostStyle.value = {
         left: `${startLeft}px`,
         top: `${startTop}px`,
-        transform: 'translate(0px, 0px)',
+        opacity: 0.55,
+        transform: 'translate3d(0px, 0px, 0)',
         transition: 'none',
       };
       isFlyGhostVisible.value = true;
+      scheduleFlyEndFallback(token);
 
       nextTick(() => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            flyGhostStyle.value = {
-              ...flyGhostStyle.value,
-              transition: `transform ${FLY_DURATION_MS}ms cubic-bezier(0.42, 0, 0.58, 1)`,
-              transform: `translate(${dx}px, ${dy}px)`,
-            };
-            scheduleFlyEndFallback();
-          });
+        runDoubleFrame(() => {
+          if (!isCurrentFlyAnimation(token) || !isFlyGhostVisible.value) {
+            return;
+          }
+          flyGhostStyle.value = {
+            ...flyGhostStyle.value,
+            transition: `transform ${FLY_DURATION_MS}ms cubic-bezier(0.42, 0, 0.58, 1)`,
+            transform: `translate3d(${dx}px, ${dy}px, 0)`,
+          };
+          scheduleFlyEndFallback(token);
         });
       });
     });
@@ -439,8 +506,11 @@ const onAddCommonFromCategoryRow = item => {
   if (commonFeatureKeys.value.has(item.key)) {
     return;
   }
+  if (isFlyAnimating.value) {
+    return;
+  }
 
-  commonFeatures.value.push({ ...item });
+  commonFeatures.value.push({ ...item, _flyPlaceholder: true });
   playFlyAddAnimation(item);
 };
 
@@ -696,6 +766,16 @@ const loadInitialData = async () => {
 // 首屏菜单聚合接口走页面生命周期，避免页面层用 mounted 承担拉数。
 onLoad(() => {
   loadInitialData();
+});
+
+onHide(() => {
+  resetFlyAnimationState();
+  resetDragState();
+});
+
+onUnload(() => {
+  resetFlyAnimationState();
+  resetDragState();
 });
 </script>
 
@@ -964,7 +1044,6 @@ onLoad(() => {
   flex-direction: column;
   align-items: center;
   width: 75px;
-  will-change: transform;
 
   .ghost-icon {
     width: 42px;

@@ -1,9 +1,56 @@
 <template>
-  <cockpit-dashboard-panel @section-anchor="emit('section-anchor', $event)" />
+  <view class="ck-composite-view">
+    <!-- 图四：综合管理 - 今日/昨日/本月 -->
+    <view class="ck-view-filter-row ck-view-filter-row--end">
+      <cockpit-period-tabs
+        :active-period="activePeriod"
+        @update:active-period="onPeriodChange"
+      />
+    </view>
+
+    <view class="ck-composite-view__hero">
+      <cockpit-metric-panel
+        title-key="cockpit.productionDataTitle"
+        :metrics="productionMetrics"
+      />
+    </view>
+    <cockpit-dashboard-panel @section-anchor="emit('section-anchor', $event)" />
+  </view>
 </template>
 
 <script setup>
+import CockpitMetricPanel from './cockpit-metric-panel.vue';
 import CockpitDashboardPanel from './cockpit-dashboard-panel.vue';
+import CockpitPeriodTabs from './cockpit-period-tabs.vue';
+import { PRODUCTION_METRICS } from '../utils/cockpit-dashboard-mock.js';
 
-const emit = defineEmits(['section-anchor']);
+defineProps({
+  activePeriod: {
+    type: String,
+    default: 'today',
+  },
+});
+
+const emit = defineEmits(['section-anchor', 'update:activePeriod']);
+
+const productionMetrics = PRODUCTION_METRICS;
+
+const onPeriodChange = key => {
+  emit('update:activePeriod', key);
+};
 </script>
+
+<style lang="scss" scoped>
+@import '../utils/cockpit-view-filter-shared.scss';
+
+.ck-composite-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ck-composite-view__hero {
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+</style>

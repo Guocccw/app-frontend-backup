@@ -2,41 +2,15 @@
   <view class="section-card section-card-first section-card-plain">
     <view class="section-title-row">
       <text class="section-title">{{ $t('system.homeFeatureSectionTitle') }}</text>
-      <up-icon
-        name="arrow-right"
-        color="#333333"
-        size="12"
-        @click="onMore"
-      ></up-icon>
+      <up-icon name="arrow-right" color="#333333" size="12" @click="onMore"></up-icon>
     </view>
-    <swiper
-      v-if="hasFeatureMenu"
-      class="feature-swiper"
-      :class="featureSwiperClass"
-      :indicator-dots="false"
-      indicator-color="#999999"
-      indicator-active-color="#1456F0"
-      :circular="false"
-      :autoplay="false"
-      :current="currentFeaturePage"
-      @change="onFeatureSwiperChange"
-    >
-      <swiper-item
-        v-for="(page, pageIndex) in featurePages"
-        :key="pageIndex"
-      >
+    <swiper v-if="hasFeatureMenu" class="feature-swiper" :class="featureSwiperClass" :indicator-dots="false"
+      indicator-color="#999999" indicator-active-color="#1456F0" :circular="false" :autoplay="false"
+      :current="currentFeaturePage" @change="onFeatureSwiperChange">
+      <swiper-item v-for="(page, pageIndex) in featurePages" :key="pageIndex">
         <view class="feature-grid">
-          <view
-            class="feature-item"
-            v-for="item in page"
-            :key="item.key"
-            @click="onItemClick(item)"
-          >
-            <image
-              class="feature-icon"
-              :src="item.icon"
-              :mode="getFeatureImageMode(item.key)"
-            ></image>
+          <view class="feature-item" v-for="item in page" :key="item.key" @click="onItemClick(item)">
+            <image class="feature-icon" :src="item.icon" :mode="getFeatureImageMode(item.key)"></image>
             <text class="feature-text app-menu-grid-label">{{ item.label }}</text>
           </view>
         </view>
@@ -45,23 +19,15 @@
     <view v-else class="feature-add-placeholder" @click="onMore">
       <view class="feature-add-placeholder-inner">
         <view class="feature-add-icon-wrap">
-          <up-icon
-            name="plus-circle"
-            color="#1456F0"
-            size="40"
-          ></up-icon>
+          <up-icon name="plus-circle" color="#1456F0" size="40"></up-icon>
         </view>
         <text class="feature-add-title">{{ $t('system.homeFeatureSectionAdd') }}</text>
         <text class="feature-add-hint">{{ $t('system.homeFeatureSectionEmptyHint') }}</text>
       </view>
     </view>
-    <view class="feature-indicator" v-if="featurePages.length > 1">
-      <view
-        class="feature-dot"
-        :class="{ active: currentFeaturePage === idx }"
-        v-for="(_, idx) in featurePages"
-        :key="idx"
-      ></view>
+    <view class="feature-indicator" v-if="featurePages.length > 0">
+      <view class="feature-dot" :class="{ active: currentFeaturePage === idx }" v-for="(_, idx) in featurePages"
+        :key="idx"></view>
     </view>
   </view>
 </template>
@@ -144,42 +110,54 @@ watch(
   background: $appLightBgColor;
   border-radius: 18rpx;
 }
+
 .section-card-plain {
   margin: 0;
   padding: 22rpx 20rpx;
   background: transparent;
   border-radius: 0;
 }
+
 .section-card-first {
   margin-top: 0;
   padding-top: 20rpx;
 }
+
 .section-title-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .section-title {
   color: $textColor;
   font-size: 32rpx;
   font-weight: 600;
 }
+
 .feature-grid {
-  margin-top: 18rpx;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   grid-auto-rows: 148rpx;
-  row-gap: 22rpx;
+  row-gap: 16rpx;
 }
+
 .feature-swiper {
+  margin-top: 16rpx;
   width: 100%;
 }
+
 .feature-swiper-one-row {
   height: 168rpx;
+  min-height: 168rpx;
 }
+
 .feature-swiper-two-rows {
-  height: 338rpx;
+  height: 324rpx;
+  min-height: 324rpx;
 }
+
+
 /* 无常用项时：整行占位，引导去「更多功能」配置 */
 .feature-add-placeholder {
   margin-top: 18rpx;
@@ -190,6 +168,7 @@ watch(
   border: 2rpx dashed #c5d4f5;
   background: linear-gradient(180deg, #f7f9fd 0%, #f0f4fb 100%);
 }
+
 .feature-add-placeholder-inner {
   display: flex;
   flex-direction: column;
@@ -198,6 +177,7 @@ watch(
   min-height: 120rpx;
   gap: 8rpx;
 }
+
 .feature-add-icon-wrap {
   width: 80rpx;
   height: 80rpx;
@@ -207,12 +187,14 @@ watch(
   align-items: center;
   justify-content: center;
 }
+
 .feature-add-title {
   color: $textColor;
   font-size: 28rpx;
   font-weight: 600;
   line-height: 40rpx;
 }
+
 .feature-add-hint {
   color: #6b7a8f;
   font-size: 22rpx;
@@ -220,28 +202,34 @@ watch(
   text-align: center;
   padding: 0 8rpx;
 }
+
 .feature-indicator {
-  margin-top: 6rpx;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
   gap: 4rpx;
+  height: 22rpx;
 }
+
 .feature-dot {
   width: 22rpx;
   height: 6rpx;
   border-radius: 8rpx;
   background: rgba(153, 153, 153, 0.54);
 }
+
 .feature-dot.active {
   background: #1456f0;
 }
+
 .feature-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   min-height: 148rpx;
+  box-sizing: border-box;
 }
+
 .feature-icon {
   width: 80rpx;
   height: 80rpx;
@@ -249,11 +237,13 @@ watch(
   align-items: center;
   justify-content: center;
 }
+
 .feature-text {
   margin-top: 12rpx;
   color: $textColor;
   font-size: 24rpx;
   line-height: 28rpx;
+  min-height: 28rpx;
   align-self: stretch;
   text-align: center;
 }

@@ -112,6 +112,23 @@
   background-color: $mainColor;
 }
 
+.ck-energy-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ck-energy-view__toolbar {
+  flex-shrink: 0;
+  padding: 0 24rpx 16rpx;
+  box-sizing: border-box;
+}
+
+.ck-energy-view__body {
+  flex: 1;
+  min-height: 0;
+}
+
 .ck-energy-panel {
   padding: 8rpx 24rpx 32rpx;
   box-sizing: border-box;

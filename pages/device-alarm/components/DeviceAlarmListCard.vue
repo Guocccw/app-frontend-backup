@@ -17,6 +17,10 @@
 
       <view class="alarm-card__body">
         <view class="alarm-card__row">
+          <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarm.d30d83') }}</text>
+          <text class="alarm-card__value">{{ alarmSourceText }}</text>
+        </view>
+        <view class="alarm-card__row">
           <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarm.1e4bc0') }}</text>
           <text class="alarm-card__value">{{ item.duration }}</text>
         </view>
@@ -37,7 +41,11 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { pickAlarmSourceCode, resolveAlarmSourceLabel } from '../utils/alarmSource.js';
+
+const props = defineProps({
   item: {
     type: Object,
     required: true,
@@ -57,6 +65,14 @@ defineProps({
 });
 
 defineEmits(['card-click', 'process']);
+
+const { t, locale } = useI18n();
+
+const alarmSourceText = computed(() => {
+  void locale.value;
+  const sourceCode = pickAlarmSourceCode(props.item) || pickAlarmSourceCode(props.item?.raw || {});
+  return resolveAlarmSourceLabel(sourceCode, t);
+});
 </script>
 
 <style lang="scss" scoped>
