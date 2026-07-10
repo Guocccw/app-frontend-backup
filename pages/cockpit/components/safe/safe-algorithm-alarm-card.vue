@@ -1,8 +1,5 @@
 <template>
-  <view class="ec-card safe-algorithm-alarm-card">
-    <text class="safe-algorithm-alarm-card__title">{{
-      $t('ehs.cockpit.algorithmAlarmTitle')
-    }}</text>
+  <cockpit-panel-card title-key="cockpit.safetyAlgorithmAlarmTitle">
     <view class="safe-algorithm-alarm-card__row">
       <view
         v-for="item in items"
@@ -16,10 +13,12 @@
         <text class="safe-algorithm-alarm-card__count">{{ item.count }}</text>
       </view>
     </view>
-  </view>
+  </cockpit-panel-card>
 </template>
 
 <script setup>
+import CockpitPanelCard from '../cockpit-panel-card.vue';
+
 defineProps({
   items: {
     type: Array,
@@ -29,15 +28,6 @@ defineProps({
 </script>
 
 <style lang="scss" scoped>
-.safe-algorithm-alarm-card__title {
-  display: block;
-  margin-bottom: 24rpx;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $textColor;
-  line-height: 42rpx;
-}
-
 .safe-algorithm-alarm-card__row {
   display: flex;
   align-items: stretch;

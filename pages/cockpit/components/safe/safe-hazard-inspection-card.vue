@@ -1,31 +1,35 @@
 <template>
-  <view class="ec-card safe-hazard-inspection-card">
-    <text class="safe-hazard-inspection-card__title">{{
-      $t('ehs.cockpit.hazardInspectionTitle')
-    }}</text>
-
+  <cockpit-panel-card title-key="cockpit.safetyHazardInspectionTitle">
     <view class="safe-hazard-inspection-card__panel">
       <view class="safe-hazard-inspection-card__types">
         <view class="safe-hazard-inspection-card__type-item">
-          <view class="safe-hazard-inspection-card__type-icon safe-hazard-inspection-card__type-icon--major">
+          <view
+            class="safe-hazard-inspection-card__type-icon safe-hazard-inspection-card__type-icon--major"
+          >
             <u-icon name="warning-fill" color="#F04438" size="18" />
           </view>
           <view class="safe-hazard-inspection-card__type-body">
             <text class="safe-hazard-inspection-card__type-label">{{
-              $t('ehs.cockpit.majorHazard')
+              $t('cockpit.safetyMajorHazard')
             }}</text>
-            <text class="safe-hazard-inspection-card__type-value">{{ data.majorCount ?? 0 }}</text>
+            <text class="safe-hazard-inspection-card__type-value">{{
+              data.majorCount ?? 0
+            }}</text>
           </view>
         </view>
         <view class="safe-hazard-inspection-card__type-item">
-          <view class="safe-hazard-inspection-card__type-icon safe-hazard-inspection-card__type-icon--general">
+          <view
+            class="safe-hazard-inspection-card__type-icon safe-hazard-inspection-card__type-icon--general"
+          >
             <u-icon name="list-dot" color="#1677FF" size="18" />
           </view>
           <view class="safe-hazard-inspection-card__type-body">
             <text class="safe-hazard-inspection-card__type-label">{{
-              $t('ehs.cockpit.generalHazard')
+              $t('cockpit.safetyGeneralHazard')
             }}</text>
-            <text class="safe-hazard-inspection-card__type-value">{{ data.generalCount ?? 0 }}</text>
+            <text class="safe-hazard-inspection-card__type-value">{{
+              data.generalCount ?? 0
+            }}</text>
           </view>
         </view>
       </view>
@@ -48,14 +52,15 @@
         </view>
       </view>
     </view>
-  </view>
+  </cockpit-panel-card>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppEchart from '@/components/app-echart/app-echart.vue';
-import { buildSafeCockpitDonutOption } from '../utils/safe-cockpit-chart.js';
+import CockpitPanelCard from '../cockpit-panel-card.vue';
+import { buildSafeCockpitDonutOption } from '../../composables/use-safe-cockpit-charts.js';
 
 const props = defineProps({
   data: {
@@ -76,7 +81,7 @@ watch(
     const total = data?.total ?? 0;
     const nextOption = buildSafeCockpitDonutOption(data?.segments || [], {
       centerValue: `${unrectified}/${total}`,
-      centerTitle: t('ehs.cockpit.hazardCenterSubtitle'),
+      centerTitle: t('cockpit.safetyHazardCenterSubtitle'),
       valueOnTop: true,
     });
     chartOption.value = JSON.parse(JSON.stringify(nextOption));
@@ -86,15 +91,6 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-.safe-hazard-inspection-card__title {
-  display: block;
-  margin-bottom: 20rpx;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $textColor;
-  line-height: 42rpx;
-}
-
 .safe-hazard-inspection-card__panel {
   display: flex;
   align-items: center;

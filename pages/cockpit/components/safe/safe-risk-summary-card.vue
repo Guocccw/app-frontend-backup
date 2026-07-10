@@ -4,7 +4,9 @@
       <view class="safe-risk-summary-card__icon-wrap">
         <u-icon name="chat-fill" color="#1677FF" size="22" />
       </view>
-      <text class="safe-risk-summary-card__title">{{ $t('ehs.cockpit.riskSummaryTitle') }}</text>
+      <text class="safe-risk-summary-card__title">{{
+        $t('cockpit.safetyRiskSummaryTitle')
+      }}</text>
     </view>
     <text class="safe-risk-summary-card__text">{{ summary }}</text>
   </view>

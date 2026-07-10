@@ -20,6 +20,8 @@
       />
       <cockpit-energy-view v-else-if="isEnergyCockpit" />
       <cockpit-environmental-view v-else-if="isEnvironmentalCockpit" />
+      <cockpit-equipment-view v-else-if="isEquipmentCockpit" />
+      <cockpit-safe-view v-else-if="isSafetyCockpit" />
     </view>
 
     <template #overlay>
@@ -46,6 +48,8 @@ import CockpitPageLayout from './components/cockpit-page-layout.vue';
 import CockpitCompositeView from './components/cockpit-composite-view.vue';
 import CockpitEnergyView from './components/cockpit-energy-view.vue';
 import CockpitEnvironmentalView from './components/cockpit-environmental-view.vue';
+import CockpitEquipmentView from './components/cockpit-equipment-view.vue';
+import CockpitSafeView from './components/cockpit-safe-view.vue';
 import CockpitEnvironmentalDateFilter from './components/cockpit-environmental-date-filter.vue';
 import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
 import CockpitProductionLinePicker from './components/cockpit-production-line-picker.vue';
@@ -83,6 +87,12 @@ const isEnergyCockpit = computed(
 );
 const isEnvironmentalCockpit = computed(
   () => activeCockpitId.value === NATIVE_COCKPIT_IDS.environmental
+);
+const isEquipmentCockpit = computed(
+  () => activeCockpitId.value === NATIVE_COCKPIT_IDS.equipment
+);
+const isSafetyCockpit = computed(
+  () => activeCockpitId.value === NATIVE_COCKPIT_IDS.safety
 );
 
 const activeScrollClass = computed(() =>
@@ -150,7 +160,9 @@ const onCockpitChange = item => {
   if (
     nextId === NATIVE_COCKPIT_IDS.composite ||
     nextId === NATIVE_COCKPIT_IDS.energy ||
-    nextId === NATIVE_COCKPIT_IDS.environmental
+    nextId === NATIVE_COCKPIT_IDS.environmental ||
+    nextId === NATIVE_COCKPIT_IDS.equipment ||
+    nextId === NATIVE_COCKPIT_IDS.safety
   ) {
     activeCockpitId.value = nextId;
     scrollIntoView.value = '';

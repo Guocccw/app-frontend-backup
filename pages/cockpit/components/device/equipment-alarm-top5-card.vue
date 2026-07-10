@@ -1,9 +1,5 @@
 <template>
-  <view class="ec-card ec-card--last equipment-alarm-top5-card">
-    <text class="equipment-alarm-top5-card__title">{{
-      $t('device.cockpit.alarmTop5Title')
-    }}</text>
-
+  <cockpit-panel-card title-key="cockpit.equipmentAlarmTop5Title" :block="false">
     <view v-if="!displayItems.length" class="equipment-alarm-top5-card__empty">
       <u-empty mode="data" :text="$t('common.noData')" margin-top="24" />
     </view>
@@ -21,16 +17,14 @@
             :src="getRankMedal(index)"
             mode="aspectFit"
           />
-          <text v-else class="equipment-alarm-top5-card__rank-num"
-            >TOP{{ index + 1 }}</text
-          >
+          <text v-else class="equipment-alarm-top5-card__rank-num">TOP{{ index + 1 }}</text>
         </view>
 
         <view class="equipment-alarm-top5-card__body">
           <view class="equipment-alarm-top5-card__head">
             <text class="equipment-alarm-top5-card__name">{{ item.name }}</text>
             <text class="equipment-alarm-top5-card__count">{{
-              $t('device.cockpit.alarmCountTimes', { count: item.count })
+              $t('cockpit.equipmentAlarmCountTimes', { count: item.count })
             }}</text>
           </view>
           <view class="equipment-alarm-top5-card__bar-track">
@@ -42,12 +36,13 @@
         </view>
       </view>
     </view>
-  </view>
+  </cockpit-panel-card>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import { buildAlarmTop5BarStyle } from '../utils/equipment-cockpit-chart.js';
+import CockpitPanelCard from '../cockpit-panel-card.vue';
+import { buildAlarmTop5BarStyle } from '../../composables/use-equipment-cockpit-charts.js';
 
 const RANK_MEDALS = [
   '/static/image/cockpit/top1.png',
@@ -81,15 +76,6 @@ function buildBarStyle(count, max) {
 </script>
 
 <style lang="scss" scoped>
-.equipment-alarm-top5-card__title {
-  display: block;
-  margin-bottom: 24rpx;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $textColor;
-  line-height: 42rpx;
-}
-
 .equipment-alarm-top5-card__empty {
   padding: 16rpx 0 8rpx;
 }

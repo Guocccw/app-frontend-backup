@@ -1,9 +1,5 @@
 <template>
-  <view class="ec-card safe-dangerous-work-card">
-    <text class="safe-dangerous-work-card__title">{{
-      $t('ehs.cockpit.dangerousWorkTitle')
-    }}</text>
-
+  <cockpit-panel-card title-key="cockpit.safetyDangerousWorkTitle">
     <view class="safe-dangerous-work-card__panel">
       <view class="safe-dangerous-work-card__chart">
         <app-echart :option="chartOption" />
@@ -22,13 +18,14 @@
         </view>
       </view>
     </view>
-  </view>
+  </cockpit-panel-card>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
-import { buildSafeCockpitDonutOption } from '../utils/safe-cockpit-chart.js';
+import CockpitPanelCard from '../cockpit-panel-card.vue';
+import { buildSafeCockpitDonutOption } from '../../composables/use-safe-cockpit-charts.js';
 
 const props = defineProps({
   data: {
@@ -56,15 +53,6 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-.safe-dangerous-work-card__title {
-  display: block;
-  margin-bottom: 20rpx;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $textColor;
-  line-height: 42rpx;
-}
-
 .safe-dangerous-work-card__panel {
   display: flex;
   align-items: center;

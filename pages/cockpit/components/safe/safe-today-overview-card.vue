@@ -1,15 +1,9 @@
 <template>
-  <view class="ec-card safe-today-overview-card">
-    <view class="safe-today-overview-card__head">
-      <text class="safe-today-overview-card__title">{{
-        $t('ehs.cockpit.todayOverviewTitle')
-      }}</text>
-      <image
-        class="safe-today-overview-card__deco"
-        src="/static/image/home-energy/energy-trend-up.svg"
-        mode="aspectFit"
-      />
-    </view>
+  <cockpit-panel-card
+    title-key="cockpit.safetyTodayOverviewTitle"
+    variant="gradient"
+    deco="image"
+  >
     <view class="safe-today-overview-card__grid">
       <view
         v-for="item in metricItems"
@@ -24,12 +18,13 @@
         >
       </view>
     </view>
-  </view>
+  </cockpit-panel-card>
 </template>
 
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CockpitPanelCard from '../cockpit-panel-card.vue';
 
 const props = defineProps({
   data: {
@@ -43,25 +38,25 @@ const { t } = useI18n();
 const metricItems = computed(() => [
   {
     key: 'pendingHazard',
-    label: t('ehs.cockpit.pendingHazard'),
+    label: t('cockpit.safetyPendingHazard'),
     value: props.data?.pendingHazard ?? 0,
     danger: true,
   },
   {
     key: 'dangerousWorkCount',
-    label: t('ehs.cockpit.dangerousWorkCount'),
+    label: t('cockpit.safetyDangerousWorkCount'),
     value: props.data?.dangerousWorkCount ?? 0,
     danger: false,
   },
   {
     key: 'algorithmAlarmCount',
-    label: t('ehs.cockpit.algorithmAlarmCount'),
+    label: t('cockpit.safetyAlgorithmAlarmCount'),
     value: props.data?.algorithmAlarmCount ?? 0,
     danger: true,
   },
   {
     key: 'completedActivityCount',
-    label: t('ehs.cockpit.completedActivityCount'),
+    label: t('cockpit.safetyCompletedActivityCount'),
     value: props.data?.completedActivityCount ?? 0,
     danger: false,
   },
@@ -69,28 +64,6 @@ const metricItems = computed(() => [
 </script>
 
 <style lang="scss" scoped>
-.safe-today-overview-card__head {
-  position: relative;
-  margin-bottom: 20rpx;
-}
-
-.safe-today-overview-card__title {
-  display: block;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $textColor;
-  line-height: 42rpx;
-}
-
-.safe-today-overview-card__deco {
-  position: absolute;
-  top: -8rpx;
-  right: 0;
-  width: 80rpx;
-  height: 80rpx;
-  opacity: 0.35;
-}
-
 .safe-today-overview-card__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

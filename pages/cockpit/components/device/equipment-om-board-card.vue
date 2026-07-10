@@ -1,9 +1,5 @@
 <template>
-  <view class="equipment-om-board-card ec-card">
-    <text class="equipment-om-board-card__title">{{
-      $t('device.cockpit.omBoardTitle')
-    }}</text>
-
+  <cockpit-panel-card title-key="cockpit.equipmentOmBoardTitle">
     <view class="equipment-om-board-card__tabs">
       <view
         v-for="tab in tabs"
@@ -28,28 +24,28 @@
           :key="item.key"
           class="equipment-om-board-card__legend-item"
         >
-          <view class="equipment-om-board-card__legend-labelCon">          
-             <view  class="equipment-om-board-card__legend-dot"
-            :style="{ backgroundColor: item.color }">
-            </view>
-            <text class="equipment-om-board-card__legend-label">{{ item.label }}</text> 
+          <view class="equipment-om-board-card__legend-labelCon">
+            <view
+              class="equipment-om-board-card__legend-dot"
+              :style="{ backgroundColor: item.color }"
+            />
+            <text class="equipment-om-board-card__legend-label">{{ item.label }}</text>
           </view>
 
           <text class="equipment-om-board-card__legend-count">{{ item.count }}</text>
-          <text class="equipment-om-board-card__legend-percent"
-            >{{ item.percent }}%</text
-          >
+          <text class="equipment-om-board-card__legend-percent">{{ item.percent }}%</text>
         </view>
       </view>
     </view>
-  </view>
+  </cockpit-panel-card>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppEchart from '@/components/app-echart/app-echart.vue';
-import { buildEquipmentCockpitDonutOption } from '../utils/equipment-cockpit-chart.js';
+import CockpitPanelCard from '../cockpit-panel-card.vue';
+import { buildEquipmentCockpitDonutOption } from '../../composables/use-equipment-cockpit-charts.js';
 
 const props = defineProps({
   activeTab: {
@@ -68,10 +64,10 @@ const { t } = useI18n();
 const chartOption = ref({});
 
 const tabs = computed(() => [
-  { key: 'inspection', label: t('device.cockpit.tabInspection') },
-  { key: 'hazard', label: t('device.cockpit.tabHazard') },
-  { key: 'lubrication', label: t('device.cockpit.tabLubrication') },
-  { key: 'maintenance', label: t('device.cockpit.tabMaintenance') },
+  { key: 'inspection', label: t('cockpit.equipmentTabInspection') },
+  { key: 'hazard', label: t('cockpit.equipmentTabHazard') },
+  { key: 'lubrication', label: t('cockpit.equipmentTabLubrication') },
+  { key: 'maintenance', label: t('cockpit.equipmentTabMaintenance') },
 ]);
 
 const legendItems = computed(() => props.data?.legend || []);
@@ -99,25 +95,11 @@ function onTabClick(key) {
 </script>
 
 <style lang="scss" scoped>
-.equipment-om-board-card {
-  margin-bottom: 20rpx;
-  box-sizing: border-box;
-}
-
-.equipment-om-board-card__title {
-  display: block;
-  // margin-bottom: 20rpx;
-  font-size: 30rpx;
-  font-weight: 600;
-  color: $textColor;
-  line-height: 42rpx;
-}
-
 .equipment-om-board-card__tabs {
   display: flex;
   align-items: center;
   gap: 24rpx;
-  margin:24rpx 0;
+  margin: 24rpx 0;
 }
 
 .equipment-om-board-card__tab {
@@ -172,7 +154,7 @@ function onTabClick(key) {
   // gap: 5rpx;
   flex-shrink: 0;
   // width: 248rpx;
-  flex:1;
+  flex: 1;
   margin-left: 30rpx;
 }
 
@@ -186,12 +168,13 @@ function onTabClick(key) {
   box-sizing: border-box;
 }
 
-.equipment-om-board-card__legend-labelCon,.equipment-om-board-card__legend-count,
-.equipment-om-board-card__legend-percent{
-  flex:1;
+.equipment-om-board-card__legend-labelCon,
+.equipment-om-board-card__legend-count,
+.equipment-om-board-card__legend-percent {
+  flex: 1;
 }
 
-.equipment-om-board-card__legend-labelCon{
+.equipment-om-board-card__legend-labelCon {
   display: flex;
   align-items: center;
 }

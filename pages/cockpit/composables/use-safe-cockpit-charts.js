@@ -113,7 +113,7 @@ export function buildSafeCockpitDonutOption(segments, options = {}) {
   };
 }
 
-/** 月度安全工作统计柱状�?*/
+/** 月度安全工作统计柱状图 */
 export function buildSafeMonthlyBarOption(items) {
   const list = items || [];
   return {
@@ -164,7 +164,6 @@ export function buildSafeAlarmTrendOption(data) {
   const categories = data?.categories || [];
   const seriesList = data?.series || [];
   const unit = data?.unit || '';
-  // 固定列宽 + 右对齐：数字个位对齐，单位与刻度共用同一列
   const yLabelWidth = 28;
   const yLabelGap = 10;
 
@@ -178,7 +177,6 @@ export function buildSafeAlarmTrendOption(data) {
       textStyle: { color: '#666666', fontSize: 11 },
       data: seriesList.map(item => item.name),
     },
-    // H5 renderjs：containLabel 会导致 y 轴刻度不渲染，left 手动预留（同波形图）
     grid: { top: 52, right: 14, bottom: 32, left: 44, containLabel: false },
     xAxis: {
       type: 'category',

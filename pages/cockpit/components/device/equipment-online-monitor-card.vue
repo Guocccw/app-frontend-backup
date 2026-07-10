@@ -1,7 +1,7 @@
 <template>
-  <view class="equipment-online-monitor-card card-layout">
+  <view class="equipment-online-monitor-card">
     <text class="equipment-online-monitor-card__title">{{
-      $t('device.cockpit.onlineMonitorTitle')
+      $t('cockpit.equipmentOnlineMonitorTitle')
     }}</text>
     <view class="equipment-online-monitor-card__row">
       <view
@@ -36,22 +36,22 @@ const { t } = useI18n();
 const displayItems = computed(() => [
   {
     key: 'normal',
-    label: t('device.cockpit.statusNormal'),
+    label: t('cockpit.equipmentStatusNormal'),
     count: Number(props.data?.normal) || 0,
   },
   {
     key: 'alarm',
-    label: t('device.cockpit.statusAlarm'),
+    label: t('cockpit.equipmentStatusAlarm'),
     count: Number(props.data?.alarm) || 0,
   },
   {
     key: 'warning',
-    label: t('device.cockpit.statusWarning'),
+    label: t('cockpit.equipmentStatusWarning'),
     count: Number(props.data?.warning) || 0,
   },
   {
     key: 'shutdown',
-    label: t('device.cockpit.statusShutdown'),
+    label: t('cockpit.equipmentStatusShutdown'),
     count: Number(props.data?.shutdown) || 0,
   },
 ]);
@@ -59,8 +59,7 @@ const displayItems = computed(() => [
 
 <style lang="scss" scoped>
 .equipment-online-monitor-card {
-  // padding: 24rpx;
-  margin-top: 36rpx;
+  padding: 24rpx;
   border-radius: 24rpx;
   border-radius: 12px;
   border: 1px solid #FFF;
@@ -69,8 +68,6 @@ const displayItems = computed(() => [
   box-sizing: border-box;
   color: #2f2f2f; // 默认颜色
 }
-
-
 
 .equipment-online-monitor-card__title {
   display: block;

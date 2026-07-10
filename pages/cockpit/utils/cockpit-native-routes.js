@@ -3,6 +3,8 @@ export const NATIVE_COCKPIT_IDS = {
   composite: '__native_composite__',
   energy: '__native_energy__',
   environmental: '__native_environmental__',
+  equipment: '__native_equipment__',
+  safety: '__native_safety__',
 };
 
 export const NATIVE_COCKPIT_TAB_ROUTE = '/pages/cockpit/cockpit';
@@ -12,6 +14,8 @@ export const NATIVE_COCKPIT_ROUTES = {
   [NATIVE_COCKPIT_IDS.composite]: NATIVE_COCKPIT_TAB_ROUTE,
   [NATIVE_COCKPIT_IDS.energy]: '/pages/cockpit/cockpit-energy',
   [NATIVE_COCKPIT_IDS.environmental]: '/pages/cockpit/cockpit-environmental',
+  [NATIVE_COCKPIT_IDS.equipment]: '/pages/device-ledger/equipment-cockpit',
+  [NATIVE_COCKPIT_IDS.safety]: '/pages/safe-cockpit/safe-cockpit',
 };
 
 const COCKPIT_SWITCH_STORAGE_KEY = 'cockpit_active_native_id';
