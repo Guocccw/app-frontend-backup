@@ -54,13 +54,13 @@ export function setNativeTabBarMasked(masked) {
     uni.hideTabBar({ animation: false, fail: () => {} });
     return;
   }
-  showNativeTabBar(true);
+  showNativeTabBar(false);
 }
 
 /**
- * 页面显示/离开时兜底恢复 tabBar
- * @param {boolean} forceRefresh 离开驾驶舱弹层或进入「我的」等场景建议 true
+ * 页面显示时兜底恢复 tabBar（仅 show，不先 hide，避免真机 tab 切换后底栏内容丢失）
+ * @param {boolean} forceRefresh 仅弹层关闭等曾主动 hide 的场景使用
  */
-export function resetNativeTabBarMask(forceRefresh = true) {
+export function resetNativeTabBarMask(forceRefresh = false) {
   showNativeTabBar(forceRefresh);
 }

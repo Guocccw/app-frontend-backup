@@ -63,10 +63,7 @@
 
 <script setup>
 import { inject, onUnmounted, ref, watch } from 'vue';
-import {
-  resetNativeTabBarMask,
-  setNativeTabBarMasked,
-} from '../utils/cockpit-tab-bar-mask.js';
+import { setNativeTabBarMasked } from '../utils/cockpit-tab-bar-mask.js';
 
 const emit = defineEmits(['line-change']);
 
@@ -94,9 +91,6 @@ const syncTabBarMask = masked => {
 
 watch(showPicker, masked => {
   syncTabBarMask(!!masked);
-  if (!masked) {
-    resetNativeTabBarMask();
-  }
 });
 
 onUnmounted(() => {

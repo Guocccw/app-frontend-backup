@@ -164,11 +164,8 @@ onLoad(() => {
 
 onShow(() => {
   applyPendingCockpitSwitch();
-  resetNativeTabBarMask();
-});
-
-onHide(() => {
-  resetNativeTabBarMask();
+  // 切换 tab 进入驾驶舱：只做 show，避免 forceRefresh 先 hide 导致真机底栏图标/文案消失
+  resetNativeTabBarMask(false);
 });
 </script>
 
