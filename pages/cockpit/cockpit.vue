@@ -4,18 +4,13 @@
     :dashboard-title="activeDashboardName"
     :header-right-mode="headerRightMode"
     :production-line-label="lineHeaderLabel"
+    :selected-date="selectedDate"
     :scroll-into-view="scrollIntoView"
     :scroll-class="activeScrollClass"
     @open-dashboard-drawer="onOpenDashboardDrawer"
     @open-line-picker="onHeaderSecondaryAction"
+    @update:selected-date="onSelectedDateUpdate"
   >
-    <template v-if="headerRightMode === 'date'" #header-right>
-      <cockpit-header-date-picker
-        :model-value="selectedDate"
-        @update:model-value="onDateChange"
-      />
-    </template>
-
     <view :key="activeCockpitId" class="ck-active-view">
       <cockpit-composite-view
         v-if="isCompositeCockpit"
@@ -67,7 +62,6 @@ import CockpitEquipmentView from './components/cockpit-equipment-view.vue';
 import CockpitSafeView from './components/cockpit-safe-view.vue';
 import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
 import CockpitProductionLinePicker from './components/cockpit-production-line-picker.vue';
-import CockpitHeaderDatePicker from './components/cockpit-header-date-picker.vue';
 import { useCockpitMenus } from './composables/use-cockpit-menus.js';
 import { useCockpitProductionLines } from './composables/use-cockpit-production-lines.js';
 import { COCKPIT_DEFAULT_DATE } from './utils/cockpit-date.js';
@@ -176,7 +170,7 @@ const onProductionLineChange = item => {
   refreshActiveCockpit();
 };
 
-const onDateChange = date => {
+const onSelectedDateUpdate = date => {
   if (!date || date === selectedDate.value) {
     return;
   }

@@ -8,9 +8,13 @@
           @open-dashboard-drawer="emit('open-dashboard-drawer')"
           @open-line-picker="emit('open-line-picker')"
         >
-          <!-- 日期等 header 右侧内容由 cockpit.vue 注入，产线按钮走 header 默认槽 -->
+          <!-- date 模式内嵌日期 picker；line 模式走 header 默认产线按钮 -->
           <template #header-right>
-            <slot name="header-right" />
+            <cockpit-header-date-picker
+              v-if="headerRightMode === 'date'"
+              :model-value="selectedDate"
+              @update:model-value="onDateUpdate"
+            />
           </template>
         </cockpit-page-header>
       </view>
@@ -40,6 +44,7 @@
 import { computed, provide, ref } from 'vue';
 import CockpitPageShell from './cockpit-page-shell.vue';
 import CockpitPageHeader from './cockpit-page-header.vue';
+import CockpitHeaderDatePicker from './cockpit-header-date-picker.vue';
 
 /** 弹层（选择驾驶舱等）打开时隐藏自定义底栏 */
 const tabBarMasked = ref(false);
@@ -68,6 +73,10 @@ const props = defineProps({
     type: String,
     default: 'none',
   },
+  selectedDate: {
+    type: String,
+    default: '',
+  },
   scrollIntoView: {
     type: String,
     default: '',
@@ -82,11 +91,19 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['open-dashboard-drawer', 'open-line-picker']);
+const emit = defineEmits([
+  'open-dashboard-drawer',
+  'open-line-picker',
+  'update:selectedDate',
+]);
 
 const resolvedLineLabel = computed(() =>
   props.headerRightMode === 'line' ? props.productionLineLabel : ''
 );
+
+const onDateUpdate = value => {
+  emit('update:selectedDate', value);
+};
 </script>
 
 <style lang="scss" scoped>
