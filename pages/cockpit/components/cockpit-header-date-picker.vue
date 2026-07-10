@@ -1,11 +1,11 @@
 <template>
   <view
-    class="ck-env-date-filter"
-    hover-class="ck-env-date-filter--hover"
+    class="ck-header-date-picker"
+    hover-class="ck-header-date-picker--hover"
     :hover-stay-time="100"
     @tap.stop="openPicker"
   >
-    <text class="ck-env-date-filter__txt">{{ displayDate }}</text>
+    <text class="ck-header-date-picker__txt">{{ displayDate }}</text>
     <u-icon name="arrow-down" size="24rpx" color="#666666" />
   </view>
 
@@ -22,33 +22,29 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import {
-  ENVIRONMENTAL_DEFAULT_DATE,
-  formatEnvironmentalDate,
-  parseEnvironmentalDate,
-} from '../utils/cockpit-environmental-mock.js';
+  COCKPIT_DEFAULT_DATE,
+  formatCockpitDate,
+  parseCockpitDate,
+} from '../utils/cockpit-date.js';
 
 const props = defineProps({
   modelValue: {
     type: String,
-    default: ENVIRONMENTAL_DEFAULT_DATE,
+    default: COCKPIT_DEFAULT_DATE,
   },
 });
 
-const emit = defineEmits(['update:modelValue', 'change']);
+const emit = defineEmits(['update:modelValue']);
 
 const pickerShow = ref(false);
-const pickerValue = ref(
-  parseEnvironmentalDate(props.modelValue) || Date.now()
-);
+const pickerValue = ref(parseCockpitDate(props.modelValue) || Date.now());
 
-const displayDate = computed(
-  () => props.modelValue || ENVIRONMENTAL_DEFAULT_DATE
-);
+const displayDate = computed(() => props.modelValue || COCKPIT_DEFAULT_DATE);
 
 watch(
   () => props.modelValue,
   value => {
-    const parsed = parseEnvironmentalDate(value);
+    const parsed = parseCockpitDate(value);
     if (parsed != null) {
       pickerValue.value = parsed;
     }
@@ -56,23 +52,22 @@ watch(
 );
 
 const openPicker = () => {
-  const parsed = parseEnvironmentalDate(props.modelValue);
+  const parsed = parseCockpitDate(props.modelValue);
   pickerValue.value = parsed != null ? parsed : Date.now();
   pickerShow.value = true;
 };
 
 const onPickerConfirm = event => {
   const ts = event?.value ?? pickerValue.value;
-  const nextDate = formatEnvironmentalDate(ts);
+  const nextDate = formatCockpitDate(ts);
   pickerShow.value = false;
   if (nextDate === props.modelValue) {
     return;
   }
   emit('update:modelValue', nextDate);
-  emit('change', nextDate);
 };
 </script>
 
 <style lang="scss" scoped>
-@import '../utils/cockpit-environmental-shared.scss';
+@import '../utils/cockpit-header-shared.scss';
 </style>

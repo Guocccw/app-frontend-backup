@@ -8,14 +8,32 @@ const CORE_AXIS_LABEL_COLOR = '#999999';
 const CORE_GRID_LINE_COLOR = '#eef1f5';
 const CORE_X_AXIS_LINE_COLOR = '#e8ecf0';
 
-const buildCoreLineGrid = () => ({
+const buildCoreLineGrid = (withLegend = false) => ({
   // 固定左侧留白，避免 120/150 等刻度在 uni-app 画布中被裁切
   left: 30,
   right: 16,
-  top: 40,
+  top: withLegend ? 52 : 40,
   bottom: 28,
   containLabel: false,
 });
+
+/** 图例置于图表内容区顶部居中，与安全驾驶舱 24 小时报警趋势一致 */
+const buildCoreLineLegend = (labels = []) => {
+  const data = labels.filter(Boolean);
+  if (!data.length) {
+    return { show: false };
+  }
+  return {
+    show: true,
+    left: 'center',
+    top: 0,
+    itemWidth: 10,
+    itemHeight: 10,
+    itemGap: 16,
+    textStyle: { color: '#666666', fontSize: 11 },
+    data,
+  };
+};
 
 const buildCoreLineTooltip = axisPointerColor => ({
   trigger: 'axis',
@@ -72,7 +90,8 @@ const buildCoreLineYAxis = (yMax, yUnit) => ({
 });
 
 /** 空心圆点折线 + 纵向渐变面积，与 UI 稿图二一致 */
-const buildHollowLineAreaSeries = (data, lineColor, areaColor) => ({
+const buildHollowLineAreaSeries = (data, lineColor, areaColor, name = '') => ({
+  name,
   type: 'line',
   smooth: false,
   symbol: 'circle',
@@ -104,13 +123,18 @@ export function createDualLineAreaOption({
   categories = [],
   seriesA = [],
   seriesB = [],
+  legendA = '',
+  legendB = '',
   yMax = 150,
   yUnit = 'kg/t',
 }) {
+  const legendLabels = [legendA, legendB];
+  const hasLegend = legendLabels.some(Boolean);
   return {
     animation: false,
     color: [CORE_LINE_ORANGE, CORE_LINE_BLUE],
-    grid: buildCoreLineGrid(),
+    legend: buildCoreLineLegend(legendLabels),
+    grid: buildCoreLineGrid(hasLegend),
     tooltip: buildCoreLineTooltip(CORE_LINE_BLUE),
     xAxis: buildCoreLineXAxis(categories),
     yAxis: buildCoreLineYAxis(yMax, yUnit),
@@ -118,12 +142,14 @@ export function createDualLineAreaOption({
       buildHollowLineAreaSeries(
         seriesA,
         CORE_LINE_ORANGE,
-        'rgba(255, 154, 62, 0.22)'
+        'rgba(255, 154, 62, 0.22)',
+        legendA
       ),
       buildHollowLineAreaSeries(
         seriesB,
         CORE_LINE_BLUE,
-        'rgba(0, 111, 255, 0.16)'
+        'rgba(0, 111, 255, 0.16)',
+        legendB
       ),
     ],
   };
@@ -135,13 +161,19 @@ export function createTripleLineAreaOption({
   seriesA = [],
   seriesB = [],
   seriesC = [],
+  legendA = '',
+  legendB = '',
+  legendC = '',
   yMax = 150,
   yUnit = 'kg/t',
 }) {
+  const legendLabels = [legendA, legendB, legendC];
+  const hasLegend = legendLabels.some(Boolean);
   return {
     animation: false,
     color: [CORE_LINE_ORANGE, CORE_LINE_BLUE, CORE_LINE_PURPLE],
-    grid: buildCoreLineGrid(),
+    legend: buildCoreLineLegend(legendLabels),
+    grid: buildCoreLineGrid(hasLegend),
     tooltip: buildCoreLineTooltip(CORE_LINE_BLUE),
     xAxis: buildCoreLineXAxis(categories),
     yAxis: buildCoreLineYAxis(yMax, yUnit),
@@ -149,17 +181,20 @@ export function createTripleLineAreaOption({
       buildHollowLineAreaSeries(
         seriesA,
         CORE_LINE_ORANGE,
-        'rgba(255, 154, 62, 0.22)'
+        'rgba(255, 154, 62, 0.22)',
+        legendA
       ),
       buildHollowLineAreaSeries(
         seriesB,
         CORE_LINE_BLUE,
-        'rgba(0, 111, 255, 0.16)'
+        'rgba(0, 111, 255, 0.16)',
+        legendB
       ),
       buildHollowLineAreaSeries(
         seriesC,
         CORE_LINE_PURPLE,
-        'rgba(139, 92, 246, 0.16)'
+        'rgba(139, 92, 246, 0.16)',
+        legendC
       ),
     ],
   };
@@ -172,6 +207,7 @@ export function cloneChartOption(option) {
 export function createSingleLineAreaOption({
   categories = [],
   series = [],
+  legend = '',
   yMax = 150,
   yUnit = 'kg/t',
   color = CORE_LINE_BLUE,
@@ -184,11 +220,12 @@ export function createSingleLineAreaOption({
   return {
     animation: false,
     color: [color],
-    grid: buildCoreLineGrid(),
+    legend: buildCoreLineLegend([legend]),
+    grid: buildCoreLineGrid(!!legend),
     tooltip: buildCoreLineTooltip(color),
     xAxis: buildCoreLineXAxis(categories),
     yAxis: buildCoreLineYAxis(yMax, yUnit),
-    series: [buildHollowLineAreaSeries(series, color, areaColor)],
+    series: [buildHollowLineAreaSeries(series, color, areaColor, legend)],
   };
 }
 

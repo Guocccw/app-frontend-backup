@@ -20,7 +20,6 @@
       :title="$t(section.titleKey)"
       :section="section"
       :active-chart-key="sectionToggleMap[section.key]"
-      :chart-legend="getChartLegend(section)"
       :chart-option="getChartOption(section)"
       @update:active-chart-key="key => onSectionToggleChange(section.key, key)"
     />
@@ -94,6 +93,7 @@ const buildChartFromConfig = (chartConfig, section) => {
     return createSingleLineAreaOption({
       categories: chartConfig.categories,
       series: chartConfig.series,
+      legend: chartConfig.legendKey ? t(chartConfig.legendKey) : '',
       yMax: chartConfig.yMax,
       yUnit: chartConfig.yUnit,
     });
@@ -103,6 +103,8 @@ const buildChartFromConfig = (chartConfig, section) => {
     categories: chartConfig.categories,
     seriesA: chartConfig.seriesA,
     seriesB: chartConfig.seriesB,
+    legendA: chartConfig.legendAKey ? t(chartConfig.legendAKey) : '',
+    legendB: chartConfig.legendBKey ? t(chartConfig.legendBKey) : '',
     yMax: chartConfig.yMax,
     yUnit: chartConfig.yUnit,
   });
@@ -140,24 +142,6 @@ const initSectionCharts = data => {
   });
 };
 
-const getChartLegend = section => {
-  if (section.layout === 'metricRow3' || section.layout === 'outputBlock') {
-    const chart = section.chart;
-    if (!chart) return null;
-    if (chart.type === 'single') {
-      return { legendKey: chart.legendKey };
-    }
-    return { legendAKey: chart.legendAKey, legendBKey: chart.legendBKey };
-  }
-
-  if (section.layout === 'grid' || !section.layout) {
-    const toggleKey = sectionToggleMap[section.key];
-    return section.charts?.[toggleKey] || null;
-  }
-
-  return null;
-};
-
 const getChartOption = section => chartOptionMap.value[section.key] || null;
 
 const onProcessChange = key => {
@@ -181,7 +165,13 @@ watch(
 );
 
 watch(
-  () => t('cockpit.peakTotalFee'),
+  () => [
+    t('cockpit.peakTotalFee'),
+    t('cockpit.energyLegendHourlyRate'),
+    t('cockpit.energyLegendPowerConsumption'),
+    t('cockpit.energyLegendOutput'),
+    t('cockpit.energyLegendSalesVolume'),
+  ],
   () => {
     initSectionCharts(processData.value);
   }

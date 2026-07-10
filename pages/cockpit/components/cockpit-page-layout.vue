@@ -1,15 +1,15 @@
 <template>
   <cockpit-page-shell :with-tab-bar="withTabBar" :show-tab-bar="showTabBar">
     <view class="ck-page-layout">
-      <!-- 图一～图三：驾驶舱标题 + 右侧产线/日期，固定在 scroll 外 -->
       <view class="ck-page-layout__header">
         <cockpit-page-header
           :dashboard-title="dashboardTitle"
-          :production-line-label="productionLineLabel"
+          :production-line-label="resolvedLineLabel"
           @open-dashboard-drawer="emit('open-dashboard-drawer')"
           @open-line-picker="emit('open-line-picker')"
         >
-          <template v-if="$slots['header-right']" #header-right>
+          <!-- 日期等 header 右侧内容由 cockpit.vue 注入，产线按钮走 header 默认槽 -->
+          <template #header-right>
             <slot name="header-right" />
           </template>
         </cockpit-page-header>
@@ -37,7 +37,7 @@
 </template>
 
 <script setup>
-import { provide, ref } from 'vue';
+import { computed, provide, ref } from 'vue';
 import CockpitPageShell from './cockpit-page-shell.vue';
 import CockpitPageHeader from './cockpit-page-header.vue';
 
@@ -45,15 +45,11 @@ import CockpitPageHeader from './cockpit-page-header.vue';
 const tabBarMasked = ref(false);
 provide('cockpitTabBarMasked', tabBarMasked);
 
-const emit = defineEmits(['open-dashboard-drawer', 'open-line-picker']);
-
-defineProps({
-  /** 是否为底部导航预留安全区 */
+const props = defineProps({
   withTabBar: {
     type: Boolean,
     default: true,
   },
-  /** navigateTo 打开的驾驶舱页需显示自定义底栏 */
   showTabBar: {
     type: Boolean,
     default: false,
@@ -62,9 +58,15 @@ defineProps({
     type: String,
     default: '',
   },
+  /** line 模式下 header 产线文案 */
   productionLineLabel: {
     type: String,
     default: '',
+  },
+  /** header 右侧：line | date | none */
+  headerRightMode: {
+    type: String,
+    default: 'none',
   },
   scrollIntoView: {
     type: String,
@@ -79,9 +81,14 @@ defineProps({
     default: 'ck-scroll',
   },
 });
+
+const emit = defineEmits(['open-dashboard-drawer', 'open-line-picker']);
+
+const resolvedLineLabel = computed(() =>
+  props.headerRightMode === 'line' ? props.productionLineLabel : ''
+);
 </script>
 
 <style lang="scss" scoped>
 @import '../utils/cockpit-shell-shared.scss';
 </style>
-

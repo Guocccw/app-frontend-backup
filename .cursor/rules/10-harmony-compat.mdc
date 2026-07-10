@@ -9,7 +9,7 @@ alwaysApply: false
 > 本 Rule 与 `.cursor/skills/harmony-compat-skill/SKILL.md` 配套。鸿蒙/plus/UTS 相关改动须同时遵循该 Skill。
 
 ## 1. 禁止更改原业务
-- 禁止更改app业务，如果改了需要用户，页面 diff 尽量小。
+- 禁止更改app业务，如果改了需要告知用户，页面 diff 尽量小。
 
 ## 2. 不可兼容的 API 必须明确告知
 - 若无 `uni.` API 替代且无法通过 UTS 合理实现，必须告知用户该 API 在鸿蒙不可用，并给出降级方案。

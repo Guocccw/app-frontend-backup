@@ -123,6 +123,20 @@
       }
     },
     {
+      "path": "pages/device-ledger/equipment-cockpit",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
+      "path": "pages/safe-cockpit/safe-cockpit",
+      "style": {
+        "navigationBarTitleText": "",
+        "disableScroll": true
+      }
+    },
+    {
       "path": "pages/device-alarm/device-alarm",
       "style": {
         "navigationBarTitleText": "",

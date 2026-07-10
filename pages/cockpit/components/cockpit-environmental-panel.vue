@@ -46,47 +46,8 @@
           </view>
         </template>
 
-        <view
-          v-if="section.chart"
-          class="ck-env-section__legend ck-env-section__legend--center"
-        >
-          <view
-            v-if="section.chart.legendAKey"
-            class="ck-env-section__legend-item"
-          >
-            <view
-              class="ck-env-section__legend-dot ck-env-section__legend-dot--orange ck-env-section__legend-dot--hollow"
-            />
-            <text class="ck-env-section__legend-txt">{{
-              $t(section.chart.legendAKey)
-            }}</text>
-          </view>
-          <view
-            v-if="section.chart.legendBKey"
-            class="ck-env-section__legend-item"
-          >
-            <view
-              class="ck-env-section__legend-dot ck-env-section__legend-dot--blue ck-env-section__legend-dot--hollow"
-            />
-            <text class="ck-env-section__legend-txt">{{
-              $t(section.chart.legendBKey)
-            }}</text>
-          </view>
-          <view
-            v-if="section.chart.legendCKey"
-            class="ck-env-section__legend-item"
-          >
-            <view
-              class="ck-env-section__legend-dot ck-env-section__legend-dot--purple ck-env-section__legend-dot--hollow"
-            />
-            <text class="ck-env-section__legend-txt">{{
-              $t(section.chart.legendCKey)
-            }}</text>
-          </view>
-        </view>
-
-        <view v-if="getChartOption(section)" class="ck-env-section__chart">
-          <app-echart :option="getChartOption(section)" />
+        <view v-if="sectionChartOptions[section.key]" class="ck-env-section__chart">
+          <app-echart :option="sectionChartOptions[section.key]" />
         </view>
       </cockpit-panel-card>
     </view>
@@ -94,18 +55,20 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import CockpitPanelCard from './cockpit-panel-card.vue';
 import CockpitEnvMetricCard from './cockpit-env-metric-card.vue';
 import CockpitEnvironmentalAiCard from './cockpit-environmental-ai-card.vue';
 import CockpitEnvironmentalStatPair from './cockpit-environmental-stat-pair.vue';
-import { buildEnvironmentalChartOption } from '../composables/use-cockpit-environmental-charts.js';
+import { cloneEnvironmentalChartOption } from '../composables/use-cockpit-environmental-charts.js';
 import {
   ENVIRONMENTAL_AI_DIAGNOSIS,
   ENVIRONMENTAL_SECTIONS,
 } from '../utils/cockpit-environmental-mock.js';
 
-defineProps({
+const props = defineProps({
   aiDiagnosis: {
     type: Object,
     default: () => ENVIRONMENTAL_AI_DIAGNOSIS,
@@ -116,11 +79,19 @@ defineProps({
   },
 });
 
-/** 按 section 配置生成 ECharts option，演示数据与 UI 稿一致 */
-const getChartOption = section => {
-  if (!section?.chart) return null;
-  return buildEnvironmentalChartOption(section.chart);
-};
+const { t } = useI18n();
+
+/** 图例文案写入 ECharts legend，与生产能源/安全报警趋势一致 */
+const sectionChartOptions = computed(() => {
+  const map = {};
+  (props.sections || []).forEach(section => {
+    if (!section?.chart) {
+      return;
+    }
+    map[section.key] = cloneEnvironmentalChartOption(section.chart, t);
+  });
+  return map;
+});
 </script>
 
 <style lang="scss" scoped>
