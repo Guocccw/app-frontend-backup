@@ -19,13 +19,6 @@
       <view />
     </template>
 
-    <template v-if="isCompositeCockpit" #header-hero>
-      <cockpit-metric-panel
-        title-key="cockpit.productionDataTitle"
-        :metrics="productionMetrics"
-      />
-    </template>
-
     <view :key="activeCockpitId" class="ck-active-view">
       <!-- 综合管理员驾驶舱 -->
       <cockpit-composite-view
@@ -56,14 +49,12 @@
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CockpitPageLayout from './components/cockpit-page-layout.vue';
-import CockpitMetricPanel from './components/cockpit-metric-panel.vue';
 import CockpitCompositeView from './components/cockpit-composite-view.vue';
 import CockpitEnergyView from './components/cockpit-energy-view.vue';
 import CockpitEnvironmentalView from './components/cockpit-environmental-view.vue';
 import CockpitEnergyFilterRow from './components/cockpit-energy-filter-row.vue';
 import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
 import { useCockpitMenus } from './composables/use-cockpit-menus.js';
-import { PRODUCTION_METRICS } from './utils/cockpit-dashboard-mock.js';
 import { ENVIRONMENTAL_DEFAULT_DATE } from './utils/cockpit-environmental-mock.js';
 import {
   NATIVE_COCKPIT_IDS,
@@ -80,7 +71,6 @@ const energySection = ref('indicators');
 const selectedDate = ref(ENVIRONMENTAL_DEFAULT_DATE);
 const scrollIntoView = ref('');
 const drawerRef = ref(null);
-const productionMetrics = PRODUCTION_METRICS;
 
 const isCompositeCockpit = computed(
   () => activeCockpitId.value === NATIVE_COCKPIT_IDS.composite
@@ -183,4 +173,3 @@ onShow(() => {
   min-height: 0;
 }
 </style>
-
