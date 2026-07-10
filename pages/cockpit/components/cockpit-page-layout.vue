@@ -1,16 +1,20 @@
 <template>
   <cockpit-page-shell :with-tab-bar="withTabBar" :show-tab-bar="showTabBar">
     <view class="ck-page-layout">
-      <!-- 图一～图三：驾驶舱标题 + 右侧产线/日期，固定在 scroll 外 -->
       <view class="ck-page-layout__header">
         <cockpit-page-header
           :dashboard-title="dashboardTitle"
-          :production-line-label="productionLineLabel"
+          :production-line-label="resolvedLineLabel"
           @open-dashboard-drawer="emit('open-dashboard-drawer')"
           @open-line-picker="emit('open-line-picker')"
         >
-          <template v-if="$slots['header-right']" #header-right>
-            <slot name="header-right" />
+          <!-- date 模式内嵌日期 picker；line 模式走 header 默认产线按钮 -->
+          <template #header-right>
+            <cockpit-header-date-picker
+              v-if="headerRightMode === 'date'"
+              :model-value="selectedDate"
+              @update:model-value="onDateUpdate"
+            />
           </template>
         </cockpit-page-header>
       </view>
@@ -37,23 +41,20 @@
 </template>
 
 <script setup>
-import { provide, ref } from 'vue';
+import { computed, provide, ref } from 'vue';
 import CockpitPageShell from './cockpit-page-shell.vue';
 import CockpitPageHeader from './cockpit-page-header.vue';
+import CockpitHeaderDatePicker from './cockpit-header-date-picker.vue';
 
 /** 弹层（选择驾驶舱等）打开时隐藏自定义底栏 */
 const tabBarMasked = ref(false);
 provide('cockpitTabBarMasked', tabBarMasked);
 
-const emit = defineEmits(['open-dashboard-drawer', 'open-line-picker']);
-
-defineProps({
-  /** 是否为底部导航预留安全区 */
+const props = defineProps({
   withTabBar: {
     type: Boolean,
     default: true,
   },
-  /** navigateTo 打开的驾驶舱页需显示自定义底栏 */
   showTabBar: {
     type: Boolean,
     default: false,
@@ -62,7 +63,17 @@ defineProps({
     type: String,
     default: '',
   },
+  /** line 模式下 header 产线文案 */
   productionLineLabel: {
+    type: String,
+    default: '',
+  },
+  /** header 右侧：line | date | none */
+  headerRightMode: {
+    type: String,
+    default: 'none',
+  },
+  selectedDate: {
     type: String,
     default: '',
   },
@@ -79,9 +90,22 @@ defineProps({
     default: 'ck-scroll',
   },
 });
+
+const emit = defineEmits([
+  'open-dashboard-drawer',
+  'open-line-picker',
+  'update:selectedDate',
+]);
+
+const resolvedLineLabel = computed(() =>
+  props.headerRightMode === 'line' ? props.productionLineLabel : ''
+);
+
+const onDateUpdate = value => {
+  emit('update:selectedDate', value);
+};
 </script>
 
 <style lang="scss" scoped>
 @import '../utils/cockpit-shell-shared.scss';
 </style>
-

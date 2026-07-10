@@ -170,6 +170,7 @@
   "system.homeFeatureDeviceAlarm": "Device alarm",
   "system.homeFeatureDeviceRepair": "Device repair",
   "system.homeFeatureDeviceCockpit": "Device cockpit",
+  "system.homeFeatureSafetyCockpit": "Safety cockpit",
   "system.homeFeatureEquipmentLedger": "Equipment ledger",
   "system.homeFeatureProductionMonitor": "Production monitoring",
   "system.homeFeatureProductionPanel": "Production panel",

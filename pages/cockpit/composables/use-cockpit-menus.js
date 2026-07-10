@@ -93,12 +93,32 @@ export function useCockpitMenus() {
     order: -3,
   }));
 
+  const nativeEquipmentItem = computed(() => ({
+    id: NATIVE_COCKPIT_IDS.equipment,
+    name: t('cockpit.equipmentName'),
+    shortName: t('cockpit.equipmentShort'),
+    desc: t('cockpit.equipmentDesc'),
+    url: '',
+    order: -4,
+  }));
+
+  const nativeSafetyItem = computed(() => ({
+    id: NATIVE_COCKPIT_IDS.safety,
+    name: t('cockpit.safetyName'),
+    shortName: t('cockpit.safetyShort'),
+    desc: t('cockpit.safetyDesc'),
+    url: '',
+    order: -5,
+  }));
+
   const drawerCockpitList = computed(() =>
     mergeDrawerCockpitList(
       [
         nativeCompositeItem.value,
         nativeEnergyItem.value,
         nativeEnvironmentalItem.value,
+        nativeEquipmentItem.value,
+        nativeSafetyItem.value,
       ],
       cockpitList.value
     )

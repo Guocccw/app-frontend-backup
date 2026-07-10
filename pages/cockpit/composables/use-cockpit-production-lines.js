@@ -9,20 +9,37 @@ import {
 export function useCockpitProductionLines() {
   const { t } = useI18n();
   const activeProductionLineId = ref(DEFAULT_PRODUCTION_LINE_ID);
+  const lineOptions = ref([]);
 
-  const productionLineList = computed(() =>
-    PRODUCTION_LINE_OPTIONS.map(item => ({
-      id: item.id,
-      nameKey: item.nameKey,
-    }))
-  );
+  const productionLineList = computed(() => lineOptions.value);
 
   const activeProductionLineLabel = computed(() => {
-    const target = PRODUCTION_LINE_OPTIONS.find(
+    const target = lineOptions.value.find(
       item => item.id === activeProductionLineId.value
     );
-    return t(target?.nameKey || 'cockpit.productionLine1');
+    if (target?.nameKey) {
+      return t(target.nameKey);
+    }
+    if (target?.name) {
+      return target.name;
+    }
+    return t('cockpit.productionLine1');
   });
+
+  /** 进入驾驶舱页时拉取产线列表（当前 mock，后续对接接口） */
+  async function loadProductionLineList() {
+    // const res = await API.cockpit.getProductionLineList();
+    lineOptions.value = PRODUCTION_LINE_OPTIONS.map(item => ({
+      id: item.id,
+      nameKey: item.nameKey,
+    }));
+    if (
+      lineOptions.value.length &&
+      !lineOptions.value.some(item => item.id === activeProductionLineId.value)
+    ) {
+      activeProductionLineId.value = lineOptions.value[0].id;
+    }
+  }
 
   const setProductionLine = item => {
     if (!item?.id) {
@@ -35,6 +52,7 @@ export function useCockpitProductionLines() {
     activeProductionLineId,
     productionLineList,
     activeProductionLineLabel,
+    loadProductionLineList,
     setProductionLine,
   };
 }
