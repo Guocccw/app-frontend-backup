@@ -27,14 +27,17 @@
     </template>
 
     <view :key="activeCockpitId" class="ck-active-view">
+      <!-- 综合管理员驾驶舱 -->
       <cockpit-composite-view
         v-if="isCompositeCockpit"
         @section-anchor="onSectionAnchor"
       />
+      <!-- 生产能源管理员驾驶舱 -->
       <cockpit-energy-view
         v-else-if="isEnergyCockpit"
         :active-section="energySection"
       />
+      <!-- 环保管理员驾驶舱 -->
       <cockpit-environmental-view v-else-if="isEnvironmentalCockpit" />
     </view>
 
@@ -180,3 +183,4 @@ onShow(() => {
   min-height: 0;
 }
 </style>
+
