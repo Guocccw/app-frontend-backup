@@ -12,27 +12,6 @@
           :columns="3"
           compare-direction="column"
         />
-        <view
-          v-if="chartLegend"
-          class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
-        >
-          <view class="ck-energy-core-section__legend-item">
-            <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--orange ck-energy-core-section__legend-dot--hollow"
-            />
-            <text class="ck-energy-core-section__legend-txt">{{
-              $t(chartLegend.legendAKey)
-            }}</text>
-          </view>
-          <view class="ck-energy-core-section__legend-item">
-            <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue ck-energy-core-section__legend-dot--hollow"
-            />
-            <text class="ck-energy-core-section__legend-txt">{{
-              $t(chartLegend.legendBKey)
-            }}</text>
-          </view>
-        </view>
         <view v-if="chartOption" class="ck-energy-core-section__chart">
           <app-echart :option="chartOption" />
         </view>
@@ -60,19 +39,6 @@
               $t(item.labelKey)
             }}</text>
             <text class="ck-energy-output-sub__value">{{ item.value }}</text>
-          </view>
-        </view>
-        <view
-          v-if="chartLegend"
-          class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
-        >
-          <view class="ck-energy-core-section__legend-item">
-            <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue ck-energy-core-section__legend-dot--hollow"
-            />
-            <text class="ck-energy-core-section__legend-txt">{{
-              $t(chartLegend.legendKey)
-            }}</text>
           </view>
         </view>
         <view v-if="chartOption" class="ck-energy-core-section__chart">
@@ -156,27 +122,6 @@
           :active-key="activeChartKey"
           @update:active-key="onToggleChange"
         /> -->
-        <view
-          v-if="chartLegend?.legendAKey"
-          class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
-        >
-          <view class="ck-energy-core-section__legend-item">
-            <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--orange ck-energy-core-section__legend-dot--hollow"
-            />
-            <text class="ck-energy-core-section__legend-txt">{{
-              $t(chartLegend.legendAKey)
-            }}</text>
-          </view>
-          <view class="ck-energy-core-section__legend-item">
-            <view
-              class="ck-energy-core-section__legend-dot ck-energy-core-section__legend-dot--blue ck-energy-core-section__legend-dot--hollow"
-            />
-            <text class="ck-energy-core-section__legend-txt">{{
-              $t(chartLegend.legendBKey)
-            }}</text>
-          </view>
-        </view>
         <view v-if="chartOption" class="ck-energy-core-section__chart">
           <app-echart :option="chartOption" />
         </view>
@@ -207,10 +152,6 @@ const props = defineProps({
   activeChartKey: {
     type: String,
     default: '',
-  },
-  chartLegend: {
-    type: Object,
-    default: null,
   },
   chartOption: {
     type: Object,
