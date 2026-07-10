@@ -74,7 +74,11 @@ const sectionToggleMap = reactive({});
 const chartOptionMap = ref({});
 
 const buildChartFromConfig = (chartConfig, section) => {
-  if (!chartConfig && section.layout !== 'peakValley' && section.layout !== 'operationGauge') {
+  if (
+    !chartConfig &&
+    section.layout !== 'peakValley' &&
+    section.layout !== 'operationGauge'
+  ) {
     return null;
   }
 
@@ -111,7 +115,11 @@ const refreshSectionChart = (section, toggleKey) => {
     chartConfig = section.charts?.[toggleKey];
   }
 
-  if (!chartConfig && section.layout !== 'peakValley' && section.layout !== 'operationGauge') {
+  if (
+    !chartConfig &&
+    section.layout !== 'peakValley' &&
+    section.layout !== 'operationGauge'
+  ) {
     chartOptionMap.value[section.key] = null;
     return;
   }

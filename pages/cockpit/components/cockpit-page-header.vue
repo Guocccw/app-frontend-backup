@@ -8,7 +8,7 @@
     <view class="ck-header__inner">
       <view class="ck-header__status" />
 
-      <view class="ck-header__top">
+      <view class="ck-header__top ck-header__top--single">
         <view
           class="ck-header__selector ck-header__selector--title"
           hover-class="ck-header__selector--hover"
@@ -32,29 +32,23 @@
             <u-icon name="arrow-down" size="24rpx" color="#666666" />
           </view>
         </view>
-        <view
-          class="ck-header__selector ck-header__selector--right"
-          hover-class="ck-header__selector--hover"
-          :hover-stay-time="100"
-          @click="onOpenLinePicker"
-        >
-          <text
-            class="ck-header__selector-txt ck-header__selector-txt--muted"
-            >{{ productionLineLabel }}</text
-          >
-          <u-icon name="arrow-down" size="24rpx" color="#666666" />
+        <view class="ck-header__right-action">
+          <slot name="header-right">
+            <view
+              v-if="productionLineLabel"
+              class="ck-header__selector ck-header__selector--right"
+              hover-class="ck-header__selector--hover"
+              :hover-stay-time="100"
+              @click="onOpenLinePicker"
+            >
+              <text
+                class="ck-header__selector-txt ck-header__selector-txt--muted"
+                >{{ productionLineLabel }}</text
+              >
+              <u-icon name="arrow-down" size="24rpx" color="#666666" />
+            </view>
+          </slot>
         </view>
-      </view>
-
-      <view class="ck-header__filter-row">
-        <slot name="filter-row">
-          <view class="ck-header__period-row">
-            <cockpit-period-tabs
-              :active-period="activePeriod"
-              @update:active-period="onPeriodChange"
-            />
-          </view>
-        </slot>
       </view>
     </view>
   </view>
@@ -63,13 +57,8 @@
 <script setup>
 import { computed } from 'vue';
 import { COCKPIT_ASSETS } from '../utils/cockpit-assets.js';
-import CockpitPeriodTabs from './cockpit-period-tabs.vue';
 
-const emit = defineEmits([
-  'update:activePeriod',
-  'open-dashboard-drawer',
-  'open-line-picker',
-]);
+const emit = defineEmits(['open-dashboard-drawer', 'open-line-picker']);
 
 const props = defineProps({
   dashboardTitle: {
@@ -80,13 +69,9 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  activePeriod: {
-    type: String,
-    default: 'today',
-  },
 });
 
-/** 标题前两字单独加渐变下划线，与 UI 稿「综合」装饰线一致 */
+/** 标题前两字单独加渐变下划线，与 UI 稿装饰线一致 */
 const titlePrefix = computed(() =>
   String(props.dashboardTitle || '').slice(0, 2)
 );
@@ -99,13 +84,8 @@ const onOpenDashboardDrawer = () => {
 const onOpenLinePicker = () => {
   emit('open-line-picker');
 };
-
-const onPeriodChange = key => {
-  emit('update:activePeriod', key);
-};
 </script>
 
 <style lang="scss" scoped>
 @import '../utils/cockpit-shell-shared.scss';
 </style>
-

@@ -1,0 +1,11 @@
+// 各驾驶舱视图内二级筛选行（图四：今日/昨日/本月、综合指标等）
+.ck-view-filter-row {
+  padding: 0 24rpx 20rpx;
+  box-sizing: border-box;
+}
+
+.ck-view-filter-row--end {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}

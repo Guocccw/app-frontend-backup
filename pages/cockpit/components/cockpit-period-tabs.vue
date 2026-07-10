@@ -1,8 +1,5 @@
 <template>
-  <view
-    class="ck-period-tabs"
-    :class="rootClass"
-  >
+  <view class="ck-period-tabs" :class="rootClass">
     <view
       v-for="tab in tabList"
       :key="tab.key"
@@ -71,7 +68,8 @@ const resolvedActiveKey = computed(() => {
 });
 
 const rootClass = computed(() => ({
-  'ck-period-tabs--compact': props.size === 'compact' && props.variant === 'capsule',
+  'ck-period-tabs--compact':
+    props.size === 'compact' && props.variant === 'capsule',
   'ck-period-tabs--block': props.block && props.variant === 'capsule',
   'ck-period-tabs--process': props.variant === 'process',
   'ck-period-tabs--segment': props.variant === 'segment',

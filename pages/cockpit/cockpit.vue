@@ -2,35 +2,23 @@
   <cockpit-page-layout
     with-tab-bar
     :dashboard-title="activeDashboardName"
-    :production-line-label="headerSecondaryLabel"
-    v-model:active-period="activePeriod"
+    :production-line-label="productionLineHeaderLabel"
     :scroll-into-view="scrollIntoView"
     :scroll-class="activeScrollClass"
     @open-dashboard-drawer="onOpenDashboardDrawer"
     @open-line-picker="onHeaderSecondaryAction"
   >
-    <template v-if="isEnergyCockpit" #filter-row>
-      <cockpit-energy-filter-row
-        v-model:active-period="activePeriod"
-        v-model:active-section="energySection"
-      />
-    </template>
-    <template v-else-if="isEnvironmentalCockpit" #filter-row>
-      <view />
+    <template v-if="isEnvironmentalCockpit" #header-right>
+      <cockpit-environmental-date-filter v-model="selectedDate" />
     </template>
 
     <view :key="activeCockpitId" class="ck-active-view">
-      <!-- 综合管理员驾驶舱 -->
       <cockpit-composite-view
         v-if="isCompositeCockpit"
+        v-model:active-period="activePeriod"
         @section-anchor="onSectionAnchor"
       />
-      <!-- 生产能源管理员驾驶舱 -->
-      <cockpit-energy-view
-        v-else-if="isEnergyCockpit"
-        :active-section="energySection"
-      />
-      <!-- 环保管理员驾驶舱 -->
+      <cockpit-energy-view v-else-if="isEnergyCockpit" />
       <cockpit-environmental-view v-else-if="isEnvironmentalCockpit" />
     </view>
 
@@ -40,6 +28,12 @@
         :cockpit-list="drawerCockpitList"
         :active-id="activeCockpitId"
         @cockpit-change="onCockpitChange"
+      />
+      <cockpit-production-line-picker
+        ref="linePickerRef"
+        :line-list="productionLineList"
+        :active-id="activeProductionLineId"
+        @line-change="onProductionLineChange"
       />
     </template>
   </cockpit-page-layout>
@@ -52,25 +46,34 @@ import CockpitPageLayout from './components/cockpit-page-layout.vue';
 import CockpitCompositeView from './components/cockpit-composite-view.vue';
 import CockpitEnergyView from './components/cockpit-energy-view.vue';
 import CockpitEnvironmentalView from './components/cockpit-environmental-view.vue';
-import CockpitEnergyFilterRow from './components/cockpit-energy-filter-row.vue';
+import CockpitEnvironmentalDateFilter from './components/cockpit-environmental-date-filter.vue';
 import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
+import CockpitProductionLinePicker from './components/cockpit-production-line-picker.vue';
 import { useCockpitMenus } from './composables/use-cockpit-menus.js';
+import { useCockpitProductionLines } from './composables/use-cockpit-production-lines.js';
 import { ENVIRONMENTAL_DEFAULT_DATE } from './utils/cockpit-environmental-mock.js';
 import {
   NATIVE_COCKPIT_IDS,
   consumePendingCockpitSwitch,
   handleCockpitDrawerChange,
 } from './utils/cockpit-native-routes.js';
+import { resetNativeTabBarMask } from './utils/cockpit-tab-bar-mask.js';
 
 const { t } = useI18n();
 const { drawerCockpitList, loadCockpitMenus } = useCockpitMenus();
+const {
+  activeProductionLineId,
+  productionLineList,
+  activeProductionLineLabel,
+  setProductionLine,
+} = useCockpitProductionLines();
 
 const activeCockpitId = ref(NATIVE_COCKPIT_IDS.composite);
 const activePeriod = ref('today');
-const energySection = ref('indicators');
 const selectedDate = ref(ENVIRONMENTAL_DEFAULT_DATE);
 const scrollIntoView = ref('');
 const drawerRef = ref(null);
+const linePickerRef = ref(null);
 
 const isCompositeCockpit = computed(
   () => activeCockpitId.value === NATIVE_COCKPIT_IDS.composite
@@ -93,11 +96,11 @@ const activeDashboardName = computed(() => {
   return current?.name || t('cockpit.compositeName');
 });
 
-const headerSecondaryLabel = computed(() => {
+const productionLineHeaderLabel = computed(() => {
   if (isEnvironmentalCockpit.value) {
-    return selectedDate.value;
+    return '';
   }
-  return t('cockpit.productionLine');
+  return activeProductionLineLabel.value;
 });
 
 const applyPendingCockpitSwitch = () => {
@@ -114,16 +117,18 @@ const onOpenDashboardDrawer = () => {
 
 const onHeaderSecondaryAction = () => {
   if (isEnvironmentalCockpit.value) {
-    uni.showToast({
-      title: t('cockpit.envDateComingSoon'),
-      icon: 'none',
-    });
     return;
   }
-  uni.showToast({
-    title: t('cockpit.productionLineComingSoon'),
-    icon: 'none',
-  });
+  linePickerRef.value?.open?.();
+};
+
+/** 切换产线后刷新当前驾驶舱数据（当前为 mock，预留后续接口对接） */
+const onProductionLineChange = item => {
+  if (!item?.id || item.id === activeProductionLineId.value) {
+    return;
+  }
+  setProductionLine(item);
+  scrollIntoView.value = '';
 };
 
 const onSectionAnchor = anchorId => {
@@ -159,6 +164,11 @@ onLoad(() => {
 
 onShow(() => {
   applyPendingCockpitSwitch();
+  resetNativeTabBarMask();
+});
+
+onHide(() => {
+  resetNativeTabBarMask();
 });
 </script>
 
@@ -173,3 +183,4 @@ onShow(() => {
   min-height: 0;
 }
 </style>
+

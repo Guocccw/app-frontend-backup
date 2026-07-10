@@ -138,10 +138,7 @@
               }}</text>
             </view>
           </view>
-          <cockpit-perf-metric-grid
-            :metrics="section.metrics"
-            :columns="2"
-          />
+          <cockpit-perf-metric-grid :metrics="section.metrics" :columns="2" />
         </view>
       </template>
 
@@ -151,14 +148,14 @@
           :columns="section.columns || 2"
           :compare-direction="section.compareDirection || 'row'"
         />
-        <cockpit-period-tabs
+        <!-- <cockpit-period-tabs
           v-if="section.chartToggles?.length"
           class="ck-energy-core-section__toggle-wrap"
           variant="segment"
           :tabs="section.chartToggles"
           :active-key="activeChartKey"
           @update:active-key="onToggleChange"
-        />
+        /> -->
         <view
           v-if="chartLegend?.legendAKey"
           class="ck-energy-core-section__legend ck-energy-core-section__legend--center"
@@ -233,8 +230,7 @@ const peakDonutChartSegments = computed(() => {
   const segmentMap = Object.fromEntries(
     donut.segments.map(item => [item.key, item])
   );
-  const order =
-    donut.chartSegmentOrder || donut.segments.map(item => item.key);
+  const order = donut.chartSegmentOrder || donut.segments.map(item => item.key);
 
   return order
     .map(key => segmentMap[key])
@@ -252,9 +248,7 @@ const panelVariant = computed(() =>
   props.section.shell === 'gradient' ? 'gradient' : 'plain'
 );
 
-const panelDeco = computed(() =>
-  props.section.showDeco ? 'image' : 'none'
-);
+const panelDeco = computed(() => (props.section.showDeco ? 'image' : 'none'));
 
 /** 运转率百分比展示，与能源运行报告卡片一致 */
 const formatGaugePercent = percent => {
