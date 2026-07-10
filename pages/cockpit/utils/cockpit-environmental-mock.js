@@ -12,6 +12,7 @@ const CHART_TIME_CATEGORIES = [
 
 const CHART_RATE = [75, 88, 98, 108, 115, 120, 125];
 const CHART_POWER = [50, 58, 66, 74, 80, 86, 90];
+const CHART_POWER_ALT = [32, 42, 48, 58, 65, 72, 78];
 const CHART_COMPREHENSIVE = [72, 82, 92, 102, 108, 115, 122];
 
 const createSimpleMetric = (key, labelKey, value) => ({
@@ -88,10 +89,10 @@ export const ENVIRONMENTAL_PRODUCTION_SECTION = {
     categories: CHART_TIME_CATEGORIES,
     seriesA: CHART_RATE,
     seriesB: CHART_POWER,
-    seriesC: CHART_COMPREHENSIVE,
+    seriesC: CHART_POWER_ALT,
     legendAKey: 'cockpit.energyLegendHourlyRate',
     legendBKey: 'cockpit.energyLegendPowerConsumption',
-    legendCKey: 'cockpit.energyLegendComprehensivePower',
+    legendCKey: 'cockpit.energyLegendPowerConsumption',
     yMax: 150,
     yUnit: 'kg/t',
   },

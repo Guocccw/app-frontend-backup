@@ -2,6 +2,7 @@
 
 const CORE_LINE_ORANGE = '#FF9A3E';
 const CORE_LINE_BLUE = '#006fff';
+const CORE_LINE_PURPLE = '#8B5CF6';
 
 const CORE_AXIS_LABEL_COLOR = '#999999';
 const CORE_GRID_LINE_COLOR = '#eef1f5';
@@ -123,6 +124,42 @@ export function createDualLineAreaOption({
         seriesB,
         CORE_LINE_BLUE,
         'rgba(0, 111, 255, 0.16)'
+      ),
+    ],
+  };
+}
+
+/** 三线折线面积图：生产概况等三序列趋势（空心圆点 + 直线 + 浅渐变） */
+export function createTripleLineAreaOption({
+  categories = [],
+  seriesA = [],
+  seriesB = [],
+  seriesC = [],
+  yMax = 150,
+  yUnit = 'kg/t',
+}) {
+  return {
+    animation: false,
+    color: [CORE_LINE_ORANGE, CORE_LINE_BLUE, CORE_LINE_PURPLE],
+    grid: buildCoreLineGrid(),
+    tooltip: buildCoreLineTooltip(CORE_LINE_BLUE),
+    xAxis: buildCoreLineXAxis(categories),
+    yAxis: buildCoreLineYAxis(yMax, yUnit),
+    series: [
+      buildHollowLineAreaSeries(
+        seriesA,
+        CORE_LINE_ORANGE,
+        'rgba(255, 154, 62, 0.22)'
+      ),
+      buildHollowLineAreaSeries(
+        seriesB,
+        CORE_LINE_BLUE,
+        'rgba(0, 111, 255, 0.16)'
+      ),
+      buildHollowLineAreaSeries(
+        seriesC,
+        CORE_LINE_PURPLE,
+        'rgba(139, 92, 246, 0.16)'
       ),
     ],
   };

@@ -153,3 +153,18 @@ export function getStoredLanguageId() {
 }
 
 export default i18n;
+
+// 开发态：语言包 JSON 热更新后合并进已创建的 i18n 实例，避免新增 key 仍显示原始键名
+if (import.meta.hot) {
+  import.meta.hot.accept(
+    ['./modules/zh-CN/cockpit.json', './modules/en-US/cockpit.json'],
+    async () => {
+      const [{ default: zhCockpit }, { default: enCockpit }] = await Promise.all([
+        import('./modules/zh-CN/cockpit.json'),
+        import('./modules/en-US/cockpit.json'),
+      ]);
+      i18n.global.mergeLocaleMessage('zh-CN', zhCockpit);
+      i18n.global.mergeLocaleMessage('en-US', enCockpit);
+    }
+  );
+}
