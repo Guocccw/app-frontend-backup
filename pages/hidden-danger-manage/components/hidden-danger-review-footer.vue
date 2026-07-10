@@ -41,14 +41,18 @@
           'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn),
         }"
       >
-        {{ btn.operateName }}
+        {{ getWorkflowButtonLabel(btn) }}
       </text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { isPrimaryWorkflowButton } from '../utils/bug-report-workflow.js';
+import {
+  isPrimaryWorkflowButton,
+  resolveWorkflowButtonLabel,
+} from '../utils/bug-report-workflow.js';
+import { $t } from '@/locale';
 
 defineProps({
   showWithdrawBtn: { type: Boolean, default: false },
@@ -57,6 +61,8 @@ defineProps({
 });
 
 defineEmits(['withdraw', 'go-back', 'workflow-action']);
+
+const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
 </script>
 
 <style lang="scss" scoped>

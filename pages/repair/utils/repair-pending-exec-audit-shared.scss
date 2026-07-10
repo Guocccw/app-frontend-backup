@@ -1,13 +1,13 @@
 .rpea-summary {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   padding: 0 24rpx 8rpx;
   box-sizing: border-box;
 }
 
 .rpea-section {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   overflow: hidden;
 }
 
@@ -21,6 +21,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 28rpx 24rpx;
+  border-bottom: 1rpx solid $borderLightColor;
   box-sizing: border-box;
 }
 
@@ -87,6 +88,13 @@
   flex-direction: column;
   align-items: stretch;
   gap: 16rpx;
+  border-top: none;
+  min-height: auto;
+  padding: 24rpx 0 8rpx;
+}
+
+.rpea-field--completion-desc {
+  padding-bottom: 28rpx;
 }
 
 .rpea-field-block-head {
@@ -176,19 +184,15 @@
 
 .rpea-completion-input {
   width: 100%;
-  min-height: 200rpx;
-  padding: 20rpx;
-  border-radius: 12rpx;
-  background-color: $uni-bg-color-grey;
   box-sizing: border-box;
 }
 
 .rpea-textarea {
   width: 100%;
-  min-height: 160rpx;
+  min-height: 132rpx;
   font-size: 28rpx;
   color: $textColor;
-  line-height: 44rpx;
+  line-height: 42rpx;
   box-sizing: border-box;
 }
 
@@ -201,30 +205,38 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 20rpx;
-  margin-top: 20rpx;
 }
 
 .rpea-media-btn {
-  flex: 1;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 10rpx;
-  height: 72rpx;
-  border-radius: 36rpx;
-  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+  gap: 8rpx;
+  height: 58rpx;
+  padding: 0 20rpx;
+  border-radius: 29rpx;
+  background-color: #ddecff;
+}
+
+.rpea-media-btn + .rpea-media-btn {
+  margin-left: 24rpx;
 }
 
 .rpea-media-btn--hover {
   opacity: 0.9;
 }
 
+.rpea-media-btn-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
 .rpea-media-btn-txt {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: $mainColor;
-  line-height: 36rpx;
+  line-height: 40rpx;
 }
 
 .rpea-images {
@@ -232,19 +244,18 @@
   flex-direction: row;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin-top: 16rpx;
 }
 
 .rpea-image-wrap {
   position: relative;
-  width: 160rpx;
-  height: 160rpx;
+  width: 132rpx;
+  height: 132rpx;
 }
 
 .rpea-image {
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 12rpx;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 8rpx;
   background-color: $uni-bg-color-hover;
 }
 
@@ -256,6 +267,71 @@
   height: 36rpx;
   border-radius: 50%;
   background-color: $uni-bg-color-mask;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rpea-audio {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 72rpx;
+  margin-top: 8rpx;
+  padding: 0 20rpx 0 24rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(
+    90deg,
+    rgba($mainColor, 0.08) 0%,
+    rgba($mainColor, 0.04) 100%
+  );
+  box-sizing: border-box;
+}
+
+.rpea-audio-wave {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 6rpx;
+  flex: 1;
+  min-width: 0;
+  height: 32rpx;
+}
+
+.rpea-audio-bar {
+  width: 6rpx;
+  border-radius: 4rpx;
+  background-color: $mainColor;
+}
+
+.rpea-audio-duration {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: $mainColor;
+  line-height: 36rpx;
+}
+
+.rpea-audio-play {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background-color: $mainColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rpea-audio-del {
+  position: absolute;
+  top: -12rpx;
+  right: -12rpx;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -406,6 +482,41 @@
 
 .rpea-material-del--hover {
   opacity: 0.85;
+}
+
+.rpea-material-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-height: 72rpx;
+  padding: 8rpx 20rpx;
+  background-color: $uni-bg-color-grey;
+  border-radius: 8rpx;
+  box-sizing: border-box;
+}
+
+.rpea-material-name--hover {
+  opacity: 0.9;
+}
+
+.rpea-material-label {
+  font-size: 22rpx;
+  color: $textLighterColor;
+  line-height: 30rpx;
+  display: none;
+}
+
+.rpea-material-name-txt {
+  font-size: 28rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+  word-break: break-all;
+}
+
+.rpea-material-name-txt--filled {
+  color: $textColor;
 }
 
 .rpea-material-input {

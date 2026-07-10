@@ -15,14 +15,9 @@
         </view>
       </view>
       <view class="hd-card-meta">
-        <text class="hd-meta-item">{{
-          $t('ehs.hiddenDanger.currentNode', { name: item.nodeName || '' })
-        }}</text>
-        <text class="hd-meta-item">{{
-          $t('ehs.hiddenDanger.initiator', {
-            name: item.initiatorName || '',
-          })
-        }}</text>
+        <!-- App 端 vue-i18n 命名插值 {name} 不生效，标签与值分开拼接（与待办/首页任务列表一致） -->
+        <text class="hd-meta-item">{{ $t('ehs.hiddenDanger.currentNode') }} {{ item.nodeName }}</text>
+        <text class="hd-meta-item">{{ $t('ehs.hiddenDanger.initiator') }} {{ item.initiatorName }}</text>
       </view>
       <view class="hd-card-divider" />
       <view class="hd-card-foot">

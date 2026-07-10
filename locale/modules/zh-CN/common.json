@@ -123,5 +123,16 @@
   "common.request.apiService.604150": "网关超时。",
   "common.request.apiService.1096df": "远程文件名冲突",
   "common.request.apiService.ae6fb7": "接口请求异常",
-  "common.request.apiService.ad81a9": "未配置服务器地址，请先前往配置页设置"
+  "common.request.apiService.ad81a9": "未配置服务器地址，请先前往配置页设置",
+  "common.voiceInput.title": "语音录入",
+  "common.voiceInput.textSection": "语音描述",
+  "common.voiceInput.textPlaceholder": "请描述相关情况",
+  "common.voiceInput.tapToRecord": "点击开始录音",
+  "common.voiceInput.tapToCancel": "点击取消录音",
+  "common.voiceInput.reRecord": "重录",
+  "common.voiceInput.recordTooShort": "录音时间太短",
+  "common.voiceInput.recordFailed": "录音失败",
+  "common.voiceInput.playFailed": "播放失败",
+  "common.voiceInput.notSupported": "当前环境不支持录音",
+  "common.voiceInput.micDenied": "无法访问麦克风"
 }

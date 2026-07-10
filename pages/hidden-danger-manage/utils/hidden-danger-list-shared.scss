@@ -373,53 +373,61 @@
 
 .hd-tag {
   flex-shrink: 0;
-  padding: 6rpx 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104rpx;
+  height: 48rpx;
+  padding: 0;
   border-radius: 8rpx;
+  box-sizing: border-box;
 }
 
 .hd-tag-txt {
   font-size: 24rpx;
   font-weight: 500;
   line-height: 32rpx;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .hd-tag--new {
-  background-color: rgba($mainColor, 0.08);
+  background-color: #1778fd1f;
 
   .hd-tag-txt {
-    color: $mainColor;
+    color: #1778fd;
   }
 }
 
 .hd-tag--returned {
-  background-color: rgba($uni-color-warning, 0.12);
+  background-color: #fd77171f;
 
   .hd-tag-txt {
-    color: $uni-color-warning;
+    color: #fd7717;
   }
 }
 
 .hd-tag--audit {
-  background: rgba($mainColor, 0.12);
+  background-color: #00b7ff1f;
 
   .hd-tag-txt {
-    color: $mainColor;
+    color: #00b7ff;
   }
 }
 
 .hd-tag--processing {
-  background-color: $statusTagProcessingBg;
+  background-color: #ce45e91f;
 
   .hd-tag-txt {
-    color: $statusTagProcessingText;
+    color: #ce45e9;
   }
 }
 
 .hd-tag--accepted {
-  background-color: $uni-bg-color-grey;
+  background-color: #7d85921f;
 
   .hd-tag-txt {
-    color: $selectColor;
+    color: #7d8592;
   }
 }
 

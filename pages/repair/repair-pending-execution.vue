@@ -24,21 +24,9 @@
     <repair-workflow-footer
       v-if="!pageLoading"
       :workflow-buttons="workflowButtons"
-      :show-transfer="canShowTransfer"
-      :transfer-label="$t('repair.repairPendingExecTransfer')"
-      @transfer="onTransfer"
       @workflow-click="onWorkflowApprove"
       @reject-confirm="onWorkflowRejectConfirm"
       @transfer-confirm="onWorkflowTransferConfirm"
-    />
-
-    <org-account-picker-popup
-      :show="transferPickerShow"
-      :title="$t('repair.repairPendingExecTransferMaintainer')"
-      multiple
-      :default-user="transferDefaultUsers"
-      @close="transferPickerShow = false"
-      @confirm="onTransferConfirm"
     />
   </view>
 </template>
@@ -46,7 +34,6 @@
 <script setup>
 import { REPAIR_THEME } from './utils/repair-theme.js';
 import { computed, provide } from 'vue';
-import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import RepairPendingExecFlowPanel from './components/repair-pending-exec-flow-panel.vue';
 import RepairPendingExecAuditPanel from './components/repair-pending-exec-audit-panel.vue';
@@ -63,15 +50,11 @@ const {
   activeTabKey,
   taskId,
   pageLoading,
-  canShowTransfer,
   workflowButtons,
   showWorkflowFooter,
-  transferPickerShow,
-  transferDefaultUsers,
   initRepairPendingExecutionPage,
+  refreshRepairPendingExecutionPage,
   onTabChange,
-  onTransfer,
-  onTransferConfirm,
   onWorkflowApprove,
   onWorkflowRejectConfirm,
   onWorkflowTransferConfirm,
@@ -79,6 +62,8 @@ const {
 
 repairPendingExecutionPageApi.initRepairPendingExecutionPage =
   initRepairPendingExecutionPage;
+repairPendingExecutionPageApi.refreshRepairPendingExecutionPage =
+  refreshRepairPendingExecutionPage;
 </script>
 
 <script>
@@ -88,6 +73,9 @@ const repairPendingExecutionPageApi = {};
 export default {
   onLoad(options) {
     repairPendingExecutionPageApi.initRepairPendingExecutionPage?.(options);
+  },
+  onShow() {
+    repairPendingExecutionPageApi.refreshRepairPendingExecutionPage?.();
   },
 };
 </script>
@@ -102,7 +90,7 @@ export default {
 }
 
 .rpe-page--footer {
-  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(144rpx + env(safe-area-inset-bottom));
 }
 
 .rpe-loading {

@@ -32,6 +32,8 @@ export function createEmptyAcceptForm() {
     completeDesc: '',
     acceptDesc: '',
     acceptImages: [],
+    audioPath: '',
+    audioDuration: '',
   };
 }
 
@@ -40,6 +42,7 @@ export function parseCompletionAttachments(pkg) {
   const images = [];
   let audioUrl = '';
   let audioDuration = '';
+  let audioAttachment = null;
   for (const att of pkg?.attachments || []) {
     const url = buildOssDownloadUrl(att?.no || att?.url);
     if (!url) {
@@ -50,15 +53,25 @@ export function parseCompletionAttachments(pkg) {
       images.push(url);
     } else if (!audioUrl && (type === 'audio' || type === 'video')) {
       audioUrl = url;
-      const sec = Number(att?.duration);
+      audioAttachment = {
+        id: att?.id ?? null,
+        name: att?.name || att?.fileName || '',
+        no: att?.no || att?.url || '',
+        type: 'audio',
+        size: att?.size || att?.fileSize || 0,
+        status: att?.status || 'success',
+      };
+      const sec = Number(att?.duration ?? att?.fileDuration);
       if (!Number.isNaN(sec) && sec > 0) {
+        audioAttachment.duration = sec;
+        audioAttachment.fileDuration = sec;
         const pad = n => String(n).padStart(2, '0');
         audioDuration =
           sec >= 60 ? `${Math.floor(sec / 60)}'${pad(sec % 60)}` : `${sec}"`;
       }
     }
   }
-  return { images, audioUrl, audioDuration };
+  return { images, audioUrl, audioDuration, audioAttachment };
 }
 
 export const formatWorkHour = value => {
@@ -156,7 +169,8 @@ export function mapDetailToAcceptState(data) {
       row.workHour != null && row.workHour !== '' ? String(row.workHour) : '',
     taskMaterialList: (row.taskMaterialList || []).map((mat, matIndex) => ({
       localKey: mat.id || `mat-${index}-${matIndex}`,
-      materialName: mat.materialName || mat.name || mat.material?.name || '',
+      materialName:
+        mat.materialName || mat.name || mat.material?.name || '',
       realUsage:
         mat.realUsage != null && mat.realUsage !== ''
           ? String(mat.realUsage)
@@ -195,15 +209,13 @@ export function validateAcceptForm(form) {
 }
 
 /** 合并验收表单到详情实体，供后续工作流/验收接口使用 */
-export function buildAcceptSubmitPayload(taskDetail, form) {
+export function buildAcceptSubmitPayload(taskDetail, form, attachmentPackage) {
   const base = taskDetail ? { ...taskDetail } : {};
   base.checkSuggestion = String(form.acceptDesc || '').trim();
-  if (!base.acceptanceAttachmentPackage) {
-    base.acceptanceAttachmentPackage = {
-      id: null,
-      orgId: base.orgId || null,
-      attachments: [],
-    };
-  }
+  base.acceptanceAttachmentPackage = attachmentPackage || {
+    id: base.acceptanceAttachmentPackage?.id ?? null,
+    orgId: base.orgId || null,
+    attachments: [],
+  };
   return base;
 }

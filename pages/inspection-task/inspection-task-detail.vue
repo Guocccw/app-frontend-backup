@@ -204,9 +204,7 @@ const submitButtonText = computed(() => {
 });
 
 function goBack() {
-  uni.navigateBack({
-    fail: () => uni.switchTab({ url: '/pages/home/home' }),
-  });
+  uni.navigateBack();
 }
 
 inspectionDetailPageApi.initInspectionDetailPage =
@@ -235,12 +233,12 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: $uni-bg-color-grey;
+  background-color: #f5f5f5;
   box-sizing: border-box;
 }
 
 .id-page--pending {
-  background-color: $uni-bg-color-grey;
+  background-color: #f5f5f5;
 }
 
 .id-header {
@@ -262,7 +260,7 @@ export default {
 }
 
 .id-scroll--pending {
-  background-color: $uni-bg-color-grey;
+  background-color: #f5f5f5;
 }
 
 .id-scroll--footer {
@@ -274,6 +272,10 @@ export default {
   background-color: $appLightBgColor;
   overflow: hidden;
   box-sizing: border-box;
+}
+
+.id-loss-card :deep(.id-scheme-list) {
+  margin-top: 0;
 }
 
 :deep(.u-popup) {

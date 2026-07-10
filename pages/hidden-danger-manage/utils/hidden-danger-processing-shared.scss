@@ -50,13 +50,13 @@
 }
 
 .hdr-content {
-  padding: 24rpx 24rpx 0;
+  // padding: 24rpx 24rpx 0;
   box-sizing: border-box;
 }
 
 .hdr-section {
   background-color: $appLightBgColor;
-  border-radius: 16rpx;
+  // border-radius: 16rpx;
   margin-bottom: 24rpx;
   overflow: hidden;
 }
@@ -272,7 +272,11 @@
   height: 72rpx;
   padding: 0 20rpx 0 24rpx;
   border-radius: 36rpx;
-  background: linear-gradient(90deg, rgba($mainColor, 0.08) 0%, rgba($mainColor, 0.04) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba($mainColor, 0.08) 0%,
+    rgba($mainColor, 0.04) 100%
+  );
   box-sizing: border-box;
 }
 

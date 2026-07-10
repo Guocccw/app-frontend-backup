@@ -1,5 +1,7 @@
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
+import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import {
   PENDING_ACCEPT_MAX_IMAGE_COUNT,
   COMPLETION_AUDIO_BAR_HEIGHTS,
@@ -11,16 +13,29 @@ import {
   buildAcceptSubmitPayload,
   formatWorkHour,
 } from '../utils/repair-pending-accept-form.js';
+import {
+  buildAttachmentPackage,
+  uploadBugReportMedia,
+  normalizePendingExecImageItems,
+  resolvePendingExecImageUrl,
+} from '../utils/repair-pending-exec-attachment.js';
 import { openRiskControlShow } from '../utils/risk-control-nav.js';
 
 /**
  * 待验收页：审核 Tab 表单状态与页内交互
+ * @param {import('vue').Ref<object|null>} taskDetail
+ * @param {import('vue').ComputedRef<string>} orgId
  */
-export function useRepairPendingAcceptForm(taskDetail) {
+export function useRepairPendingAcceptForm(taskDetail, orgId) {
   const { t: $t } = useI18n();
+  const audioRecorder = createVoiceInputRecorder();
 
   const audioBarHeights = COMPLETION_AUDIO_BAR_HEIGHTS;
   const isCompletionAudioPlaying = ref(false);
+  const isAcceptAudioPlaying = ref(false);
+  const voicePopupShow = ref(false);
+  const audioItem = ref(null);
+  const acceptanceAttachmentPackageId = ref(null);
 
   const repairSectionExpanded = ref(true);
   const completionSectionExpanded = ref(true);
@@ -38,6 +53,20 @@ export function useRepairPendingAcceptForm(taskDetail) {
     $t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
   );
 
+  const syncFormAudio = item => {
+    audioItem.value = item;
+    form.audioPath = item?.url || item?.filePath || '';
+    form.audioDuration = item?.duration || '';
+  };
+
+  const clearFormAudio = () => {
+    audioItem.value = null;
+    form.audioPath = '';
+    form.audioDuration = '';
+  };
+
+  const getFormAudioAttachment = () => audioItem.value?.attachment || null;
+
   const applyDetailToForm = data => {
     const state = mapDetailToAcceptState(data);
     Object.assign(form, state.form);
@@ -47,6 +76,9 @@ export function useRepairPendingAcceptForm(taskDetail) {
     completionImages.value = state.completionImages;
     completionAudioUrl.value = state.completionAudioUrl;
     completionAudioDuration.value = state.completionAudioDuration;
+    acceptanceAttachmentPackageId.value =
+      data?.acceptanceAttachmentPackage?.id ?? null;
+    clearFormAudio();
   };
 
   watch(
@@ -56,6 +88,10 @@ export function useRepairPendingAcceptForm(taskDetail) {
     },
     { immediate: true }
   );
+
+  onUnmounted(() => {
+    audioRecorder.destroy();
+  });
 
   const toggleRepairSection = () => {
     repairSectionExpanded.value = !repairSectionExpanded.value;
@@ -135,10 +171,55 @@ export function useRepairPendingAcceptForm(taskDetail) {
     });
   };
 
+  const openVoicePopup = () => {
+    if (form.audioPath) {
+      uni.showToast({
+        title: $t('repair.repairPendingExecDeleteVoiceFirst'),
+        icon: 'none',
+      });
+      return;
+    }
+    voicePopupShow.value = true;
+  };
+
+  const closeVoicePopup = () => {
+    voicePopupShow.value = false;
+  };
+
+  const onVoicePopupConfirm = ({ text, audioItem: nextAudioItem }) => {
+    if (typeof text === 'string') {
+      form.acceptDesc = text;
+    }
+    if (nextAudioItem) {
+      syncFormAudio(nextAudioItem);
+    }
+    voicePopupShow.value = false;
+  };
+
   const onRecordAcceptVoice = () => {
-    uni.showToast({
-      title: $t('repair.repairPendingExecVoicePending'),
-      icon: 'none',
+    openVoicePopup();
+  };
+
+  const onAcceptAudioTap = () => {
+    if (!form.audioPath) {
+      return;
+    }
+    audioRecorder.play(form.audioPath);
+  };
+
+  const onDeleteAcceptAudio = () => {
+    uni.showModal({
+      title: $t('repair.repairPendingExecDeleteVoiceTitle'),
+      content: $t('repair.repairPendingExecConfirmDeleteVoice'),
+      confirmColor: '#006fff',
+      success: res => {
+        if (!res.confirm) {
+          return;
+        }
+        audioRecorder.stopPlayback();
+        isAcceptAudioPlaying.value = false;
+        clearFormAudio();
+      },
     });
   };
 
@@ -147,16 +228,88 @@ export function useRepairPendingAcceptForm(taskDetail) {
   };
 
   const onPreviewAcceptImage = index => {
-    if (!form.acceptImages.length) {
+    const urls = form.acceptImages
+      .map(item => resolvePendingExecImageUrl(item))
+      .filter(Boolean);
+    if (!urls.length) {
       return;
     }
-    uni.previewImage({ urls: form.acceptImages, current: index });
+    uni.previewImage({ urls, current: urls[index] || urls[0] });
+  };
+
+  const uploadFormAttachments = async uploadApi => {
+    const images = normalizePendingExecImageItems(form.acceptImages);
+    await uploadBugReportMedia(uploadApi, {
+      images,
+      audio: audioItem.value,
+    });
+    form.acceptImages = images;
+    if (audioItem.value?.url) {
+      syncFormAudio(audioItem.value);
+    }
+  };
+
+  const buildFormAttachmentPackage = () => {
+    const normalizedImages = normalizePendingExecImageItems(form.acceptImages);
+    const built = buildAttachmentPackage({
+      packageId:
+        acceptanceAttachmentPackageId.value ??
+        taskDetail.value?.acceptanceAttachmentPackage?.id ??
+        null,
+      orgId: orgId.value,
+      images: normalizedImages,
+      audioAttachment: getFormAudioAttachment(),
+    });
+
+    const currentImageNos = new Set(
+      normalizedImages.map(item => item?.attachment?.no).filter(Boolean)
+    );
+    const mergedAttachments = [...built.attachments];
+
+    for (const att of taskDetail.value?.acceptanceAttachmentPackage
+      ?.attachments || []) {
+      const type = String(att?.type || '').toLowerCase();
+      if (type !== 'picture' && type !== 'image') {
+        continue;
+      }
+      const no = att?.no || att?.url;
+      if (!no || currentImageNos.has(no)) {
+        continue;
+      }
+      const url = buildOssDownloadUrl(no);
+      const stillVisible = normalizedImages.some(
+        item =>
+          item?.attachment?.no === no ||
+          resolvePendingExecImageUrl(item) === url
+      );
+      if (!stillVisible) {
+        continue;
+      }
+      mergedAttachments.push({
+        id: att?.id ?? null,
+        name: att?.name || att?.fileName || '',
+        no,
+        type: att?.type || 'picture',
+        size: att?.size || att?.fileSize || 0,
+        status: att?.status || 'success',
+      });
+      currentImageNos.add(no);
+    }
+
+    return {
+      ...built,
+      attachments: mergedAttachments,
+    };
   };
 
   const validateBeforeSubmit = () => validateAcceptForm(form);
 
   const buildSubmitPayload = () =>
-    buildAcceptSubmitPayload(taskDetail.value, form);
+    buildAcceptSubmitPayload(
+      taskDetail.value,
+      form,
+      buildFormAttachmentPackage()
+    );
 
   /** 校验并返回提交 payload；校验失败返回 false */
   const handleSubmitAudit = () => {
@@ -170,6 +323,8 @@ export function useRepairPendingAcceptForm(taskDetail) {
     form,
     audioBarHeights,
     isCompletionAudioPlaying,
+    isAcceptAudioPlaying,
+    voicePopupShow,
     repairSectionExpanded,
     completionSectionExpanded,
     acceptSectionExpanded,
@@ -187,9 +342,16 @@ export function useRepairPendingAcceptForm(taskDetail) {
     onCompletionAudioTap,
     onPreviewCompletionImage,
     onChooseAcceptImage,
+    openVoicePopup,
+    closeVoicePopup,
+    onVoicePopupConfirm,
     onRecordAcceptVoice,
+    onAcceptAudioTap,
+    onDeleteAcceptAudio,
     onRemoveAcceptImage,
     onPreviewAcceptImage,
+    uploadFormAttachments,
+    buildSubmitPayload,
     handleSubmitAudit,
   };
 }

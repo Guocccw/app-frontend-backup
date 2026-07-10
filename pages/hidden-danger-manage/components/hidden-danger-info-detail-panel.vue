@@ -29,14 +29,29 @@
             class="hdi-stamp"
             :class="`hdi-stamp--${pageStatus}`"
           >
-            <text class="hdi-stamp-txt">{{ statusStampText }}</text>
+            <image
+              v-if="pageStatus === 'audit'"
+              class="hdi-stamp-img"
+              src="/static/image/hidden-danger-manage/pending-review.png"
+              mode="aspectFit"
+            />
+            <image
+              v-else-if="pageStatus === 'accepted'"
+              class="hdi-stamp-img"
+              src="/static/image/hidden-danger-manage/accepted.png"
+              mode="aspectFit"
+            />
+            <text v-else class="hdi-stamp-txt">{{ statusStampText }}</text>
           </view>
 
           <view
             v-for="(field, fIdx) in section.fields"
             :key="`${section.key}-${fIdx}`"
             class="hdi-field"
-            :class="{ 'hdi-field--block': field.block }"
+            :class="{
+              'hdi-field--block': field.block,
+              'hdi-field--symptom': field.symptom,
+            }"
           >
             <view class="hdi-field-label-row">
               <text v-if="field.required" class="hdi-required">*</text>
@@ -52,25 +67,28 @@
               </view>
             </view>
 
-            <view v-if="field.block" class="hdi-field-block-value">
+            <view v-if="field.symptom" class="hdi-field-symptom-value">
               <text
                 v-if="field.value"
-                class="hdi-field-value hdi-field-value--multiline"
+                class="hdi-field-value hdi-field-value--symptom"
                 >{{ field.value }}</text
               >
-              <text v-else class="hdi-field-value hdi-field-value--empty"
+              <text
+                v-else
+                class="hdi-field-value hdi-field-value--symptom hdi-field-value--empty"
                 >—</text
               >
 
-              <view v-if="field.audio" class="hdi-audio" @click="onAudioTap">
-                <view class="hdi-audio-wave">
-                  <view
-                    v-for="n in 5"
-                    :key="n"
-                    class="hdi-audio-bar"
-                    :style="{ height: audioBarHeights[n - 1] }"
-                  />
-                </view>
+              <view
+                v-if="field.audio"
+                class="hdi-audio"
+                @click="onAudioTap(field.audio.url)"
+              >
+                <image
+                  class="hdi-audio-sound"
+                  src="/static/image/hidden-danger-manage/sound.png"
+                  mode="aspectFit"
+                />
                 <text class="hdi-audio-duration">{{
                   field.audio.duration
                 }}</text>
@@ -97,6 +115,17 @@
                 />
               </view>
             </view>
+
+            <view v-else-if="field.block" class="hdi-field-block-value">
+              <text
+                v-if="field.value"
+                class="hdi-field-value hdi-field-value--multiline"
+                >{{ field.value }}</text
+              >
+              <text v-else class="hdi-field-value hdi-field-value--empty"
+                >—</text
+              >
+            </view>
             <text
               v-else
               class="hdi-field-value"
@@ -122,7 +151,6 @@ const {
   detailSections,
   statusStampText,
   isAudioPlaying,
-  audioBarHeights,
   toggleSection,
   onFieldTip,
   onAudioTap,

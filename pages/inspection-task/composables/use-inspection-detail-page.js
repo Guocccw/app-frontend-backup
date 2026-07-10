@@ -279,7 +279,7 @@ export function useInspectionDetailPage() {
           title: t('inspectionTask.detail.emptyItems'),
           icon: 'none',
         });
-        setTimeout(() => uni.navigateBack(), 1200);
+        // setTimeout(() => uni.navigateBack(), 1200);
         return;
       }
 
@@ -809,4 +809,3 @@ export function useInspectionDetailPage() {
     persistDraft,
   };
 }
-

@@ -369,10 +369,40 @@ function onScanTap() {
   });
 }
 
+function resolvePatrolDetailStatus(item) {
+  const status = String(item?.status || '').toUpperCase();
+  if (['TOPATROL', 'LOSS', 'PATROLED'].includes(status)) {
+    return status;
+  }
+  const tabStatusMap = {
+    pending: 'TOPATROL',
+    missed: 'LOSS',
+    done: 'PATROLED',
+  };
+  return tabStatusMap[activeTabKey.value] || 'PATROLED';
+}
+
 function onCardClick(item) {
-  if (!item?.id) return;
-  // 详情页待接入，先保留点击反馈
-  console.log('[巡检列表] 点击任务:', item.id);
+  const raw = item?.raw || {};
+  const eqtCode = raw?.equipment?.code || raw?.equipmentCode || '';
+  if (!eqtCode) {
+    uni.showToast({
+      title: t('inspectionTask.missingEquipmentCode'),
+      icon: 'none',
+    });
+    return;
+  }
+
+  const status = resolvePatrolDetailStatus(item);
+  const query = [
+    `code=${encodeURIComponent(eqtCode)}`,
+    `planId=${encodeURIComponent(raw?.planId ?? '')}`,
+    `status=${status}`,
+  ].join('&');
+
+  uni.navigateTo({
+    url: `/pages/inspection-task/inspection-task-detail?${query}`,
+  });
 }
 
 function applyRouteOptions(options = {}) {

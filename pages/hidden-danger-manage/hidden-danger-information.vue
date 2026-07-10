@@ -3,13 +3,12 @@
     class="hdi-page"
     :class="{
       'hdi-page--footer': showFooter,
-      'hdi-page--audit': pageStatus === 'audit',
+      'hdi-page--detail-left':
+        pageStatus === 'audit' || pageStatus === 'accepted',
     }"
   >
     <custom-nav-bar
-      :title="
-        $t('ehs.hiddenDanger.infoSectionTitle')
-      "
+      :title="$t('ehs.hiddenDanger.infoSectionTitle')"
       :show-back="true"
       :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
@@ -123,26 +122,23 @@ export default {
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
-/* 待审核态：子组件字段分隔线需 :deep 穿透 */
-.hdi-page--audit {
-  :deep(.hdi-field) {
-    position: relative;
-    border-top: none;
-  }
-
-  :deep(.hdi-field + .hdi-field::before) {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 200rpx;
-    right: 0;
-    height: 1rpx;
-    background-color: $borderLightColor;
-  }
-
+/* 待审核/已验收：右侧内容左对齐，与设计稿一致 */
+.hdi-page--detail-left {
   :deep(.hdi-section-body) {
     padding-top: 8rpx;
     min-height: 120rpx;
+  }
+
+  :deep(.hdi-field) {
+    justify-content: flex-start;
+  }
+
+  :deep(.hdi-field:not(.hdi-field--symptom):not(.hdi-field--block)) {
+    align-items: center;
+  }
+
+  :deep(.hdi-field-value) {
+    text-align: left;
   }
 
   .hdi-footer {
@@ -157,3 +153,4 @@ export default {
 
 @import './utils/hidden-danger-info-shared.scss';
 </style>
+

@@ -1,0 +1,88 @@
+/** 驾驶舱内置页路由与 ID，用于抽屉切换 */
+export const NATIVE_COCKPIT_IDS = {
+  composite: '__native_composite__',
+  energy: '__native_energy__',
+  environmental: '__native_environmental__',
+};
+
+export const NATIVE_COCKPIT_TAB_ROUTE = '/pages/cockpit/cockpit';
+
+/** 历史子页路由，兼容旧链接 redirect 到 tab 页 */
+export const NATIVE_COCKPIT_ROUTES = {
+  [NATIVE_COCKPIT_IDS.composite]: NATIVE_COCKPIT_TAB_ROUTE,
+  [NATIVE_COCKPIT_IDS.energy]: '/pages/cockpit/cockpit-energy',
+  [NATIVE_COCKPIT_IDS.environmental]: '/pages/cockpit/cockpit-environmental',
+};
+
+const COCKPIT_SWITCH_STORAGE_KEY = 'cockpit_active_native_id';
+
+/** 是否为内置可组件切换的驾驶舱 */
+export function isNativeCockpitId(id) {
+  return !!NATIVE_COCKPIT_ROUTES[id];
+}
+
+/** 合并内置驾驶舱与接口菜单，按名称去重避免列表重复 */
+export function mergeDrawerCockpitList(nativeItems = [], apiList = []) {
+  const natives = (nativeItems || []).filter(Boolean);
+  const occupied = new Set(natives.map(item => String(item.name || '').trim()));
+  const extras = (apiList || []).filter(item => {
+    const name = String(item?.name || '').trim();
+    return name && !occupied.has(name);
+  });
+  return [...natives, ...extras];
+}
+
+/** 旧子页 redirect：写入待切换 ID 后回到 tab 驾驶舱 */
+export function setPendingCockpitSwitch(id) {
+  if (!id) {
+    return;
+  }
+  uni.setStorageSync(COCKPIT_SWITCH_STORAGE_KEY, id);
+}
+
+/** tab 驾驶舱 onShow 时消费待切换 ID */
+export function consumePendingCockpitSwitch() {
+  const id = uni.getStorageSync(COCKPIT_SWITCH_STORAGE_KEY);
+  uni.removeStorageSync(COCKPIT_SWITCH_STORAGE_KEY);
+  return isNativeCockpitId(id) ? id : '';
+}
+
+/** 子页 onLoad 重定向到 tab 驾驶舱并切换组件 */
+export function redirectToCockpitTab(id) {
+  if (!isNativeCockpitId(id)) {
+    return;
+  }
+  setPendingCockpitSwitch(id);
+  uni.switchTab({ url: NATIVE_COCKPIT_TAB_ROUTE });
+}
+
+/** 打开 H5/外链驾驶舱 */
+export function openCockpitFrame(item) {
+  if (!item?.url) {
+    return false;
+  }
+  const title = encodeURIComponent(item.name || '');
+  const url = encodeURIComponent(item.url);
+  uni.navigateTo({
+    url: `/pages/cockpit/cockpit-frame?title=${title}&url=${url}`,
+  });
+  return true;
+}
+
+/** 抽屉确认后：内置项切换组件，外链仍跳转 frame */
+export function handleCockpitDrawerChange(item) {
+  if (!item?.id) {
+    return '';
+  }
+
+  if (isNativeCockpitId(item.id)) {
+    return item.id;
+  }
+
+  if (item.url) {
+    openCockpitFrame(item);
+    return item.id;
+  }
+
+  return item.id;
+}

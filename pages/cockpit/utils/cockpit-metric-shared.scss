@@ -1,0 +1,38 @@
+// 生产经营数据等指标网格（单卡见 cockpit-metric-card，壳层见 cockpit-panel-card）
+.ck-metric-panel__grid {
+  display: grid;
+  gap: 12rpx;
+}
+
+.ck-metric-panel__grid--col-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ck-metric-panel__grid--col-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+// 三列时卡片更窄，略缩小内边距与字号
+.ck-metric-panel__grid--col-3 :deep(.ck-metric-card) {
+  min-height: 136rpx;
+  padding: 12rpx 10rpx 10rpx;
+}
+
+.ck-metric-panel__grid--col-3 :deep(.ck-metric-card__label) {
+  font-size: 20rpx;
+  line-height: 28rpx;
+}
+
+.ck-metric-panel__grid--col-3 :deep(.ck-metric-card__value) {
+  font-size: 32rpx;
+  line-height: 40rpx;
+}
+
+.ck-metric-panel__grid--col-3 :deep(.ck-metric-card__icon) {
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.ck-metric-panel__grid--col-3 :deep(.ck-metric-card__foot) {
+  margin-top: 12rpx;
+}

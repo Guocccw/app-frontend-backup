@@ -1,6 +1,6 @@
 <template>
   <scroll-view class="hdr-scroll" scroll-y :show-scrollbar="false">
-    <view class="hdr-content">
+    <view class="hdr-content hdr-content--value-left">
       <view class="hdr-section">
         <view
           class="hdr-section-head"
@@ -55,11 +55,13 @@
             <text class="hdr-field-value">{{ row.value || '—' }}</text>
           </view>
 
-          <view class="hdr-field hdr-field--block">
-            <text class="hdr-field-label">{{
-              $t('ehs.hiddenDanger.addFieldSymptom')
-            }}</text>
-            <view class="hdr-field-block-value">
+          <view class="hdr-field hdr-field--symptom">
+            <view class="hdr-field-label-row">
+              <text class="hdr-field-label">{{
+                $t('ehs.hiddenDanger.addFieldSymptom')
+              }}</text>
+            </view>
+            <view class="hdr-field-symptom-value">
               <text
                 v-if="infoData.symptom"
                 class="hdr-field-value hdr-field-value--multiline"
@@ -149,7 +151,11 @@
                 :hover-stay-time="100"
                 @click.stop="onProcessMethodTip"
               >
-                <u-icon name="question-circle" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+                <u-icon
+                  name="question-circle"
+                  size="28rpx"
+                  :color="HIDDEN_DANGER_THEME.iconMuted"
+                />
               </view>
             </view>
             <view class="hdr-field-value-row">
@@ -164,7 +170,11 @@
                   $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="HIDDEN_DANGER_THEME.iconMuted"
+              />
             </view>
           </view>
 
@@ -215,7 +225,11 @@
                   $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="HIDDEN_DANGER_THEME.iconMuted"
+              />
             </view>
           </view>
 
@@ -236,10 +250,15 @@
                 :class="{ 'hdr-field-value--filled': auditForm.faultInfo }"
               >
                 {{
-                  auditForm.faultInfo || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  auditForm.faultInfo ||
+                  $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="HIDDEN_DANGER_THEME.iconMuted"
+              />
             </view>
           </view>
 
@@ -260,10 +279,15 @@
                 :class="{ 'hdr-field-value--filled': auditForm.maintLeader }"
               >
                 {{
-                  auditForm.maintLeader || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  auditForm.maintLeader ||
+                  $t('ehs.hiddenDanger.addSelectPlaceholder')
                 }}
               </text>
-              <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="HIDDEN_DANGER_THEME.iconMuted"
+              />
             </view>
           </view>
 
@@ -318,4 +342,109 @@ const {
 
 <style lang="scss" scoped>
 @import '../utils/hidden-danger-processing-shared.scss';
+
+/* 隐患审核页：右侧内容左对齐，与隐患详情/处理页一致 */
+.hdr-content--value-left {
+  $hdr-label-width: 200rpx;
+
+  .hdr-field {
+    border-top: none;
+  }
+
+  .hdr-section-body {
+    padding-top: 8rpx;
+    box-sizing: border-box;
+
+    .hdr-field {
+      position: relative;
+      justify-content: flex-start;
+      align-items: flex-start;
+      padding: 28rpx 0;
+      border-top: none;
+    }
+
+    /* 下部横线贯穿整行，含左侧标签区域 */
+    .hdr-field:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1rpx;
+      background-color: $borderLightColor;
+    }
+
+    .hdr-field:not(.hdr-field--symptom):not(.hdr-field--block) {
+      align-items: center;
+    }
+  }
+
+  .hdr-field-label-row {
+    width: $hdr-label-width;
+    max-width: $hdr-label-width;
+  }
+
+  .hdr-field-value {
+    text-align: left;
+  }
+
+  .hdr-field-placeholder {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .hdr-field-value-row {
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .hdr-repair-group {
+    justify-content: flex-start;
+  }
+
+  .hdr-field--block {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16rpx;
+
+    .hdr-field-label-row {
+      width: auto;
+      max-width: none;
+    }
+  }
+
+  .hdr-field--symptom {
+    align-items: flex-start;
+    gap: 24rpx;
+    padding-top: 28rpx;
+    padding-bottom: 28rpx;
+
+    .hdr-field-label-row {
+      width: $hdr-label-width;
+      max-width: $hdr-label-width;
+      padding-top: 2rpx;
+    }
+  }
+
+  .hdr-field-symptom-value {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20rpx;
+  }
+
+  .hdr-field-value--multiline {
+    flex: none;
+    text-align: left;
+  }
+
+  .hdr-audio,
+  .hdr-images {
+    align-self: flex-start;
+  }
+}
 </style>
+

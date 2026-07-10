@@ -107,40 +107,48 @@
       />
 
       <view
-        v-if="item.localAudio?.url || localPhotos.length"
+        v-if="localPhotos.length || item.localAudio?.url"
         class="id-bug-media"
       >
-        <view v-if="item.localAudio?.url" class="id-audio-wrap">
-          <inspection-detail-audio-chip
-            :audio="localAudioView"
-            @play="$emit('play-audio', item.localAudio)"
-          />
-          <view
-            class="id-photo-remove"
-            @click.stop="$emit('remove-audio', item)"
-          >
-            <u-icon
-              name="close"
-              size="18rpx"
-              :color="INSPECTION_TASK_THEME.iconInverse"
-            />
+        <view v-if="localPhotos.length" class="id-hazard-row id-hazard-row--photos">
+          <text class="id-hazard-row-label">{{
+            $t('inspectionTask.detail.hazardPhotos')
+          }}</text>
+          <view class="id-photo-list">
+            <view
+              v-for="(photo, photoIndex) in localPhotos"
+              :key="`${item.id}-photo-${photoIndex}`"
+              class="id-photo-item"
+            >
+              <image
+                class="id-photo-thumb"
+                :src="photo"
+                mode="aspectFill"
+                @click="$emit('preview-photos', localPhotos, photoIndex)"
+              />
+              <view
+                class="id-photo-remove"
+                @click.stop="$emit('remove-photo', item, photoIndex)"
+              >
+                <u-icon
+                  name="close"
+                  size="18rpx"
+                  :color="INSPECTION_TASK_THEME.iconInverse"
+                />
+              </view>
+            </view>
           </view>
         </view>
-        <view v-if="localPhotos.length" class="id-photo-list">
-          <view
-            v-for="(photo, photoIndex) in localPhotos"
-            :key="`${item.id}-photo-${photoIndex}`"
-            class="id-photo-item"
-          >
-            <image
-              class="id-photo-thumb"
-              :src="photo"
-              mode="aspectFill"
-              @click="$emit('preview-photos', localPhotos, photoIndex)"
+
+        <view v-if="item.localAudio?.url" class="id-hazard-row id-hazard-row--audio">
+          <view class="id-audio-wrap">
+            <inspection-detail-audio-chip
+              :audio="localAudioView"
+              @play="$emit('play-audio', item.localAudio)"
             />
             <view
               class="id-photo-remove"
-              @click.stop="$emit('remove-photo', item, photoIndex)"
+              @click.stop="$emit('remove-audio', item)"
             >
               <u-icon
                 name="close"
@@ -609,6 +617,34 @@ function onTreatDescInput(event) {
 
 .id-bug-media {
   margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid $borderLightColor;
+}
+
+.id-hazard-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.id-hazard-row + .id-hazard-row {
+  margin-top: 20rpx;
+}
+
+.id-hazard-row--photos {
+  align-items: center;
+}
+
+.id-hazard-row--audio {
+  justify-content: flex-end;
+}
+
+.id-hazard-row-label {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: $selectColor;
 }
 
 .id-audio-wrap {
@@ -617,17 +653,20 @@ function onTreatDescInput(event) {
 }
 
 .id-photo-list {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
-  gap: 12rpx;
-  margin-top: 16rpx;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 16rpx;
 }
 
 .id-photo-item {
   position: relative;
-  width: 96rpx;
-  height: 96rpx;
+  flex-shrink: 0;
+  width: 120rpx;
+  height: 120rpx;
 }
 
 .id-photo-thumb {

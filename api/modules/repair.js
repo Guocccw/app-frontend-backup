@@ -1,4 +1,4 @@
-import { GET, POST, fetch } from '../service.js';
+import { GET, POST, UPLOAD, fetch } from '../service.js';
 
 /** 工作流：获取当前节点可操作按钮 */
 export const getWorkflowInsByParams = async (params = {}) => {
@@ -26,6 +26,20 @@ export const getRepairTaskWorkFlowCountStateNum = async (data = {}) => {
 export const getRepairTaskDetail = async (id) => {
   return GET(`/imom-business-equipment/w/tasks/${id}/get`);
 };
+
+const REPAIR_TASK_UPLOAD_PATH =
+  '/file/leapower-oss/upload/imom-business-equipment/inspectWork?';
+
+/** 维修任务完工附件上传（与旧版 inspectWork menuNo 一致） */
+export const uploadRepairTaskAttachments = async (params = {}) =>
+  UPLOAD(REPAIR_TASK_UPLOAD_PATH, params, {
+    timeout: 120000,
+    hideLoading: true,
+    header: {
+      'terminal-type': 'OPEX',
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+  });
 
 /** 更新维修任务（派工/完工保存） */
 export const updateRepairTask = async (id, data = {}) => {

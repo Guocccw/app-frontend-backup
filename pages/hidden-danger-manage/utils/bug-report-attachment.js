@@ -1,4 +1,4 @@
-import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import { buildOssDownloadUrl, normalizeLocalMediaPath } from '@/utils/attachment.js';
 import { $t } from '@/locale';
 
 /** 与旧版 Util.DownloadAtt 一致：{baseUrl}/leapower-oss/download/{no} */
@@ -7,24 +7,7 @@ export function buildBugReportOssDownloadUrl(no) {
 }
 
 /** App 本地临时路径转可访问 URL（图片/录音预览与播放共用） */
-export function normalizeLocalImagePath(path) {
-  if (!path) {
-    return '';
-  }
-  if (/^(https?:|blob:|data:|file:|wxfile:)/i.test(path)) {
-    return path;
-  }
-
-  // #ifdef APP-PLUS
-  try {
-    return plus.io.convertLocalFileSystemURL(path);
-  } catch (error) {
-    return path;
-  }
-  // #endif
-
-  return path;
-}
+export const normalizeLocalImagePath = normalizeLocalMediaPath;
 
 /** 本地临时路径（选图/上传前预览），不应被当作 OSS no 拼远程地址 */
 function isLocalPreviewPath(path) {

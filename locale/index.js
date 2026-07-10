@@ -9,6 +9,7 @@ import zhCNQuality from './modules/zh-CN/quality.json';
 import zhCNSystem from './modules/zh-CN/system.json';
 import zhCNInspectionTask from './modules/zh-CN/inspectionTask.json';
 import zhCNRepair from './modules/zh-CN/repair.json';
+import zhCNCockpit from './modules/zh-CN/cockpit.json';
 import zhCNStatAnalysis from './modules/zh-CN/statAnalysis.json';
 import zhCNOnlineCourse from './modules/zh-CN/onlineCourse.json';
 import zhCNLearningCenter from './modules/zh-CN/learningCenter.json';
@@ -24,6 +25,7 @@ import enUSQuality from './modules/en-US/quality.json';
 import enUSSystem from './modules/en-US/system.json';
 import enUSInspectionTask from './modules/en-US/inspectionTask.json';
 import enUSRepair from './modules/en-US/repair.json';
+import enUSCockpit from './modules/en-US/cockpit.json';
 import enUSStatAnalysis from './modules/en-US/statAnalysis.json';
 import enUSOnlineCourse from './modules/en-US/onlineCourse.json';
 import enUSLearningCenter from './modules/en-US/learningCenter.json';
@@ -46,6 +48,7 @@ const zhCN = {
   ...zhCNSystem,
   ...zhCNInspectionTask,
   ...zhCNRepair,
+  ...zhCNCockpit,
   ...zhCNStatAnalysis,
   ...zhCNOnlineCourse,
   ...zhCNLearningCenter,
@@ -63,6 +66,7 @@ const enUS = {
   ...enUSSystem,
   ...enUSInspectionTask,
   ...enUSRepair,
+  ...enUSCockpit,
   ...enUSStatAnalysis,
   ...enUSOnlineCourse,
   ...enUSLearningCenter,

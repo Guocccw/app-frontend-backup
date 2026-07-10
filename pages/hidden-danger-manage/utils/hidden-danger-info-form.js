@@ -116,9 +116,9 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
         {
           label: $t('ehs.hiddenDanger.addFieldSymptom'),
           value: d.symptom,
-          block: true,
-          audio: d.audioDuration
-            ? { duration: d.audioDuration, url: d.audioUrl }
+          symptom: true,
+          audio: d.audioUrl
+            ? { duration: d.audioDuration || '', url: d.audioUrl }
             : null,
           images: d.images || [],
         },

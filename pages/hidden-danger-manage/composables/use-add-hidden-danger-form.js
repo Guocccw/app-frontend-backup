@@ -36,7 +36,6 @@ export function useAddHiddenDangerForm(orgId) {
   const isSectionExpanded = ref(true);
   const selectedEquipment = ref(null);
   const audioItem = ref(null);
-  const isRecording = ref(false);
   const isAudioPlaying = ref(false);
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
 
@@ -46,6 +45,7 @@ export function useAddHiddenDangerForm(orgId) {
   const datetimePickerValue = ref(Date.now());
   const datetimePickerField = ref('');
   const specialtyPickerShow = ref(false);
+  const voicePopupShow = ref(false);
 
   const hasEquipmentSelected = computed(
     () => !!(selectedEquipment.value?.id || form.equipment.id)
@@ -194,34 +194,12 @@ export function useAddHiddenDangerForm(orgId) {
   };
 
   const audioRecorder = createBugReportAudioRecorder({
-    onStarted: () => {
-      isRecording.value = true;
-    },
-    onStopped: res => {
-      isRecording.value = false;
-      const tempFilePath = res?.tempFilePath || '';
-      if (!tempFilePath) {
-        return;
-      }
-      const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
-      if (durationSec < 1) {
-        uni.showToast({
-          title: $t('ehs.hiddenDanger.addRecordTooShort'),
-          icon: 'none',
-        });
-        return;
-      }
-      syncFormAudio(audioRecorder.buildLocalAudioItem(res));
-    },
-    onError: () => {
-      isRecording.value = false;
-    },
     onPlayStateChange: playing => {
       isAudioPlaying.value = playing;
     },
   });
 
-  const onVoiceTouchStart = () => {
+  const openVoicePopup = () => {
     if (!ensureEquipmentSelected()) {
       return;
     }
@@ -232,25 +210,31 @@ export function useAddHiddenDangerForm(orgId) {
       });
       return;
     }
-    audioRecorder.stopPlayback();
-    isAudioPlaying.value = false;
-    audioRecorder.onPressStart();
+    voicePopupShow.value = true;
   };
 
-  const onVoiceTouchEnd = () => {
-    audioRecorder.onPressEnd();
+  const closeVoicePopup = () => {
+    voicePopupShow.value = false;
   };
 
-  const onVoiceTouchCancel = () => {
-    isRecording.value = false;
-    audioRecorder.onPressCancel();
+  const onVoicePopupConfirm = ({ text, audioItem }) => {
+    if (typeof text === 'string') {
+      form.description = text;
+    }
+    if (audioItem) {
+      syncFormAudio(audioItem);
+    }
+    voicePopupShow.value = false;
   };
 
   const onAudioTap = () => {
     if (!form.audioPath) {
       return;
     }
-    audioRecorder.play(form.audioPath);
+    audioRecorder.play(
+      form.audioPath,
+      audioItem.value?.rawFilePath || ''
+    );
   };
 
   const onDeleteAudio = () => {
@@ -346,7 +330,7 @@ export function useAddHiddenDangerForm(orgId) {
     datetimePickerShow,
     datetimePickerValue,
     specialtyPickerShow,
-    isRecording,
+    voicePopupShow,
     isAudioPlaying,
     audioBarHeights,
     resolveBugReportImageUrl,
@@ -363,9 +347,9 @@ export function useAddHiddenDangerForm(orgId) {
     onDatetimeConfirm,
     openSpecialtyPicker,
     onSpecialtyConfirm,
-    onVoiceTouchStart,
-    onVoiceTouchEnd,
-    onVoiceTouchCancel,
+    openVoicePopup,
+    closeVoicePopup,
+    onVoicePopupConfirm,
     onAudioTap,
     onDeleteAudio,
     onChooseImage,

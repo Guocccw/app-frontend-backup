@@ -35,6 +35,14 @@
       "style": {}
     },
     {
+      "path": "pages/cockpit/cockpit-energy",
+      "style": {}
+    },
+    {
+      "path": "pages/cockpit/cockpit-environmental",
+      "style": {}
+    },
+    {
       "path": "pages/cockpit/cockpit-frame",
       "style": {
         "disableScroll": true

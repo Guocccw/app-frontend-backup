@@ -47,7 +47,11 @@
               :hover-stay-time="100"
               @click="onRemoveMaintItem(itemIdx)"
             >
-              <u-icon name="trash" size="40rpx" :color="REPAIR_THEME.iconDanger" />
+              <u-icon
+                name="trash"
+                size="40rpx"
+                :color="REPAIR_THEME.iconDanger"
+              />
             </view>
           </view>
         </view>
@@ -101,21 +105,33 @@
             :hover-stay-time="100"
             @click="onRemoveMaterial(itemIdx, matIdx)"
           >
-            <u-icon name="close-circle" size="36rpx" :color="REPAIR_THEME.iconDanger" />
+            <u-icon
+              name="close-circle"
+              size="36rpx"
+              :color="REPAIR_THEME.iconDanger"
+            />
           </view>
-          <input
-            v-model="mat.materialName"
-            class="rpea-material-input"
-            type="text"
-            maxlength="100"
-            :placeholder="$t('repair.repairTaskPleaseEnter')"
-            placeholder-class="rpea-input-ph"
-          />
+          <view
+            class="rpea-material-name"
+            hover-class="rpea-material-name--hover"
+            :hover-stay-time="100"
+            @click="onSelectMaterial(itemIdx, matIdx)"
+          >
+            <text class="rpea-material-label">{{
+              $t('repair.repairTaskMaintItemMaterialCol')
+            }}</text>
+            <text
+              class="rpea-material-name-txt"
+              :class="{ 'rpea-material-name-txt--filled': mat.materialName }"
+            >
+              {{ mat.materialName || $t('repair.repairTaskMaintItemSelectMaterial') }}
+            </text>
+          </view>
           <input
             v-model="mat.realUsage"
             class="rpea-material-qty"
-            type="text"
-            maxlength="30"
+            type="digit"
+            maxlength="12"
             :placeholder="$t('repair.repairTaskPleaseEnter')"
             placeholder-class="rpea-input-ph"
           />
@@ -144,6 +160,7 @@ const {
   onRemoveMaintItem,
   onAddMaterial,
   onRemoveMaterial,
+  onSelectMaterial,
 } = usePendingExecFormInject();
 </script>
 

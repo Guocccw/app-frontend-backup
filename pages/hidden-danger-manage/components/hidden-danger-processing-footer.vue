@@ -19,20 +19,26 @@
           'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn),
         }"
       >
-        {{ btn.operateName }}
+        {{ getWorkflowButtonLabel(btn) }}
       </text>
     </view>
   </view>
 </template>
 
 <script setup>
-import { isPrimaryWorkflowButton } from '../utils/bug-report-workflow.js';
+import {
+  isPrimaryWorkflowButton,
+  resolveWorkflowButtonLabel,
+} from '../utils/bug-report-workflow.js';
+import { $t } from '@/locale';
 
 defineProps({
   workflowButtons: { type: Array, default: () => [] },
 });
 
 defineEmits(['workflow-action']);
+
+const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
 </script>
 
 <style lang="scss" scoped>

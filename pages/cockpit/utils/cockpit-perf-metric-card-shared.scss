@@ -1,0 +1,114 @@
+// 绩效指标小卡：标签 + 数值 + 同比/环比（生产/能源/销售绩效、核心工序概况复用）
+.ck-perf-metric-card {
+  position: relative;
+  min-height: 152rpx;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #eaf4fd 0%, #f3f8fe 55%, #f8fbff 100%);
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2rpx 10rpx rgba(22, 119, 255, 0.06);
+}
+
+.ck-perf-metric-card--full {
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+.ck-perf-metric-card__inner {
+  position: relative;
+  z-index: 1;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
+
+.ck-perf-metric-card__label {
+  display: block;
+  font-size: 22rpx;
+  color: $selectColor;
+  line-height: 32rpx;
+}
+
+.ck-perf-metric-card__value {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: $textColor;
+  line-height: 46rpx;
+}
+
+.ck-perf-metric-card__compare {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 10rpx;
+}
+
+.ck-perf-metric-card__compare--column {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6rpx;
+}
+
+.ck-perf-metric-card__compare-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4rpx;
+}
+
+.ck-perf-metric-card__compare-key {
+  font-size: 20rpx;
+  color: $textLighterColor;
+  line-height: 28rpx;
+}
+
+.ck-perf-metric-card__compare-arrow {
+  width: 16rpx;
+  height: 16rpx;
+  flex-shrink: 0;
+}
+
+.ck-perf-metric-card__compare-rate {
+  font-size: 20rpx;
+  line-height: 28rpx;
+  font-weight: 500;
+}
+
+.ck-perf-metric-card__compare-rate--up {
+  color: #f04438;
+}
+
+.ck-perf-metric-card__compare-rate--down {
+  color: #12b76a;
+}
+
+// 绩效指标网格：用 grid 分列，避免 scoped 下无法给子组件设 width 导致真机单列堆叠
+.ck-perf-metric-grid {
+  display: grid;
+  gap: 12rpx;
+}
+
+.ck-perf-metric-grid--col-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ck-perf-metric-grid--col-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ck-perf-metric-grid--stack,
+.ck-perf-metric-grid--col-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ck-perf-metric-grid--col-3 :deep(.ck-perf-metric-card) {
+  min-height: 136rpx;
+}
+
+.ck-perf-metric-grid--col-3 :deep(.ck-perf-metric-card__value) {
+  font-size: 32rpx;
+  line-height: 42rpx;
+}

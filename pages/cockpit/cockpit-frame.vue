@@ -1,10 +1,16 @@
 <template>
   <view class="cockpit-frame-page">
     <!-- #ifdef H5 -->
-    <custom-nav-bar :title="pageTitle" :show-back="true" bg-color="transparent" tint-color="#111111" :blur="false" />
+    <custom-nav-bar
+      :title="pageTitle"
+      :show-back="true"
+      bg-color="transparent"
+      tint-color="#111111"
+      :blur="false"
+    />
     <iframe class="cockpit-iframe" :src="frameUrl"></iframe>
     <!-- #endif -->
-    {{ $t('system.cockpitTitle') }}
+    {{ $t('cockpit.title') }}
     <!-- #ifndef H5 -->
     <web-view :src="frameUrl"></web-view>
     <!-- #endif -->
@@ -36,7 +42,7 @@ const goBack = () => {
 onLoad(options => {
   const title = safeDecode(options?.title);
   const url = safeDecode(options?.url);
-  pageTitle.value = title || t('system.cockpitTitle');
+  pageTitle.value = title || t('cockpit.title');
   frameUrl.value = url || '';
 });
 </script>
@@ -89,3 +95,4 @@ onLoad(options => {
   border: 0;
 }
 </style>
+

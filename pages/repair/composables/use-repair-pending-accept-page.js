@@ -12,6 +12,8 @@ import {
   shouldShowRepairWorkflowFooter,
 } from '../utils/repair-workflow.js';
 
+import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
+
 /** 待验收页：详情加载、工作流与验收提交 */
 export function useRepairPendingAcceptPage() {
   const { t: $t } = useI18n();
@@ -30,7 +32,7 @@ export function useRepairPendingAcceptPage() {
   const pageLoading = ref(true);
   const isSubmitting = ref(false);
 
-  const formApi = useRepairPendingAcceptForm(taskDetail);
+  const formApi = useRepairPendingAcceptForm(taskDetail, orgId);
 
   const workflowButtons = computed(() => getWorkflowButtons(workFlowDef.value));
 
@@ -141,8 +143,22 @@ export function useRepairPendingAcceptPage() {
     isSubmitting.value = true;
     uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
     try {
-      await submitAcceptanceRecord(payload);
-      await submitRepairWorkflow({ button, task: payload });
+      try {
+        await formApi.uploadFormAttachments(
+          API.repair.uploadRepairTaskAttachments
+        );
+      } catch (error) {
+        console.error('[维修任务待验收] 附件上传失败:', error);
+        throw new Error(
+          resolveRepairApiErrorMessage(
+            error,
+            $t('repair.repairPendingExecAttachmentUploadFail')
+          )
+        );
+      }
+      const submitPayload = formApi.buildSubmitPayload();
+      await submitAcceptanceRecord(submitPayload);
+      await submitRepairWorkflow({ button, task: submitPayload });
       finishWorkflowSuccess(
         button.operateName || $t('repair.repairPendingAcceptSuccess')
       );

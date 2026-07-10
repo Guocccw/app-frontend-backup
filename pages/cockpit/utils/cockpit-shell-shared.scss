@@ -1,0 +1,245 @@
+// 驾驶舱页面壳层：渐变背景 + 底部 tabBar 安全区，供各驾驶舱子页复用
+.ck-shell {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #d6ebff 0%, #e8f3ff 28%, #f3f7fc 100%);
+  box-sizing: border-box;
+  height: 100vh;
+  min-height: 100vh;
+}
+
+// 原生 tabBar 页：扣除系统 tabBar 高度，避免 100vh + padding 双预留导致底部空白
+.ck-shell--tabbar:not(.ck-shell--custom-tabbar) {
+  height: calc(100vh - var(--window-bottom, 0px));
+  min-height: calc(100vh - var(--window-bottom, 0px));
+}
+
+// navigateTo 栈页自定义底栏：为 fixed 底栏预留滚动空间
+.ck-shell--custom-tabbar {
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.ck-shell__body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+// 页壳：顶栏固定 + 下方滚动（对齐待办中心 todo-page 结构）
+.ck-page-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ck-page-layout__header {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.ck-page-layout__scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ck-page-layout__scroll-body {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.ck-page-layout__hero {
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+
+// 抽屉/弹层不参与 flex 占位；关闭态不拦截页面点击
+.ck-page-layout__overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  pointer-events: none;
+
+  // 弹层打开时需恢复点击，否则抽屉选项与遮罩无法响应
+  :deep(.u-overlay),
+  :deep(.u-popup),
+  :deep(.u-popup__content—transition),
+  :deep(.u-popup__content),
+  :deep(.custom-bottom-popup) {
+    pointer-events: auto;
+  }
+}
+
+// u-popup 默认 flex:1，在 flex 页壳中会占位挤压 scroll 区域；关闭态由内联 height:0 处理
+:deep(.u-popup) {
+  flex: none !important;
+  min-height: 0 !important;
+  overflow: visible;
+}
+
+// 头部导航：背景图 + 驾驶舱切换 + 产线切换 + 时间筛选
+.ck-header {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.ck-header__bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ck-header__inner {
+  position: relative;
+  z-index: 1;
+  padding: 0 24rpx 8rpx;
+  box-sizing: border-box;
+}
+
+.ck-header__status {
+  height: var(--status-bar-height);
+}
+
+.ck-header__top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.ck-header__selector {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6rpx;
+  min-width: 0;
+  max-width: 50%;
+}
+
+.ck-header__selector--right {
+  justify-content: flex-end;
+}
+
+.ck-header__selector--hover {
+  opacity: 0.88;
+}
+
+.ck-header__selector--title {
+  flex: 1;
+  min-width: 0;
+  max-width: 62%;
+  align-items: center;
+}
+
+.ck-header__title-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.ck-header__title-text-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+
+.ck-header__title-prefix-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.ck-header__title-prefix,
+.ck-header__title-suffix {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: $textColor;
+  line-height: 50rpx;
+}
+
+.ck-header__title-suffix {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-header__title-line {
+  width: 100%;
+  height: 8rpx;
+  margin-top: 4rpx;
+  border-radius: 4rpx;
+}
+
+.ck-header__selector-txt {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $textColor;
+  line-height: 42rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ck-header__selector-txt--muted {
+  font-family: 'PingFang SC', sans-serif;
+  font-size: 28rpx;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 44rpx;
+  color: #2f2f2f;
+  opacity: 0.9;
+}
+
+.ck-header__period-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-bottom: 20rpx;
+}
+
+.ck-header__hero {
+  padding-bottom: 8rpx;
+}
+
+// 驾驶舱滚动区（由 ck-page-layout__scroll 承担 flex 高度，此处仅作别名）
+.ck-scroll,
+.ck-scroll--full {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ck-state {
+  min-height: 360rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
