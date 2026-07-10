@@ -98,6 +98,16 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureEquipmentLedger',
     pagePath: '/pages/device-ledger/device-ledger',
   },
+  appEquipmentCockpit: {
+    iconFile: 'feature-1',
+    i18nKey: 'system.homeFeatureDeviceCockpit',
+    pagePath: '/pages/device-ledger/equipment-cockpit',
+  },
+  appSafetyCockpit: {
+    iconFile: 'feature-2',
+    i18nKey: 'system.homeFeatureSafetyCockpit',
+    pagePath: '/pages/safe-cockpit/safe-cockpit',
+  },
   eqtInfo: {
     iconFile: 'feature-1',
     i18nKey: 'system.homeFeatureEquipmentLedger',

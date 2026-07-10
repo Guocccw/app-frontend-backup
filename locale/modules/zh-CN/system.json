@@ -1,4 +1,4 @@
-﻿{
+{
   "system.localeAuto": "系统",
   "system.localeEnUs": "English",
   "system.localeZhCn": "简体中文",
@@ -170,6 +170,7 @@
   "system.homeFeatureDeviceAlarm": "设备报警",
   "system.homeFeatureDeviceRepair": "设备维修",
   "system.homeFeatureDeviceCockpit": "设备驾驶舱",
+  "system.homeFeatureSafetyCockpit": "安全驾驶舱",
   "system.homeFeatureEquipmentLedger": "设备台账",
   "system.homeFeatureProductionMonitor": "生产监控",
   "system.homeFeatureProductionPanel": "生产看板",

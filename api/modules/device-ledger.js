@@ -75,3 +75,24 @@ export const searchTaskItemMaterials = async webRequest => {
 export const searchTasks = async webRequest => {
   return POST('/imom-business-equipment/w/tasks', webRequest);
 };
+
+/** 设备驾驶舱 - 在线监测设备 */
+// export const getEquipmentCockpitOnlineMonitor = async () => {
+//   return GET('/imom-business-equipment/w/equipmentCockpit/onlineMonitor');
+// };
+
+/** 设备驾驶舱 - 核心功勋运转率（params: { period: 'today' | 'yesterday' | 'month' }） */
+// export const getEquipmentCockpitOperationRate = async params => {
+//   return GET('/imom-business-equipment/w/equipmentCockpit/operationRate', params);
+// };
+
+/** 设备驾驶舱 - 运维看板（params: { period, tab }） */
+// export const getEquipmentCockpitOmBoard = async params => {
+//   const { tab, ...rest } = params || {};
+//   return GET(`/imom-business-equipment/w/equipmentCockpit/omBoard/${tab}`, rest);
+// };
+
+/** 设备驾驶舱 - 设备报警次数 TOP5（params: { period: 'today' | 'yesterday' | 'month' }） */
+// export const getEquipmentCockpitAlarmTop5 = async params => {
+//   return GET('/imom-business-equipment/w/equipmentCockpit/alarmTop5', params);
+// };

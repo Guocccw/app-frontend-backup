@@ -249,6 +249,14 @@ const loadDeskMenus = async () => {
       menuNo: 'appEquipmentLedger',
       label: t('system.homeFeatureEquipmentLedger'),
     },
+    {
+      menuNo: 'appEquipmentCockpit',
+      label: t('system.homeFeatureDeviceCockpit'),
+    },
+    {
+      menuNo: 'appSafetyCockpit',
+      label: t('system.homeFeatureSafetyCockpit'),
+    },
     // TODO(test): 设备巡检快捷入口，验证完成后删除
     {
       menuNo: 'appEquipmentInspectionTask',
