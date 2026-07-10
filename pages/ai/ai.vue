@@ -1,13 +1,7 @@
 <template>
   <view class="ai-page" :class="{ 'qa-mode': activeTab === 'qa' }">
-    <custom-nav-bar
-      :title="$t('system.aiSearchTitle')"
-      :show-back="true"
-      bg-color="transparent"
-      tint-color="#171b22"
-      :blur="false"
-      @back="onNavBack"
-    />
+    <custom-nav-bar :title="$t('system.aiSearchTitle')" :show-back="true" bg-color="transparent" tint-color="#171b22"
+      :blur="false" @back="onNavBack" />
 
     <view class="search-shell">
       <view class="search-panel">
@@ -16,10 +10,7 @@
         <view class="search-toolbar">
           <view class="deep-tag">
             <text>{{ $t('system.aiSearchDeepAnalysis') }}</text>
-            <view class="deep-atom">
-              <view class="atom-ring atom-ring-a"></view>
-              <view class="atom-ring atom-ring-b"></view>
-            </view>
+            <image class="deep-icon" src="/static/image/ai-search/deep-analysis.png" mode="aspectFit"></image>
           </view>
           <view class="search-btn" @click="onSearch">
             <text class="search-btn-txt">{{ $t('system.aiSearchSearch') }}</text>
@@ -150,8 +141,14 @@ onLoad(() => {
 
 <style lang="scss" scoped>
 .ai-page {
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
   padding: 0 32rpx calc(156rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background:
     radial-gradient(circle at 8% -2%, rgba(171, 211, 255, 0.9) 0, rgba(171, 211, 255, 0) 338rpx),
     radial-gradient(circle at 88% 2%, rgba(223, 214, 255, 0.75) 0, rgba(223, 214, 255, 0) 366rpx),
@@ -165,9 +162,14 @@ onLoad(() => {
     linear-gradient(180deg, #f6fbff 0%, #ebf5ff 42%, #e9f3ff 100%);
 }
 
+:deep(.nav-wrapper) {
+  flex: 0 0 auto;
+}
+
 .search-shell {
   margin-top: 28rpx;
   border-radius: 30rpx;
+  flex: 0 0 auto;
   background:
     radial-gradient(circle at 0% 0%, rgba(30, 170, 255, 0.34), rgba(30, 170, 255, 0) 42%),
     radial-gradient(circle at 100% 100%, rgba(236, 91, 255, 0.26), rgba(236, 91, 255, 0) 38%);
@@ -208,52 +210,33 @@ onLoad(() => {
 
 .deep-tag {
   height: 54rpx;
-  padding: 0 24rpx;
+  padding: 0 22rpx 0 24rpx;
   border-radius: 30rpx;
-  background: linear-gradient(180deg, #f6f7fe 0%, #eceff8 100%);
+  background: #eef1f9;
   color: #303743;
   font-size: 26rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 8rpx;
   box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
 }
 
-.deep-atom {
-  width: 24rpx;
-  height: 24rpx;
-  position: relative;
-}
-
-.atom-ring {
-  position: absolute;
-  top: 4rpx;
-  left: 2rpx;
-  width: 20rpx;
-  height: 14rpx;
-  border: 3rpx solid #8c7bff;
-  border-radius: 50%;
-  box-sizing: border-box;
-}
-
-.atom-ring-a {
-  transform: rotate(45deg);
-}
-
-.atom-ring-b {
-  transform: rotate(-45deg);
+.deep-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex: 0 0 auto;
 }
 
 .search-btn {
   width: 126rpx;
   height: 58rpx;
   border-radius: 32rpx;
-  background: linear-gradient(112deg, #20afff 0%, #1d64ff 100%);
+  background: linear-gradient(112deg, #21b7ff 0%, #1e66ff 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12rpx 24rpx rgba(29, 103, 255, 0.22);
+  box-shadow: 0 14rpx 28rpx rgba(29, 103, 255, 0.3);
 }
 
 .search-btn-txt {
@@ -268,12 +251,13 @@ onLoad(() => {
   display: flex;
   align-items: center;
   gap: 16rpx;
+  flex: 0 0 auto;
 }
 
 .tab-item {
   height: 60rpx;
-  min-width: 96rpx;
-  padding: 0 24rpx;
+  min-width: 128rpx;
+  padding: 0 20rpx;
   border-radius: 30rpx;
   color: #6f7d96;
   font-size: 30rpx;
@@ -298,13 +282,17 @@ onLoad(() => {
 }
 
 .qa-tab-icon {
-  width: 32rpx;
-  height: 32rpx;
+  width: 36rpx;
+  height: 36rpx;
+  transform: translateY(-1rpx);
 }
 
 .result-scroll {
   margin-top: 26rpx;
-  height: calc(100vh - var(--status-bar-height) - 462rpx - env(safe-area-inset-bottom));
+  height: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .state-wrap {
@@ -401,15 +389,19 @@ onLoad(() => {
   position: relative;
 }
 
-.qa-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2rpx;
-  background: linear-gradient(90deg, rgba(31, 174, 255, 0.74), rgba(237, 97, 255, 0.42));
-}
+// .qa-card::before {
+//   content: '';
+//   position: absolute;
+//   left: 0;
+//   right: 0;
+//   top: 0;
+//   height: 2rpx;
+//   background: linear-gradient(90deg,
+//       rgba(31, 174, 255, 0) 0%,
+//       rgba(31, 174, 255, 0.64) 18%,
+//       rgba(134, 126, 255, 0.48) 56%,
+//       rgba(237, 97, 255, 0) 100%);
+// }
 
 .qa-title-row {
   margin-bottom: 24rpx;
@@ -425,10 +417,9 @@ onLoad(() => {
 
 .qa-title {
   color: #1768ff;
-  font-size: 30rpx;
+  font-size: 28rpx;
   font-weight: 700;
-  font-style: italic;
-  line-height: 38rpx;
+  line-height: 36rpx;
 }
 
 .qa-content {

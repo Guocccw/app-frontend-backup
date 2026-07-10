@@ -36,14 +36,18 @@
               }}</text>
           </view>
 
-          <view v-for="item in displayRows" :key="item.id" class="alarm-content__group">
+          <view v-for="item in visibleDisplayRows" :key="item.id" class="alarm-content__group">
             <view v-if="item.showObjectTitle" class="alarm-content__object-title"
               hover-class="alarm-content__object-title--hover" :hover-stay-time="100"
               @click="toggleObjectCollapse(item.objectId)">
               <text class="alarm-content__object-name">{{ item.objectTitle }}</text>
               <view class="alarm-content__object-toggle"
                 :class="{ 'alarm-content__object-toggle--collapsed': item.collapsed }">
-                <u-icon name="arrow-down" size="24rpx" color="#8c8c8c" />
+                <image
+                  class="alarm-content__object-toggle-icon"
+                  src="/static/image/device-alarm/down-circle.png"
+                  mode="aspectFit"
+                />
               </view>
             </view>
             <view v-if="!item.collapsed" class="alarm-content__row alarm-content__row--editable">
@@ -82,6 +86,7 @@ import DeviceAlarmBatchFooter from './components/DeviceAlarmBatchFooter.vue';
 import DeviceAlarmFilterPanel from './components/DeviceAlarmFilterPanel.vue';
 import DeviceAlarmListCard from './components/DeviceAlarmListCard.vue';
 import DeviceAlarmStatsCard from './components/DeviceAlarmStatsCard.vue';
+import { resolveAlarmSourceLabel, normalizeAlarmSourceCode } from './utils/alarmSource.js';
 const { t } = useI18n();
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
@@ -212,6 +217,7 @@ const displayRows = computed(() => {
     };
   });
 });
+const visibleDisplayRows = computed(() => displayRows.value.filter(item => item.showObjectTitle || !item.collapsed));
 
 let requestSeq = 0;
 
@@ -368,14 +374,24 @@ function canSelectForBatch(item) {
   const selectedItems = Object.values(selectedAlarmMap.value);
   if (!selectedItems.length) return true;
   const first = selectedItems[0];
-  // 中文说明：批处理必须同来源且同对象，避免把不同工厂对象的数据混入同一个处理动作。
-  const sameSource = normalizeBatchKey(first.alarmSource) === normalizeBatchKey(item.alarmSource);
-  const sameObject = normalizeBatchKey(first.objectId) === normalizeBatchKey(item.objectId);
-  return sameSource && sameObject;
+  return isSameBatchScope(first, item);
 }
 
 function normalizeBatchKey(value) {
   return String(value || '').trim();
+}
+
+function isSameBatchScope(first, item) {
+  return resolveBatchSourceKey(first) === resolveBatchSourceKey(item)
+    && resolveBatchObjectKey(first) === resolveBatchObjectKey(item);
+}
+
+function resolveBatchSourceKey(item) {
+  return normalizeBatchKey(item?.batchSourceKey || item?.alarmSource);
+}
+
+function resolveBatchObjectKey(item) {
+  return normalizeBatchKey(item?.batchObjectKey || item?.objectId);
 }
 
 function toggleAlarmSelection(item) {
@@ -417,8 +433,7 @@ function canSelectWithMap(item, selectedMap) {
   const selectedItems = Object.values(selectedMap);
   if (!selectedItems.length) return true;
   const first = selectedItems[0];
-  return normalizeBatchKey(first.alarmSource) === normalizeBatchKey(item.alarmSource)
-    && normalizeBatchKey(first.objectId) === normalizeBatchKey(item.objectId);
+  return isSameBatchScope(first, item);
 }
 
 function handleAlarmItemClick(item) {
@@ -615,13 +630,17 @@ function normalizeAlarmRow(row, index) {
     ])
   );
   const statusKey = normalizeStatusKey(pickFirst(row, ['status', 'processStatus', 'alarmStatus']));
+  const alarmSource = normalizeAlarmSourceCode(pickFirst(row, ['alarmSource', 'source', 'eventSource']));
   return {
     id: String(idSeed || `${objectMeta.id || 'alarm'}-${index}`),
     objectId: String(objectMeta.id || `unknown-object-${index}`),
+    batchObjectKey: String(objectMeta.batchId || objectMeta.id || `unknown-object-${index}`),
     objectCode: objectMeta.code,
     objectName: objectMeta.name,
     objectTitle: objectMeta.code ? `${objectMeta.code} ${objectMeta.name || objectMeta.code}` : objectMeta.name,
-    alarmSource: String(pickFirst(row, ['alarmSource', 'source', 'eventSource']) || ''),
+    alarmSource,
+    alarmSourceLabel: resolveAlarmSourceLabel(alarmSource, t),
+    batchSourceKey: alarmSource,
     levelKey: levelMeta.key,
     level: levelMeta.label,
     levelClass: levelMeta.className,
@@ -641,8 +660,18 @@ function normalizeAlarmRow(row, index) {
 function resolveFactoryObject(row) {
   const objectId = pickFirst(row, [
     'factoryObject.obj.id',
+    'obj.id',
+    'objId',
+    'equipmentId',
+    'nodeId',
+    'orgId',
     'factoryObject.id',
     'factoryObjectId',
+  ]);
+  const batchObjectId = pickFirst(row, [
+    'factoryObject.id',
+    'factoryObjectId',
+    'factoryObject.obj.id',
     'obj.id',
     'objId',
     'equipmentId',
@@ -670,6 +699,7 @@ function resolveFactoryObject(row) {
   ]);
   return {
     id: String(objectId || ''),
+    batchId: String(batchObjectId || ''),
     code: String(objectCode || ''),
     name: String(objectName || t('device.alarm.deviceAlarmDeviceAlarm.5df99a')),
   };
@@ -1023,13 +1053,18 @@ onLoad(async () => {
       flex-shrink: 0;
       width: 40rpx;
       height: 40rpx;
-      border-radius: 50%;
-      border: 1rpx solid #dcdcdc;
       display: flex;
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
       transition: transform 0.2s ease;
+      will-change: transform;
+    }
+
+    &__object-toggle-icon {
+      width: 32rpx;
+      height: 32rpx;
+      display: block;
     }
 
     &__object-toggle--collapsed {

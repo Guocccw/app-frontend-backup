@@ -90,6 +90,7 @@
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
+import { resolveAlarmSourceLabel, pickAlarmSourceCode } from './utils/alarmSource.js';
 const { t } = useI18n();
 
 const DETAIL_STORAGE_KEY = 'deviceAlarmDetail';
@@ -266,8 +267,14 @@ function buildDetailCards(item, normalizedAlarm) {
   return sourceRows.map((row, index) => normalizeDetailCard(row, index, item, normalizedAlarm));
 }
 
+function resolveAlarmSourceText(item, raw = {}) {
+  const source = pickAlarmSourceCode(item) || pickAlarmSourceCode(raw);
+  return resolveAlarmSourceLabel(source, t);
+}
+
 function normalizeDetailCard(row, index, item, normalizedAlarm) {
   const source = parseJsonObject(row) || {};
+  const raw = parseJsonObject(item.raw) || {};
   const title = String(
     pickFirst(source, [
       'title',
@@ -281,9 +288,7 @@ function normalizeDetailCard(row, index, item, normalizedAlarm) {
       'ruleName',
       'indicatorName',
       'name',
-    ]) ||
-    item.alarmSource ||
-    pickFirst(parseJsonObject(item.raw) || {}, ['alarmSource', 'source', 'eventSource']) || t('device.alarm.deviceAlarmDeviceAlarmDetail.699a7c')
+    ]) || resolveAlarmSourceText(item, raw) || t('device.alarm.deviceAlarmDeviceAlarmDetail.699a7c')
   );
   const timeValue = pickFirst(source, ['alarmTime', 'eventTime', 'time', 'createdDate', 'insertTime']) || normalizedAlarm.time;
   const triggerLabel = resolveTriggerLabel(source, item);
@@ -299,6 +304,7 @@ function normalizeDetailCard(row, index, item, normalizedAlarm) {
 }
 
 function resolveTriggerLabel(source, item) {
+  const raw = parseJsonObject(item?.raw) || {};
   return String(
     pickFirst(source, [
       'alarmTypeName',
@@ -310,7 +316,7 @@ function resolveTriggerLabel(source, item) {
       'pointAlarmType',
       'ruleTypeName',
     ]) ||
-    item.alarmSource ||
+    resolveAlarmSourceText(item, raw) ||
     item.level || t('device.alarm.deviceAlarmDeviceAlarmDetail.6bcd34')
   );
 }

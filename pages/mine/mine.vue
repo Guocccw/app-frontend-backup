@@ -291,9 +291,9 @@ const handleLogout = async () => {
   min-height: 100vh;
   background-color: #F4F5F7;
   position: relative;
+  box-sizing: border-box;
   padding-bottom: 40rpx;
   // font-family: "PingFang SC", sans-serif;
-  padding: 0 40rpx;
 
   .mine-dev-status-bar-mock {
     position: absolute;
@@ -313,8 +313,8 @@ const handleLogout = async () => {
     left: 0;
     width: 100%;
     height: 440rpx;
-    background: url('/static/image/mine/head_bg.png') no-repeat center center;
-    background-size: cover;
+    background: url('/static/image/mine/head_bg.png') no-repeat top center;
+    background-size: 100% auto;
     z-index: 0;
   }
 
@@ -325,8 +325,7 @@ const handleLogout = async () => {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 40rpx;
-    padding-top: calc(var(--status-bar-height) + 40rpx);
+    padding: calc(var(--status-bar-height, 0px) + 60rpx) 24rpx 40rpx;
 
     /* 上边距预留状态栏高度 */
 
@@ -369,16 +368,16 @@ const handleLogout = async () => {
   .banner-section {
     position: relative;
     z-index: 1;
-    margin: 20rpx auto 0;
-
+    margin: 20rpx 24rpx 0;
     height: 118rpx;
     border-radius: 16rpx;
-    background: linear-gradient(94deg, #3278EE 5.42%, #2D4AA7 51.38%);
+    background: url('/static/image/mine/training-exam-card-bg.png') no-repeat center center / 100% 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0 32rpx;
     box-sizing: border-box;
+    overflow: hidden;
     transition: opacity 0.2s ease;
 
     &.banner-section-active {
@@ -395,12 +394,15 @@ const handleLogout = async () => {
     .banner-left {
       display: flex;
       align-items: center;
+      flex: 1;
+      min-width: 0;
 
       .banner-title {
         font-family: "AlimamaShuHeiTi", sans-serif;
         font-size: 32rpx;
         font-weight: bold;
         letter-spacing: 2rpx;
+        flex-shrink: 0;
         background: linear-gradient(93deg, #FFE5D2 2.55%, #FFCDA9 61.25%);
         background-clip: text;
         -webkit-background-clip: text;
@@ -415,6 +417,9 @@ const handleLogout = async () => {
 
       .banner-subtitle {
         font-size: 24rpx;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
         background: linear-gradient(93deg, #FFE5D2 2.55%, #FFCDA9 61.25%);
         background-clip: text;
         -webkit-background-clip: text;
@@ -425,6 +430,7 @@ const handleLogout = async () => {
     .banner-score {
       font-size: 28rpx;
       font-weight: 500;
+      flex-shrink: 0;
       background: linear-gradient(93deg, #FFE5D2 2.55%, #FFCDA9 61.25%);
       background-clip: text;
       -webkit-background-clip: text;
@@ -436,11 +442,10 @@ const handleLogout = async () => {
   .grid-section {
     position: relative;
     z-index: 1;
-    margin: 32rpx auto;
-
+    margin: 24rpx 24rpx 0;
     background-color: #FFFFFF;
     border-radius: 24rpx;
-    padding: 40rpx 0 20rpx;
+    padding: 44rpx 0 12rpx;
     display: flex;
     flex-wrap: wrap;
 
@@ -460,7 +465,7 @@ const handleLogout = async () => {
       .grid-icon {
         width: 80rpx;
         height: 80rpx;
-        margin-bottom: 16rpx;
+        margin-bottom: 10rpx;
       }
 
       /* 与「全部课程」等 PNG 宫格同尺寸，扁平绿 + 白点缀 */
@@ -563,6 +568,7 @@ const handleLogout = async () => {
       .grid-text {
         color: #333333;
         font-size: 24rpx;
+        line-height: 34rpx;
       }
     }
   }
@@ -571,8 +577,7 @@ const handleLogout = async () => {
   .list-section {
     position: relative;
     z-index: 1;
-    margin: 0 auto;
-
+    margin: 24rpx 24rpx 0;
     background-color: #FFFFFF;
     border-radius: 24rpx;
     box-sizing: border-box;
@@ -653,7 +658,7 @@ const handleLogout = async () => {
   .footer-section {
     position: relative;
     z-index: 10;
-    padding: 40rpx 40rpx 60rpx 40rpx;
+    padding: 40rpx 40rpx 60rpx;
 
     .footer-btn {
       width: 100%;

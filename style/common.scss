@@ -1,7 +1,9 @@
 // 字体定义
 @font-face {
   font-family: 'AlimamaShuHeiTi';
-  src: url('/static/fonts/AlimamaShuHeiTi-Bold.woff2') format('woff2');
+  src:
+    url('/static/fonts/AlimamaShuHeiTi-Bold.woff2') format('woff2'),
+    url('/static/fonts/AlimamaShuHeiTi-Bold.ttf') format('truetype');
   font-weight: bold;
   font-style: normal;
 }

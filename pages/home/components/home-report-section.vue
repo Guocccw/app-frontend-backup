@@ -1,20 +1,12 @@
 <template>
   <view class="section-card section-card-plain report-section-card">
     <view class="report-tag">
-      <image
-        class="report-tag-bg"
-        src="/static/image/home/report-bg.png"
-        mode="scaleToFill"
-      ></image>
+      <image class="report-tag-bg" src="/static/image/home/report-bg.png" mode="scaleToFill"></image>
     </view>
     <view class="report-grid">
       <view class="report-item" v-for="item in reportList" :key="item.key" @click="onItemClick(item)">
         <view class="report-icon">
-          <image
-            class="report-icon-img"
-            :src="item.icon"
-            mode="aspectFit"
-          ></image>
+          <image class="report-icon-img" :src="item.icon" mode="aspectFit"></image>
         </view>
         <text class="report-text app-menu-grid-label">{{ item.label }}</text>
       </view>
@@ -44,12 +36,14 @@ const onItemClick = item => {
   background: $appLightBgColor;
   border-radius: 18rpx;
 }
+
 .section-card-plain {
   margin: 0;
   padding: 22rpx 20rpx;
   background: transparent;
   border-radius: 0;
 }
+
 .report-section-card {
   background: #fff;
   margin: 0 20rpx;
@@ -59,6 +53,7 @@ const onItemClick = item => {
   border-radius: 16rpx;
   box-shadow: 0 8rpx 20rpx 0 #0000000a;
 }
+
 .report-tag {
   position: relative;
   width: 144rpx;
@@ -67,6 +62,7 @@ const onItemClick = item => {
   align-items: center;
   justify-content: center;
 }
+
 .report-tag-bg {
   position: absolute;
   inset: 0;
@@ -74,32 +70,36 @@ const onItemClick = item => {
   height: 100%;
   border-radius: 12rpx 0 0 0;
 }
+
 .report-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
 }
+
 .report-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 16rpx;
 }
+
 .report-icon {
   width: 56rpx;
   height: 56rpx;
   border-radius: 8rpx;
-  border: 1rpx solid $borderLightColor;
   color: $textColor;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .report-icon-img {
   width: 100%;
   height: 100%;
   display: block;
 }
+
 .report-text {
-  margin-top: 10rpx;
   color: $selectColor;
   font-size: 24rpx;
   line-height: 28rpx;

@@ -1,5 +1,6 @@
 <template>
   <view class="home-page">
+    <view class="home-top-bar-wrap"></view>
     <!-- #ifdef H5 -->
     <view class="home-dev-status-bar-mock">
       <dev-status-bar-mock />
@@ -218,55 +219,6 @@ const loadDeskMenus = async () => {
     featureList.value = mapHomeCommonFeatures([], null);
     reportList.value = mapHomeReportItems();
   }
-
-  // TODO(test): 写死能源模块全部菜单用于本地测试，验证完成后删除
-  const TEST_ENERGY_MENUS = [
-    { menuNo: 'appEnergyOverview', label: t('system.homeFeatureEnergyOverview') },
-    { menuNo: 'appEnergyCompare', label: t('system.homeFeatureEnergyCompare') },
-    {
-      menuNo: 'appEnergyElectricityAnalysis',
-      label: t('system.homeFeatureEnergyElectricityAnalysis'),
-    },
-    { menuNo: 'appEnergyPeakValley', label: t('system.homeFeatureEnergyPeakValley') },
-    {
-      menuNo: 'appEnergyRunningReport',
-      label: t('system.homeFeatureEnergyRunningReport'),
-    },
-    {
-      menuNo: 'appEnergyClassPerformance',
-      label: t('system.homeFeatureEnergyClassPerformance'),
-    },
-    {
-      menuNo: 'appEnergyThermalAnalysis',
-      label: t('system.homeFeatureEnergyThermalAnalysis'),
-    },
-    { menuNo: 'appletEnergyPeakAvoidance', label: t('system.homeFeatureEnergyPeakAvoidance') },
-    {
-      menuNo: 'appDeviceAlarm',
-      label: t('system.homeFeatureDeviceAlarm'),
-    },
-    {
-      menuNo: 'appEquipmentLedger',
-      label: t('system.homeFeatureEquipmentLedger'),
-    },
-    // TODO(test): 设备巡检快捷入口，验证完成后删除
-    {
-      menuNo: 'appEquipmentInspectionTask',
-      label: t('device.repairFlowSourcePatrol'),
-    },
-  ];
-  const existingMenuNos = new Set(
-    featureList.value.map(item => item?.menuNo).filter(Boolean)
-  );
-  const testItems = TEST_ENERGY_MENUS.filter(
-    item => !existingMenuNos.has(item.menuNo)
-  ).map(item =>
-    enrichDeskMenuFeatureItem(
-      { key: `test-${item.menuNo}`, menuNo: item.menuNo, label: item.label },
-      t
-    )
-  );
-  featureList.value = [...testItems, ...featureList.value];
 };
 const onCommonFeatureAction = () => {
   uni.navigateTo({
@@ -871,10 +823,23 @@ onMounted(() => {
 .home-page {
   position: relative;
   height: calc(100vh - var(--window-bottom));
-  background: linear-gradient(180deg, #1f86f4 0%, #2f7ff7 18%, #eef3f7 34%, #eef3f7 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 400px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.home-top-bar-wrap {
+  background: linear-gradient(180deg, #1779FF 0%, #35E7FC 50%, #ffffff 100%);
+  width: 100%;
+  height: 600rpx;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .home-dev-status-bar-mock {
@@ -921,6 +886,7 @@ onMounted(() => {
   position: relative;
   border-radius: 32rpx 32rpx 0 0;
   background: #eef3f7;
+  height: calc(100vh - var(--status-bar-height, 0px) - 56px - 40px);
 }
 
 .page-bottom-space {

@@ -1,16 +1,27 @@
 <template>
   <view class="shift-handover-page">
-    <view class="page-header app-gradient-header">
-      <custom-nav-bar :title="pageTitle" tint-color="#ffffff" :blur="false" />
+    <view class="page-bg"></view>
 
-      <view class="line-selector" @tap="openLineSelector">
-        <text v-if="selectedPath.length" class="line-path">
-          <text v-if="selectedPathPrefix" class="line-path-prefix">{{ selectedPathPrefix }} › </text>
-          <text class="line-path-current">{{ selectedPathCurrent }}</text>
-        </text>
-        <text v-else class="line-placeholder">{{ t('system.shiftHandoverChooseLine') }}</text>
-        <uni-icons type="bottom" size="12" color="#ffffff"></uni-icons>
-      </view>
+    <view class="page-header">
+      <custom-nav-bar
+        bg-color="transparent"
+        tint-color="#111111"
+        :blur="false"
+        title-align="left"
+        body-padding-left="18rpx"
+        body-padding-right="24rpx"
+      >
+        <template #center>
+          <view class="line-selector" @tap.stop="openLineSelector">
+            <view v-if="selectedPath.length" class="line-path">
+              <text v-if="selectedPathPrefix" class="line-path-prefix">{{ selectedPathPrefix }}</text>
+              <text v-if="selectedPathPrefix" class="line-path-separator">›</text>
+              <text class="line-path-current">{{ selectedPathCurrent }}</text>
+            </view>
+            <text v-else class="line-placeholder">{{ t('system.shiftHandoverChooseLine') }}</text>
+          </view>
+        </template>
+      </custom-nav-bar>
     </view>
 
     <z-paging
@@ -26,7 +37,6 @@
       <view class="content">
         <shift-handover-overview-card
           :has-selected-line="hasSelectedLine"
-          :current-line-label="currentLineLabel"
           :summary-cards="summaryCards"
           @go-indicator="goIndicator"
         />
@@ -71,7 +81,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
@@ -83,7 +93,6 @@ import { useShiftHandoverData } from './composables/useShiftHandoverData.js';
 
 const { t } = useI18n();
 const pagingRef = ref(null);
-const pageTitle = computed(() => t('system.shiftHandoverTitle'));
 
 const {
   // 状态
@@ -101,7 +110,6 @@ const {
   hasSelectedLine,
   selectedPathPrefix,
   selectedPathCurrent,
-  currentLineLabel,
   summaryCards,
   currentPickerNodes,
   emptyActivityText,
@@ -156,16 +164,27 @@ onShow(() => {
 
 <style lang="scss" scoped>
 .shift-handover-page {
-  --shift-content-top: calc(var(--status-bar-height, 44px) + 166rpx);
-  --shift-header-height: calc(var(--status-bar-height, 44px) + 322rpx);
+  --shift-content-top: calc(var(--status-bar-height, 44px) + 78rpx);
+  --shift-header-height: calc(var(--status-bar-height, 44px) + 88rpx);
   --shift-page-gap: 24rpx;
   --shift-bottom-height: calc(112rpx + env(safe-area-inset-bottom));
   position: relative;
   min-height: 100vh;
-  background: #f5f5f5;
+  background: #f4f6fa;
   color: #2f2f2f;
   font-family: "PingFang SC", sans-serif;
   overflow: hidden;
+}
+
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 808rpx;
+  pointer-events: none;
+  background: linear-gradient(188deg, #1da2ff -2.12%, rgba(164, 222, 255, 0.6) 43.58%, rgba(255, 255, 255, 0) 83.03%);
 }
 
 .page-header {
@@ -175,39 +194,62 @@ onShow(() => {
   top: 0;
   z-index: 20;
   height: var(--shift-header-height);
+  background: transparent;
 }
 
 .line-selector {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  justify-content: flex-start;
+  width: 100%;
   min-width: 0;
-  margin: 8rpx var(--shift-page-gap) 0;
-  color: #ffffff;
+  color: #111111;
 }
 
-.line-path,
+.line-path {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  width: 100%;
+  color: #111111;
+  font-size: 28rpx;
+  font-weight: 400;
+  line-height: 40rpx;
+}
+
 .line-placeholder {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #ffffff;
+  color: #111111;
   font-size: 28rpx;
   font-weight: 400;
-  line-height: 36rpx;
+  line-height: 40rpx;
 }
 
 .line-path-prefix {
-  opacity: 0.9;
+  min-width: 0;
+  max-width: 430rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line-path-separator {
+  flex: 0 0 auto;
+  color: #202631;
 }
 
 .line-path-current {
-  color: #ffffff;
-}
-
-.line-placeholder {
-  opacity: 0.78;
+  flex: 0 0 auto;
+  max-width: 180rpx;
+  overflow: hidden;
+  color: #111111;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .page-scroll {

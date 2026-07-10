@@ -20,30 +20,36 @@
       </view>
       <view class="main-metrics">
         <view class="metric-item" v-for="item in mainMetrics" :key="item.key">
-          <text class="metric-label">{{ resolveMetricLabel(item) }}</text>
-          <text class="metric-value">{{ item.value }}</text>
+          <view class="metric-label">{{ resolveMetricLabel(item) }}</view>
+          <view class="metric-value">{{ item.value }}</view>
         </view>
       </view>
 
       <view class="extra-metrics-wrap">
         <view class="extra-metrics">
-          <view class="extra-item" v-for="item in extraMetrics" :key="item.key">
-            <text class="extra-label">{{ resolveMetricLabel(item) }}</text>
-            <text class="extra-value">{{ item.value }}</text>
+          <view
+            class="extra-row"
+            v-for="(row, rowIndex) in extraMetricRows"
+            :key="rowIndex"
+          >
+            <view class="extra-item" v-for="item in row" :key="item.key">
+              <view class="extra-label">{{ resolveMetricLabel(item) }}</view>
+              <view class="extra-value">{{ item.value }}</view>
+            </view>
           </view>
         </view>
       </view>
     </view>
-
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { $t } from '@/locale';
 
 const emit = defineEmits(['open-dashboard-drawer']);
 
-defineProps({
+const props = defineProps({
   dashboardTitle: {
     type: String,
     default: '',
@@ -56,6 +62,15 @@ defineProps({
     type: Array,
     default: () => [],
   },
+});
+
+const extraMetricRows = computed(() => {
+  const rows = [];
+  const list = Array.isArray(props.extraMetrics) ? props.extraMetrics : [];
+  for (let i = 0; i < list.length; i += 2) {
+    rows.push(list.slice(i, i + 2));
+  }
+  return rows;
 });
 
 const onOpenDashboardDrawer = () => {
@@ -71,45 +86,49 @@ const resolveMetricLabel = item => {
 .top-hero {
   position: relative;
   z-index: 1;
-  padding: 12rpx 0 14rpx;
   flex: none;
 }
+
 .dashboard-card {
   border-radius: 24rpx;
   width: 100%;
   height: auto;
   max-height: 560rpx;
   min-height: 0;
-  padding: 20rpx 50rpx 100rpx;
+  padding: 22rpx 50rpx 130rpx;
   overflow: hidden;
   box-sizing: border-box;
   background-image: url('/static/image/home/dashboard-bg.png');
-  background-size: 100% auto;
+  background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
-  background-color: #1f86f4;
 }
+
 .dashboard-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+
 .dashboard-title-group {
   display: flex;
   align-items: center;
   gap: 8rpx;
 }
+
 .dashboard-robot {
   width: 80rpx;
   height: 80rpx;
   flex-shrink: 0;
 }
+
 .title-wrap {
   display: flex;
   align-items: center;
   gap: 8rpx;
   cursor: pointer;
 }
+
 .title-text {
   color: $appLightBgColor;
   font-size: 30rpx;
@@ -117,10 +136,12 @@ const resolveMetricLabel = item => {
   letter-spacing: -1rpx;
   font-family: 'DingTalk JinBuTi';
 }
+
 .title-arrow {
   color: $appLightBgColor;
   font-size: 24rpx;
 }
+
 .view-more {
   color: #ffffff;
   font-size: 24rpx;
@@ -133,26 +154,33 @@ const resolveMetricLabel = item => {
   gap: 2rpx;
   opacity: 0.7;
 }
+
 .main-metrics {
   margin-top: 20rpx;
   display: flex;
   align-items: flex-start;
+  min-height: 92rpx;
 }
+
 .metric-item {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
+
 .metric-item:nth-child(1) {
   text-align: left;
 }
+
 .metric-item:nth-child(2) {
   text-align: center;
 }
+
 .metric-item:nth-child(3) {
   text-align: right;
 }
+
 .metric-label {
   color: #ffffff;
   font-size: 24rpx;
@@ -161,56 +189,73 @@ const resolveMetricLabel = item => {
   opacity: 0.8;
   display: block;
 }
+
 .metric-value {
-  margin-top: 10rpx;
+  margin-top: 8rpx;
   color: $appLightBgColor;
-  font-size: 40rpx;
+  font-size: 38rpx;
   font-weight: 600;
   font-family: 'DIN';
   white-space: nowrap;
   line-height: 44rpx;
   display: block;
 }
+
 .extra-metrics-wrap {
   overflow: visible;
   opacity: 1;
 }
+
 .extra-metrics {
-  margin-top: 60rpx;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 36rpx;
-  row-gap: 42rpx;
-}
-.extra-item {
+  // App 端展开指标使用显式行结构，避免 grid/flex-wrap 高度差异导致上下叠加。
+  margin-top: 34rpx;
   display: flex;
-  flex-direction: row;
-  gap: 24rpx;
+  flex-direction: column;
+}
+
+.extra-row {
+  min-height: 30rpx;
+  margin-bottom: 18rpx;
+  display: flex;
   align-items: center;
 }
-.extra-item:nth-child(odd) {
-  justify-self: start;
-  justify-content: flex-start;
-  text-align: left;
+
+.extra-row:last-child {
+  margin-bottom: 0;
 }
-.extra-item:nth-child(even) {
-  justify-self: end;
-  justify-content: flex-end;
-  text-align: right;
+
+.extra-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-right: 18rpx;
 }
+
+.extra-item + .extra-item {
+  padding-right: 0;
+  padding-left: 18rpx;
+}
+
 .extra-label {
   color: rgba(255, 255, 255, 0.75);
-  font-size: 24rpx;
-  line-height: 30rpx;
+  font-size: 22rpx;
+  line-height: 28rpx;
   white-space: nowrap;
-  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
 .extra-value {
-  margin-top: 2rpx;
   color: $appLightBgColor;
-  font-size: 28rpx;
-  line-height: 32rpx;
+  font-size: 26rpx;
+  line-height: 30rpx;
   font-weight: 500;
-  display: block;
+  white-space: nowrap;
+  flex: 0 0 100rpx;
+  text-align: right;
 }
 </style>
