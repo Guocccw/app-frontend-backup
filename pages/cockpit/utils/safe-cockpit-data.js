@@ -1,15 +1,23 @@
 import { $t } from '@/locale/index.js';
+import { COCKPIT_DEFAULT_DATE } from './cockpit-date.js';
 // import { API } from '@/api/index.js';
 
+/** mock 演示用：按日期偏移数值，接接口后可删 */
+function dateSeed(dateStr) {
+  const match = String(dateStr || '').match(/-(\d{2})$/);
+  return match ? Number(match[1]) : Number(COCKPIT_DEFAULT_DATE.slice(-2));
+}
+
 /** 安全驾驶舱整页 mock（高保真数据） */
-function buildMockSafeCockpitData() {
+function buildMockSafeCockpitData(selectedDate) {
+  const seed = dateSeed(selectedDate);
   return {
     riskSummary: $t('cockpit.safetyRiskSummaryMock'),
     todayOverview: {
-      pendingHazard: 12,
-      dangerousWorkCount: 3,
-      algorithmAlarmCount: 87,
-      completedActivityCount: 6,
+      pendingHazard: 10 + seed,
+      dangerousWorkCount: (seed % 5) + 1,
+      algorithmAlarmCount: 80 + seed,
+      completedActivityCount: 4 + (seed % 3),
     },
     monthlyWorkStat: [
       { key: 'hazardRectify', label: $t('cockpit.safetyMonthlyHazardRectify'), value: 20 },
@@ -104,8 +112,9 @@ export function createEmptySafeCockpitData() {
 }
 
 /** 加载安全驾驶舱整页数据 */
-export async function loadSafeCockpitPageData() {
-  // const res = await API.safety.getSafeCockpitOverview();
+export async function loadSafeCockpitPageData(options = {}) {
+  const selectedDate = options.selectedDate || COCKPIT_DEFAULT_DATE;
+  // const res = await API.safety.getSafeCockpitOverview({ date: selectedDate });
   // return normalizeSafeCockpitData(res);
-  return buildMockSafeCockpitData();
+  return buildMockSafeCockpitData(selectedDate);
 }

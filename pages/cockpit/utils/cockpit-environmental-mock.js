@@ -1,3 +1,5 @@
+import { COCKPIT_DEFAULT_DATE } from './cockpit-date.js';
+
 /** 环保管理驾驶舱演示数据，与 UI 稿数值一致，后续可替换为真实接口 */
 
 const CHART_TIME_CATEGORIES = [
@@ -30,13 +32,13 @@ const createStatPair = (key, titleKey, average, minimum) => ({
   ],
 });
 
-export const ENVIRONMENTAL_DEFAULT_DATE = '2026-06-12';
+export const ENVIRONMENTAL_DEFAULT_DATE = COCKPIT_DEFAULT_DATE;
 
 /** 环保驾驶舱日期展示：yyyy-MM-dd */
 export function formatEnvironmentalDate(timestamp) {
   const d = new Date(Number(timestamp));
   if (Number.isNaN(d.getTime())) {
-    return ENVIRONMENTAL_DEFAULT_DATE;
+    return COCKPIT_DEFAULT_DATE;
   }
   const pad = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

@@ -26,20 +26,31 @@ import SafeHazardInspectionCard from './safe/safe-hazard-inspection-card.vue';
 import SafeDangerousWorkCard from './safe/safe-dangerous-work-card.vue';
 import SafeAlgorithmAlarmCard from './safe/safe-algorithm-alarm-card.vue';
 import SafeAlarmTrendCard from './safe/safe-alarm-trend-card.vue';
+import { COCKPIT_DEFAULT_DATE } from '../utils/cockpit-date.js';
 import {
   createEmptySafeCockpitData,
   loadSafeCockpitPageData,
 } from '../utils/safe-cockpit-data.js';
+
+const props = defineProps({
+  /** 与 header 日期同步，供 onMounted 首次加载使用 */
+  selectedDate: {
+    type: String,
+    default: COCKPIT_DEFAULT_DATE,
+  },
+});
 
 const { t } = useI18n();
 
 const pageLoading = ref(false);
 const pageData = ref(createEmptySafeCockpitData());
 
-async function loadPageData() {
+/** 首次挂载走 onMounted；产线/日期变更由父页 activeViewRef.init 调用 */
+async function init(options = {}) {
+  const selectedDate = options.selectedDate || props.selectedDate;
   pageLoading.value = true;
   try {
-    pageData.value = await loadSafeCockpitPageData();
+    pageData.value = await loadSafeCockpitPageData({ selectedDate });
   } catch (error) {
     console.error('[安全驾驶舱] 加载失败:', error);
     pageData.value = createEmptySafeCockpitData();
@@ -53,8 +64,10 @@ async function loadPageData() {
 }
 
 onMounted(() => {
-  loadPageData();
+  init();
 });
+
+defineExpose({ init });
 </script>
 
 <style lang="scss" scoped>
