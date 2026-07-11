@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n';
+import upI18n from '@/uni_modules/uview-plus/libs/i18n/index.js';
 
 import zhCNCommon from './modules/zh-CN/common.json';
 import zhCNMenu from './modules/zh-CN/menu.json';
@@ -131,7 +132,11 @@ export function applyLanguageId(languageId) {
     return;
   }
   i18n.global.locale.value = locale;
-  // 同步 uni-app locale，使 uview-plus 等组件的内置文本跟随切换
+  // 同步 uview-plus 组件的 i18n locale（picker 确定/取消按钮等）
+  try {
+    upI18n.settings.lang = locale === 'zh-CN' ? 'zh-Hans' : 'en';
+  } catch (e) {}
+  // 同步 uni-app locale
   try {
     uni.setLocale(locale === 'zh-CN' ? 'zh-Hans' : 'en');
   } catch (e) {}
