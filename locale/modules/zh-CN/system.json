@@ -482,5 +482,10 @@
   "system.abnormalReportConfirmDelete": "确认删除",
   "system.abnormalReportDeleteConfirmMsg": "确定要删除该异常填报记录吗？",
   "system.abnormalReportDeleting": "删除中",
-  "system.abnormalReportDeleteFail": "删除失败"
+  "system.abnormalReportDeleteFail": "删除失败",
+  "system.loginFailed": "登录失败",
+  "system.todoPageNotReady": "页面暂未接入",
+  "system.todoParamMissing": "待办参数缺失",
+  "system.todoLoading": "加载中",
+  "system.todoOpenFailed": "打开失败"
 }

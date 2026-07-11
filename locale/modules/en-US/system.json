@@ -476,11 +476,16 @@
   "system.shiftProductionIndicatorPreviousShift": "Previous shift",
   "system.shiftProductionIndicatorBest30": "Best in 30 days",
   "system.shiftProductionIndicatorCurrent": "Current",
-  "system.abnormalReportHazardNo": "隐患单号",
-  "system.abnormalReportHandled": "现场已处理",
-  "system.abnormalReportDesc": "异常描述/停机说明",
-  "system.abnormalReportConfirmDelete": "确认删除",
-  "system.abnormalReportDeleteConfirmMsg": "确定要删除该异常填报记录吗？",
-  "system.abnormalReportDeleting": "删除中",
-  "system.abnormalReportDeleteFail": "Delete failed"
+  "system.abnormalReportHazardNo": "Hazard Ticket No.",
+  "system.abnormalReportHandled": "Handled on site",
+  "system.abnormalReportDesc": "Abnormal Description / Stop Description",
+  "system.abnormalReportConfirmDelete": "Confirm Delete",
+  "system.abnormalReportDeleteConfirmMsg": "Are you sure you want to delete this abnormal report record?",
+  "system.abnormalReportDeleting": "Deleting",
+  "system.abnormalReportDeleteFail": "Delete failed",
+  "system.loginFailed": "Login failed",
+  "system.todoPageNotReady": "Page not available yet",
+  "system.todoParamMissing": "Todo parameters missing",
+  "system.todoLoading": "Loading",
+  "system.todoOpenFailed": "Failed to open"
 }

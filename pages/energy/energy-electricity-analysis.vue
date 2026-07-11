@@ -289,7 +289,7 @@ const openFilterPage = () => {
     endDate: endDate.value
   });
   uni.navigateTo({
-    url: `/pages/production/production-panel-query?stateKey=${encodeURIComponent(stateKey)}&title=${encodeURIComponent('筛选')}&periodLabel=${encodeURIComponent('时间')}&rangeLabel=${encodeURIComponent('时间区间')}`,
+    url: `/pages/production/production-panel-query?stateKey=${encodeURIComponent(stateKey)}&title=${encodeURIComponent(t('energy.filterTitle'))}&periodLabel=${encodeURIComponent(t('energy.filterTimeLabel'))}&rangeLabel=${encodeURIComponent(t('energy.filterTimeRange'))}`,
     success: res => {
       res.eventChannel.on('confirm', payload => {
         applyFilterResult(payload);

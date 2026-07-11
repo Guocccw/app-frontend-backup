@@ -147,7 +147,7 @@ const openUrl = (url) => {
     success: () => {
       needRefreshOnShow.value = true;
     },
-    fail: () => uni.showToast({ title: '页面暂未接入', icon: 'none' }),
+    fail: () => uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' }),
   });
 };
 
@@ -197,7 +197,7 @@ const navigateBugReport = (bizData, activeTab) => {
 };
 
 const navigateHiddenDangerMgt = async () => {
-  uni.showToast({ title: '页面暂未接入', icon: 'none' });
+  uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' });
 };
 
 const navigateByBusiness = async (bizData, activeTab) => {
@@ -213,7 +213,7 @@ const navigateByBusiness = async (bizData, activeTab) => {
     await navigateHiddenDangerMgt(bizData);
     return;
   }
-  uni.showToast({ title: '页面暂未接入', icon: 'none' });
+  uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' });
 };
 
 // z-paging 分页查询：后端 page 从 0 起，z-paging pageNo 从 1 起
@@ -253,11 +253,11 @@ const handleCardClick = async (item) => {
   const processInstId = raw.processInstanceId || raw.processInstId || raw.procInsId;
   const taskId = raw.taskId || item?.id;
   if (!processInstId || !taskId) {
-    uni.showToast({ title: '待办参数缺失', icon: 'none' });
+    uni.showToast({ title: t('system.todoParamMissing'), icon: 'none' });
     return;
   }
   opening.value = true;
-  uni.showLoading({ title: '加载中', mask: true });
+  uni.showLoading({ title: t('system.todoLoading'), mask: true });
   try {
     const wfData = getResponseData(await API.todo.getFormVariable({ processInstId, taskId }));
     if (!wfData) return;
@@ -277,7 +277,7 @@ const handleCardClick = async (item) => {
     await navigateByBusiness(bizData, tabs.value[currentTab.value]?.wfKey);
   } catch (error) {
     console.error('打开待办失败:', error);
-    uni.showToast({ title: '打开失败', icon: 'none' });
+    uni.showToast({ title: t('system.todoOpenFailed'), icon: 'none' });
   } finally {
     uni.hideLoading();
     opening.value = false;

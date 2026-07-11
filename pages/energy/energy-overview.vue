@@ -103,7 +103,12 @@ const currentMediumId = ref('');
 
 // 时间相关
 const currentDate = ref('');
-const timeTabs = ['日', '周', '月', '年'];
+const timeTabs = computed(() => [
+  t('energy.overviewTabDay'),
+  t('energy.overviewTabWeek'),
+  t('energy.overviewTabMonth'),
+  t('energy.overviewTabYear')
+]);
 const activeTab = ref(0);
 const currentDatetime = ref(0);
 const sourceSpanCode = ref('DAY');

@@ -308,7 +308,7 @@ const doLogin = (accountName, force = false) => {
         });
       } else {
         uni.hideLoading();
-        showToast(firstErr?.errmsg || err?.message || '登录失败', 'error');
+        showToast(firstErr?.errmsg || err?.message || t('system.loginFailed'), 'error');
       }
     });
 };
@@ -375,7 +375,7 @@ const handleLogin = async () => {
     }
   } catch (err) {
     uni.hideLoading();
-    showToast(err?.message || '登录失败', 'error');
+    showToast(err?.message || t('system.loginFailed'), 'error');
   }
 };
 

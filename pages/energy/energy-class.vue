@@ -91,7 +91,7 @@ const currentDeptName = ref('');
 const currentDeptId = ref('');
 const currentDate = ref('');
 const activeTab = ref(1);
-const timeTabs = ['日', '月'];
+const timeTabs = computed(() => [t('energy.classTabDay'), t('energy.classTabMonth')]);
 const deptColumns = ref([[]]);
 const dateColumns = ref([[], []]);
 const areaList = ref([]);
@@ -242,7 +242,7 @@ const onDateRangeChange = (type) => {
   } else if (type === 'month') {
     currentDate.value = `${year}-${String(month).padStart(2, '0')}`;
   } else if (type === 'year') {
-    currentDate.value = `${year}年`;
+    currentDate.value = t('energy.dateTextYear', { year });
   }
 
   loadTeamPerformance();
@@ -269,7 +269,7 @@ const updateCurrentProjectChart = () => {
 
 const onFloatImageClick = () => {
   uni.showToast({
-    title: '帆软报表待引入',
+    title: t('energy.classFanRuanPending'),
     icon: 'none'
   });
 };

@@ -19,8 +19,8 @@
         <text class="month-select__arrow">⌄</text>
       </view>
       <view class="unit-switch">
-        <view class="unit-switch__item" :class="{ active: dateType === 'MONTH' }" @click="changeDateType('MONTH')">月</view>
-        <view class="unit-switch__item" :class="{ active: dateType === 'YEAR' }" @click="changeDateType('YEAR')">年</view>
+        <view class="unit-switch__item" :class="{ active: dateType === 'MONTH' }" @click="changeDateType('MONTH')">{{ $t('energy.granMonthShort') }}</view>
+        <view class="unit-switch__item" :class="{ active: dateType === 'YEAR' }" @click="changeDateType('YEAR')">{{ $t('energy.granYearShort') }}</view>
       </view>
     </view>
 
@@ -136,10 +136,10 @@ function normalizeCard(node) {
   const obj = node.data?.obj || {}
   const total = Number(rate.runningTime) > 0 ? Number(rate.runningTime) : 0
   const parts = [
-    makePart('peak', '峰', rate.peakRunningTime, total, '#FA5C5C', '#ffdada'),
-    makePart('tip', '尖', rate.tipRunningTime, total, '#FF9F43', '#ffe5cc'),
-    makePart('valley', '谷', rate.valleyRunningTime, total, '#6E63E6', '#ece9ff'),
-    makePart('level', '平', rate.levelRunningTime, total, '#5A86F7', '#e4edff'),
+    makePart('peak', t('energy.periodPeak'), rate.peakRunningTime, total, '#FA5C5C', '#ffdada'),
+    makePart('tip', t('energy.periodTip'), rate.tipRunningTime, total, '#FF9F43', '#ffe5cc'),
+    makePart('valley', t('energy.periodValley'), rate.valleyRunningTime, total, '#6E63E6', '#ece9ff'),
+    makePart('level', t('energy.periodFlat'), rate.levelRunningTime, total, '#5A86F7', '#e4edff'),
   ]
   return {
     id: String(node.id || obj.id || ''),
@@ -184,8 +184,8 @@ function formatDuration(value) {
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
-  if (hours > 0) return `${hours}小时${minutes}分钟`
-  return `${minutes}分钟`
+  if (hours > 0) return `${hours}${t('energy.peakAvoidHour')}${minutes}${t('energy.peakAvoidMinute')}`
+  return `${minutes}${t('energy.peakAvoidMinute')}`
 }
 
 function pickFirst(source, keys) {
@@ -247,8 +247,8 @@ function buildDetailPayload(item) {
     date: getQueryDate(),
     gran: dateType.value,
     dateText: dateType.value === 'YEAR'
-      ? `${selectedDate.value.getFullYear()}年`
-      : `${selectedDate.value.getFullYear()}年${selectedDate.value.getMonth() + 1}月`,
+      ? t('energy.dateTextYear', { year: selectedDate.value.getFullYear() })
+      : t('energy.dateTextYearMonth', { year: selectedDate.value.getFullYear(), month: selectedDate.value.getMonth() + 1 }),
   }
 }
 

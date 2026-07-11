@@ -80,7 +80,7 @@ const detailGroups = computed(() => [
     ],
   },
   {
-    title: '谷',
+    title: t('energy.periodValley'),
     rows: [
       { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.valleyCalendarDuration) },
       { label: t('energy.peakAvoidDetailRunDuration'), value: formatDuration(rate.value.valleyRunningTime) },
@@ -88,7 +88,7 @@ const detailGroups = computed(() => [
     ],
   },
   {
-    title: '平',
+    title: t('energy.periodFlat'),
     rows: [
       { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.levelCalendarDuration) },
       { label: t('energy.peakAvoidDetailRunDuration'), value: formatDuration(rate.value.levelRunningTime) },

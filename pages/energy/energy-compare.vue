@@ -28,7 +28,7 @@
           <view class="stat-item__label">
             <image v-if="item.icon" class="stat-item__icon" :src="item.icon" mode="aspectFit" />
             <view v-else class="stat-item__icon stat-item__icon--empty" :style="{ background: item.color }">!</view>
-            <text>{{ item.level }}级</text>
+            <text>{{ item.level }}{{ $t('energy.compareLevelSuffix') }}</text>
           </view>
           <text class="stat-item__value">{{ item.value }}</text>
         </view>
@@ -128,7 +128,12 @@ const dateColumns = computed(() => {
 })
 
 // 周期tabs
-const periodTabs = ['昨日', '今日', '本月', '本年']
+const periodTabs = computed(() => [
+  t('energy.compareTabYesterday'),
+  t('energy.compareTabToday'),
+  t('energy.compareTabThisMonth'),
+  t('energy.compareTabThisYear')
+])
 const activePeriod = ref(1) // 默认今日
 
 // 统计数据
