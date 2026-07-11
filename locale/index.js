@@ -131,6 +131,10 @@ export function applyLanguageId(languageId) {
     return;
   }
   i18n.global.locale.value = locale;
+  // 同步 uni-app locale，使 uview-plus 等组件的内置文本跟随切换
+  try {
+    uni.setLocale(locale === 'zh-CN' ? 'zh-Hans' : 'en');
+  } catch (e) {}
   try {
     uni.setStorageSync(LANGUAGE_ID_STORAGE_KEY, languageId);
   } catch (e) {
