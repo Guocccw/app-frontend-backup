@@ -39,6 +39,23 @@ const languageIdToLocale = {
   en_US: 'en-US',
 };
 
+function getUviewPlusLocale(locale) {
+  return locale === 'zh-CN' ? 'zh-Hans' : 'en';
+}
+
+function syncRuntimeLocale(locale) {
+  const uviewPlusLocale = getUviewPlusLocale(locale);
+  try {
+    upI18n.settings.lang = uviewPlusLocale;
+  } catch (e) {}
+  try {
+    uni.setLocale(uviewPlusLocale);
+  } catch (e) {}
+}
+
+const storedLanguageId = getStoredLanguageId();
+const initialLocale = languageIdToLocale[storedLanguageId] || 'zh-CN';
+
 const zhCN = {
   ...zhCNCommon,
   ...zhCNMenu,
@@ -89,11 +106,14 @@ const TAB_BAR_LABEL_KEYS = [
 
 const i18n = createI18n({
   legacy: false,
-  locale: languageIdToLocale[getStoredLanguageId()] || 'zh-CN',
-  fallbackLocale: languageIdToLocale[getStoredLanguageId()] || 'zh-CN',
+  locale: initialLocale,
+  fallbackLocale: initialLocale,
   messages,
   globalInjection: true,
 });
+
+// uview-plus 在 install 时会 eager import 组件，默认文案会在这里先算一次。
+syncRuntimeLocale(initialLocale);
 
 export const $t = (key, values) => {
   return i18n.global.t(key, values);
@@ -132,14 +152,8 @@ export function applyLanguageId(languageId) {
     return;
   }
   i18n.global.locale.value = locale;
-  // 同步 uview-plus 组件的 i18n locale（picker 确定/取消按钮等）
-  try {
-    upI18n.settings.lang = locale === 'zh-CN' ? 'zh-Hans' : 'en';
-  } catch (e) {}
-  // 同步 uni-app locale
-  try {
-    uni.setLocale(locale === 'zh-CN' ? 'zh-Hans' : 'en');
-  } catch (e) {}
+  // 同步 uview-plus / uni-app locale（picker 确定/取消按钮等）
+  syncRuntimeLocale(locale);
   try {
     uni.setStorageSync(LANGUAGE_ID_STORAGE_KEY, languageId);
   } catch (e) {
