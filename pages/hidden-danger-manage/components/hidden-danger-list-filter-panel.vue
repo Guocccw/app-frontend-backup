@@ -26,7 +26,7 @@
         @click="$emit('reset')"
       >
         <text class="hd-filter-btn-reset-txt">{{
-          $t('ehs.hiddenDanger.listFilterReset')
+          $t('common.reset')
         }}</text>
       </view>
       <view

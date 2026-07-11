@@ -141,7 +141,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -153,6 +153,8 @@ import {
 	mapExamArchiveItem,
 	mapTrainArchiveItem,
 } from '@/utils/training-archives.js';
+
+const { t } = useI18n();
 
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
@@ -171,8 +173,8 @@ const pageSize = ARCHIVE_PAGE_SIZE;
 
 const searchPlaceholder = computed(() =>
 	activeTab.value === 'train'
-		? $t('trainingRecords.searchTrainPh')
-		: $t('trainingRecords.searchExamPh')
+		? t('trainingRecords.searchTrainPh')
+		: t('trainingRecords.searchExamPh')
 );
 
 function buildListRequest(pageNo, pageSizeParam, tab) {
@@ -236,7 +238,7 @@ async function queryTrainList(pageNo, pageSizeParam) {
 		const total = res.pageable?.totalElements ?? -1;
 		completePaging(trainPagingRef, rows, total);
 	} catch (e) {
-		uni.showToast({ title: $t('trainingRecords.trainListLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('trainingRecords.trainListLoadFail'), icon: 'none' });
 		trainPagingRef.value?.complete(false);
 	}
 }
@@ -258,7 +260,7 @@ async function queryExamList(pageNo, pageSizeParam) {
 		const total = res.pageable?.totalElements ?? -1;
 		completePaging(examPagingRef, rows, total);
 	} catch (e) {
-		uni.showToast({ title: $t('trainingRecords.examListLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('trainingRecords.examListLoadFail'), icon: 'none' });
 		examPagingRef.value?.complete(false);
 	}
 }
@@ -271,7 +273,7 @@ const fetchArchivesOverView = async () => {
 			topData.value = res.data || {};
 		}
 	} catch (e) {
-		uni.showToast({ title: $t('trainingRecords.statsLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('trainingRecords.statsLoadFail'), icon: 'none' });
 	}
 };
 

@@ -9,7 +9,7 @@
     <template v-else>
       <equipment-detail-kv-card v-for="item in list" :key="item.id" :title="item.title" :rows="item.rows" />
       <view v-if="!list.length && finished" class="dd-empty-wrap">
-        <u-empty mode="list" :text="$t('device.detail.emptyList')" margin-top="40" />
+        <u-empty mode="list" :text="$t('common.noData')" margin-top="40" />
       </view>
 
       <!-- 下拉刷新loading -->

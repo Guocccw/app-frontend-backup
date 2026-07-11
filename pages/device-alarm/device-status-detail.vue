@@ -3,7 +3,7 @@
     <view class="status-detail-bg" />
     <view class="status-detail-header app-gradient-header">
       <custom-nav-bar
-        :title="$t('device.alarm.deviceAlarmDeviceStatusDetail.2c89c9')"
+        :title="$t('device.alarmStatusDetailTitle')"
         :show-back="true"
         bg-color="transparent"
         tint-color="#111111"
@@ -13,7 +13,7 @@
         body-padding-right="24rpx"
       >
         <template #center>
-          <text class="status-detail-nav-title">{{ $t('device.alarm.deviceAlarmDeviceStatusDetail.2c89c9') }}</text>
+          <text class="status-detail-nav-title">{{ $t('device.alarmStatusDetailTitle') }}</text>
         </template>
         <template #right>
           <view
@@ -37,7 +37,7 @@
         >
           <u-icon name="search" size="34rpx" color="#999999" />
           <text class="status-detail-search__text" :class="{ 'status-detail-search__text--placeholder': !currentNode.name }">
-            {{ currentNode.name || $t('device.taskStatSelectObject') }}
+            {{ currentNode.name || $t('common.selectObject') }}
           </text>
           <view v-if="currentNode.id" class="status-detail-search__clear" @click.stop="clearObjectFilter">
             <u-icon name="close-circle" size="28rpx" color="#b5b5b5" />
@@ -68,7 +68,7 @@
         :fixed="false"
         :auto="false"
         :default-page-size="PAGE_SIZE"
-        :empty-view-text="$t('device.alarm.deviceAlarmDeviceStatusDetail.c72aab')"
+        :empty-view-text="$t('device.alarmStatusDetailEmpty')"
         :empty-view-center="false"
         :empty-view-style="emptyViewStyle"
         :empty-view-img-style="emptyViewImgStyle"
@@ -77,8 +77,8 @@
       >
         <view class="status-detail-list">
           <view v-if="listLoadError && !deviceRows.length" class="status-detail-empty">
-            <text class="status-detail-error">{{ listErrorMessage || $t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7') }}</text>
-            <text class="status-detail-retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a') }}</text>
+            <text class="status-detail-error">{{ listErrorMessage || $t('device.alarmStatusDetailLoadFail') }}</text>
+            <text class="status-detail-retry" @click="reloadList">{{ $t('device.alarmRetry') }}</text>
           </view>
 
           <view
@@ -105,7 +105,7 @@
 
     <custom-date-single-picker
       v-model:show="showDatePicker"
-      :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')"
+      :title="$t('device.alarmSelectDate')"
       :type="dateSelection.type"
       :date="dateSelection.date"
       min-date="2020-01-01"
@@ -142,18 +142,18 @@ const emptyViewTitleStyle = {
 
 const STATUS_ORDER = ['NORMAL', 'WARNING', 'ALARM', 'STOP'];
 const statusTabs = [
-  { key: 'ALL', label: t('device.all') },
-  { key: 'NORMAL', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00') },
-  { key: 'WARNING', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0') },
+  { key: 'ALL', label: t('common.all') },
+  { key: 'NORMAL', label: t('common.normal') },
+  { key: 'WARNING', label: t('device.alarmWarning') },
   { key: 'ALARM', label: t('device.taskStatTabAlarm') },
-  { key: 'STOP', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480') },
+  { key: 'STOP', label: t('device.alarmShutdown') },
 ];
 
 const STATUS_META = {
-  NORMAL: { label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), severity: 0 },
-  WARNING: { label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), severity: 1 },
+  NORMAL: { label: t('common.normal'), severity: 0 },
+  WARNING: { label: t('device.alarmWarning'), severity: 1 },
   ALARM: { label: t('device.taskStatTabAlarm'), severity: 2 },
-  STOP: { label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), severity: 3 },
+  STOP: { label: t('device.alarmShutdown'), severity: 3 },
 };
 
 const userStore = userInfoStore();
@@ -241,7 +241,7 @@ function buildRequestParams(status, pageNo, pageSize) {
 function openObjectSelector() {
   const org = getOrgNode();
   if (!org.id) {
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -331,14 +331,14 @@ function getDateRangeBySelection(type, dateText) {
 }
 
 function handleFabClick() {
-  uni.showToast({ title: t('device.alarm.deviceAlarmDeviceStatusDetail.9a969e'), icon: 'none' });
+  uni.showToast({ title: t('device.alarmStatusDetailNewFeature'), icon: 'none' });
 }
 
 async function queryList(pageNo, pageSize) {
   const org = getOrgNode();
   if (!org.id) {
     listLoadError.value = true;
-    listErrorMessage.value = t('device.repairTaskOrgMissing');
+    listErrorMessage.value = t('common.orgMissing');
     pagingRef.value?.complete(false);
     return;
   }
@@ -359,8 +359,8 @@ async function queryList(pageNo, pageSize) {
     if (currentSeq !== requestSeq) return;
     console.error('[设备状态明细] 列表加载失败:', error);
     listLoadError.value = true;
-    listErrorMessage.value = t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7');
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceStatusDetail.95fdc7'), icon: 'none' });
+    listErrorMessage.value = t('device.alarmStatusDetailLoadFail');
+    uni.showToast({ title: t('device.alarmStatusDetailLoadFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }

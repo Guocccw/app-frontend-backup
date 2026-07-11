@@ -40,7 +40,7 @@
                   'ar-field-value--link': form.bugReportLabel,
                 }"
               >
-                {{ form.bugReportLabel || $t('repair.repairTaskPleaseSelect') }}
+                {{ form.bugReportLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -98,7 +98,7 @@
             <textarea
               v-model="form.maintDesc"
               class="ar-textarea"
-              :placeholder="$t('repair.repairTaskMaintDescPh')"
+              :placeholder="$t('common.maxLength200')"
               placeholder-class="ar-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -144,7 +144,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.inOutLabel }"
               >
-                {{ form.inOutLabel || $t('repair.repairTaskPleaseSelect') }}
+                {{ form.inOutLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -169,7 +169,7 @@
                 :class="{ 'ar-field-value--filled': form.serviceDeptLabel }"
               >
                 {{
-                  form.serviceDeptLabel || $t('repair.repairTaskPleaseSelect')
+                  form.serviceDeptLabel || $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon
@@ -194,7 +194,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.specialtyLabel }"
               >
-                {{ form.specialtyLabel || $t('repair.repairTaskPleaseSelect') }}
+                {{ form.specialtyLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -222,7 +222,7 @@
                 :class="{ 'ar-field-value--filled': form.maintainerLabel }"
               >
                 {{
-                  form.maintainerLabel || $t('repair.repairTaskPleaseSelect')
+                  form.maintainerLabel || $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon
@@ -248,7 +248,7 @@
                 :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }"
               >
                 {{
-                  form.safetyLeaderLabel || $t('repair.repairTaskPleaseSelect')
+                  form.safetyLeaderLabel || $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon
@@ -287,7 +287,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.planStartTime }"
               >
-                {{ form.planStartTime || $t('repair.repairTaskPleaseSelect') }}
+                {{ form.planStartTime || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -311,7 +311,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.planEndTime }"
               >
-                {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
+                {{ form.planEndTime || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"

@@ -23,7 +23,7 @@
           class="hd-search-input"
           type="text"
           confirm-type="search"
-          :placeholder="$t('ehs.hiddenDanger.listSearchPlaceholder')"
+          :placeholder="$t('common.search')"
           placeholder-class="hd-search-ph"
           @input="onSearchInput"
           @confirm="$emit('search')"

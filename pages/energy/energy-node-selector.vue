@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyElectricityAnalysis.bedee8')"
+    :title="$t('energy.electricitySelectRange')"
     page-class="app-energy-page node-selector-page"
     header-class="app-energy-page__header node-selector-page__header"
     nav-tint-color="#2F2F2F"
@@ -8,7 +8,7 @@
     @back="goBack"
   >
     <view class="breadcrumb">
-      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ $t('energy.energyEnergyElectricityAnalysis.6354ca') }}</text>
+      <text class="crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">{{ $t('common.all') }}</text>
       <text v-for="(node, index) in pickerPath" :key="node.id" class="crumb" @tap="backToLevel(index)">
         / {{ node.name }}
       </text>
@@ -19,12 +19,12 @@
         <text class="current-title">{{ currentNode.name }}</text>
         <text class="current-subtitle">{{ $t('energy.currentLevel', { type: currentNode.type || 'ORG' }) }}</text>
       </view>
-      <view class="select-btn" @tap="selectNode(currentNode)">{{ $t('energy.energyEnergyNodeSelector.3583cc') }}</view>
+      <view class="select-btn" @tap="selectNode(currentNode)">{{ $t('energy.nodeSelectThis') }}</view>
     </view>
 
     <scroll-view scroll-y class="selector-list">
-      <view v-if="loading" class="empty-state">{{ $t('energy.energyEnergyCompareDetail.b5d12f') }}</view>
-      <view v-else-if="!currentChildren.length" class="empty-state">{{ $t('energy.energyEnergyElectricityAnalysis.65fee0') }}</view>
+      <view v-if="loading" class="empty-state">{{ $t('common.loadingMore') }}</view>
+      <view v-else-if="!currentChildren.length" class="empty-state">{{ $t('energy.electricityNoChildNode') }}</view>
 
       <view v-for="node in currentChildren" :key="node.id" class="selector-row">
         <view class="selector-main" @tap="enterNode(node)">
@@ -32,7 +32,7 @@
           <text class="selector-subtitle">{{ node.children?.length ? $t('energy.enterNextLevel') : $t('energy.noChildNode') }}</text>
         </view>
         <view class="row-actions">
-          <view class="select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.energyEnergyElectricityAnalysis.7c352c') }}</view>
+          <view class="select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.electricitySelect') }}</view>
           <uni-icons v-if="node.children?.length" type="right" size="18" color="#98a2b3" @tap="enterNode(node)" />
         </view>
       </view>
@@ -78,7 +78,7 @@ const normalizeTree = node => {
   const type = normalizeNodeType(node.type || node.nodeType || node.data?.type || node.data?.nodeType)
   return {
     id: String(node.id ?? node.data?.id ?? ''),
-    name: node.name || node.data?.name || orgName.value || t('energy.energyEnergyNodeSelector.0763f1'),
+    name: node.name || node.data?.name || orgName.value || t('energy.nodeCurrentOrg'),
     type: type || (node.root ? 'ORG' : 'AREA'),
     data: node.data || {},
     root: Boolean(node.root),
@@ -99,7 +99,7 @@ const findNodePath = (node, targetId, path = []) => {
 
 const loadTree = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' })
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' })
     return
   }
   loading.value = true
@@ -110,7 +110,7 @@ const loadTree = async () => {
     const root = normalizeTree(res?.data)
     treeRoot.value = root || {
       id: String(orgId.value),
-      name: orgName.value || t('energy.energyEnergyNodeSelector.0763f1'),
+      name: orgName.value || t('energy.nodeCurrentOrg'),
       type: 'ORG',
       root: true,
       data: {},
@@ -120,7 +120,7 @@ const loadTree = async () => {
       treeRoot.value.id = String(orgId.value)
     }
     if (!treeRoot.value.name) {
-      treeRoot.value.name = orgName.value || t('energy.energyEnergyNodeSelector.0763f1')
+      treeRoot.value.name = orgName.value || t('energy.nodeCurrentOrg')
     }
     const path = findNodePath(treeRoot.value, currentNodeId.value)
     pickerPath.value = path
@@ -128,13 +128,13 @@ const loadTree = async () => {
     console.error('[能源节点选择] 加载树失败:', error)
     treeRoot.value = {
       id: String(orgId.value),
-      name: orgName.value || t('energy.energyEnergyNodeSelector.0763f1'),
+      name: orgName.value || t('energy.nodeCurrentOrg'),
       type: 'ORG',
       root: true,
       data: {},
       children: []
     }
-    uni.showToast({ title: t('energy.energyEnergyNodeSelector.b6c8ac'), icon: 'none' })
+    uni.showToast({ title: t('energy.nodeRangeLoadFail'), icon: 'none' })
   } finally {
     loading.value = false
   }

@@ -1,10 +1,10 @@
 <template>
-  <custom-bottom-popup v-model:show="visible" :title="$t('device.alarm.deviceAlarmAlarmProcess.cb4808')" :scroll="false"
+  <custom-bottom-popup v-model:show="visible" :title="$t('device.alarmProcessSelectFault')" :scroll="false"
     max-height="86vh" body-padding="0">
     <view class="popup-search">
       <u-icon name="search" size="32rpx" color="#98a2b3" />
       <input v-model="faultKeyword" class="popup-search-input" type="text" confirm-type="search"
-        :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.6e016c')" placeholder-class="popup-search-placeholder"
+        :placeholder="$t('device.alarmProcessFaultSearchPh')" placeholder-class="popup-search-placeholder"
         @input="onKeywordInput" @confirm="$emit('search')" />
     </view>
 
@@ -13,7 +13,7 @@
         <u-loading-icon mode="circle" size="40" />
       </view>
       <view v-else-if="!faultList.length" class="popup-empty">
-        <u-empty mode="list" :text="$t('device.alarm.deviceAlarmAlarmProcess.0dc759')" margin-top="80" />
+        <u-empty mode="list" :text="$t('device.alarmProcessNoFault')" margin-top="80" />
       </view>
       <template v-else>
         <view v-for="item in faultList" :key="item.id" class="list-row" hover-class="list-row--hover"
@@ -32,7 +32,7 @@
     <template #footer>
       <view class="popup-footer-btn" hover-class="popup-footer-btn--hover" :hover-stay-time="100"
         @click="$emit('confirm')">
-        <text class="popup-footer-btn-text">{{ $t('device.confirm') }}</text>
+        <text class="popup-footer-btn-text">{{ $t('common.confirm') }}</text>
       </view>
     </template>
   </custom-bottom-popup>

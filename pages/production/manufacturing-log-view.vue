@@ -142,7 +142,7 @@ const hydrateFromStorage = key => {
 
 const handleEdit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.setStorageSync(EDIT_RECORD_KEY, {

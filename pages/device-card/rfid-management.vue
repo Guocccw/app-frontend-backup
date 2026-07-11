@@ -27,7 +27,7 @@
         <!-- 加载状态 -->
         <view v-if="loading" class="loading-wrap">
           <u-loading-icon size="48rpx"></u-loading-icon>
-          <text class="loading-text">{{ $t('device.loading') }}</text>
+          <text class="loading-text">{{ $t('common.loadingMore') }}</text>
         </view>
 
         <!-- 空状态 -->
@@ -71,9 +71,10 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { computed, ref } from 'vue';
-import { $t } from '@/locale/index.js';
 import { showConfirmModal } from '@/utils/modal.js';
+import { useI18n } from 'vue-i18n';
 
 // 页面参数
 const deviceId = ref('');
@@ -124,7 +125,7 @@ onLoad((options) => {
     // 检查是否已绑定
     if (boundTokens.value.includes(tagId)) {
       uni.showToast({
-        title: $t('device.rfidAlreadyBound'),
+        title: t('device.rfidAlreadyBound'),
         icon: 'none',
       });
       return;
@@ -133,7 +134,7 @@ onLoad((options) => {
     // 检查数量限制
     if (boundTokens.value.length >= 3) {
       uni.showToast({
-        title: $t('device.rfidMaxBindLimit'),
+        title: t('device.rfidMaxBindLimit'),
         icon: 'none',
       });
       return;
@@ -198,7 +199,7 @@ const loadRfidList = async () => {
   } catch (error) {
     log('加载设备详情异常:', error);
     uni.showToast({
-      title: $t('device.networkError'),
+      title: t('device.networkError'),
       icon: 'none',
     });
   } finally {
@@ -212,7 +213,7 @@ const loadRfidList = async () => {
 const handleBindRfid = async (rfidValue) => {
   log('开始绑定RFID,rfidValue:', rfidValue);
   try {
-    uni.showLoading({ title: $t('device.rfidBinding') });
+    uni.showLoading({ title: t('device.rfidBinding') });
 
     // 合并已绑定的和新读取的RFID
     const allTokens = [...boundTokens.value, rfidValue];
@@ -224,7 +225,7 @@ const handleBindRfid = async (rfidValue) => {
 
     if (res.status === 'success') {
       uni.showToast({
-        title: $t('device.bindSuccess'),
+        title: t('device.bindSuccess'),
         icon: 'success',
       });
       log('绑定RFID成功,刷新列表');
@@ -233,7 +234,7 @@ const handleBindRfid = async (rfidValue) => {
       log('绑定RFID失败,响应状态:', res.status);
       const errmsg = res?.errors?.[0]?.errmsg || res?.message;
       uni.showToast({
-        title: errmsg || $t('device.bindFail'),
+        title: errmsg || t('device.bindFail'),
         icon: 'none',
       });
     }
@@ -243,7 +244,7 @@ const handleBindRfid = async (rfidValue) => {
     const payload = error?.data || error?.response?.data || error;
     const errmsg = payload?.errors?.[0]?.errmsg || payload?.message;
     uni.showToast({
-      title: errmsg || $t('device.networkError'),
+      title: errmsg || t('device.networkError'),
       icon: 'none',
     });
   }
@@ -256,10 +257,10 @@ const handleUnbind = async (item) => {
   log('点击解绑RFID,item:', item);
 
   const res = await showConfirmModal({
-    title: $t('device.unbindConfirmTitle'),
-    content: $t('device.unbindConfirmContentWithCard', { cardNo: item.cardNo }),
-    cancelText: $t('device.cancel'),
-    confirmText: $t('device.confirm'),
+    title: t('device.unbindConfirmTitle'),
+    content: t('device.unbindConfirmContentWithCard', { cardNo: item.cardNo }),
+    cancelText: t('common.cancel'),
+    confirmText: t('common.confirm'),
   });
 
   if (res.confirm) {
@@ -273,7 +274,7 @@ const handleUnbind = async (item) => {
 const handleUnbindRfid = async (cardNo) => {
   log('开始解绑RFID,cardNo:', cardNo);
   try {
-    uni.showLoading({ title: $t('device.rfidUnbinding') });
+    uni.showLoading({ title: t('device.rfidUnbinding') });
 
     const currentBoundTokens = boundTokens.value;
     log('当前绑定的RFID列表:', currentBoundTokens);
@@ -296,7 +297,7 @@ const handleUnbindRfid = async (cardNo) => {
 
     if (res.status === 'success') {
       uni.showToast({
-        title: $t('device.unbindSuccess'),
+        title: t('device.unbindSuccess'),
         icon: 'success',
       });
       log('RFID解绑成功,刷新列表');
@@ -304,7 +305,7 @@ const handleUnbindRfid = async (cardNo) => {
     } else {
       log('RFID解绑失败,响应状态:', res.status);
       uni.showToast({
-        title: res.message || $t('device.unbindFail'),
+        title: res.message || t('device.unbindFail'),
         icon: 'none',
       });
     }
@@ -312,7 +313,7 @@ const handleUnbindRfid = async (cardNo) => {
     uni.hideLoading();
     log('解绑RFID异常:', error);
     uni.showToast({
-      title: $t('device.networkError'),
+      title: t('device.networkError'),
       icon: 'none',
     });
   }
@@ -336,7 +337,7 @@ const checkNFCAvailable = () => {
 
     if (!adapter) {
       uni.showToast({
-        title: $t('device.nfcNotSupported'),
+        title: t('device.nfcNotSupported'),
         icon: 'none',
       });
       return false;
@@ -348,10 +349,10 @@ const checkNFCAvailable = () => {
     if (!enabled) {
       log('5. NFC未开启，弹出引导设置弹窗');
       uni.showModal({
-        title: $t('device.nfcDisabledTitle'),
-        content: $t('device.nfcDisabledContent'),
-        confirmText: $t('device.nfcGoSettings'),
-        cancelText: $t('device.cancel'),
+        title: t('device.nfcDisabledTitle'),
+        content: t('device.nfcDisabledContent'),
+        confirmText: t('device.nfcGoSettings'),
+        cancelText: t('common.cancel'),
         success: (res) => {
           log('6. NFC设置弹窗用户选择:', res.confirm ? '确认去设置' : '取消');
           if (res.confirm) {
@@ -370,7 +371,7 @@ const checkNFCAvailable = () => {
   } catch (e) {
     log('NFC检查异常:', e);
     uni.showToast({
-      title: $t('device.nfcNotSupported'),
+      title: t('device.nfcNotSupported'),
       icon: 'none',
     });
     return false;
@@ -380,7 +381,7 @@ const checkNFCAvailable = () => {
   // #ifndef APP-PLUS
   log('非APP环境，NFC不可用');
   uni.showToast({
-    title: $t('device.nfcNotSupported'),
+    title: t('device.nfcNotSupported'),
     icon: 'none',
   });
   return false;
@@ -405,7 +406,7 @@ const startNFCRead = async () => {
   // #ifdef H5 || MP-WEIXIN
   log('H5/小程序环境，NFC不支持');
   uni.showToast({
-    title: $t('device.nfcNotSupported'),
+    title: t('device.nfcNotSupported'),
     icon: 'none',
   });
   // #endif

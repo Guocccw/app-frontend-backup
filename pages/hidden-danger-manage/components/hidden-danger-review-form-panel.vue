@@ -167,7 +167,7 @@
               >
                 {{
                   auditForm.processMethod ||
-                  $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon
@@ -222,7 +222,7 @@
               >
                 {{
                   majorLabelMap[auditForm.specialty] ||
-                  $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon
@@ -251,7 +251,7 @@
               >
                 {{
                   auditForm.faultInfo ||
-                  $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon
@@ -280,7 +280,7 @@
               >
                 {{
                   auditForm.maintLeader ||
-                  $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon

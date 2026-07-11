@@ -1,8 +1,8 @@
 <template>
-  <custom-selector-popup v-model:show="visible" v-model:keyword="keyword" :title="$t('device.maintenance.maintenanceMaintenanceDispatch.382dd4')" searchable
-    :search-placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.f77a6d')" :lower-threshold="80" @search="loadList({ reset: true })"
+  <custom-selector-popup v-model:show="visible" v-model:keyword="keyword" :title="$t('device.maintDispatchPlanPerson')" searchable
+    :search-placeholder="$t('device.maintDispatchSearchPersonName')" :lower-threshold="80" @search="loadList({ reset: true })"
     @scrolltolower="loadMore">
-    <view v-if="loading && !list.length" class="popup-empty">{{ $t('device.loading') }}</view>
+    <view v-if="loading && !list.length" class="popup-empty">{{ $t('common.loadingMore') }}</view>
     <view v-else-if="!list.length" class="popup-empty">{{ $t('device.orgAccountPickerEmpty') }}</view>
     <view v-for="item in list" :key="item.id" class="selector-row" @tap="toggle(item)">
       <view class="popup-row-main executor-row-main">
@@ -13,13 +13,13 @@
         <uni-icons v-if="isChecked(item)" type="checkmarkempty" size="16" color="#ffffff"></uni-icons>
       </view>
     </view>
-    <view v-if="loading && list.length" class="load-more">{{ $t('device.loading') }}</view>
-    <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('device.repairNoMore') }}</view>
+    <view v-if="loading && list.length" class="load-more">{{ $t('common.loadingMore') }}</view>
+    <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('common.noMore') }}</view>
 
     <template #footer>
       <view class="sheet-actions selector-footer-actions">
-        <button class="action-btn reset-btn" hover-class="btn-hover" @tap="reset">{{ $t('device.reset') }}</button>
-        <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirm">{{ $t('device.confirm') }}</button>
+        <button class="action-btn reset-btn" hover-class="btn-hover" @tap="reset">{{ $t('common.reset') }}</button>
+        <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirm">{{ $t('common.confirm') }}</button>
       </view>
     </template>
   </custom-selector-popup>
@@ -97,7 +97,7 @@ async function loadList({ reset = false } = {}) {
   const orgUuid = getCurrentOrgUuid();
   if (!orgUuid) {
     list.value = [];
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (loading.value) return;

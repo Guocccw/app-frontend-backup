@@ -16,7 +16,7 @@ import {
 
 /** 维修任务详情页：详情加载、工作流、保存 */
 export function useRepairInfoPage() {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
   const userStore = userInfoStore();
 
   const orgId = computed(
@@ -57,7 +57,7 @@ export function useRepairInfoPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: $t('repair.repairTaskIdMissing'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -82,7 +82,7 @@ export function useRepairInfoPage() {
     } catch (error) {
       console.error('[维修任务详情] 加载失败:', error);
       uni.showToast({
-        title: $t('repair.repairTaskLoadDetailFail'),
+        title: t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);
@@ -106,7 +106,7 @@ export function useRepairInfoPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || $t('repair.repairTaskSaveSuccess'),
+      title: message || t('repair.repairTaskSaveSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -148,7 +148,7 @@ export function useRepairInfoPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       if (
         isDispatchWorkflowButton(button) ||
@@ -158,13 +158,13 @@ export function useRepairInfoPage() {
       }
       await submitRepairWorkflow({ button });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTaskSaveSuccess')
+        button.operateName || t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务详情] 工作流提交失败:', error);
       uni.showToast({
         title:
-          error?.message || error?.msg || $t('repair.repairTaskSavePending'),
+          error?.message || error?.msg || t('repair.repairTaskSavePending'),
         icon: 'none',
       });
     } finally {
@@ -178,15 +178,15 @@ export function useRepairInfoPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({ button, comment });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTaskSaveSuccess')
+        button.operateName || t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       uni.showToast({
-        title: error?.message || $t('repair.repairSubmitFail'),
+        title: error?.message || t('common.submitFail'),
         icon: 'none',
       });
     } finally {
@@ -200,18 +200,18 @@ export function useRepairInfoPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({
         button,
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTransferSuccess')
+        button.operateName || t('repair.repairTransferSuccess')
       );
     } catch (error) {
       uni.showToast({
-        title: error?.message || $t('repair.repairTransferFail'),
+        title: error?.message || t('repair.repairTransferFail'),
         icon: 'none',
       });
     } finally {
@@ -228,15 +228,15 @@ export function useRepairInfoPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await persistTask();
-      finishWorkflowSuccess($t('repair.repairTaskSaveSuccess'));
+      finishWorkflowSuccess(t('repair.repairTaskSaveSuccess'));
     } catch (error) {
       console.error('[维修任务详情] 保存失败:', error);
       uni.showToast({
         title:
-          error?.message || error?.msg || $t('repair.repairTaskSavePending'),
+          error?.message || error?.msg || t('repair.repairTaskSavePending'),
         icon: 'none',
       });
     } finally {

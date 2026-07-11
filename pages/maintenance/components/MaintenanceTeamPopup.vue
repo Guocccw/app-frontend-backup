@@ -2,13 +2,13 @@
   <u-popup :show="show" mode="bottom" round="20" @close="$emit('update:show', false)">
     <view class="popup-panel short">
       <view class="popup-header">
-        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('device.cancel') }}</text>
-        <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.0f2871') }}</text>
+        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('common.cancel') }}</text>
+        <text class="popup-title">{{ $t('device.maintDispatchSelectTeam') }}</text>
         <text class="popup-action"></text>
       </view>
       <scroll-view scroll-y class="popup-list">
-        <view v-if="loading" class="popup-empty">{{ $t('device.loading') }}</view>
-        <view v-else-if="!teams.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d8f292') }}</view>
+        <view v-if="loading" class="popup-empty">{{ $t('common.loadingMore') }}</view>
+        <view v-else-if="!teams.length" class="popup-empty">{{ $t('device.maintDispatchNoOptions') }}</view>
         <view v-for="item in teams" :key="item.id || item.value" class="popup-row" @tap="handleSelect(item)">
           <view class="popup-row-main">
             <text class="popup-row-title">{{ item.name || item.label }}</text>
@@ -50,7 +50,7 @@ async function loadTeams() {
   const orgId = props.equipment?.orgId || getCurrentOrgId();
   if (!orgId) {
     teams.value = [];
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   loading.value = true;
@@ -75,7 +75,7 @@ async function loadTeams() {
   } catch (error) {
     console.warn('[保养派工] 获取分析班组失败:', error);
     teams.value = [];
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.ed1ce1'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchTeamLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

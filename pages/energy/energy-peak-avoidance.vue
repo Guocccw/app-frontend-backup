@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyPeakAvoidance.91ca15')"
+    :title="$t('energy.peakAvoidTitle')"
     page-class="app-energy-page peak-avoidance-page"
     header-class="app-energy-page__header peak-avoidance-page__header"
     nav-tint-color="#2F2F2F"
@@ -8,7 +8,7 @@
   >
     <template #nav-right>
       <view class="area-pill" @click="showNodePanel = true">
-        <text class="area-pill__text">{{ currentNode.name || $t('energy.energyEnergyElectricityAnalysis.e81c98') }}</text>
+        <text class="area-pill__text">{{ currentNode.name || $t('energy.electricityWholePlant') }}</text>
         <text class="area-pill__arrow">⌄</text>
       </view>
     </template>
@@ -25,20 +25,20 @@
     </view>
 
     <scroll-view class="avoidance-scroll" scroll-y>
-      <view v-if="loadError" class="state-text">{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</view>
+      <view v-if="loadError" class="state-text">{{ $t('energy.peakAvoidDeviceLoadFail') }}</view>
       <view v-else-if="!loading && cards.length === 0" class="empty-wrap">
-        <u-empty mode="list" :text="$t('energy.energyEnergyPeakAvoidance.ec8273')" margin-top="80"></u-empty>
+        <u-empty mode="list" :text="$t('energy.peakAvoidNoData')" margin-top="80"></u-empty>
       </view>
 
       <view v-for="item in cards" :key="item.nodeKey" class="avoidance-card" @click="openDeviceDetail(item)">
         <view class="card-title">
-          <text>【{{ item.code || $t('energy.energyEnergyPeakAvoidanceDetail.c27616') }}】</text>
-          <text>{{ item.name || $t('energy.energyEnergyPeakAvoidance.dc6842') }}</text>
+          <text>【{{ item.code || $t('energy.peakAvoidDetailDeviceCode') }}】</text>
+          <text>{{ item.name || $t('energy.peakAvoidDeviceName') }}</text>
         </view>
         <view class="duration-row">
           <text>{{ $t('energy.runningDuration', { duration: formatDuration(item.rate.runningTime) }) }}</text>
           <view class="rate-badge" @click.stop="openAvoidanceDetail(item)">
-            <text>{{ $t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b') }}</text>
+            <text>{{ $t('energy.peakAvoidDetailRate') }}</text>
             <text>{{ formatPercent(item.rate.peakAvoidanceRate) }}</text>
           </view>
         </view>
@@ -65,12 +65,12 @@
     <view v-if="showNodePanel" class="node-mask" @click="showNodePanel = false">
       <view class="node-panel" @click.stop>
         <view class="node-panel__header">
-          <text @click="showNodePanel = false">{{ $t('energy.energyEnergyPeakAvoidance.e59f6e') }}</text>
-          <text class="node-panel__title">{{ $t('energy.energyEnergyElectricityAnalysis.bedee8') }}</text>
+          <text @click="showNodePanel = false">{{ $t('common.cancel') }}</text>
+          <text class="node-panel__title">{{ $t('energy.electricitySelectRange') }}</text>
           <text></text>
         </view>
         <scroll-view scroll-y class="node-list">
-          <view v-if="nodeLoading" class="state-text">{{ $t('energy.energyEnergyCompareDetail.b5d12f') }}</view>
+          <view v-if="nodeLoading" class="state-text">{{ $t('common.loadingMore') }}</view>
           <view v-for="node in nodeOptions" :key="node.id" class="node-row" @click="selectNode(node)">
             <text class="node-name">{{ node.name }}</text>
             <text class="node-type">{{ node.type }}</text>
@@ -180,7 +180,7 @@ function formatPercent(value) {
 
 function formatDuration(value) {
   const seconds = Number(value)
-  if (!Number.isFinite(seconds) || seconds <= 0) return t('energy.energyEnergyPeakAvoidanceDetail.1cda98')
+  if (!Number.isFinite(seconds) || seconds <= 0) return t('energy.peakAvoidDetailZeroMin')
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
@@ -261,7 +261,7 @@ async function loadNodeOptions() {
     const list = Array.isArray(res?.data) ? res.data : []
     const normalized = list.map(item => ({
       id: String(item.id ?? item.objId ?? ''),
-      name: item.name || item.objName || t('energy.energyEnergyElectricityAnalysis.27f5a7'),
+      name: item.name || item.objName || t('energy.electricityUnnamed'),
       type: item.type || item.objType || 'AREA',
     })).filter(item => item.id)
     nodeOptions.value = normalized
@@ -280,13 +280,13 @@ async function loadData() {
     await loadNodeOptions()
   }
   if (!currentNode.value.id) {
-    uni.showToast({ title: t('energy.energyEnergyPeakAvoidance.66f682'), icon: 'none' })
+    uni.showToast({ title: t('energy.peakAvoidRangeMissing'), icon: 'none' })
     return
   }
   loading.value = true
   loadError.value = false
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceRate(buildParams()))
     treeData.value = Array.isArray(res?.data) ? res.data : []
   } catch (error) {

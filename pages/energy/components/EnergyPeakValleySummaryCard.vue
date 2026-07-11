@@ -7,7 +7,7 @@
         </view>
         <view class="pie-center-text">
           <text class="pie-label">{{
-            $t('energy.energyEnergyPeakValley.e6f63c')
+            $t('energy.peakValleyTotalPower')
           }}</text>
           <text class="pie-value">{{
             formatNumber(electCostData.totalKwh)
@@ -21,7 +21,7 @@
         </view>
         <view class="pie-center-text">
           <text class="pie-label">{{
-            $t('energy.energyEnergyPeakValley.0e0e10')
+            $t('energy.peakValleyTotalCost')
           }}</text>
           <text class="pie-value">{{
             formatNumber(electCostData.totalExpense)

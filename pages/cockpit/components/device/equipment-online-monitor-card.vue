@@ -36,7 +36,7 @@ const { t } = useI18n();
 const displayItems = computed(() => [
   {
     key: 'normal',
-    label: t('cockpit.equipmentStatusNormal'),
+    label: t('common.normal'),
     count: Number(props.data?.normal) || 0,
   },
   {

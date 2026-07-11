@@ -5,7 +5,7 @@
 export const DASHBOARD_LIST_DEMO = [
   { id: 'composite', name: '综合管理驾驶舱', nameKey: 'system.homeDashboardComposite' },
   { id: 'production', name: '生产能源驾驶舱', nameKey: 'system.homeDashboardProduction' },
-  { id: 'equipment', name: '设备管理驾驶舱', nameKey: 'system.homeDashboardEquipment' },
+  { id: 'equipment', name: '设备管理驾驶舱', nameKey: 'common.cockpitEquipment' },
   { id: 'quality', name: '质量管理驾驶舱', nameKey: 'system.homeDashboardQuality' },
   { id: 'safety', name: '安全管理驾驶舱', nameKey: 'system.homeDashboardSafety' },
 ];

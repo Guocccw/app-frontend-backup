@@ -102,7 +102,7 @@ export const createDefaultAuditForm = raw => {
   const processMethod = enumLabel(raw?.processMode, processModeLabelMap);
   const repairType =
     enumLabel(raw?.bugRepairType, bugRepairTypeLabelMap) ||
-    $t('ehs.hiddenDanger.processingRepairTypeRepair');
+    t('ehs.hiddenDanger.processingRepairTypeRepair');
   return {
     processMethod: processMethod || '',
     repairType:
@@ -175,7 +175,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   if (!processMode) {
     return {
       ok: false,
-      message: $t(
+      message: t(
         'ehs.hiddenDanger.processingSelectMethodRequired'
       ),
     };
@@ -187,7 +187,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   ) {
     return {
       ok: false,
-      message: $t(
+      message: t(
         'ehs.hiddenDanger.workflowSelectMaintLeaderRequired'
       ),
     };
@@ -195,7 +195,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
     return {
       ok: false,
-      message: $t(
+      message: t(
         'ehs.hiddenDanger.processingSelectRepairTypeRequired'
       ),
     };
@@ -378,9 +378,9 @@ export const getSubmitReportButtonLabel = btn => {
     /^initiate$/i.test(operateName) ||
     operateName.includes('发起')
   ) {
-    return $t('ehs.hiddenDanger.addSave');
+    return t('common.save');
   }
-  return $t('ehs.hiddenDanger.addSubmitReport');
+  return t('ehs.hiddenDanger.addSubmitReport');
 };
 
 /** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */

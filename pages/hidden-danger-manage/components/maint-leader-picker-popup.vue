@@ -65,11 +65,11 @@
             </view>
             <view v-if="list.length" class="mlp-load-more">
               <text v-if="loadMoreLoading" class="mlp-load-more-txt">{{
-                $t('ehs.hiddenDanger.addLoading')
+                $t('common.loadingMore')
               }}</text>
               <text v-else-if="finished" class="mlp-load-more-txt">{{
                 $t(
-                  'ehs.hiddenDanger.faultInfoPickerNoMore'
+                  'common.noMore'
                 )
               }}</text>
             </view>

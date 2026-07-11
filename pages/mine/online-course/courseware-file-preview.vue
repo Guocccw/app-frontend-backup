@@ -34,12 +34,13 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { ref, computed } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 const PREVIEW_KEY = '__courseware_file_preview__';
 const FILE_DONE_EVENT = 'onlineCourseFileDone';
 
-const title = ref($t('onlineCourse.coursewarePreview'));
+const title = ref(t('onlineCourse.coursewarePreview'));
 const pageImages = ref([]);
 const current = ref(0);
 const wareMeta = ref(null);
@@ -50,8 +51,8 @@ const pageTotal = computed(() => pageImages.value.length);
 const footerLabel = computed(() => {
   const n = pageTotal.value;
   if (n === 0) return '';
-  if (current.value >= n - 1) return $t('onlineCourse.lastPage');
-  return $t('onlineCourse.pageNumber', { page: current.value + 1 });
+  if (current.value >= n - 1) return t('onlineCourse.lastPage');
+  return t('onlineCourse.pageNumber', { page: current.value + 1 });
 });
 
 function clearCompleteTimer() {

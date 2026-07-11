@@ -1,6 +1,6 @@
 ---
-description: locale/modules 分模块 JSON、$t 键前缀、common 与业务边界、system 范围及 zh-CN/en-US 双语同步
-globs: "{locale/**,pages/**,pages.json}"
+description: locale/modules 分模块 JSON、$t 键命名规范、调用方式统一、common 与业务边界、zh-CN/en-US 双语同步
+globs: "{locale/**,pages/**,components/**,pages.json}"
 alwaysApply: false
 ---
 
@@ -8,28 +8,38 @@ alwaysApply: false
 
 ## 目录结构（约定）
 
-- 在 `locale/modules/` 下按**语言**分子目录，与项目语言标签一致：**`zh-CN`**、**`en-US`**（仅此两套，已移除繁体与日语）。
-- 每个语言目录下固定 **7 个模块文件**（文件名不带「模块」「module」后缀），**两种语言目录内同名文件一一对应**：
+- 在 `locale/modules/` 下按**语言**分子目录：**`zh-CN`**、**`en-US`**（仅此两套）。
+- 每个语言目录下固定 **14 个模块文件**，**两种语言目录内同名文件一一对应**：
 
 ```text
-locale/modules/zh-CN/common.json
-locale/modules/zh-CN/menu.json
-locale/modules/zh-CN/device.json
-locale/modules/zh-CN/energy.json
-locale/modules/zh-CN/ehs.json
-locale/modules/zh-CN/quality.json
-locale/modules/zh-CN/system.json
-locale/modules/en-US/（同上 7 个文件）
+locale/modules/zh-CN/common.json        locale/modules/zh-CN/inspectionTask.json
+locale/modules/zh-CN/menu.json          locale/modules/zh-CN/repair.json
+locale/modules/zh-CN/device.json        locale/modules/zh-CN/cockpit.json
+locale/modules/zh-CN/energy.json        locale/modules/zh-CN/statAnalysis.json
+locale/modules/zh-CN/ehs.json           locale/modules/zh-CN/onlineCourse.json
+locale/modules/zh-CN/quality.json       locale/modules/zh-CN/learningCenter.json
+locale/modules/zh-CN/system.json        locale/modules/zh-CN/gradingTask.json
+                                        locale/modules/zh-CN/trainingRecords.json
+locale/modules/en-US/（同上 14 个文件）
 ```
 
-- **安环**对应文件名为 `ehs.json`，`$t` 第一层前缀为 `ehs`；若团队统一改为拼音文件名（如 `anhuan.json`），须 **zh-CN / en-US 双语**同步改名且前缀改为 `anhuan.*`，并更新本规则与技能文档。
+## Key 命名规范（硬规则）
 
-## `$t` 键与文件名的关系（当前实现）
+- **严格两级**：`模块名.camelCase语义名`，如 `device.alarmTitle`、`common.confirm`、`energy.peakValleyTotalCost`。
+- **禁止哈希后缀**：不允许 `device.alarm.deviceAlarmDeviceAlarm.8ddbb5` 这类含随机哈希的 key。
+- **禁止超过两级**：不允许 `device.alarm.title` 这类三级及以上 key。
+- **camelCase 语义名**应能反映中文含义，如「报警处理」→ `alarmProcess`、「避峰管理」→ `peakAvoidTitle`。
+- **优先复用 common.***：跨模块通用文案（确认、取消、重置、加载中、暂无数据等）统一放 `common.*`，各模块不得重复定义相同含义的 key。
 
-- **文件名（去掉 `.json`）即消息 key 的第一层前缀**。
-- `common.json`：使用 `common.xxx`（如 `common.confirm`）。
-- `system.json`：使用 **`system.xxx` 单层键**（如 `system.loginPleaseEnterAccount`、`system.aiSearchTitle`）。
-- `system.json` **禁止新增二级及以上层级**（禁止 `system.a.b`、`system.login.title` 这类写法）。
+## `$t` 调用方式（硬规则）
+
+- **模板中**：使用全局注入 `{{ $t('key') }}`，无需任何 import（`globalInjection: true` 已生效）。
+- **script 中（.vue 文件）**：统一使用 `const { t } = useI18n()`，调用 `t('key')`。
+- **composables / 工具函数（.js 文件）**：
+  - 在 Vue setup 上下文中调用的 composable → `const { t } = useI18n()`
+  - 纯工具函数（不在 setup 中调用）→ `import { $t } from '@/locale'`（这是唯一允许 `import { $t }` 的场景）
+- **禁止** `const { t: $t } = useI18n()` 重命名写法。
+- **禁止** 在 .vue 文件中使用 `import { $t } from '@/locale'`。
 
 ## 模块职责（摘要）
 
@@ -37,50 +47,57 @@ locale/modules/en-US/（同上 7 个文件）
 |------|------|------|
 | `common.json` | `common.*` | 全站通用、无具体业务实体绑定的文案（判别见下节） |
 | `menu.json` | `menu.*` | 菜单、路由展示名、侧栏/Tab、与权限菜单相关的展示文案 |
-| `device.json` | `device.*` | 设备业务域 |
-| `energy.json` | `energy.*` | 能源业务域 |
-| `ehs.json` | `ehs.*` | 安环业务域 |
+| `device.json` | `device.*` | 设备业务域（发卡、报警、维修、保养、巡检、台账等） |
+| `energy.json` | `energy.*` | 能源业务域（能效对标、电量分析、峰谷、避峰、热工、运行报告等） |
+| `ehs.json` | `ehs.*` | 安环业务域（隐患管理等） |
 | `quality.json` | `quality.*` | 质量业务域 |
-| `system.json` | `system.*` | **登录、首页、我的、消息**、服务器配置等系统壳层与全局导航相关文案 |
+| `system.json` | `system.*` | 登录、首页、我的、消息、服务器配置等系统壳层与全局导航相关文案 |
+| `inspectionTask.json` | `inspectionTask.*` | 巡检任务 |
+| `repair.json` | `repair.*` | 维修业务 |
+| `cockpit.json` | `cockpit.*` | 驾驶舱 |
+| `statAnalysis.json` | `statAnalysis.*` | 统计分析 |
+| `onlineCourse.json` | `onlineCourse.*` | 在线课程 |
+| `learningCenter.json` | `learningCenter.*` | 学习中心 |
+| `gradingTask.json` | `gradingTask.*` | 阅卷任务 |
+| `trainingRecords.json` | `trainingRecords.*` | 培训档案 |
 
 ## `common` 与业务模块边界（硬规则）
 
-**应放入 `common`：**
+**应放入 `common`（已存在的通用 key 示例）：**
 
-- 跨业务复用的动作词：确认、取消、提交、保存、删除、返回、搜索、重置等。
-- 通用状态：加载中、暂无数据、操作成功、操作失败、请稍候等。
-- 与具体业务名词**无绑定**的校验提示：必填、格式不正确、长度不符等抽象表述。
-- 不指向某一业务单据/流程的占位说明。
+- 动作词：`common.confirm`、`common.cancel`、`common.submit`、`common.save`、`common.delete`、`common.reset`、`common.search`
+- 通用状态：`common.loading`、`common.loadingMore`、`common.noData`、`common.noMore`、`common.completed`、`common.processed`、`common.processing`
+- 通用结果：`common.saveSuccess`、`common.saveFail`、`common.submitSuccess`、`common.submitFail`、`common.deleteSuccess`、`common.loadFailed`
+- 通用描述：`common.notFilled`、`common.unknown`、`common.normal`、`common.abnormal`、`common.pleaseSelect`、`common.orgMissing`、`common.tip`
+- 校验提示：必填、格式不正确等抽象表述
 
 **不得放入 `common`：**
 
-- 含具体业务实体或流程的文案（如设备台账、能耗报表、隐患整改、质检方案等）→ 归入对应业务模块或 `menu`/`system`。
-- 某一页面或单一业务功能**独有**的标题、按钮、说明 → 归入对应模块。
-- 菜单项展示名若与权限菜单强绑定 → 优先 `menu.*`；若属于「我的/设置」等壳层 → `system.*`。
+- 含具体业务实体的文案 → 归入对应业务模块
+- 某一页面或功能**独有**的标题、按钮、说明 → 归入对应模块
+- 菜单项展示名若与权限菜单强绑定 → 优先 `menu.*`
 
-**灰区：**
-
-- 短句看似通用但已带业务语义 → **默认归入更具体的业务模块**，不放 `common`。
-- 仍无法判别时，参照 `05-components-scope.mdc` 的「先人工确认再落盘」原则，在需求侧确认后再写 key。
+**判别原则**：同一中文值在 2 个及以上模块出现 → 必须放 `common.*`；仅在本模块出现 → 放本模块。
 
 ## `pages.json` 与 `%key%`
 
 - `navigationBarTitleText` 等使用 `%some.key%` 时，该 key 在模块化完成后应落在明确模块下（多为 `system.*` 或与页面所属业务模块一致）；**zh-CN 与 en-US** 须在各自语言的对应模块 JSON 中同步存在相同路径的键（合并进 `messages` 后键名一致）。
 
-## 文案落盘（当前）
+## 文案落盘
 
-- 当前仅维护 `locale/modules/<语言>/<模块>.json`（`zh-CN` 与 `en-US`）。
-- 不再新增或迁回根级 `locale/*.json` 文案文件。
-- 页面与脚本直接使用现行 key（如 `system.xxx` / `common.xxx`），不依赖历史 key 兼容。
+- 仅维护 `locale/modules/<语言>/<模块>.json`（`zh-CN` 与 `en-US`）。
+- `locale/loccy/` 目录已废弃，仅供本地插件 loccy 使用，**不得用于业务翻译**。
+- 页面与脚本直接使用现行 key，不依赖历史 key 兼容。
 
 ## 双语同步
 
-- 任意 key 在 **`zh-CN` 与 `en-US`** 两套文件中**同时**增删改，避免单语言缺键导致回退或空白。
+- 任意 key 在 **`zh-CN` 与 `en-US`** 两套文件中**同时**增删改，保持 key 完全一致。
 
 ## 与 `locale/index.js` 的配套约束
 
-- `locale/index.js` 当前按模块 JSON 直接合并 `messages`，**不保留旧 key 到新 key 的 legacy 映射层**。
-- 因此页面与脚本中的调用必须直接使用现行 key（如 `system.xxx` / `common.xxx`），不要再引用历史 key（如 `login.xxx`、`todo.tabs.xxx`）。
+- `locale/index.js` 按模块 JSON 直接合并 `messages`，无 legacy 映射层。
+- `main.js` 中通过 `import i18n from './locale/index'` + `app.use(i18n)` 注册。
+- 页面与脚本中的调用必须使用现行 key。
 
 ## 与技能的分工
 

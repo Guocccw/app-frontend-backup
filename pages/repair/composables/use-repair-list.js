@@ -161,7 +161,7 @@ export function useRepairList(orgId, batchCtx) {
       });
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
-      uni.showToast({ title: $t('device.repairLoadFailed'), icon: 'none' });
+      uni.showToast({ title: t('device.repairLoadFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);
@@ -262,7 +262,7 @@ export function useRepairList(orgId, batchCtx) {
       url: `/pages/repair/repair-info?${query}`,
       fail: () => {
         uni.showToast({
-          title: $t('device.repairDetailPending'),
+          title: t('device.repairDetailPending'),
           icon: 'none',
         });
       },
@@ -274,7 +274,7 @@ export function useRepairList(orgId, batchCtx) {
       url: '/pages/repair/add-repair',
       fail: () => {
         uni.showToast({
-          title: $t('device.repairCreatePending'),
+          title: t('device.repairCreatePending'),
           icon: 'none',
         });
       },

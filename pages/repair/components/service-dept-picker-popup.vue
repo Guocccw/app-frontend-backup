@@ -112,7 +112,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'confirm']);
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 const userStore = userInfoStore();
 
 const isLoading = ref(false);
@@ -142,9 +142,9 @@ const isDeptMode = computed(() => props.mode === 'dept');
 
 const headTitle = computed(() => {
   if (isDeptMode.value) {
-    return orgName.value || $t('repair.orgAccountPickerOrgRoot');
+    return orgName.value || t('repair.orgAccountPickerOrgRoot');
   }
-  return $t('repair.repairTaskServiceDept');
+  return t('repair.repairTaskServiceDept');
 });
 
 /** 扁平部门列表组装为树（与旧版 treemix.findDataByParent 一致） */
@@ -214,7 +214,7 @@ const initDeptNav = () => {
   navList.value = [
     {
       menuId: 0,
-      name: orgName.value || $t('repair.orgAccountPickerOrgRoot'),
+      name: orgName.value || t('repair.orgAccountPickerOrgRoot'),
     },
   ];
   displayList.value = oriTree.value;
@@ -239,7 +239,7 @@ const loadDeptTree = async () => {
     oriTree.value = [];
     displayList.value = [];
     uni.showToast({
-      title: $t('repair.serviceDeptPickerLoadFail'),
+      title: t('repair.serviceDeptPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -302,7 +302,7 @@ const loadSuppliers = async () => {
     console.warn('[service-dept-picker] loadSuppliers failed:', error);
     displayList.value = [];
     uni.showToast({
-      title: $t('repair.serviceDeptPickerLoadFail'),
+      title: t('repair.serviceDeptPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -383,7 +383,7 @@ watch(
     if (visible) {
       if (!orgId.value) {
         uni.showToast({
-          title: $t('repair.repairTaskOrgMissing'),
+          title: t('common.orgMissing'),
           icon: 'none',
         });
         emit('close');

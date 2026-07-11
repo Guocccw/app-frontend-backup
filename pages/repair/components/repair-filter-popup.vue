@@ -58,7 +58,7 @@
           @click="$emit('confirm')"
         >
           <text class="rp-filter-btn-confirm-txt">{{
-            $t('repair.repairConfirm')
+            $t('common.ok')
           }}</text>
         </view>
       </view>

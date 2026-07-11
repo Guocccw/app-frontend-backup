@@ -1,7 +1,7 @@
 <template>
   <view class="alarm-statistics-card">
     <view class="alarm-statistics-card__header">
-      <text class="alarm-statistics-card__title">{{ $t('device.alarm.deviceAlarmDeviceAlarm.352603') }}</text>
+      <text class="alarm-statistics-card__title">{{ $t('device.alarmDeviceStatTitle') }}</text>
       <view class="alarm-statistics-card__monitor" hover-class="alarm-statistics-card__monitor--hover" :hover-stay-time="100">
         <text class="alarm-statistics-card__monitor-text">{{ $t('device.alarm.monitorObjectCount', { count: stats.monitorCount }) }}</text>
       </view>

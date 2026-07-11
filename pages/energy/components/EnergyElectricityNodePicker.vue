@@ -1,7 +1,7 @@
 <template>
   <custom-bottom-popup
     :show="show"
-    :title="$t('energy.energyEnergyElectricityAnalysis.bedee8')"
+    :title="$t('energy.electricitySelectRange')"
     :round="20"
     header-border
     max-height="74vh"
@@ -10,7 +10,7 @@
     @close="$emit('close')"
   >
     <view class="node-breadcrumb">
-      <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">{{ $t('energy.energyEnergyElectricityAnalysis.6354ca') }}</text>
+      <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">{{ $t('common.all') }}</text>
       <text
         v-for="(item, index) in nodePath"
         :key="item.id"
@@ -26,19 +26,19 @@
         <text class="node-current__name">{{ currentPickerNode.name }}</text>
         <text class="node-current__type">{{ formatNodeType(currentPickerNode.type) }}</text>
       </view>
-      <view class="node-select-btn" @tap="selectNode(currentPickerNode)">{{ $t('energy.energyEnergyElectricityAnalysis.7c352c') }}</view>
+      <view class="node-select-btn" @tap="selectNode(currentPickerNode)">{{ $t('energy.electricitySelect') }}</view>
     </view>
 
     <scroll-view scroll-y class="node-list">
-      <view v-if="treeLoading" class="node-empty">{{ $t('energy.energyEnergyCompareDetail.b5d12f') }}</view>
-      <view v-else-if="!currentPickerChildren.length" class="node-empty">{{ $t('energy.energyEnergyElectricityAnalysis.65fee0') }}</view>
+      <view v-if="treeLoading" class="node-empty">{{ $t('common.loadingMore') }}</view>
+      <view v-else-if="!currentPickerChildren.length" class="node-empty">{{ $t('energy.electricityNoChildNode') }}</view>
       <view v-for="node in currentPickerChildren" :key="node.id" class="node-row">
         <view class="node-row__main" @tap="enterNode(node)">
           <text class="node-row__name">{{ node.name }}</text>
           <text class="node-row__meta">{{ formatNodeType(node.type) }}</text>
         </view>
         <view class="node-row__actions">
-          <view class="node-select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.energyEnergyElectricityAnalysis.7c352c') }}</view>
+          <view class="node-select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.electricitySelect') }}</view>
           <uni-icons
             v-if="node.children.length"
             type="right"

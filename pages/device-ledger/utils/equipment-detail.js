@@ -116,7 +116,7 @@ export function buildRunStatusView(runStatus, t) {
   }
   if (key === 'UN_KNOW' || key === 'UNKNOWN') {
     return {
-      label: typeof t === 'function' ? t('device.ledger.statusUnknown') : '',
+      label: typeof t === 'function' ? t('common.unknown') : '',
       tone: 'unknown',
     };
   }

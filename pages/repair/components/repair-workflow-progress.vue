@@ -22,16 +22,16 @@ const props = defineProps({
   },
 });
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 const loading = ref(false);
 const sections = ref([]);
 
 const sectionTitleMap = computed(() => ({
-  PATROL: $t('repair.repairFlowSourcePatrol'),
-  BUGREPORT: $t('repair.repairFlowSourceBugReport'),
-  INSPECTPLAN: $t('repair.repairFlowSourceInspectPlan'),
-  INSPECTWORK: $t('repair.repairFlowSourceInspectWork'),
+  PATROL: t('repair.repairFlowSourcePatrol'),
+  BUGREPORT: t('repair.repairFlowSourceBugReport'),
+  INSPECTPLAN: t('repair.repairFlowSourceInspectPlan'),
+  INSPECTWORK: t('repair.repairFlowSourceInspectWork'),
 }));
 
 /** 通用时间轴组件使用 key 字段，业务 source 与之对应 */
@@ -66,7 +66,7 @@ const loadProgress = async () => {
   } catch (err) {
     console.error('[repair-workflow-progress] load failed', err);
     sections.value = [];
-    uni.showToast({ title: $t('repair.repairFlowLoadFail'), icon: 'none' });
+    uni.showToast({ title: t('repair.repairFlowLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

@@ -161,7 +161,7 @@ const hazardLabel = computed(() => valueOrFallback(
   ''
 ));
 
-const hasHazard = computed(() => hazardLabel.value !== t('system.production.productionAbnormalReportView.e452ca'));
+const hasHazard = computed(() => hazardLabel.value !== t('common.notFilled'));
 
 const hasStop = computed(() => parseBoolean(pickFirst(record.value, ['exceptionCauseStop', 'causeStop', 'isStop', 'hasStop'])));
 
@@ -197,12 +197,12 @@ const detailItems = computed(() => [
   },
   { key: 'area', label: t('system.abnormalStopTimeArea'), value: pathLabel.value },
   { key: 'equipment', label: t('system.abnormalStopTimeEquipment'), value: equipmentLabel.value },
-  { key: 'hazard', label: t('system.production.productionAbnormalReportView.8770d4'), value: hazardLabel.value, hidden: !hasHazard.value },
-  { key: 'handled', label: t('system.production.productionAbnormalReportView.bc52b3'), value: formatYesNo(pickFirst(record.value, ['exceptionSceneHandled', 'sceneHandled', 'isHandled', 'handled'])) },
+  { key: 'hazard', label: t('system.abnormalReportHazardNo'), value: hazardLabel.value, hidden: !hasHazard.value },
+  { key: 'handled', label: t('system.abnormalReportHandled'), value: formatYesNo(pickFirst(record.value, ['exceptionSceneHandled', 'sceneHandled', 'isHandled', 'handled'])) },
   { key: 'stop', label: t('system.shiftHandoverFieldHasStop'), value: formatYesNo(hasStop.value) },
   { key: 'stopTime', label: t('system.shiftHandoverFieldStopTime'), value: stopTimeLabel.value, hidden: !hasStop.value },
   { key: 'reason', label: t('system.stopRecordSplitReason'), value: stopReasonLabel.value, hidden: !hasStop.value },
-  { key: 'desc', label: t('system.production.productionAbnormalReportView.3da5eb'), value: descriptionLabel.value },
+  { key: 'desc', label: t('system.abnormalReportDesc'), value: descriptionLabel.value },
   { key: 'operator', label: t('system.manufacturingLogFieldOperator'), value: operatorLabel.value },
 ]);
 
@@ -219,7 +219,7 @@ const hydrateFromStorage = key => {
 
 const handleEdit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.productionPanelNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.setStorageSync(EDIT_RECORD_KEY, {
@@ -240,8 +240,8 @@ const handleDelete = async () => {
   if (deleting.value) return;
 
   const res = await showConfirmModal({
-    title: t('system.production.productionAbnormalReportView.0ab2b4'),
-    content: t('system.production.productionAbnormalReportView.7efbac'),
+    title: t('system.abnormalReportConfirmDelete'),
+    content: t('system.abnormalReportDeleteConfirmMsg'),
     cancelText: '取消',
     confirmText: '删除',
     confirmColor: '#e5484d',
@@ -249,19 +249,19 @@ const handleDelete = async () => {
   if (!res.confirm) return;
 
   deleting.value = true;
-  uni.showLoading({ title: t('system.production.productionAbnormalReportView.602397'), mask: true });
+  uni.showLoading({ title: t('system.abnormalReportDeleting'), mask: true });
   try {
     await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: t('system.serviceConfigDeleteSuccess'), icon: 'success' });
+    uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[异常填报查看] 删除失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: getErrorMessage(error) || t('system.production.productionAbnormalReportView.8db77c'), icon: 'none' });
+    uni.showToast({ title: getErrorMessage(error) || t('system.abnormalReportDeleteFail'), icon: 'none' });
   } finally {
     deleting.value = false;
   }

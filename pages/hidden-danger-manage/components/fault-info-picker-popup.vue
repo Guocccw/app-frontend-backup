@@ -71,11 +71,11 @@
             </view>
             <view v-if="list.length" class="fip-load-more">
               <text v-if="loadMoreLoading" class="fip-load-more-txt">{{
-                $t('ehs.hiddenDanger.addLoading')
+                $t('common.loadingMore')
               }}</text>
               <text v-else-if="finished" class="fip-load-more-txt">{{
                 $t(
-                  'ehs.hiddenDanger.faultInfoPickerNoMore'
+                  'common.noMore'
                 )
               }}</text>
             </view>
@@ -92,7 +92,7 @@
         >
           <text class="fip-confirm-btn-txt">{{
             $t(
-              'ehs.hiddenDanger.faultInfoPickerConfirm'
+              'common.confirm'
             )
           }}</text>
         </view>

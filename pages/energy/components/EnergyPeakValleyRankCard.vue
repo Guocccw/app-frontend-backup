@@ -1,7 +1,7 @@
 <template>
   <energy-card card-class="price-rank-card">
     <view class="card-title">{{
-      $t('energy.energyEnergyElectricityAnalysis.b65bf0')
+      $t('energy.electricityAvgPriceRank')
       }}</view>
     <view class="rank-list">
       <view v-for="(item, index) in priceRankList" :key="index" class="rank-item">

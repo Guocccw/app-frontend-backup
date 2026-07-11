@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyPeakAccount.3e33e1')"
+    :title="$t('energy.peakBill')"
     page-class="app-energy-page energy-bill-page"
     header-class="app-energy-page__header energy-bill-page__header"
     nav-tint-color="#2F2F2F"
@@ -20,14 +20,14 @@
           <view class="summary-col">
             <image class="summary-icon summary-icon--kwh" src="/static/image/energy-bill/summary-kwh@2x.png" mode="aspectFit" />
             <view class="summary-text">
-              <text class="label">{{ $t('energy.energyEnergyPeakAccount.dc58f0') }}</text>
+              <text class="label">{{ $t('energy.peakTotalPower') }}</text>
               <text class="value">{{ formatSummaryNumber(summaryData.totalKwh) }}</text>
             </view>
           </view>
           <view class="summary-col">
             <image class="summary-icon" src="/static/image/energy-bill/summary-cost@2x.png" mode="aspectFit" />
             <view class="summary-text">
-              <text class="label">{{ $t('energy.energyEnergyPeakAccount.e1eddf') }}</text>
+              <text class="label">{{ $t('energy.peakTotalCost') }}</text>
               <text class="value">{{ formatSummaryNumber(summaryData.totalExpense) }}</text>
             </view>
           </view>
@@ -51,7 +51,7 @@
       <view class="trend-section">
         <view class="section-title">
           <view class="title-bar"></view>
-          <text>{{ $t('energy.energyEnergyPeakAccount.031569') }}</text>
+          <text>{{ $t('energy.peakCostTrend') }}</text>
         </view>
 
         <view class="chart-box">
@@ -62,7 +62,7 @@
           <view class="list-item" v-for="(item, index) in dailyList" :key="index">
             <image class="list-icon" src="/static/image/energy-bill/list-lightning@2x.png" mode="aspectFit" />
             <view class="list-main">
-              <text class="item-title">{{ $t('energy.energyEnergyPeakAccount.3e33e1') }}</text>
+              <text class="item-title">{{ $t('energy.peakBill') }}</text>
               <text class="date-label">{{ item.date }}</text>
             </view>
             <view class="list-right">
@@ -137,7 +137,7 @@ const loadData = async () => {
     return
   }
 
-  uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+  uni.showLoading({ title: t('common.loadingMore') })
 
   try {
     const params = {
@@ -200,7 +200,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载数据失败:', error)
-    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 
@@ -266,7 +266,7 @@ const onDateConfirm = (e) => {
   showDatePicker.value = false
 
   if (Number.isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
+    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
     return
   }
 
@@ -326,7 +326,7 @@ onLoad(() => {
   if (currentNodeId.value) {
     loadData()
   } else {
-    uni.showToast({ title: t('energy.energyEnergyPeakAccount.8adc0e'), icon: 'none' })
+    uni.showToast({ title: t('energy.peakMissingLine'), icon: 'none' })
   }
 })
 </script>

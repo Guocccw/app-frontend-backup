@@ -3,7 +3,7 @@
     <view class="task-card" hover-class="task-card--hover" @click="$emit('click', task)">
       <view class="task-card__main">
         <view class="task-title">
-          <text v-if="task.overdueLevel" class="task-title__overdue">{{ $t('device.maintenance.maintenanceComponentsMaintenanceTaskCard.4364c7') }}</text>
+          <text v-if="task.overdueLevel" class="task-title__overdue">{{ $t('device.maintTaskOverdueTag') }}</text>
           <text class="task-title__code">[{{ task.equipmentCode }}]</text>
           <text class="task-title__name">{{ task.equipmentName }}</text>
         </view>

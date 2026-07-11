@@ -431,7 +431,7 @@ export async function uploadBugReportMedia(
 
   const uploadedList = Array.isArray(res?.data) ? res.data : [];
   if (!uploadedList.length || uploadedList.length < files.length) {
-    throw new Error($t('ehs.hiddenDanger.attachmentUploadFail'));
+    throw new Error(t('ehs.hiddenDanger.attachmentUploadFail'));
   }
 
   pendingImages.forEach((item, index) => {

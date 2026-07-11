@@ -375,7 +375,7 @@ export function normalizeWorkOrderItem(item, t) {
     ? t(statusLabelKey)
     : isPending
       ? t('statAnalysis.repairStatusPendingExec')
-      : t('statAnalysis.workOrderStatusDone');
+      : t('common.completed');
   const statusTagClass = isPending ? 'wol-tag--pending' : 'wol-tag--done';
 
   const finishTimeSource =

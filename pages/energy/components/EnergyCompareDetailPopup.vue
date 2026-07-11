@@ -13,15 +13,15 @@
       <view class="summary-grid">
         <view class="summary-card">
           <view class="summary-row">
-            <text class="summary-label">{{ $t('energy.energyEnergyCompareDetail.6dd637') }}</text>
+            <text class="summary-label">{{ $t('energy.compareDetailThisMonth') }}</text>
             <text class="summary-value">{{ formatValue(tableData.thisMonth) }}</text>
           </view>
           <view class="summary-row">
-            <text class="summary-label">{{ $t('energy.energyEnergyClass.0d28d4') }}</text>
+            <text class="summary-label">{{ $t('energy.classLastMonth') }}</text>
             <text class="summary-value">{{ formatValue(tableData.lastMonth) }}</text>
           </view>
           <view class="summary-row">
-            <text class="summary-label">{{ $t('energy.energyEnergyCompareDetail.8e3b6c') }}</text>
+            <text class="summary-label">{{ $t('energy.compareDetailMom') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.qoq, tableData.calcType)">
               <view v-if="getTrendDirection(tableData.qoq)" class="trend-arrow" :class="getTrendDirection(tableData.qoq)"></view>
               <text>{{ formatPercent(tableData.qoq) }}</text>
@@ -31,7 +31,7 @@
 
         <view class="summary-card">
           <view class="summary-row">
-            <text class="summary-label">{{ $t('energy.energyEnergyCompareDetail.43da8e') }}</text>
+            <text class="summary-label">{{ $t('energy.compareDetailThisYear') }}</text>
             <text class="summary-value">{{ formatValue(tableData.thisYear) }}</text>
           </view>
           <view class="summary-row">
@@ -39,7 +39,7 @@
             <text class="summary-value">{{ formatValue(tableData.stly) }}</text>
           </view>
           <view class="summary-row">
-            <text class="summary-label">{{ $t('energy.energyEnergyCompareDetail.3625c1') }}</text>
+            <text class="summary-label">{{ $t('energy.compareDetailYoy') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.yoy, tableData.calcType)">
               <view v-if="getTrendDirection(tableData.yoy)" class="trend-arrow" :class="getTrendDirection(tableData.yoy)"></view>
               <text>{{ formatPercent(tableData.yoy) }}</text>
@@ -49,7 +49,7 @@
       </view>
 
       <view class="chart-head">
-        <text class="chart-title">{{ $t('energy.energyEnergyCompareDetail.49fe5d') }}</text>
+        <text class="chart-title">{{ $t('energy.compareDetailDayTrend') }}</text>
         <view class="chart-tabs">
           <view :class="['chart-tab', { active: activeChart === 'day' }]" @tap="switchChart('day')">日</view>
           <view :class="['chart-tab', { active: activeChart === 'month' }]" @tap="switchChart('month')">月</view>
@@ -217,7 +217,7 @@ const switchChart = type => {
 const loadData = async () => {
   if (!props.kpiId) return;
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') });
+    uni.showLoading({ title: t('common.loadingMore') });
     const res = await uni.$API.energy.getKpiDrilling({
       id: props.kpiId,
       time: props.time || new Date().getTime(),
@@ -239,7 +239,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading();
     console.error('加载详情数据失败:', error);
-    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' });
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
   }
 };
 

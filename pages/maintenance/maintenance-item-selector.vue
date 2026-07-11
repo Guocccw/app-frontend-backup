@@ -1,40 +1,40 @@
 <template>
   <view class="selector-page">
-    <custom-nav-bar :title="$t('device.maintenance.maintenanceMaintenanceItemSelector.01a05d')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.maintItemSelectTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="equipment-bar">
       <text class="equipment-title">{{ equipmentLabel }}</text>
       <view class="create-btn" @tap="openCreate">
         <uni-icons type="plus" size="16" color="#1778FD"></uni-icons>
-        <text>{{ $t('device.maintenance.maintenanceMaintenanceDispatch.73d131') }}</text>
+        <text>{{ $t('device.maintDispatchAddProject') }}</text>
       </view>
     </view>
 
     <view class="search-box">
       <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-      <input v-model="keyword" class="search-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemSelector.995b6e')" confirm-type="search" />
+      <input v-model="keyword" class="search-input" :placeholder="$t('device.maintItemSelectSearchPh')" confirm-type="search" />
     </view>
 
     <scroll-view scroll-y class="item-scroll">
-      <view v-if="loading" class="empty-state">{{ $t('device.loading') }}</view>
-      <view v-else-if="!filteredItems.length" class="empty-state">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
+      <view v-if="loading" class="empty-state">{{ $t('common.loadingMore') }}</view>
+      <view v-else-if="!filteredItems.length" class="empty-state">{{ $t('device.maintDetailNoItems') }}</view>
 
       <view v-for="item in filteredItems" :key="item.localKey" class="item-row" @tap="toggleItem(item)">
         <view class="item-main">
           <view class="item-head">
-            <text class="item-part">{{ item.part || $t('device.maintenance.maintenanceMaintenanceItemSelector.f23a11') }}</text>
+            <text class="item-part">{{ item.part || $t('device.maintItemSelectNoPosition') }}</text>
             <text class="item-type">{{ item.typeLabel }}</text>
           </view>
           <text class="item-desc">{{ item.description || buildItemDescription(item) }}</text>
-          <text class="item-meta">{{ item.method || $t('device.maintenance.maintenanceMaintenanceItemSelector.2d62ce') }} · {{ item.materialLabel }} · {{ item.pointCount || 0 }} 点</text>
+          <text class="item-meta">{{ item.method || $t('device.maintItemSelectNoMethod') }} · {{ item.materialLabel }} · {{ item.pointCount || 0 }} 点</text>
         </view>
         <uni-icons :type="isChecked(item) ? 'checkbox-filled' : 'circle'" size="20" :color="isChecked(item) ? '#1778FD' : '#c6ceda'"></uni-icons>
       </view>
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetSelection">{{ $t('device.reset') }}</button>
-      <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmSelection">{{ $t('device.confirm') }}</button>
+      <button class="action-btn reset-btn" hover-class="btn-hover" @tap="resetSelection">{{ $t('common.reset') }}</button>
+      <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmSelection">{{ $t('common.confirm') }}</button>
     </view>
   </view>
 </template>
@@ -64,7 +64,7 @@ const loading = ref(false);
 const consumedCreatedTime = ref(0);
 
 const equipmentLabel = computed(() => {
-  if (!equipment.value) return t('device.maintenance.maintenanceMaintenanceItemSelector.3de89d');
+  if (!equipment.value) return t('device.maintItemSelectNoEquipment');
   return `【${equipment.value.code || t('device.deviceCode')}】${equipment.value.name || t('device.deviceName')}`;
 });
 
@@ -92,7 +92,7 @@ async function loadItems() {
   if (!equipment.value) return;
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   loading.value = true;
@@ -181,7 +181,7 @@ function confirmSelection() {
 
 function openCreate() {
   if (!equipment.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   uni.setStorageSync(ITEM_DRAFT_KEY, {

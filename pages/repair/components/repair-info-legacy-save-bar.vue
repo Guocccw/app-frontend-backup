@@ -6,7 +6,7 @@
       :hover-stay-time="100"
       @click="$emit('save')"
     >
-      <text class="ar-footer-btn-txt">{{ $t('repair.repairTaskSave') }}</text>
+      <text class="ar-footer-btn-txt">{{ $t('common.save') }}</text>
     </view>
   </view>
 </template>

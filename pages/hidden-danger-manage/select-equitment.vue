@@ -189,7 +189,7 @@ onLoad(async options => {
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.selectEquipmentMissingOrg'),
+      title: t('common.orgMissing'),
       icon: 'none',
     });
     return;

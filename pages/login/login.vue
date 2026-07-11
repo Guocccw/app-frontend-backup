@@ -296,11 +296,11 @@ const doLogin = (accountName, force = false) => {
       if (firstErr?.errcode === 'sys_errormsg_common_20013') {
         uni.hideLoading();
         showConfirmModal({
-          title: $t('system.message'),
+          title: t('common.tip'),
           // 该错误的后端 errmsg 可能是英文固定句，前端按当前语言展示确认提示。
-          content: $t('system.loginAccountLoggedIn'),
-          confirmText: $t('common.confirm'),
-          cancelText: $t('common.cancel')
+          content: t('system.loginAccountLoggedIn'),
+          confirmText: t('common.confirm'),
+          cancelText: t('common.cancel')
         }).then(({ confirm }) => {
           if (confirm) {
             doLogin(accountName, true);
@@ -326,21 +326,21 @@ const handleTenantConfirm = () => {
 const handleLogin = async () => {
   // 数据校验
   if (loginForm.serviceConfig === '') {
-    showToast($t('system.loginPleaseSelectServerConfig'));
+    showToast(t('system.loginPleaseSelectServerConfig'));
     return;
   }
   if (loginForm.loginName === '') {
-    showToast($t('system.loginPleaseEnterAccount'));
+    showToast(t('system.loginPleaseEnterAccount'));
     return;
   }
   if (loginForm.passWord === '') {
-    showToast($t('system.loginPleaseEnterPassword'));
+    showToast(t('system.loginPleaseEnterPassword'));
     return;
   }
 
   uni.showLoading({
     mask: true,
-    title: $t('common.loading'),
+    title: t('common.loading'),
   });
 
   try {
@@ -355,7 +355,7 @@ const handleLogin = async () => {
     // 2. 处理 children 数组
     if (!data.children || data.children.length === 0) {
       uni.hideLoading();
-      showToast($t('system.loginNoAvailableTenant'), 'error');
+      showToast(t('system.loginNoAvailableTenant'), 'error');
       return;
     }
 

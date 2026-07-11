@@ -56,7 +56,7 @@
             </view>
             <template #footer>
                 <up-button color="#1456F0" :customStyle="{ height: '88rpx' }" @click="saveServerAddress"
-                    class="footer-btn">{{ $t('system.serviceConfigSave') }}</up-button>
+                    class="footer-btn">{{ $t('common.save') }}</up-button>
             </template>
         </custom-bottom-popup>
 
@@ -79,7 +79,7 @@
 
 <script setup>
 import { ref, computed, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { useConfigStore } from '@/stores/config';
 import { showConfirmModal } from '@/utils/modal.js';
 import {
@@ -87,6 +87,8 @@ import {
   isFixedProductionEnv,
   getFixedProductionBaseUrl,
 } from '@/utils/server-config';
+
+const { t } = useI18n();
 
 
 const configStore = useConfigStore();
@@ -145,7 +147,7 @@ const validatePort = () => {
     }
     const portNum = parseInt(port, 10);
     if (isNaN(portNum) || portNum < 1 || portNum > 65535) {
-        portError.value = $t('system.serviceConfigPortRange');
+        portError.value = t('system.serviceConfigPortRange');
         return false;
     }
     portError.value = '';
@@ -284,8 +286,8 @@ const closeServerAddressDialog = () => {
 };
 // 设备识别模式
 const deviceModes = [
-    { label: $t('system.serviceConfigQrcode'), value: 'qrcode' },
-    { label: $t('system.serviceConfigRfid'), value: 'rfid' }
+    { label: t('system.serviceConfigQrcode'), value: 'qrcode' },
+    { label: t('system.serviceConfigRfid'), value: 'rfid' }
 ]
 const selectedDeviceMode = ref('qrcode');
 const deviceModeText = computed(() => deviceModes.find(m => m.value === selectedDeviceMode.value)?.label);
@@ -314,11 +316,11 @@ const loadConfig = () => {
 // 保存服务器地址（仅保存到列表，不回显企业名称，不跳转）
 const saveServerAddress = () => {
     if (!serverIp.value.trim()) {
-        uni.showToast({ title: $t('system.serviceConfigPleaseEnterAddress'), icon: 'none' });
+        uni.showToast({ title: t('system.serviceConfigPleaseEnterAddress'), icon: 'none' });
         return;
     }
     if (!serverPort.value.trim()) {
-        uni.showToast({ title: $t('system.serviceConfigPleaseEnterPort'), icon: 'none' });
+        uni.showToast({ title: t('system.serviceConfigPleaseEnterPort'), icon: 'none' });
         return;
     }
     if (!validatePort()) {
@@ -360,7 +362,7 @@ const saveServerAddress = () => {
 const saveDeviceMode = () => {
     uni.setStorageSync('deviceModel', selectedDeviceMode.value)
     showDeviceModeDialog.value = false
-    uni.showToast({ title: $t('common.saveSuccess'), icon: 'success' })
+    uni.showToast({ title: t('common.saveSuccess'), icon: 'success' })
 }
 
 /**
@@ -376,7 +378,7 @@ const saveDeviceMode = () => {
  */
 const testServerConnection = (item, index, showSuccessToast = true) => {
     return new Promise((resolve) => {
-        uni.showLoading({ title: `${$t('system.serviceConfigTesting')}...` });
+        uni.showLoading({ title: `${t('system.serviceConfigTesting')}...` });
         const { serverIp, serverPort } = item;
         const apiPath = '/leapower-user/w/accountMains/connectServerTesting';
         // const apiPath = '/leapower-user/w/accountMains/connectTesting';
@@ -458,7 +460,7 @@ const handleTestResponse = (res, index, showSuccessToast, resolve) => {
             const companyName = data.data.companyName || '';
 
             if (showSuccessToast) {
-                uni.showToast({ title: $t('system.serviceConfigTestSuccess'), icon: 'success' });
+                uni.showToast({ title: t('system.serviceConfigTestSuccess'), icon: 'success' });
             }
 
             if (index !== undefined && index !== null && index >= 0) {
@@ -469,13 +471,13 @@ const handleTestResponse = (res, index, showSuccessToast, resolve) => {
             resolve(true);
         } else {
             if (showSuccessToast) {
-                uni.showToast({ title: $t('system.serviceConfigTestFail'), icon: 'none' });
+                uni.showToast({ title: t('system.serviceConfigTestFail'), icon: 'none' });
             }
             resolve(false);
         }
     } else {
         if (showSuccessToast) {
-            uni.showToast({ title: $t('system.serviceConfigTestFail'), icon: 'none' });
+            uni.showToast({ title: t('system.serviceConfigTestFail'), icon: 'none' });
         }
         resolve(false);
     }
@@ -488,7 +490,7 @@ const handleTestError = (err, showSuccessToast, resolve) => {
     uni.hideLoading();
     console.error('[连接测试] 失败:', err);
     if (showSuccessToast) {
-        const errorMsg = err?.errMsg || $t('system.serviceConfigTestFail');
+        const errorMsg = err?.errMsg || t('system.serviceConfigTestFail');
         uni.showToast({ title: errorMsg, icon: 'none', duration: 3000 });
     }
     resolve(false);
@@ -501,18 +503,18 @@ const handleTestError = (err, showSuccessToast, resolve) => {
 const deleteServerConfig = (index) => {
     const item = serviceConfigList.value[index];
     if (isFixedProductionEnv(item)) {
-        uni.showToast({ title: $t('system.serviceConfigFixedEnvNoDelete'), icon: 'none' });
+        uni.showToast({ title: t('system.serviceConfigFixedEnvNoDelete'), icon: 'none' });
         return;
     }
     showConfirmModal({
-        title: $t('system.message'),
-        content: $t('system.serviceConfigDeleteConfirm'),
+        title: t('common.tip'),
+        content: t('system.serviceConfigDeleteConfirm'),
         confirmColor: '#ff4d4f'
     }).then((res) => {
         if (res.confirm) {
             serviceConfigList.value.splice(index, 1);
             persistServiceConfigList();
-            uni.showToast({ title: $t('system.serviceConfigDeleteSuccess'), icon: 'success' });
+            uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
         }
     });
 };

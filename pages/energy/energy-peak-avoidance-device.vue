@@ -12,12 +12,12 @@
           <text>{{ dateText }}</text>
           <text class="date-pill__arrow">⌄</text>
         </view>
-        <view class="detail-link" @click="openAvoidanceDetail">{{ $t('energy.energyEnergyPeakAvoidanceDevice.a345ac') }}</view>
+        <view class="detail-link" @click="openAvoidanceDetail">{{ $t('energy.peakAvoidDeviceDetail') }}</view>
       </view>
     </template>
 
     <scroll-view class="device-scroll" scroll-y>
-      <view v-if="loadError" class="state-text">{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</view>
+      <view v-if="loadError" class="state-text">{{ $t('energy.peakAvoidDeviceLoadFail') }}</view>
 
       <view class="metric-card">
         <view class="metric-grid">
@@ -43,19 +43,19 @@
       </view>
 
       <view class="chart-card">
-        <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.bcdb75') }}</view>
+        <view class="chart-title">{{ $t('energy.peakAvoidDeviceTrend') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
           <app-echart :option="runningChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
+        <view v-else class="empty-chart">{{ $t('energy.peakAvoidDeviceNoTrend') }}</view>
       </view>
 
       <view class="chart-card">
-        <view class="chart-title">{{ $t('energy.energyEnergyPeakAvoidanceDevice.e87ab4') }}</view>
+        <view class="chart-title">{{ $t('energy.peakAvoidDevicePerfTrend') }}</view>
         <view v-if="hasTrendData" class="trend-chart">
           <app-echart :option="performanceChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">{{ $t('energy.energyEnergyPeakAvoidanceDevice.97d06f') }}</view>
+        <view v-else class="empty-chart">{{ $t('energy.peakAvoidDeviceNoTrend') }}</view>
       </view>
 
       <view class="safe-area-bottom"></view>
@@ -89,7 +89,7 @@ const hasReady = ref(false)
 const runningChartOption = ref({})
 const performanceChartOption = ref({})
 
-const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616')}】 ${baseDetail.value.name || t('energy.energyEnergyPeakAvoidanceDetail.d47985')}`)
+const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.peakAvoidDetailDeviceCode')}】 ${baseDetail.value.name || t('energy.peakAvoidDetailName')}`)
 const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
 const compareLabel = computed(() => gran.value === 'YEAR' ? '较上年' : '较上月')
 const current = computed(() => drillingData.value.current || baseDetail.value.rate || {})
@@ -99,10 +99,10 @@ const trendTimes = computed(() => Array.isArray(drillingData.value.time) ? drill
 const hasTrendData = computed(() => trendList.value.some(item => item && Object.values(item).some(value => value !== null && value !== undefined)))
 
 const metricDefs = [
-  { key: 'operationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'), type: 'positive' },
-  { key: 'peakAvoidanceRate', label: t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b'), type: 'negative' },
-  { key: 'utilizationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.f8d69e'), type: 'positive' },
-  { key: 'grainUtilizationRate', label: t('energy.energyEnergyPeakAvoidanceDetail.b3ff49'), type: 'positive' },
+  { key: 'operationRate', label: t('energy.peakAvoidDetailRunRate'), type: 'positive' },
+  { key: 'peakAvoidanceRate', label: t('energy.peakAvoidDetailRate'), type: 'negative' },
+  { key: 'utilizationRate', label: t('energy.peakAvoidDetailFlatRate'), type: 'positive' },
+  { key: 'grainUtilizationRate', label: t('energy.peakAvoidDetailValleyRate'), type: 'positive' },
 ]
 
 const metricCards = computed(() => metricDefs.map(def => {
@@ -152,7 +152,7 @@ function formatPercent(value) {
 function formatCompare(value) {
   const num = Number(value)
   if (!Number.isFinite(num)) return '--'
-  if (num === 0) return t('energy.energyEnergyPeakAvoidanceDevice.23ea96')
+  if (num === 0) return t('energy.peakAvoidDeviceStable')
   return `${Math.abs(num).toFixed(1).replace(/\.?0+$/, '')}%`
 }
 
@@ -275,7 +275,7 @@ async function loadData() {
   if (!baseDetail.value.id) return
   loadError.value = false
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceDrilling(buildParams()))
     drillingData.value = res?.data || {}
     renderCharts()

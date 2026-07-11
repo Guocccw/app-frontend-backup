@@ -59,7 +59,7 @@ function buildDonutTooltipFormatter() {
     const name = resolveSegmentName(params.data || {}) || params.name || '';
     const value = params.value ?? 0;
     const percent = params.percent ?? 0;
-    const shareLabel = $t('statAnalysis.chartTooltipShare');
+    const shareLabel = t('statAnalysis.chartTooltipShare');
     return `${name}：${value}\n${shareLabel}${percent}%`;
   };
 }

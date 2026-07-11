@@ -21,11 +21,11 @@
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': filterTab === 'qualified' }"
 					@tap="onFilterTabTap('qualified')">
-					<text class="tab-text">{{ $t('trainingRecords.tabQualified') }}</text>
+					<text class="tab-text">{{ $t('common.qualified') }}</text>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': filterTab === 'unqualified' }"
 					@tap="onFilterTabTap('unqualified')">
-					<text class="tab-text">{{ $t('trainingRecords.tabUnqualified') }}</text>
+					<text class="tab-text">{{ $t('common.unqualified') }}</text>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': filterTab === 'to_be_marked' }"
 					@tap="onFilterTabTap('to_be_marked')">
@@ -87,7 +87,7 @@
 
 <script setup>
 import { ref, computed, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -97,6 +97,8 @@ import {
 	buildListParams,
 	mapExamDetailRow,
 } from '@/utils/training-archives.js';
+
+const { t } = useI18n();
 
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
@@ -180,7 +182,7 @@ async function queryList(pageNo, pageSizeParam) {
 			paging?.complete(rows);
 		}
 	} catch (e) {
-		uni.showToast({ title: $t('trainingRecords.examDetailLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('trainingRecords.examDetailLoadFail'), icon: 'none' });
 		pagingRef.value?.complete(false);
 	}
 }

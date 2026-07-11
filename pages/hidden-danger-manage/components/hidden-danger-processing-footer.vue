@@ -26,19 +26,19 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import {
   isPrimaryWorkflowButton,
   resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
-import { $t } from '@/locale';
-
 defineProps({
   workflowButtons: { type: Array, default: () => [] },
 });
 
 defineEmits(['workflow-action']);
 
-const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
+const { t } = useI18n();
+const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, t);
 </script>
 
 <style lang="scss" scoped>

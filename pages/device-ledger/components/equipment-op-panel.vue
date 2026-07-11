@@ -11,7 +11,7 @@
         :abnormal="item.abnormal" :clickable="item.clickable" @click="onItemClick(item.raw)" />
       <!-- 加载完成空态 -->
       <view v-if="!displayList.length && finished" class="dd-empty-wrap">
-        <u-empty mode="list" :text="$t('device.detail.emptyList')" margin-top="40" />
+        <u-empty mode="list" :text="$t('common.noData')" margin-top="40" />
       </view>
       <!-- 加载更多loading -->
       <view v-if="loading && displayList.length" class="dd-panel-more">

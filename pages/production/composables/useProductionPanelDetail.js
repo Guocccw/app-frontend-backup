@@ -487,7 +487,7 @@ export function useProductionPanelDetail() {
     }
     const resolvedOrgId = resolveOrgId();
     if (!resolvedOrgId) {
-      errorMessage.value = t('system.productionPanelNoOrg');
+      errorMessage.value = t('common.orgMissing');
       return;
     }
     const start = startDate.value.getTime();

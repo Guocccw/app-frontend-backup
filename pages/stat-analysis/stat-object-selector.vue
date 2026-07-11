@@ -1,7 +1,7 @@
 <template>
   <view class="selector-page">
     <custom-nav-bar
-      :title="$t('statAnalysis.taskStatSelectObject')"
+      :title="$t('common.selectObject')"
       :show-back="true"
       :bg-color="STAT_ANALYSIS_THEME.navBg"
       :tint-color="STAT_ANALYSIS_THEME.navTintDark"
@@ -122,7 +122,7 @@ function formatNodeType(type) {
 async function loadTree() {
   if (!orgId.value) {
     uni.showToast({
-      title: t('statAnalysis.objectSelectorNoOrg'),
+      title: t('common.orgMissing'),
       icon: 'none',
     });
     return;

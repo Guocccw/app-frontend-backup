@@ -52,7 +52,7 @@ const WORKFLOW_NAME_I18N_KEY = {
   reject: 'repair.repairWorkflowBtnReject',
   transfer: 'repair.repairPendingExecTransfer',
   dispatch: 'repair.repairWorkflowBtnDispatch',
-  save: 'repair.repairTaskSave',
+  save: 'common.save',
 };
 
 /** operateVal → i18n 键（operateName 无中文时的兜底） */
@@ -86,7 +86,7 @@ export const resolveWorkflowButtonLabel = (button, t) => {
     return t(valKey);
   }
 
-  return name || (typeof t === 'function' ? t('repair.repairConfirm') : '');
+  return name || (typeof t === 'function' ? t('common.ok') : '');
 };
 
 /** 派工类同意按钮：先 update 再提交流程 */

@@ -13,7 +13,7 @@
             <image class="deep-icon" src="/static/image/ai-search/deep-analysis.png" mode="aspectFit"></image>
           </view>
           <view class="search-btn" @click="onSearch">
-            <text class="search-btn-txt">{{ $t('system.aiSearchSearch') }}</text>
+            <text class="search-btn-txt">{{ $t('common.search') }}</text>
           </view>
         </view>
       </view>
@@ -69,9 +69,9 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { ref } from 'vue';
-import { $t } from '../../locale/index.js';
-
+import { useI18n } from 'vue-i18n';
 const activeTab = ref('menu');
 const keyword = ref('看板');
 const menuList = ref([]);
@@ -100,7 +100,7 @@ const loadAiMenus = async () => {
     menuList.value = Array.isArray(res?.data) ? res.data : [];
   } catch (e) {
     menuList.value = [];
-    uni.showToast({ title: e?.message || $t('system.aiSearchMenuLoadFail'), icon: 'none', duration: 3000 });
+    uni.showToast({ title: e?.message || t('system.aiSearchMenuLoadFail'), icon: 'none', duration: 3000 });
   } finally {
     loading.value = false;
   }
@@ -114,7 +114,7 @@ const onMenuItemClick = item => {
 const onSearch = async () => {
   const value = String(keyword.value || '').trim();
   if (!value) {
-    uni.showToast({ title: $t('system.aiSearchKeywordRequired'), icon: 'none', duration: 3000 });
+    uni.showToast({ title: t('system.aiSearchKeywordRequired'), icon: 'none', duration: 3000 });
     return;
   }
 
@@ -126,7 +126,7 @@ const onSearch = async () => {
     qaList.value = Array.isArray(res?.data) ? res.data : [];
   } catch (e) {
     qaList.value = [];
-    errorText.value = e?.message || $t('system.aiSearchSearchFail');
+    errorText.value = e?.message || t('system.aiSearchSearchFail');
     uni.showToast({ title: errorText.value, icon: 'none', duration: 3000 });
   } finally {
     loading.value = false;

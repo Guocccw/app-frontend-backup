@@ -1,7 +1,7 @@
 <template>
   <energy-card card-class="podium-card">
     <view v-if="rankingData.length === 0" class="empty-state small">
-      <text class="empty-text">{{ $t('energy.energyEnergyClass.df04d2') }}</text>
+      <text class="empty-text">{{ $t('energy.classNoRankData') }}</text>
     </view>
 
     <view v-else class="podium-wrapper">

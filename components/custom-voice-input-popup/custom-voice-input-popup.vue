@@ -150,7 +150,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'confirm', 'update:show']);
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 const textValue = ref('');
 const draftAudio = ref(null);
@@ -178,13 +178,13 @@ const RECORD_RING_COLOR = '#006fff';
 const RECORD_RING_TRACK_COLOR = '#dce9ff';
 
 const resolvedTitle = computed(
-  () => props.title || $t('common.voiceInput.title')
+  () => props.title || t('common.voiceInput.title')
 );
 const resolvedTextLabel = computed(
-  () => props.textLabel || $t('common.voiceInput.textSection')
+  () => props.textLabel || t('common.voiceInput.textSection')
 );
 const resolvedTextPlaceholder = computed(
-  () => props.textPlaceholder || $t('common.voiceInput.textPlaceholder')
+  () => props.textPlaceholder || t('common.voiceInput.textPlaceholder')
 );
 
 const draftAudioPath = computed(
@@ -219,9 +219,9 @@ const recordRingStyle = computed(() => {
 
 const recordTip = computed(() => {
   if (isRecording.value) {
-    return $t('common.voiceInput.tapToCancel');
+    return t('common.voiceInput.tapToCancel');
   }
-  return $t('common.voiceInput.tapToRecord');
+  return t('common.voiceInput.tapToRecord');
 });
 
 const clearRecordTimer = () => {
@@ -258,7 +258,7 @@ const audioRecorder = createVoiceInputRecorder({
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     if (durationSec < 1) {
       uni.showToast({
-        title: $t('common.voiceInput.recordTooShort'),
+        title: t('common.voiceInput.recordTooShort'),
         icon: 'none',
       });
       return;

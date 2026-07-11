@@ -44,9 +44,9 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { computed } from 'vue';
-import { $t } from '@/locale';
-
+import { useI18n } from 'vue-i18n';
 const emit = defineEmits(['open-dashboard-drawer']);
 
 const props = defineProps({
@@ -78,7 +78,7 @@ const onOpenDashboardDrawer = () => {
 };
 
 const resolveMetricLabel = item => {
-  return item?.labelKey ? $t(item.labelKey) : item?.label || '';
+  return item?.labelKey ? t(item.labelKey) : item?.label || '';
 };
 </script>
 

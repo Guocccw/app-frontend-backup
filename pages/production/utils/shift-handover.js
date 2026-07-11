@@ -204,8 +204,8 @@ export const mapStopRecord = (item, t) => {
     ].filter(Boolean),
     actions: [
       { key: RECORD_ACTION_KEYS.split, label: t('system.shiftHandoverSplit') },
-      { key: RECORD_ACTION_KEYS.abnormal, label: t('system.shiftHandoverAbnormalAction') },
-      { key: RECORD_ACTION_KEYS.normal, label: t('system.shiftHandoverNormalAction') },
+      { key: RECORD_ACTION_KEYS.abnormal, label: t('common.abnormal') },
+      { key: RECORD_ACTION_KEYS.normal, label: t('common.normal') },
     ],
   };
 };

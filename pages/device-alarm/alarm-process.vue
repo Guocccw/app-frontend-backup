@@ -1,6 +1,6 @@
 <template>
   <view class="alarm-process-page">
-    <custom-nav-bar :title="$t('device.alarm.deviceAlarmAlarmProcess.ee9566')" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.alarmProcessTitle')" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <view class="alarm-process-scroll">
       <view class="alarm-process-form">
@@ -20,14 +20,14 @@
         </view>
 
         <view class="textarea-block">
-          <text class="textarea-title">{{ $t('device.alarm.deviceAlarmAlarmProcess.894cc1') }}</text>
-          <textarea v-model="form.processContent" class="textarea-input" :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.15aa4d')"
+          <text class="textarea-title">{{ $t('device.alarmProcessDesc') }}</text>
+          <textarea v-model="form.processContent" class="textarea-input" :placeholder="$t('device.alarmProcessInputDesc')"
             placeholder-class="textarea-placeholder" :maxlength="500" :cursor-spacing="140" />
         </view>
 
         <view v-if="!isFalseAlarm" class="textarea-block textarea-block--last">
-          <text class="textarea-title">{{ $t('device.alarm.deviceAlarmAlarmProcess.d7fa90') }}</text>
-          <textarea v-model="form.suggestion" class="textarea-input" :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.e0e950')"
+          <text class="textarea-title">{{ $t('device.alarmProcessTechAdvice') }}</text>
+          <textarea v-model="form.suggestion" class="textarea-input" :placeholder="$t('device.alarmProcessInputTechAdvice')"
             placeholder-class="textarea-placeholder" :maxlength="500" :cursor-spacing="140" />
         </view>
       </view>
@@ -36,11 +36,11 @@
     <view class="alarm-process-footer">
       <view class="footer-btn footer-btn--cancel" hover-class="footer-btn--hover" :hover-stay-time="100"
         @click="handleCancel">
-        <text class="footer-btn-text footer-btn-text--cancel">{{ $t('device.cancel') }}</text>
+        <text class="footer-btn-text footer-btn-text--cancel">{{ $t('common.cancel') }}</text>
       </view>
       <view class="footer-btn footer-btn--confirm" :class="{ 'footer-btn--disabled': submitting }"
         hover-class="footer-btn--hover" :hover-stay-time="100" @click="handleSubmit">
-        <text class="footer-btn-text footer-btn-text--confirm">{{ submitting ? $t('device.repairTaskSaving') : $t('device.confirm') }}</text>
+        <text class="footer-btn-text footer-btn-text--confirm">{{ submitting ? $t('device.repairTaskSaving') : $t('common.confirm') }}</text>
       </view>
     </view>
 

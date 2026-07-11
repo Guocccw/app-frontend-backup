@@ -42,7 +42,7 @@ export const useEnergyPeakValleyData = ({
   const loadLineList = async () => {
     if (!orgId.value) {
       uni.showToast({
-        title: t('energy.energyEnergyElectricityAnalysis.f3e15d'),
+        title: t('common.orgMissing'),
         icon: 'none',
       });
       return;
@@ -58,14 +58,14 @@ export const useEnergyPeakValleyData = ({
         currentLineName.value = '';
         currentObjId.value = '';
         uni.showToast({
-          title: t('energy.energyEnergyPeakValley.87eafd'),
+          title: t('energy.peakValleyNoLine'),
           icon: 'none',
         });
       }
     } catch (error) {
       console.error('加载产线列表失败:', error);
       uni.showToast({
-        title: t('energy.energyEnergyPeakValley.5660ac'),
+        title: t('energy.peakValleyLoadLineFail'),
         icon: 'none',
       });
     }
@@ -82,7 +82,7 @@ export const useEnergyPeakValleyData = ({
     if (!currentObjId.value || !currentDatetime.value) return;
 
     try {
-      uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') });
+      uni.showLoading({ title: t('common.loadingMore') });
       const params = buildQueryParams();
       const [electCostRes, dailyPriceRes, electricDetailRes] =
         await Promise.all([
@@ -118,7 +118,7 @@ export const useEnergyPeakValleyData = ({
       uni.hideLoading();
       console.error('加载数据失败:', error);
       uni.showToast({
-        title: t('energy.energyEnergyCompareDetail.65dc46'),
+        title: t('common.loadFailed'),
         icon: 'none',
       });
     }

@@ -31,10 +31,11 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { ref } from 'vue';
-import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import { formatDateTime } from '@/utils/learning-center.js';
+import { useI18n } from 'vue-i18n';
 
 const loading = ref(true);
 const examName = ref('');
@@ -49,7 +50,7 @@ function formatDuration(start, end) {
 	const sec = Math.max(0, Math.floor((Number(end) - Number(start)) / 1000));
 	const m = Math.floor(sec / 60);
 	const s = sec % 60;
-	return $t('learningCenter.durationFormat', { minutes: m, seconds: s });
+	return t('learningCenter.durationFormat', { minutes: m, seconds: s });
 }
 
 onLoad(async (options) => {
@@ -75,8 +76,8 @@ onLoad(async (options) => {
 			qualified.value = Number(data.myScore) >= Number(data.paperPassScore);
 			scoreText.value = String(data.myScore);
 			statusText.value = qualified.value
-				? $t('learningCenter.examQualified')
-				: $t('learningCenter.examUnqualified');
+				? t('common.qualified')
+				: t('common.unqualified');
 		} else {
 			scoreText.value = data.myScore != null ? String(data.myScore) : '--';
 			statusText.value = '--';
@@ -84,7 +85,7 @@ onLoad(async (options) => {
 		useTime.value = formatDuration(hist.examStartTime, hist.examEndTime);
 		submitTime.value = formatDateTime(hist.examEndTime);
 	} catch (e) {
-		uni.showToast({ title: $t('learningCenter.loadFail'), icon: 'none' });
+		uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
 	} finally {
 		loading.value = false;
 	}

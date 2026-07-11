@@ -15,7 +15,7 @@ import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
 
 /** 待执行页：详情加载、工作流，并组合表单 composable */
 export function useRepairPendingExecPage() {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
   const userStore = userInfoStore();
 
   const orgId = computed(
@@ -42,7 +42,7 @@ export function useRepairPendingExecPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: $t('repair.repairTaskIdMissing'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -67,7 +67,7 @@ export function useRepairPendingExecPage() {
     } catch (error) {
       console.error('[维修任务待执行] 加载失败:', error);
       uni.showToast({
-        title: $t('repair.repairTaskLoadDetailFail'),
+        title: t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);
@@ -90,7 +90,7 @@ export function useRepairPendingExecPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || $t('repair.repairTaskSaveSuccess'),
+      title: message || t('repair.repairTaskSaveSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -106,7 +106,7 @@ export function useRepairPendingExecPage() {
       throw new Error(
         resolveRepairApiErrorMessage(
           error,
-          $t('repair.repairPendingExecAttachmentUploadFail')
+          t('repair.repairPendingExecAttachmentUploadFail')
         )
       );
     }
@@ -116,7 +116,7 @@ export function useRepairPendingExecPage() {
       throw new Error(
         resolveRepairApiErrorMessage(
           res,
-          $t('repair.repairPendingExecSubmitPending')
+          t('repair.repairPendingExecSubmitPending')
         )
       );
     }
@@ -137,7 +137,7 @@ export function useRepairPendingExecPage() {
       throw new Error(
         resolveRepairApiErrorMessage(
           res,
-          $t('repair.repairPendingExecSubmitPending')
+          t('repair.repairPendingExecSubmitPending')
         )
       );
     }
@@ -155,20 +155,20 @@ export function useRepairPendingExecPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await persistTaskBeforeWorkflow();
       await submitRepairWorkflow({ button });
 
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTaskSaveSuccess')
+        button.operateName || t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 工作流提交失败:', error);
       uni.showToast({
         title: resolveRepairApiErrorMessage(
           error,
-          $t('repair.repairPendingExecSubmitPending')
+          t('repair.repairPendingExecSubmitPending')
         ),
         icon: 'none',
       });
@@ -183,18 +183,18 @@ export function useRepairPendingExecPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({ button, comment });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTaskSaveSuccess')
+        button.operateName || t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 退回失败:', error);
       uni.showToast({
         title: resolveRepairApiErrorMessage(
           error,
-          $t('repair.repairSubmitFail')
+          t('common.submitFail')
         ),
         icon: 'none',
       });
@@ -209,21 +209,21 @@ export function useRepairPendingExecPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({
         button,
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTransferSuccess')
+        button.operateName || t('repair.repairTransferSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 转交失败:', error);
       uni.showToast({
         title: resolveRepairApiErrorMessage(
           error,
-          $t('repair.repairTransferFail')
+          t('repair.repairTransferFail')
         ),
         icon: 'none',
       });

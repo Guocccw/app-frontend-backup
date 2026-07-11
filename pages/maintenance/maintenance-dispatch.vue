@@ -1,6 +1,6 @@
 <template>
   <view class="dispatch-page">
-    <custom-nav-bar :title="$t('device.maintenance.maintenanceMaintenanceDispatch.f0a48c')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.maintDispatchPendingTasks')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
@@ -21,7 +21,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openTeamPanel">
-          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.433ac0') }}</text>
+          <text class="form-label">{{ $t('device.maintDispatchTeam') }}</text>
           <view class="form-value-wrap">
             <text class="form-value" :class="{ placeholder: !selectedTeam }">{{ teamLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -29,7 +29,7 @@
         </view>
 
         <view class="form-row selectable" @tap="openExecutorPanel">
-          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.382dd4') }}</text>
+          <text class="form-label required">{{ $t('device.maintDispatchPlanPerson') }}</text>
           <view class="form-value-wrap">
             <text class="form-value multi-value" :class="{ placeholder: !selectedExecutors.length }">{{ executorLabel }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
@@ -37,7 +37,7 @@
         </view>
 
         <view class="form-row date-row">
-          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.0ca9a2') }}</text>
+          <text class="form-label required">{{ $t('device.maintDispatchPlanTime') }}</text>
           <view class="date-controls">
             <picker mode="date" :value="planDate" @change="onPlanDateChange">
               <view class="date-control">{{ planDate }}</view>
@@ -49,10 +49,10 @@
         </view>
 
         <view class="desc-section">
-          <text class="desc-title">{{ $t('device.maintenance.maintenanceMaintenanceDetail.ec2fd2') }}</text>
+          <text class="desc-title">{{ $t('device.maintDetailDesc') }}</text>
           <view class="desc-input-wrap">
             <textarea v-model="form.remark" class="desc-textarea" maxlength="500"
-              :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.21f0a3')" placeholder-class="desc-placeholder" :cursor-spacing="120"
+              :placeholder="$t('device.maintDispatchHiddenDangerPh')" placeholder-class="desc-placeholder" :cursor-spacing="120"
               :show-confirm-bar="false" />
           </view>
         </view>
@@ -74,7 +74,7 @@
     <view class="bottom-actions">
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
         :loading="submitting" :disabled="submitting" @tap="handleDispatch">
-        {{ $t('device.maintenance.maintenanceMaintenanceDispatch.a09b09') }}
+        {{ $t('device.maintDispatchBtn') }}
       </button>
     </view>
 
@@ -82,12 +82,12 @@
     <u-popup :show="showSpecialtyPanel" mode="bottom" round="20" @close="showSpecialtyPanel = false">
       <view class="popup-panel-short">
         <view class="popup-header">
-          <text class="popup-cancel" @tap="showSpecialtyPanel = false">{{ $t('device.cancel') }}</text>
-          <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b90c58') }}</text>
+          <text class="popup-cancel" @tap="showSpecialtyPanel = false">{{ $t('common.cancel') }}</text>
+          <text class="popup-title">{{ $t('device.maintDispatchSelectSpecialty') }}</text>
           <text class="popup-action"></text>
         </view>
         <view class="specialty-list">
-          <view v-if="!specialties.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d8f292') }}</view>
+          <view v-if="!specialties.length" class="popup-empty">{{ $t('device.maintDispatchNoOptions') }}</view>
           <view v-for="item in specialties" :key="item.id || item.value" class="popup-row" @tap="selectSpecialty(item)">
             <view class="popup-row-main">
               <text class="popup-row-title">{{ item.name || item.label }}</text>
@@ -186,10 +186,10 @@ const equipmentLabel = computed(() => {
   if (!selectedEquipment.value) return t('device.repairTaskEquipmentPlaceholder');
   return `【${selectedEquipment.value.code || t('device.deviceCode')}】${selectedEquipment.value.name || t('device.deviceName')}`;
 });
-const specialtyLabel = computed(() => selectedSpecialty.value?.name || selectedSpecialty.value?.label || t('device.repairTaskPleaseSelect'));
-const teamLabel = computed(() => selectedTeam.value?.name || selectedTeam.value?.label || t('device.repairTaskPleaseSelect'));
+const specialtyLabel = computed(() => selectedSpecialty.value?.name || selectedSpecialty.value?.label || t('common.pleaseSelect'));
+const teamLabel = computed(() => selectedTeam.value?.name || selectedTeam.value?.label || t('common.pleaseSelect'));
 const executorLabel = computed(() => {
-  if (!selectedExecutors.value.length) return t('device.repairTaskPleaseSelect');
+  if (!selectedExecutors.value.length) return t('common.pleaseSelect');
   return selectedExecutors.value.map(item => item.name).join('，');
 });
 
@@ -236,7 +236,7 @@ function selectSpecialty(item) {
 // ===== 班组选择 =====
 function openTeamPanel() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   showTeamPanel.value = true;
@@ -250,7 +250,7 @@ function selectTeam(item) {
 // ===== 执行人 =====
 function openExecutorPanel() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   showExecutorPopup.value = true;
@@ -263,7 +263,7 @@ function confirmExecutors(list) {
 // ===== 保养项目 =====
 function openItemSelector() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.6a6bef'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   showItemSelectorPanel.value = true;
@@ -289,7 +289,7 @@ function selectMaterial(material) {
   const normalized = normalizeMaterialOption(material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.b5e69c'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
     return;
   }
   item.materialRows.push(normalized);
@@ -298,7 +298,7 @@ function selectMaterial(material) {
 
 function openCreateMaterial() {
   if (!pendingMaterialItemKey.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.11f4aa'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchProjectNotFound'), icon: 'none' });
     return;
   }
   showMaterialPanel.value = false;
@@ -313,11 +313,11 @@ function handleCreatedMaterial(payload) {
   const normalized = normalizeMaterialOption(payload.material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.b5e69c'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
     return;
   }
   item.materialRows.push(normalized);
-  uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.854f91'), icon: 'success' });
+  uni.showToast({ title: t('device.maintDispatchMaterialAdded'), icon: 'success' });
 }
 
 function removeMaterial(localKey, materialIndex) {
@@ -347,19 +347,19 @@ function consumeCreatedMaterial() {
   const normalized = normalizeMaterialOption(payload.material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.b5e69c'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
     return;
   }
   item.materialRows.push(normalized);
-  uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.854f91'), icon: 'success' });
+  uni.showToast({ title: t('device.maintDispatchMaterialAdded'), icon: 'success' });
 }
 
 // ===== 表单提交 =====
 function validateForm() {
   if (!selectedEquipment.value) return t('device.repairTaskValidateEquipment');
-  if (!selectedExecutors.value.length) return t('device.maintenance.maintenanceMaintenanceDispatch.4086b8');
-  if (!planDate.value || !planTime.value) return t('device.maintenance.maintenanceMaintenanceDispatch.b18f02');
-  if (!selectedItems.value.length) return t('device.maintenance.maintenanceMaintenanceDispatch.5b6dde');
+  if (!selectedExecutors.value.length) return t('device.maintDispatchSelectPlanPerson');
+  if (!planDate.value || !planTime.value) return t('device.maintDispatchSelectPlanTime');
+  if (!selectedItems.value.length) return t('device.maintDispatchSelectMinOneHint');
   return '';
 }
 
@@ -383,11 +383,11 @@ async function handleDispatch() {
       taskItems: selectedItems.value,
     });
     await API.maintenance.submitMaintTask(payload);
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.41c913'), icon: 'success' });
+    uni.showToast({ title: t('device.maintDispatchSuccess'), icon: 'success' });
     setTimeout(() => { uni.navigateBack(); }, 500);
   } catch (error) {
     console.error('[保养派工] 派工失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || t('device.maintenance.maintenanceMaintenanceDispatch.b7703f'), icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('device.maintDispatchFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

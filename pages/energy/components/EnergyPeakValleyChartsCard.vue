@@ -1,7 +1,7 @@
 <template>
   <energy-card card-class="charts-card">
     <view class="card-title">{{
-      $t('energy.energyEnergyPeakValley.20658a')
+      $t('energy.peakValleyAvgPriceTrend')
     }}</view>
     <view class="chart-container trend-chart-container">
       <app-echart :option="priceTrendChartOption"></app-echart>
@@ -10,7 +10,7 @@
 
   <energy-card card-class="charts-card">
     <view class="card-title card-title--spaced">{{
-      $t('energy.energyEnergyPeakValley.11a85d')
+      $t('energy.peakValleyRegionAnalysis')
     }}</view>
     <view class="chart-container bar-chart-container">
       <app-echart :option="areaBarChartOption"></app-echart>

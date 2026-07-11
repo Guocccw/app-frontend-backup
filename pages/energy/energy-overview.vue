@@ -1,5 +1,5 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyOverview.24913f')" page-class="app-energy-page"
+  <app-page-shell :title="$t('energy.overviewTitle')" page-class="app-energy-page"
     header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
     <template #nav-right>
       <view class="overview-line-trigger" @tap="showLinePicker = true">
@@ -295,7 +295,7 @@ const onLineConfirm = (e) => {
 const onDateConfirm = (e) => {
   const selectedDate = parseEnergyPickerDate(pickerTypeMap[activeTab.value], e.value);
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' });
+    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' });
     showDatePicker.value = false;
     return;
   }

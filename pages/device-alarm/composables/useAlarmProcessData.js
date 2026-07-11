@@ -18,13 +18,13 @@ export function useAlarmProcessData() {
 
   // ─── 选项常量 ───
   const ALARM_CONFIRM_OPTIONS = [
-    { value: 'FAULT', label: t('device.alarm.deviceAlarmAlarmProcess.46056a') },
-    { value: ALARM_CONFIRM_FALSE_ALARM, label: t('device.alarm.deviceAlarmAlarmProcess.acd34b') },
+    { value: 'FAULT', label: t('common.abnormal') },
+    { value: ALARM_CONFIRM_FALSE_ALARM, label: t('device.alarmProcessFalseAlarm') },
   ];
 
   const PROCESS_MODE_OPTIONS = [
-    { value: 'LIERUJIHUA', label: t('device.alarm.deviceAlarmAlarmProcess.603d3d') },
-    { value: 'LIJICHULI', label: t('device.alarm.deviceAlarmAlarmProcess.53aa89') },
+    { value: 'LIERUJIHUA', label: t('device.alarmProcessPlan') },
+    { value: 'LIJICHULI', label: t('device.alarmProcessImmediate') },
   ];
 
   const BUG_REPAIR_TYPE_OPTIONS = [
@@ -89,9 +89,9 @@ export function useAlarmProcessData() {
   const pickerRows = computed(() => [
     {
       key: 'alarmConfirm',
-      label: t('device.alarm.deviceAlarmAlarmProcess.539155'),
+      label: t('device.alarmProcessConfirm'),
       required: true,
-      text: alarmConfirmText.value || t('device.repairTaskPleaseSelect'),
+      text: alarmConfirmText.value || t('common.pleaseSelect'),
       placeholder: !alarmConfirmText.value,
       clickable: true,
     },
@@ -105,25 +105,25 @@ export function useAlarmProcessData() {
     },
     {
       key: 'processMode',
-      label: t('device.alarm.deviceAlarmAlarmProcess.bf0146'),
+      label: t('device.alarmProcessMethod'),
       required: true,
-      text: processModeText.value || t('device.repairTaskPleaseSelect'),
+      text: processModeText.value || t('common.pleaseSelect'),
       placeholder: !processModeText.value,
       clickable: true,
     },
     {
       key: 'faults',
-      label: t('device.alarm.deviceAlarmAlarmProcess.a7b59b'),
+      label: t('device.alarmProcessFaultInfo'),
       required: false,
-      text: faultsText.value || t('device.repairTaskPleaseSelect'),
+      text: faultsText.value || t('common.pleaseSelect'),
       placeholder: !faultsText.value,
       clickable: true,
     },
     {
       key: 'bugRepairType',
-      label: t('device.alarm.deviceAlarmAlarmProcess.898e92'),
+      label: t('device.alarmProcessRepairType'),
       required: false,
-      text: bugRepairTypeText.value || t('device.repairTaskPleaseSelect'),
+      text: bugRepairTypeText.value || t('common.pleaseSelect'),
       placeholder: !bugRepairTypeText.value,
       clickable: true,
     },
@@ -131,7 +131,7 @@ export function useAlarmProcessData() {
       key: 'executorAccount',
       label: t('device.repairPendingExecMaintLeader'),
       required: false,
-      text: executorText.value || t('device.repairTaskPleaseSelect'),
+      text: executorText.value || t('common.pleaseSelect'),
       placeholder: !executorText.value,
       clickable: true,
     },
@@ -153,9 +153,9 @@ export function useAlarmProcessData() {
   });
 
   const activeOptionTitle = computed(() => {
-    if (activeOptionKey.value === 'alarmConfirm') return t('device.alarm.deviceAlarmAlarmProcess.539155');
-    if (activeOptionKey.value === 'processMode') return t('device.alarm.deviceAlarmAlarmProcess.bf0146');
-    if (activeOptionKey.value === 'bugRepairType') return t('device.alarm.deviceAlarmAlarmProcess.898e92');
+    if (activeOptionKey.value === 'alarmConfirm') return t('device.alarmProcessConfirm');
+    if (activeOptionKey.value === 'processMode') return t('device.alarmProcessMethod');
+    if (activeOptionKey.value === 'bugRepairType') return t('device.alarmProcessRepairType');
     return '';
   });
 
@@ -236,7 +236,7 @@ export function useAlarmProcessData() {
 
   async function loadFaultList() {
     if (!currentOrg.value.id) {
-      uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     faultLoading.value = true;
@@ -246,7 +246,7 @@ export function useAlarmProcessData() {
     } catch (error) {
       console.error('[报警处理] 加载故障列表失败:', error);
       faultList.value = [];
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.2de062'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessLoadFaultFail'), icon: 'none' });
     } finally {
       faultLoading.value = false;
     }
@@ -320,7 +320,7 @@ export function useAlarmProcessData() {
 
   async function loadAccountList({ reset = false } = {}) {
     if (!currentOrg.value.uuid) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.eebe86'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessOrgUuidMissing'), icon: 'none' });
       return;
     }
     if (reset) {
@@ -345,7 +345,7 @@ export function useAlarmProcessData() {
       console.error('[报警处理] 加载维修负责人失败:', error);
       if (reset) accountList.value = [];
       accountHasMore.value = false;
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.61dc97'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessLoadLeaderFail'), icon: 'none' });
     } finally {
       loadingKey.value = false;
     }
@@ -383,7 +383,7 @@ export function useAlarmProcessData() {
     if (!validateForm()) return;
 
     submitting.value = true;
-    uni.showLoading({ title: t('device.alarm.deviceAlarmAlarmProcess.2a45fa') });
+    uni.showLoading({ title: t('device.alarmProcessSubmitting') });
     try {
       const payload = alarmItems.value.map(buildSubmitItem);
       await API.deviceAlarm.batchUpdateAlarmEvents(payload);
@@ -391,11 +391,11 @@ export function useAlarmProcessData() {
         ids: alarmItems.value.map(item => item.id),
         time: Date.now(),
       });
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c08a1b'), icon: 'success' });
+      uni.showToast({ title: t('device.alarmProcessHandleSuccess'), icon: 'success' });
       setTimeout(navigateBack, 500);
     } catch (error) {
       console.error('[报警处理] 提交失败:', error);
-      uni.showToast({ title: extractErrorMessage(error) || t('device.alarm.deviceAlarmAlarmProcess.0cceeb'), icon: 'none' });
+      uni.showToast({ title: extractErrorMessage(error) || t('device.alarmProcessHandleFail'), icon: 'none' });
     } finally {
       uni.hideLoading();
       submitting.value = false;
@@ -425,15 +425,15 @@ export function useAlarmProcessData() {
 
   function validateForm() {
     if (!alarmItems.value.length) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
       return false;
     }
     if (!currentOrg.value.id) {
-      uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return false;
     }
     if (!form.alarmConfirm) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.91f3d9'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessSelectConfirmRequired'), icon: 'none' });
       return false;
     }
     if (isFalseAlarm.value) {
@@ -444,15 +444,15 @@ export function useAlarmProcessData() {
       return false;
     }
     if (!form.processMode) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.0e0842'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessSelectMethodRequired'), icon: 'none' });
       return false;
     }
     if (form.processMode === 'LIERUJIHUA' && !form.bugRepairType) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.7c3625'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessSelectRepairTypeRequired'), icon: 'none' });
       return false;
     }
     if (form.processMode === 'LIERUJIHUA' && !form.executorAccount?.id) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.b0ee2a'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessSelectLeaderRequired'), icon: 'none' });
       return false;
     }
     return true;
@@ -465,7 +465,7 @@ export function useAlarmProcessData() {
     uni.removeStorageSync(PROCESS_STORAGE_KEY);
     alarmItems.value = rows.map(normalizeAlarmItem).filter(item => item.id);
     if (!alarmItems.value.length) {
-      uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
+      uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
       return;
     }
     const commonEquipment = resolveCommonEquipment(alarmItems.value);

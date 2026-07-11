@@ -46,7 +46,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RISK_CONTROL_SHOW_DRAFT_KEY } from './utils/risk-control-nav.js';
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 const riskList = ref([]);
 

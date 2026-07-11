@@ -251,7 +251,7 @@
           @click="onFilterReset"
         >
           <text class="wol-filter-btn-reset-txt">{{
-            $t('statAnalysis.workOrderFilterReset')
+            $t('common.reset')
           }}</text>
         </view>
         <view

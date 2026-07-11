@@ -1,5 +1,5 @@
 <template>
-  <app-page-shell :title="$t('device.maintenance.maintenanceMaintenance.aad23f')" page-class="maintenance-page" header-class="maintenance-page__header"
+  <app-page-shell :title="$t('device.maintTaskPageTitle')" page-class="maintenance-page" header-class="maintenance-page__header"
     nav-tint-color="#1f1f1f" nav-bg-color="transparent" :nav-blur="false" @back="goBack">
     <template #header>
       <view class="top-tabs">
@@ -38,7 +38,7 @@
         :fixed="false"
         :auto="false"
         :default-page-size="PAGE_SIZE"
-        :empty-view-text="$t('device.maintenance.maintenanceMaintenance.c9a4a6')"
+        :empty-view-text="$t('device.maintTaskEmpty')"
         :empty-view-fixed="true"
         :empty-view-style="emptyViewStyle"
         :empty-view-img-style="emptyViewImgStyle"
@@ -75,13 +75,13 @@ const TASK_TYPE = 'BAOYANG';
 const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
   XINJIAN: { text: t('device.repairStatusDispatch'), group: 'new' },
-  DAIZHIXING: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
-  YIZHIXING: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  DAIZHIXING: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
+  YIZHIXING: { text: t('device.maintReportCompleted'), group: 'done' },
   // 兼容历史或别名状态码
   DAIPAIGONG: { text: t('device.repairStatusDispatch'), group: 'new' },
-  DAIWANCHENG: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
-  YIWANCHENG: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
-  FINISHED: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
+  DAIWANCHENG: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
+  YIWANCHENG: { text: t('device.maintReportCompleted'), group: 'done' },
+  FINISHED: { text: t('device.maintReportCompleted'), group: 'done' },
 };
 
 const userStore = userInfoStore();
@@ -116,33 +116,33 @@ const emptyViewTitleStyle = {
 };
 
 const pageTabs = [
-  { key: 'task', label: t('device.maintenance.maintenanceMaintenance.feeb9b') },
-  { key: 'report', label: t('device.maintenance.maintenanceMaintenance.d672ae') },
+  { key: 'task', label: t('device.maintTaskListTitle') },
+  { key: 'report', label: t('device.maintReportTitle') },
 ];
 
 const taskStatusOptions = computed(() => [
   {
     key: 'ALL',
-    label: t('device.all'),
+    label: t('common.all'),
     count:
       Number(taskStat.value.xinJianNum || 0) +
       Number(taskStat.value.daiZhiXingNum || 0) +
       Number(taskStat.value.yiZhiXingNum || 0),
   },
   { key: 'XINJIAN', label: t('device.repairStatusDispatch'), count: Number(taskStat.value.xinJianNum || 0) },
-  { key: 'DAIZHIXING', label: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), count: Number(taskStat.value.daiZhiXingNum || 0) },
-  { key: 'YIZHIXING', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), count: Number(taskStat.value.yiZhiXingNum || 0) },
+  { key: 'DAIZHIXING', label: t('device.maintDetailPendingComplete'), count: Number(taskStat.value.daiZhiXingNum || 0) },
+  { key: 'YIZHIXING', label: t('device.maintReportCompleted'), count: Number(taskStat.value.yiZhiXingNum || 0) },
 ]);
 
 const reportStatusOptions = computed(() => [
   {
     key: 'ALL',
-    label: t('device.all'),
+    label: t('common.all'),
     count: getReportTotal(reportStat.value),
   },
-  { key: 'EXPIRED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.352e3c'), count: Number(reportStat.value.expiredNum || 0) },
+  { key: 'EXPIRED', label: t('device.maintReportExpired'), count: Number(reportStat.value.expiredNum || 0) },
   { key: 'SOON', label: t('device.maintStatSoonExpired'), count: Number(reportStat.value.soonExpiredNum || 0) },
-  { key: 'FINISHED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), count: Number(reportStat.value.finishedNum || 0) },
+  { key: 'FINISHED', label: t('device.maintReportCompleted'), count: Number(reportStat.value.finishedNum || 0) },
 ]);
 
 const filteredList = computed(() => {
@@ -360,7 +360,7 @@ function normalizeTask(item, forcedReportStatus = '') {
 }
 
 function getStatusInfo(status) {
-  return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || t('device.maintenance.maintenanceMaintenance.3b54b3'), group: 'todo' };
+  return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || t('common.unknown'), group: 'todo' };
 }
 
 function getReportStatus(item, scheduleTime, scheduleEndTime, finishTime) {
@@ -432,7 +432,7 @@ function getReportStatusText(status) {
     EXPIRED: '已过期',
     SOON: '即将到期',
   };
-  return map[status] || t('device.maintenance.maintenanceMaintenance.3b54b3');
+  return map[status] || t('common.unknown');
 }
 
 function getReportStatusGroup(status) {
@@ -497,7 +497,7 @@ async function queryList(pageNo, pageSize) {
     pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[设备保养] 加载失败:', error);
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.8ed35f'), icon: 'none' });
+    uni.showToast({ title: t('device.maintLoadTaskFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }
@@ -528,15 +528,15 @@ function openTask(task) {
       : `/pages/maintenance/maintenance-handle?id=${task.id}&statusGroup=${statusGroup}`;
   uni.navigateTo({
     url,
-    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.d86a17'), icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintDetailNotReady'), icon: 'none' }),
   });
 }
 
 function scanTask(task) {
   uni.scanCode({
-    scanType: task.scanText === t('device.maintenance.maintenanceMaintenance.ed6ada') ? ['qrCode'] : undefined,
+    scanType: task.scanText === t('device.maintQrCode') ? ['qrCode'] : undefined,
     success: () => {
-      uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.0f74b0'), icon: 'success' });
+      uni.showToast({ title: t('device.maintScanSuccess'), icon: 'success' });
     },
     fail: () => {
       uni.showToast({ title: `${task.scanText}识别失败`, icon: 'none' });
@@ -551,7 +551,7 @@ function scanByKeyword() {
       reload();
     },
     fail: () => {
-      uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.3911b8'), icon: 'none' });
+      uni.showToast({ title: t('device.maintScanFail'), icon: 'none' });
     },
   });
 }
@@ -559,7 +559,7 @@ function scanByKeyword() {
 function createTask() {
   uni.navigateTo({
     url: '/pages/maintenance/maintenance-dispatch',
-    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenance.6a700b'), icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintOpenDispatchFail'), icon: 'none' }),
   });
 }
 

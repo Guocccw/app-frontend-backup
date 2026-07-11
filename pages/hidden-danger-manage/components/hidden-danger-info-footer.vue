@@ -48,12 +48,11 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import {
   isPrimaryWorkflowButton,
   resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
-import { $t } from '@/locale';
-
 defineProps({
   showWithdrawBtn: { type: Boolean, default: false },
   showGoBackBtn: { type: Boolean, default: false },
@@ -62,10 +61,10 @@ defineProps({
 
 defineEmits(['withdraw', 'go-back', 'workflow-action']);
 
-const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
+const { t } = useI18n();
+const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, t);
 </script>
 
 <style lang="scss" scoped>
 @import '../utils/hidden-danger-info-shared.scss';
 </style>
-

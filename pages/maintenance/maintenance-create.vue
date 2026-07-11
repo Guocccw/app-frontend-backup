@@ -1,9 +1,9 @@
 <template>
-  <app-page-shell :title="$t('device.maintenance.maintenanceMaintenanceCreate.521d53')" @back="goBack">
+  <app-page-shell :title="$t('device.maintCreateTitle')" @back="goBack">
     <view class="detail-placeholder">
       <view class="placeholder-card">
-        <text class="placeholder-title">{{ $t('device.maintenance.maintenanceMaintenanceCreate.521d53') }}</text>
-        <text class="placeholder-text">{{ $t('device.maintenance.maintenanceMaintenanceCreate.9f7ba2') }}</text>
+        <text class="placeholder-title">{{ $t('device.maintCreateTitle') }}</text>
+        <text class="placeholder-text">{{ $t('device.maintCreatePlaceholder') }}</text>
       </view>
     </view>
   </app-page-shell>

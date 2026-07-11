@@ -22,7 +22,7 @@ import {
 
 /** 隐患处理页：只读信息区 + 审核表单与页内弹层状态 */
 export function useHiddenDangerProcessingForm(isSubmitting) {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
 
   const isAudioPlaying = ref(false);
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
@@ -92,14 +92,14 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const onSelectFaultInfo = () => {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.processingSelectFaultInfoPending'),
+      title: t('ehs.hiddenDanger.processingSelectFaultInfoPending'),
       icon: 'none',
     });
   };
 
   const onSelectMaintLeader = () => {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.processingSelectMaintLeaderPending'),
+      title: t('ehs.hiddenDanger.processingSelectMaintLeaderPending'),
       icon: 'none',
     });
   };
@@ -108,8 +108,8 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     isAudioPlaying.value = !isAudioPlaying.value;
     uni.showToast({
       title: isAudioPlaying.value
-        ? $t('ehs.hiddenDanger.voicePlayPending')
-        : $t('ehs.hiddenDanger.paused'),
+        ? t('ehs.hiddenDanger.voicePlayPending')
+        : t('ehs.hiddenDanger.paused'),
       icon: 'none',
     });
   };
@@ -142,7 +142,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     );
     if (!candidate) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.processingNoAuditorAvailable'),
+        title: t('ehs.hiddenDanger.processingNoAuditorAvailable'),
         icon: 'none',
       });
       return;
@@ -162,7 +162,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
       item => item.selected
     );
     uni.showToast({
-      title: $t('ehs.hiddenDanger.submittedWithAuditorCount', {
+      title: t('ehs.hiddenDanger.submittedWithAuditorCount', {
         count: selectedAuditors.length,
       }),
       icon: 'none',

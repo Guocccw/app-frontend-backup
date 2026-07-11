@@ -40,9 +40,10 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { ref, computed } from 'vue';
-import { $t } from '@/locale';
 import { API } from '@/api/index.js';
+import { useI18n } from 'vue-i18n';
 
 const DEFAULT_COVER = '/static/image/mine/exam-start-banner.png';
 const SIGNATURE_STORAGE_KEY = 'learning_center_pre_exam_signature_v1';
@@ -50,7 +51,7 @@ const SIGNATURE_STORAGE_KEY = 'learning_center_pre_exam_signature_v1';
 const loading = ref(true);
 const examAccountId = ref('');
 const taskId = ref('');
-const examTitle = ref($t('learningCenter.defaultExamTitle'));
+const examTitle = ref(t('learningCenter.defaultExamTitle'));
 const coverUrl = ref(DEFAULT_COVER);
 const durationMin = ref(30);
 const questionCount = ref(0);
@@ -98,7 +99,7 @@ async function loadExamInfo() {
 		needSign.value = !!data.needSign;
 		historyId.value = data.examAccountId || examAccountId.value;
 	} catch (e) {
-		uni.showToast({ title: $t('learningCenter.examInfoLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('learningCenter.examInfoLoadFail'), icon: 'none' });
 		setTimeout(() => uni.navigateBack(), 1500);
 	} finally {
 		loading.value = false;
@@ -136,7 +137,7 @@ function goSignatureThenExam() {
 
 async function enterExam() {
 	if (!canEnter.value) {
-		uni.showToast({ title: $t('learningCenter.examAttemptsUsedUp'), icon: 'none' });
+		uni.showToast({ title: t('learningCenter.examAttemptsUsedUp'), icon: 'none' });
 		return;
 	}
 	try {
@@ -144,9 +145,9 @@ async function enterExam() {
 		if (res.status === 'success' && Array.isArray(res.data) && res.data.length > 0) {
 			const trainTask = res.data[0];
 			uni.showModal({
-				title: $t('learningCenter.modalTip'),
-				content: $t('learningCenter.completeTrainFirst', { name: trainTask.taskName || '' }),
-				confirmText: $t('learningCenter.goLearn'),
+				title: t('common.tip'),
+				content: t('learningCenter.completeTrainFirst', { name: trainTask.taskName || '' }),
+				confirmText: t('learningCenter.goLearn'),
 				success: (r) => {
 					if (!r.confirm) return;
 					const relId = trainTask.trainCourseTraineeRelList?.[0]?.id;
@@ -159,7 +160,7 @@ async function enterExam() {
 			return;
 		}
 	} catch (e) {
-		uni.showToast({ title: $t('learningCenter.examCheckFail'), icon: 'none' });
+		uni.showToast({ title: t('learningCenter.examCheckFail'), icon: 'none' });
 		return;
 	}
 

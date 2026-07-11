@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyClass.0080c5')"
+    :title="$t('energy.classPerformanceTitle')"
     page-class="app-energy-page energy-class-page"
     header-class="app-energy-page__header energy-class-page__header"
     nav-tint-color="#2F2F2F"
@@ -8,7 +8,7 @@
   >
     <template #nav-right>
       <view class="nav-selector" @click="showDeptPicker = true">
-        <text class="nav-selector__text">{{ currentDeptName || $t('energy.energyEnergyClass.f7ce74') }}</text>
+        <text class="nav-selector__text">{{ currentDeptName || $t('energy.classRawMaterial') }}</text>
         <text class="nav-selector__arrow">⌄</text>
       </view>
     </template>
@@ -34,7 +34,7 @@
 
       <view v-if="tableData.length === 0" class="empty-state">
         <image class="empty-icon" src="/static/image/home/empty.png" mode="aspectFit" />
-        <text class="empty-text">{{ $t('energy.energyEnergyClass.6141ee') }}</text>
+        <text class="empty-text">{{ $t('energy.classNoData') }}</text>
       </view>
 
       <view v-else class="chart-wrapper">
@@ -48,11 +48,11 @@
       <view v-if="tableData.length > 0" class="btn-group">
         <view :class="['btn-item', dateRangeType === 'lastMonth' ? 'active' : '']"
           @click="onDateRangeChange('lastMonth')">
-          {{ $t('energy.energyEnergyClass.0d28d4') }}</view>
+          {{ $t('energy.classLastMonth') }}</view>
         <view :class="['btn-item', dateRangeType === 'month' ? 'active' : '']" @click="onDateRangeChange('month')">
-          {{ $t('energy.energyEnergyClass.e7d600') }}</view>
+          {{ $t('energy.classMonthData') }}</view>
         <view :class="['btn-item', dateRangeType === 'year' ? 'active' : '']" @click="onDateRangeChange('year')">
-          {{ $t('energy.energyEnergyClass.e29f12') }}</view>
+          {{ $t('energy.classYearData') }}</view>
       </view>
     </energy-card>
 
@@ -107,9 +107,9 @@ const selectedDateInfo = ref({
 
 const currentProjectName = computed(() => {
   if (tableData.value.length > 0) {
-    return tableData.value[currentProjectIndex.value]?.project || t('energy.energyEnergyClass.351053');
+    return tableData.value[currentProjectIndex.value]?.project || t('energy.classAssessProject');
   }
-  return t('energy.energyEnergyClass.351053');
+  return t('energy.classAssessProject');
 });
 
 const barOption = {
@@ -138,7 +138,7 @@ const barChartOption = ref(barOption);
 const updateChart = (data) => {
   barOption.xAxis.data = data.map(item => item.name);
   barOption.series[0].data = data.map(item => {
-    if (item.value === t('energy.energyEnergyClass.43543c') || item.value === null) return 0;
+    if (item.value === t('energy.classNotStarted') || item.value === null) return 0;
     return Number(item.value) || 0;
   });
   barChartOption.value = JSON.parse(JSON.stringify(barOption));

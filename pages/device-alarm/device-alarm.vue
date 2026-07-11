@@ -1,17 +1,17 @@
 <template>
   <view class="device-alarm-page" :class="{ 'device-alarm-page--batch': isEditMode }">
     <view class="alarm-header" />
-    <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5')" :show-back="true" bg-color="transparent"
+    <custom-nav-bar :title="$t('device.alarmTitle')" :show-back="true" bg-color="transparent"
       tint-color="#111111" :blur="false" title-align="left" body-padding-left="24rpx" body-padding-right="24rpx">
       <template #center>
-        <text class="alarm-nav-title">{{ $t('device.alarm.deviceAlarmDeviceAlarm.8ddbb5') }}</text>
+        <text class="alarm-nav-title">{{ $t('device.alarmTitle') }}</text>
       </template>
       <template #right>
         <view class="alarm-nav-select" :class="{ 'alarm-nav-select--disabled': isEditMode }"
           hover-class="alarm-nav-select--hover" :hover-stay-time="100" @click="openObjectSelector">
           <image class="alarm-nav-select__icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
           <text class="alarm-nav-select__text">
-            {{ query.search_value || $t('device.taskStatSelectObject') }}
+            {{ query.search_value || $t('common.selectObject') }}
           </text>
         </view>
       </template>
@@ -27,12 +27,12 @@
       <view class="alarm-content__body">
         <z-paging ref="pagingRef" v-model="rawAlarmList" class="alarm-content__scroll" :fixed="false" :auto="false"
           :default-page-size="PAGE_SIZE" :refresher-enabled="!isEditMode"
-          :empty-view-text="$t('device.alarm.deviceAlarmDeviceAlarm.b3f93e')" @query="queryList">
+          :empty-view-text="$t('device.alarmEmpty')" @query="queryList">
           <view v-if="listLoadError && !displayRows.length" class="alarm-content__empty">
             <text class="alarm-content__error-text">{{ listErrorMessage ||
-              $t('device.alarm.deviceAlarmDeviceAlarm.e50c40')
+              $t('device.alarmLoadFail')
               }}</text>
-            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarm.deviceAlarmDeviceAlarm.dd2a1a')
+            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarmRetry')
               }}</text>
           </view>
 
@@ -70,7 +70,7 @@
     <DeviceAlarmBatchFooter :selected-count="selectedCount" :all-selected="allProcessableSelected"
       @select-all="toggleSelectAll" @confirm="batchProcess" />
 
-    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarm.deviceAlarmDeviceAlarm.8f0ffc')"
+    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarmSelectDate')"
       :type="dateSelection.type" :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate"
       @confirm="confirmDateSelection" />
   </view>
@@ -97,10 +97,10 @@ const DEFAULT_NODE_TYPE = 'ORG';
 const PAGE_SIZE = 20;
 
 const statusTabs = [
-  { key: 'ALL', label: t('device.all') },
-  { key: 'PENDING', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.94d467') },
-  { key: 'PROCESSING', label: t('device.alarm.deviceAlarmDeviceAlarm.55af21') },
-  { key: 'COMPLETED', label: t('device.alarm.deviceAlarmDeviceAlarm.be9a14') },
+  { key: 'ALL', label: t('common.all') },
+  { key: 'PENDING', label: t('device.alarmDetailPending') },
+  { key: 'PROCESSING', label: t('common.processing') },
+  { key: 'COMPLETED', label: t('device.alarmClosed') },
 ];
 
 const STATUS_API_MAP = {
@@ -117,38 +117,38 @@ const STATUS_LABEL_MAP = {
 };
 
 const levelOptions = [
-  { key: 'all', label: t('device.alarm.deviceAlarmDeviceAlarm.ead4db') },
-  { key: 'level1', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332') },
-  { key: 'level2', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1') },
-  { key: 'level3', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52') },
-  { key: 'level4', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b') },
+  { key: 'all', label: t('device.alarmLevel') },
+  { key: 'level1', label: t('device.alarmDetailLevel1') },
+  { key: 'level2', label: t('device.alarmDetailLevel2') },
+  { key: 'level3', label: t('device.alarmDetailLevel3') },
+  { key: 'level4', label: t('device.alarmDetailLevel4') },
 ];
 
 const LEVEL_META_MAP = {
   LEVEL1: {
     key: 'level1',
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332'),
+    label: t('device.alarmDetailLevel1'),
     className: 'level-tip one-level',
     icon: '/static/image/device-alarm/level-1.png',
     color: '#ff6b6b',
   },
   LEVEL2: {
     key: 'level2',
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1'),
+    label: t('device.alarmDetailLevel2'),
     className: 'level-tip two-level',
     icon: '/static/image/device-alarm/level-2.png',
     color: '#ff8a30',
   },
   LEVEL3: {
     key: 'level3',
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52'),
+    label: t('device.alarmDetailLevel3'),
     className: 'level-tip three-level',
     icon: '/static/image/device-alarm/level-3.png',
     color: '#21d3bd',
   },
   LEVEL4: {
     key: 'level4',
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b'),
+    label: t('device.alarmDetailLevel4'),
     className: 'level-tip four-level',
     icon: '/static/image/device-alarm/level-3.png',
     color: '#4f8bff',
@@ -184,10 +184,10 @@ const dateSelection = ref(createDefaultDateSelection());
 
 const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
 const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
-const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarm.deviceAlarmDeviceAlarm.ead4db'));
+const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarmLevel'));
 const statusText = computed(() => {
   if (query.status === 'ALL') return t('device.alarm.deviceAlarmDeviceAlarm.statusFilter');
-  return statusTabs.find(item => item.key === query.status)?.label || t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00');
+  return statusTabs.find(item => item.key === query.status)?.label || t('common.normal');
 });
 const selectedCount = computed(() => Object.keys(selectedAlarmMap.value).length);
 const processableRows = computed(() => displayRows.value.filter(canProcessAlarm));
@@ -199,9 +199,9 @@ const stats = computed(() => {
     monitorCount: summary.total,
     items: [
       { key: 'alarm', label: t('device.taskStatTabAlarm'), value: summary.alarm, color: '#ff5555', status: 'ALARM' },
-      { key: 'warning', label: t('device.alarm.deviceAlarmDeviceAlarm.d0f2e0'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
-      { key: 'normal', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00'), value: summary.normal, color: '#333333', status: 'NORMAL' },
-      { key: 'stop', label: t('device.alarm.deviceAlarmDeviceAlarm.11f480'), value: summary.stop, color: '#333333', status: 'STOP' },
+      { key: 'warning', label: t('device.alarmWarning'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
+      { key: 'normal', label: t('common.normal'), value: summary.normal, color: '#333333', status: 'NORMAL' },
+      { key: 'stop', label: t('device.alarmShutdown'), value: summary.stop, color: '#333333', status: 'STOP' },
     ],
   };
 });
@@ -242,7 +242,7 @@ function openHealthStatusDetail(item) {
   if (!item?.status) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -265,7 +265,7 @@ function openHealthStatusDetail(item) {
 
 function ensureEditableAction() {
   if (!isEditMode.value) return true;
-  uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.d4181f'), icon: 'none' });
+  uni.showToast({ title: t('device.alarmEditFilterLocked'), icon: 'none' });
   return false;
 }
 
@@ -273,7 +273,7 @@ function openObjectSelector() {
   if (!ensureEditableAction()) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -402,11 +402,11 @@ function toggleAlarmSelection(item) {
     return;
   }
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
     return;
   }
   if (!canSelectForBatch(item)) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.2390a1'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmBatchSourceMismatch'), icon: 'none' });
     return;
   }
   selectedAlarmMap.value = {
@@ -458,7 +458,7 @@ function openAlarmDetail(item) {
 
 function processAlarm(item) {
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
     return;
   }
   openAlarmProcess([item]);
@@ -466,12 +466,12 @@ function processAlarm(item) {
 
 function batchProcess() {
   if (!selectedCount.value) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.5b89e4'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmSelectFirst'), icon: 'none' });
     return;
   }
   const processableItems = Object.values(selectedAlarmMap.value).filter(canProcessAlarm);
   if (!processableItems.length) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.b7f134'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
     return;
   }
   openAlarmProcess(processableItems);
@@ -484,7 +484,7 @@ function canProcessAlarm(item) {
 function openAlarmProcess(items = []) {
   const validItems = items.filter(item => item?.id);
   if (!validItems.length) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmAlarmProcess.c91c37'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
     return;
   }
   uni.setStorageSync(PROCESS_STORAGE_KEY, {
@@ -515,8 +515,8 @@ async function queryList(pageNo, pageSize) {
   const orgId = resolveOrgId();
   if (!orgId) {
     listLoadError.value = true;
-    listErrorMessage.value = t('device.repairTaskOrgMissing');
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    listErrorMessage.value = t('common.orgMissing');
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     pagingRef.value?.complete(false);
     return;
   }
@@ -540,7 +540,7 @@ async function queryList(pageNo, pageSize) {
   requestSeq = currentSeq;
   const shouldShowLoading = reset;
   if (shouldShowLoading) {
-    uni.showLoading({ title: t('device.loading') });
+    uni.showLoading({ title: t('common.loadingMore') });
   }
 
   try {
@@ -557,11 +557,11 @@ async function queryList(pageNo, pageSize) {
     if (currentSeq !== requestSeq) return;
     console.error('加载设备报警列表失败', error);
     listLoadError.value = true;
-    listErrorMessage.value = t('device.alarm.deviceAlarmDeviceAlarm.e50c40');
+    listErrorMessage.value = t('device.alarmLoadFail');
     if (reset) {
       healthStats.value = createDefaultHealthStats();
     }
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarm.e50c40'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmLoadFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   } finally {
     if (shouldShowLoading) {
@@ -701,7 +701,7 @@ function resolveFactoryObject(row) {
     id: String(objectId || ''),
     batchId: String(batchObjectId || ''),
     code: String(objectCode || ''),
-    name: String(objectName || t('device.alarm.deviceAlarmDeviceAlarm.5df99a')),
+    name: String(objectName || t('device.alarmUnnamedObject')),
   };
 }
 

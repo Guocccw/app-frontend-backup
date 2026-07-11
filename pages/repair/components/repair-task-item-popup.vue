@@ -167,7 +167,7 @@
           @click="onSave"
         >
           <text class="rtip-save-btn-txt">{{
-            $t('repair.repairTaskSave')
+            $t('common.save')
           }}</text>
         </view>
       </view>
@@ -202,7 +202,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'save', 'delete']);
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 const userStore = userInfoStore();
 
 const isEditMode = ref(false);
@@ -336,7 +336,7 @@ const onSelectMaterial = matIdx => {
     info.orgUnit?.orgId ||
     '';
   if (!orgId) {
-    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const row = draft.taskMaterialList[matIdx];
@@ -345,7 +345,7 @@ const onSelectMaterial = matIdx => {
     url: `/pages/repair/select-material?orgId=${orgId}&matIndex=${matIdx}&selectedId=${selectedId}`,
     fail: () => {
       uni.showToast({
-        title: $t('repair.repairTaskSelectMaterialOpenFail'),
+        title: t('repair.repairTaskSelectMaterialOpenFail'),
         icon: 'none',
       });
     },
@@ -385,7 +385,7 @@ function normalizeMaterials() {
 const onSave = () => {
   if (!String(draft.itemName || '').trim()) {
     uni.showToast({
-      title: $t('repair.repairTaskMaintItemValidateName'),
+      title: t('repair.repairTaskMaintItemValidateName'),
       icon: 'none',
     });
     return;

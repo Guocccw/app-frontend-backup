@@ -1,6 +1,6 @@
 <template>
   <view class="alarm-detail-page">
-    <custom-nav-bar :title="$t('device.alarm.deviceAlarmDeviceAlarmDetail.7a3721')" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.alarmDetailTitle')" :show-back="true" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view class="alarm-detail-scroll" scroll-y :show-scrollbar="false">
       <view v-if="pageLoading" class="alarm-detail-empty">
@@ -8,7 +8,7 @@
       </view>
 
       <view v-else-if="!alarm.id" class="alarm-detail-empty">
-        <u-empty mode="data" :text="$t('device.alarm.deviceAlarmDeviceAlarmDetail.f58c01')" margin-top="120" />
+        <u-empty mode="data" :text="$t('device.alarmDetailEmpty')" margin-top="120" />
       </view>
 
       <template v-else>
@@ -17,7 +17,7 @@
             @click="toggleSection('info')">
             <view class="section-title">
               <view class="section-title__bar" />
-              <text class="section-title__text">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.347177') }}</text>
+              <text class="section-title__text">{{ $t('device.alarmDetailInfo') }}</text>
             </view>
             <u-icon :name="sectionOpen.info ? 'arrow-up' : 'arrow-down'" size="38rpx" color="#111111" />
           </view>
@@ -35,7 +35,7 @@
             </view>
 
             <view class="alarm-description">
-              <text class="alarm-description__label">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.8a81ed') }}</text>
+              <text class="alarm-description__label">{{ $t('device.alarmDetailDesc') }}</text>
               <text class="alarm-description__content">{{ alarm.description }}</text>
             </view>
           </view>
@@ -46,18 +46,18 @@
             @click="toggleSection('result')">
             <view class="section-title">
               <view class="section-title__bar" />
-              <text class="section-title__text">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.ceb6e0') }}</text>
+              <text class="section-title__text">{{ $t('device.alarmDetailResult') }}</text>
             </view>
             <u-icon :name="sectionOpen.result ? 'arrow-up' : 'arrow-down'" size="38rpx" color="#111111" />
           </view>
 
           <view v-show="sectionOpen.result" class="section-body section-body--result">
             <view class="result-row">
-              <text class="result-row__label">{{ $t('device.alarm.deviceAlarmAlarmProcess.ee9566') }}</text>
+              <text class="result-row__label">{{ $t('device.alarmProcessTitle') }}</text>
               <text class="result-row__value" :style="{ color: alarm.processColor }">{{ alarm.processResult }}</text>
             </view>
             <view class="result-row result-row--last">
-              <text class="result-row__label">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.4bc29f') }}</text>
+              <text class="result-row__label">{{ $t('device.alarmDetailRelatedHazard') }}</text>
               <text class="result-row__value" :class="{ 'result-row__value--link': alarm.hasHiddenDanger }">{{ alarm.hiddenDangerCode }}</text>
             </view>
           </view>
@@ -67,7 +67,7 @@
           <view class="section-header">
             <view class="section-title">
               <view class="section-title__bar" />
-              <text class="section-title__text">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.699a7c') }}</text>
+              <text class="section-title__text">{{ $t('device.alarmDetailData') }}</text>
             </view>
           </view>
 
@@ -97,22 +97,22 @@ const DETAIL_STORAGE_KEY = 'deviceAlarmDetail';
 
 const LEVEL_META_MAP = {
   LEVEL1: {
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.0eb332'),
+    label: t('device.alarmDetailLevel1'),
     icon: '/static/image/device-alarm/level-1.png',
     color: '#ff6b6b',
   },
   LEVEL2: {
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.a02ad1'),
+    label: t('device.alarmDetailLevel2'),
     icon: '/static/image/device-alarm/level-2.png',
     color: '#ff8a30',
   },
   LEVEL3: {
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.8cee52'),
+    label: t('device.alarmDetailLevel3'),
     icon: '/static/image/device-alarm/level-3.png',
     color: '#21d3bd',
   },
   LEVEL4: {
-    label: t('device.alarm.deviceAlarmDeviceAlarmDetail.9a458b'),
+    label: t('device.alarmDetailLevel4'),
     icon: '/static/image/device-alarm/level-3.png',
     color: '#4f8bff',
   },
@@ -229,12 +229,12 @@ function resolveProcessResult(item, raw) {
   ]);
   const text = String(value || '').trim();
   const upperText = text.toUpperCase();
-  if (!text) return item.processResult || t('device.alarm.deviceAlarmAlarmProcess.46056a');
-  if (text.includes('误报') || upperText.includes('FALSE')) return t('device.alarm.deviceAlarmAlarmProcess.acd34b');
-  if (text.includes('正常') || upperText.includes('NORMAL')) return t('device.alarm.deviceAlarmDeviceAlarmDetail.9f8f00');
-  if (text.includes('待处理') || upperText.includes('PENDING')) return t('device.alarm.deviceAlarmDeviceAlarmDetail.94d467');
+  if (!text) return item.processResult || t('common.abnormal');
+  if (text.includes('误报') || upperText.includes('FALSE')) return t('device.alarmProcessFalseAlarm');
+  if (text.includes('正常') || upperText.includes('NORMAL')) return t('common.normal');
+  if (text.includes('待处理') || upperText.includes('PENDING')) return t('device.alarmDetailPending');
   if (text.includes('异常') || text.includes('故障') || upperText.includes('FAULT') || upperText.includes('ABNORMAL')) {
-    return t('device.alarm.deviceAlarmAlarmProcess.46056a');
+    return t('common.abnormal');
   }
   return text;
 }
@@ -288,7 +288,7 @@ function normalizeDetailCard(row, index, item, normalizedAlarm) {
       'ruleName',
       'indicatorName',
       'name',
-    ]) || resolveAlarmSourceText(item, raw) || t('device.alarm.deviceAlarmDeviceAlarmDetail.699a7c')
+    ]) || resolveAlarmSourceText(item, raw) || t('device.alarmDetailData')
   );
   const timeValue = pickFirst(source, ['alarmTime', 'eventTime', 'time', 'createdDate', 'insertTime']) || normalizedAlarm.time;
   const triggerLabel = resolveTriggerLabel(source, item);
@@ -297,7 +297,7 @@ function normalizeDetailCard(row, index, item, normalizedAlarm) {
     id: String(pickFirst(source, ['id', 'detailId', 'pointId', 'tagId']) || `${normalizedAlarm.id || 'detail'}-${index}`),
     title,
     rows: [
-      { key: 'time', label: t('device.alarm.deviceAlarmDeviceAlarmDetail.1e3059'), value: formatDetailTime(timeValue) },
+      { key: 'time', label: t('device.alarmDetailMeasureTime'), value: formatDetailTime(timeValue) },
       { key: 'value', label: triggerLabel, value: metricValue },
     ],
   };
@@ -317,7 +317,7 @@ function resolveTriggerLabel(source, item) {
       'ruleTypeName',
     ]) ||
     resolveAlarmSourceText(item, raw) ||
-    item.level || t('device.alarm.deviceAlarmDeviceAlarmDetail.6bcd34')
+    item.level || t('device.alarmDetailAlarmValue')
   );
 }
 
@@ -465,7 +465,7 @@ async function loadRemoteDetail(id) {
     };
   } catch (error) {
     console.error('[报警详情] 加载报警测点明细失败:', error);
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarmDetail.cd3c8f'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmDetailLoadFail'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -484,7 +484,7 @@ async function initPage(options = {}) {
     return;
   }
   if (!item) {
-    uni.showToast({ title: t('device.alarm.deviceAlarmDeviceAlarmDetail.cd3c8f'), icon: 'none' });
+    uni.showToast({ title: t('device.alarmDetailLoadFail'), icon: 'none' });
     return;
   }
 }

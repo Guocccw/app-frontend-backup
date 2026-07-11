@@ -2,9 +2,9 @@
   <view v-if="show" class="range-mask" @click="$emit('close')">
     <view class="range-panel" @click.stop>
       <view class="range-panel__header">
-        <text class="range-panel__cancel" @click="$emit('close')">{{ $t('energy.energyEnergyPeakAvoidance.e59f6e') }}</text>
-        <text class="range-panel__title">{{ $t('energy.energyEnergyElectricityAnalysis.76975a') }}</text>
-        <text class="range-panel__confirm" @click="onConfirm">{{ $t('energy.energyEnergyRunningReport.b8086e') }}</text>
+        <text class="range-panel__cancel" @click="$emit('close')">{{ $t('common.cancel') }}</text>
+        <text class="range-panel__title">{{ $t('energy.electricityPlanDate') }}</text>
+        <text class="range-panel__confirm" @click="onConfirm">{{ $t('common.ok') }}</text>
       </view>
 
       <view class="range-grid">
@@ -22,13 +22,13 @@
       <view v-if="pendingKey === 'custom'" class="custom-range">
         <picker mode="date" :value="localStart" @change="onStartChange">
           <view class="custom-date-row">
-            <text>{{ $t('energy.energyEnergyRunningReport.61d552') }}</text>
+            <text>{{ $t('energy.runReportStartDate') }}</text>
             <text>{{ localStart }}</text>
           </view>
         </picker>
         <picker mode="date" :value="localEnd" @change="onEndChange">
           <view class="custom-date-row">
-            <text>{{ $t('energy.energyEnergyRunningReport.cf4762') }}</text>
+            <text>{{ $t('energy.runReportEndDate') }}</text>
             <text>{{ localEnd }}</text>
           </view>
         </picker>
@@ -54,13 +54,13 @@ const props = defineProps({
 const emit = defineEmits(['close', 'confirm']);
 
 const rangeOptions = [
-  { key: 'today', label: t('energy.energyEnergyElectricityAnalysis.a65f1f') },
-  { key: 'yesterday', label: t('energy.energyEnergyElectricityAnalysis.67da23') },
+  { key: 'today', label: t('energy.electricityToday') },
+  { key: 'yesterday', label: t('energy.electricityYesterday') },
   { key: 'last7', label: t('energy.rangeLast7Spaced') },
   { key: 'last30', label: t('energy.rangeLast30Spaced') },
-  { key: 'month', label: t('energy.energyEnergyCompareDetail.6dd637') },
-  { key: 'lastMonth', label: t('energy.energyEnergyClass.0d28d4') },
-  { key: 'custom', label: t('energy.energyEnergyElectricityAnalysis.c65a8e') }
+  { key: 'month', label: t('energy.compareDetailThisMonth') },
+  { key: 'lastMonth', label: t('energy.classLastMonth') },
+  { key: 'custom', label: t('energy.electricityCustom') }
 ];
 
 const pendingKey = ref(props.currentRangeKey);
@@ -100,7 +100,7 @@ const onConfirm = () => {
     const start = parseDateInput(localStart.value);
     const end = parseDateInput(localEnd.value, true);
     if (start.getTime() > end.getTime()) {
-      uni.showToast({ title: t('energy.energyEnergyRunningReport.e9e712'), icon: 'none' });
+      uni.showToast({ title: t('energy.runReportDateValidate'), icon: 'none' });
       return;
     }
     emit('confirm', { rangeKey: 'custom', start, end });

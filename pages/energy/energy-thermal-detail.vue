@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyThermalDetail.75a8dc')"
+    :title="$t('energy.thermalDetailTitle')"
     page-class="app-energy-page thermal-detail-page"
     header-class="app-energy-page__header thermal-detail-header"
     nav-tint-color="#2F2F2F"
@@ -9,12 +9,12 @@
     <view class="detail-content">
       <view class="top-card">
         <view class="info-row">
-          <text class="label">{{ $t('energy.energyEnergyThermalDetail.b16185') }}</text>
+          <text class="label">{{ $t('energy.thermalDetailCapacity') }}</text>
           <text class="value">{{ clinker }}</text>
           <text class="unit">t/h</text>
         </view>
         <view class="info-row">
-          <text class="label">{{ $t('energy.energyEnergyThermalAnalysis.9afeda') }}</text>
+          <text class="label">{{ $t('energy.thermalTime') }}</text>
           <text class="value">{{ displayTime }}</text>
           <text class="unit"></text>
         </view>
@@ -22,16 +22,16 @@
 
       <view class="section-card">
         <view class="section-title">
-          <text>{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
+          <text>{{ $t('energy.runReportDetailSum') }}</text>
           <text>{{ totalLength }}</text>
         </view>
         <view class="info-row">
-          <text class="label">{{ $t('energy.energyEnergyThermalDetail.6772cb') }}</text>
+          <text class="label">{{ $t('energy.thermalDetailHeatLoss') }}</text>
           <text class="value">{{ totalHeat }}</text>
           <text class="unit">KJ/h</text>
         </view>
         <view class="info-row">
-          <text class="label">{{ $t('energy.energyEnergyThermalDetail.379df5') }}</text>
+          <text class="label">{{ $t('energy.thermalDetailHeat') }}</text>
           <text class="value">{{ sanreTon }}</text>
           <text class="unit">KJ/kg</text>
         </view>
@@ -43,17 +43,17 @@
           <text>{{ segment.length }}</text>
         </view>
         <view class="info-row">
-          <text class="label">{{ $t('energy.energyEnergyThermalDetail.3d0b91') }}</text>
+          <text class="label">{{ $t('energy.thermalDetailTemp') }}</text>
           <text class="value">{{ segment.temperature }}</text>
           <text class="unit">℃</text>
         </view>
         <view class="info-row">
-          <text class="label">{{ $t('energy.energyEnergyThermalDetail.6772cb') }}</text>
+          <text class="label">{{ $t('energy.thermalDetailHeatLoss') }}</text>
           <text class="value">{{ segment.heat }}</text>
           <text class="unit">KJ/h</text>
         </view>
       </view>
-      <view v-if="!segments.length" class="empty-state">{{ $t('energy.energyEnergyThermalDetail.be9d23') }}</view>
+      <view v-if="!segments.length" class="empty-state">{{ $t('energy.thermalDetailNoData') }}</view>
     </view>
   </app-page-shell>
 </template>

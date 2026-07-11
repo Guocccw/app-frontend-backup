@@ -9,7 +9,7 @@
         <image class="search-icon" src="/static/image/topbar/search.svg" mode="aspectFit"></image>
         <text class="search-placeholder">{{ $t('system.homeTopbarQuery') }}</text>
         <view class="search-btn" @click.stop="onSearchClick">
-          <text class="search-btn-txt">{{ $t('system.homeTopbarSearch') }}</text>
+          <text class="search-btn-txt">{{ $t('common.search') }}</text>
         </view>
       </view>
       <image class="scan-icon" src="/static/image/topbar/scan.svg" mode="aspectFit" @click="onScanClick"></image>
@@ -18,9 +18,10 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { computed } from 'vue';
-import { $t } from '@/locale';
 import { userInfoStore } from '@/stores/user';
+import { useI18n } from 'vue-i18n';
 
 const emit = defineEmits(['search-click']);
 const userStore = userInfoStore();
@@ -55,7 +56,7 @@ const brandName = computed(() =>
     'orgUnit.name',
     'org.name',
   ]) ||
-  $t('system.homeTopbarBrandName')
+  t('system.homeTopbarBrandName')
 );
 
 const onSearchClick = () => {

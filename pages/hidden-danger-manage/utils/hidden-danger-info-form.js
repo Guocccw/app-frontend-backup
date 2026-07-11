@@ -90,31 +90,31 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
   const defs = {
     info: {
       key: 'info',
-      title: $t('ehs.hiddenDanger.infoSectionTitle'),
+      title: t('ehs.hiddenDanger.infoSectionTitle'),
       expanded: exp.info,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.addFieldEquipment'),
+          label: t('ehs.hiddenDanger.addFieldEquipment'),
           value: d.equipment,
           required: pageMeta.equipmentRequired,
         },
         {
-          label: $t('ehs.hiddenDanger.addFieldFaultPosition'),
+          label: t('ehs.hiddenDanger.addFieldFaultPosition'),
           value: d.faultPart,
         },
-        { label: $t('ehs.hiddenDanger.infoFinder'), value: d.discoverer },
-        { label: $t('ehs.hiddenDanger.addFieldFindTime'), value: d.discoverTime },
+        { label: t('ehs.hiddenDanger.infoFinder'), value: d.discoverer },
+        { label: t('ehs.hiddenDanger.addFieldFindTime'), value: d.discoverTime },
         {
-          label: $t('ehs.hiddenDanger.addFieldFindPlace'),
+          label: t('ehs.hiddenDanger.addFieldFindPlace'),
           value: d.discoverPlace,
         },
-        { label: $t('ehs.hiddenDanger.addFieldMajor'), value: d.specialty },
+        { label: t('ehs.hiddenDanger.addFieldMajor'), value: d.specialty },
         {
-          label: $t('ehs.hiddenDanger.addFieldExpectedHandleTime'),
+          label: t('ehs.hiddenDanger.addFieldExpectedHandleTime'),
           value: d.expectedTime,
         },
         {
-          label: $t('ehs.hiddenDanger.addFieldSymptom'),
+          label: t('ehs.hiddenDanger.addFieldSymptom'),
           value: d.symptom,
           symptom: true,
           audio: d.audioUrl
@@ -126,24 +126,24 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     audit: {
       key: 'audit',
-      title: $t('ehs.hiddenDanger.infoAuditSection'),
+      title: t('ehs.hiddenDanger.infoAuditSection'),
       expanded: exp.audit,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.infoProcessMethod'),
+          label: t('ehs.hiddenDanger.infoProcessMethod'),
           value: d.processMethod,
           required: true,
           tip: true,
         },
         {
-          label: $t('ehs.hiddenDanger.infoRepairType'),
+          label: t('ehs.hiddenDanger.infoRepairType'),
           value: d.repairType,
         },
-        { label: $t('ehs.hiddenDanger.addFieldMajor'), value: d.auditSpecialty },
-        { label: $t('ehs.hiddenDanger.infoFaultInfo'), value: d.faultInfo },
-        { label: $t('ehs.hiddenDanger.infoApprover'), value: d.approver },
+        { label: t('ehs.hiddenDanger.addFieldMajor'), value: d.auditSpecialty },
+        { label: t('ehs.hiddenDanger.infoFaultInfo'), value: d.faultInfo },
+        { label: t('ehs.hiddenDanger.infoApprover'), value: d.approver },
         {
-          label: $t('ehs.hiddenDanger.infoTechAdvice'),
+          label: t('ehs.hiddenDanger.infoTechAdvice'),
           value: d.techAdvice,
           block: true,
         },
@@ -151,18 +151,18 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
     },
     process: {
       key: 'process',
-      title: $t('ehs.hiddenDanger.infoProcessSection'),
+      title: t('ehs.hiddenDanger.infoProcessSection'),
       expanded: exp.process,
       fields: [
         {
-          label: $t('ehs.hiddenDanger.infoMaintLeader'),
+          label: t('ehs.hiddenDanger.infoMaintLeader'),
           value: d.maintLeader,
           required: true,
         },
-        { label: $t('ehs.hiddenDanger.infoMaintStaff'), value: d.maintStaff },
-        { label: $t('ehs.hiddenDanger.infoProcessTime'), value: d.processTime },
+        { label: t('ehs.hiddenDanger.infoMaintStaff'), value: d.maintStaff },
+        { label: t('ehs.hiddenDanger.infoProcessTime'), value: d.processTime },
         {
-          label: $t('ehs.hiddenDanger.infoProcessMeasure'),
+          label: t('ehs.hiddenDanger.infoProcessMeasure'),
           value: d.processMeasure,
           block: true,
         },

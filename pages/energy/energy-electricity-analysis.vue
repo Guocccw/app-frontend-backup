@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyElectricityAnalysis.1950bc')"
+    :title="$t('energy.electricityTitle')"
     page-class="app-energy-page electricity-page"
     header-class="app-energy-page__header electricity-header"
     nav-tint-color="#2F2F2F"
@@ -17,21 +17,21 @@
     <template #header>
       <view class="filter-panel">
         <view class="filter-row" @tap="openFilterPage">
-          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.db5b61') }}</text>
+          <text class="filter-label">{{ $t('energy.electricityRange') }}</text>
           <view class="filter-value">
             <text>{{ rangeLabel }}</text>
             <uni-icons type="right" size="16" color="#9aa6b2" />
           </view>
         </view>
         <view class="filter-row" @tap="openFilterPage">
-          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.576451') }}</text>
+          <text class="filter-label">{{ $t('energy.electricityGranularity') }}</text>
           <view class="filter-value">
             <text>{{ granLabel }}</text>
             <uni-icons type="right" size="16" color="#9aa6b2" />
           </view>
         </view>
         <view class="filter-row" @tap="openFilterPage">
-          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.76975a') }}</text>
+          <text class="filter-label">{{ $t('energy.electricityPlanDate') }}</text>
           <view class="filter-value">
             <text>{{ dateRangeText }}</text>
             <uni-icons type="right" size="16" color="#9aa6b2" />
@@ -40,7 +40,7 @@
       </view>
     </template>
 
-    <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.5edf99')" card-class="trend-card">
+    <energy-card :title="$t('energy.electricityTrend')" card-class="trend-card">
       <view class="chart-box trend-chart">
         <app-echart :option="trendChartOption"></app-echart>
       </view>
@@ -56,13 +56,13 @@
       </view>
     </energy-card>
 
-    <energy-card :title="$t('energy.energyEnergyElectricityAnalysis.b65bf0')" card-class="rank-card">
+    <energy-card :title="$t('energy.electricityAvgPriceRank')" card-class="rank-card">
       <view v-if="rankList.length" class="donut-wrap">
         <view class="chart-box donut-chart">
           <app-echart :option="donutChartOption"></app-echart>
         </view>
       </view>
-      <view v-else class="empty-state">{{ $t('energy.energyEnergyClass.df04d2') }}</view>
+      <view v-else class="empty-state">{{ $t('energy.classNoRankData') }}</view>
 
       <view class="rank-list">
         <view v-for="(item, index) in rankList" :key="item.key" class="rank-item">
@@ -100,20 +100,20 @@ const { t } = useI18n();
 
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
-const orgName = computed(() => userStore.userInfo?.orgUnit?.name || userStore.userInfo?.currentOrgName || t('energy.energyEnergyElectricityAnalysis.e81c98'));
+const orgName = computed(() => userStore.userInfo?.orgUnit?.name || userStore.userInfo?.currentOrgName || t('energy.electricityWholePlant'));
 
 const goBack = () => {
   uni.navigateBack();
 };
 
 const periodOptions = [
-  { value: 'today', label: t('energy.energyEnergyElectricityAnalysis.a65f1f') },
-  { value: 'yesterday', label: t('energy.energyEnergyElectricityAnalysis.67da23') },
+  { value: 'today', label: t('energy.electricityToday') },
+  { value: 'yesterday', label: t('energy.electricityYesterday') },
   { value: 'last7', label: t('energy.rangeLast7') },
   { value: 'last30', label: t('energy.rangeLast30') },
-  { value: 'month', label: t('energy.energyEnergyCompareDetail.6dd637') },
-  { value: 'lastMonth', label: t('energy.energyEnergyClass.0d28d4') },
-  { value: 'custom', label: t('energy.energyEnergyElectricityAnalysis.c65a8e') }
+  { value: 'month', label: t('energy.compareDetailThisMonth') },
+  { value: 'lastMonth', label: t('energy.classLastMonth') },
+  { value: 'custom', label: t('energy.electricityCustom') }
 ];
 
 const granOptions = [
@@ -122,7 +122,7 @@ const granOptions = [
   { value: 'DAY', label: t('energy.granDayShort') },
   { value: 'WEEK', label: t('energy.granWeekShort') },
   { value: 'MONTH', label: t('energy.granMonthShort') },
-  { value: 'QUARTER', label: t('energy.energyEnergyElectricityAnalysis.0460d8') },
+  { value: 'QUARTER', label: t('energy.electricityQuarter') },
   { value: 'YEAR', label: t('energy.granYearShort') }
 ];
 
@@ -148,12 +148,12 @@ const drillingData = reactive({
   electricTrendDataList: []
 });
 
-const rangeLabel = computed(() => periodOptions.find(item => item.value === periodKey.value)?.label || t('energy.energyEnergyElectricityAnalysis.c65a8e'));
+const rangeLabel = computed(() => periodOptions.find(item => item.value === periodKey.value)?.label || t('energy.electricityCustom'));
 const granLabel = computed(() => granOptions.find(item => item.value === gran.value)?.label || gran.value);
 
 const scopeText = computed(() => {
   const node = currentNode.value;
-  if (!node || node.type === 'ORG') return t('energy.energyEnergyElectricityAnalysis.e81c98');
+  if (!node || node.type === 'ORG') return t('energy.electricityWholePlant');
   return node.name.length > 6 ? `${node.name.slice(0, 6)}...` : node.name;
 });
 
@@ -173,10 +173,10 @@ const statsCards = computed(() => {
   );
 
   return [
-    { label: t('energy.energyEnergyElectricityAnalysis.93ecd8'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
-    { label: t('energy.energyEnergyElectricityAnalysis.4ecd44'), value: formatNumber(avgKwh, 1), unit: 'kWh' },
-    { label: t('energy.energyEnergyElectricityAnalysis.7d1c6f'), value: formatNumber(maxKwh), unit: 'kWh' },
-    { label: t('energy.energyEnergyElectricityAnalysis.80a8c1'), value: formatNumber(minKwh), unit: 'kWh' }
+    { label: t('energy.electricityTotalPower'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
+    { label: t('energy.electricityAvgPower'), value: formatNumber(avgKwh, 1), unit: 'kWh' },
+    { label: t('energy.electricityMaxPower'), value: formatNumber(maxKwh), unit: 'kWh' },
+    { label: t('energy.electricityMinPower'), value: formatNumber(minKwh), unit: 'kWh' }
   ];
 });
 
@@ -184,7 +184,7 @@ const rankList = computed(() => {
   return (drillingData.electricTrendDataList || [])
     .map((item, index) => ({
       key: item.tagId || `${item.nodeCode || item.name}-${index}`,
-      name: item.name || item.nodeCode || t('energy.energyEnergyElectricityAnalysis.27f5a7'),
+      name: item.name || item.nodeCode || t('energy.electricityUnnamed'),
       value: Number(item.totalKwh) || 0
     }))
     .filter(item => item.value > 0)
@@ -194,7 +194,7 @@ const rankList = computed(() => {
 
 const buildFallbackRoot = () => ({
   id: String(orgId.value || ''),
-  name: orgName.value || t('energy.energyEnergyElectricityAnalysis.e81c98'),
+  name: orgName.value || t('energy.electricityWholePlant'),
   type: 'ORG',
   data: {},
   root: true,
@@ -203,7 +203,7 @@ const buildFallbackRoot = () => ({
 
 const loadElecTree = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   treeLoading.value = true;
@@ -216,7 +216,7 @@ const loadElecTree = async () => {
     console.error('[电量分析] 获取电力设备树失败:', error);
     treeRoot.value = buildFallbackRoot();
     currentNode.value = treeRoot.value;
-    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.a50283'), icon: 'none' });
+    uni.showToast({ title: t('energy.electricityRangeLoadFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
   }
@@ -233,7 +233,7 @@ const buildParams = () => ({
 const loadData = async () => {
   if (!currentNode.value?.id || !startDate.value || !endDate.value) return;
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') });
+    uni.showLoading({ title: t('common.loadingMore') });
     const params = buildParams();
     const [analysisRes, drillingRes] = await Promise.all([
       uni.$API.energy.getElectricityAnalysis(params),
@@ -255,7 +255,7 @@ const loadData = async () => {
     refreshCharts();
   } catch (error) {
     console.error('[电量分析] 加载分析数据失败:', error);
-    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' });
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
   } finally {
     uni.hideLoading();
   }

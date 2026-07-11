@@ -172,7 +172,7 @@ export function mapTraineeDetailRow(item) {
 }
 
 export const TRAINEE_STATUS_LABEL = {
-  completed: () => $t('trainingRecords.traineeCompleted'),
+  completed: () => $t('common.completed'),
   in_progress: () => $t('trainingRecords.traineeInProgress'),
   not_started: () => $t('trainingRecords.traineeNotStarted'),
 };
@@ -205,8 +205,8 @@ export function mapExamDetailRow(item) {
 }
 
 export const EXAM_DETAIL_STATUS_LABEL = {
-  passed: () => $t('trainingRecords.examPassed'),
-  failed: () => $t('trainingRecords.examFailed'),
+  passed: () => $t('common.qualified'),
+  failed: () => $t('common.unqualified'),
   to_be_marked: () => $t('trainingRecords.examToBeMarked'),
   not_participated: () => $t('trainingRecords.examNotParticipated'),
   incomplete: () => $t('trainingRecords.examIncomplete'),

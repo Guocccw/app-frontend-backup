@@ -2,9 +2,9 @@
   <u-popup :show="show" mode="bottom" round="20" @close="$emit('update:show', false)">
     <view class="popup-panel">
       <view class="popup-header">
-        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('device.cancel') }}</text>
-        <text class="popup-title">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.88fbb9') }}</text>
-        <text class="popup-action" @tap="scanEquipment">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b4f4e8') }}</text>
+        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('common.cancel') }}</text>
+        <text class="popup-title">{{ $t('device.maintDispatchSelectEquipment') }}</text>
+        <text class="popup-action" @tap="scanEquipment">{{ $t('device.maintDispatchScan') }}</text>
       </view>
       <view class="popup-search">
         <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
@@ -12,8 +12,8 @@
           @confirm="loadList({ reset: true })" />
       </view>
       <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMore">
-        <view v-if="loading && !list.length" class="popup-empty">{{ $t('device.loading') }}</view>
-        <view v-else-if="!list.length" class="popup-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.ca34b2') }}</view>
+        <view v-if="loading && !list.length" class="popup-empty">{{ $t('common.loadingMore') }}</view>
+        <view v-else-if="!list.length" class="popup-empty">{{ $t('device.maintDispatchNoEquipment') }}</view>
         <view v-for="item in list" :key="item.id" class="popup-row" @tap="handleSelect(item)">
           <view class="popup-row-main">
             <text class="popup-row-title">【{{ item.code || $t('device.deviceCode') }}】{{ item.name || $t('device.deviceName') }}</text>
@@ -22,8 +22,8 @@
           </view>
           <uni-icons type="checkbox-filled" size="24" color="#1778FD"></uni-icons>
         </view>
-        <view v-if="loading && list.length" class="load-more">{{ $t('device.loading') }}</view>
-        <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('device.repairNoMore') }}</view>
+        <view v-if="loading && list.length" class="load-more">{{ $t('common.loadingMore') }}</view>
+        <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('common.noMore') }}</view>
       </scroll-view>
     </view>
   </u-popup>
@@ -58,7 +58,7 @@ async function loadList({ reset = false } = {}) {
   const orgId = getCurrentOrgId();
   if (!orgId) {
     list.value = [];
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (loading.value) return;
@@ -95,7 +95,7 @@ async function loadList({ reset = false } = {}) {
   } catch (error) {
     console.error('[保养派工] 加载设备失败:', error);
     if (reset) list.value = [];
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.e35ea2'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchLoadEquipmentFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -117,7 +117,7 @@ function scanEquipment() {
       keyword.value = result.result || '';
       loadList({ reset: true });
     },
-    fail: () => uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.8425d2'), icon: 'none' }),
+    fail: () => uni.showToast({ title: t('device.maintDispatchScanFail'), icon: 'none' }),
   });
 }
 </script>

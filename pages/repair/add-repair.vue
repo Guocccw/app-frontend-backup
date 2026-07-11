@@ -108,7 +108,7 @@
               <textarea
                 v-model="form.maintDesc"
                 class="ar-textarea"
-                :placeholder="$t('repair.repairTaskMaintDescPh')"
+                :placeholder="$t('common.maxLength200')"
                 placeholder-class="ar-textarea-ph"
                 maxlength="200"
                 :show-confirm-bar="false"
@@ -154,7 +154,7 @@
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.inOutLabel }"
                 >
-                  {{ form.inOutLabel || $t('repair.repairTaskPleaseSelect') }}
+                  {{ form.inOutLabel || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -179,7 +179,7 @@
                   :class="{ 'ar-field-value--filled': form.serviceDeptLabel }"
                 >
                   {{
-                    form.serviceDeptLabel || $t('repair.repairTaskPleaseSelect')
+                    form.serviceDeptLabel || $t('common.pleaseSelect')
                   }}
                 </text>
                 <u-icon
@@ -205,7 +205,7 @@
                   :class="{ 'ar-field-value--filled': form.specialtyLabel }"
                 >
                   {{
-                    form.specialtyLabel || $t('repair.repairTaskPleaseSelect')
+                    form.specialtyLabel || $t('common.pleaseSelect')
                   }}
                 </text>
                 <u-icon
@@ -234,7 +234,7 @@
                   :class="{ 'ar-field-value--filled': form.maintainerLabel }"
                 >
                   {{
-                    form.maintainerLabel || $t('repair.repairTaskPleaseSelect')
+                    form.maintainerLabel || $t('common.pleaseSelect')
                   }}
                 </text>
                 <u-icon
@@ -261,7 +261,7 @@
                 >
                   {{
                     form.safetyLeaderLabel ||
-                    $t('repair.repairTaskPleaseSelect')
+                    $t('common.pleaseSelect')
                   }}
                 </text>
                 <u-icon
@@ -301,7 +301,7 @@
                   :class="{ 'ar-field-value--filled': form.planStartTime }"
                 >
                   {{
-                    form.planStartTime || $t('repair.repairTaskPleaseSelect')
+                    form.planStartTime || $t('common.pleaseSelect')
                   }}
                 </text>
                 <u-icon
@@ -326,7 +326,7 @@
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.planEndTime }"
                 >
-                  {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
+                  {{ form.planEndTime || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -406,7 +406,7 @@
         :hover-stay-time="100"
         @click="onSave"
       >
-        <text class="ar-footer-btn-txt">{{ $t('repair.repairTaskSave') }}</text>
+        <text class="ar-footer-btn-txt">{{ $t('common.save') }}</text>
       </view>
     </view>
 
@@ -487,7 +487,7 @@ import {
   openRiskControlEdit,
 } from './utils/risk-control-nav.js';
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 // 与 select-equitment 页写入的 key 一致，复用设备选择能力
 const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
@@ -536,7 +536,7 @@ const form = reactive({
 });
 
 const maintItemCountText = computed(() => {
-  return $t('repair.repairTaskMaintItemAdded', {
+  return t('repair.repairTaskMaintItemAdded', {
     count: maintItems.value.length,
   });
 });
@@ -551,17 +551,17 @@ const maintainerPickerShow = ref(false);
 const serviceDeptPickerShow = ref(false);
 
 const IN_OUT_OPTIONS = [
-  { value: 'NEIBU', label: $t('repair.repairInOutInternal') },
-  { value: 'WAIBU', label: $t('repair.repairInOutExternal') },
+  { value: 'NEIBU', label: t('repair.repairInOutInternal') },
+  { value: 'WAIBU', label: t('repair.repairInOutExternal') },
 ];
 const inOutPickerColumns = [IN_OUT_OPTIONS];
 
 const SPECIALTY_OPTIONS = [
-  { value: '', label: $t('repair.repairTaskSpecialtyAny') },
-  { value: 'JIXIE', label: $t('repair.hazardStatMechanical') },
-  { value: 'GONGYI', label: $t('repair.hazardStatProcess') },
-  { value: 'DIANQI', label: $t('repair.repairTaskSpecialtyElectrical') },
-  { value: 'OTHER', label: $t('repair.hazardStatOther') },
+  { value: '', label: t('repair.repairTaskSpecialtyAny') },
+  { value: 'JIXIE', label: t('repair.hazardStatMechanical') },
+  { value: 'GONGYI', label: t('repair.hazardStatProcess') },
+  { value: 'DIANQI', label: t('repair.repairTaskSpecialtyElectrical') },
+  { value: 'OTHER', label: t('repair.hazardStatOther') },
 ];
 const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 
@@ -594,7 +594,7 @@ const syncMaintainerLabel = () => {
 
 const onSelectBugReport = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const selectedId = form.bugReportId || '';
@@ -602,7 +602,7 @@ const onSelectBugReport = () => {
     url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
       uni.showToast({
-        title: $t('repair.repairTaskOpenBugNoFail'),
+        title: t('repair.repairTaskOpenBugNoFail'),
         icon: 'none',
       });
     },
@@ -615,7 +615,7 @@ const onSelectEquipment = () => {
     url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
       uni.showToast({
-        title: $t('repair.repairTaskOpenEquipmentFail'),
+        title: t('repair.repairTaskOpenEquipmentFail'),
         icon: 'none',
       });
     },
@@ -690,7 +690,7 @@ const onScanEquipment = () => {
   // uni.navigateTo({
   //   url: '/pages/mine/scan/code',
   //   fail: () => {
-  //     uni.showToast({ title: $t('repair.repairTaskScanPending'), icon: 'none' });
+  //     uni.showToast({ title: t('repair.repairTaskScanPending'), icon: 'none' });
   //   },
   // });
 
@@ -717,7 +717,7 @@ const onScanEquipment = () => {
 
 const onRiskControl = () => {
   openRiskControlEdit(riskList.value, {
-    failToast: $t('repair.repairTaskRiskOpenFail'),
+    failToast: t('repair.repairTaskRiskOpenFail'),
   });
 };
 
@@ -741,12 +741,12 @@ const onInOutConfirm = e => {
 
 const onSelectDepartment = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (!form.inOutValue) {
     uni.showToast({
-      title: $t('repair.repairTaskSelectInOutFirst'),
+      title: t('repair.repairTaskSelectInOutFirst'),
       icon: 'none',
     });
     return;
@@ -777,7 +777,7 @@ const onSpecialtyConfirm = e => {
 
 const onSelectMaintainer = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   maintainerPickerShow.value = true;
@@ -797,7 +797,7 @@ const onMaintainerConfirm = users => {
 
 const onSelectSafetyLeader = () => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   safetyLeaderPickerShow.value = true;
@@ -872,28 +872,28 @@ const onDeleteMaintItem = ({ localKey }) => {
 const validateForm = () => {
   if (!form.equipmentId && !form.equipmentLabel) {
     uni.showToast({
-      title: $t('repair.repairTaskValidateEquipment'),
+      title: t('repair.repairTaskValidateEquipment'),
       icon: 'none',
     });
     return false;
   }
   if (!String(form.maintDesc || '').trim()) {
     uni.showToast({
-      title: $t('repair.repairTaskValidateMaintDesc'),
+      title: t('repair.repairTaskValidateMaintDesc'),
       icon: 'none',
     });
     return false;
   }
   if (!form.inOutValue) {
     uni.showToast({
-      title: $t('repair.repairTaskValidateInOut'),
+      title: t('repair.repairTaskValidateInOut'),
       icon: 'none',
     });
     return false;
   }
   if (!maintainerList.value.length) {
     uni.showToast({
-      title: $t('repair.repairTaskValidateMaintainer'),
+      title: t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
     });
     return false;
@@ -980,13 +980,13 @@ const onSave = async () => {
     return;
   }
   isSubmitting.value = true;
-  uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+  uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
   try {
     const payload = buildCreatePayload();
     const res = await API.repair.createRepairTask(payload);
     if (res?.status === 'success') {
       uni.showToast({
-        title: $t('repair.repairTaskSaveSuccess'),
+        title: t('repair.repairTaskSaveSuccess'),
         icon: 'success',
       });
       setTimeout(() => uni.navigateBack(), 800);
@@ -996,7 +996,7 @@ const onSave = async () => {
   } catch (error) {
     console.error('[新建维修单] 保存失败:', error);
     uni.showToast({
-      title: error?.message || error?.msg || $t('repair.hazardManage.saveFail'),
+      title: error?.message || error?.msg || t('common.saveFail'),
       icon: 'none',
     });
   } finally {
@@ -1011,7 +1011,7 @@ function initAddRepairPage() {
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
   form.planEndTime = formatDisplayDatetime(tomorrow.getTime());
-  form.inOutLabel = $t('repair.repairInOutInternal');
+  form.inOutLabel = t('repair.repairInOutInternal');
   form.inOutValue = 'NEIBU';
 }
 

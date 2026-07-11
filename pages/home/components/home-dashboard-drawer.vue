@@ -39,9 +39,9 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { onMounted, ref } from 'vue';
-import { $t } from '@/locale';
-
+import { useI18n } from 'vue-i18n';
 const emit = defineEmits(['dashboard-change']);
 
 const props = defineProps({
@@ -87,7 +87,7 @@ const initDashboard = async () => {
   try {
     const list = await loadDashboardOptions();
     if (list.length === 0) {
-      throw new Error($t('system.homeDashboardListEmpty'));
+      throw new Error(t('system.homeDashboardListEmpty'));
     }
     const defaultId = props.activeDashboardId || list[0].id;
     const selected =
@@ -99,7 +99,7 @@ const initDashboard = async () => {
     });
     emit('dashboard-change', mapDetailPayload(selected.id, selected.name, selected.nameKey, detailRes?.data));
   } catch (e) {
-    const msg = e?.message || e?.msg || $t('system.homeDashboardDataLoadFail');
+    const msg = e?.message || e?.msg || t('system.homeDashboardDataLoadFail');
     uni.showToast({ title: msg, icon: 'none', duration: 3000 });
   }
 };
@@ -138,7 +138,7 @@ const onConfirm = async () => {
     emit('dashboard-change', mapDetailPayload(nextId, target?.name || '', target?.nameKey || '', detailRes?.data));
     showDrawer.value = false;
   } catch (e) {
-    const msg = e?.message || e?.msg || $t('system.homeDashboardSwitchFail');
+    const msg = e?.message || e?.msg || t('system.homeDashboardSwitchFail');
     uni.showToast({ title: msg, icon: 'none', duration: 3000 });
   } finally {
     isSubmitting.value = false;
@@ -146,7 +146,7 @@ const onConfirm = async () => {
 };
 
 const resolveDashboardName = item => {
-  return item?.nameKey ? $t(item.nameKey) : item?.name || '';
+  return item?.nameKey ? t(item.nameKey) : item?.name || '';
 };
 
 defineExpose({

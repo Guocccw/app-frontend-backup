@@ -30,7 +30,7 @@ import { buildOssDownloadUrl } from '@/utils/attachment.js';
  * @param {import('vue').ComputedRef<string>} orgId
  */
 export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
   const audioRecorder = createVoiceInputRecorder();
 
   const repairSectionExpanded = ref(true);
@@ -55,7 +55,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const safetyLeaderPickerShow = ref(false);
 
   const maintItemCountText = computed(() =>
-    $t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
+    t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
   );
 
   const safetyLeaderDefaultUser = computed(() => {
@@ -111,13 +111,13 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onRiskControl = () => {
     openRiskControlShow(riskList.value, {
-      failToast: $t('repair.repairTaskRiskOpenFail'),
+      failToast: t('repair.repairTaskRiskOpenFail'),
     });
   };
 
   const onSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     safetyLeaderPickerShow.value = true;
@@ -231,7 +231,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onSelectMaterial = (itemIdx, matIdx) => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('repair.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const row = maintItems.value[itemIdx]?.taskMaterialList?.[matIdx];
@@ -240,7 +240,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       url: `/pages/repair/select-material?orgId=${orgId.value}&matIndex=${matIdx}&itemIndex=${itemIdx}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: $t('repair.repairTaskSelectMaterialOpenFail'),
+          title: t('repair.repairTaskSelectMaterialOpenFail'),
           icon: 'none',
         });
       },
@@ -275,14 +275,14 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     if (row?.personName) {
       return row.personName;
     }
-    return $t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
+    return t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
   };
 
   const onChooseImage = () => {
     const remain = PENDING_EXEC_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
       uni.showToast({
-        title: $t('repair.repairUploadMaxCount', {
+        title: t('repair.repairUploadMaxCount', {
           count: PENDING_EXEC_MAX_IMAGE_COUNT,
         }),
         icon: 'none',
@@ -299,7 +299,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       },
       fail: () => {
         uni.showToast({
-          title: $t('repair.repairPendingExecUploadPending'),
+          title: t('repair.repairPendingExecUploadPending'),
           icon: 'none',
         });
       },
@@ -309,7 +309,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const openVoicePopup = () => {
     if (form.audioPath) {
       uni.showToast({
-        title: $t('repair.repairPendingExecDeleteVoiceFirst'),
+        title: t('repair.repairPendingExecDeleteVoiceFirst'),
         icon: 'none',
       });
       return;
@@ -344,8 +344,8 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onDeleteAudio = () => {
     uni.showModal({
-      title: $t('repair.repairPendingExecDeleteVoiceTitle'),
-      content: $t('repair.repairPendingExecConfirmDeleteVoice'),
+      title: t('common.tip'),
+      content: t('repair.repairPendingExecConfirmDeleteVoice'),
       confirmColor: '#006fff',
       success: res => {
         if (!res.confirm) {

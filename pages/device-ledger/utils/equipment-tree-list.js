@@ -191,7 +191,7 @@ export const FAVORITE_STATUS_I18N_KEY = {
   ALARM: 'device.ledger.statusAlarmRunning',
   STOP: 'device.ledger.statusStop',
   RUN: 'device.ledger.statusRunning',
-  UN_KNOW: 'device.ledger.statusUnknown',
+  UN_KNOW: 'common.unknown',
 };
 
 export function getFavoriteStatusI18nKey(statusKey) {

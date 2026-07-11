@@ -90,13 +90,15 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
   mapCourseDetail,
   isAllCoursewareCompleted,
 } from '@/utils/online-course.js';
+
+const { t } = useI18n();
 
 const PREVIEW_KEY = '__courseware_file_preview__';
 const FILE_DONE_EVENT = 'onlineCourseFileDone';
@@ -107,7 +109,7 @@ const fromTraining = ref(false);
 const pageLoading = ref(true);
 
 const course = ref({
-  title: $t('onlineCourse.defaultTitle'),
+  title: t('onlineCourse.defaultTitle'),
   start: '--',
   end: '--',
   courseName: '',
@@ -131,19 +133,19 @@ const canDragVideo = computed(
 );
 const studyStatusLabel = computed(() => {
   const m = {
-    not_started: $t('onlineCourse.statusUnlearned'),
-    in_progress: $t('onlineCourse.statusLearning'),
-    completed: $t('onlineCourse.statusCompleted'),
+    not_started: t('onlineCourse.statusUnlearned'),
+    in_progress: t('onlineCourse.statusLearning'),
+    completed: t('common.completed'),
   };
   return m[course.value.studyStatus] || '';
 });
 const examStatusLabel = computed(() => {
   const m = {
-    pending: $t('onlineCourse.examPending'),
-    done: $t('onlineCourse.examDone'),
-    missed: $t('onlineCourse.examMissed'),
+    pending: t('onlineCourse.examPending'),
+    done: t('common.completed'),
+    missed: t('onlineCourse.examMissed'),
   };
-  return m[course.value.exam?.status] || $t('onlineCourse.examPending');
+  return m[course.value.exam?.status] || t('onlineCourse.examPending');
 });
 const completedCount = computed(() => course.value.courseware.filter((w) => w.completed).length);
 
@@ -238,7 +240,7 @@ async function updateWareStatus(status) {
       }
     }
   } catch {
-    uni.showToast({ title: $t('onlineCourse.progressSaveFail'), icon: 'none' });
+    uni.showToast({ title: t('onlineCourse.progressSaveFail'), icon: 'none' });
   }
 }
 
@@ -329,7 +331,7 @@ async function onVideoEnded() {
 
 function buildPreviewPayload(ware, index) {
   return {
-    title: ware.title || $t('onlineCourse.coursewarePreview'),
+    title: ware.title || t('onlineCourse.coursewarePreview'),
     pages: Array.isArray(ware.pages) ? ware.pages : [],
     wareIndex: index,
     processId: ware.progressId,
@@ -353,7 +355,7 @@ function onPickWare(index) {
   const w = course.value.courseware[index];
   if (!w) return;
   if (!w.activated) {
-    uni.showToast({ title: $t('onlineCourse.learnInOrder'), icon: 'none' });
+    uni.showToast({ title: t('onlineCourse.learnInOrder'), icon: 'none' });
     return;
   }
   switchWare(index);
@@ -385,7 +387,7 @@ async function loadCourseDetail(id, useTrainRel) {
     };
     switchWare(mapped.startIndex ?? 0);
   } catch {
-    uni.showToast({ title: $t('onlineCourse.courseLoadFail'), icon: 'none' });
+    uni.showToast({ title: t('onlineCourse.courseLoadFail'), icon: 'none' });
     setTimeout(() => uni.navigateBack(), 1500);
   } finally {
     pageLoading.value = false;
@@ -410,7 +412,7 @@ onLoad((options) => {
     }
   }
   if (!id) {
-    uni.showToast({ title: $t('onlineCourse.missingCourseParam'), icon: 'none' });
+    uni.showToast({ title: t('onlineCourse.missingCourseParam'), icon: 'none' });
     return;
   }
   courseId.value = id;

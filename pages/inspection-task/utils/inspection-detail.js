@@ -8,8 +8,8 @@ import {
 } from './inspection-detail-attachment.js';
 
 const PATROL_RESULT_LABEL = {
-  NORMAL: 'inspectionTask.detail.resultNormal',
-  EXCEPTION: 'inspectionTask.detail.resultException',
+  NORMAL: 'common.normal',
+  EXCEPTION: 'common.abnormal',
 };
 
 const APPROVE_STATUS_LABEL = {
@@ -21,17 +21,17 @@ const APPROVE_STATUS_LABEL = {
 
 const PATROL_DECIDE_META = {
   NORMAL: {
-    labelKey: 'inspectionTask.detail.decideNormal',
+    labelKey: 'common.normal',
     className: 'id-right--normal',
     showIcon: false,
   },
   LIGHT: {
-    labelKey: 'inspectionTask.detail.decideAbnormal',
+    labelKey: 'common.abnormal',
     className: 'id-right--minor',
     showIcon: true,
   },
   SERIVAL: {
-    labelKey: 'inspectionTask.detail.decideAbnormal',
+    labelKey: 'common.abnormal',
     className: 'id-right--abnormal',
     showIcon: false,
   },
@@ -84,7 +84,7 @@ export function formatPatrolDetailDateTime(value) {
 }
 
 function resolveRunStateLabel(raw, t) {
-  if (!raw) return t('inspectionTask.detail.runStateUnknown');
+  if (!raw) return t('common.unknown');
   const key = String(raw).toUpperCase();
   const labelKey = RUN_STATE_LABEL[key];
   if (labelKey) return t(labelKey);
@@ -254,7 +254,7 @@ export function normalizePatrolTask(task, t) {
         resultKey === 'EXCEPTION' ? 'id-summary--danger' : 'id-summary--normal',
       approveText: t(
         APPROVE_STATUS_LABEL[approveKey] ||
-          'inspectionTask.detail.approveUnknown'
+          'common.unknown'
       ),
       inspector:
         actualAccount.personName ||
@@ -349,7 +349,7 @@ export function normalizeLossSummary(task, t) {
     resultClass:
       resultKey === 'EXCEPTION' ? 'id-summary--danger' : 'id-summary--normal',
     approveText: t(
-      APPROVE_STATUS_LABEL[approveKey] || 'inspectionTask.detail.approveUnknown'
+      APPROVE_STATUS_LABEL[approveKey] || 'common.unknown'
     ),
     inspector: resolveCandidateInspector(task),
     lossExplainer: resolveAccountDisplayName(task?.lossAccount),

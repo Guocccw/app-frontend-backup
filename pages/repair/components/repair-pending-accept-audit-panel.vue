@@ -396,7 +396,7 @@
                   mode="aspectFit"
                 />
                 <text class="rpaa-accept-media-btn-txt">{{
-                  $t('repair.repairPendingExecVoiceInput')
+                  $t('common.voiceInput.title')
                 }}</text>
               </view>
             </view>

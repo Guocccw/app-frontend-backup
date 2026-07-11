@@ -11,11 +11,11 @@
         </view>
 
         <view class="info-row">
-          <text class="info-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.5e4bb9') }}</text>
+          <text class="info-label">{{ $t('device.maintDetailTaskNo') }}</text>
           <text class="info-value">{{ displayTask.code }}</text>
         </view>
         <view class="info-row">
-          <text class="info-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.ec2fd2') }}</text>
+          <text class="info-label">{{ $t('device.maintDetailDesc') }}</text>
           <text class="info-value">{{ displayTask.maintDesc }}</text>
         </view>
         <view class="info-row">
@@ -58,11 +58,11 @@
             <text class="item-name">{{ item.name }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
+            <text class="item-label">{{ $t('device.maintDetailPosition') }}</text>
             <text class="item-value">{{ item.part }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.0e3cd8') }}</text>
+            <text class="item-label">{{ $t('device.maintDetailLubePoints') }}</text>
             <text class="item-value">{{ item.pointCount }}</text>
           </view>
           <view class="material-list">
@@ -74,7 +74,7 @@
           </view>
         </view>
       </view>
-      <view v-else class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
+      <view v-else class="empty-items">{{ $t('device.maintDetailNoItems') }}</view>
 
       <view class="bottom-spacer"></view>
     </scroll-view>
@@ -93,13 +93,13 @@ import {
 const { t } = useI18n();
 
 const STATUS_MAP = {
-  DAIZHIXING: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
-  DAIWANCHENG: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'todo' },
-  YIZHIXING: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
-  YIWANCHENG: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
-  FINISHED: { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' },
-  OVERDUE: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'expired' },
-  EXPIRED: { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'expired' },
+  DAIZHIXING: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
+  DAIWANCHENG: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
+  YIZHIXING: { text: t('device.maintReportCompleted'), group: 'done' },
+  YIWANCHENG: { text: t('device.maintReportCompleted'), group: 'done' },
+  FINISHED: { text: t('device.maintReportCompleted'), group: 'done' },
+  OVERDUE: { text: t('device.maintDetailPendingComplete'), group: 'expired' },
+  EXPIRED: { text: t('device.maintDetailPendingComplete'), group: 'expired' },
 };
 
 const taskId = ref('');
@@ -136,7 +136,7 @@ async function loadDetail() {
   } catch (error) {
     console.warn('[保养详情] 加载详情失败:', error);
     rawTask.value = {};
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDetail.594599'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDetailLoadFail'), icon: 'none' });
   }
 }
 
@@ -155,12 +155,12 @@ function normalizeTask(task) {
 }
 
 function resolveStatus(task) {
-  if (statusGroup.value === 'expired') return { text: t('device.maintenance.maintenanceMaintenanceDetail.c787fa'), group: 'expired' };
-  if (statusGroup.value === 'done') return { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' };
+  if (statusGroup.value === 'expired') return { text: t('device.maintDetailPendingComplete'), group: 'expired' };
+  if (statusGroup.value === 'done') return { text: t('device.maintReportCompleted'), group: 'done' };
   const rawStatus = task.status || task.statusCode || task.maintTaskStatus || task.taskStatus || '';
   const mapped = STATUS_MAP[String(rawStatus).toUpperCase()];
   if (mapped) return mapped;
-  return { text: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), group: 'done' };
+  return { text: t('device.maintReportCompleted'), group: 'done' };
 }
 
 function normalizeTaskItems(task) {

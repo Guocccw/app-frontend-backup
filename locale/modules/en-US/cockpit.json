@@ -6,7 +6,6 @@
   "cockpit.productionName": "Production & Energy Cockpit",
   "cockpit.productionShort": "P",
   "cockpit.productionDesc": "Production operations and energy consumption overview",
-  "cockpit.equipmentName": "Equipment Management Cockpit",
   "cockpit.equipmentShort": "E",
   "cockpit.equipmentDesc": "Equipment status, inspection, and maintenance overview",
   "cockpit.qualityName": "Quality Management Cockpit",
@@ -169,9 +168,7 @@
   "cockpit.envFlueDust": "Flue Gas Dust",
   "cockpit.envAmmoniaSlip": "Ammonia Slip",
   "cockpit.envDateComingSoon": "Date picker coming soon",
-  "cockpit.equipmentPageTitle": "Equipment Management Cockpit",
   "cockpit.equipmentOnlineMonitorTitle": "Online Monitoring",
-  "cockpit.equipmentStatusNormal": "Normal",
   "cockpit.equipmentStatusAlarm": "Alarm",
   "cockpit.equipmentStatusWarning": "Warning",
   "cockpit.equipmentStatusShutdown": "Shutdown",
@@ -192,12 +189,9 @@
   "cockpit.equipmentLegendMissedInspection": "Missed",
   "cockpit.equipmentLegendInspected": "Done",
   "cockpit.equipmentLegendPendingAudit": "Pending Audit",
-  "cockpit.equipmentLegendProcessing": "Processing",
-  "cockpit.equipmentLegendProcessed": "Processed",
   "cockpit.equipmentLegendAccepted": "Accepted",
   "cockpit.equipmentLegendExpiring": "Expiring Soon",
   "cockpit.equipmentLegendExpired": "Expired",
-  "cockpit.equipmentLegendLubricationCompleted": "Completed",
   "cockpit.equipmentLegendPendingExecute": "Pending",
   "cockpit.equipmentLegendExecuted": "Executed",
   "cockpit.equipmentLegendMaintenanceAccepted": "Accepted",
@@ -238,4 +232,3 @@
   "cockpit.safetyTrendMachineHour": "Machine hours",
   "cockpit.safetyTrendPowerConsumption": "Power consumption"
 }
-

@@ -26,7 +26,7 @@
         @click="$emit('reset')"
       >
         <text class="rp-filter-btn-reset-txt">{{
-          $t('repair.repairReset')
+          $t('common.reset')
         }}</text>
       </view>
       <view

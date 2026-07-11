@@ -200,7 +200,7 @@ export function mapDetailToAcceptState(data) {
 export function validateAcceptForm(form) {
   if (!String(form.acceptDesc || '').trim()) {
     uni.showToast({
-      title: $t('repair.repairPendingAcceptValidateDesc'),
+      title: t('repair.repairPendingAcceptValidateDesc'),
       icon: 'none',
     });
     return false;

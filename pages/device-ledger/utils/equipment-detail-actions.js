@@ -18,7 +18,7 @@ function navigateWithFail(url) {
   uni.navigateTo({
     url,
     fail: () => {
-      uni.showToast({ title: $t('device.detail.pagePending'), icon: 'none' });
+      uni.showToast({ title: t('device.detail.pagePending'), icon: 'none' });
     },
   });
 }

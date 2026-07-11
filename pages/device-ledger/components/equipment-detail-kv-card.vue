@@ -18,7 +18,7 @@
       <text class="dd-kv-label">{{ row.label || $t(row.labelKey) }}</text>
       <text class="dd-kv-value" :class="{ 'dd-kv-value--multiline': row.multiline }">{{ row.value }}</text>
     </view>
-    <view v-if="abnormal" class="dd-kv-card__badge">{{ $t('device.detail.patrolAbnormal') }}</view>
+    <view v-if="abnormal" class="dd-kv-card__badge">{{ $t('common.abnormal') }}</view>
   </view>
 </template>
 

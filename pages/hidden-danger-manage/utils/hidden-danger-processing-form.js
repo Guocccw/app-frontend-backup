@@ -65,27 +65,27 @@ export function buildInfoPlainRows(infoData) {
   return [
     {
       key: 'discoverer',
-      label: $t('ehs.hiddenDanger.infoFinder'),
+      label: t('ehs.hiddenDanger.infoFinder'),
       value: infoData.discoverer,
     },
     {
       key: 'discoverTime',
-      label: $t('ehs.hiddenDanger.addFieldFindTime'),
+      label: t('ehs.hiddenDanger.addFieldFindTime'),
       value: infoData.discoverTime,
     },
     {
       key: 'discoverPlace',
-      label: $t('ehs.hiddenDanger.addFieldFindPlace'),
+      label: t('ehs.hiddenDanger.addFieldFindPlace'),
       value: infoData.discoverPlace,
     },
     {
       key: 'specialty',
-      label: $t('ehs.hiddenDanger.addFieldMajor'),
+      label: t('ehs.hiddenDanger.addFieldMajor'),
       value: infoData.specialty,
     },
     {
       key: 'expectedTime',
-      label: $t('ehs.hiddenDanger.addFieldExpectedHandleTime'),
+      label: t('ehs.hiddenDanger.addFieldExpectedHandleTime'),
       value: infoData.expectedTime,
     },
   ];
@@ -131,14 +131,14 @@ export function mapProcessingPageState(raw) {
 export function validateAuditForm(auditForm) {
   if (!auditForm.processMethod) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.processingSelectMethodRequired'),
+      title: t('ehs.hiddenDanger.processingSelectMethodRequired'),
       icon: 'none',
     });
     return false;
   }
   if (!auditForm.repairType) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.processingSelectRepairTypeRequired'),
+      title: t('ehs.hiddenDanger.processingSelectRepairTypeRequired'),
       icon: 'none',
     });
     return false;
@@ -166,7 +166,7 @@ export function validateFlowAuditDraft(flowAuditDraft) {
   ).length;
   if (selectedCount === 0) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.processingSelectAuditorRequired'),
+      title: t('ehs.hiddenDanger.processingSelectAuditorRequired'),
       icon: 'none',
     });
     return false;

@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyRunningReport.eea309')"
+    :title="$t('energy.runReportTitle')"
     page-class="app-energy-page running-report-page"
     header-class="app-energy-page__header running-report-page__header"
     nav-tint-color="#2F2F2F"
@@ -9,7 +9,7 @@
   >
     <template #nav-right>
       <view class="line-selector" @click="openNodeSelector">
-        <text class="line-selector__text">{{ currentNodeName || $t('energy.energyEnergyNodeSelector.0763f1') }}</text>
+        <text class="line-selector__text">{{ currentNodeName || $t('energy.nodeCurrentOrg') }}</text>
         <text class="line-selector__arrow">⌄</text>
       </view>
     </template>
@@ -21,24 +21,24 @@
       :fixed="false"
       :auto="false"
       :default-page-size="REPORT_PAGE_SIZE"
-      :empty-view-text="$t('energy.energyEnergyRunningReport.288e45')"
+      :empty-view-text="$t('energy.runReportNoData')"
       @query="queryList"
     >
       <view class="filter-card">
         <view class="filter-row" @click="showRangePanel = true">
-          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.db5b61') }}</text>
+          <text class="filter-label">{{ $t('energy.electricityRange') }}</text>
           <text class="filter-value">{{ currentRangeLabel }}</text>
           <text class="filter-arrow">›</text>
         </view>
         <view class="filter-row" @click="showRangePanel = true">
-          <text class="filter-label">{{ $t('energy.energyEnergyElectricityAnalysis.76975a') }}</text>
+          <text class="filter-label">{{ $t('energy.electricityPlanDate') }}</text>
           <text class="filter-value">{{ planDateText }}</text>
           <text class="filter-arrow">›</text>
         </view>
       </view>
 
       <view v-if="loadError" class="report-tip">
-        <text>{{ $t('energy.energyEnergyPeakAvoidanceDevice.5f17ef') }}</text>
+        <text>{{ $t('energy.peakAvoidDeviceLoadFail') }}</text>
       </view>
 
       <EnergyRunningReportCard
@@ -96,17 +96,17 @@ const currentDateRange = ref(createRangeByKey('month'));
 let reportFetchSeq = 0;
 
 const rangeOptions = [
-  { key: 'today', label: t('energy.energyEnergyElectricityAnalysis.a65f1f') },
-  { key: 'yesterday', label: t('energy.energyEnergyElectricityAnalysis.67da23') },
+  { key: 'today', label: t('energy.electricityToday') },
+  { key: 'yesterday', label: t('energy.electricityYesterday') },
   { key: 'last7', label: t('energy.rangeLast7Spaced') },
   { key: 'last30', label: t('energy.rangeLast30Spaced') },
-  { key: 'month', label: t('energy.energyEnergyCompareDetail.6dd637') },
-  { key: 'lastMonth', label: t('energy.energyEnergyClass.0d28d4') },
-  { key: 'custom', label: t('energy.energyEnergyElectricityAnalysis.c65a8e') }
+  { key: 'month', label: t('energy.compareDetailThisMonth') },
+  { key: 'lastMonth', label: t('energy.classLastMonth') },
+  { key: 'custom', label: t('energy.electricityCustom') }
 ];
 
 const currentRangeLabel = computed(() => {
-  return rangeOptions.find(item => item.key === currentRangeKey.value)?.label || t('energy.energyEnergyCompareDetail.6dd637');
+  return rangeOptions.find(item => item.key === currentRangeKey.value)?.label || t('energy.compareDetailThisMonth');
 });
 
 const planDateText = computed(() => {
@@ -117,23 +117,23 @@ const reportCards = computed(() => {
   const rows = reportList.value || [];
   return rows.map(row => {
     const equipment = row.eqtOrAreaDTO?.equipmentDTO || {};
-    const name = row.eqtOrAreaDTO?.name || equipment.name || t('energy.energyEnergyPeakAvoidance.dc6842');
+    const name = row.eqtOrAreaDTO?.name || equipment.name || t('energy.peakAvoidDeviceName');
     const stopReport = row.stopReport || {};
     const statusRows = [
       {
-        label: t('energy.energyEnergyRunningReportDetail.1dd413'),
+        label: t('energy.runReportDetailSystemStop'),
         duration: getFirstValue(stopReport, ['sysStopDuration']),
         rate: getFirstValue(stopReport, ['sysStopRate']),
         color: '#ff5a45'
       },
       {
-        label: t('energy.energyEnergyRunningReport.34a3f9'),
+        label: t('energy.runReportEffective'),
         duration: getFirstValue(stopReport, ['effetcRunDuration', 'effectRunDuration', 'effectiveRunDuration']),
         rate: getFirstValue(stopReport, ['effetcRunRate', 'effectRunRate', 'effectiveRunRate']),
         color: '#35c99a'
       },
       {
-        label: t('energy.energyEnergyRunningReportDetail.618991'),
+        label: t('energy.runReportDetailInvalid'),
         duration: getFirstValue(stopReport, ['ineffetcRunDuration', 'ineffectRunDuration', 'ineffectiveRunDuration']),
         rate: getFirstValue(stopReport, ['ineffetcRunRate', 'ineffectRunRate', 'ineffectiveRunRate']),
         color: '#f5a400'
@@ -142,12 +142,12 @@ const reportCards = computed(() => {
     const card = {
       id: row.eqtOrAreaDTO?.id || equipment.id || name,
       type: (row.stopCount || {}).type || row.eqtOrAreaDTO?.type || row.type || 'EQT',
-      code: equipment.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616'),
+      code: equipment.code || t('energy.peakAvoidDetailDeviceCode'),
       name,
       raw: row,
       stopReport,
       stopCount: row.stopCount || {},
-      gaugeLabel: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'),
+      gaugeLabel: t('energy.peakAvoidDetailRunRate'),
       runRateText: formatPercent(getFirstValue(stopReport, ['runRate'])),
       idlePower: formatPower(getFirstValue(stopReport, ['ineffectiveElectricConsumption'])),
       statusRows: statusRows.map(item => ({
@@ -194,7 +194,7 @@ const ensureDefaultNode = () => {
   if (currentNodeDataId.value) return;
   const org = getDefaultOrgNode();
   currentNodeDataId.value = org.id;
-  currentNodeName.value = org.name || t('energy.energyEnergyNodeSelector.0763f1');
+  currentNodeName.value = org.name || t('energy.nodeCurrentOrg');
   currentNodeType.value = org.type;
 };
 
@@ -202,7 +202,7 @@ const openNodeSelector = () => {
   const org = getDefaultOrgNode();
   const orgId = org.id || currentNodeDataId.value;
   if (!orgId) {
-    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -212,7 +212,7 @@ const openNodeSelector = () => {
 
 const openReportDetail = (item) => {
   if (!item?.id) {
-    uni.showToast({ title: t('energy.energyEnergyRunningReport.0d820a'), icon: 'none' });
+    uni.showToast({ title: t('energy.runReportMissingDevice'), icon: 'none' });
     return;
   }
   const payload = {
@@ -231,7 +231,7 @@ const consumeNodeSelection = () => {
   if (!selection || !selection.id) return false;
   uni.removeStorageSync(ENERGY_NODE_SELECTION_KEY);
   currentNodeDataId.value = String(selection.id);
-  currentNodeName.value = selection.name || t('energy.energyEnergyNodeSelector.0763f1');
+  currentNodeName.value = selection.name || t('energy.nodeCurrentOrg');
   currentNodeType.value = selection.type || 'AREA';
   return true;
 };
@@ -258,7 +258,7 @@ const normalizeReportResponse = res => {
 const queryList = async pageNo => {
   ensureDefaultNode();
   if (!currentNodeDataId.value) {
-    uni.showToast({ title: t('energy.energyEnergyElectricityAnalysis.f3e15d'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     pagingRef.value?.complete(false);
     return;
   }
@@ -268,7 +268,7 @@ const queryList = async pageNo => {
 
   try {
     if (pageNo === 1) {
-      uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') });
+      uni.showLoading({ title: t('common.loadingMore') });
       loadError.value = false;
     }
     const res = normalizeReportResponse(
@@ -284,7 +284,7 @@ const queryList = async pageNo => {
     if (pageNo === 1) {
       loadError.value = true;
     } else {
-      uni.showToast({ title: t('energy.energyEnergyRunningReport.b23412'), icon: 'none' });
+      uni.showToast({ title: t('energy.runReportLoadMoreFail'), icon: 'none' });
     }
     pagingRef.value?.complete(false);
   } finally {

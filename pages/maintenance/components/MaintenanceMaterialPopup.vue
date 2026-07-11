@@ -2,17 +2,17 @@
   <u-popup :show="show" mode="bottom" round="20" @close="$emit('update:show', false)">
     <view class="popup-panel">
       <view class="popup-header">
-        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('device.cancel') }}</text>
+        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('common.cancel') }}</text>
         <text class="popup-title">{{ $t('device.repairTaskSelectMaterialTitle') }}</text>
-        <text class="popup-action" @tap="handleCreate">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.cd6d03') }}</text>
+        <text class="popup-action" @tap="handleCreate">{{ $t('device.maintMaterialAddTitle') }}</text>
       </view>
       <view class="popup-search">
         <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-        <input v-model="keyword" class="popup-search-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.e7b002')" confirm-type="search"
+        <input v-model="keyword" class="popup-search-input" :placeholder="$t('device.maintDispatchSearchMaterial')" confirm-type="search"
           @confirm="loadList({ reset: true })" />
       </view>
       <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMore">
-        <view v-if="loading && !list.length" class="popup-empty">{{ $t('device.loading') }}</view>
+        <view v-if="loading && !list.length" class="popup-empty">{{ $t('common.loadingMore') }}</view>
         <view v-else-if="!list.length" class="popup-empty">{{ $t('device.repairTaskSelectMaterialEmpty') }}</view>
         <view v-for="item in list" :key="item.id" class="popup-row" @tap="handleSelect(item)">
           <view class="popup-row-main">
@@ -23,8 +23,8 @@
           </view>
           <uni-icons type="right" size="16" color="#c6ceda"></uni-icons>
         </view>
-        <view v-if="loading && list.length" class="load-more">{{ $t('device.loading') }}</view>
-        <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('device.repairNoMore') }}</view>
+        <view v-if="loading && list.length" class="load-more">{{ $t('common.loadingMore') }}</view>
+        <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('common.noMore') }}</view>
       </scroll-view>
     </view>
   </u-popup>
@@ -62,7 +62,7 @@ async function loadList({ reset = false } = {}) {
   const orgId = getCurrentOrgId();
   if (!orgId) {
     list.value = [];
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (loading.value) return;

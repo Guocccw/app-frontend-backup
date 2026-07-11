@@ -50,7 +50,7 @@
     </view>
     <view class="task-loadmore" v-if="!isFirstPageLoading">
       <u-loadmore :status="loadMoreStatus" :loadmore-text="$t('system.homeTaskLoadMore')"
-        :loading-text="$t('system.homeTaskLoading')" :nomore-text="$t('system.homeTaskNoMore')"
+        :loading-text="$t('system.homeTaskLoading')" :nomore-text="$t('common.noMore')"
         @loadmore="onLoadMore" />
     </view>
     <view v-if="isFirstPageLoading" class="task-skeleton-mask">
@@ -64,8 +64,7 @@
 </template>
 
 <script setup>
-import { $t } from '@/locale';
-
+const { t } = useI18n();
 defineProps({
   workTabs: {
     type: Array,

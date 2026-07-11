@@ -20,22 +20,22 @@ function getI18nLangHeader() {
 
 function getCodeMessage(code) {
   const codeMessageKey = {
-    200: 'common.request.apiService.8fae11',
-    201: 'common.request.apiService.1f8300',
-    202: 'common.request.apiService.db1210',
-    204: 'common.request.apiService.2c00ba',
-    400: 'common.request.apiService.8e8c26',
-    401: 'common.request.apiService.205bdd',
-    403: 'common.request.apiService.3c8c3d',
-    404: 'common.request.apiService.e69d26',
-    406: 'common.request.apiService.e7b4d8',
-    410: 'common.request.apiService.ab8149',
-    422: 'common.request.apiService.ca2946',
-    500: 'common.request.apiService.db3051',
-    502: 'common.request.apiService.970cd5',
-    503: 'common.request.apiService.bb411a',
-    504: 'common.request.apiService.604150',
-    614: 'common.request.apiService.1096df',
+    200: 'common.apiSuccess',
+    201: 'common.apiCreateSuccess',
+    202: 'common.apiAsyncTask',
+    204: 'common.apiDeleteSuccess',
+    400: 'common.apiBadRequest',
+    401: 'common.apiUnauthorized',
+    403: 'common.apiForbidden',
+    404: 'common.apiNotFound',
+    406: 'common.apiUnprocessable',
+    410: 'common.apiGone',
+    422: 'common.apiValidationError',
+    500: 'common.apiServerError',
+    502: 'common.apiGatewayError',
+    503: 'common.apiUnavailable',
+    504: 'common.apiGatewayTimeout',
+    614: 'common.apiFilenameConflict',
   };
   return codeMessageKey[code] ? $t(codeMessageKey[code]) : undefined;
 }
@@ -183,7 +183,7 @@ export function fetch(options) {
   // #ifndef H5
   if (!BASE_URL) {
     console.warn('[Request] 服务器地址未配置，跳过请求:', options.url);
-    return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
+    return Promise.reject(new Error($t('common.apiServerNotConfigured')));
   }
   // #endif
 
@@ -272,7 +272,7 @@ export function fetch(options) {
       fail: err => {
         console.log(BASE_URL + options.url);
         uni.showToast({
-          title: $t('common.request.apiService.ae6fb7'),
+          title: $t('common.apiRequestException'),
           icon: 'none',
           duration: 3000,
         });
@@ -300,7 +300,7 @@ export function uploadFile(options) {
     if (!options?.settings?.hideLoading) {
       uni.hideLoading();
     }
-    return Promise.reject(new Error($t('common.request.apiService.ad81a9')));
+    return Promise.reject(new Error($t('common.apiServerNotConfigured')));
   }
   return new Promise((resolve, reject) => {
     const uploadFiles = Array.isArray(options?.data?.files)
@@ -370,7 +370,7 @@ export function uploadFile(options) {
           }
         } else {
           uni.showToast({
-            title: $t('common.request.apiService.ae6fb7'),
+            title: $t('common.apiRequestException'),
             icon: 'none',
             duration: 3000,
           });
@@ -379,7 +379,7 @@ export function uploadFile(options) {
       },
       fail: err => {
         uni.showToast({
-          title: $t('common.request.apiService.ae6fb7'),
+          title: $t('common.apiRequestException'),
           icon: 'none',
           duration: 3000,
         });

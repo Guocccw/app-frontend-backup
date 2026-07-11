@@ -245,7 +245,7 @@ export function normalizeHazardItem(item, t) {
 
   const status = String(item?.status || '').toUpperCase();
   const statusLabelMap = {
-    YICHULI: t('statAnalysis.taskStatProcessed'),
+    YICHULI: t('common.processed'),
     YISHENHE: t('statAnalysis.taskStatAudited'),
     YIYANSHOU: t('statAnalysis.taskStatAccepted'),
     DAISHENHE: t('statAnalysis.taskStatAudited'),

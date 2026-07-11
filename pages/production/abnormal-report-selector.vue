@@ -418,7 +418,7 @@ onLoad(async options => {
   selectedPath.value = Array.isArray(path) ? path : [];
 
   if (!orgId.value) {
-    uni.showToast({ title: t('system.abnormalSelectorNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   await loadData();

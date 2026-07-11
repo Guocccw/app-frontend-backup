@@ -1,10 +1,10 @@
 <template>
-  <custom-bottom-popup v-model:show="visible" :title="$t('device.alarm.deviceAlarmAlarmProcess.b27bd0')" :scroll="false"
+  <custom-bottom-popup v-model:show="visible" :title="$t('device.alarmProcessSelectLeader')" :scroll="false"
     max-height="86vh" body-padding="0">
     <view class="popup-search">
       <u-icon name="search" size="32rpx" color="#98a2b3" />
       <input v-model="accountKeyword" class="popup-search-input" type="text" confirm-type="search"
-        :placeholder="$t('device.alarm.deviceAlarmAlarmProcess.7ca1e0')" placeholder-class="popup-search-placeholder"
+        :placeholder="$t('device.alarmProcessLeaderSearchPh')" placeholder-class="popup-search-placeholder"
         @input="onKeywordInput" @confirm="$emit('search')" />
     </view>
 
@@ -14,7 +14,7 @@
         <u-loading-icon mode="circle" size="40" />
       </view>
       <view v-else-if="!accountList.length" class="popup-empty">
-        <u-empty mode="list" :text="$t('device.alarm.deviceAlarmAlarmProcess.2c829f')" margin-top="80" />
+        <u-empty mode="list" :text="$t('device.alarmProcessNoLeader')" margin-top="80" />
       </view>
       <template v-else>
         <view v-for="item in accountList" :key="item.id" class="list-row" hover-class="list-row--hover"
@@ -27,8 +27,8 @@
           <u-icon v-if="isSelected(item)" name="checkmark" size="34rpx" color="#1478ff" />
         </view>
         <view class="popup-load-more">
-          <text v-if="accountLoadingMore" class="popup-load-text">{{ $t('device.loading') }}</text>
-          <text v-else-if="!accountHasMore" class="popup-load-text">{{ $t('device.repairNoMore') }}</text>
+          <text v-if="accountLoadingMore" class="popup-load-text">{{ $t('common.loadingMore') }}</text>
+          <text v-else-if="!accountHasMore" class="popup-load-text">{{ $t('common.noMore') }}</text>
         </view>
       </template>
     </scroll-view>

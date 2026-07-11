@@ -204,7 +204,7 @@ function createEmptyReminderStat() {
       },
       {
         key: 'finished',
-        label: t('statAnalysis.maintStatFinished'),
+        label: t('common.completed'),
         count: 0,
         percent: 0,
         value: 0,
@@ -259,7 +259,7 @@ function mapReminderStat(data) {
       },
       {
         key: 'finished',
-        label: t('statAnalysis.maintStatFinished'),
+        label: t('common.completed'),
         count: finished,
         percent: calcPercent(finished, total),
         value: finished,

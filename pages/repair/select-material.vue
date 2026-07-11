@@ -34,7 +34,7 @@
       :default-page-size="pageSize"
       :safe-area-inset-bottom="true"
       :loading-more-default-text="$t('common.loading')"
-      :loading-more-no-more-text="$t('device.repairTaskSelectMaterialNoMore')"
+      :loading-more-no-more-text="$t('common.noMore')"
       @query="queryList"
     >
       <template #empty>
@@ -82,7 +82,7 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 /** 与维修项目弹框约定：选择结果写入本地缓存后 navigateBack */
 const MATERIAL_SELECTION_KEY = 'repairTaskMaterialSelection';
@@ -211,7 +211,7 @@ const completePaging = rows => {
 
 const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     completePaging([]);
     return;
   }
@@ -230,7 +230,7 @@ const queryList = async (pageNo, pageSizeParam) => {
   } catch (error) {
     console.error('[选择物料] 加载失败:', error);
     uni.showToast({
-      title: $t('device.repairTaskSelectMaterialLoadFail'),
+      title: t('device.repairTaskSelectMaterialLoadFail'),
       icon: 'none',
     });
     const paging = pagingRef.value;

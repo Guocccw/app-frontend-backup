@@ -201,7 +201,7 @@ const buildPagePayload = () => ({
 
 const goStopRecord = type => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const key = `stopRecordCreate:${Date.now()}`;
@@ -220,7 +220,7 @@ const goStopRecord = type => {
 
 const goSplit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const key = `stopRecordSplit:${Date.now()}`;

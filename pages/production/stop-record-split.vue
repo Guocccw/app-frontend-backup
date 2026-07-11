@@ -391,7 +391,7 @@ const validateForm = () => {
   const first = normalizeTimestamp(splitPoint1.value);
   const second = normalizeTimestamp(splitPoint2.value);
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return false;
   }
   if (!stopRecord.value?.id || !start || !end) {

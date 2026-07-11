@@ -62,7 +62,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.safetyLeaderLabel }"
           >
-            {{ form.safetyLeaderLabel || $t('repair.repairTaskPleaseSelect') }}
+            {{ form.safetyLeaderLabel || $t('common.pleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
@@ -105,7 +105,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.planStartTime }"
           >
-            {{ form.planStartTime || $t('repair.repairTaskPleaseSelect') }}
+            {{ form.planStartTime || $t('common.pleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
@@ -122,7 +122,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.planEndTime }"
           >
-            {{ form.planEndTime || $t('repair.repairTaskPleaseSelect') }}
+            {{ form.planEndTime || $t('common.pleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>

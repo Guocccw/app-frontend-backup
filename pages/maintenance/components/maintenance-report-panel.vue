@@ -59,14 +59,14 @@ const reportCounts = computed(() => ({
 const legend = computed(() => [
   { key: 'SOON', label: t('device.maintStatSoonExpired'), value: reportCounts.value.soon, color: '#1ec7c3' },
   { key: 'EXPIRED', label: t('device.maintStatExpired'), value: reportCounts.value.expired, color: '#7d6df2' },
-  { key: 'FINISHED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.266b8f'), value: reportCounts.value.finished, color: '#2d7cff' },
+  { key: 'FINISHED', label: t('device.maintReportCompleted'), value: reportCounts.value.finished, color: '#2d7cff' },
 ]);
 
 const summaryCards = computed(() => {
   const { total, expired, soon } = reportCounts.value;
   return [
-    { key: 'ALL', label: t('device.all'), value: total },
-    { key: 'EXPIRED', label: t('device.maintenance.maintenanceComponentsMaintenanceReportPanel.352e3c'), value: expired },
+    { key: 'ALL', label: t('common.all'), value: total },
+    { key: 'EXPIRED', label: t('device.maintReportExpired'), value: expired },
     { key: 'SOON', label: t('device.maintStatSoonExpired'), value: soon },
   ];
 });

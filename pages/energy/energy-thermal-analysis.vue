@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyThermalAnalysis.e7e4b0')"
+    :title="$t('energy.thermalTitle')"
     page-class="app-energy-page thermal-analysis-page"
     header-class="app-energy-page__header thermal-analysis-page__header"
     nav-tint-color="#2F2F2F"
@@ -8,7 +8,7 @@
   >
     <template #nav-right>
       <view class="nav-selector" @click="showConfigPicker = true">
-        <text class="nav-selector__text">{{ currentConfigName || $t('energy.energyEnergyThermalAnalysis.4c6813') }}</text>
+        <text class="nav-selector__text">{{ currentConfigName || $t('energy.thermalSelectConfig') }}</text>
         <text class="nav-selector__arrow">⌄</text>
       </view>
     </template>
@@ -25,8 +25,8 @@
       />
     </template>
 
-    <energy-card :title="$t('energy.energyEnergyThermalAnalysis.2e5252')" card-class="trend-card">
-      <view v-if="!hasRows && !loading" class="empty-state">{{ $t('energy.energyEnergyClass.6141ee') }}</view>
+    <energy-card :title="$t('energy.thermalTrend')" card-class="trend-card">
+      <view v-if="!hasRows && !loading" class="empty-state">{{ $t('energy.classNoData') }}</view>
       <view v-else class="chart-box">
         <app-echart :option="trendChartOption"></app-echart>
       </view>
@@ -57,9 +57,9 @@
       <scroll-view scroll-x class="table-scroll">
         <view class="thermal-table">
           <view class="table-row table-head">
-            <view class="table-cell time-cell">{{ $t('energy.energyEnergyThermalAnalysis.9afeda') }}</view>
-            <view class="table-cell metric-cell">{{ $t('energy.energyEnergyThermalAnalysis.ce81d6') }}</view>
-            <view class="table-cell metric-cell">{{ $t('energy.energyEnergyThermalAnalysis.9890b6') }}</view>
+            <view class="table-cell time-cell">{{ $t('energy.thermalTime') }}</view>
+            <view class="table-cell metric-cell">{{ $t('energy.thermalCapacity') }}</view>
+            <view class="table-cell metric-cell">{{ $t('energy.thermalClinkerHeatUnit') }}</view>
             <view class="table-cell action-cell"></view>
           </view>
           <view
@@ -75,7 +75,7 @@
           </view>
         </view>
       </scroll-view>
-      <view v-if="!detailRows.length && !loading" class="empty-state table-empty">{{ $t('energy.energyEnergyThermalAnalysis.f546d4') }}</view>
+      <view v-if="!detailRows.length && !loading" class="empty-state table-empty">{{ $t('energy.thermalNoDetail') }}</view>
     </energy-card>
 
     <u-picker
@@ -128,15 +128,15 @@ const trendChartOption = ref({})
 const dateDefaultIndex = ref([0, 0])
 
 const statRows = [
-  { key: 'Max', label: t('energy.energyEnergyThermalAnalysis.9c518e') },
-  { key: 'Min', label: t('energy.energyEnergyThermalAnalysis.4de5b1') },
-  { key: 'Avg', label: t('energy.energyEnergyClassDetail.13b793') },
-  { key: 'Std', label: t('energy.energyEnergyThermalAnalysis.1c276b') }
+  { key: 'Max', label: t('energy.thermalMax') },
+  { key: 'Min', label: t('energy.thermalMin') },
+  { key: 'Avg', label: t('energy.classDetailAvg') },
+  { key: 'Std', label: t('energy.thermalStdDev') }
 ]
 
 const summaryCards = [
-  { key: 'clinker', title: t('energy.energyEnergyThermalAnalysis.3d7391'), unit: '（t/h）' },
-  { key: 'sanre_ton', title: t('energy.energyEnergyThermalAnalysis.00867c'), unit: '（KJ/kg）' }
+  { key: 'clinker', title: t('energy.thermalCapacityLabel'), unit: '（t/h）' },
+  { key: 'sanre_ton', title: t('energy.thermalClinkerHeat'), unit: '（KJ/kg）' }
 ]
 
 const orgId = computed(() =>
@@ -481,7 +481,7 @@ const loadThermalConfigs = async () => {
     configList.value = list.map(item => ({
       ...item,
       id: String(item.id),
-      name: item.name || t('energy.energyEnergyThermalAnalysis.bb9080'),
+      name: item.name || t('energy.thermalUnnamedConfig'),
       detailDTOS: Array.isArray(item.detailDTOS) ? item.detailDTOS : []
     }))
     const first = configList.value[0]
@@ -489,7 +489,7 @@ const loadThermalConfigs = async () => {
     currentConfigName.value = first.name
   } catch (error) {
     console.error('加载热工配置失败:', error)
-    uni.showToast({ title: t('energy.energyEnergyThermalAnalysis.92cefb'), icon: 'none' })
+    uni.showToast({ title: t('energy.thermalLoadConfigFail'), icon: 'none' })
   }
 }
 
@@ -497,7 +497,7 @@ const loadAnalyseData = async () => {
   if (!currentConfigId.value) return
   loading.value = true
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = await uni.$API.energy.getThermalConfigAnalyse({
       datetime: currentDatetime.value,
       configId: currentConfigId.value,
@@ -508,7 +508,7 @@ const loadAnalyseData = async () => {
   } catch (error) {
     console.error('加载热工分析失败:', error)
     analyseData.value = {}
-    uni.showToast({ title: t('energy.energyEnergyThermalAnalysis.1383eb'), icon: 'none' })
+    uni.showToast({ title: t('energy.thermalLoadFail'), icon: 'none' })
   } finally {
     loading.value = false
     uni.hideLoading()
@@ -529,7 +529,7 @@ const onConfigConfirm = event => {
 const onDateConfirm = event => {
   const selectedDate = parseEnergyPickerDate(pickerType.value, event.value)
   if (Number.isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
+    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
     showDatePicker.value = false
     return
   }

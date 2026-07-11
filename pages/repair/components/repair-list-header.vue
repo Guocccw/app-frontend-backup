@@ -34,7 +34,7 @@
           :hover-stay-time="100"
           @click="$emit('search')"
         >
-          <text class="rp-search-btn-txt">{{ $t('repair.repairSearch') }}</text>
+          <text class="rp-search-btn-txt">{{ $t('common.search') }}</text>
         </view>
       </view>
       <view

@@ -32,7 +32,7 @@ function buildOmBoardStatFromLegend(tab, items) {
   const total = items.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
   const legend = items.map(item => ({
     key: item.key,
-    label: item.labelKey ? $t(item.labelKey) : item.label,
+    label: item.labelKey ? t(item.labelKey) : item.label,
     count: Number(item.count) || 0,
     percent: item.percent != null ? item.percent : calcPercent(item.count, total),
     color: item.color,
@@ -95,13 +95,13 @@ function buildHazardOmBoard(scale = 1) {
     },
     {
       key: 'processing',
-      labelKey: 'cockpit.equipmentLegendProcessing',
+      labelKey: 'common.processing',
       count: Math.max(0, Math.round(17 * scale)),
       color: '#ff6b4a',
     },
     {
       key: 'processed',
-      labelKey: 'cockpit.equipmentLegendProcessed',
+      labelKey: 'common.processed',
       count: Math.max(0, Math.round(80 * scale)),
       color: '#1ec7c3',
     },
@@ -135,7 +135,7 @@ function buildLubricationOmBoard(scale = 1) {
     },
     {
       key: 'completed',
-      labelKey: 'cockpit.equipmentLegendLubricationCompleted',
+      labelKey: 'common.completed',
       count,
       percent: usePrototypePercent ? 10 : undefined,
       color: '#1ec7c3',

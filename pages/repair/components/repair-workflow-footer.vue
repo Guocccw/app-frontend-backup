@@ -56,7 +56,7 @@
             @click="onConfirmReject"
           >
             <text class="rwf-reject-btn-txt">{{
-              $t('repair.repairConfirm')
+              $t('common.ok')
             }}</text>
           </view>
         </view>
@@ -97,7 +97,7 @@ const emit = defineEmits([
   'transfer-confirm',
 ]);
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 const rejectPopupShow = ref(false);
 const rejectComment = ref('');
@@ -111,7 +111,7 @@ const transferPickerTitle = computed(() => {
   if (btnName) {
     return btnName;
   }
-  return $t('repair.repairPendingExecTransferMaintainer');
+  return t('repair.repairPendingExecTransferMaintainer');
 });
 
 const visible = computed(
@@ -139,13 +139,13 @@ const rejectPopupTitle = computed(
   () =>
     (pendingRejectButton.value &&
       getWorkflowButtonLabel(pendingRejectButton.value)) ||
-    $t('repair.repairPendingExecSubmitAudit')
+    t('repair.repairPendingExecSubmitAudit')
 );
 
 const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
 
 const rejectPopupPlaceholder = computed(() =>
-  $t('repair.repairWorkflowCommentRequired')
+  t('repair.repairWorkflowCommentRequired')
 );
 
 /** 由页面在点击退回/撤回类按钮时调用 */
@@ -171,7 +171,7 @@ const onConfirmReject = () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
     uni.showToast({
-      title: $t('repair.repairWorkflowCommentRequired'),
+      title: t('repair.repairWorkflowCommentRequired'),
       icon: 'none',
     });
     return;

@@ -114,8 +114,8 @@
         </view>
 
         <view class="filter-footer">
-          <button class="filter-btn-reset" hover-class="filter-btn-reset--active" @tap="resetDraft">{{ $t('onlineCourse.filterReset') }}</button>
-          <button class="filter-btn-ok" hover-class="filter-btn-ok--active" @tap="confirmFilter">{{ $t('onlineCourse.filterConfirm') }}</button>
+          <button class="filter-btn-reset" hover-class="filter-btn-reset--active" @tap="resetDraft">{{ $t('common.reset') }}</button>
+          <button class="filter-btn-ok" hover-class="filter-btn-ok--active" @tap="confirmFilter">{{ $t('common.ok') }}</button>
         </view>
       </view>
     </view>
@@ -124,7 +124,7 @@
 
 <script setup>
 import { ref, reactive, onMounted, computed, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -137,6 +137,8 @@ import {
 	withAttachmentUrls,
 } from '@/utils/online-course.js';
 
+const { t } = useI18n();
+
 const keyword = ref('');
 const filterVisible = ref(false);
 
@@ -145,15 +147,15 @@ const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
 
 const favoriteOptions = computed(() => [
-  { label: $t('onlineCourse.favoriteMy'), value: 'fav' },
-  { label: $t('onlineCourse.favoriteNot'), value: 'unfav' },
+  { label: t('onlineCourse.favoriteMy'), value: 'fav' },
+  { label: t('onlineCourse.favoriteNot'), value: 'unfav' },
 ]);
 
 // 与 findOnlineCourse 入参 traineeStatus 一致：unlearned / learning / completed
 const statusOptions = computed(() => [
-  { label: $t('onlineCourse.statusUnlearned'), value: 'unlearned' },
-  { label: $t('onlineCourse.statusLearning'), value: 'learning' },
-  { label: $t('onlineCourse.statusCompleted'), value: 'completed' },
+  { label: t('onlineCourse.statusUnlearned'), value: 'unlearned' },
+  { label: t('onlineCourse.statusLearning'), value: 'learning' },
+  { label: t('common.completed'), value: 'completed' },
 ]);
 
 
@@ -286,7 +288,7 @@ async function queryCourseList(pageNo, pageSizeParam) {
     const total = res.pageable?.totalElements ?? -1;
     completePaging(rows, total);
   } catch {
-    uni.showToast({ title: $t('onlineCourse.loadFail'), icon: 'none' });
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }
@@ -318,7 +320,7 @@ const toggleFavorite = async (item) => {
       if (res.status === 'success') item.isFavor = true;
     }
   } catch {
-    uni.showToast({ title: $t('onlineCourse.operationFail'), icon: 'none' });
+    uni.showToast({ title: t('onlineCourse.operationFail'), icon: 'none' });
   }
 };
 

@@ -20,7 +20,7 @@
 					<text class="tab-text">{{ $t('common.all') }}</text>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'done' }" @tap="onStatusTabTap('done')">
-					<text class="tab-text">{{ $t('trainingRecords.tabDone') }}</text>
+					<text class="tab-text">{{ $t('common.completed') }}</text>
 				</view>
 				<view class="tab-item" :class="{ 'tab-item--active': statusTab === 'undone' }"
 					@tap="onStatusTabTap('undone')">
@@ -71,7 +71,7 @@
 
 <script setup>
 import { ref, computed, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -81,6 +81,8 @@ import {
 	buildListParams,
 	mapTraineeDetailRow,
 } from '@/utils/training-archives.js';
+
+const { t } = useI18n();
 
 const userStore = userInfoStore();
 const orgId = computed(() => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || '');
@@ -164,7 +166,7 @@ async function queryList(pageNo, pageSizeParam) {
 			paging?.complete(rows);
 		}
 	} catch (e) {
-		uni.showToast({ title: $t('trainingRecords.trainDetailLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('trainingRecords.trainDetailLoadFail'), icon: 'none' });
 		pagingRef.value?.complete(false);
 	}
 }

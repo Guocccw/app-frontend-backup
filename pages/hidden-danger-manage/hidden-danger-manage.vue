@@ -31,10 +31,10 @@
         :empty-view-fixed="true"
         :empty-view-text="$t('ehs.hiddenDanger.listEmpty')"
         :loading-more-default-text="
-          $t('ehs.hiddenDanger.addLoading')
+          $t('common.loadingMore')
         "
         :loading-more-no-more-text="
-          $t('ehs.hiddenDanger.faultInfoPickerNoMore')
+          $t('common.noMore')
         "
         @query="queryList"
       >

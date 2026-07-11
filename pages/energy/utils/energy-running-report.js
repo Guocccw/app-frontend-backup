@@ -109,11 +109,11 @@ export function formatPower(value) {
  */
 export function formatDuration(value, t) {
   if (value === null || value === undefined || value === '') {
-    return t('energy.energyEnergyPeakAvoidanceDetail.1cda98');
+    return t('energy.peakAvoidDetailZeroMin');
   }
   const numberValue = Number(value);
   if (!Number.isFinite(numberValue) || numberValue <= 0) {
-    return t('energy.energyEnergyPeakAvoidanceDetail.1cda98');
+    return t('energy.peakAvoidDetailZeroMin');
   }
   const totalMinutes = Math.round(numberValue / 60000);
   const hours = Math.floor(totalMinutes / 60);

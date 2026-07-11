@@ -25,7 +25,7 @@ import {
 
 /** 隐患列表页：Tab、搜索、筛选与 z-paging 分页加载 */
 export function useHiddenDangerList(orgId) {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
 
   const searchKeyword = ref('');
   const activeTabIndex = ref(0);
@@ -129,7 +129,7 @@ export function useHiddenDangerList(orgId) {
       completePaging(list);
     } catch (error) {
       console.error('[隐患记录] 列表加载失败:', error);
-      uni.showToast({ title: $t('ehs.hiddenDanger.loadListFailed'), icon: 'none' });
+      uni.showToast({ title: t('ehs.hiddenDanger.loadListFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);

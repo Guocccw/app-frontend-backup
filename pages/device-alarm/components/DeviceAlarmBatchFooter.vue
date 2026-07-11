@@ -16,7 +16,7 @@
       :hover-stay-time="100"
       @click="$emit('confirm')"
     >
-      <text class="alarm-batch-footer__btn-text">{{ $t('device.alarm.deviceAlarmDeviceAlarm.f0239b') }}</text>
+      <text class="alarm-batch-footer__btn-text">{{ $t('device.alarmBatchProcess') }}</text>
     </view>
   </view>
 </template>

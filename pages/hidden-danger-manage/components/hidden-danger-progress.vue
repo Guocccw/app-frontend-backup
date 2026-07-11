@@ -2,7 +2,7 @@
   <view class="hdp">
     <view v-if="loading" class="hdp-state">
       <text class="hdp-state-txt">{{
-        $t('ehs.hiddenDanger.addLoading')
+        $t('common.loadingMore')
       }}</text>
     </view>
     <view v-else-if="!steps.length" class="hdp-state">
@@ -90,7 +90,6 @@ import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
 import { API } from '@/api/index.js';
-import { $t } from '@/locale';
 import {
   BUG_REPORT_PROGRESS_SOURCE,
   mapWorkFlowProgressSteps,

@@ -10,8 +10,8 @@
       :auto="false"
       :default-page-size="pageSize"
       :empty-view-text="t('mine.scanNoReportRecord')"
-      :loading-more-no-more-text="t('mine.scanNoMore')"
-      :loading-more-loading-text="t('mine.scanLoadingMore')"
+      :loading-more-no-more-text="t('common.noMore')"
+      :loading-more-loading-text="t('common.loadingMore')"
       @query="queryList"
     >
       <view class="record-list">
@@ -30,7 +30,7 @@
 
           <view class="description-box">
             <text class="description-label">{{ t('mine.scanIssueDescription') }}</text>
-            <text class="description-text">{{ item.description || t('mine.scanNotFilled') }}</text>
+            <text class="description-text">{{ item.description || t('common.notFilled') }}</text>
           </view>
 
           <view class="card-bottom">
@@ -40,7 +40,7 @@
               </view>
               <view class="area-copy">
                 <text class="area-label">{{ t('mine.scanDiscoveryArea') }}</text>
-                <text class="area-text">{{ item.areaText || t('mine.scanNotFilled') }}</text>
+                <text class="area-text">{{ item.areaText || t('common.notFilled') }}</text>
               </view>
             </view>
 
@@ -87,8 +87,8 @@ const reportTypeMap = {
 
 const wfStatusMap = {
   0: { labelKey: 'mine.scanStatusPending', className: 'status-pending' },
-  1: { labelKey: 'mine.scanStatusRunning', className: 'status-running' },
-  2: { labelKey: 'mine.scanStatusDone', className: 'status-done' },
+  1: { labelKey: 'common.processing', className: 'status-running' },
+  2: { labelKey: 'common.processed', className: 'status-done' },
   3: { labelKey: 'mine.scanStatusClosed', className: 'status-closed' },
   4: { labelKey: 'mine.scanStatusRejected', className: 'status-rejected' },
 };
@@ -172,7 +172,7 @@ const queryList = async (pageNo, pageSize) => {
   const orgId = resolveOrgId();
   const reporterAccountId = resolveReporterAccountId();
   if (!orgId || !reporterAccountId) {
-    uni.showToast({ title: !orgId ? t('mine.scanOrgMissing') : t('mine.scanUserMissing'), icon: 'none' });
+    uni.showToast({ title: !orgId ? t('common.orgMissing') : t('mine.scanUserMissing'), icon: 'none' });
     pagingRef.value?.complete([]);
     return;
   }

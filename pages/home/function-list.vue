@@ -7,7 +7,7 @@
         <text v-if="isEditing" class="nav-cancel-text" @click="onCancelEdit">{{ t('common.cancel') }}</text>
       </template>
       <template #right>
-        <text v-if="isEditing" class="nav-save-text" @click="onSaveEdit">{{ t('system.homeFunctionListSave') }}</text>
+        <text v-if="isEditing" class="nav-save-text" @click="onSaveEdit">{{ t('common.save') }}</text>
       </template>
     </custom-nav-bar>
 
@@ -247,7 +247,7 @@ const onSaveEdit = async () => {
       apiErr?.errmsg ||
       e?.message ||
       e?.msg ||
-      t('system.homeFunctionListSaveFail');
+      t('common.saveFail');
     uni.showToast({ title: msg, icon: 'none', duration: 3000 });
   }
 };

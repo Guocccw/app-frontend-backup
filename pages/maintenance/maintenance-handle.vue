@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('device.maintenance.maintenanceMaintenanceHandle.25a363')"
+    :title="$t('device.maintHandlePendingTasks')"
     page-class="maintenance-handle-page"
     header-class="maintenance-handle-header"
     nav-bg-color="#ffffff"
@@ -11,7 +11,7 @@
       <view class="task-panel">
         <view class="equipment-title">{{ equipmentTitle }}</view>
         <view class="info-row">
-          <text class="info-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.5e4bb9') }}</text>
+          <text class="info-label">{{ $t('device.maintDetailTaskNo') }}</text>
           <text class="info-value">{{ displayTask.code }}</text>
         </view>
         <view class="info-row clickable" @click="openFinishTimePicker">
@@ -25,7 +25,7 @@
           <textarea
             v-model="completeDesc"
             class="desc-textarea"
-            :placeholder="$t('device.maintenance.maintenanceMaintenanceDispatch.21f0a3')"
+            :placeholder="$t('device.maintDispatchHiddenDangerPh')"
             placeholder-class="desc-placeholder"
             maxlength="500"
             auto-height
@@ -39,7 +39,7 @@
           </button>
           <button class="quick-button" @click="recordVoice">
             <uni-icons type="mic-filled" size="18" color="#2378ff" />
-            <text>{{ $t('device.repairPendingExecVoiceInput') }}</text>
+            <text>{{ $t('common.voiceInput.title') }}</text>
           </button>
         </view>
 
@@ -60,16 +60,16 @@
           <view class="item-row item-head">
             <view class="dot-label">
               <text class="blue-dot"></text>
-              <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceHandle.e47549') }}</text>
+              <text class="item-label">{{ $t('device.maintHandleItems') }}</text>
             </view>
             <text class="item-value">{{ item.name }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
+            <text class="item-label">{{ $t('device.maintDetailPosition') }}</text>
             <text class="item-value">{{ item.part }}</text>
           </view>
           <view class="item-row">
-            <text class="item-label">{{ $t('device.maintenance.maintenanceMaintenanceDetail.0e3cd8') }}</text>
+            <text class="item-label">{{ $t('device.maintDetailLubePoints') }}</text>
             <text class="item-value">{{ item.pointCount }}</text>
           </view>
           <view
@@ -79,7 +79,7 @@
           >
             <text class="material-label">{{ $t('device.maintenance.materialIndex', { index: materialIndex + 1 }) }}</text>
             <view class="material-content">
-              <text :class="['material-name', { muted: !material.name }]">{{ material.name || $t('device.repairTaskPleaseSelect') }}</text>
+              <text :class="['material-name', { muted: !material.name }]">{{ material.name || $t('common.pleaseSelect') }}</text>
               <input
                 v-model="material.amount"
                 class="material-dose-input"
@@ -90,7 +90,7 @@
           </view>
         </view>
       </view>
-      <view v-else class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDetail.655426') }}</view>
+      <view v-else class="empty-items">{{ $t('device.maintDetailNoItems') }}</view>
 
       <view class="bottom-spacer"></view>
     </scroll-view>
@@ -150,7 +150,7 @@ async function loadDetail() {
     console.warn('[待完工保养任务] 加载详情失败:', error);
     rawTask.value = {};
     maintItems.value = [];
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDetail.594599'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDetailLoadFail'), icon: 'none' });
   }
 }
 
@@ -237,16 +237,16 @@ function removePhoto(index) {
 }
 
 function recordVoice() {
-  uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.e15cf2'), icon: 'none' });
+  uni.showToast({ title: t('device.maintHandleVoiceNotReady'), icon: 'none' });
 }
 
 async function completeTask() {
   if (!taskId.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.bfc92a'), icon: 'none' });
+    uni.showToast({ title: t('device.maintHandleMissingTaskId'), icon: 'none' });
     return;
   }
   if (!finishTime.value) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.31d336'), icon: 'none' });
+    uni.showToast({ title: t('device.maintHandleSelectCompleteTime'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -266,11 +266,11 @@ async function completeTask() {
         },
       });
     }
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceHandle.8f8764'), icon: 'success' });
+    uni.showToast({ title: t('device.maintHandleCompleteSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
     console.error('[待完工保养任务] 完工失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || t('device.maintenance.maintenanceMaintenanceHandle.eace1c'), icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('device.maintHandleCompleteFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

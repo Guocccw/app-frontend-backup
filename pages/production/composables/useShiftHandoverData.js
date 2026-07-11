@@ -236,7 +236,7 @@ export const useShiftHandoverData = (t) => {
   const loadShiftTree = async (reloadFn) => {
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
 
@@ -380,7 +380,7 @@ export const useShiftHandoverData = (t) => {
     }
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const query = {
@@ -402,7 +402,7 @@ export const useShiftHandoverData = (t) => {
     }
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const query = {
@@ -438,7 +438,7 @@ export const useShiftHandoverData = (t) => {
   const goStopRecordPage = (record, actionKey) => {
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const stopType = actionKey === RECORD_ACTION_KEYS.normal ? 'normal' : 'exception';
@@ -459,7 +459,7 @@ export const useShiftHandoverData = (t) => {
   const goStopSplitPage = record => {
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordSplit:${Date.now()}`;
@@ -497,7 +497,7 @@ export const useShiftHandoverData = (t) => {
     }
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = record.type === 'shift' ? 'manufacturingLogEditRecord' : 'abnormalReportEditRecord';

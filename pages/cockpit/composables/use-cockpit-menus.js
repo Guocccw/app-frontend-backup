@@ -95,7 +95,7 @@ export function useCockpitMenus() {
 
   const nativeEquipmentItem = computed(() => ({
     id: NATIVE_COCKPIT_IDS.equipment,
-    name: t('cockpit.equipmentName'),
+    name: t('common.cockpitEquipment'),
     shortName: t('cockpit.equipmentShort'),
     desc: t('cockpit.equipmentDesc'),
     url: '',

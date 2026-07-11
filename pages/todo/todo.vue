@@ -24,7 +24,7 @@
 
     <z-paging ref="pagingRef" v-model="todoList" class="list-container" :fixed="false" :auto="false"
       :default-page-size="pageSize" :empty-view-text="t('system.todoNoTodo')"
-      :loading-more-no-more-text="t('system.todoPagingLoadingMoreNoMore')"
+      :loading-more-no-more-text="t('common.noMore')"
       :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')" @query="queryList">
       <view class="list-content">
         <view class="card" v-for="(item, index) in safeTodoList" :key="item.id || index" hover-class="card-hover"

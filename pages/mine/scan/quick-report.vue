@@ -27,7 +27,7 @@
 
       <view class="desc-section">
         <text class="label">{{ t('mine.scanIssueDescription') }}</text>
-        <textarea v-model="formData.desc" :placeholder="t('mine.scanDescPlaceholder')" maxlength="200" class="text-area" />
+        <textarea v-model="formData.desc" :placeholder="t('common.maxLength200')" maxlength="200" class="text-area" />
       </view>
 
       <view v-if="photo" class="photo-card">
@@ -98,7 +98,7 @@ const recordTypeLabel = computed(() => t('mine.scanProductionNote'))
 
 const areaLabel = () => {
   if (formData.areaPath.length) return formData.areaPath.join(' / ')
-  return formData.area?.name || t('mine.scanPleaseSelect')
+  return formData.area?.name || t('common.pleaseSelect')
 }
 
 const resolveOrgId = () => {
@@ -174,7 +174,7 @@ const handlePicker = type => {
 
   const orgId = resolveOrgId()
   if (!orgId) {
-    uni.showToast({ title: t('mine.scanOrgMissing'), icon: 'none' })
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' })
     return
   }
   uni.navigateTo({
@@ -196,7 +196,7 @@ const goScan = () => {
 
 const validateForm = () => {
   if (!resolveOrgId()) {
-    uni.showToast({ title: t('mine.scanOrgMissing'), icon: 'none' })
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' })
     return false
   }
   if (!formData.desc.trim()) {
@@ -269,14 +269,14 @@ const submitReport = async () => {
     await uploadPhoto()
     await API.scan.createQuickReport(buildPayload())
     uni.hideLoading()
-    uni.showToast({ title: t('mine.scanSubmitSuccess'), icon: 'success' })
+    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' })
     setTimeout(() => {
       uni.navigateBack()
     }, 500)
   } catch (error) {
     console.error('随手拍提交失败', error)
     uni.hideLoading()
-    uni.showToast({ title: error?.message || t('mine.scanSubmitFail'), icon: 'none' })
+    uni.showToast({ title: error?.message || t('common.submitFail'), icon: 'none' })
   } finally {
     submitting.value = false
   }

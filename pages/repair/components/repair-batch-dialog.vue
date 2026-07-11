@@ -29,7 +29,7 @@
                 'rp-batch-field-value--empty': !maintainerLabel,
               }"
             >
-              {{ maintainerLabel || $t('repair.repairTaskPleaseSelect') }}
+              {{ maintainerLabel || $t('common.pleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
@@ -50,7 +50,7 @@
                 'rp-batch-field-value--empty': !safetyLeaderLabel,
               }"
             >
-              {{ safetyLeaderLabel || $t('repair.repairTaskPleaseSelect') }}
+              {{ safetyLeaderLabel || $t('common.pleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
@@ -105,7 +105,7 @@
                 'rp-batch-field-value--empty': !actualStartText,
               }"
             >
-              {{ actualStartText || $t('repair.repairTaskPleaseSelect') }}
+              {{ actualStartText || $t('common.pleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
@@ -127,7 +127,7 @@
               class="rp-batch-field-value"
               :class="{ 'rp-batch-field-value--empty': !actualEndText }"
             >
-              {{ actualEndText || $t('repair.repairTaskPleaseSelect') }}
+              {{ actualEndText || $t('common.pleaseSelect') }}
             </text>
             <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
           </view>
@@ -170,7 +170,7 @@
           @click="$emit('confirm')"
         >
           <text class="rp-batch-dialog-btn-txt">{{
-            $t('repair.repairConfirm')
+            $t('common.ok')
           }}</text>
         </view>
       </view>

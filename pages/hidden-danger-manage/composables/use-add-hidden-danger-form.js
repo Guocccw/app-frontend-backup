@@ -28,7 +28,7 @@ import {
  * @param {import('vue').ComputedRef<string>} orgId
  */
 export function useAddHiddenDangerForm(orgId) {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
 
   const specialtyOptions = createSpecialtyOptions();
   const specialtyPickerColumns = [specialtyOptions];
@@ -68,7 +68,7 @@ export function useAddHiddenDangerForm(orgId) {
   const ensureEquipmentSelected = () => {
     if (!hasEquipmentSelected.value) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.addSelectEquipmentFirst'),
+        title: t('ehs.hiddenDanger.addSelectEquipmentFirst'),
         icon: 'none',
       });
       return false;
@@ -119,7 +119,7 @@ export function useAddHiddenDangerForm(orgId) {
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: $t('ehs.hiddenDanger.addOpenSelectEquipmentFailed'),
+          title: t('ehs.hiddenDanger.addOpenSelectEquipmentFailed'),
           icon: 'none',
         });
       },
@@ -205,7 +205,7 @@ export function useAddHiddenDangerForm(orgId) {
     }
     if (form.audioPath) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.addDeleteExistingVoiceFirst'),
+        title: t('ehs.hiddenDanger.addDeleteExistingVoiceFirst'),
         icon: 'none',
       });
       return;
@@ -239,8 +239,8 @@ export function useAddHiddenDangerForm(orgId) {
 
   const onDeleteAudio = () => {
     uni.showModal({
-      title: $t('ehs.hiddenDanger.addTipTitle'),
-      content: $t('ehs.hiddenDanger.addConfirmDelete'),
+      title: t('common.tip'),
+      content: t('ehs.hiddenDanger.addConfirmDelete'),
       confirmColor: '#006fff',
       success: res => {
         if (!res.confirm) {
@@ -264,7 +264,7 @@ export function useAddHiddenDangerForm(orgId) {
     const remain = ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.maxImages', {
+        title: t('ehs.hiddenDanger.maxImages', {
           count: ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT,
         }),
         icon: 'none',

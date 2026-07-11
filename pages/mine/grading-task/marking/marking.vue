@@ -64,13 +64,15 @@
 
 <script setup>
 import { ref, computed } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import {
 	applyScoresToForm,
 	mapPaperQuestions,
 	validateQuestionScore,
 } from '@/utils/grading-task.js';
+
+const { t } = useI18n();
 
 const paperId = ref('');
 const isMarkMode = ref(false);
@@ -87,7 +89,7 @@ const questions = ref([]);
 const currentIndex = ref(0);
 
 const navTitle = computed(() =>
-	isMarkMode.value ? $t('gradingTask.markTitle') : $t('gradingTask.viewMarkTitle'),
+	isMarkMode.value ? t('gradingTask.markTitle') : t('gradingTask.viewMarkTitle'),
 );
 
 const currentQuestion = computed(() => questions.value[currentIndex.value] ?? null);
@@ -95,7 +97,7 @@ const currentQuestion = computed(() => questions.value[currentIndex.value] ?? nu
 const questionTitleLine = computed(() => {
 	const q = currentQuestion.value;
 	if (!q) return '';
-	return $t('gradingTask.questionTitleLine', {
+	return t('gradingTask.questionTitleLine', {
 		order: q.order,
 		type: q.typeLabel,
 		content: q.content,
@@ -147,7 +149,7 @@ async function loadPaper() {
 		}
 		syncQuestionsFromForm(res.data);
 	} catch (e) {
-		uni.showToast({ title: $t('gradingTask.paperLoadFail'), icon: 'none' });
+		uni.showToast({ title: t('gradingTask.paperLoadFail'), icon: 'none' });
 		setTimeout(() => uni.navigateBack(), 1500);
 	} finally {
 		pageLoading.value = false;
@@ -213,10 +215,10 @@ function goNextOrSubmit() {
 		return;
 	}
 	uni.showModal({
-		title: $t('gradingTask.submitConfirmTitle'),
-		content: $t('gradingTask.submitConfirmContent'),
-		cancelText: $t('gradingTask.continueMarking'),
-		confirmText: $t('common.submit'),
+		title: t('gradingTask.submitConfirmTitle'),
+		content: t('gradingTask.submitConfirmContent'),
+		cancelText: t('gradingTask.continueMarking'),
+		confirmText: t('common.submit'),
 		success: (res) => {
 			if (!res.confirm) return;
 			doSubmit();
@@ -237,10 +239,10 @@ async function doSubmit() {
 			throw new Error('submit failed');
 		}
 		needCloseLock.value = false;
-		uni.showToast({ title: $t('common.submitSuccess'), icon: 'success' });
+		uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
 		setTimeout(() => uni.navigateBack(), 1200);
 	} catch (e) {
-		uni.showToast({ title: $t('common.submitFail'), icon: 'none' });
+		uni.showToast({ title: t('common.submitFail'), icon: 'none' });
 	} finally {
 		submitting.value = false;
 	}

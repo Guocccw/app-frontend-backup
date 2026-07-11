@@ -10,7 +10,7 @@
       </view>
     </view>
 
-    <view v-if="!items.length" class="empty-items">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.45291c') }}
+    <view v-if="!items.length" class="empty-items">{{ $t('device.maintDispatchSelectMinOne') }}
     </view>
     <view v-else class="item-list">
       <view v-for="item in items" :key="item.localKey" class="maint-item">
@@ -36,7 +36,7 @@
           </view>
         </view>
         <view class="add-material" @tap="$emit('add-material', item.localKey)">{{
-          $t('device.maintenance.maintenanceMaintenanceDispatch.014f19') }}</view>
+          $t('device.maintDispatchAddMaterial') }}</view>
       </view>
     </view>
   </view>

@@ -104,22 +104,22 @@ export const buildStatsCardsFromRoot = ({ data, activeTab, t }) => {
   if (activeTab === 0) {
     return [
       {
-        label: t('energy.energyEnergyPeakValley.e6f63c'),
+        label: t('energy.peakValleyTotalPower'),
         value: formatNumber(data.totalKwh || 0),
         unit: 'kWh',
       },
       {
-        label: t('energy.energyEnergyPeakValley.0e0e10'),
+        label: t('energy.peakValleyTotalCost'),
         value: formatNumber(data.totalExpense || 0),
         unit: '元',
       },
       {
-        label: t('energy.energyEnergyPeakValley.c452d9'),
+        label: t('energy.peakValleyPeakPower'),
         value: formatNumber(data.ftotalKwh || 0),
         unit: 'kWh',
       },
       {
-        label: t('energy.energyEnergyPeakValley.63c5d1'),
+        label: t('energy.peakValleyPeakCost'),
         value: formatNumber(data.ftotalExpense || 0),
         unit: '元',
       },
@@ -128,22 +128,22 @@ export const buildStatsCardsFromRoot = ({ data, activeTab, t }) => {
 
   return [
     {
-      label: t('energy.energyEnergyPeakValley.e6f63c'),
+      label: t('energy.peakValleyTotalPower'),
       value: formatNumber(data.totalKwh || 0),
       unit: 'kWh',
     },
     {
-      label: t('energy.energyEnergyPeakValley.0e0e10'),
+      label: t('energy.peakValleyTotalCost'),
       value: formatNumber(data.totalExpense || 0),
       unit: '元',
     },
     {
-      label: t('energy.energyEnergyPeakValley.ef683b'),
+      label: t('energy.peakValleyValleyPower'),
       value: formatNumber(data.gtotalKwh || 0),
       unit: 'kWh',
     },
     {
-      label: t('energy.energyEnergyPeakValley.e72d34'),
+      label: t('energy.peakValleyValleyCost'),
       value: formatNumber(data.gtotalExpense || 0),
       unit: '元',
     },

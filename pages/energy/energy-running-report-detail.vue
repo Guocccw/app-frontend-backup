@@ -15,20 +15,20 @@
       </view>
 
       <view class="chart-card">
-        <text class="chart-title">{{ $t('energy.energyEnergyRunningReportDetail.618991') }}</text>
+        <text class="chart-title">{{ $t('energy.runReportDetailInvalid') }}</text>
         <view class="metric-grid">
           <view class="metric-box">
-            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.77f9f5') }}</text>
+            <text class="metric-label">{{ $t('energy.runReportDetailTotal') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ invalidCount }}</text>
               <text class="metric-unit">次</text>
             </view>
           </view>
           <view class="metric-box">
-            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
+            <text class="metric-label">{{ $t('energy.runReportDetailSum') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ invalidTotal.hours }}</text>
-              <text class="metric-unit">{{ $t('energy.energyEnergyRunningReportDetail.0f971f') }}</text>
+              <text class="metric-unit">{{ $t('energy.runReportDetailHour') }}</text>
               <text class="metric-number metric-number--minute">{{ invalidTotal.minutes }}</text>
               <text class="metric-unit">分</text>
             </view>
@@ -37,24 +37,24 @@
         <view v-if="durationData.timeList.length" class="combo-chart">
           <app-echart :option="invalidChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">{{ $t('energy.energyEnergyRunningReportDetail.e61b8a') }}</view>
+        <view v-else class="empty-chart">{{ $t('energy.runReportDetailNoInvalid') }}</view>
       </view>
 
       <view class="chart-card">
-        <text class="chart-title">{{ $t('energy.energyEnergyRunningReportDetail.1dd413') }}</text>
+        <text class="chart-title">{{ $t('energy.runReportDetailSystemStop') }}</text>
         <view class="metric-grid">
           <view class="metric-box">
-            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.77f9f5') }}</text>
+            <text class="metric-label">{{ $t('energy.runReportDetailTotal') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ stopReasonCount }}</text>
               <text class="metric-unit">次</text>
             </view>
           </view>
           <view class="metric-box">
-            <text class="metric-label">{{ $t('energy.energyEnergyRunningReportDetail.ebcd27') }}</text>
+            <text class="metric-label">{{ $t('energy.runReportDetailSum') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ stopReasonTotal.hours }}</text>
-              <text class="metric-unit">{{ $t('energy.energyEnergyRunningReportDetail.0f971f') }}</text>
+              <text class="metric-unit">{{ $t('energy.runReportDetailHour') }}</text>
               <text class="metric-number metric-number--minute">{{ stopReasonTotal.minutes }}</text>
               <text class="metric-unit">分</text>
             </view>
@@ -63,7 +63,7 @@
         <view v-if="hasStopReasonData" class="donut-chart">
           <app-echart :option="stopReasonChartOption"></app-echart>
         </view>
-        <view v-else class="empty-chart">{{ $t('energy.energyEnergyRunningReportDetail.46f29c') }}</view>
+        <view v-else class="empty-chart">{{ $t('energy.runReportDetailNoSystemStop') }}</view>
       </view>
 
       <view class="safe-area-bottom"></view>
@@ -100,8 +100,8 @@ const stopReasonChartOption = ref({})
 const hasReady = ref(false)
 
 const pageTitle = computed(() => {
-  const code = pageParams.value.code || detailSnapshot.value.code || t('energy.energyEnergyPeakAvoidanceDetail.c27616')
-  const name = pageParams.value.name || detailSnapshot.value.name || t('energy.energyEnergyPeakAvoidanceDetail.d47985')
+  const code = pageParams.value.code || detailSnapshot.value.code || t('energy.peakAvoidDetailDeviceCode')
+  const name = pageParams.value.name || detailSnapshot.value.name || t('energy.peakAvoidDetailName')
   return `【${code}】 ${name}`
 })
 
@@ -110,15 +110,15 @@ const stopReport = computed(() => detailSnapshot.value.stopReport || detailSnaps
 
 const summaryRows = computed(() => [
   {
-    label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'),
+    label: t('energy.peakAvoidDetailRunDuration'),
     value: formatDurationMs(
       pickFirst(stopCount.value, ['runTime', 'totalRunTime', 'runningTime', 'effectRunTime']) ||
       pickFirst(stopReport.value, ['effetcRunDuration', 'effectRunDuration', 'effectiveRunDuration'])
     )
   },
-  { label: t('energy.energyEnergyRunningReportDetail.7e57f0'), value: formatDurationMs(pickFirst(stopCount.value, ['maxRunTime'])) },
-  { label: t('energy.energyEnergyRunningReportDetail.02e09f'), value: formatDurationMs(pickFirst(stopCount.value, ['minRunTime'])) },
-  { label: t('energy.energyEnergyClassDetail.13b793'), value: formatDurationMs(pickFirst(stopCount.value, ['avgRunTime'])) }
+  { label: t('energy.runReportDetailMax'), value: formatDurationMs(pickFirst(stopCount.value, ['maxRunTime'])) },
+  { label: t('energy.runReportDetailMin'), value: formatDurationMs(pickFirst(stopCount.value, ['minRunTime'])) },
+  { label: t('energy.classDetailAvg'), value: formatDurationMs(pickFirst(stopCount.value, ['avgRunTime'])) }
 ])
 
 const normalizedDurationList = computed(() => {
@@ -218,7 +218,7 @@ const splitMinutes = minutes => {
 
 const formatDurationMs = value => {
   const numberValue = toFiniteNumber(value)
-  if (numberValue === null) return t('energy.energyEnergyRunningReportDetail.e14577')
+  if (numberValue === null) return t('energy.runReportDetailHourMin')
   const time = splitMinutes(numberValue / 60000)
   return `${time.hours} 小时 ${time.minutes} 分`
 }
@@ -396,7 +396,7 @@ const loadDurationData = async () => {
     return
   }
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = normalizeResponse(
       await uni.$API.energy.getPowerDuration({
         id: pageParams.value.id,
@@ -414,7 +414,7 @@ const loadDurationData = async () => {
     renderInvalidChart()
   } catch (error) {
     console.warn('加载运行报告详情失败:', error)
-    uni.showToast({ title: t('energy.energyEnergyRunningReportDetail.038575'), icon: 'none' })
+    uni.showToast({ title: t('energy.runReportDetailLoadFail'), icon: 'none' })
     durationData.value = {
       timeList: [],
       kwhList: [],

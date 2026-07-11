@@ -34,7 +34,7 @@
       :default-page-size="pageSize"
       :safe-area-inset-bottom="true"
       :loading-more-default-text="$t('common.loading')"
-      :loading-more-no-more-text="$t('device.repairTaskBugNoNoMore')"
+      :loading-more-no-more-text="$t('common.noMore')"
       @query="queryList"
     >
       <template #empty>
@@ -95,7 +95,7 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 // 与维修任务新增页约定：选择结果写入本地缓存后 navigateBack
 const SELECTION_KEY = 'repairTaskBugReportSelection';
@@ -115,12 +115,12 @@ let searchTimer = null;
 
 /** 隐患单状态码 -> 展示文案（与隐患列表页一致） */
 const BUG_REPORT_STATUS_LABEL = {
-  DAISHENHE: $t('device.hazardStatusPendingAudit'),
-  XINJIAN: $t('device.hazardStatusNew'),
-  TUIHUI: $t('device.hazardStatusReturned'),
-  YICHULI: $t('device.taskStatProcessed'),
-  YIYANSHOU: $t('device.repairStatusAccepted'),
-  YISHENHE: $t('device.hazardStatusInProgress'),
+  DAISHENHE: t('device.hazardStatusPendingAudit'),
+  XINJIAN: t('device.hazardStatusNew'),
+  TUIHUI: t('device.hazardStatusReturned'),
+  YICHULI: t('common.processed'),
+  YIYANSHOU: t('device.repairStatusAccepted'),
+  YISHENHE: t('device.hazardStatusInProgress'),
 };
 
 const resolveOrgId = () => {
@@ -314,7 +314,7 @@ const completePaging = rows => {
 
 const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     completePaging([]);
     return;
   }
@@ -333,7 +333,7 @@ const queryList = async (pageNo, pageSizeParam) => {
   } catch (error) {
     console.error('[选择隐患单号] 加载失败:', error);
     uni.showToast({
-      title: $t('device.repairTaskBugNoLoadFail'),
+      title: t('device.repairTaskBugNoLoadFail'),
       icon: 'none',
     });
     const paging = pagingRef.value;
@@ -366,7 +366,7 @@ function initSelectBugRepairPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   listReady.value = true;

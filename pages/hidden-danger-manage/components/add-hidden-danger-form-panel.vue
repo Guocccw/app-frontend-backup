@@ -137,7 +137,7 @@
                 :class="{ 'hda-field-value--filled': form.specialty }"
               >
                 {{
-                  form.specialty || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  form.specialty || $t('common.pleaseSelect')
                 }}
               </text>
             </view>
@@ -158,7 +158,7 @@
                 :class="{ 'hda-field-value--filled': form.expectDate }"
               >
                 {{
-                  form.expectDate || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  form.expectDate || $t('common.pleaseSelect')
                 }}
               </text>
             </view>
@@ -270,7 +270,7 @@
                       mode="aspectFit"
                     />
                     <text class="hda-media-btn-txt">{{
-                      $t('ehs.hiddenDanger.addVoiceInput')
+                      $t('common.voiceInput.title')
                     }}</text>
                   </view>
                 </view>

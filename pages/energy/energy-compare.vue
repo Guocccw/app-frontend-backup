@@ -1,9 +1,9 @@
 <template>
-  <app-page-shell :title="$t('energy.energyEnergyCompare.cc0273')" page-class="app-energy-page energy-compare-page"
+  <app-page-shell :title="$t('energy.compareTitle')" page-class="app-energy-page energy-compare-page"
     header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
     <template #nav-right>
       <view class="template-trigger" @tap="showTemplatePicker = true">
-        <text class="template-trigger__text">{{ currentTemplateName || $t('energy.energyEnergyCompare.747179') }}</text>
+        <text class="template-trigger__text">{{ currentTemplateName || $t('energy.compareSelectTemplate') }}</text>
         <image class="template-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
       </view>
     </template>
@@ -60,7 +60,7 @@
       </view>
 
       <view class="empty-tip" v-else>
-        <text>{{ $t('energy.energyEnergyClass.6141ee') }}</text>
+        <text>{{ $t('energy.classNoData') }}</text>
       </view>
     </energy-card>
 
@@ -110,7 +110,7 @@ const showLinePicker = ref(false)
 const lineColumns = computed(() => [
   templateList.value
     .find(template => template.id === currentTemplateId.value)
-    ?.lines.map(line => line.areaDTO?.name || line.orgDTO?.name || t('energy.energyEnergyCompare.8ec739')) || []
+    ?.lines.map(line => line.areaDTO?.name || line.orgDTO?.name || t('common.unknown')) || []
 ])
 
 // 时间相关
@@ -165,7 +165,7 @@ const goBack = () => {
 // 跳转到详情页
 const goToDetail = (item) => {
   if (!item.id) {
-    uni.showToast({ title: t('energy.energyEnergyCompare.27fb00'), icon: 'none' })
+    uni.showToast({ title: t('energy.compareIndicatorNotFound'), icon: 'none' })
     return
   }
 
@@ -186,7 +186,7 @@ const getKpiIcon = (item, index) => {
 // 加载模板列表
 const loadTemplateList = async () => {
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = await uni.$API.energy.getKpiComparisonTemplates({
       orgId: orgId.value,
       pageSize: 20
@@ -199,7 +199,7 @@ const loadTemplateList = async () => {
       const firstTemplate = templateList.value[0]
       if (firstTemplate.lines && firstTemplate.lines.length > 0) {
         const firstLine = firstTemplate.lines[0]
-        currentLineName.value = firstLine.areaDTO?.name || firstTemplate.lines[0].orgDTO?.name || t('energy.energyEnergyCompare.263003')
+        currentLineName.value = firstLine.areaDTO?.name || firstTemplate.lines[0].orgDTO?.name || t('energy.compareLine1')
         currentLineId.value = firstLine.id
       }
     }
@@ -207,7 +207,7 @@ const loadTemplateList = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载模板列表失败:', error)
-    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 
@@ -215,7 +215,7 @@ const loadTemplateList = async () => {
 const loadKpiData = async () => {
   try {
     if (!currentTemplateId.value || !currentDatetime.value) return
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = await uni.$API.energy.getKpiByDate(currentTemplateId.value, currentDatetime.value)
     rawKpiData.value = res.data || []
     processKpiData()
@@ -223,7 +223,7 @@ const loadKpiData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载KPI数据失败:', error)
-    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 
@@ -402,7 +402,7 @@ const onTemplateConfirm = (e) => {
     // 重置产线选择
     if (selectedTemplate.lines && selectedTemplate.lines.length > 0) {
       const firstLine = selectedTemplate.lines[0]
-      currentLineName.value = firstLine.areaDTO?.name || firstLine.orgDTO?.name || t('energy.energyEnergyCompare.263003')
+      currentLineName.value = firstLine.areaDTO?.name || firstLine.orgDTO?.name || t('energy.compareLine1')
       currentLineId.value = firstLine.id
     } else {
       currentLineName.value = ''
@@ -444,7 +444,7 @@ const changeDate = (offset) => {
 const onDateConfirm = (e) => {
   const selectedDate = parseEnergyPickerDate('day', e.value)
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.energyEnergyCompare.13a4b3'), icon: 'none' })
+    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
     showDatePicker.value = false
     return
   }

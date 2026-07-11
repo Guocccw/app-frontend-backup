@@ -33,7 +33,7 @@
         </view>
 
         <view v-if="list.length" class="sm-load-more">
-          <text v-if="noMore" class="sm-load-more-txt">{{ $t('device.repairTaskSelectMaterialNoMore') }}</text>
+          <text v-if="noMore" class="sm-load-more-txt">{{ $t('common.noMore') }}</text>
           <text v-else-if="loadMoreLoading" class="sm-load-more-txt">{{ $t('common.loading') }}</text>
         </view>
       </template>
@@ -50,7 +50,7 @@ import { API } from '@/api/index.js';
 import { getCurrentOrgId } from './composables/useOrgInfo.js';
 import { buildMaterialsQuery } from './utils/equipment-maint-item.js';
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 const MATERIAL_SELECTION_KEY = 'maintenanceTaskMaterialSelection';
 
 const pageSize = 15;
@@ -71,7 +71,7 @@ const isSelected = item => item?.id && item.id === selectedId.value;
 
 const fetchList = async (isRefresh = false) => {
   if (!orgId.value) {
-    uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (isRefresh) {
@@ -104,7 +104,7 @@ const fetchList = async (isRefresh = false) => {
       list.value = [];
       noMore.value = true;
     }
-    uni.showToast({ title: $t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
+    uni.showToast({ title: t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
   } finally {
     listLoading.value = false;
     loadMoreLoading.value = false;

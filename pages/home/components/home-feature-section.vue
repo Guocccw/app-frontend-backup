@@ -33,9 +33,9 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { computed, ref, watch } from 'vue';
-import { $t } from '@/locale';
-
+import { useI18n } from 'vue-i18n';
 const props = defineProps({
   featureList: {
     type: Array,

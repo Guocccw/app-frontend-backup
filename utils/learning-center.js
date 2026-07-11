@@ -9,15 +9,15 @@ const DEFAULT_COVER = '/static/image/mine/default-avatar.png';
 const EXAM_STATUS_LABEL = {
   uncommitted: () => $t('learningCenter.examUncommitted'),
   in_progress: () => $t('learningCenter.planInProgress'),
-  qualified: () => $t('learningCenter.examQualified'),
-  unqualified: () => $t('learningCenter.examUnqualified'),
+  qualified: () => $t('common.qualified'),
+  unqualified: () => $t('common.unqualified'),
   to_be_marked: () => $t('learningCenter.examToBeMarked'),
 };
 
 const TRAINEE_STATUS_LABEL = {
   unlearned: () => $t('learningCenter.statusUnlearned'),
   learning: () => $t('learningCenter.statusLearning'),
-  completed: () => $t('learningCenter.statusCompleted'),
+  completed: () => $t('common.completed'),
 };
 
 export function formatDateTime(ts) {
@@ -178,7 +178,7 @@ function statusLabelUi(status) {
   const map = {
     not_started: () => $t('learningCenter.statusUnlearned'),
     in_progress: () => $t('learningCenter.statusLearning'),
-    completed: () => $t('learningCenter.statusCompleted'),
+    completed: () => $t('common.completed'),
   };
   return map[status]?.() || '';
 }

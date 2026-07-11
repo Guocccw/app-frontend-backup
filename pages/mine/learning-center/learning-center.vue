@@ -357,14 +357,14 @@
             hover-class="filter-btn-reset--active"
             @tap="resetDraft"
           >
-            {{ $t('learningCenter.filterReset') }}
+            {{ $t('common.reset') }}
           </button>
           <button
             class="filter-btn-ok"
             hover-class="filter-btn-ok--active"
             @tap="confirmFilter"
           >
-            {{ $t('learningCenter.filterConfirm') }}
+            {{ $t('common.ok') }}
           </button>
         </view>
       </view>
@@ -374,7 +374,7 @@
 
 <script setup>
 import { ref, computed, reactive, onMounted, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -384,6 +384,8 @@ import {
   mapTrainListItem,
   mapExamListItem,
 } from '@/utils/learning-center.js';
+
+const { t } = useI18n();
 
 const userStore = userInfoStore();
 const userInfo = userStore.userInfo;
@@ -460,7 +462,7 @@ async function queryTrainList(pageNo, pageSizeParam) {
     trainPagingRef.value?.complete(rows);
   } catch (e) {
     uni.showToast({
-      title: $t('learningCenter.trainListLoadFail'),
+      title: t('learningCenter.trainListLoadFail'),
       icon: 'none',
     });
     trainPagingRef.value?.complete(false);
@@ -490,7 +492,7 @@ async function queryExamList(pageNo, pageSizeParam) {
     examPagingRef.value?.complete(rows);
   } catch (e) {
     uni.showToast({
-      title: $t('learningCenter.examListLoadFail'),
+      title: t('learningCenter.examListLoadFail'),
       icon: 'none',
     });
     examPagingRef.value?.complete(false);
@@ -499,31 +501,31 @@ async function queryExamList(pageNo, pageSizeParam) {
 
 // 与后端 train_exam_task_status 字典值一致
 const examTaskStatusOptions = computed(() => [
-  { label: $t('learningCenter.planNotStarted'), value: 'not_started' },
-  { label: $t('learningCenter.planInProgress'), value: 'in_progress' },
-  { label: $t('learningCenter.planEnded'), value: 'complete' },
+  { label: t('learningCenter.planNotStarted'), value: 'not_started' },
+  { label: t('learningCenter.planInProgress'), value: 'in_progress' },
+  { label: t('learningCenter.planEnded'), value: 'complete' },
 ]);
 
 // 与后端 train_task_examinee_status 字典值一致
 const examResultStatusOptions = computed(() => [
-  { label: $t('learningCenter.examUncommitted'), value: 'uncommitted' },
-  { label: $t('learningCenter.planInProgress'), value: 'in_progress' },
-  { label: $t('learningCenter.examQualified'), value: 'qualified' },
-  { label: $t('learningCenter.examUnqualified'), value: 'unqualified' },
-  { label: $t('learningCenter.examToBeMarked'), value: 'to_be_marked' },
+  { label: t('learningCenter.examUncommitted'), value: 'uncommitted' },
+  { label: t('learningCenter.planInProgress'), value: 'in_progress' },
+  { label: t('common.qualified'), value: 'qualified' },
+  { label: t('common.unqualified'), value: 'unqualified' },
+  { label: t('learningCenter.examToBeMarked'), value: 'to_be_marked' },
 ]);
 
 // 与后端 taskStatusTemp / traineeStatus 字典值一致
 const planStatusOptions = computed(() => [
-  { label: $t('learningCenter.planNotStarted'), value: 'not_started' },
-  { label: $t('learningCenter.planInProgress'), value: 'under_way' },
-  { label: $t('learningCenter.planEnded'), value: 'ended' },
+  { label: t('learningCenter.planNotStarted'), value: 'not_started' },
+  { label: t('learningCenter.planInProgress'), value: 'under_way' },
+  { label: t('learningCenter.planEnded'), value: 'ended' },
 ]);
 
 const learnStatusOptions = computed(() => [
-  { label: $t('learningCenter.statusUnlearned'), value: 'unlearned' },
-  { label: $t('learningCenter.statusLearning'), value: 'learning' },
-  { label: $t('learningCenter.statusCompleted'), value: 'completed' },
+  { label: t('learningCenter.statusUnlearned'), value: 'unlearned' },
+  { label: t('learningCenter.statusLearning'), value: 'learning' },
+  { label: t('common.completed'), value: 'completed' },
 ]);
 
 const applied = reactive({
@@ -633,7 +635,7 @@ const onTrainCardTap = item => {
   const now = Date.now();
   if (raw.courseStartDate > now) {
     uni.showToast({
-      title: $t('learningCenter.trainNotStarted'),
+      title: t('learningCenter.trainNotStarted'),
       icon: 'none',
     });
     return;

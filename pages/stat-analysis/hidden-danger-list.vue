@@ -189,7 +189,7 @@ const faultName = ref('');
 
 const tabs = computed(() => [
   { key: 'all', label: t('common.all') },
-  { key: 'processed', label: t('statAnalysis.taskStatProcessed') },
+  { key: 'processed', label: t('common.processed') },
   { key: 'audited', label: t('statAnalysis.taskStatAudited') },
   { key: 'accepted', label: t('statAnalysis.taskStatAccepted') },
 ]);

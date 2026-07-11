@@ -3,7 +3,7 @@ import { createSSRApp } from 'vue';
 import api, { API } from './api';
 
 import { createPinia } from 'pinia';
-import $t from './locale/index';
+import i18n from './locale/index';
 import uviewPlus from '@/uni_modules/uview-plus';
 // End of Selection
 import './style/index.scss';
@@ -69,7 +69,7 @@ export function createApp() {
   app
     .use(api)
     .use(pinia)
-    .use($t)
+    .use(i18n)
     .use(uviewPlus, () => {
       return {
         options: {

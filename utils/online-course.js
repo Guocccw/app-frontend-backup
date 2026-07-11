@@ -70,7 +70,7 @@ export function statusBadgeKind(traineeStatus) {
 export function statusLabel(traineeStatus) {
   if (traineeStatus === 'unlearned') return $t('onlineCourse.statusUnlearned');
   if (traineeStatus === 'learning') return $t('onlineCourse.statusLearning');
-  return $t('onlineCourse.statusCompleted');
+  return $t('common.completed');
 }
 
 export async function fetchOnlineCoursePage({

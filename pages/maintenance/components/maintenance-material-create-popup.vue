@@ -3,48 +3,48 @@
     <view class="sheet-panel create-sheet" @tap.stop>
       <view class="sheet-header">
         <uni-icons type="left" size="22" color="#111111" @tap="handleClose"></uni-icons>
-        <text class="sheet-title">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.cd6d03') }}</text>
+        <text class="sheet-title">{{ $t('device.maintMaterialAddTitle') }}</text>
         <uni-icons type="closeempty" size="24" color="#111111" @tap="handleClose"></uni-icons>
       </view>
 
       <scroll-view scroll-y class="create-scroll">
         <view class="form-panel sheet-form">
           <view class="form-row input-row">
-            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.61a225') }}</text>
+            <text class="form-label required">{{ $t('device.maintMaterialCode') }}</text>
             <input v-model="form.code" class="form-input" :disabled="!codeEditable"
               :placeholder="codeEditable ? $t('device.maintenance.inputMaterialCode') : $t('device.maintenance.autoGenerate')" />
           </view>
 
           <view class="form-row input-row">
-            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.4d80da') }}</text>
-            <input v-model="form.name" class="form-input" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.14b8c1')" />
+            <text class="form-label required">{{ $t('device.maintMaterialName') }}</text>
+            <input v-model="form.name" class="form-input" :placeholder="$t('device.maintMaterialNamePh')" />
           </view>
 
           <view class="form-row input-row">
-            <text class="form-label">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.bf918a') }}</text>
-            <input v-model="form.spec" class="form-input" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.a515ee')" />
+            <text class="form-label">{{ $t('device.maintMaterialSpec') }}</text>
+            <input v-model="form.spec" class="form-input" :placeholder="$t('device.maintMaterialSpecPh')" />
           </view>
 
           <view class="form-row input-row">
-            <text class="form-label">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.f54ac2') }}</text>
-            <input v-model="form.price" class="form-input" type="digit" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.4c0cee')" />
+            <text class="form-label">{{ $t('device.maintMaterialPrice') }}</text>
+            <input v-model="form.price" class="form-input" type="digit" :placeholder="$t('device.maintMaterialPricePh')" />
           </view>
 
           <view class="form-row selectable" @tap="openCategoryPicker">
-            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.d42bd0') }}</text>
+            <text class="form-label required">{{ $t('device.maintMaterialCategory') }}</text>
             <view class="form-value-wrap">
               <text class="form-value" :class="{ placeholder: !form.materialCategory }">
-                {{ form.materialCategory?.name || $t('device.repairTaskPleaseSelect') }}
+                {{ form.materialCategory?.name || $t('common.pleaseSelect') }}
               </text>
               <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
             </view>
           </view>
 
           <view class="form-row selectable" @tap="openUnitPicker">
-            <text class="form-label required">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.6fcdc2') }}</text>
+            <text class="form-label required">{{ $t('device.maintMaterialUnit') }}</text>
             <view class="form-value-wrap">
               <text class="form-value" :class="{ placeholder: !form.unit }">
-                {{ form.unit?.name || $t('device.repairTaskPleaseSelect') }}
+                {{ form.unit?.name || $t('common.pleaseSelect') }}
               </text>
               <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
             </view>
@@ -54,23 +54,23 @@
 
       <view class="sheet-actions">
         <button class="action-btn reset-btn" hover-class="btn-hover" :disabled="submitting" @tap="handleClose">
-          {{ $t('device.cancel') }}
+          {{ $t('common.cancel') }}
         </button>
         <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting"
           :disabled="submitting || initLoading" @tap="handleSave">
-          {{ $t('device.repairTaskSave') }}
+          {{ $t('common.save') }}
         </button>
       </view>
     </view>
   </u-popup>
 
-  <custom-bottom-popup :show="showCategoryPicker" :title="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.d42bd0')" :round="20" :show-close="false" header-border
+  <custom-bottom-popup :show="showCategoryPicker" :title="$t('device.maintMaterialCategory')" :round="20" :show-close="false" header-border
     max-height="68vh" body-padding="0" @close="showCategoryPicker = false">
     <template #header-left>
-      <text class="picker-action" @tap="showCategoryPicker = false">{{ $t('device.cancel') }}</text>
+      <text class="picker-action" @tap="showCategoryPicker = false">{{ $t('common.cancel') }}</text>
     </template>
-    <view v-if="categoryLoading" class="picker-empty">{{ $t('device.loading') }}</view>
-    <view v-else-if="!categories.length" class="picker-empty">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.9d8067') }}</view>
+    <view v-if="categoryLoading" class="picker-empty">{{ $t('common.loadingMore') }}</view>
+    <view v-else-if="!categories.length" class="picker-empty">{{ $t('device.maintMaterialNoCategory') }}</view>
     <scroll-view v-else scroll-y class="picker-list">
       <view v-for="item in categories" :key="item.id" class="picker-row" @tap="selectCategory(item)">
         <view>
@@ -82,17 +82,17 @@
     </scroll-view>
   </custom-bottom-popup>
 
-  <custom-bottom-popup :show="showUnitPicker" :title="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.6fcdc2')" :round="20" :show-close="false" header-border max-height="68vh"
+  <custom-bottom-popup :show="showUnitPicker" :title="$t('device.maintMaterialUnit')" :round="20" :show-close="false" header-border max-height="68vh"
     body-padding="0" @close="showUnitPicker = false">
     <template #header-left>
-      <text class="picker-action" @tap="showUnitPicker = false">{{ $t('device.cancel') }}</text>
+      <text class="picker-action" @tap="showUnitPicker = false">{{ $t('common.cancel') }}</text>
     </template>
     <view class="picker-search">
       <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-      <input v-model="unitKeyword" class="picker-search-input" :placeholder="$t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.8bbdd2')" />
+      <input v-model="unitKeyword" class="picker-search-input" :placeholder="$t('device.maintMaterialSearchUnit')" />
     </view>
-    <view v-if="unitLoading && !units.length" class="picker-empty">{{ $t('device.loading') }}</view>
-    <view v-else-if="!filteredUnits.length" class="picker-empty">{{ $t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.a0c7c8') }}</view>
+    <view v-if="unitLoading && !units.length" class="picker-empty">{{ $t('common.loadingMore') }}</view>
+    <view v-else-if="!filteredUnits.length" class="picker-empty">{{ $t('device.maintMaterialNoUnit') }}</view>
     <scroll-view v-else scroll-y class="picker-list" lower-threshold="80" @scrolltolower="loadMoreUnits">
       <view v-for="item in filteredUnits" :key="item.id" class="picker-row" @tap="selectUnit(item)">
         <view>
@@ -101,8 +101,8 @@
         </view>
         <uni-icons v-if="form.unit?.id === item.id" type="checkbox-filled" size="18" color="#1778FD" />
       </view>
-      <view v-if="unitLoading && units.length" class="picker-load-more">{{ $t('device.loading') }}</view>
-      <view v-else-if="!unitHasMore && units.length" class="picker-load-more">{{ $t('device.repairNoMore') }}</view>
+      <view v-if="unitLoading && units.length" class="picker-load-more">{{ $t('common.loadingMore') }}</view>
+      <view v-else-if="!unitHasMore && units.length" class="picker-load-more">{{ $t('common.noMore') }}</view>
     </scroll-view>
   </custom-bottom-popup>
 </template>
@@ -196,7 +196,7 @@ function resetForm() {
 async function initFormMeta() {
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -229,7 +229,7 @@ async function loadCategories() {
   } catch (error) {
     console.warn('[新增物料弹框] 料件类别加载失败:', error);
     categories.value = [];
-    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.9d0116'), icon: 'none' });
+    uni.showToast({ title: t('device.maintMaterialLoadCategoryFail'), icon: 'none' });
   } finally {
     categoryLoading.value = false;
   }
@@ -257,7 +257,7 @@ async function loadUnits({ reset = false } = {}) {
   } catch (error) {
     console.warn('[新增物料弹框] 单位加载失败:', error);
     if (reset) units.value = [];
-    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.4737f5'), icon: 'none' });
+    uni.showToast({ title: t('device.maintMaterialLoadUnitFail'), icon: 'none' });
   } finally {
     unitLoading.value = false;
   }
@@ -294,10 +294,10 @@ function selectUnit(item) {
 }
 
 function validateForm() {
-  if (!form.code.trim()) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.635da7');
-  if (!form.name.trim()) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.14b8c1');
-  if (!form.materialCategory) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.47cb7c');
-  if (!form.unit) return t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.e407c3');
+  if (!form.code.trim()) return t('device.maintMaterialCodePh');
+  if (!form.name.trim()) return t('device.maintMaterialNamePh');
+  if (!form.materialCategory) return t('device.maintMaterialSelectCategory');
+  if (!form.unit) return t('device.maintMaterialSelectUnit');
   return '';
 }
 
@@ -310,7 +310,7 @@ async function handleSave() {
 
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('device.repairTaskOrgMissing'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -334,12 +334,12 @@ async function handleSave() {
       time: Date.now(),
     });
 
-    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.026178'), icon: 'success' });
+    uni.showToast({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
     emit('update:show', false);
     emit('close');
   } catch (error) {
     console.error('[新增物料弹框] 保存失败:', error);
-    uni.showToast({ title: error?.errors?.[0]?.errmsg || t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.49c251'), icon: 'none' });
+    uni.showToast({ title: error?.errors?.[0]?.errmsg || t('device.maintMaterialAddFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

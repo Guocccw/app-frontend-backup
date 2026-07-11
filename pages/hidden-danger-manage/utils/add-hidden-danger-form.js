@@ -59,9 +59,9 @@ export function resolveMajorCode(major) {
 export function createSpecialtyOptions() {
   const majorLabelMap = getMajorLabelMap();
   return [
-    { value: '', label: $t('ehs.hiddenDanger.addMajorUnlimited') },
+    { value: '', label: t('ehs.hiddenDanger.addMajorUnlimited') },
     ...MAJOR_CODES.map(code => ({ value: code, label: majorLabelMap[code] })),
-    { value: 'OTHER', label: $t('ehs.hiddenDanger.addMajorOther') },
+    { value: 'OTHER', label: t('ehs.hiddenDanger.addMajorOther') },
   ];
 }
 
@@ -134,7 +134,7 @@ export function mapDetailToAddHiddenDangerState(raw, specialtyOptions) {
 export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   if (!hasEquipmentSelected) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.addSelectEquipmentFirst'),
+      title: t('ehs.hiddenDanger.addSelectEquipmentFirst'),
       icon: 'none',
     });
     return false;
@@ -144,7 +144,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
     const findTs = parseDatetimeToTimestamp(form.findDate);
     if (expectTs != null && findTs != null && expectTs <= findTs) {
       uni.showToast({
-        title: $t('ehs.hiddenDanger.addExpectedTimeAfterFindTime'),
+        title: t('ehs.hiddenDanger.addExpectedTimeAfterFindTime'),
         icon: 'none',
       });
       return false;
@@ -152,7 +152,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   }
   if (!String(form.description || '').trim()) {
     uni.showToast({
-      title: $t('ehs.hiddenDanger.addSymptomRequired'),
+      title: t('ehs.hiddenDanger.addSymptomRequired'),
       icon: 'none',
     });
     return false;

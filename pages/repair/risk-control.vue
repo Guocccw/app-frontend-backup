@@ -53,7 +53,7 @@
             <textarea
               v-model="item.riskAnalysis"
               class="rc-textarea"
-              :placeholder="$t('repair.repairTaskMaintDescPh')"
+              :placeholder="$t('common.maxLength200')"
               placeholder-class="rc-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -68,7 +68,7 @@
             <textarea
               v-model="item.controlMeasures"
               class="rc-textarea"
-              :placeholder="$t('repair.repairTaskMaintDescPh')"
+              :placeholder="$t('common.maxLength200')"
               placeholder-class="rc-textarea-ph"
               maxlength="200"
               :show-confirm-bar="false"
@@ -86,7 +86,7 @@ import { REPAIR_THEME } from './utils/repair-theme.js';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 import {
   RISK_CONTROL_DRAFT_KEY,
@@ -110,7 +110,7 @@ const createRiskItem = () => ({
 });
 
 const getRiskItemTitle = index => {
-  return $t('repair.repairTaskRiskItemTitle', { index: index + 1 });
+  return t('repair.repairTaskRiskItemTitle', { index: index + 1 });
 };
 
 const loadDraft = () => {
@@ -143,7 +143,7 @@ const validateRiskList = () => {
   });
   if (hasEmpty) {
     uni.showToast({
-      title: $t('repair.repairTaskRiskDataRequired'),
+      title: t('repair.repairTaskRiskDataRequired'),
       icon: 'none',
     });
     return false;
@@ -185,9 +185,9 @@ const onAddItem = () => {
 const onRemoveItem = index => {
   uni.showModal({
     title: '',
-    content: $t('repair.repairTaskRiskDeleteConfirm'),
-    confirmText: $t('common.confirm'),
-    cancelText: $t('common.cancel'),
+    content: t('repair.repairTaskRiskDeleteConfirm'),
+    confirmText: t('common.confirm'),
+    cancelText: t('common.cancel'),
     success: res => {
       if (res.confirm) {
         riskList.value.splice(index, 1);

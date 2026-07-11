@@ -44,7 +44,7 @@
         hover-class="rp-batch-action--hover"
         :hover-stay-time="100"
         @click.stop="$emit('confirm')"
-        >{{ $t('repair.repairConfirm') }}</text
+        >{{ $t('common.ok') }}</text
       >
       <text
         class="rp-batch-action"

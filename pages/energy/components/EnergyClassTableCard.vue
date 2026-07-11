@@ -1,18 +1,18 @@
 <template>
   <energy-card card-class="table-card">
     <view v-if="tableData.length === 0" class="empty-state small">
-      <text class="empty-text">{{ $t('energy.energyEnergyClass.d6d818') }}</text>
+      <text class="empty-text">{{ $t('energy.classNoTableData') }}</text>
     </view>
 
     <view v-else>
       <view class="table-header">
-        <view class="th flex-2">{{ $t('energy.energyEnergyClass.67d3ae') }}</view>
+        <view class="th flex-2">{{ $t('energy.classProject') }}</view>
         <view v-for="(header, index) in tableHeaders" :key="index" class="th">{{ header }}</view>
       </view>
 
       <view class="table-body">
         <view class="table-row" v-for="(item, index) in tableData" :key="index">
-          <view class="td flex-2">{{ item.project || $t('energy.energyEnergyClass.351053') }}</view>
+          <view class="td flex-2">{{ item.project || $t('energy.classAssessProject') }}</view>
           <view
             v-for="(header, hIndex) in tableHeaders"
             :key="hIndex"
@@ -38,7 +38,7 @@ const props = defineProps({
   tableData: { type: Array, default: () => [] }
 });
 
-const noDataLabel = computed(() => t('energy.energyEnergyClass.43543c'));
+const noDataLabel = computed(() => t('energy.classNotStarted'));
 
 const tableHeaders = computed(() => {
   if (props.tableData.length > 0) {

@@ -1,19 +1,19 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyPeakAvoidanceDetail.06098d')"
+    :title="$t('energy.peakAvoidDetailTable')"
     page-class="app-energy-page peak-avoidance-detail-page"
     header-class="app-energy-page__header peak-avoidance-detail-page__header"
     nav-tint-color="#2F2F2F"
     @back="goBack"
   >
     <template #header>
-      <view class="device-title">【{{ detail.code || $t('energy.energyEnergyPeakAvoidanceDetail.c27616') }}】 {{ detail.name || $t('energy.energyEnergyPeakAvoidanceDetail.d47985') }}</view>
+      <view class="device-title">【{{ detail.code || $t('energy.peakAvoidDetailDeviceCode') }}】 {{ detail.name || $t('energy.peakAvoidDetailName') }}</view>
     </template>
 
     <scroll-view class="detail-scroll" scroll-y>
       <view class="detail-card">
         <view class="date-row" @click="showDatePicker = true">
-          <text>{{ $t('energy.energyEnergyClassDetail.0691df') }}</text>
+          <text>{{ $t('energy.classDetailDate') }}</text>
           <text>{{ dateText || '--' }}</text>
           <text class="date-arrow">›</text>
         </view>
@@ -62,37 +62,37 @@ const rate = computed(() => drillingRate.value || detail.value.rate || {})
 const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
 
 const summaryRows = computed(() => [
-  { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.calendarDuration) },
-  { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.runningTime) },
-  { label: t('energy.energyEnergyPeakAvoidanceDetail.dc0517'), value: formatPercent(rate.value.operationRate) },
-  { label: t('energy.energyEnergyPeakAvoidanceDetail.0e6b1b'), value: formatPercent(rate.value.peakAvoidanceRate) },
-  { label: t('energy.energyEnergyPeakAvoidanceDetail.f8d69e'), value: formatPercent(rate.value.utilizationRate) },
-  { label: t('energy.energyEnergyPeakAvoidanceDetail.b3ff49'), value: formatPercent(rate.value.grainUtilizationRate) },
+  { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.calendarDuration) },
+  { label: t('energy.peakAvoidDetailRunDuration'), value: formatDuration(rate.value.runningTime) },
+  { label: t('energy.peakAvoidDetailRunRate'), value: formatPercent(rate.value.operationRate) },
+  { label: t('energy.peakAvoidDetailRate'), value: formatPercent(rate.value.peakAvoidanceRate) },
+  { label: t('energy.peakAvoidDetailFlatRate'), value: formatPercent(rate.value.utilizationRate) },
+  { label: t('energy.peakAvoidDetailValleyRate'), value: formatPercent(rate.value.grainUtilizationRate) },
 ])
 
 const detailGroups = computed(() => [
   {
-    title: t('energy.energyEnergyPeakAvoidanceDetail.fb31a8'),
+    title: t('energy.peakAvoidDetailSharpPeak'),
     rows: [
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.peakTipCalendarDuration) },
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.peakTipRunningTime) },
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.498393'), value: formatDuration(rate.value.peakTipDifference), warn: true },
+      { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.peakTipCalendarDuration) },
+      { label: t('energy.peakAvoidDetailRunDuration'), value: formatDuration(rate.value.peakTipRunningTime) },
+      { label: t('energy.peakAvoidDetailDiff'), value: formatDuration(rate.value.peakTipDifference), warn: true },
     ],
   },
   {
     title: '谷',
     rows: [
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.valleyCalendarDuration) },
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.valleyRunningTime) },
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.498393'), value: formatDuration(rate.value.valleyDifference), warn: true },
+      { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.valleyCalendarDuration) },
+      { label: t('energy.peakAvoidDetailRunDuration'), value: formatDuration(rate.value.valleyRunningTime) },
+      { label: t('energy.peakAvoidDetailDiff'), value: formatDuration(rate.value.valleyDifference), warn: true },
     ],
   },
   {
     title: '平',
     rows: [
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.82e65d'), value: formatDuration(rate.value.levelCalendarDuration) },
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.93edbb'), value: formatDuration(rate.value.levelRunningTime) },
-      { label: t('energy.energyEnergyPeakAvoidanceDetail.498393'), value: formatDuration(rate.value.levelDifference), warn: true },
+      { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.levelCalendarDuration) },
+      { label: t('energy.peakAvoidDetailRunDuration'), value: formatDuration(rate.value.levelRunningTime) },
+      { label: t('energy.peakAvoidDetailDiff'), value: formatDuration(rate.value.levelDifference), warn: true },
     ],
   },
 ])
@@ -111,7 +111,7 @@ function formatPercent(value) {
 function formatDuration(value) {
   const seconds = Number(value)
   if (!Number.isFinite(seconds)) return '--'
-  if (seconds <= 0) return t('energy.energyEnergyPeakAvoidanceDetail.1cda98')
+  if (seconds <= 0) return t('energy.peakAvoidDetailZeroMin')
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
@@ -140,7 +140,7 @@ function getQueryDate() {
 async function loadDrillingRate() {
   if (!detail.value.id) return
   try {
-    uni.showLoading({ title: t('energy.energyEnergyCompareDetail.b5d12f') })
+    uni.showLoading({ title: t('common.loadingMore') })
     const res = normalizeResponse(await uni.$API.energy.getPeakAvoidanceDrilling({
       type: detail.value.type || 'EQT',
       id: detail.value.id,
@@ -150,7 +150,7 @@ async function loadDrillingRate() {
     drillingRate.value = res?.data?.current || null
   } catch (error) {
     console.warn('[避峰明细] 加载钻取数据失败:', error)
-    uni.showToast({ title: t('energy.energyEnergyCompareDetail.65dc46'), icon: 'none' })
+    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
   } finally {
     uni.hideLoading()
   }

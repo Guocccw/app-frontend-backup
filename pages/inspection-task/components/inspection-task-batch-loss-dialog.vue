@@ -11,7 +11,7 @@
       <textarea
         class="it-loss-dialog-input"
         :value="modelValue"
-        :placeholder="$t('inspectionTask.lossDescPlaceholder')"
+        :placeholder="$t('common.maxLength200')"
         placeholder-class="it-loss-dialog-placeholder"
         maxlength="200"
         @input="onInput"

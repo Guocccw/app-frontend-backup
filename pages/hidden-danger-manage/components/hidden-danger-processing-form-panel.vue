@@ -162,7 +162,7 @@
               >
                 {{
                   auditForm.processMethod ||
-                  $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
@@ -210,7 +210,7 @@
                 :class="{ 'hdr-field-value--filled': auditForm.specialty }"
               >
                 {{
-                  auditForm.specialty || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  auditForm.specialty || $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
@@ -234,7 +234,7 @@
                 :class="{ 'hdr-field-value--filled': auditForm.faultInfo }"
               >
                 {{
-                  auditForm.faultInfo || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  auditForm.faultInfo || $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
@@ -258,7 +258,7 @@
                 :class="{ 'hdr-field-value--filled': auditForm.maintLeader }"
               >
                 {{
-                  auditForm.maintLeader || $t('ehs.hiddenDanger.addSelectPlaceholder')
+                  auditForm.maintLeader || $t('common.pleaseSelect')
                 }}
               </text>
               <u-icon name="arrow-right" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />

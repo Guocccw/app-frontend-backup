@@ -1,42 +1,42 @@
 <template>
   <view class="create-page">
-    <custom-nav-bar :title="$t('device.maintenance.maintenanceMaintenanceItemCreate.0ff312')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar :title="$t('device.maintItemCreateTitle')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
 
     <scroll-view scroll-y class="page-scroll">
       <view class="form-panel">
         <view class="form-row selectable" @tap="openTypePicker">
-          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.e4b920') }}</text>
+          <text class="form-label required">{{ $t('device.maintDispatchProjectType') }}</text>
           <view class="form-value-wrap">
-            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || $t('device.repairTaskPleaseSelect')
+            <text class="form-value" :class="{ placeholder: !form.maintItem }">{{ form.maintItem?.name || $t('common.pleaseSelect')
               }}</text>
             <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
 
         <view class="form-row input-row">
-          <text class="form-label required">{{ $t('device.maintenance.maintenanceMaintenanceDetail.da8058') }}</text>
-          <input v-model="form.part" class="form-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.5c5f1a')" @input="syncDescription" />
+          <text class="form-label required">{{ $t('device.maintDetailPosition') }}</text>
+          <input v-model="form.part" class="form-input" :placeholder="$t('device.maintItemCreatePositionPh')" @input="syncDescription" />
         </view>
 
         <view class="form-row input-row">
-          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.d57756') }}</text>
-          <input v-model="form.method" class="form-input" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.ca16c5')" />
+          <text class="form-label">{{ $t('device.maintDispatchMethod') }}</text>
+          <input v-model="form.method" class="form-input" :placeholder="$t('device.maintItemCreateMethodPh')" />
         </view>
 
         <view class="form-row input-row">
-          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.c2d8a8') }}</text>
-          <input v-model="form.pointCount" class="form-input" type="number" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.529564')" />
+          <text class="form-label">{{ $t('device.maintDispatchPoints') }}</text>
+          <input v-model="form.pointCount" class="form-input" type="number" :placeholder="$t('device.maintItemCreatePointsPh')" />
         </view>
 
         <view class="form-row">
-          <text class="form-label">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.b77fe8') }}</text>
+          <text class="form-label">{{ $t('device.maintDispatchFirstMaintTime') }}</text>
           <text class="readonly-value">{{ firstTimeText }}</text>
         </view>
 
         <view class="desc-section">
-          <text class="desc-title required">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.49ba9d') }}</text>
+          <text class="desc-title required">{{ $t('device.maintDispatchDesc') }}</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.description" class="desc-textarea" maxlength="300" :placeholder="$t('device.maintenance.maintenanceMaintenanceItemCreate.0c65c0')"
+            <textarea v-model="form.description" class="desc-textarea" maxlength="300" :placeholder="$t('device.maintItemCreateAutoGenHint')"
               placeholder-class="desc-placeholder" :cursor-spacing="120" :show-confirm-bar="false" />
             <text class="word-count">{{ form.description.length }}/300</text>
           </view>
@@ -45,18 +45,18 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="goBack">{{ $t('device.cancel') }}</button>
+      <button class="action-btn cancel-btn" hover-class="btn-hover" @tap="goBack">{{ $t('common.cancel') }}</button>
       <button class="action-btn confirm-btn" hover-class="confirm-hover" :loading="submitting" :disabled="submitting"
-        @tap="handleSave">{{ $t('device.repairTaskSave') }}</button>
+        @tap="handleSave">{{ $t('common.save') }}</button>
     </view>
 
-    <custom-bottom-popup :show="showTypePicker" :title="$t('device.maintenance.maintenanceMaintenanceDispatch.e4b920')" :round="20" :show-close="false" header-border
+    <custom-bottom-popup :show="showTypePicker" :title="$t('device.maintDispatchProjectType')" :round="20" :show-close="false" header-border
       body-padding="0" @close="showTypePicker = false">
       <template #header-left>
-        <text class="type-action" @tap="showTypePicker = false">{{ $t('device.cancel') }}</text>
+        <text class="type-action" @tap="showTypePicker = false">{{ $t('common.cancel') }}</text>
       </template>
-      <view v-if="catalogLoading" class="type-empty">{{ $t('device.loading') }}</view>
-      <view v-else-if="!maintItemCatalog.length" class="type-empty">{{ $t('device.maintenance.maintenanceMaintenanceDispatch.808e82') }}</view>
+      <view v-if="catalogLoading" class="type-empty">{{ $t('common.loadingMore') }}</view>
+      <view v-else-if="!maintItemCatalog.length" class="type-empty">{{ $t('device.maintDispatchNoType') }}</view>
       <view v-for="item in maintItemCatalog" :key="item.id" class="type-row" @tap="selectMaintItem(item)">
         <view>
           <text class="type-name">{{ item.name }}</text>
@@ -153,9 +153,9 @@ function syncDescription() {
 }
 
 function validateForm() {
-  if (!form.maintItem) return t('device.maintenance.maintenanceMaintenanceDispatch.777bb1');
-  if (!form.part.trim()) return t('device.maintenance.maintenanceMaintenanceItemCreate.5c5f1a');
-  if (!form.description.trim()) return t('device.maintenance.maintenanceMaintenanceDispatch.28ea5e');
+  if (!form.maintItem) return t('device.maintDispatchSelectProjectType');
+  if (!form.part.trim()) return t('device.maintItemCreatePositionPh');
+  if (!form.description.trim()) return t('device.maintDispatchDescPh');
   return '';
 }
 
@@ -169,7 +169,7 @@ async function handleSave() {
   const orgId = getCurrentOrgId();
   const equipmentId = equipment.value?.id;
   if (!equipmentId || !orgId) {
-    uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.e70cbe'), icon: 'none' });
+    uni.showToast({ title: t('device.maintDispatchMissingOrgInfo'), icon: 'none' });
     return;
   }
 
@@ -184,7 +184,7 @@ async function handleSave() {
       row => String(row.maintItem?.id) === String(form.maintItem.id) && row.lubriPosition === part
     );
     if (isDuplicate) {
-      uni.showToast({ title: t('device.maintenance.maintenanceMaintenanceDispatch.128297'), icon: 'none' });
+      uni.showToast({ title: t('device.maintDispatchDuplicateProject'), icon: 'none' });
       return;
     }
 
@@ -219,11 +219,11 @@ async function handleSave() {
       item: normalizeEquipmentMaintItem(created),
       time: Date.now(),
     });
-    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.026178'), icon: 'success' });
+    uni.showToast({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 400);
   } catch (error) {
     console.error('[新增保养项目] 保存失败:', error);
-    uni.showToast({ title: t('device.maintenance.maintenanceComponentsMaintenanceMaterialCreatePopup.49c251'), icon: 'none' });
+    uni.showToast({ title: t('device.maintMaterialAddFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

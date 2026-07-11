@@ -106,10 +106,10 @@ const props = defineProps({
   },
 });
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 
 const resolvedEmptyText = computed(
-  () => props.emptyText || $t('common.noData')
+  () => props.emptyText || t('common.noData')
 );
 
 const expandedMap = reactive({});

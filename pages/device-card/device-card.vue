@@ -35,12 +35,12 @@
       <!-- 加载态 -->
       <view v-if="loading" class="loading-wrap">
         <u-loading-icon mode="circle" size="48"></u-loading-icon>
-        <text class="loading-text">{{ $t('device.loading') }}</text>
+        <text class="loading-text">{{ $t('common.loadingMore') }}</text>
       </view>
 
       <!-- 空态 -->
       <u-empty v-else-if="orgList.length === 0 && deviceList.length === 0" mode="list"
-        :text="isDeviceLevel ? $t('device.noDevices') : $t('device.noData')" margin-top="120">
+        :text="isDeviceLevel ? $t('device.noDevices') : $t('common.noData')" margin-top="120">
       </u-empty>
 
       <!-- 数据态 -->
@@ -89,7 +89,7 @@
           <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'all' }"
             hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
             @click="tempFilters.cardStatus = 'all'">
-            {{ $t('device.all') }}
+            {{ $t('common.all') }}
           </view>
           <view class="option-tag" :class="{ 'option-active': tempFilters.cardStatus === 'issued' }"
             hover-class="option-tag-hover" :hover-start-time="0" :hover-stay-time="100"
@@ -108,11 +108,11 @@
         <view class="filter-footer">
           <view class="btn-reset" hover-class="btn-hover" :hover-start-time="0" :hover-stay-time="100"
             @click="handleResetFilter">
-            {{ $t('device.reset') }}
+            {{ $t('common.reset') }}
           </view>
           <view class="btn-confirm" hover-class="btn-hover" :hover-start-time="0" :hover-stay-time="100"
             @click="handleConfirmFilter">
-            {{ $t('device.confirm') }}
+            {{ $t('common.confirm') }}
           </view>
         </view>
       </template>
@@ -121,9 +121,9 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { ref } from 'vue';
-import { $t } from '@/locale/index.js';
-
+import { useI18n } from 'vue-i18n';
 // 数据状态
 const loading = ref(false);
 const breadcrumbs = ref([]);
@@ -179,7 +179,7 @@ const loadAreaAndEquipmentTree = async (orgId) => {
     }
   } catch (error) {
     console.error('加载树结构失败:', error);
-    uni.showToast({ title: $t('device.loadDataFail'), icon: 'none', duration: 2000 });
+    uni.showToast({ title: t('device.loadDataFail'), icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }
@@ -261,7 +261,7 @@ const searchDeviceList = async () => {
     }
   } catch (error) {
     console.error('搜索设备失败:', error);
-    uni.showToast({ title: $t('device.searchFail'), icon: 'none', duration: 2000 });
+    uni.showToast({ title: t('device.searchFail'), icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }

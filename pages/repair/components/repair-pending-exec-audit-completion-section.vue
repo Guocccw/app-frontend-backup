@@ -89,7 +89,7 @@
               mode="aspectFit"
             />
             <text class="rpea-media-btn-txt">{{
-              $t('repair.repairPendingExecVoiceInput')
+              $t('common.voiceInput.title')
             }}</text>
           </view>
         </view>
@@ -134,7 +134,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.actualStartTime }"
           >
-            {{ form.actualStartTime || $t('repair.repairTaskPleaseSelect') }}
+            {{ form.actualStartTime || $t('common.pleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>
@@ -157,7 +157,7 @@
             class="rpea-field-placeholder"
             :class="{ 'rpea-field-value--filled': form.actualEndTime }"
           >
-            {{ form.actualEndTime || $t('repair.repairTaskPleaseSelect') }}
+            {{ form.actualEndTime || $t('common.pleaseSelect') }}
           </text>
           <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
         </view>

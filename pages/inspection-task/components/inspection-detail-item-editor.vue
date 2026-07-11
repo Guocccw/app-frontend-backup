@@ -195,7 +195,7 @@
             {{
               isRecording && recordingItemId === item.id
                 ? $t('inspectionTask.detail.recording')
-                : $t('inspectionTask.detail.voiceInput')
+                : $t('common.voiceInput.title')
             }}
           </text>
         </view>

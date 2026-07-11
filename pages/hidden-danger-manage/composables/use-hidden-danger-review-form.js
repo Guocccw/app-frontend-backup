@@ -19,7 +19,7 @@ const majorLabelMap = getMajorLabelMap();
 
 /** 隐患审核页：只读信息区 + 可编辑审核表单与页内弹层 */
 export function useHiddenDangerReviewForm(isAuditEditable) {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
 
   const isAudioPlaying = ref(false);
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
@@ -153,8 +153,8 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     isAudioPlaying.value = !isAudioPlaying.value;
     uni.showToast({
       title: isAudioPlaying.value
-        ? $t('ehs.hiddenDanger.voicePlayPending')
-        : $t('ehs.hiddenDanger.paused'),
+        ? t('ehs.hiddenDanger.voicePlayPending')
+        : t('ehs.hiddenDanger.paused'),
       icon: 'none',
     });
   };

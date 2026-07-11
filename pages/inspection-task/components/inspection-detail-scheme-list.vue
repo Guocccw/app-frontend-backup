@@ -172,7 +172,7 @@
           <textarea
             class="id-loss-textarea"
             :value="task.lossDesc || ''"
-            :placeholder="$t('inspectionTask.lossDescPlaceholder')"
+            :placeholder="$t('common.maxLength200')"
             placeholder-class="id-loss-placeholder"
             maxlength="1000"
             @input="onLossDescInput(task, $event)"

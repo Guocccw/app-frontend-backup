@@ -34,9 +34,9 @@ export function useRepairBatch(orgId) {
 
   const batchDialogTitle = computed(() => {
     const map = {
-      dispatch: $t('device.repairBatchDispatch'),
-      finished: $t('device.repairBatchComplete'),
-      delay: $t('device.repairBatchDelay'),
+      dispatch: t('device.repairBatchDispatch'),
+      finished: t('device.repairBatchComplete'),
+      delay: t('device.repairBatchDelay'),
     };
     return map[batchType.value] || '';
   });
@@ -127,7 +127,7 @@ export function useRepairBatch(orgId) {
   const onBatchOpenDialog = () => {
     const ids = selectedIds.value.filter(Boolean);
     if (!ids.length) {
-      uni.showToast({ title: $t('device.repairBatchSelectTask'), icon: 'none' });
+      uni.showToast({ title: t('device.repairBatchSelectTask'), icon: 'none' });
       return;
     }
     batchData.value = {};
@@ -144,7 +144,7 @@ export function useRepairBatch(orgId) {
 
   const onBatchSelectMaintainer = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     batchMaintainerPickerShow.value = true;
@@ -164,7 +164,7 @@ export function useRepairBatch(orgId) {
 
   const onBatchSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: $t('device.repairTaskOrgMissing'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     batchSafetyLeaderPickerShow.value = true;
@@ -204,7 +204,7 @@ export function useRepairBatch(orgId) {
   const validateBatchDispatch = () => {
     if (!batchData.value.accountList?.length) {
       uni.showToast({
-        title: $t('device.repairTaskValidateMaintainer'),
+        title: t('device.repairTaskValidateMaintainer'),
         icon: 'none',
       });
       return false;
@@ -215,7 +215,7 @@ export function useRepairBatch(orgId) {
   const validateBatchDelay = () => {
     if (!(batchData.value.delayDescription || '').trim()) {
       uni.showToast({
-        title: $t('device.repairBatchValidateDelayDesc'),
+        title: t('device.repairBatchValidateDelayDesc'),
         icon: 'none',
       });
       return false;
@@ -226,21 +226,21 @@ export function useRepairBatch(orgId) {
   const validateBatchFinished = () => {
     if (!batchData.value.maintTaskStartDate) {
       uni.showToast({
-        title: $t('device.repairBatchValidateActualStart'),
+        title: t('device.repairBatchValidateActualStart'),
         icon: 'none',
       });
       return false;
     }
     if (!batchData.value.maintTaskEndDate) {
       uni.showToast({
-        title: $t('device.repairBatchValidateActualEnd'),
+        title: t('device.repairBatchValidateActualEnd'),
         icon: 'none',
       });
       return false;
     }
     if (batchData.value.maintTaskStartDate >= batchData.value.maintTaskEndDate) {
       uni.showToast({
-        title: $t('device.repairBatchValidateTimeOrder'),
+        title: t('device.repairBatchValidateTimeOrder'),
         icon: 'none',
       });
       return false;
@@ -262,7 +262,7 @@ export function useRepairBatch(orgId) {
     }
     const ids = selectedIds.value.filter(Boolean);
     if (!ids.length) {
-      uni.showToast({ title: $t('device.repairBatchSelectTask'), icon: 'none' });
+      uni.showToast({ title: t('device.repairBatchSelectTask'), icon: 'none' });
       return;
     }
 
@@ -311,20 +311,20 @@ export function useRepairBatch(orgId) {
       }
       if (res?.status === 'success') {
         const successMap = {
-          dispatch: $t('device.repairBatchDispatchSuccess'),
-          delay: $t('device.repairBatchDelaySuccess'),
-          finished: $t('device.repairBatchCompleteSuccess'),
+          dispatch: t('device.repairBatchDispatchSuccess'),
+          delay: t('device.repairBatchDelaySuccess'),
+          finished: t('device.repairBatchCompleteSuccess'),
         };
         await finishBatchOperation(res.data || successMap[batchType.value]);
         return;
       }
       uni.showToast({
-        title: res?.message || $t('device.repairBatchSubmitFail'),
+        title: res?.message || t('device.repairBatchSubmitFail'),
         icon: 'none',
       });
     } catch (error) {
       console.error('[设备维修] 批量处理失败:', error);
-      uni.showToast({ title: $t('device.repairBatchSubmitFail'), icon: 'none' });
+      uni.showToast({ title: t('device.repairBatchSubmitFail'), icon: 'none' });
     } finally {
       batchSubmitting.value = false;
     }

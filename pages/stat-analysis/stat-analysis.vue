@@ -307,7 +307,7 @@ const pageTitle = computed(() =>
 const searchPlaceholderText = computed(() =>
   activeTab.value === 'task'
     ? t('statAnalysis.taskStatInputObject')
-    : t('statAnalysis.taskStatSelectObject')
+    : t('common.selectObject')
 );
 
 function createEmptyInspectionStat() {
@@ -355,7 +355,7 @@ function createEmptyHazardStat() {
         percent: 0,
         count: 0,
         color: '#1677ff',
-        label: t('statAnalysis.taskStatProcessed'),
+        label: t('common.processed'),
       },
       {
         key: 'accepted',
@@ -476,7 +476,7 @@ function mapHazardStat(data) {
         count: processed,
         percent: calcPercent(processed, total),
         color: '#1677ff',
-        label: t('statAnalysis.taskStatProcessed'),
+        label: t('common.processed'),
       },
       {
         key: 'accepted',

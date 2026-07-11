@@ -64,17 +64,18 @@
 </template>
 
 <script setup>
+const { t } = useI18n();
 import { ref, reactive, computed } from 'vue';
 import { userInfoStore } from '@/stores/user';
-import { $t } from '@/locale';
 import { modifyPassword, canModifyPassword } from '@/api/modules/login.js';
+import { useI18n } from 'vue-i18n';
 
 const userStore = userInfoStore();
 
 
 
 // 用户名
-const userName = computed(() => userStore.userInfo?.personName || $t('common.unknownUser'));
+const userName = computed(() => userStore.userInfo?.personName || t('common.unknownUser'));
 
 // 表单数据
 const form = reactive({
@@ -118,23 +119,23 @@ const goBack = () => {
 // 表单验证
 const validateForm = () => {
   if (!form.oldPassword) {
-    showToast($t('system.changePasswordPleaseEnterOldPassword'), 'error');
+    showToast(t('system.changePasswordPleaseEnterOldPassword'), 'error');
     return false;
   }
   if (!form.newPassword) {
-    showToast($t('system.changePasswordPleaseEnterNewPassword'), 'error');
+    showToast(t('system.changePasswordPleaseEnterNewPassword'), 'error');
     return false;
   }
   if (form.newPassword.length < 6) {
-    showToast($t('system.changePasswordMinLength'), 'error');
+    showToast(t('system.changePasswordMinLength'), 'error');
     return false;
   }
   if (!form.confirmPassword) {
-    showToast($t('system.changePasswordPleaseConfirmNewPassword'), 'error');
+    showToast(t('system.changePasswordPleaseConfirmNewPassword'), 'error');
     return false;
   }
   if (form.newPassword !== form.confirmPassword) {
-    showToast($t('system.changePasswordMismatch'), 'error');
+    showToast(t('system.changePasswordMismatch'), 'error');
     return false;
   }
   return true;
@@ -146,7 +147,7 @@ const handleSave = async () => {
 
   uni.showLoading({
     mask: true,
-    title: $t('common.loading')
+    title: t('common.loading')
   });
 
   try {
@@ -154,7 +155,7 @@ const handleSave = async () => {
     const canModifyRes = await canModifyPassword();
     if (!canModifyRes?.data) {
       uni.hideLoading();
-      showToast($t('system.changePasswordCannotModify'), 'error');
+      showToast(t('system.changePasswordCannotModify'), 'error');
       return;
     }
 
@@ -165,7 +166,7 @@ const handleSave = async () => {
     });
 
     uni.hideLoading();
-    showToast($t('system.changePasswordSuccess'), 'success');
+    showToast(t('system.changePasswordSuccess'), 'success');
 
     // 清除用户状态
     userStore.setToken(null);
@@ -180,7 +181,7 @@ const handleSave = async () => {
     }, 1500);
   } catch (error) {
     uni.hideLoading();
-    const errMsg = error?.errors?.[0]?.errmsg || error?.message || $t('system.changePasswordFailed');
+    const errMsg = error?.errors?.[0]?.errmsg || error?.message || t('system.changePasswordFailed');
     showToast(errMsg, 'error');
   }
 };

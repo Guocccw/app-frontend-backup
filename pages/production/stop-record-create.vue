@@ -333,7 +333,7 @@ const buildPayload = () => {
 // 业务函数
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return false;
   }
   if (!stopRecord.value?.id) {

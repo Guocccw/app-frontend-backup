@@ -16,7 +16,7 @@ import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
 
 /** 待验收页：详情加载、工作流与验收提交 */
 export function useRepairPendingAcceptPage() {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
   const userStore = userInfoStore();
 
   const orgId = computed(
@@ -42,7 +42,7 @@ export function useRepairPendingAcceptPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: $t('repair.repairTaskIdMissing'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -67,7 +67,7 @@ export function useRepairPendingAcceptPage() {
     } catch (error) {
       console.error('[维修任务待验收] 加载失败:', error);
       uni.showToast({
-        title: $t('repair.repairTaskLoadDetailFail'),
+        title: t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);
@@ -86,7 +86,7 @@ export function useRepairPendingAcceptPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || $t('repair.repairPendingAcceptSuccess'),
+      title: message || t('repair.repairPendingAcceptSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -141,7 +141,7 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       try {
         await formApi.uploadFormAttachments(
@@ -152,7 +152,7 @@ export function useRepairPendingAcceptPage() {
         throw new Error(
           resolveRepairApiErrorMessage(
             error,
-            $t('repair.repairPendingExecAttachmentUploadFail')
+            t('repair.repairPendingExecAttachmentUploadFail')
           )
         );
       }
@@ -160,13 +160,13 @@ export function useRepairPendingAcceptPage() {
       await submitAcceptanceRecord(submitPayload);
       await submitRepairWorkflow({ button, task: submitPayload });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairPendingAcceptSuccess')
+        button.operateName || t('repair.repairPendingAcceptSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 提交失败:', error);
       uni.showToast({
         title:
-          error?.message || error?.msg || $t('repair.repairPendingAcceptFail'),
+          error?.message || error?.msg || t('repair.repairPendingAcceptFail'),
         icon: 'none',
       });
     } finally {
@@ -180,16 +180,16 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({ button, comment, task: taskDetail.value });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTaskSaveSuccess')
+        button.operateName || t('repair.repairTaskSaveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);
       uni.showToast({
-        title: error?.message || $t('repair.repairSubmitFail'),
+        title: error?.message || t('common.submitFail'),
         icon: 'none',
       });
     } finally {
@@ -203,7 +203,7 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: $t('repair.repairTaskSaving'), mask: true });
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({
         button,
@@ -211,12 +211,12 @@ export function useRepairPendingAcceptPage() {
         task: taskDetail.value,
       });
       finishWorkflowSuccess(
-        button.operateName || $t('repair.repairTransferSuccess')
+        button.operateName || t('repair.repairTransferSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 转交失败:', error);
       uni.showToast({
-        title: error?.message || $t('repair.repairTransferFail'),
+        title: error?.message || t('repair.repairTransferFail'),
         icon: 'none',
       });
     } finally {

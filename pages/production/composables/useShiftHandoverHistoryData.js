@@ -270,7 +270,7 @@ export const useShiftHandoverHistoryData = () => {
         { label: t('system.shiftHandoverFieldStopRemark'), value: valueOrFallback(log.stopRemark) },
         { label: t('system.shiftHandoverFieldOperator'), value: valueOrFallback(log.insertMan?.personName, log.insertMan?.name, item.operatorName) },
       ],
-      actions: [t('system.shiftHandoverSplit'), t('system.shiftHandoverAbnormalAction'), t('system.shiftHandoverNormalAction'), t('system.shiftHandoverView')],
+      actions: [t('system.shiftHandoverSplit'), t('common.abnormal'), t('common.normal'), t('system.shiftHandoverView')],
     };
   };
 
@@ -673,7 +673,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const editAbnormalRecord = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     uni.setStorageSync('abnormalReportEditRecord', {
@@ -687,7 +687,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const editShiftRecord = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     uni.setStorageSync('manufacturingLogEditRecord', {
@@ -701,7 +701,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goStopRecordPage = (record, action) => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordCreate:${Date.now()}`;
@@ -711,7 +711,7 @@ export const useShiftHandoverHistoryData = () => {
       path: selectedPath.value,
     });
     const queryString = buildQueryString({
-      type: action === t('system.shiftHandoverNormalAction') ? 'normal' : 'exception',
+      type: action === t('common.normal') ? 'normal' : 'exception',
       orgId: orgId.value,
       nodeId: selectedNodeId.value,
       nodeType: selectedNodeType.value || 'AREA',
@@ -722,7 +722,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goStopSplitPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordSplit:${Date.now()}`;
@@ -742,7 +742,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goStopViewPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordView:${Date.now()}`;
@@ -762,7 +762,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goShiftViewPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `manufacturingLogView:${Date.now()}`;
@@ -776,7 +776,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goAbnormalViewPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.shiftHandoverNoOrg'), icon: 'none' });
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `abnormalReportView:${Date.now()}`;
@@ -797,7 +797,7 @@ export const useShiftHandoverHistoryData = () => {
       goStopViewPage(record);
       return;
     }
-    if (record.type === 'stop' && (action === t('system.shiftHandoverNormalAction') || action === t('system.shiftHandoverAbnormalAction'))) {
+    if (record.type === 'stop' && (action === t('common.normal') || action === t('common.abnormal'))) {
       goStopRecordPage(record, action);
       return;
     }

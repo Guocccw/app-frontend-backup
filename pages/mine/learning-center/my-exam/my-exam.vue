@@ -160,7 +160,7 @@
 
 <script setup>
 import { ref, computed, onUnmounted } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import {
   flattenExamPaper,
@@ -169,8 +169,10 @@ import {
   calcExamRemainSec,
 } from '@/utils/learning-center.js';
 
+const { t } = useI18n();
+
 const phase = ref('exam');
-const examTitle = ref($t('learningCenter.examDefaultTitle'));
+const examTitle = ref(t('learningCenter.examDefaultTitle'));
 const durationSec = ref(30 * 60);
 const remainSec = ref(30 * 60);
 let timerId = null;
@@ -189,12 +191,12 @@ const questions = ref([]);
 const userAnswers = ref([]);
 
 const judgeOptions = computed(() => [
-  { label: $t('learningCenter.judgeCorrect'), value: 'T' },
-  { label: $t('learningCenter.judgeWrong'), value: 'F' },
+  { label: t('learningCenter.judgeCorrect'), value: 'T' },
+  { label: t('learningCenter.judgeWrong'), value: 'F' },
 ]);
 
 const navTitle = computed(() =>
-  phase.value === 'summary' ? $t('learningCenter.unansweredNavTitle') : examTitle.value,
+  phase.value === 'summary' ? t('learningCenter.unansweredNavTitle') : examTitle.value,
 );
 
 const countdownLine = computed(() => {
@@ -202,7 +204,7 @@ const countdownLine = computed(() => {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
-  return $t('learningCenter.remainTime', {
+  return t('learningCenter.remainTime', {
     time: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`,
   });
 });
@@ -214,17 +216,17 @@ const isLastQuestion = computed(
 );
 
 const footerPrimaryLabel = computed(() =>
-  isLastQuestion.value ? $t('learningCenter.submitPaper') : $t('learningCenter.nextQuestion'),
+  isLastQuestion.value ? t('learningCenter.submitPaper') : t('learningCenter.nextQuestion'),
 );
 
 /** 最后一题为「交卷」，不再禁用主按钮 */
 const isNextNavDisabled = computed(() => !isLastQuestion.value && currentIndex.value >= questions.value.length - 1);
 
 function typeLabel(t) {
-  if (t === 'single') return $t('learningCenter.typeSingle');
-  if (t === 'multiple') return $t('learningCenter.typeMultiple');
-  if (t === 'judge') return $t('learningCenter.typeJudge');
-  return $t('learningCenter.typeDefault');
+  if (t === 'single') return t('learningCenter.typeSingle');
+  if (t === 'multiple') return t('learningCenter.typeMultiple');
+  if (t === 'judge') return t('learningCenter.typeJudge');
+  return t('learningCenter.typeDefault');
 }
 
 function answerAt(idx) {
@@ -249,10 +251,10 @@ const unansweredCount = computed(() => {
 
 const submitConfirmMainText = computed(() => {
   if (submitConfirmMode.value === 'unanswered') {
-    return $t('learningCenter.submitConfirmUnanswered', { count: unansweredCount.value });
+    return t('learningCenter.submitConfirmUnanswered', { count: unansweredCount.value });
   }
   if (submitConfirmMode.value === 'ready') {
-    return $t('learningCenter.submitConfirmReady');
+    return t('learningCenter.submitConfirmReady');
   }
   return '';
 });
@@ -265,14 +267,14 @@ const submitConfirmSubText = computed(() => {
   const m = Math.floor((s % 3600) / 60);
   const r = s % 60;
   const time = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-  return $t('learningCenter.submitConfirmSub', { total, time });
+  return t('learningCenter.submitConfirmSub', { total, time });
 });
 
 const summaryGroups = computed(() => {
   const order = [
-    { type: 'single', typeTitle: $t('learningCenter.typeTitleSingle') },
-    { type: 'multiple', typeTitle: $t('learningCenter.typeTitleMultiple') },
-    { type: 'judge', typeTitle: $t('learningCenter.typeTitleJudge') },
+    { type: 'single', typeTitle: t('learningCenter.typeTitleSingle') },
+    { type: 'multiple', typeTitle: t('learningCenter.typeTitleMultiple') },
+    { type: 'judge', typeTitle: t('learningCenter.typeTitleJudge') },
   ];
   return order
     .map(({ type, typeTitle }) => {
@@ -378,10 +380,10 @@ async function finishExam() {
     const res = await API.learningCenter.submitPaper(examForm.value);
     if (res.status !== 'success') throw new Error('submit failed');
     stopTimer();
-    uni.showToast({ title: $t('learningCenter.submitSuccess'), icon: 'success' });
+    uni.showToast({ title: t('learningCenter.submitSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack({ delta: 2 }), 1200);
   } catch (e) {
-    uni.showToast({ title: $t('learningCenter.submitFail'), icon: 'none' });
+    uni.showToast({ title: t('learningCenter.submitFail'), icon: 'none' });
   }
 }
 
@@ -409,8 +411,8 @@ function startTimer() {
     if (remainSec.value <= 0) {
       stopTimer();
       uni.showModal({
-        title: $t('learningCenter.modalTip'),
-        content: $t('learningCenter.examTimeUp'),
+        title: t('common.tip'),
+        content: t('learningCenter.examTimeUp'),
         showCancel: false,
         success: () => finishExam(),
       });
@@ -456,7 +458,7 @@ async function loadExamPaper() {
     if (!durationSec.value) durationSec.value = dm * 60;
     startTimer();
   } catch (e) {
-    uni.showToast({ title: $t('learningCenter.paperLoadFail'), icon: 'none' });
+    uni.showToast({ title: t('learningCenter.paperLoadFail'), icon: 'none' });
     setTimeout(() => uni.navigateBack(), 1500);
   } finally {
     paperLoading.value = false;
@@ -481,7 +483,7 @@ onLoad((options) => {
     }
   }
   if (!historyId.value) {
-    uni.showToast({ title: $t('learningCenter.missingExamParam'), icon: 'none' });
+    uni.showToast({ title: t('learningCenter.missingExamParam'), icon: 'none' });
     return;
   }
   loadExamPaper();

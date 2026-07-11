@@ -233,7 +233,7 @@ const loadShiftTree = async () => {
 
 const openAreaSelector = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   showAreaPicker.value = true;
@@ -273,7 +273,7 @@ const handleAiSummary = () => {
 
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('system.manufacturingLogNoOrg'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return false;
   }
   if (!buildAreaDTO()) {

@@ -17,15 +17,15 @@
 
       <view class="alarm-card__body">
         <view class="alarm-card__row">
-          <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarm.d30d83') }}</text>
+          <text class="alarm-card__label">{{ $t('device.alarmSource') }}</text>
           <text class="alarm-card__value">{{ alarmSourceText }}</text>
         </view>
         <view class="alarm-card__row">
-          <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarm.1e4bc0') }}</text>
+          <text class="alarm-card__label">{{ $t('device.alarmDuration') }}</text>
           <text class="alarm-card__value">{{ item.duration }}</text>
         </view>
         <view class="alarm-card__row alarm-card__row--desc">
-          <text class="alarm-card__label">{{ $t('device.alarm.deviceAlarmDeviceAlarmDetail.8a81ed') }}</text>
+          <text class="alarm-card__label">{{ $t('device.alarmDetailDesc') }}</text>
           <text class="alarm-card__value alarm-card__value--desc">{{ item.description }}</text>
         </view>
       </view>
@@ -33,7 +33,7 @@
       <view class="alarm-card__foot">
         <text class="alarm-card__time">{{ item.time }}</text>
         <text v-if="!isEditMode && processable" class="alarm-card__action" hover-class="alarm-card__action--hover" :hover-stay-time="100" @click.stop="$emit('process', item)">
-          {{ $t('device.alarm.deviceAlarmDeviceAlarm.9890ec') }}
+          {{ $t('device.alarmProcessLink') }}
         </text>
       </view>
     </view>

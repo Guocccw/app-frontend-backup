@@ -206,7 +206,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
-import { $t } from '@/locale';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
@@ -215,6 +215,7 @@ import {
   mapGradedTask,
   mapPendingTask,
 } from '@/utils/grading-task.js';
+const { t } = useI18n();
 const userStore = userInfoStore();
 const orgId = computed(
   () =>
@@ -242,10 +243,10 @@ const listCondition = computed(() =>
 );
 
 const emptyHint = computed(() => {
-  if (keyword.value.trim()) return $t('gradingTask.emptyNameNotFound');
+  if (keyword.value.trim()) return t('gradingTask.emptyNameNotFound');
   return activeTab.value === 'pending'
-    ? $t('gradingTask.emptyPending')
-    : $t('gradingTask.emptyDone');
+    ? t('gradingTask.emptyPending')
+    : t('gradingTask.emptyDone');
 });
 
 function getActivePagingRef() {
@@ -293,7 +294,7 @@ async function queryPendingList(pageNo, pageSizeParam) {
     completePaging(pendingPagingRef, rows, total);
   } catch (e) {
     uni.showToast({
-      title: $t('gradingTask.pendingListLoadFail'),
+      title: t('gradingTask.pendingListLoadFail'),
       icon: 'none',
     });
     pendingPagingRef.value?.complete(false);
@@ -318,7 +319,7 @@ async function queryGradedList(pageNo, pageSizeParam) {
     completePaging(gradedPagingRef, rows, total);
   } catch (e) {
     uni.showToast({
-      title: $t('gradingTask.gradedListLoadFail'),
+      title: t('gradingTask.gradedListLoadFail'),
       icon: 'none',
     });
     gradedPagingRef.value?.complete(false);
@@ -357,15 +358,15 @@ const onPrimaryAction = async item => {
     const locked = res.status === 'success' && !!res.data;
     if (locked) {
       uni.showModal({
-        title: $t('gradingTask.checkTitle'),
-        content: $t('gradingTask.checkLocked'),
+        title: t('gradingTask.checkTitle'),
+        content: t('gradingTask.checkLocked'),
         showCancel: false,
       });
       return;
     }
     goMarkingPage(item, true);
   } catch (e) {
-    uni.showToast({ title: $t('gradingTask.checkFail'), icon: 'none' });
+    uni.showToast({ title: t('gradingTask.checkFail'), icon: 'none' });
   }
 };
 </script>

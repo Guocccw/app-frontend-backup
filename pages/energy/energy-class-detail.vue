@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('energy.energyEnergyClassDetail.41c6a4')"
+    :title="$t('energy.classDetailReport')"
     page-class="app-energy-page energy-class-detail-page"
     header-class="app-energy-page__header energy-class-detail-page__header"
     nav-tint-color="#2F2F2F"
@@ -20,12 +20,12 @@
       <view class="report-card" v-for="(group, gIndex) in reportList" :key="gIndex">
 
         <view class="table-column-header">
-          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.0691df') }}</text>
-          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.b536b5') }}</text>
-          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
-          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
-          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
-          <text class="col-item">{{ $t('energy.energyEnergyClassDetail.a24fb2') }}</text>
+          <text class="col-item">{{ $t('energy.classDetailDate') }}</text>
+          <text class="col-item">{{ $t('energy.classDetailShift') }}</text>
+          <text class="col-item">{{ $t('energy.classDetailItemA') }}</text>
+          <text class="col-item">{{ $t('energy.classDetailItemA') }}</text>
+          <text class="col-item">{{ $t('energy.classDetailItemA') }}</text>
+          <text class="col-item">{{ $t('energy.classDetailItemA') }}</text>
         </view>
 
         <view class="group-header-row">
@@ -49,7 +49,7 @@
           </view>
 
           <view class="data-row average-row">
-            <text class="td-item avg-label">{{ $t('energy.energyEnergyClassDetail.13b793') }}</text>
+            <text class="td-item avg-label">{{ $t('energy.classDetailAvg') }}</text>
             <text class="td-item"></text> <text class="td-item avg-val">XXXXX</text>
             <text class="td-item avg-val">XXXXX</text>
             <text class="td-item avg-val">XXXXX</text>

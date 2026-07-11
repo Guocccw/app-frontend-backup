@@ -27,7 +27,7 @@ import { openRiskControlShow } from '../utils/risk-control-nav.js';
  * @param {import('vue').ComputedRef<string>} orgId
  */
 export function useRepairPendingAcceptForm(taskDetail, orgId) {
-  const { t: $t } = useI18n();
+  const { t } = useI18n();
   const audioRecorder = createVoiceInputRecorder();
 
   const audioBarHeights = COMPLETION_AUDIO_BAR_HEIGHTS;
@@ -50,7 +50,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
   const form = reactive(createEmptyAcceptForm());
 
   const maintItemCountText = computed(() =>
-    $t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
+    t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
   );
 
   const syncFormAudio = item => {
@@ -110,26 +110,26 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
     if (row?.personName) {
       return row.personName;
     }
-    return $t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
+    return t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
   };
 
   const onRiskControl = () => {
     openRiskControlShow(riskList.value, {
-      failToast: $t('repair.repairTaskRiskOpenFail'),
+      failToast: t('repair.repairTaskRiskOpenFail'),
     });
   };
 
   const onCompletionAudioTap = () => {
     if (!completionAudioUrl.value) {
       uni.showToast({
-        title: $t('repair.repairPendingExecVoicePending'),
+        title: t('repair.repairPendingExecVoicePending'),
         icon: 'none',
       });
       return;
     }
     isCompletionAudioPlaying.value = !isCompletionAudioPlaying.value;
     uni.showToast({
-      title: $t('repair.repairPendingExecVoicePending'),
+      title: t('repair.repairPendingExecVoicePending'),
       icon: 'none',
     });
   };
@@ -145,7 +145,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
     const remain = PENDING_ACCEPT_MAX_IMAGE_COUNT - form.acceptImages.length;
     if (remain <= 0) {
       uni.showToast({
-        title: $t('repair.repairUploadMaxCount', {
+        title: t('repair.repairUploadMaxCount', {
           count: PENDING_ACCEPT_MAX_IMAGE_COUNT,
         }),
         icon: 'none',
@@ -164,7 +164,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
       },
       fail: () => {
         uni.showToast({
-          title: $t('repair.repairPendingExecUploadPending'),
+          title: t('repair.repairPendingExecUploadPending'),
           icon: 'none',
         });
       },
@@ -174,7 +174,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
   const openVoicePopup = () => {
     if (form.audioPath) {
       uni.showToast({
-        title: $t('repair.repairPendingExecDeleteVoiceFirst'),
+        title: t('repair.repairPendingExecDeleteVoiceFirst'),
         icon: 'none',
       });
       return;
@@ -209,8 +209,8 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
 
   const onDeleteAcceptAudio = () => {
     uni.showModal({
-      title: $t('repair.repairPendingExecDeleteVoiceTitle'),
-      content: $t('repair.repairPendingExecConfirmDeleteVoice'),
+      title: t('common.tip'),
+      content: t('repair.repairPendingExecConfirmDeleteVoice'),
       confirmColor: '#006fff',
       success: res => {
         if (!res.confirm) {

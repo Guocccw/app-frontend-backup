@@ -121,7 +121,7 @@
           @click="onCancel"
         >
           <text class="oap-foot-btn-txt oap-foot-btn-txt--cancel">{{
-            $t('repair.orgAccountPickerCancel')
+            $t('common.cancel')
           }}</text>
         </view>
         <view
@@ -131,7 +131,7 @@
           @click="onConfirm"
         >
           <text class="oap-foot-btn-txt oap-foot-btn-txt--confirm">{{
-            $t('repair.orgAccountPickerConfirm')
+            $t('common.confirm')
           }}</text>
         </view>
       </view>
@@ -169,12 +169,12 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'confirm']);
 
-const { t: $t } = useI18n();
+const { t } = useI18n();
 const userStore = userInfoStore();
 
 const isMultiple = computed(() => props.multiple);
 const displayTitle = computed(
-  () => props.title || $t('repair.orgAccountPickerTitle')
+  () => props.title || t('repair.orgAccountPickerTitle')
 );
 const searchValue = ref('');
 const isSearchMode = ref(false);
@@ -230,7 +230,7 @@ const orgName = computed(
 const depListData = computed(() => {
   const root = {
     id: orgId.value,
-    depName: orgName.value || $t('repair.orgAccountPickerOrgRoot'),
+    depName: orgName.value || t('repair.orgAccountPickerOrgRoot'),
   };
   return [root].concat(
     depList.value.map(item => ({
@@ -422,7 +422,7 @@ const loadWithoutDeptUsers = async () => {
     displaySections.value = [];
     indexList.value = [];
     uni.showToast({
-      title: $t('repair.orgAccountPickerLoadFail'),
+      title: t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -475,7 +475,7 @@ const loadDepUsers = async depId => {
     displaySections.value = [];
     indexList.value = [];
     uni.showToast({
-      title: $t('repair.orgAccountPickerLoadFail'),
+      title: t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -538,7 +538,7 @@ const searchAccounts = async () => {
     console.warn('[org-account-picker] searchAccounts failed:', error);
     displaySections.value = [];
     uni.showToast({
-      title: $t('repair.orgAccountPickerLoadFail'),
+      title: t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
   } finally {
@@ -604,7 +604,7 @@ watch(
     if (visible) {
       if (!orgId.value) {
         uni.showToast({
-          title: $t('repair.repairTaskOrgMissing'),
+          title: t('common.orgMissing'),
           icon: 'none',
         });
         emit('close');

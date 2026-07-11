@@ -40,8 +40,8 @@
         bg-color="transparent"
         :empty-view-fixed="true"
         :empty-view-text="$t('device.repairEmptyList')"
-        :loading-more-default-text="$t('device.loading')"
-        :loading-more-no-more-text="$t('device.repairNoMore')"
+        :loading-more-default-text="$t('common.loadingMore')"
+        :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
         <repair-list-panel
