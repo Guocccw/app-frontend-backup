@@ -32,7 +32,7 @@ function buildOmBoardStatFromLegend(tab, items) {
   const total = items.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
   const legend = items.map(item => ({
     key: item.key,
-    label: item.labelKey ? t(item.labelKey) : item.label,
+    label: item.labelKey ? $t(item.labelKey) : item.label,
     count: Number(item.count) || 0,
     percent: item.percent != null ? item.percent : calcPercent(item.count, total),
     color: item.color,
