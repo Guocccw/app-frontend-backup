@@ -569,6 +569,7 @@ const handleLogout = async () => {
         color: #333333;
         font-size: 24rpx;
         line-height: 34rpx;
+        text-align: center;
       }
     }
   }
