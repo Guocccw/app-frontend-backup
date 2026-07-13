@@ -112,7 +112,7 @@ const mapHomeReportItems = () =>
   }));
 
 /** lower 相对默认位置再上移，遮盖 top-hero 底部（rpx） */
-const LOWER_OVERLAP_RPX = 230;
+const LOWER_OVERLAP_RPX = 190;
 /** 与驾驶舱衔接的基准上移（rpx），与原 lower-container 一致 */
 const LOWER_BASE_OFFSET_RPX = 112;
 
@@ -942,8 +942,8 @@ onMounted(() => {
 .lower-container {
   position: relative;
   border-radius: 32rpx 32rpx 0 0;
-  background: #eef3f7;
-  height: calc(100vh - var(--status-bar-height, 0px) - 56px - 40px);
+  background: $appBgColor;
+  min-height: calc(100vh - var(--status-bar-height, 0px) - 56px - 40px);
 }
 
 .page-bottom-space {

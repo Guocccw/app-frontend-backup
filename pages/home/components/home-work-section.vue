@@ -5,16 +5,16 @@
     :style="workTabsFixedStyle">
     <view class="work-tabs" :style="workTabsBgStyle">
       <view class="work-tab" :class="{ active: activeWorkTab === tab.key }" v-for="tab in workTabs" :key="tab.key"
-        @click="onTabClick(tab.key)">
+        @click="$emit('tabClick', tab.key)">
         <text class="work-tab-label">{{ tab.label }}</text>
-        <view v-if="shouldShowTabCount(tab.count)" class="badge">{{ formatCount(tab.count) }}</view>
+        <view v-if="tab.count > 0" class="badge">{{ tab.count > 99 ? '99+' : tab.count }}</view>
       </view>
     </view>
   </view>
   <view class="work-region">
     <view v-if="showMessageFilters" class="message-filter-tabs">
       <view class="message-filter-tab" :class="{ active: activeMessageFilter === item.key }"
-        v-for="item in messageFilterTabs" :key="item.key" @click="onMessageFilterClick(item.key)">
+        v-for="item in messageFilterTabs" :key="item.key" @click="$emit('messageFilterClick', item.key)">
         <text>{{ item.label }}</text>
       </view>
     </view>
@@ -51,7 +51,7 @@
     <view class="task-loadmore" v-if="!isFirstPageLoading">
       <u-loadmore :status="loadMoreStatus" :loadmore-text="$t('system.homeTaskLoadMore')"
         :loading-text="$t('system.homeTaskLoading')" :nomore-text="$t('common.noMore')"
-        @loadmore="onLoadMore" />
+        @loadmore="$emit('loadMore')" />
     </view>
     <view v-if="isFirstPageLoading" class="task-skeleton-mask">
       <view class="task-list task-list-mask">
@@ -64,7 +64,6 @@
 </template>
 
 <script setup>
-const { t } = useI18n();
 defineProps({
   workTabs: {
     type: Array,
@@ -120,31 +119,8 @@ defineProps({
   },
 });
 
-const emit = defineEmits(['tabClick', 'loadMore', 'messageFilterClick']);
+defineEmits(['tabClick', 'loadMore', 'messageFilterClick']);
 
-const onTabClick = key => {
-  emit('tabClick', key);
-};
-
-const onLoadMore = () => {
-  emit('loadMore');
-};
-
-const onMessageFilterClick = key => {
-  emit('messageFilterClick', key);
-};
-
-const formatCount = value => {
-  const count = Number(value) || 0;
-  if (count > 99) return '99+';
-  return String(count);
-};
-
-/** 数量为 0 时不展示角标，避免占位与视觉噪音 */
-const shouldShowTabCount = value => {
-  const n = Number(value) || 0;
-  return n > 0;
-};
 </script>
 
 <style lang="scss" scoped>
