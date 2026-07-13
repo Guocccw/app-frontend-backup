@@ -51,8 +51,8 @@
       <view class="chart-head">
         <text class="chart-title">{{ $t('energy.compareDetailDayTrend') }}</text>
         <view class="chart-tabs">
-          <view :class="['chart-tab', { active: activeChart === 'day' }]" @tap="switchChart('day')">日</view>
-          <view :class="['chart-tab', { active: activeChart === 'month' }]" @tap="switchChart('month')">月</view>
+          <view :class="['chart-tab', { active: activeChart === 'day' }]" @tap="switchChart('day')">{{ $t('energy.granDayShort') }}</view>
+          <view :class="['chart-tab', { active: activeChart === 'month' }]" @tap="switchChart('month')">{{ $t('energy.granMonthShort') }}</view>
         </view>
       </view>
 

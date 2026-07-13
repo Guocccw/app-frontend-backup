@@ -10,7 +10,12 @@
     @close="$emit('close')"
   >
     <view class="node-breadcrumb">
-      <text class="node-crumb" :class="{ active: !nodePath.length }" @tap="resetNodePath">{{ $t('common.all') }}</text>
+      <text
+        class="node-crumb"
+        :class="{ active: !nodePath.length }"
+        @tap="resetNodePath"
+        >{{ $t('common.all') }}</text
+      >
       <text
         v-for="(item, index) in nodePath"
         :key="item.id"
@@ -24,21 +29,35 @@
     <view v-if="currentPickerNode" class="node-current">
       <view class="node-current__main">
         <text class="node-current__name">{{ currentPickerNode.name }}</text>
-        <text class="node-current__type">{{ formatNodeType(currentPickerNode.type) }}</text>
+        <text class="node-current__type">{{
+          formatNodeType(currentPickerNode.type)
+        }}</text>
       </view>
-      <view class="node-select-btn" @tap="selectNode(currentPickerNode)">{{ $t('energy.electricitySelect') }}</view>
+      <view class="node-select-btn" @tap="selectNode(currentPickerNode)">{{
+        $t('energy.electricitySelect')
+      }}</view>
     </view>
 
     <scroll-view scroll-y class="node-list">
-      <view v-if="treeLoading" class="node-empty">{{ $t('common.loadingMore') }}</view>
-      <view v-else-if="!currentPickerChildren.length" class="node-empty">{{ $t('energy.electricityNoChildNode') }}</view>
-      <view v-for="node in currentPickerChildren" :key="node.id" class="node-row">
+      <view v-if="treeLoading" class="node-empty">{{
+        $t('common.loadingMore')
+      }}</view>
+      <view v-else-if="!currentPickerChildren.length" class="node-empty">{{
+        $t('energy.electricityNoChildNode')
+      }}</view>
+      <view
+        v-for="node in currentPickerChildren"
+        :key="node.id"
+        class="node-row"
+      >
         <view class="node-row__main" @tap="enterNode(node)">
           <text class="node-row__name">{{ node.name }}</text>
           <text class="node-row__meta">{{ formatNodeType(node.type) }}</text>
         </view>
         <view class="node-row__actions">
-          <view class="node-select-btn small" @tap.stop="selectNode(node)">{{ $t('energy.electricitySelect') }}</view>
+          <view class="node-select-btn small" @tap.stop="selectNode(node)">{{
+            $t('energy.electricitySelect')
+          }}</view>
           <uni-icons
             v-if="node.children.length"
             type="right"
@@ -53,22 +72,27 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
   treeRoot: { type: Object, default: null },
-  treeLoading: { type: Boolean, default: false }
+  treeLoading: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['close', 'select']);
+const { t } = useI18n();
 
 const nodePath = ref([]);
 
 // 面板关闭时重置路径
-watch(() => props.show, (val) => {
-  if (!val) nodePath.value = [];
-});
+watch(
+  () => props.show,
+  val => {
+    if (!val) nodePath.value = [];
+  }
+);
 
 const currentPickerNode = computed(() => {
   if (!props.treeRoot) return null;
@@ -76,26 +100,37 @@ const currentPickerNode = computed(() => {
   return nodePath.value[nodePath.value.length - 1];
 });
 
-const currentPickerChildren = computed(() => currentPickerNode.value?.children || []);
+const currentPickerChildren = computed(
+  () => currentPickerNode.value?.children || []
+);
 
-const formatNodeType = (type) => {
-  const map = { ORG: '组织', AREA: '区域', EQT: '设备' };
-  return map[type] || type || '';
+const formatNodeType = type => {
+  const normalizedType = String(type || '')
+    .trim()
+    .toUpperCase();
+  const map = {
+    ORG: t('energy.nodeTypeOrg'),
+    AREA: t('energy.nodeTypeArea'),
+    EQT: t('energy.nodeTypeEquipment'),
+  };
+  return map[normalizedType] || type || '';
 };
 
-const resetNodePath = () => { nodePath.value = []; };
+const resetNodePath = () => {
+  nodePath.value = [];
+};
 
-const backToNodeLevel = (index) => {
+const backToNodeLevel = index => {
   nodePath.value = nodePath.value.slice(0, index + 1);
 };
 
-const enterNode = (node) => {
+const enterNode = node => {
   if (node.children.length) {
     nodePath.value = [...nodePath.value, node];
   }
 };
 
-const selectNode = (node) => {
+const selectNode = node => {
   if (!node?.id) return;
   emit('select', node);
 };

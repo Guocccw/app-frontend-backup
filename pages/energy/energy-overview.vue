@@ -140,7 +140,7 @@ const listData = reactive([]);
 // 图表
 const structureCardRef = ref(null);
 const trendOption = createTrendOption();
-const trendChartOption = ref(trendOption);
+const trendChartOption = ref({});  // 初始为空，不渲染图表，等数据到达后再设置
 const pieOption = createPieOption();
 
 const goBack = () => { uni.navigateBack(); };
