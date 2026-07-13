@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { $t } from '@/locale';
 
 /**
  * 全局弹窗实例管理器
@@ -28,8 +29,8 @@ export function showConfirmModal(options = {}) {
     modalState.value.type = 'confirm';
     modalState.value.title = options.title;
     modalState.value.content = options.content;
-    modalState.value.cancelText = options.cancelText || '取消';
-    modalState.value.confirmText = options.confirmText || '确定';
+    modalState.value.cancelText = options.cancelText || $t('common.cancel');
+    modalState.value.confirmText = options.confirmText || $t('common.confirm');
     modalState.value.confirmColor = options.confirmColor || '';
     modalState.value.resolve = resolve;
     modalState.value.success = options.success;
@@ -48,7 +49,7 @@ export function showInfoModal(options = {}) {
     modalState.value.type = 'info';
     modalState.value.title = options.title || '提示';
     modalState.value.content = options.content || '';
-    modalState.value.confirmText = options.confirmText || '确定';
+    modalState.value.confirmText = options.confirmText || $t('common.ok');
     modalState.value.resolve = resolve;
     modalState.value.success = options.success;
   });
@@ -87,4 +88,3 @@ export default {
   closeModal,
   getModalState,
 };
-

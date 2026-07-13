@@ -13,7 +13,7 @@ const LANGUAGE_ID_TO_I18N_LANG = {
   en_US: 'en-US',
 };
 
-/** 请求头 i18n-lang：App/小程序无 localStorage，须走 uni 存储 */
+/** 多语言请求头：App/小程序无 localStorage，须走 uni 存储 */
 function getI18nLangHeader() {
   return LANGUAGE_ID_TO_I18N_LANG[getStoredLanguageId()] || 'zh-CN';
 }
@@ -199,12 +199,14 @@ export function fetch(options) {
     if (method === 'POST' && Array.isArray(requestData)) {
       requestData = JSON.stringify(requestData);
     }
+    const i18nLang = getI18nLangHeader();
     const requestHeader = {
       'Terminal-Type': 'APP',
       'Content-Type': ContentType,
       ...(token ? { Authentication: token } : {}),
       ...(options?.settings?.header || {}),
-      'i18n-lang': getI18nLangHeader(),
+      'Accept-Language': i18nLang,
+      'i18n-lang': i18nLang,
 
       // 'X-Tenant-Id': uni.getStorageSync('tanentId'),
       // 'X-Solution-Id': uni.getStorageSync('solutionId')

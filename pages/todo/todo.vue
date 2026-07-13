@@ -24,8 +24,14 @@
 
     <z-paging ref="pagingRef" v-model="todoList" class="list-container" :fixed="false" :auto="false"
       :default-page-size="pageSize" :empty-view-text="t('system.todoNoTodo')"
+      :refresher-default-text="t('system.todoPagingRefresherDefault')"
+      :refresher-pulling-text="t('system.todoPagingRefresherPulling')"
+      :refresher-refreshing-text="t('system.todoPagingRefresherRefreshing')"
+      :refresher-complete-text="t('system.todoPagingRefresherComplete')"
+      :loading-more-default-text="t('system.todoPagingLoadingMoreDefault')"
       :loading-more-no-more-text="t('common.noMore')"
-      :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')" @query="queryList">
+      :loading-more-loading-text="t('system.todoPagingLoadingMoreLoading')"
+      :loading-more-fail-text="t('system.todoPagingLoadingMoreFail')" @query="queryList">
       <view class="list-content">
         <view class="card" v-for="(item, index) in safeTodoList" :key="item.id || index" hover-class="card-hover"
           :hover-start-time="0" :hover-stay-time="100" @click="handleCardClick(item)">

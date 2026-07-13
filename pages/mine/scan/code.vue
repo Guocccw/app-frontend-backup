@@ -41,11 +41,9 @@
 </template>
 
 <script setup>
-const { t } = useI18n();
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 // #ifdef APP-HARMONY
 import { deviceVibrate } from '@/utils/harmony-api.js'
-import { useI18n } from 'vue-i18n';
 // #endif
 
 // 扫码原生区域布局：与 custom-nav-bar、底部 footer + bottom-nav 对齐
