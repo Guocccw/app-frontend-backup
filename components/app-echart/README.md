@@ -50,11 +50,49 @@ const chartOption = ref({
 
 ## Events
 
-无。图表完全由 `option` 驱动更新。
+| 事件 | 说明 |
+|------|------|
+| chartClick | 点击图表数据项时触发 |
+
+## 渲染实现
+
+- H5：组件内使用 Vue 生命周期初始化 Canvas ECharts，不经过 renderjs 通信。
+- App：使用 renderjs 初始化 Canvas ECharts，由 `payload` 通知更新。
+- 移动端按下图表时，组件会主动派发 `showTip`，同时保留页面纵向滚动。桌面端保留鼠标悬停，移出或点击图表外部时关闭。
+
+所有已配置的 tooltip 由组件统一改为 `richText` 画布渲染和手动事件控制，业务 option 无需重复设置 `renderMode` 或 `triggerOn`。线/柱等 `axis` 提示按坐标定位，饼图等 `item` 提示从 ZRender 命中图元读取数据项索引定位。
+
+业务仅需配置提示内容：
+
+```js
+tooltip: {
+  trigger: 'axis',
+}
+```
+
+自定义 formatter 需要换行时使用 `\n`，不使用 HTML `<br>`。
+
+### Tooltip 定位规则
+
+| 类型 | 典型图表 | 定位方式 |
+|------|------|------|
+| `axis` | 折线图、柱状图 | 使用指针在图表内的 `x/y` 坐标 |
+| `item` | 饼图、环图 | 命中 ZRender 图元后使用 `seriesIndex + dataIndexInside` |
+
+不要将饼图也实现为持续 `showTip({ x, y })`。richText tooltip 本身也是画布图元，后续命中可能落到 tooltip 而不是扇区，表现为提示框反复闪烁。
+
+### Tooltip 排查顺序
+
+1. 确认图表通过 `app-echart` 渲染。
+2. 确认业务 option 存在 `tooltip` 且 `trigger` 与图表类型匹配。
+3. 一闪而过：检查统一注入的 `triggerOn: 'none'`。
+4. 饼图闪烁：检查是否走 `dataIndexInside` 分支，不要增大 `hideDelay`。
+5. 饼图完全不显示：检查原生 pointer/touch 命中，不要只依赖 ECharts `mousedown/mouseover`。
+6. 验证图表外点击关闭、鼠标移出关闭和移动端纵向滚动。
 
 ## 数据刷新
 
-深层修改 reactive 对象后，建议赋值新引用以触发 renderjs 重绘：
+深层修改 reactive 对象后，建议赋值新引用，确保 H5 和 App 都稳定重绘：
 
 ```js
 function refreshChart() {

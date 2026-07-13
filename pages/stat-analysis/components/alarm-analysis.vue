@@ -263,13 +263,13 @@ function buildFrequencyOption() {
       axisPointer: { type: 'shadow' },
       formatter(params) {
         if (!params?.length) return '';
-        let html = `${params[0].name}<br/>`;
+        const lines = [params[0].name];
         params.forEach(item => {
           if (!item.seriesName) return;
           const suffix = item.seriesName === percentLegend ? '%' : '';
-          html += `${item.marker}${item.seriesName}: ${item.value}${suffix}<br/>`;
+          lines.push(`${item.marker}${item.seriesName}: ${item.value}${suffix}`);
         });
-        return html;
+        return lines.join('\n');
       },
     },
     xAxis: {
@@ -553,4 +553,3 @@ watch(hiddenKeys, () => {
   text-align: right;
 }
 </style>
-

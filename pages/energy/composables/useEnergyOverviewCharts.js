@@ -1,24 +1,13 @@
 /**
  * 能源概览 — 图表配置
  */
-import { reactive } from 'vue';
 
 /**
  * 创建趋势图初始配置（柱线组合）
  */
 export function createTrendOption() {
-  return reactive({
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'line',
-        lineStyle: { color: '#3A8DFE', width: 2, type: 'dashed' }
-      },
-      backgroundColor: 'rgba(0, 0, 0, 0.75)',
-      textStyle: { color: '#fff', fontSize: 12 },
-      padding: [8, 12],
-      formatter: '{b}'
-    },
+  return {
+    tooltip: { trigger: 'axis' },
     grid: { top: 30, right: 0, bottom: 20, left: 10, containLabel: true },
     xAxis: {
       type: 'category',
@@ -51,21 +40,15 @@ export function createTrendOption() {
         data: []
       }
     ]
-  });
+  };
 }
 
 /**
  * 创建饼图初始配置
  */
 export function createPieOption() {
-  return reactive({
-    tooltip: {
-      trigger: 'item',
-      backgroundColor: 'rgba(0, 0, 0, 0.75)',
-      textStyle: { color: '#fff', fontSize: 12 },
-      padding: [8, 12],
-      formatter: '{a}\n{b}: {c} ({d}%)'
-    },
+  return {
+    tooltip: { trigger: 'item' },
     color: ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'],
     series: [
       {
@@ -83,5 +66,5 @@ export function createPieOption() {
         data: []
       }
     ]
-  });
+  };
 }

@@ -1,6 +1,6 @@
 ---
 name: app-echart
-description: IMOM 项目 ECharts 统一封装：所有图表必须通过 components/app-echart/app-echart.vue 渲染。在新增/改造图表、从 l-echart 迁移、编写 composables 图表配置或排查图表不刷新时使用。
+description: IMOM 项目 ECharts 统一封装：所有图表必须通过 components/app-echart/app-echart.vue 渲染。在新增/改造图表、从 l-echart 迁移、编写 composables 图表配置，或排查图表不刷新、tooltip 闪烁/一闪而过/完全不显示时使用。
 ---
 
 # App EChart（IMOM 图表统一入口）
@@ -20,7 +20,7 @@ import AppEchart from '@/components/app-echart/app-echart.vue';
 | 项 | 说明 |
 |---|---|
 | Props | `option: Object`，标准 ECharts option |
-| 渲染 | renderjs + `echarts`，内部 `setOption(option, true)` 全量替换 |
+| 渲染 | H5 在组件内直接初始化 Canvas；App 使用 renderjs；两端都由 `option` 驱动 |
 | 尺寸 | 组件自身 `width/height: 100%`，**父容器必须给定明确高度** |
 | 实例 API | 不对外暴露 ref / `init` / `resize`，由 `option` 驱动 |
 
@@ -65,7 +65,7 @@ function refreshChart() {
 }
 ```
 
-**为何需要 `JSON.parse(JSON.stringify(...))`：** `app-echart` 通过 `payload` 变更通知 renderjs；仅深层修改 reactive 对象有时不足以触发更新，赋值新引用可保证重绘。
+**为何需要 `JSON.parse(JSON.stringify(...))`：** App 端仍通过 `payload` 变更通知 renderjs；赋值新引用可保证重绘。H5 端同时监听 option 的深层变化。
 
 子组件若封装图表，通过 `defineExpose` 暴露刷新方法，内部同样走上述模式（参考 `EnergyOverviewStructureCard.refreshPie`）。
 
@@ -74,6 +74,72 @@ function refreshChart() {
 - 图表初始 option 抽到 `pages/<模块>/composables/useXxxCharts.js`。
 - 导出 `createXxxOption()` 工厂函数，返回完整 option 骨架（tooltip、grid、axis、series 等）。
 - 页面负责填数据与 `refresh`；composable **不**引用 `app-echart`、不操作 DOM。
+
+## Tooltip 统一交互
+
+### 组件注入的默认值
+
+只要业务 option 存在 `tooltip`，组件必须在克隆后统一注入：
+
+```js
+{
+  triggerOn: 'none',
+  renderMode: 'richText',
+  transitionDuration: 0,
+  confine: true, // 仅业务未显式配置时
+}
+```
+
+- 不修改业务传入的原 option。
+- formatter 返回字符串时将 `<br>` 转为 `\n`；richText 不使用 HTML 换行。
+- 业务层只配置 `trigger`、`formatter`、颜色等内容，不配置触摸/DOM 事件。
+
+### `axis` 与 `item` 必须分流
+
+`axis` 用于线图、柱图等直角坐标系；`item` 用于饼图、环图等数据图元。两者不能共用同一套 `showTip({ x, y })` 逻辑。
+
+```text
+原生 pointer/touch 事件
+  ├─ tooltip.trigger === 'axis'
+  │    └─ dispatchAction({ type: 'showTip', x, y })
+  └─ tooltip.trigger === 'item'
+       └─ zr.findHover(x, y)
+            └─ 沿 __hostTarget / parent 向上查找
+                 └─ getECData(target)
+                      └─ dispatchAction({
+                           type: 'showTip',
+                           seriesIndex,
+                           dataIndexInside,
+                           dataType
+                         })
+```
+
+`item` 必须在原生事件的第一次命中中读取索引。richText tooltip 本身也是 ZRender 图元；如果持续按坐标 `findHover`，后续可能命中 tooltip 而不是饼图扇区，从而出现一闪一闪。
+
+### 事件生命周期
+
+- 指针按下：显示当前 tooltip。
+- 鼠标移动：更新命中的坐标轴或数据项。
+- 移出图表（仅鼠标）：隐藏 tooltip。
+- 点击图表外：隐藏 tooltip。
+- 移动端事件监听使用 `passive: true`，图表容器保留 `touch-action: pan-y`，不阻断页面纵向滚动。
+
+## Tooltip 故障排查
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 线/柱图按下出现后立即消失 | 手动 `showTip` 后又被 ECharts 默认 `click/leave` 隐藏 | 统一注入 `triggerOn: 'none'` |
+| 饼图 tooltip 反复闪烁 | `showTip({ x, y })` 的二次命中落到 richText tooltip 图元 | 改用 `getECData` 取 `seriesIndex + dataIndexInside` |
+| 饼图从闪烁变成完全不显示 | 只监听 ECharts `mousedown/mouseover`，移动端没有稳定产生数据项事件 | 在原生 pointer/touch 阶段直接读 ZRender 命中图元 |
+| H5 提示框受 DOM 层级/裁剪影响 | 默认 HTML tooltip | 统一使用 `renderMode: 'richText'` + `confine` |
+| formatter 显示 `<br>` 文本 | HTML formatter 直接切到 richText | 使用 `\n`，或在组件克隆阶段转换 |
+
+### 禁止的修复方式
+
+- 不得对 `item` tooltip 反复调用 `showTip({ x, y })`。
+- 不得只依赖 ECharts `mousedown`、`mouseover` 来恢复移动端饼图 tooltip。
+- 不得在各业务页重复添加 pointer/touch 监听；修复统一收口到 `app-echart.vue`。
+- 不得通过超长 `hideDelay` 掩盖命中错误。
 
 ## 从 `l-echart` 迁移清单
 
@@ -107,9 +173,18 @@ chartRef.value.init(echarts, (chart) => {
 
 ## 参考实现
 
-- 组件源码：`components/app-echart/app-echart.vue`（`cloneOption` 解除 Vue 响应式代理；DOM 未就绪时最多重试 30 次）
+- 组件源码：`components/app-echart/app-echart.vue`（H5/App 分平台 Canvas 渲染；`cloneOption` 解除 Vue 响应式代理；DOM 未就绪时最多重试 30 次）
 - 已落地示例：`pages/energy/` 下各页面与 `pages/energy/components/Energy*Card.vue`
 - 配置工厂示例：`pages/energy/composables/useEnergyOverviewCharts.js`
+
+## 验收清单
+
+1. 线图/柱图的 `axis` tooltip 在鼠标移动、按下和触摸时稳定显示。
+2. 饼图/环图的 `item` tooltip 点击扇区后持续显示，不闪烁，切换扇区时内容跟随更新。
+3. 点击图表外部或鼠标移出后 tooltip 关闭。
+4. 移动端在图表区域纵向滑动时页面仍可滚动。
+5. formatter 换行正常，不显示 HTML 标签。
+6. `npm run build:h5` 通过，并说明是仅构建验证还是已完成真机/浏览器交互验证。
 
 ## 与相关技能的分工
 
