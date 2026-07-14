@@ -467,6 +467,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     maintItemCountText,
     datetimePickerShow,
     datetimePickerValue,
+    datetimePickerField,
     safetyLeaderPickerShow,
     safetyLeaderDefaultUser,
     voicePopupShow,

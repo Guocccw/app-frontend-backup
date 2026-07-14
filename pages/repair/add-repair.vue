@@ -410,13 +410,12 @@
       </view>
     </view>
 
-    <u-datetime-picker
-      :show="datetimePickerShow"
+    <app-date-time-picker
+      v-model:show="datetimePickerShow"
       v-model="datetimePickerValue"
       mode="datetime"
+      value-type="timestamp"
       @confirm="onDatetimeConfirm"
-      @cancel="datetimePickerShow = false"
-      @close="datetimePickerShow = false"
     />
 
     <u-picker
@@ -478,6 +477,11 @@ import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import { AppDateTimePicker } from '@/components/common/date-picker';
+import {
+  formatDisplayDatetime,
+  parseDisplayDatetime,
+} from './utils/repair-list-format.js';
 import RepairTaskItemPopup from './components/repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './components/service-dept-picker-popup.vue';
@@ -814,14 +818,9 @@ const onSafetyLeaderConfirm = users => {
 
 const openDatetimePicker = field => {
   datetimePickerField.value = field;
+  const parsed = parseDisplayDatetime(form[field]);
+  datetimePickerValue.value = parsed ?? Date.now();
   datetimePickerShow.value = true;
-};
-
-/** 展示格式与设计稿一致：YYYY/MM/DD HH:mm */
-const formatDisplayDatetime = timestamp => {
-  const d = new Date(timestamp);
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
 const onDatetimeConfirm = e => {
@@ -898,16 +897,16 @@ const validateForm = () => {
     });
     return false;
   }
-  return true;
-};
-
-const parseDisplayDatetime = text => {
-  if (!text) {
-    return null;
+  const scheduleStart = parseDisplayDatetime(form.planStartTime);
+  const scheduleEnd = parseDisplayDatetime(form.planEndTime);
+  if (scheduleStart != null && scheduleEnd != null && scheduleStart >= scheduleEnd) {
+    uni.showToast({
+      title: t('common.endTimeAfterStartTime'),
+      icon: 'none',
+    });
+    return false;
   }
-  const normalized = String(text).replace(/\//g, '-').replace(' ', 'T');
-  const ts = new Date(normalized).getTime();
-  return Number.isNaN(ts) ? null : ts;
+  return true;
 };
 
 /** 组装新建维修单 payload，与旧版 eqtrepairdetail submitXinjianTask 一致 */
@@ -1103,4 +1102,3 @@ export default {
   }
 }
 </style>
-

@@ -170,6 +170,15 @@ export function validateRepairInfoForm(form, maintainerList) {
     });
     return false;
   }
+  const scheduleStart = parseDisplayDatetime(form.planStartTime);
+  const scheduleEnd = parseDisplayDatetime(form.planEndTime);
+  if (scheduleStart != null && scheduleEnd != null && scheduleStart >= scheduleEnd) {
+    uni.showToast({
+      title: t('common.endTimeAfterStartTime'),
+      icon: 'none',
+    });
+    return false;
+  }
   return true;
 }
 
