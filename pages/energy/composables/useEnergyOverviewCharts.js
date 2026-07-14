@@ -2,6 +2,8 @@
  * 能源概览 — 图表配置
  */
 
+export const ENERGY_STRUCTURE_COLORS = ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'];
+
 /**
  * 创建趋势图初始配置（柱线组合）
  */
@@ -49,20 +51,15 @@ export function createTrendOption() {
 export function createPieOption() {
   return {
     tooltip: { trigger: 'item' },
-    color: ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'],
+    color: ENERGY_STRUCTURE_COLORS,
     series: [
       {
         type: 'pie',
-        radius: ['50%', '75%'],
+        radius: ['48%', '70%'],
         center: ['50%', '50%'],
         avoidLabelOverlap: true,
-        label: {
-          show: true,
-          formatter: '{d}%',
-          color: '#666',
-          fontSize: 12
-        },
-        labelLine: { smooth: 0.2, length: 15, length2: 15, lineStyle: { width: 1 } },
+        label: { show: false },
+        labelLine: { show: false },
         data: []
       }
     ]

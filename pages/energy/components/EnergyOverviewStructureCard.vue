@@ -1,7 +1,17 @@
 <template>
   <energy-card :title="$t('energy.enterpriseEnergyStructure')" class="energy-struct-card">
-    <view class="pie-container">
-      <app-echart :option="chartOption"></app-echart>
+    <view class="structure-chart">
+      <view class="pie-container">
+        <app-echart :option="chartOption"></app-echart>
+      </view>
+
+      <view v-if="legendItems.length" class="structure-legend">
+        <view v-for="item in legendItems" :key="item.key" class="structure-legend__item">
+          <view class="structure-legend__dot" :style="{ backgroundColor: item.color }"></view>
+          <text class="structure-legend__name">{{ item.name }}</text>
+          <text class="structure-legend__percent">{{ item.percent }}%</text>
+        </view>
+      </view>
     </view>
 
     <view class="list-card app-energy-list-item" v-for="(item, index) in listData" :key="index">
@@ -40,15 +50,26 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyCard from './EnergyCard.vue';
+import { ENERGY_STRUCTURE_COLORS } from '../composables/useEnergyOverviewCharts.js';
 
-defineProps({
+const props = defineProps({
   listData: { type: Array, default: () => [] }
 });
 
 const chartOption = ref({});
+const legendItems = computed(() => {
+  const total = props.listData.reduce((sum, item) => sum + (Number(item.current) || 0), 0);
+
+  return props.listData.map((item, index) => ({
+    key: `${item.name}-${index}`,
+    name: item.name,
+    color: ENERGY_STRUCTURE_COLORS[index % ENERGY_STRUCTURE_COLORS.length],
+    percent: total > 0 ? Math.round((Number(item.current) || 0) / total * 100) : 0
+  }));
+});
 
 const refreshPie = (pieOption) => {
   chartOption.value = JSON.parse(JSON.stringify(pieOption));
@@ -58,9 +79,59 @@ defineExpose({ refreshPie });
 </script>
 
 <style scoped lang="scss">
+.structure-chart {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  padding: 0 8rpx;
+}
+
 .pie-container {
-  height: 440rpx;
-  margin-bottom: 40rpx;
+  flex: 1;
+  min-width: 0;
+  height: 300rpx;
+}
+
+.structure-legend {
+  flex: 0 0 200rpx;
+  width: 200rpx;
+  margin-left: 12rpx;
+}
+
+.structure-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-width: 0;
+  margin-bottom: 14rpx;
+  font-size: 22rpx;
+  line-height: 30rpx;
+  color: #666;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.structure-legend__dot {
+  flex: 0 0 10rpx;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+}
+
+.structure-legend__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.structure-legend__percent {
+  flex: 0 0 52rpx;
+  color: #2F2F2F;
+  text-align: right;
 }
 
 .list-card {
