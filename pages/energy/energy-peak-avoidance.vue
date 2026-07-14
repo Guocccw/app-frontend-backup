@@ -59,8 +59,8 @@
       <view class="safe-area-bottom"></view>
     </scroll-view>
 
-    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" :type="pickerType" :allowed-types="[pickerType]"
+      :model-value="selectedDate" @confirm="onDateConfirm" />
 
     <view v-if="showNodePanel" class="node-mask" @click="showNodePanel = false">
       <view class="node-panel" @click.stop>
@@ -88,10 +88,10 @@ import { computed, ref } from 'vue'
 import { userInfoStore } from '@/stores/user.js'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import {
-  buildEnergyDatePickerState,
-  formatEnergyDisplayDate,
-  parseEnergyPickerDate,
-} from '@/utils/energy-date-picker.js'
+  AppDateSinglePicker,
+  formatDatePickerDisplay,
+  getPeriodRange,
+} from '@/components/common/date-picker'
 const { t } = useI18n();
 
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
@@ -109,12 +109,11 @@ const currentNode = ref({ id: '', name: '全厂', type: 'AREA' })
 const treeData = ref([])
 const nodeOptions = ref([])
 
-const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), dateType.value === 'YEAR' ? 'year' : 'month'))
+const dateText = computed(() => {
+  const type = dateType.value === 'YEAR' ? 'year' : 'month'
+  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? 'YYYY年' : '')
+})
 const pickerType = computed(() => dateType.value === 'YEAR' ? 'year' : 'month')
-const pickerState = computed(() => buildEnergyDatePickerState(pickerType.value, selectedDate.value))
-const dateColumns = computed(() => pickerState.value.columns)
-const dateDefaultIndex = computed(() => pickerState.value.defaultIndex)
-const pickerKey = computed(() => `${dateType.value}-${selectedDate.value.getTime()}`)
 
 const cards = computed(() => {
   const all = []
@@ -212,33 +211,24 @@ function getOrgId() {
   return pickFirst(info, ['currentOrgId', 'orgId', 'orgUnit.id', 'orgUnit.orgId'])
 }
 
-function monthRange(date) {
-  const start = new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0)
-  const end = new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999)
-  return { startDate: start.getTime(), endDate: end.getTime() }
-}
-
-function yearRange(date) {
-  const start = new Date(date.getFullYear(), 0, 1, 0, 0, 0, 0)
-  const end = new Date(date.getFullYear(), 11, 31, 23, 59, 59, 999)
-  return { startDate: start.getTime(), endDate: end.getTime() }
-}
-
 function buildParams() {
-  const range = dateType.value === 'YEAR' ? yearRange(selectedDate.value) : monthRange(selectedDate.value)
+  const range = getPeriodRange(
+    selectedDate.value,
+    dateType.value === 'YEAR' ? 'year' : 'month'
+  )
   return {
     nodeType: currentNode.value.type || 'AREA',
     nodeDataId: currentNode.value.id,
-    ...range,
+    startDate: range.startTimestamp,
+    endDate: range.endTimestamp,
   }
 }
 
 function getQueryDate() {
-  const date = selectedDate.value
-  if (dateType.value === 'YEAR') {
-    return new Date(date.getFullYear(), 0, 1, 0, 0, 0, 0).getTime()
-  }
-  return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0).getTime()
+  return getPeriodRange(
+    selectedDate.value,
+    dateType.value === 'YEAR' ? 'year' : 'month'
+  ).startTimestamp
 }
 
 function buildDetailPayload(item) {
@@ -311,8 +301,7 @@ function changeDateType(type) {
   loadData()
 }
 
-function onDateConfirm(e) {
-  const date = parseEnergyPickerDate(pickerType.value, e.value)
+function onDateConfirm({ date }) {
   if (!Number.isNaN(date.getTime())) {
     selectedDate.value = date
     loadData()

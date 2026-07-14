@@ -84,13 +84,8 @@
       @confirm="onConfigConfirm"
       @cancel="showConfigPicker = false"
     />
-    <u-picker
-      :show="showDatePicker"
-      :columns="dateColumns"
-      :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm"
-      @cancel="showDatePicker = false"
-    />
+    <app-date-single-picker v-model:show="showDatePicker" :type="pickerType" :allowed-types="[pickerType]"
+      :model-value="currentDatetime" @confirm="onDateConfirm" />
   </app-page-shell>
 </template>
 
@@ -98,16 +93,12 @@
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
+import { AppDateSinglePicker, formatDatePickerDisplay } from '@/components/common/date-picker'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import AppEchart from '@/components/app-echart/app-echart.vue'
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import { userInfoStore } from '@/stores/user.js'
-import {
-  buildEnergyDatePickerState,
-  formatEnergyDisplayDate,
-  parseEnergyPickerDate
-} from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
 const defaultConfigId = '709429079757049857'
@@ -125,7 +116,6 @@ const showDatePicker = ref(false)
 const loading = ref(false)
 const analyseData = ref({})
 const trendChartOption = ref({})
-const dateDefaultIndex = ref([0, 0])
 
 const statRows = [
   { key: 'Max', label: t('energy.thermalMax') },
@@ -158,41 +148,13 @@ const currentConfig = computed(() =>
 
 const pickerType = computed(() => (activeTab.value === 1 ? 'month' : 'day'))
 const sourceSpanCode = computed(() => (activeTab.value === 1 ? 'MONTH' : 'DAY'))
-const currentDate = computed(() => formatEnergyDisplayDate(currentDatetime.value, pickerType.value))
-
-const findColumnIndex = (column, value) => {
-  const index = column.findIndex(item => item === value)
-  return index >= 0 ? index : 0
-}
-
-const getDateDefaultIndex = columns => {
-  const selectedDate = new Date(currentDatetime.value || Date.now())
-  const yearText = `${selectedDate.getFullYear()}年`
-  const monthText = `${selectedDate.getMonth() + 1}月`
-  const dayText = `${selectedDate.getDate()}日`
-
-  if (pickerType.value === 'month') {
-    return [
-      findColumnIndex(columns[0] || [], yearText),
-      findColumnIndex(columns[1] || [], monthText)
-    ]
-  }
-
-  return [
-    findColumnIndex(columns[0] || [], yearText),
-    findColumnIndex(columns[1] || [], monthText),
-    findColumnIndex(columns[2] || [], dayText)
-  ]
-}
-
-const dateColumns = computed(() => {
-  const state = buildEnergyDatePickerState(
+const currentDate = computed(() =>
+  formatDatePickerDisplay(
+    currentDatetime.value,
     pickerType.value,
-    new Date()
+    pickerType.value === 'year' ? 'YYYY年' : ''
   )
-  dateDefaultIndex.value = getDateDefaultIndex(state.columns)
-  return state.columns
-})
+)
 
 const rawRows = computed(() => {
   const rows = analyseData.value?.data
@@ -526,8 +488,7 @@ const onConfigConfirm = event => {
   showConfigPicker.value = false
 }
 
-const onDateConfirm = event => {
-  const selectedDate = parseEnergyPickerDate(pickerType.value, event.value)
+const onDateConfirm = ({ date: selectedDate }) => {
   if (Number.isNaN(selectedDate.getTime())) {
     uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
     showDatePicker.value = false

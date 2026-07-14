@@ -23,8 +23,9 @@
     <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
 
     <!-- 日期选择器 -->
-    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" :type="activePickerType"
+      :allowed-types="[activePickerType]" :model-value="currentDatetime || Date.now()"
+      @confirm="onDateConfirm" />
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
@@ -36,6 +37,7 @@ import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue';
 import { userInfoStore } from '@/stores/user';
+import { AppDateSinglePicker, formatDatePickerDisplay } from '@/components/common/date-picker';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
@@ -44,11 +46,6 @@ import EnergyPeakValleyRankCard from './components/EnergyPeakValleyRankCard.vue'
 import EnergyPeakValleySummaryCard from './components/EnergyPeakValleySummaryCard.vue';
 import { useEnergyPeakValleyCharts } from './composables/useEnergyPeakValleyCharts.js';
 import { useEnergyPeakValleyData } from './composables/useEnergyPeakValleyData.js';
-import {
-  buildEnergyDatePickerState,
-  formatEnergyDisplayDate,
-  parseEnergyPickerDate,
-} from '@/utils/energy-date-picker.js';
 import { formatNumber } from './utils/energy-peak-valley.js';
 const { t } = useI18n();
 
@@ -57,8 +54,6 @@ const orgId = computed(() => userStore.userInfo?.currentOrgId || '');
 
 const showLinePicker = ref(false);
 const showDatePicker = ref(false);
-const pickerKey = ref(0);
-const dateDefaultIndex = ref([0, 0, 0]);
 const summaryCardRef = ref(null);
 const chartsCardRef = ref(null);
 const currentDate = ref('');
@@ -69,16 +64,6 @@ const timeTabs = ['日', '月'];
 const activePickerType = computed(() =>
   activeTab.value === 0 ? 'day' : 'month'
 );
-
-// 日期选择器列数据
-const dateColumns = computed(() => {
-  const pickerState = buildEnergyDatePickerState(
-    activePickerType.value,
-    new Date(currentDatetime.value || Date.now())
-  );
-  dateDefaultIndex.value = pickerState.defaultIndex;
-  return pickerState.columns;
-});
 
 const chartActions = {};
 const {
@@ -118,7 +103,7 @@ const goBack = () => {
 const setDefaultDate = () => {
   const now = new Date();
   currentDatetime.value = now.getTime();
-  currentDate.value = formatEnergyDisplayDate(
+  currentDate.value = formatDatePickerDisplay(
     now.getTime(),
     activePickerType.value
   );
@@ -131,8 +116,7 @@ const onLineConfirm = e => {
 };
 
 // 日期选择确认
-const onDateConfirm = e => {
-  const selectedDate = parseEnergyPickerDate(activePickerType.value, e.value);
+const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
     uni.showToast({
       title: t('energy.compareInvalidDate'),
@@ -151,7 +135,7 @@ const onDateConfirm = e => {
 // 更新日期显示
 const updateDateDisplay = () => {
   if (!currentDatetime.value || isNaN(currentDatetime.value)) return;
-  currentDate.value = formatEnergyDisplayDate(
+  currentDate.value = formatDatePickerDisplay(
     currentDatetime.value,
     activePickerType.value
   );
@@ -162,7 +146,6 @@ const onTimeTabChange = index => {
   activeTab.value = index;
   const spanCodes = ['DAY', 'MONTH'];
   sourceSpanCode.value = spanCodes[index];
-  pickerKey.value++;
   updateDateDisplay();
   loadData();
 };

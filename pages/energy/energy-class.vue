@@ -60,7 +60,8 @@
     <EnergyClassTableCard :table-data="tableData" />
 
     <u-picker :show="showDeptPicker" :columns="deptColumns" @confirm="onDeptConfirm" @cancel="showDeptPicker = false" />
-    <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" type="month" :allowed-types="['month']"
+      :model-value="pickerDate" @confirm="onDateConfirm" />
 
     <float-image @click="onFloatImageClick" />
   </app-page-shell>
@@ -70,6 +71,7 @@
 import { useI18n } from 'vue-i18n';
 import { ref, computed } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
+import { AppDateSinglePicker, formatDateValue } from '@/components/common/date-picker';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
@@ -77,7 +79,6 @@ import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyClassPodiumCard from './components/EnergyClassPodiumCard.vue';
 import EnergyClassTableCard from './components/EnergyClassTableCard.vue';
-import { buildEnergyDatePickerState } from '@/utils/energy-date-picker.js';
 import { loadAreaTreeData, fetchTeamPerformance } from './composables/useEnergyClassData.js';
 
 const { t } = useI18n();
@@ -93,7 +94,6 @@ const currentDate = ref('');
 const activeTab = ref(1);
 const timeTabs = computed(() => [t('energy.classTabDay'), t('energy.classTabMonth')]);
 const deptColumns = ref([[]]);
-const dateColumns = ref([[], []]);
 const areaList = ref([]);
 const dateRangeType = ref('month');
 const tableData = ref([]);
@@ -104,6 +104,7 @@ const selectedDateInfo = ref({
   year: new Date().getFullYear(),
   month: new Date().getMonth() + 1
 });
+const pickerDate = computed(() => new Date(selectedDateInfo.value.year, selectedDateInfo.value.month - 1, 1));
 
 const currentProjectName = computed(() => {
   if (tableData.value.length > 0) {
@@ -195,8 +196,6 @@ const updateDateDisplay = () => {
     currentDate.value = `${year}-${String(month).padStart(2, '0')}`;
   }
 
-  const { columns } = buildEnergyDatePickerState('month', now);
-  dateColumns.value = columns;
 };
 
 const onTimeTabChange = (index) => {
@@ -215,16 +214,12 @@ const onDeptConfirm = (e) => {
   }
 };
 
-const onDateConfirm = (e) => {
-  const year = parseInt(e.value[0].replace('年', ''));
-  const month = parseInt(e.value[1].replace('月', ''));
+const onDateConfirm = ({ date }) => {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
   selectedDateInfo.value = { year, month };
 
-  if (activeTab.value === 0) {
-    currentDate.value = `${year}-${String(month).padStart(2, '0')}-01`;
-  } else {
-    currentDate.value = `${year}-${String(month).padStart(2, '0')}`;
-  }
+  currentDate.value = formatDateValue(date, activeTab.value === 0 ? 'YYYY-MM-01' : 'YYYY-MM');
 
   showDatePicker.value = false;
   loadTeamPerformance();

@@ -59,7 +59,8 @@
       </view>
     </view>
 
-    <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" type="month" :allowed-types="['month']"
+      :model-value="currentDate" @confirm="onDateConfirm" />
   </app-page-shell>
 </template>
 
@@ -67,12 +68,12 @@
 import { useI18n } from 'vue-i18n';
 
 import { ref } from 'vue'
+import { AppDateSinglePicker, formatDateValue } from '@/components/common/date-picker'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 const { t } = useI18n();
 
 const currentDate = ref('2025年5月')
 const showDatePicker = ref(false)
-const dateColumns = [['2024年', '2025年', '2026年'], ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']]
 
 const goBack = () => {
   uni.navigateBack()
@@ -105,8 +106,8 @@ const toggleExpand = (index) => {
   reportList.value[index].expanded = !reportList.value[index].expanded
 }
 
-const onDateConfirm = (e) => {
-  currentDate.value = `${e.value[0]}${e.value[1]}`
+const onDateConfirm = ({ date }) => {
+  currentDate.value = formatDateValue(date, 'YYYY年M月')
   showDatePicker.value = false
 }
 </script>

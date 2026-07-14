@@ -63,8 +63,9 @@
     <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
 
     <!-- 日期选择器 -->
-    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" :type="pickerTypeMap[activeTab]"
+      :allowed-types="[pickerTypeMap[activeTab]]" :model-value="currentDatetime || Date.now()"
+      @confirm="onDateConfirm" />
   </app-page-shell>
 </template>
 
@@ -72,16 +73,12 @@
 import { useI18n } from 'vue-i18n';
 import { ref, reactive, computed } from 'vue';
 import { userInfoStore } from '@/stores/user';
+import { AppDateSinglePicker, formatDatePickerDisplay } from '@/components/common/date-picker';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyOverviewStructureCard from './components/EnergyOverviewStructureCard.vue';
-import {
-  buildEnergyDatePickerState,
-  formatEnergyDisplayDate,
-  parseEnergyPickerDate
-} from '@/utils/energy-date-picker.js';
 import { createTrendOption, createPieOption } from './composables/useEnergyOverviewCharts.js';
 import { formatAxisLabel, generateXAxisData, getMediumIcon } from './utils/energy-overview.js';
 
@@ -113,18 +110,7 @@ const activeTab = ref(0);
 const currentDatetime = ref(0);
 const sourceSpanCode = ref('DAY');
 const showDatePicker = ref(false);
-const pickerKey = ref(0);
-const dateDefaultIndex = ref([0, 0, 0]);
 const pickerTypeMap = ['day', 'week', 'month', 'year'];
-
-const dateColumns = computed(() => {
-  const pickerState = buildEnergyDatePickerState(
-    pickerTypeMap[activeTab.value],
-    new Date(currentDatetime.value || Date.now())
-  );
-  dateDefaultIndex.value = pickerState.defaultIndex;
-  return pickerState.columns;
-});
 
 // KPI 与列表
 const kpiData = reactive({
@@ -270,21 +256,28 @@ const refreshTrendChart = () => {
 const setDefaultDate = () => {
   const now = new Date();
   currentDatetime.value = now.getTime();
-  currentDate.value = formatEnergyDisplayDate(now.getTime(), pickerTypeMap[activeTab.value]);
+  currentDate.value = formatDatePickerDisplay(
+    now,
+    pickerTypeMap[activeTab.value],
+    pickerTypeMap[activeTab.value] === 'year' ? 'YYYY年' : ''
+  );
 };
 
 const onTimeTabChange = (index) => {
   activeTab.value = index;
   const spanCodes = ['DAY', 'WEEK', 'MONTH', 'YEAR'];
   sourceSpanCode.value = spanCodes[index];
-  pickerKey.value++;
   updateDateDisplay();
   loadEnergyOverview();
 };
 
 const updateDateDisplay = () => {
   if (!currentDatetime.value || isNaN(currentDatetime.value)) return;
-  currentDate.value = formatEnergyDisplayDate(currentDatetime.value, pickerTypeMap[activeTab.value]);
+  currentDate.value = formatDatePickerDisplay(
+    currentDatetime.value,
+    pickerTypeMap[activeTab.value],
+    pickerTypeMap[activeTab.value] === 'year' ? 'YYYY年' : ''
+  );
 };
 
 const onLineConfirm = (e) => {
@@ -297,8 +290,7 @@ const onLineConfirm = (e) => {
   showLinePicker.value = false;
 };
 
-const onDateConfirm = (e) => {
-  const selectedDate = parseEnergyPickerDate(pickerTypeMap[activeTab.value], e.value);
+const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
     uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' });
     showDatePicker.value = false;

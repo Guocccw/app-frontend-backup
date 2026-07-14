@@ -67,8 +67,8 @@
     <u-picker :show="showTemplatePicker" :columns="templateColumns" @confirm="onTemplateConfirm"
       @cancel="showTemplatePicker = false" />
 
-    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" type="day" :allowed-types="['day']"
+      :model-value="currentDatetime || Date.now()" @confirm="onDateConfirm" />
 
     <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
 
@@ -82,14 +82,10 @@ import { useI18n } from 'vue-i18n';
 
 import { ref, computed } from 'vue'
 import { userInfoStore } from '@/stores/user'
+import { AppDateSinglePicker, formatDatePickerDisplay } from '@/components/common/date-picker'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyCard from './components/EnergyCard.vue'
 import EnergyCompareDetailPopup from './components/EnergyCompareDetailPopup.vue'
-import {
-  buildEnergyDatePickerState,
-  formatEnergyDisplayDate,
-  parseEnergyPickerDate
-} from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
 // 获取用户信息
@@ -117,15 +113,6 @@ const lineColumns = computed(() => [
 const currentDate = ref('2025-12-13')
 const currentDatetime = ref(0)
 const showDatePicker = ref(false)
-const pickerKey = ref(0)
-const dateDefaultIndex = ref([0, 0, 0])
-
-// 日期选择器列数据
-const dateColumns = computed(() => {
-  const pickerState = buildEnergyDatePickerState('day', new Date(currentDatetime.value || Date.now()))
-  dateDefaultIndex.value = pickerState.defaultIndex
-  return pickerState.columns
-})
 
 // 周期tabs
 const periodTabs = computed(() => [
@@ -446,8 +433,7 @@ const changeDate = (offset) => {
 }
 
 // 日期选择确认
-const onDateConfirm = (e) => {
-  const selectedDate = parseEnergyPickerDate('day', e.value)
+const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
     uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
     showDatePicker.value = false
@@ -462,7 +448,7 @@ const onDateConfirm = (e) => {
 
 // 更新日期显示
 const updateDateDisplay = () => {
-  currentDate.value = formatEnergyDisplayDate(currentDatetime.value, 'day')
+  currentDate.value = formatDatePickerDisplay(currentDatetime.value, 'day')
 }
 
 // 设置默认日期为今天

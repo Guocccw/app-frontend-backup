@@ -1,74 +1,23 @@
-function padDate(date) {
-  return new Date(date);
-}
+import {
+  getPeriodRange,
+  parseDateValue,
+  startOfDay,
+} from '@/components/common/date-picker';
 
-export function getMonthDays(date) {
-  const d = padDate(date);
-  d.setDate(1);
-  const first = d.getTime();
-  const next = new Date(d);
-  next.setMonth(next.getMonth() + 1);
-  return (next.getTime() - first) / 86400000;
+function padDate(date) {
+  return parseDateValue(date, new Date()) || new Date();
 }
 
 export function getDateStart(date) {
-  const d = padDate(date);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
-
-export function getDateEnd(date) {
-  const d = padDate(date);
-  d.setHours(23, 59, 59, 999);
-  return d.getTime();
-}
-
-export function getMonthDateStart(date) {
-  const d = padDate(date);
-  d.setDate(1);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
-
-export function getMonthDateEnd(date, days) {
-  const d = padDate(date);
-  d.setDate(days);
-  d.setHours(23, 59, 59, 999);
-  return d.getTime();
-}
-
-export function getYearDateStart(date) {
-  const d = padDate(date);
-  d.setMonth(0, 1);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-}
-
-export function getYearDateEnd(date) {
-  const d = padDate(date);
-  d.setMonth(11, 31);
-  d.setHours(23, 59, 59, 999);
-  return d.getTime();
+  return startOfDay(date).getTime();
 }
 
 export function buildStatDateRange(currentDate, spanId = 'MONTH') {
-  const date = padDate(currentDate);
-  if (spanId === 'DAY') {
-    return {
-      startTime: getDateStart(date),
-      endTime: getDateEnd(date),
-    };
-  }
-  if (spanId === 'YEAR') {
-    return {
-      startTime: getYearDateStart(date),
-      endTime: getYearDateEnd(date),
-    };
-  }
-  const days = getMonthDays(date);
+  const type = String(spanId).toLowerCase();
+  const range = getPeriodRange(currentDate, type);
   return {
-    startTime: getMonthDateStart(date),
-    endTime: getMonthDateEnd(date, days),
+    startTime: range.startTimestamp,
+    endTime: range.endTimestamp,
   };
 }
 
