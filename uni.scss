@@ -97,6 +97,22 @@ $statusTagProcessingBg: #f9f0ff;
 $statusTagProcessingText: #722ed1;
 $left-right-gap: 32rpx;
 
+/* 公共日期选择器：集中维护弹层的尺寸和层级，页面不得复制这些值。 */
+$datePickerPopupRadius: 28rpx;
+$datePickerPanelPadding: 28rpx;
+$datePickerSafeBottom: 30rpx;
+$datePickerSpaceXs: 8rpx;
+$datePickerSpaceSm: 16rpx;
+$datePickerSpaceMd: 24rpx;
+$datePickerSpaceLg: 28rpx;
+$datePickerOptionHeight: 64rpx;
+$datePickerRowHeight: 88rpx;
+$datePickerTitleSize: 30rpx;
+$datePickerTextSize: 28rpx;
+$datePickerSmallTextSize: 26rpx;
+$datePickerActionWidth: 100rpx;
+$datePickerPopupZIndex: 1001;
+
 button[type='primary'] {
     background-color: $defaultText;
 
