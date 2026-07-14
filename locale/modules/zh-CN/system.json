@@ -87,7 +87,6 @@
   "system.serviceConfigTestFail": "连接失败",
   "system.serviceConfigDeleteConfirm": "确定要删除该服务器配置吗？",
   "system.serviceConfigFixedEnvNoDelete": "内置生产环境不可删除",
-  "system.homeTopbarBrandName": "泰安中联",
   "system.homeTopbarQuery": "查询",
   "system.homeDashboardViewMore": "去查看",
   "system.homeDashboardDrawerTitle": "选择驾驶舱",
