@@ -63,12 +63,16 @@
       </z-paging>
     </view>
 
-    <inspection-task-time-range-popup
+    <app-date-range-picker
       v-if="activeTabKey === 'done' || activeTabKey === 'missed'"
-      :show="filterPopupShow"
-      :date-range="activeFilterDateRange"
-      @close="closeFilterPopup"
-      @confirm="confirmFilterPopup"
+      v-model:show="filterPopupShow"
+      :model-value="{ start: activeFilterDateRange[0], end: activeFilterDateRange[1] }"
+      value-type="timestamp"
+      :title="$t('inspectionTask.selectPatrolTime')"
+      :shortcuts="inspectionRangeShortcuts"
+      :max-date="Date.now()"
+      @cancel="closeFilterPopup"
+      @confirm="handleRangeConfirm"
     />
 
     <inspection-task-batch-loss-dialog
@@ -81,15 +85,19 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { INSPECTION_TASK_THEME } from './utils/inspection-task-theme.js';
+import { AppDateRangePicker } from '@/components/common/date-picker';
 import ZPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import InspectionTaskTabs from './components/inspection-task-tabs.vue';
 import InspectionTaskDoneToolbar from './components/inspection-task-done-toolbar.vue';
 import InspectionTaskMissedToolbar from './components/inspection-task-missed-toolbar.vue';
-import InspectionTaskTimeRangePopup from './components/inspection-task-time-range-popup.vue';
 import InspectionTaskBatchLossDialog from './components/inspection-task-batch-loss-dialog.vue';
 import InspectionTaskGroupList from './components/inspection-task-group-list.vue';
 import { useInspectionTaskPage } from './composables/use-inspection-task-page.js';
+
+const { t } = useI18n();
 
 const pageApi = useInspectionTaskPage();
 
@@ -122,6 +130,22 @@ const {
   closeBatchLossDialog,
   confirmBatchLoss,
 } = pageApi;
+
+const inspectionRangeShortcuts = computed(() => [
+  { key: 'custom', label: t('inspectionTask.timePresetCustom'), preset: 'custom' },
+  { key: 'today', label: t('inspectionTask.timePresetToday'), preset: 'todayToNow' },
+  { key: 'yesterday', label: t('inspectionTask.timePresetYesterday'), preset: 'yesterday' },
+  { key: 'last3days', label: t('inspectionTask.timePresetLast3Days'), preset: 'rollingDays', days: 3 },
+  { key: 'last7days', label: t('inspectionTask.timePresetLast7Days'), preset: 'rollingDays', days: 7 },
+  { key: 'last30days', label: t('inspectionTask.timePresetLast30Days'), preset: 'rollingDays', days: 30 },
+]);
+
+function handleRangeConfirm(payload) {
+  confirmFilterPopup({
+    dateRange: [payload.startTimestamp, payload.endTimestamp],
+    presetKey: payload.shortcutKey,
+  });
+}
 
 function goBack() {
   uni.navigateBack();

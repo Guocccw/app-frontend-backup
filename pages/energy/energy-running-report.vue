@@ -51,12 +51,12 @@
       <view class="safe-area-bottom"></view>
     </z-paging>
 
-    <EnergyRunningReportRangePanel
-      :show="showRangePanel"
-      :current-range-key="currentRangeKey"
-      :current-start="formatDateInput(currentDateRange.start)"
-      :current-end="formatDateInput(currentDateRange.end)"
-      @close="showRangePanel = false"
+    <app-date-range-picker
+      v-model:show="showRangePanel"
+      :model-value="currentDateRange"
+      value-type="date"
+      :title="$t('energy.electricityPlanDate')"
+      :shortcuts="rangeOptions"
       @confirm="onRangeConfirm"
     />
   </app-page-shell>
@@ -66,13 +66,16 @@
 import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
+import {
+  AppDateRangePicker,
+  resolveDateRangeShortcut,
+} from '@/components/common/date-picker';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import EnergyRunningReportCard from './components/EnergyRunningReportCard.vue';
-import EnergyRunningReportRangePanel from './components/EnergyRunningReportRangePanel.vue';
 import { buildGaugeOption } from './composables/useEnergyRunningReportCharts.js';
 import {
-  createRangeByKey, formatDateInput, formatDateDisplay,
+  formatDateDisplay,
   getFirstValue, formatPercent, formatPower, formatDuration
 } from './utils/energy-running-report.js';
 
@@ -92,17 +95,17 @@ const pagingRef = ref(null);
 const loadError = ref(false);
 const hasReady = ref(false);
 const currentRangeKey = ref('month');
-const currentDateRange = ref(createRangeByKey('month'));
+const currentDateRange = ref(resolveDateRangeShortcut({ preset: 'month' }));
 let reportFetchSeq = 0;
 
 const rangeOptions = [
-  { key: 'today', label: t('energy.electricityToday') },
-  { key: 'yesterday', label: t('energy.electricityYesterday') },
-  { key: 'last7', label: t('energy.rangeLast7Spaced') },
-  { key: 'last30', label: t('energy.rangeLast30Spaced') },
-  { key: 'month', label: t('energy.compareDetailThisMonth') },
-  { key: 'lastMonth', label: t('energy.classLastMonth') },
-  { key: 'custom', label: t('energy.electricityCustom') }
+  { key: 'today', label: t('energy.electricityToday'), preset: 'today' },
+  { key: 'yesterday', label: t('energy.electricityYesterday'), preset: 'yesterday' },
+  { key: 'last7', label: t('energy.rangeLast7Spaced'), preset: 'naturalDays', days: 7 },
+  { key: 'last30', label: t('energy.rangeLast30Spaced'), preset: 'naturalDays', days: 30 },
+  { key: 'month', label: t('energy.compareDetailThisMonth'), preset: 'month' },
+  { key: 'lastMonth', label: t('energy.classLastMonth'), preset: 'lastMonth' },
+  { key: 'custom', label: t('energy.electricityCustom'), preset: 'custom' }
 ];
 
 const currentRangeLabel = computed(() => {
@@ -236,9 +239,9 @@ const consumeNodeSelection = () => {
   return true;
 };
 
-const onRangeConfirm = ({ rangeKey, start, end }) => {
-  currentRangeKey.value = rangeKey;
-  currentDateRange.value = { start, end };
+const onRangeConfirm = ({ shortcutKey, startDate, endDate }) => {
+  currentRangeKey.value = shortcutKey || 'custom';
+  currentDateRange.value = { start: startDate, end: endDate };
   showRangePanel.value = false;
   reloadReportList();
 };

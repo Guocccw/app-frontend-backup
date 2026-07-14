@@ -89,11 +89,12 @@ import { computed, reactive, ref } from 'vue';
 import { userInfoStore } from '@/stores/user';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
+import { resolveDateRangeShortcut } from '@/components/common/date-picker';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyElectricityNodePicker from './components/EnergyElectricityNodePicker.vue';
 import { buildTrendOption, buildDonutOption } from './composables/useEnergyElectricityCharts.js';
 import {
-  computePresetRange, formatShortDate, formatNumber, formatCompactNumber, normalizeTreeNode
+  formatShortDate, formatNumber, formatCompactNumber, normalizeTreeNode
 } from './utils/energy-electricity-analysis.js';
 
 const { t } = useI18n();
@@ -319,9 +320,17 @@ const applyFilterResult = payload => {
 };
 
 const setPresetRange = key => {
-  const range = computePresetRange(key);
-  startDate.value = range.start;
-  endDate.value = range.end;
+  const presetMap = {
+    today: { preset: 'today' },
+    yesterday: { preset: 'yesterday' },
+    last7: { preset: 'naturalDays', days: 7 },
+    last30: { preset: 'naturalDays', days: 30 },
+    lastMonth: { preset: 'lastMonth' },
+    month: { preset: 'monthToDate' },
+  };
+  const range = resolveDateRangeShortcut(presetMap[key] || presetMap.month);
+  startDate.value = range.start.getTime();
+  endDate.value = range.end.getTime();
 };
 
 const initPage = async () => {

@@ -91,11 +91,12 @@
       </view>
     </custom-selector-popup>
 
-    <custom-date-range-picker
+    <app-date-range-picker
       v-model:show="showDatePicker"
       :title="t('system.shiftHandoverSelectDateRange')"
-      :start="dateRange.start"
-      :end="dateRange.end"
+      :model-value="dateRange"
+      value-type="string"
+      :shortcuts="rangeShortcuts"
       min-date="2020-01-01"
       :max-date="datePickerMaxDate"
       @confirm="confirmDateRange"
@@ -106,9 +107,10 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { AppDateRangePicker } from '@/components/common/date-picker';
 import ShiftRecordTimeline from './components/shift-record-timeline.vue';
 import ShiftHandoverHistoryStatsPanel from './components/ShiftHandoverHistoryStatsPanel.vue';
-import CustomDateRangePicker from '@/components/custom-date-range-picker/custom-date-range-picker.vue';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 import { useShiftHandoverHistoryData } from './composables/useShiftHandoverHistoryData.js';
 
@@ -152,6 +154,15 @@ const {
   onPageShow,
   t,
 } = useShiftHandoverHistoryData();
+
+const rangeShortcuts = computed(() => [
+  { key: '7d', label: t('common.last7Days'), preset: 'naturalDays', days: 7 },
+  { key: '30d', label: t('common.last30Days'), preset: 'naturalDays', days: 30 },
+  { key: '90d', label: t('common.last90Days'), preset: 'naturalDays', days: 90 },
+  { key: 'month', label: t('common.thisMonth'), preset: 'monthToDate' },
+  { key: 'year', label: t('common.thisYear'), preset: 'yearToDate' },
+  { key: 'custom', label: t('common.custom'), preset: 'custom' },
+]);
 
 onLoad(async options => {
   await initPage(options);
