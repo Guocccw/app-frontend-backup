@@ -283,6 +283,7 @@ onLoad(() => {
 .data-value {
   color: #333333;
   font-size: 26rpx;
+  text-align: right;
 }
 
 .data-value.warn {

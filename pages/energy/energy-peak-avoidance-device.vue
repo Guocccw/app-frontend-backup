@@ -10,7 +10,9 @@
       <view class="header-row">
         <view class="date-pill" @click="showDatePicker = true">
           <text>{{ dateText }}</text>
-          <text class="date-pill__arrow">⌄</text>
+          <view class="date-pill__arrow" aria-hidden="true">
+            <u-icon name="arrow-down" size="24rpx" color="#2F2F2F" />
+          </view>
         </view>
         <view class="detail-link" @click="openAvoidanceDetail">{{ $t('energy.peakAvoidDeviceDetail') }}</view>
       </view>
@@ -382,8 +384,12 @@ onReady(() => {
 }
 
 .date-pill__arrow {
-  font-size: 34rpx;
-  transform: translateY(-4rpx);
+  width: 28rpx;
+  height: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
 }
 
 .detail-link {
