@@ -422,6 +422,11 @@ export function useHiddenDangerInfoPage() {
       }
       info.value = res.data;
       detailData.value = mapBugReportToDetailView(res.data);
+      // 预下载症状语音，避免首次点击时边下边播导致真机播失败
+      const audioSrc = String(detailData.value?.audioUrl || '').trim();
+      if (audioSrc) {
+        audioRecorder.prefetch(audioSrc);
+      }
       await loadWorkflow(res.data);
     } catch (err) {
       console.error('[hidden-danger-information] load detail failed', err);
