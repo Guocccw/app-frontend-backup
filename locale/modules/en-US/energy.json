@@ -101,6 +101,8 @@
   "energy.peakValleyTotalPower": "Total Power",
   "energy.peakValleyTotalCost": "Total Cost",
   "energy.peakValleyAvgPriceTrend": "Avg. Electricity Price Trend",
+  "energy.peakValleyActualPrice": "Actual Electricity Price",
+  "energy.peakValleyTargetPrice": "Target Electricity Price",
   "energy.peakValleyRegionAnalysis": "Regional Peak-Valley Analysis",
   "energy.peakValleyNoLine": "No production lines available",
   "energy.peakValleyLoadLineFail": "Failed to load production lines",

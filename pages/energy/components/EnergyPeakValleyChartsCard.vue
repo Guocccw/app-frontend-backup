@@ -1,8 +1,22 @@
 <template>
   <energy-card card-class="charts-card">
-    <view class="card-title">{{
-      $t('energy.peakValleyAvgPriceTrend')
-    }}</view>
+    <view class="card-title">
+      <text>{{ $t('energy.peakValleyAvgPriceTrend') }}</text>
+      <view
+        class="price-comparison"
+        :class="`price-comparison--${priceTrendDirection}`"
+      >
+        <image
+          v-if="priceTrendIcon"
+          class="price-comparison__icon"
+          :src="priceTrendIcon"
+          mode="aspectFit"
+        />
+        <text class="price-comparison__actual">{{ actualPriceText }}</text>
+        <text class="price-comparison__separator">/</text>
+        <text class="price-comparison__target">{{ targetPriceText }}</text>
+      </view>
+    </view>
     <view class="chart-container trend-chart-container">
       <app-echart :option="priceTrendChartOption"></app-echart>
     </view>
@@ -19,13 +33,56 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyCard from './EnergyCard.vue';
 
+const props = defineProps({
+  electricDetail: {
+    type: Object,
+    default: () => ({ price: 0, targetPrice: 0 }),
+  },
+  formatNumber: {
+    type: Function,
+    default: value => {
+      const number = Number(value);
+      return Number.isFinite(number) ? number.toFixed(2) : '0.00';
+    },
+  },
+});
+
 const priceTrendChartOption = ref({});
 const areaBarChartOption = ref({});
+
+const actualPrice = computed(() => Number(props.electricDetail?.price));
+const targetPrice = computed(() => Number(props.electricDetail?.targetPrice));
+
+// 实际价低于目标价代表成本节约，按需求显示绿色下降箭头；超出目标则显示红色上升箭头。
+const priceTrendDirection = computed(() => {
+  if (
+    !Number.isFinite(actualPrice.value) ||
+    !Number.isFinite(targetPrice.value)
+  ) {
+    return 'flat';
+  }
+  if (actualPrice.value > targetPrice.value) return 'up';
+  if (actualPrice.value < targetPrice.value) return 'down';
+  return 'flat';
+});
+
+const priceTrendIcon = computed(() => {
+  if (priceTrendDirection.value === 'up') {
+    return '/static/image/home-energy/energy-trend-up.svg';
+  }
+  if (priceTrendDirection.value === 'down') {
+    return '/static/image/home-energy/energy-trend-down.svg';
+  }
+  return '';
+});
+
+const actualPriceText = computed(() => props.formatNumber(actualPrice.value));
+const targetPriceText = computed(() => props.formatNumber(targetPrice.value));
 
 const initPriceTrendChart = (_unused, priceTrendOption) => {
   priceTrendChartOption.value = JSON.parse(JSON.stringify(priceTrendOption));
@@ -61,6 +118,35 @@ defineExpose({
 
 .card-title--spaced {
   margin-top: 0;
+}
+
+.price-comparison {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: $textColor;
+  font-size: $uni-font-size-base;
+  font-weight: 500;
+}
+
+.price-comparison__icon {
+  flex-shrink: 0;
+  width: $uni-img-size-sm;
+  height: $uni-img-size-sm;
+  margin-right: $uni-spacing-row-sm;
+}
+
+.price-comparison--down .price-comparison__actual {
+  color: $trendPositiveColor;
+}
+
+.price-comparison--up .price-comparison__actual {
+  color: $trendNegativeColor;
+}
+
+.price-comparison__separator,
+.price-comparison__target {
+  color: $textColor;
 }
 
 .trend-chart-container {

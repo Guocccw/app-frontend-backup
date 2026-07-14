@@ -101,6 +101,8 @@
   "energy.peakValleyTotalPower": "总电量",
   "energy.peakValleyTotalCost": "总电费",
   "energy.peakValleyAvgPriceTrend": "平均电价趋势",
+  "energy.peakValleyActualPrice": "实际电价",
+  "energy.peakValleyTargetPrice": "目标电价",
   "energy.peakValleyRegionAnalysis": "区域峰谷分析",
   "energy.peakValleyNoLine": "未查询到可选产线",
   "energy.peakValleyLoadLineFail": "加载产线失败",

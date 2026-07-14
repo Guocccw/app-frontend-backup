@@ -17,7 +17,11 @@
 
     <energy-peak-valley-summary-card ref="summaryCardRef" :elect-cost-data="electCostData" :stats-cards="statsCards"
       :format-number="formatNumber" />
-    <energy-peak-valley-charts-card ref="chartsCardRef" />
+    <energy-peak-valley-charts-card
+      ref="chartsCardRef"
+      :electric-detail="electricDetail"
+      :format-number="formatNumber"
+    />
     <energy-peak-valley-rank-card :price-rank-list="priceRankList" :format-number="formatNumber" />
 
     <!-- 产线选择器 -->
@@ -100,6 +104,7 @@ const {
 });
 
 const charts = useEnergyPeakValleyCharts({
+  t,
   electCostData,
   electricDetail,
   sourceSpanCode,

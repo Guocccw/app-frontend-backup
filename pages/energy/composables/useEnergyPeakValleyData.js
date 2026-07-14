@@ -101,11 +101,16 @@ export const useEnergyPeakValleyData = ({
           uni.$API.energy.getElectricDetail(params),
         ]);
 
-      if (electricDetailRes.data && electricDetailRes.data.length > 0) {
-        const detail = electricDetailRes.data[0];
-        electricDetail.price = detail.price || 0;
-        electricDetail.targetPrice = detail.targetPrice || 0;
-      }
+      // 每次查询都覆盖电价详情，避免切换产线或周期后空结果沿用上一次数据。
+      const detail = Array.isArray(electricDetailRes.data)
+        ? electricDetailRes.data[0]
+        : null;
+      const actualPrice = Number(detail?.price);
+      const targetPrice = Number(detail?.targetPrice);
+      electricDetail.price = Number.isFinite(actualPrice) ? actualPrice : 0;
+      electricDetail.targetPrice = Number.isFinite(targetPrice)
+        ? targetPrice
+        : 0;
 
       if (electCostRes.data && electCostRes.data.length > 0) {
         const data = applyElectCostData(electCostData, electCostRes.data[0]);
