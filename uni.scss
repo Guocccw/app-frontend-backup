@@ -85,6 +85,8 @@ $lighterText: #97a09c; // 更浅色字体
 $mainColor: #006fff;
 $btnColor: #006fff;
 $errorColor: #fc584e;
+$trendPositiveColor: #39acaa;
+$trendNegativeColor: #eb5344;
 $defaultText: #006fff;
 $appBgColor: #eef3f7;
 $appLightBgColor: #ffffff;
@@ -112,6 +114,29 @@ $datePickerTextSize: 28rpx;
 $datePickerSmallTextSize: 26rpx;
 $datePickerActionWidth: 100rpx;
 $datePickerPopupZIndex: 1001;
+
+/* 生产范围选择器：跨能源、驾驶舱与交接班统一使用 */
+$scopeSelectorPanelBg: #ffffff;
+$scopeSelectorMutedBg: #f5f7fa;
+$scopeSelectorActiveBg: #e8f3ff;
+$scopeSelectorBorderColor: #e7ecf2;
+$scopeSelectorTextColor: #202631;
+$scopeSelectorSecondaryTextColor: #8a94a6;
+$scopeSelectorPlaceholderColor: #98a2b3;
+$scopeSelectorActiveColor: #006fff;
+$scopeSelectorDisabledColor: #c8c9cc;
+$scopeSelectorInverseColor: #ffffff;
+$scopeSelectorMaskColor: rgba(17, 24, 39, 0.42);
+$scopeSelectorSheetRadius: 24rpx;
+$scopeSelectorControlRadius: 12rpx;
+$scopeSelectorControlHeight: 88rpx;
+$scopeSelectorRowMinHeight: 96rpx;
+$scopeSelectorButtonHeight: 76rpx;
+$scopeSelectorPageGap: 24rpx;
+$scopeSelectorContentGap: 16rpx;
+$scopeSelectorFontSm: 24rpx;
+$scopeSelectorFontBase: 28rpx;
+$scopeSelectorFontLg: 30rpx;
 
 button[type='primary'] {
     background-color: $defaultText;
