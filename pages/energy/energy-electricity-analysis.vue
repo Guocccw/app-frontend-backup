@@ -8,10 +8,11 @@
     @back="goBack"
   >
     <template #nav-right>
-      <view class="scope-trigger" @tap="openNodeSelector">
-        <text class="scope-trigger__text">{{ scopeText }}</text>
-        <uni-icons type="down" size="14" color="#2F2F2F" />
-      </view>
+      <custom-scope-trigger
+        :text="scopeText"
+        :placeholder="$t('common.selectProductionScope')"
+        @click="openNodeSelector"
+      />
     </template>
 
     <template #header>
@@ -73,12 +74,16 @@
       </view>
     </energy-card>
 
-    <EnergyElectricityNodePicker
-      :show="showNodeSelector"
-      :tree-root="treeRoot"
-      :tree-loading="treeLoading"
-      @close="showNodeSelector = false"
-      @select="onNodeSelect"
+    <custom-scope-picker
+      v-model:show="showNodeSelector"
+      :title="$t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="currentNode?.id"
+      :loading="treeLoading"
+      :error-text="treeErrorText"
+      search-mode="always"
+      @retry="loadElecTree"
+      @confirm="onNodeSelect"
     />
   </app-page-shell>
 </template>
@@ -91,8 +96,8 @@ import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import { resolveDateRangeShortcut } from '@/components/common/date-picker';
 import EnergyCard from './components/EnergyCard.vue';
-import EnergyElectricityNodePicker from './components/EnergyElectricityNodePicker.vue';
 import { buildTrendOption, buildDonutOption } from './composables/useEnergyElectricityCharts.js';
+import { normalizeEnergyTreeOptions } from './utils/energy-scope-selector.js';
 import {
   formatShortDate, formatNumber, formatCompactNumber, normalizeTreeNode
 } from './utils/energy-electricity-analysis.js';
@@ -131,6 +136,7 @@ const trendChartOption = ref({});
 const donutChartOption = ref({});
 const showNodeSelector = ref(false);
 const treeLoading = ref(false);
+const treeErrorText = ref('');
 const treeRoot = ref(null);
 const currentNode = ref(null);
 const periodKey = ref('month');
@@ -155,8 +161,16 @@ const granLabel = computed(() => granOptions.find(item => item.value === gran.va
 const scopeText = computed(() => {
   const node = currentNode.value;
   if (!node || node.type === 'ORG') return t('energy.electricityWholePlant');
-  return node.name.length > 6 ? `${node.name.slice(0, 6)}...` : node.name;
+  return node.name;
 });
+
+const scopeOptions = computed(() =>
+  normalizeEnergyTreeOptions(treeRoot.value, {
+    fallbackName: orgName.value,
+    selectableMode: 'all',
+    includeRoot: true,
+  })
+);
 
 const dateRangeText = computed(() => {
   if (!startDate.value || !endDate.value) return '';
@@ -208,6 +222,7 @@ const loadElecTree = async () => {
     return;
   }
   treeLoading.value = true;
+  treeErrorText.value = '';
   try {
     const res = await uni.$API.energy.getElecTree(orgId.value);
     const firstRoot = Array.isArray(res?.data) ? res.data[0] : res?.data;
@@ -217,6 +232,7 @@ const loadElecTree = async () => {
     console.error('[电量分析] 获取电力设备树失败:', error);
     treeRoot.value = buildFallbackRoot();
     currentNode.value = treeRoot.value;
+    treeErrorText.value = t('energy.electricityRangeLoadFail');
     uni.showToast({ title: t('energy.electricityRangeLoadFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
@@ -274,9 +290,8 @@ const openNodeSelector = async () => {
   showNodeSelector.value = true;
 };
 
-const onNodeSelect = (node) => {
+const onNodeSelect = ({ node }) => {
   currentNode.value = node;
-  showNodeSelector.value = false;
   loadData();
 };
 
@@ -360,22 +375,6 @@ onShow(() => {
 
 :deep(.electricity-header) {
   padding-bottom: 178rpx;
-}
-
-.scope-trigger {
-  height: 52rpx;
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-  color: #2F2F2F;
-  font-size: 26rpx;
-}
-
-.scope-trigger__text {
-  max-width: 140rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .filter-panel {

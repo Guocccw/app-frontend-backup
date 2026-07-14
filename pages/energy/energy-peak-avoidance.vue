@@ -7,10 +7,11 @@
     @back="goBack"
   >
     <template #nav-right>
-      <view class="area-pill" @click="showNodePanel = true">
-        <text class="area-pill__text">{{ currentNode.name || $t('energy.electricityWholePlant') }}</text>
-        <text class="area-pill__arrow">⌄</text>
-      </view>
+      <custom-scope-trigger
+        :text="currentNode.name"
+        :placeholder="$t('common.selectProductionLine')"
+        @click="showNodePicker = true"
+      />
     </template>
 
     <view class="filter-bar">
@@ -62,22 +63,17 @@
     <app-date-single-picker v-model:show="showDatePicker" :type="pickerType" :allowed-types="[pickerType]"
       :model-value="selectedDate" @confirm="onDateConfirm" />
 
-    <view v-if="showNodePanel" class="node-mask" @click="showNodePanel = false">
-      <view class="node-panel" @click.stop>
-        <view class="node-panel__header">
-          <text @click="showNodePanel = false">{{ $t('common.cancel') }}</text>
-          <text class="node-panel__title">{{ $t('energy.electricitySelectRange') }}</text>
-          <text></text>
-        </view>
-        <scroll-view scroll-y class="node-list">
-          <view v-if="nodeLoading" class="state-text">{{ $t('common.loadingMore') }}</view>
-          <view v-for="node in nodeOptions" :key="node.id" class="node-row" @click="selectNode(node)">
-            <text class="node-name">{{ node.name }}</text>
-            <text class="node-type">{{ node.type }}</text>
-          </view>
-        </scroll-view>
-      </view>
-    </view>
+    <custom-scope-picker
+      v-model:show="showNodePicker"
+      :title="$t('common.selectProductionLine')"
+      :options="nodeOptions"
+      :selected-id="currentNode.id"
+      :loading="nodeLoading"
+      :error-text="nodeErrorText"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="selectNode"
+      @retry="loadNodeOptions"
+    />
   </app-page-shell>
 </template>
 
@@ -86,12 +82,13 @@ import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
 import { userInfoStore } from '@/stores/user.js'
-import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import {
   AppDateSinglePicker,
   formatDatePickerDisplay,
   getPeriodRange,
 } from '@/components/common/date-picker'
+import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
+import { normalizeEnergyLineOptions } from './utils/energy-scope-selector.js'
 const { t } = useI18n();
 
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
@@ -101,11 +98,12 @@ const userStore = userInfoStore()
 const loading = ref(false)
 const loadError = ref(false)
 const showDatePicker = ref(false)
-const showNodePanel = ref(false)
+const showNodePicker = ref(false)
 const nodeLoading = ref(false)
+const nodeErrorText = ref('')
 const selectedDate = ref(new Date())
 const dateType = ref('MONTH')
-const currentNode = ref({ id: '', name: '全厂', type: 'AREA' })
+const currentNode = ref({ id: '', name: '', type: 'AREA' })
 const treeData = ref([])
 const nodeOptions = ref([])
 
@@ -246,20 +244,19 @@ async function loadNodeOptions() {
   const orgId = getOrgId()
   if (!orgId) return
   nodeLoading.value = true
+  nodeErrorText.value = ''
   try {
     const res = normalizeResponse(await uni.$API.energy.getAllLineAndGyd(orgId))
     const list = Array.isArray(res?.data) ? res.data : []
-    const normalized = list.map(item => ({
-      id: String(item.id ?? item.objId ?? ''),
-      name: item.name || item.objName || t('energy.electricityUnnamed'),
-      type: item.type || item.objType || 'AREA',
-    })).filter(item => item.id)
+    const normalized = normalizeEnergyLineOptions(list)
     nodeOptions.value = normalized
     if (!currentNode.value.id && normalized.length) {
       currentNode.value = normalized[0]
     }
   } catch (error) {
     console.warn('[避峰管理] 加载范围失败:', error)
+    nodeOptions.value = []
+    nodeErrorText.value = t('common.loadFailed')
   } finally {
     nodeLoading.value = false
   }
@@ -289,9 +286,8 @@ async function loadData() {
   }
 }
 
-function selectNode(node) {
+function selectNode({ node }) {
   currentNode.value = node
-  showNodePanel.value = false
   loadData()
 }
 
@@ -340,34 +336,6 @@ onReady(async () => {
 
 :deep(.peak-avoidance-page__header) {
   padding-bottom: 86rpx;
-}
-
-.area-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  max-width: 260rpx;
-  height: 56rpx;
-  padding: 0 16rpx 0 20rpx;
-  border-radius: 30rpx;
-  color: #2F2F2F;
-  box-sizing: border-box;
-}
-
-.area-pill__text {
-  min-width: 0;
-  font-size: 26rpx;
-  line-height: 36rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.area-pill__arrow {
-  flex: none;
-  font-size: 38rpx;
-  line-height: 1;
-  transform: translateY(-6rpx);
 }
 
 .filter-bar {
@@ -535,62 +503,4 @@ onReady(async () => {
   height: calc(24rpx + env(safe-area-inset-bottom));
 }
 
-.node-mask {
-  position: fixed;
-  inset: 0;
-  z-index: 99;
-  background: rgba(0, 0, 0, 0.42);
-  display: flex;
-  align-items: flex-end;
-}
-
-.node-panel {
-  width: 100%;
-  max-height: 70vh;
-  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
-  border-radius: 24rpx 24rpx 0 0;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.node-panel__header {
-  height: 96rpx;
-  padding: 0 32rpx;
-  display: grid;
-  grid-template-columns: 120rpx 1fr 120rpx;
-  align-items: center;
-  color: #667085;
-  font-size: 28rpx;
-}
-
-.node-panel__title {
-  color: #222222;
-  text-align: center;
-  font-weight: 600;
-}
-
-.node-list {
-  max-height: calc(70vh - 96rpx);
-  padding: 0 24rpx;
-  box-sizing: border-box;
-}
-
-.node-row {
-  min-height: 88rpx;
-  border-bottom: 1rpx solid #edf1f7;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24rpx;
-}
-
-.node-name {
-  color: #333333;
-  font-size: 28rpx;
-}
-
-.node-type {
-  color: #98a2b3;
-  font-size: 24rpx;
-}
 </style>

@@ -8,10 +8,11 @@
     @back="goBack"
   >
     <template #nav-right>
-      <view class="line-selector" @click="openNodeSelector">
-        <text class="line-selector__text">{{ currentNodeName || $t('energy.nodeCurrentOrg') }}</text>
-        <text class="line-selector__arrow">⌄</text>
-      </view>
+      <custom-scope-trigger
+        :text="currentNodeName"
+        :placeholder="$t('common.selectProductionScope')"
+        @click="openNodeSelector"
+      />
     </template>
 
     <z-paging
@@ -59,6 +60,18 @@
       :shortcuts="rangeOptions"
       @confirm="onRangeConfirm"
     />
+
+    <custom-scope-picker
+      v-model:show="showNodePicker"
+      :title="$t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="currentNodeDataId"
+      :loading="treeLoading"
+      :error-text="treeErrorText"
+      search-mode="always"
+      @retry="loadScopeTree"
+      @confirm="onScopeConfirm"
+    />
   </app-page-shell>
 </template>
 
@@ -74,6 +87,7 @@ import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import EnergyRunningReportCard from './components/EnergyRunningReportCard.vue';
 import { buildGaugeOption } from './composables/useEnergyRunningReportCharts.js';
+import { normalizeEnergyTreeOptions } from './utils/energy-scope-selector.js';
 import {
   formatDateDisplay,
   getFirstValue, formatPercent, formatPower, formatDuration
@@ -81,19 +95,21 @@ import {
 
 const { t } = useI18n();
 
-const ENERGY_NODE_SELECTION_KEY = 'energyNodeSelection';
 const RUNNING_REPORT_DETAIL_KEY = 'energyRunningReportDetail';
 const REPORT_PAGE_SIZE = 10;
 
 const userStore = userInfoStore();
 const showRangePanel = ref(false);
+const showNodePicker = ref(false);
 const currentNodeName = ref('');
 const currentNodeDataId = ref('');
 const currentNodeType = ref('ORG');
+const treeRoot = ref(null);
+const treeLoading = ref(false);
+const treeErrorText = ref('');
 const reportList = ref([]);
 const pagingRef = ref(null);
 const loadError = ref(false);
-const hasReady = ref(false);
 const currentRangeKey = ref('month');
 const currentDateRange = ref(resolveDateRangeShortcut({ preset: 'month' }));
 let reportFetchSeq = 0;
@@ -111,6 +127,14 @@ const rangeOptions = [
 const currentRangeLabel = computed(() => {
   return rangeOptions.find(item => item.key === currentRangeKey.value)?.label || t('energy.compareDetailThisMonth');
 });
+
+const scopeOptions = computed(() =>
+  normalizeEnergyTreeOptions(treeRoot.value, {
+    fallbackName: currentNodeName.value || t('energy.nodeCurrentOrg'),
+    selectableMode: 'all',
+    includeRoot: true,
+  })
+);
 
 const planDateText = computed(() => {
   return `${formatDateDisplay(currentDateRange.value.start)} -${formatDateDisplay(currentDateRange.value.end)}`;
@@ -201,16 +225,53 @@ const ensureDefaultNode = () => {
   currentNodeType.value = org.type;
 };
 
-const openNodeSelector = () => {
+const buildFallbackRoot = () => {
   const org = getDefaultOrgNode();
-  const orgId = org.id || currentNodeDataId.value;
-  if (!orgId) {
+  return {
+    id: String(org.id || currentNodeDataId.value || ''),
+    name: org.name || currentNodeName.value || t('energy.nodeCurrentOrg'),
+    type: 'ORG',
+    root: true,
+    children: [],
+  };
+};
+
+const loadScopeTree = async () => {
+  const org = getDefaultOrgNode();
+  const targetOrgId = org.id || currentNodeDataId.value;
+  if (!targetOrgId) {
     uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
-  uni.navigateTo({
-    url: `/pages/energy/energy-node-selector?orgId=${encodeURIComponent(orgId)}&orgName=${encodeURIComponent(org.name || currentNodeName.value || '')}&currentNodeId=${encodeURIComponent(currentNodeDataId.value || '')}`
-  });
+  treeLoading.value = true;
+  treeErrorText.value = '';
+  try {
+    const res = await uni.$API.shiftHandover.getShiftTree(targetOrgId);
+    treeRoot.value = res?.data || buildFallbackRoot();
+  } catch (error) {
+    console.error('[运行报表] 加载生产范围失败:', error);
+    treeRoot.value = buildFallbackRoot();
+    treeErrorText.value = t('energy.nodeRangeLoadFail');
+  } finally {
+    treeLoading.value = false;
+  }
+};
+
+const openNodeSelector = async () => {
+  ensureDefaultNode();
+  if (!currentNodeDataId.value) {
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    return;
+  }
+  showNodePicker.value = true;
+  if (!treeRoot.value && !treeLoading.value) await loadScopeTree();
+};
+
+const onScopeConfirm = ({ node }) => {
+  currentNodeDataId.value = String(node.id);
+  currentNodeName.value = node.name || t('energy.nodeCurrentOrg');
+  currentNodeType.value = node.type || (node.root ? 'ORG' : 'AREA');
+  reloadReportList();
 };
 
 const openReportDetail = (item) => {
@@ -227,16 +288,6 @@ const openReportDetail = (item) => {
   uni.navigateTo({
     url: `/pages/energy/energy-running-report-detail?id=${encodeURIComponent(item.id)}&type=${encodeURIComponent(item.type || 'EQT')}&code=${encodeURIComponent(item.code || '')}&name=${encodeURIComponent(item.name || '')}&startDate=${payload.startDate}&endDate=${payload.endDate}`
   });
-};
-
-const consumeNodeSelection = () => {
-  const selection = uni.getStorageSync(ENERGY_NODE_SELECTION_KEY);
-  if (!selection || !selection.id) return false;
-  uni.removeStorageSync(ENERGY_NODE_SELECTION_KEY);
-  currentNodeDataId.value = String(selection.id);
-  currentNodeName.value = selection.name || t('energy.nodeCurrentOrg');
-  currentNodeType.value = selection.type || 'AREA';
-  return true;
 };
 
 const onRangeConfirm = ({ shortcutKey, startDate, endDate }) => {
@@ -303,15 +354,9 @@ const goBack = () => {
 
 onReady(() => {
   ensureDefaultNode();
-  hasReady.value = true;
   reloadReportList();
 });
 
-onShow(() => {
-  if (consumeNodeSelection() && hasReady.value) {
-    reloadReportList();
-  }
-});
 </script>
 
 <style scoped lang="scss">
@@ -321,34 +366,6 @@ onShow(() => {
 
 :deep(.running-report-page__header) {
   padding-bottom: 86rpx;
-}
-
-.line-selector {
-  display: inline-flex;
-  height: 56rpx;
-  max-width: 260rpx;
-  padding: 0 16rpx 0 20rpx;
-  border-radius: 32rpx;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8rpx;
-  color: #2F2F2F;
-  box-sizing: border-box;
-}
-
-.line-selector__text {
-  min-width: 0;
-  font-size: 26rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.line-selector__arrow {
-  font-size: 42rpx;
-  line-height: 1;
-  opacity: 0.75;
-  transform: translateY(-8rpx);
 }
 
 .report-scroll {

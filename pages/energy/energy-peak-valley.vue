@@ -2,10 +2,11 @@
   <app-page-shell :title="$t('energy.peakValleySharpPeakFlat')" page-class="app-energy-page"
     header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
     <template #nav-right>
-      <view class="peak-line-trigger" @tap="showLinePicker = true">
-        <text class="peak-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="peak-line-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
-      </view>
+      <custom-scope-trigger
+        :text="currentLineName"
+        :placeholder="$t('common.selectProductionLine')"
+        @click="showLinePicker = true"
+      />
     </template>
 
     <template #header>
@@ -20,7 +21,17 @@
     <energy-peak-valley-rank-card :price-rank-list="priceRankList" :format-number="formatNumber" />
 
     <!-- 产线选择器 -->
-    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
+    <custom-scope-picker
+      v-model:show="showLinePicker"
+      :title="$t('common.selectProductionLine')"
+      :options="lineOptions"
+      :selected-id="currentObjId"
+      :loading="lineLoading"
+      :error-text="lineErrorText"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="onLineConfirm"
+      @retry="loadLineList"
+    />
 
     <!-- 日期选择器 -->
     <app-date-single-picker v-model:show="showDatePicker" :type="activePickerType"
@@ -69,7 +80,9 @@ const chartActions = {};
 const {
   currentLineName,
   currentObjId,
-  lineColumns,
+  lineOptions,
+  lineLoading,
+  lineErrorText,
   electCostData,
   electricDetail,
   statsCards,
@@ -112,7 +125,6 @@ const setDefaultDate = () => {
 // 产线选择确认
 const onLineConfirm = e => {
   confirmLine(e);
-  showLinePicker.value = false;
 };
 
 // 日期选择确认
@@ -174,25 +186,4 @@ onReady(() => {
 });
 </script>
 
-<style scoped lang="scss">
-.peak-line-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  height: 64rpx;
-  color: #2F2F2F;
-  font-size: 30rpx;
-}
-
-.peak-line-trigger__text {
-  max-width: 240rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.peak-line-trigger__arrow {
-  width: 28rpx;
-  height: 28rpx;
-}
-</style>
+<style scoped lang="scss"></style>

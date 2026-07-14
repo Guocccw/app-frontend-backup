@@ -43,10 +43,13 @@
         </view>
       </view>
 
-      <view class="line-selector" @tap="showLinePicker = true">
-        <text class="line-name">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="line-arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
-      </view>
+      <custom-scope-trigger
+        class="line-selector"
+        variant="field"
+        :text="currentLineName"
+        :placeholder="$t('common.selectProductionLine')"
+        @click="showLinePicker = true"
+      />
 
       <view class="data-grid" v-if="kpiDataList.length > 0">
         <view class="data-item" v-for="(item, index) in kpiDataList" :key="index" @tap="goToDetail(item)">
@@ -70,7 +73,14 @@
     <app-date-single-picker v-model:show="showDatePicker" type="day" :allowed-types="['day']"
       :model-value="currentDatetime || Date.now()" @confirm="onDateConfirm" />
 
-    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
+    <custom-scope-picker
+      v-model:show="showLinePicker"
+      :title="$t('common.selectProductionLine')"
+      :options="lineOptions"
+      :selected-id="currentLineId"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="onLineConfirm"
+    />
 
     <energy-compare-detail-popup v-model:show="showDetailPopup" :kpi-id="detailPopupData.id"
       :time="detailPopupData.time" :kpi-name="detailPopupData.kpiName" :unit="detailPopupData.unit" />
@@ -86,6 +96,7 @@ import { AppDateSinglePicker, formatDatePickerDisplay } from '@/components/commo
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import EnergyCard from './components/EnergyCard.vue'
 import EnergyCompareDetailPopup from './components/EnergyCompareDetailPopup.vue'
+import { normalizeEnergyTemplateLineOptions } from './utils/energy-scope-selector.js'
 const { t } = useI18n();
 
 // 获取用户信息
@@ -103,11 +114,21 @@ const templateColumns = computed(() => [templateList.value.map(item => item.temp
 const currentLineName = ref('')
 const currentLineId = ref('')
 const showLinePicker = ref(false)
-const lineColumns = computed(() => [
-  templateList.value
-    .find(template => template.id === currentTemplateId.value)
-    ?.lines.map(line => line.areaDTO?.name || line.orgDTO?.name || t('common.unknown')) || []
-])
+const lineOptions = computed(() => {
+  const lines = templateList.value.find(
+    template => template.id === currentTemplateId.value
+  )?.lines
+  return normalizeEnergyTemplateLineOptions(lines, t('common.unknown'))
+})
+
+const selectFirstValidLine = template => {
+  const firstLine = normalizeEnergyTemplateLineOptions(
+    template?.lines,
+    t('common.unknown')
+  )[0]
+  currentLineName.value = firstLine?.name || ''
+  currentLineId.value = firstLine?.id || ''
+}
 
 // 时间相关
 const currentDate = ref('2025-12-13')
@@ -187,13 +208,8 @@ const loadTemplateList = async () => {
     if (templateList.value.length > 0) {
       currentTemplateName.value = templateList.value[0].templateName
       currentTemplateId.value = templateList.value[0].id
-      // 设置第一条产线
-      const firstTemplate = templateList.value[0]
-      if (firstTemplate.lines && firstTemplate.lines.length > 0) {
-        const firstLine = firstTemplate.lines[0]
-        currentLineName.value = firstLine.areaDTO?.name || firstTemplate.lines[0].orgDTO?.name || t('energy.compareLine1')
-        currentLineId.value = firstLine.id
-      }
+      // 模板切换后始终选中第一条有稳定 ID 的产线
+      selectFirstValidLine(templateList.value[0])
     }
     uni.hideLoading()
   } catch (error) {
@@ -234,9 +250,10 @@ const processKpiData = () => {
   // 获取当前选中的生产线索引
   const selectedTemplate = templateList.value.find(t => t.id === currentTemplateId.value)
 
-  const lineIndex = selectedTemplate?.lines?.findIndex(l =>
-    l.areaDTO?.name === currentLineName.value || l.orgDTO?.name === currentLineName.value
-  ) || 0
+  const matchedLineIndex = selectedTemplate?.lines?.findIndex(
+    line => String(line.id) === String(currentLineId.value)
+  )
+  const lineIndex = matchedLineIndex >= 0 ? matchedLineIndex : 0
 
   // 安全获取数值
   const getNumericValue = (val) => {
@@ -391,15 +408,7 @@ const onTemplateConfirm = (e) => {
     currentTemplateName.value = selectedTemplate.templateName
     currentTemplateId.value = selectedTemplate.id
 
-    // 重置产线选择
-    if (selectedTemplate.lines && selectedTemplate.lines.length > 0) {
-      const firstLine = selectedTemplate.lines[0]
-      currentLineName.value = firstLine.areaDTO?.name || firstLine.orgDTO?.name || t('energy.compareLine1')
-      currentLineId.value = firstLine.id
-    } else {
-      currentLineName.value = ''
-      currentLineId.value = ''
-    }
+    selectFirstValidLine(selectedTemplate)
 
     loadKpiData()
   }
@@ -408,12 +417,11 @@ const onTemplateConfirm = (e) => {
 }
 
 // 产线选择确认
-const onLineConfirm = (e) => {
-  const selectedName = e.value[0]
-  currentLineName.value = selectedName
+const onLineConfirm = ({ node }) => {
+  currentLineName.value = node.name
+  currentLineId.value = node.id
   // 切换产线时重新计算（因为统计是基于当前产线的）
   processKpiData()
-  showLinePicker.value = false
 }
 
 // 切换周期
@@ -608,26 +616,9 @@ onLoad(async () => {
 }
 
 .line-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 10rpx;
+  width: 100%;
   margin-top: 34rpx;
   margin-bottom: 30rpx;
-  color: #2F2F2F;
-  font-size: 32rpx;
-  font-weight: 600;
-}
-
-.line-name {
-  max-width: 560rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.line-arrow {
-  width: 28rpx;
-  height: 28rpx;
 }
 
 .data-grid {

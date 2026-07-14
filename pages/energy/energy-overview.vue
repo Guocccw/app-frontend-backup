@@ -2,10 +2,11 @@
   <app-page-shell :title="$t('energy.overviewTitle')" page-class="app-energy-page"
     header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
     <template #nav-right>
-      <view class="overview-line-trigger" @tap="showLinePicker = true">
-        <text class="overview-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="overview-line-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
-      </view>
+      <custom-scope-trigger
+        :text="currentLineName"
+        :placeholder="$t('common.selectProductionLine')"
+        @click="showLinePicker = true"
+      />
     </template>
 
     <template #header>
@@ -60,7 +61,17 @@
     <EnergyOverviewStructureCard ref="structureCardRef" :list-data="listData" />
 
     <!-- 产线选择器 -->
-    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
+    <custom-scope-picker
+      v-model:show="showLinePicker"
+      :title="$t('common.selectProductionLine')"
+      :options="lineOptions"
+      :selected-id="currentObjId"
+      :loading="lineLoading"
+      :error-text="lineErrorText"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="onLineConfirm"
+      @retry="loadLineList"
+    />
 
     <!-- 日期选择器 -->
     <app-date-single-picker v-model:show="showDatePicker" :type="pickerTypeMap[activeTab]"
@@ -81,6 +92,7 @@ import EnergyCard from './components/EnergyCard.vue';
 import EnergyOverviewStructureCard from './components/EnergyOverviewStructureCard.vue';
 import { createTrendOption, createPieOption } from './composables/useEnergyOverviewCharts.js';
 import { formatAxisLabel, generateXAxisData, getMediumIcon } from './utils/energy-overview.js';
+import { normalizeEnergyLineOptions } from './utils/energy-scope-selector.js';
 
 const { t } = useI18n();
 
@@ -92,7 +104,9 @@ const lineList = ref([]);
 const currentLineName = ref('');
 const currentObjId = ref('');
 const showLinePicker = ref(false);
-const lineColumns = computed(() => [lineList.value.map(item => item.name)]);
+const lineLoading = ref(false);
+const lineErrorText = ref('');
+const lineOptions = computed(() => normalizeEnergyLineOptions(lineList.value));
 
 // 介质相关
 const mediumList = ref([]);
@@ -133,16 +147,26 @@ const goBack = () => { uni.navigateBack(); };
 
 // 加载产线列表
 const loadLineList = async () => {
+  lineLoading.value = true;
+  lineErrorText.value = '';
   try {
     if (!orgId.value) return;
     const res = await uni.$API.energy.getAllLineAndGyd(orgId.value);
     lineList.value = res.data || [];
-    if (lineList.value.length > 0) {
-      currentLineName.value = lineList.value[0].name;
-      currentObjId.value = lineList.value[0].id;
+    const firstLine = normalizeEnergyLineOptions(lineList.value)[0];
+    if (firstLine) {
+      currentLineName.value = firstLine.name;
+      currentObjId.value = firstLine.id;
+    } else {
+      currentLineName.value = '';
+      currentObjId.value = '';
     }
   } catch (error) {
     console.error('加载产线列表失败:', error);
+    lineList.value = [];
+    lineErrorText.value = t('common.loadFailed');
+  } finally {
+    lineLoading.value = false;
   }
 };
 
@@ -280,14 +304,10 @@ const updateDateDisplay = () => {
   );
 };
 
-const onLineConfirm = (e) => {
-  const selectedLine = lineList.value.find(item => item.name === e.value[0]);
-  if (selectedLine) {
-    currentLineName.value = selectedLine.name;
-    currentObjId.value = selectedLine.id;
-    loadMediumList().then(() => { loadEnergyOverview(); });
-  }
-  showLinePicker.value = false;
+const onLineConfirm = ({ node }) => {
+  currentLineName.value = node.name;
+  currentObjId.value = node.id;
+  loadMediumList().then(() => { loadEnergyOverview(); });
 };
 
 const onDateConfirm = ({ date: selectedDate }) => {
@@ -320,27 +340,6 @@ onReady(() => {
 </script>
 
 <style scoped lang="scss">
-.overview-line-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  height: 64rpx;
-  color: #2F2F2F;
-  font-size: 30rpx;
-}
-
-.overview-line-trigger__text {
-  max-width: 220rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.overview-line-trigger__arrow {
-  width: 28rpx;
-  height: 28rpx;
-}
-
 .trend-card {
   margin-top: -30rpx;
   position: relative;

@@ -7,6 +7,7 @@ import {
   buildStatsCardsFromRoot,
   extractAreaListFromPowerTree,
 } from '../utils/energy-peak-valley.js';
+import { normalizeEnergyLineOptions } from '../utils/energy-scope-selector.js';
 
 export const useEnergyPeakValleyData = ({
   t,
@@ -19,7 +20,9 @@ export const useEnergyPeakValleyData = ({
   const lineList = ref([]);
   const currentLineName = ref('');
   const currentObjId = ref('');
-  const lineColumns = computed(() => [lineList.value.map(item => item.name)]);
+  const lineOptions = computed(() => normalizeEnergyLineOptions(lineList.value));
+  const lineLoading = ref(false);
+  const lineErrorText = ref('');
 
   const electCostData = reactive({
     totalKwh: 0,
@@ -48,12 +51,15 @@ export const useEnergyPeakValleyData = ({
       return;
     }
 
+    lineLoading.value = true;
+    lineErrorText.value = '';
     try {
       const res = await uni.$API.energy.getPowerTree(orgId.value);
       lineList.value = extractAreaListFromPowerTree(res?.data);
-      if (lineList.value.length > 0) {
-        currentLineName.value = lineList.value[0].name;
-        currentObjId.value = lineList.value[0].id;
+      const firstLine = normalizeEnergyLineOptions(lineList.value)[0];
+      if (firstLine) {
+        currentLineName.value = firstLine.name;
+        currentObjId.value = firstLine.id;
       } else {
         currentLineName.value = '';
         currentObjId.value = '';
@@ -64,10 +70,14 @@ export const useEnergyPeakValleyData = ({
       }
     } catch (error) {
       console.error('加载产线列表失败:', error);
+      lineList.value = [];
+      lineErrorText.value = t('energy.peakValleyLoadLineFail');
       uni.showToast({
         title: t('energy.peakValleyLoadLineFail'),
         icon: 'none',
       });
+    } finally {
+      lineLoading.value = false;
     }
   };
 
@@ -124,23 +134,19 @@ export const useEnergyPeakValleyData = ({
     }
   };
 
-  const onLineConfirm = e => {
-    const selectedLineName = e.value[0];
-    const selectedLine = lineList.value.find(
-      item => item.name === selectedLineName
-    );
-    if (selectedLine) {
-      currentLineName.value = selectedLine.name;
-      currentObjId.value = selectedLine.id;
-      loadData();
-    }
+  const onLineConfirm = ({ node }) => {
+    currentLineName.value = node.name;
+    currentObjId.value = node.id;
+    loadData();
   };
 
   return {
     lineList,
     currentLineName,
     currentObjId,
-    lineColumns,
+    lineOptions,
+    lineLoading,
+    lineErrorText,
     electCostData,
     electricDetail,
     statsCards,

@@ -7,10 +7,11 @@
     @back="goBack"
   >
     <template #nav-right>
-      <view class="nav-selector" @click="showDeptPicker = true">
-        <text class="nav-selector__text">{{ currentDeptName || $t('energy.classRawMaterial') }}</text>
-        <text class="nav-selector__arrow">⌄</text>
-      </view>
+      <custom-scope-trigger
+        :text="currentScopeName"
+        :placeholder="$t('common.selectProductionScope')"
+        @click="showScopePicker = true"
+      />
     </template>
 
     <template #header>
@@ -59,7 +60,17 @@
     <EnergyClassPodiumCard :ranking-data="rankingData" />
     <EnergyClassTableCard :table-data="tableData" />
 
-    <u-picker :show="showDeptPicker" :columns="deptColumns" @confirm="onDeptConfirm" @cancel="showDeptPicker = false" />
+    <custom-scope-picker
+      v-model:show="showScopePicker"
+      :title="$t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="currentScopeId"
+      :loading="scopeLoading"
+      :error-text="scopeErrorText"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="onScopeConfirm"
+      @retry="loadAreaTree"
+    />
     <app-date-single-picker v-model:show="showDatePicker" type="month" :allowed-types="['month']"
       :model-value="pickerDate" @confirm="onDateConfirm" />
 
@@ -80,21 +91,24 @@ import EnergyCard from './components/EnergyCard.vue';
 import EnergyClassPodiumCard from './components/EnergyClassPodiumCard.vue';
 import EnergyClassTableCard from './components/EnergyClassTableCard.vue';
 import { loadAreaTreeData, fetchTeamPerformance } from './composables/useEnergyClassData.js';
+import { normalizeEnergyLineOptions } from './utils/energy-scope-selector.js';
 
 const { t } = useI18n();
 const userStore = userInfoStore();
 
 const goBack = () => { uni.navigateBack(); };
 
-const showDeptPicker = ref(false);
+const showScopePicker = ref(false);
 const showDatePicker = ref(false);
-const currentDeptName = ref('');
-const currentDeptId = ref('');
+const currentScopeName = ref('');
+const currentScopeId = ref('');
+const scopeLoading = ref(false);
+const scopeErrorText = ref('');
 const currentDate = ref('');
 const activeTab = ref(1);
 const timeTabs = computed(() => [t('energy.classTabDay'), t('energy.classTabMonth')]);
-const deptColumns = ref([[]]);
 const areaList = ref([]);
+const scopeOptions = computed(() => normalizeEnergyLineOptions(areaList.value));
 const dateRangeType = ref('month');
 const tableData = ref([]);
 const currentProjectIndex = ref(0);
@@ -146,23 +160,32 @@ const updateChart = (data) => {
 };
 
 const loadAreaTree = async () => {
+  scopeLoading.value = true;
+  scopeErrorText.value = '';
   try {
     const areas = await loadAreaTreeData();
-    if (areas.length > 0) {
-      areaList.value = areas;
-      deptColumns.value = [areas.map(a => a.name)];
-      currentDeptName.value = areas[0].name;
-      currentDeptId.value = areas[0].id;
+    areaList.value = areas;
+    const firstScope = normalizeEnergyLineOptions(areas)[0];
+    if (firstScope) {
+      currentScopeName.value = firstScope.name;
+      currentScopeId.value = firstScope.id;
+    } else {
+      currentScopeName.value = '';
+      currentScopeId.value = '';
     }
   } catch (error) {
     console.error('[班组绩效] 加载区域设备树失败:', error);
+    areaList.value = [];
+    scopeErrorText.value = t('common.loadFailed');
+  } finally {
+    scopeLoading.value = false;
   }
 };
 
 const loadTeamPerformance = async () => {
   try {
     const result = await fetchTeamPerformance(
-      currentDeptId.value,
+      currentScopeId.value,
       dateRangeType.value,
       selectedDateInfo.value
     );
@@ -204,14 +227,10 @@ const onTimeTabChange = (index) => {
   loadTeamPerformance();
 };
 
-const onDeptConfirm = (e) => {
-  const selected = areaList.value.find(a => a.name === e.value[0]);
-  if (selected) {
-    currentDeptName.value = selected.name;
-    currentDeptId.value = selected.id;
-    showDeptPicker.value = false;
-    loadTeamPerformance();
-  }
+const onScopeConfirm = ({ node }) => {
+  currentScopeName.value = node.name;
+  currentScopeId.value = node.id;
+  loadTeamPerformance();
 };
 
 const onDateConfirm = ({ date }) => {
@@ -292,33 +311,6 @@ onLoad(() => {
   background: #ffffff;
   position: relative;
   z-index: 2;
-}
-
-.nav-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  max-width: 260rpx;
-  height: 56rpx;
-  padding: 0 16rpx 0 20rpx;
-  color: #2F2F2F;
-  box-sizing: border-box;
-}
-
-.nav-selector__text {
-  min-width: 0;
-  font-size: 26rpx;
-  line-height: 36rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav-selector__arrow {
-  flex: none;
-  font-size: 38rpx;
-  line-height: 1;
-  transform: translateY(-6rpx);
 }
 
 .card-title {
