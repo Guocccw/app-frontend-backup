@@ -14,31 +14,31 @@ export const BUG_REPAIR_TYPE_CODES = ['WEIXIU', 'BAOYANG'];
 export const MAJOR_CODES = ['JIXIE', 'DIANQI', 'YIBIAO', 'GONGYI'];
 
 export const getProcessModeLabelMap = () => ({
-  LIJICHULI: t('ehs.hiddenDanger.processModeImmediate'),
-  LIERUJIHUA: t('ehs.hiddenDanger.processModePlan'),
-  HULVE: t('ehs.hiddenDanger.processModeIgnore'),
-  XIANCHANGYICHULI: t('ehs.hiddenDanger.processModeOnSite'),
+  LIJICHULI: $t('ehs.processModeImmediate'),
+  LIERUJIHUA: $t('ehs.processModePlan'),
+  HULVE: $t('ehs.processModeIgnore'),
+  XIANCHANGYICHULI: $t('ehs.processModeOnSite'),
 });
 
 export const getBugRepairTypeLabelMap = () => ({
-  WEIXIU: t('ehs.hiddenDanger.processingRepairTypeRepair'),
-  BAOYANG: t('ehs.hiddenDanger.processingRepairTypeMaintenance'),
+  WEIXIU: $t('ehs.processingRepairTypeRepair'),
+  BAOYANG: $t('ehs.processingRepairTypeMaintenance'),
 });
 
 export const getMajorLabelMap = () => ({
-  JIXIE: t('ehs.hiddenDanger.addMajorMechanical'),
-  DIANQI: t('ehs.hiddenDanger.addMajorElectrical'),
-  YIBIAO: t('ehs.hiddenDanger.majorInstrument'),
-  GONGYI: t('ehs.hiddenDanger.addMajorProcess'),
+  JIXIE: $t('ehs.addMajorMechanical'),
+  DIANQI: $t('ehs.addMajorElectrical'),
+  YIBIAO: $t('ehs.majorInstrument'),
+  GONGYI: $t('ehs.addMajorProcess'),
 });
 
 export const getHazardStatusLabelMap = () => ({
-  DAISHENHE: t('ehs.hiddenDanger.listStatusPendingAudit'),
-  XINJIAN: t('ehs.hiddenDanger.listStatusNew'),
-  TUIHUI: t('ehs.hiddenDanger.infoStatusReturned'),
-  YICHULI: t('common.processed'),
-  YIYANSHOU: t('ehs.hiddenDanger.statusCompleted'),
-  YISHENHE: t('common.processing'),
+  DAISHENHE: $t('ehs.listStatusPendingAudit'),
+  XINJIAN: $t('ehs.listStatusNew'),
+  TUIHUI: $t('ehs.infoStatusReturned'),
+  YICHULI: $t('common.processed'),
+  YIYANSHOU: $t('ehs.statusCompleted'),
+  YISHENHE: $t('common.processing'),
 });
 
 const resolveCodeByLabel = (label, getMap) => {

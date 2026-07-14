@@ -92,14 +92,14 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const onSelectFaultInfo = () => {
     uni.showToast({
-      title: t('ehs.hiddenDanger.processingSelectFaultInfoPending'),
+      title: t('ehs.processingSelectFaultInfoPending'),
       icon: 'none',
     });
   };
 
   const onSelectMaintLeader = () => {
     uni.showToast({
-      title: t('ehs.hiddenDanger.processingSelectMaintLeaderPending'),
+      title: t('ehs.processingSelectMaintLeaderPending'),
       icon: 'none',
     });
   };
@@ -108,8 +108,8 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     isAudioPlaying.value = !isAudioPlaying.value;
     uni.showToast({
       title: isAudioPlaying.value
-        ? t('ehs.hiddenDanger.voicePlayPending')
-        : t('ehs.hiddenDanger.paused'),
+        ? t('ehs.voicePlayPending')
+        : t('ehs.paused'),
       icon: 'none',
     });
   };
@@ -142,7 +142,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     );
     if (!candidate) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.processingNoAuditorAvailable'),
+        title: t('ehs.processingNoAuditorAvailable'),
         icon: 'none',
       });
       return;
@@ -162,7 +162,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
       item => item.selected
     );
     uni.showToast({
-      title: t('ehs.hiddenDanger.submittedWithAuditorCount', {
+      title: t('ehs.submittedWithAuditorCount', {
         count: selectedAuditors.length,
       }),
       icon: 'none',

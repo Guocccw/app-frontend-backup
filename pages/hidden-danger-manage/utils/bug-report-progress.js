@@ -1,9 +1,9 @@
-import { $t } from '@/locale/index.js';
+import { $t } from '@/locale';
 
 /** 工作流进度来源标识，与旧版 prohistorywf 一致 */
 export const BUG_REPORT_PROGRESS_SOURCE = 'BUGREPORT';
 
-const MODULE_TITLE = t('ehs.hiddenDanger.progressSourceLabel');
+const MODULE_TITLE = $t('ehs.progressSourceLabel');
 
 /** 格式化为 yyyy/MM/dd HH:mm */
 export const formatProgressTime = value => {

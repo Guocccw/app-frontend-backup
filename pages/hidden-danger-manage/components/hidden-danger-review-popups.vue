@@ -10,7 +10,7 @@
     <view class="hdr-method-tip">
       <view class="hdr-method-tip-head">
         <text class="hdr-method-tip-title">{{
-          $t('ehs.hiddenDanger.processingMethodHelpTitle')
+          $t('ehs.processingMethodHelpTitle')
         }}</text>
         <view
           class="hdr-method-tip-close"

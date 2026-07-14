@@ -13,10 +13,10 @@ const PATROL_RESULT_LABEL = {
 };
 
 const APPROVE_STATUS_LABEL = {
-  APPROVED: 'inspectionTask.detail.approveApproved',
-  UNAUDITED: 'inspectionTask.detail.approvePending',
-  PENDING: 'inspectionTask.detail.approvePending',
-  REJECTED: 'inspectionTask.detail.approveRejected',
+  APPROVED: 'inspectionTask.detailApproveApproved',
+  UNAUDITED: 'inspectionTask.detailApprovePending',
+  PENDING: 'inspectionTask.detailApprovePending',
+  REJECTED: 'inspectionTask.detailApproveRejected',
 };
 
 const PATROL_DECIDE_META = {
@@ -38,10 +38,10 @@ const PATROL_DECIDE_META = {
 };
 
 const RUN_STATE_LABEL = {
-  RUN: 'inspectionTask.detail.runStateRunning',
-  STOP: 'inspectionTask.detail.runStateStopped',
-  RUNNING: 'inspectionTask.detail.runStateRunning',
-  STOPPED: 'inspectionTask.detail.runStateStopped',
+  RUN: 'inspectionTask.detailRunStateRunning',
+  STOP: 'inspectionTask.detailRunStateStopped',
+  RUNNING: 'inspectionTask.detailRunStateRunning',
+  STOPPED: 'inspectionTask.detailRunStateStopped',
 };
 
 export function unwrapApiData(res) {
@@ -281,10 +281,10 @@ export function pickSummaryFromTasks(tasks) {
 export function buildWarningMessage(warnInfo, t) {
   if (!warnInfo?.bugReportViewTypeEnum) return '';
   if (warnInfo.bugReportViewTypeEnum === 'INTRANSIT') {
-    return t('inspectionTask.detail.warnInTransit');
+    return t('inspectionTask.detailWarnInTransit');
   }
   const days = warnInfo.dayInterval || 7;
-  return t('inspectionTask.detail.warnRecentHazard', { days });
+  return t('inspectionTask.detailWarnRecentHazard', { days });
 }
 
 export function normalizeWarningPopupData(data = {}) {
@@ -377,12 +377,12 @@ export function interpolateI18nMessage(t, key, params = {}) {
 
 export function formatInspectionSubmitToast(t, { okNum = 0, failNum = 0 }) {
   if (okNum > 0) {
-    return interpolateI18nMessage(t, 'inspectionTask.detail.submitPartialSuccess', {
+    return interpolateI18nMessage(t, 'inspectionTask.detailSubmitPartialSuccess', {
       okNum,
       failNum,
     });
   }
-  return interpolateI18nMessage(t, 'inspectionTask.detail.submitAllFailed', {
+  return interpolateI18nMessage(t, 'inspectionTask.detailSubmitAllFailed', {
     failNum,
   });
 }

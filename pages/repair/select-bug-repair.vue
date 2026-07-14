@@ -1,7 +1,7 @@
 <template>
   <view class="sbr-page">
     <custom-nav-bar
-      :title="$t('device.repairTaskBugNo')"
+      :title="$t('repair.repairTaskBugNo')"
       :show-back="true"
       :bg-color="REPAIR_THEME.navBg"
       :blur="false"
@@ -14,7 +14,7 @@
           v-model="keyword"
           class="sbr-search-input"
           type="text"
-          :placeholder="$t('device.repairTaskBugNoSearchPh')"
+          :placeholder="$t('repair.repairTaskBugNoSearchPh')"
           placeholder-class="sbr-search-ph"
           confirm-type="search"
           @confirm="reloadPaging"
@@ -38,7 +38,7 @@
       @query="queryList"
     >
       <template #empty>
-        <view class="sbr-empty">{{ $t('device.repairTaskBugNoEmpty') }}</view>
+        <view class="sbr-empty">{{ $t('repair.repairTaskBugNoEmpty') }}</view>
       </template>
 
       <view class="sbr-list-pad">
@@ -58,25 +58,25 @@
           </view>
           <view class="sbr-card-row">
             <text class="sbr-row-label">{{
-              $t('device.repairTaskBugNoFieldDevice')
+              $t('repair.repairTaskBugNoFieldDevice')
             }}</text>
             <text class="sbr-row-value">{{ item.equipmentLabel }}</text>
           </view>
           <view class="sbr-card-row">
             <text class="sbr-row-label">{{
-              $t('device.repairTaskBugNoFieldFindTime')
+              $t('repair.repairTaskBugNoFieldFindTime')
             }}</text>
             <text class="sbr-row-value">{{ item.findDateLabel }}</text>
           </view>
           <view class="sbr-card-row">
             <text class="sbr-row-label">{{
-              $t('device.repairTaskBugNoFieldFinder')
+              $t('repair.repairTaskBugNoFieldFinder')
             }}</text>
             <text class="sbr-row-value">{{ item.finderName }}</text>
           </view>
           <view class="sbr-card-row">
             <text class="sbr-row-label">{{
-              $t('device.repairTaskBugNoFieldSymptom')
+              $t('repair.repairTaskBugNoFieldSymptom')
             }}</text>
             <text class="sbr-row-value sbr-row-value--desc">{{
               item.symptom
@@ -115,12 +115,12 @@ let searchTimer = null;
 
 /** 隐患单状态码 -> 展示文案（与隐患列表页一致） */
 const BUG_REPORT_STATUS_LABEL = {
-  DAISHENHE: t('device.hazardStatusPendingAudit'),
-  XINJIAN: t('device.hazardStatusNew'),
-  TUIHUI: t('device.hazardStatusReturned'),
+  DAISHENHE: t('repair.hazardStatusPendingAudit'),
+  XINJIAN: t('repair.hazardStatusNew'),
+  TUIHUI: t('repair.hazardStatusReturned'),
   YICHULI: t('common.processed'),
-  YIYANSHOU: t('device.repairStatusAccepted'),
-  YISHENHE: t('device.hazardStatusInProgress'),
+  YIYANSHOU: t('repair.repairStatusAccepted'),
+  YISHENHE: t('common.processing'),
 };
 
 const resolveOrgId = () => {
@@ -333,7 +333,7 @@ const queryList = async (pageNo, pageSizeParam) => {
   } catch (error) {
     console.error('[选择隐患单号] 加载失败:', error);
     uni.showToast({
-      title: t('device.repairTaskBugNoLoadFail'),
+      title: t('repair.repairTaskBugNoLoadFail'),
       icon: 'none',
     });
     const paging = pagingRef.value;

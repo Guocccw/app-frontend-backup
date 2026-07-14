@@ -39,7 +39,7 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
-        :empty-view-text="$t('device.repairEmptyList')"
+        :empty-view-text="$t('repair.repairEmptyList')"
         :loading-more-default-text="$t('common.loadingMore')"
         :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
@@ -84,7 +84,7 @@
 
     <org-account-picker-popup
       :show="batchMaintainerPickerShow"
-      :title="$t('device.repairTaskMaintainer')"
+      :title="$t('repair.repairTaskMaintainer')"
       multiple
       :default-user="batchData.accountList || []"
       @close="batchMaintainerPickerShow = false"
@@ -92,7 +92,7 @@
     />
     <org-account-picker-popup
       :show="batchSafetyLeaderPickerShow"
-      :title="$t('device.repairTaskSafetyLeader')"
+      :title="$t('repair.repairTaskSafetyLeader')"
       :default-user="batchSafetyLeaderDefaultUser"
       @close="batchSafetyLeaderPickerShow = false"
       @confirm="onBatchSafetyLeaderConfirm"

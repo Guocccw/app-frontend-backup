@@ -11,7 +11,7 @@
           <view class="hdr-section-title-wrap">
             <view class="hdr-section-bar" />
             <text class="hdr-section-title">{{
-              $t('ehs.hiddenDanger.infoSectionTitle')
+              $t('ehs.infoSectionTitle')
             }}</text>
           </view>
           <u-icon
@@ -26,7 +26,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.addFieldEquipment')
+                $t('ehs.addFieldEquipment')
               }}</text>
             </view>
             <text class="hdr-field-value">{{
@@ -37,7 +37,7 @@
           <view class="hdr-field">
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.addFieldFaultPosition')
+                $t('ehs.addFieldFaultPosition')
               }}</text>
             </view>
             <text
@@ -58,7 +58,7 @@
           <view class="hdr-field hdr-field--symptom">
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.addFieldSymptom')
+                $t('ehs.addFieldSymptom')
               }}</text>
             </view>
             <view class="hdr-field-symptom-value">
@@ -122,7 +122,7 @@
           <view class="hdr-section-title-wrap">
             <view class="hdr-section-bar" />
             <text class="hdr-section-title">{{
-              $t('ehs.hiddenDanger.infoAuditSection')
+              $t('ehs.infoAuditSection')
             }}</text>
           </view>
           <u-icon
@@ -143,7 +143,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.infoProcessMethod')
+                $t('ehs.infoProcessMethod')
               }}</text>
               <view
                 class="hdr-tip-icon"
@@ -182,7 +182,7 @@
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.infoRepairType')
+                $t('ehs.infoRepairType')
               }}</text>
             </view>
             <view class="hdr-repair-group">
@@ -212,7 +212,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.addFieldMajor')
+                $t('ehs.addFieldMajor')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -241,7 +241,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.infoFaultInfo')
+                $t('ehs.infoFaultInfo')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -270,7 +270,7 @@
           >
             <view class="hdr-field-label-row">
               <text class="hdr-field-label">{{
-                $t('ehs.hiddenDanger.infoMaintLeader')
+                $t('ehs.infoMaintLeader')
               }}</text>
             </view>
             <view class="hdr-field-value-row">
@@ -293,12 +293,12 @@
 
           <view class="hdr-field hdr-field--block">
             <text class="hdr-field-label">{{
-              $t('ehs.hiddenDanger.infoTechAdvice')
+              $t('ehs.infoTechAdvice')
             }}</text>
             <textarea
               v-model="auditForm.techAdvice"
               class="hdr-textarea"
-              :placeholder="$t('ehs.hiddenDanger.processingInputPlaceholder')"
+              :placeholder="$t('ehs.processingInputPlaceholder')"
               placeholder-class="hdr-textarea-ph"
               maxlength="500"
               :show-confirm-bar="false"

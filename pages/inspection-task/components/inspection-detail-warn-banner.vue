@@ -15,7 +15,7 @@
       mode="aspectFit"
     />
     <text class="id-warn-text"
-      >{{ $t('inspectionTask.detail.warnPrefix') }} {{ message }}</text
+      >{{ $t('inspectionTask.detailWarnPrefix') }} {{ message }}</text
     >
     <image
       class="id-warn-arrow"

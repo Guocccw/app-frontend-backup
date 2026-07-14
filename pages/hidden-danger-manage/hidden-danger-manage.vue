@@ -29,7 +29,7 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
-        :empty-view-text="$t('ehs.hiddenDanger.listEmpty')"
+        :empty-view-text="$t('ehs.listEmpty')"
         :loading-more-default-text="
           $t('common.loadingMore')
         "

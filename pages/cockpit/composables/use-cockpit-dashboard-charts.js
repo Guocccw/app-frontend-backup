@@ -1,3 +1,5 @@
+import { $t } from '@/locale';
+
 /** 驾驶舱图表 option 工厂，页面负责传数据并刷新 chartOption */
 
 export function createSalesBarOption(
@@ -6,8 +8,9 @@ export function createSalesBarOption(
   salesData,
   legendLabels = {}
 ) {
-  const productionLabel = legendLabels.production || '产量';
-  const salesLabel = legendLabels.sales || '销量';
+  const productionLabel =
+    legendLabels.production || $t('cockpit.legendProduction');
+  const salesLabel = legendLabels.sales || $t('cockpit.legendSalesVolume');
 
   return {
     color: ['#4E8CFF', '#33E2E2'],

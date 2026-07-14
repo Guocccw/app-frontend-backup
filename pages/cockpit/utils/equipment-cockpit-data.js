@@ -1,4 +1,4 @@
-import { $t } from '@/locale/index.js';
+import { $t } from '@/locale';
 // import { API } from '@/api/index.js';
 
 export const COCKPIT_PERIODS = ['today', 'yesterday', 'month'];

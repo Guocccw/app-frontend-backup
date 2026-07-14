@@ -1,4 +1,3 @@
-import { $t } from '@/locale';
 import { getHazardStatusLabelMap } from './bug-report-enum.js';
 import {
   BUG_REPORT_STATUS_KEY,

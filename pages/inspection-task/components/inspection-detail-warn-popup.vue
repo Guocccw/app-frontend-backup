@@ -4,28 +4,28 @@
       <scroll-view scroll-y class="id-warn-popup-scroll">
         <view v-if="bugReports.length" class="id-warn-section">
           <text class="id-warn-section-title">
-            {{ isTransit ? $t('inspectionTask.detail.warnPopupTransitHazard') : $t('inspectionTask.detail.warnPopupRecentHazard') }}
+            {{ isTransit ? $t('inspectionTask.detailWarnPopupTransitHazard') : $t('inspectionTask.detailWarnPopupRecentHazard') }}
           </text>
           <view
             v-for="item in bugReports"
             :key="item.id"
             class="id-warn-item"
           >
-            <text class="id-warn-item-code">{{ $t('inspectionTask.detail.orderNo') }} {{ item.code }}</text>
+            <text class="id-warn-item-code">{{ $t('inspectionTask.detailOrderNo') }} {{ item.code }}</text>
             <text class="id-warn-item-desc">{{ item.description }}</text>
           </view>
         </view>
 
         <view v-if="repairTasks.length" class="id-warn-section">
           <text class="id-warn-section-title">
-            {{ $t('inspectionTask.detail.warnPopupTransitRepair') }}
+            {{ $t('inspectionTask.detailWarnPopupTransitRepair') }}
           </text>
           <view
             v-for="item in repairTasks"
             :key="item.id"
             class="id-warn-item"
           >
-            <text class="id-warn-item-code">{{ $t('inspectionTask.detail.orderNo') }} {{ item.code }}</text>
+            <text class="id-warn-item-code">{{ $t('inspectionTask.detailOrderNo') }} {{ item.code }}</text>
             <text class="id-warn-item-desc">{{ item.description }}</text>
           </view>
         </view>
@@ -34,7 +34,7 @@
           v-if="!bugReports.length && !repairTasks.length"
           class="id-warn-empty"
         >
-          <text>{{ $t('inspectionTask.detail.warnPopupEmpty') }}</text>
+          <text>{{ $t('inspectionTask.detailWarnPopupEmpty') }}</text>
         </view>
       </scroll-view>
 

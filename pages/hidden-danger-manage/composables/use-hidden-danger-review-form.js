@@ -153,8 +153,8 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     isAudioPlaying.value = !isAudioPlaying.value;
     uni.showToast({
       title: isAudioPlaying.value
-        ? t('ehs.hiddenDanger.voicePlayPending')
-        : t('ehs.hiddenDanger.paused'),
+        ? t('ehs.voicePlayPending')
+        : t('ehs.paused'),
       icon: 'none',
     });
   };

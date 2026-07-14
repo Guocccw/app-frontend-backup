@@ -33,11 +33,11 @@
       </view>
       <view class="rp-card-meta">
         <text class="rp-meta-item"
-          >{{ $t('device.repairListExecutor') }}
+          >{{ $t('repair.repairListExecutor') }}
           {{ item.executorText }}</text
         >
         <text class="rp-meta-item"
-          >{{ $t('device.repairListPlanTime') }}
+          >{{ $t('repair.repairListPlanTime') }}
           {{ item.planTimeText }}</text
         >
       </view>

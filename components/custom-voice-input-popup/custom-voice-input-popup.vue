@@ -111,7 +111,7 @@
         >
           <text
             class="custom-voice-input-popup__footer-btn-txt custom-voice-input-popup__footer-btn-txt--ghost"
-          >{{ $t('common.voiceInput.reRecord') }}</text>
+          >{{ $t('common.voiceInputReRecord') }}</text>
         </view>
         <view
           class="custom-voice-input-popup__footer-btn custom-voice-input-popup__footer-btn--primary"
@@ -178,13 +178,13 @@ const RECORD_RING_COLOR = '#006fff';
 const RECORD_RING_TRACK_COLOR = '#dce9ff';
 
 const resolvedTitle = computed(
-  () => props.title || t('common.voiceInput.title')
+  () => props.title || t('common.voiceInputTitle')
 );
 const resolvedTextLabel = computed(
-  () => props.textLabel || t('common.voiceInput.textSection')
+  () => props.textLabel || t('common.voiceInputTextSection')
 );
 const resolvedTextPlaceholder = computed(
-  () => props.textPlaceholder || t('common.voiceInput.textPlaceholder')
+  () => props.textPlaceholder || t('common.voiceInputTextPlaceholder')
 );
 
 const draftAudioPath = computed(
@@ -219,9 +219,9 @@ const recordRingStyle = computed(() => {
 
 const recordTip = computed(() => {
   if (isRecording.value) {
-    return t('common.voiceInput.tapToCancel');
+    return t('common.voiceInputTapToCancel');
   }
-  return t('common.voiceInput.tapToRecord');
+  return t('common.voiceInputTapToRecord');
 });
 
 const clearRecordTimer = () => {
@@ -258,7 +258,7 @@ const audioRecorder = createVoiceInputRecorder({
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     if (durationSec < 1) {
       uni.showToast({
-        title: t('common.voiceInput.recordTooShort'),
+        title: t('common.voiceInputRecordTooShort'),
         icon: 'none',
       });
       return;

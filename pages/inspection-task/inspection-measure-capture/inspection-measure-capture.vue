@@ -13,7 +13,7 @@
       <view class="imc-card">
         <text class="imc-item-name">{{ itemTitle }}</text>
         <text v-if="itemGuide" class="imc-item-guide">
-          {{ $t('inspectionTask.detail.itemGuide') }}：{{ itemGuide }}
+          {{ $t('inspectionTask.detailItemGuide') }}：{{ itemGuide }}
         </text>
       </view>
 
@@ -75,12 +75,12 @@ const isS60 = ref(false);
 
 const pageTitle = computed(() => {
   if (isTemperatureItem(draftItem.value)) {
-    return t('inspectionTask.measureCapture.tempTitle');
+    return t('inspectionTask.measureCaptureTempTitle');
   }
   if (isVibrationItem(draftItem.value)) {
-    return t('inspectionTask.measureCapture.vibrationTitle');
+    return t('inspectionTask.measureCaptureVibrationTitle');
   }
-  return t('inspectionTask.measureCapture.title');
+  return t('inspectionTask.measureCaptureTitle');
 });
 
 const itemTitle = computed(() => getItemTitle(draftItem.value));
@@ -88,30 +88,30 @@ const itemGuide = computed(
   () => draftItem.value?.guide || draftItem.value?.patrolItem?.guide || ''
 );
 const valueLabel = computed(() =>
-  t('inspectionTask.measureCapture.currentValue')
+  t('inspectionTask.measureCaptureCurrentValue')
 );
 const displayValue = computed(() =>
   hasValue(draftItem.value?.patrolValue)
     ? String(draftItem.value.patrolValue)
-    : t('inspectionTask.measureCapture.emptyValue')
+    : t('inspectionTask.measureCaptureEmptyValue')
 );
 
 const mainActionText = computed(() => {
   if (isTemperatureItem(draftItem.value)) {
-    return t('inspectionTask.measureCapture.bluetoothAction');
+    return t('inspectionTask.measureCaptureBluetoothAction');
   }
   if (isVibrationItem(draftItem.value)) {
-    return t('inspectionTask.measureCapture.vibrationAction');
+    return t('inspectionTask.measureCaptureVibrationAction');
   }
-  return t('inspectionTask.measureCapture.captureAction');
+  return t('inspectionTask.measureCaptureCaptureAction');
 });
 
 const secondaryActionText = computed(() => {
   if (isTemperatureItem(draftItem.value)) {
-    return t('inspectionTask.measureCapture.thermalAction');
+    return t('inspectionTask.measureCaptureThermalAction');
   }
   if (isVibrationItem(draftItem.value)) {
-    return t('inspectionTask.measureCapture.waveformAction');
+    return t('inspectionTask.measureCaptureWaveformAction');
   }
   return '';
 });
@@ -224,7 +224,7 @@ measureCaptureApi.initPage = options => {
   }
   if (!payload?.item) {
     uni.showToast({
-      title: t('inspectionTask.measureCapture.loadFailed'),
+      title: t('inspectionTask.measureCaptureLoadFailed'),
       icon: 'none',
     });
     setTimeout(() => goBack(), 800);

@@ -1,3 +1,5 @@
+import { $t } from '@/locale';
+
 const DAY_MS = 86400000;
 
 export const INSPECTION_TASK_TAB_STATUS = {
@@ -239,7 +241,10 @@ export function formatTaskNum(num) {
 }
 
 /** 单页内合并相邻相同 planId 的分组 */
-export function mergeGroupsWithinPage(groups = [], noPlanLabel = '无巡检计划') {
+export function mergeGroupsWithinPage(
+  groups = [],
+  noPlanLabel = $t('inspectionTask.noPlan')
+) {
   const merged = [];
 
   groups.forEach(group => {
@@ -257,7 +262,10 @@ export function mergeGroupsWithinPage(groups = [], noPlanLabel = '无巡检计�
   return merged;
 }
 
-function normalizePlanGroup(group, noPlanLabel = '无巡检计划') {
+function normalizePlanGroup(
+  group,
+  noPlanLabel = $t('inspectionTask.noPlan')
+) {
   const planId = group?.planId;
   const planName = planId === -1 ? noPlanLabel : group?.planName || noPlanLabel;
 

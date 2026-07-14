@@ -986,7 +986,7 @@ const onSave = async () => {
     const res = await API.repair.createRepairTask(payload);
     if (res?.status === 'success') {
       uni.showToast({
-        title: t('repair.repairTaskSaveSuccess'),
+        title: t('common.saveSuccess'),
         icon: 'success',
       });
       setTimeout(() => uni.navigateBack(), 800);

@@ -102,7 +102,7 @@ export const createDefaultAuditForm = raw => {
   const processMethod = enumLabel(raw?.processMode, processModeLabelMap);
   const repairType =
     enumLabel(raw?.bugRepairType, bugRepairTypeLabelMap) ||
-    t('ehs.hiddenDanger.processingRepairTypeRepair');
+    $t('ehs.processingRepairTypeRepair');
   return {
     processMethod: processMethod || '',
     repairType:
@@ -175,8 +175,8 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   if (!processMode) {
     return {
       ok: false,
-      message: t(
-        'ehs.hiddenDanger.processingSelectMethodRequired'
+      message: $t(
+        'ehs.processingSelectMethodRequired'
       ),
     };
   }
@@ -187,16 +187,16 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   ) {
     return {
       ok: false,
-      message: t(
-        'ehs.hiddenDanger.workflowSelectMaintLeaderRequired'
+      message: $t(
+        'ehs.workflowSelectMaintLeaderRequired'
       ),
     };
   }
   if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
     return {
       ok: false,
-      message: t(
-        'ehs.hiddenDanger.processingSelectRepairTypeRequired'
+      message: $t(
+        'ehs.processingSelectRepairTypeRequired'
       ),
     };
   }
@@ -298,25 +298,25 @@ export const getCreatorWithdrawButtons = workFlowDef => {
 
 /** 后端 operateName 常见英文值 → i18n 键 */
 const WORKFLOW_NAME_I18N_KEY = {
-  initiate: 'ehs.hiddenDanger.workflowBtnInitiate',
-  agree: 'ehs.hiddenDanger.workflowBtnApprove',
-  approval: 'ehs.hiddenDanger.workflowBtnApprove',
-  approve: 'ehs.hiddenDanger.workflowBtnApprove',
-  reject: 'ehs.hiddenDanger.workflowBtnReject',
-  transfer: 'ehs.hiddenDanger.workflowBtnTransfer',
-  revoke: 'ehs.hiddenDanger.workflowBtnRevoke',
-  withdraw: 'ehs.hiddenDanger.workflowBtnRevoke',
-  submit: 'ehs.hiddenDanger.addSubmitReport',
-  submitreport: 'ehs.hiddenDanger.addSubmitReport',
+  initiate: 'ehs.workflowBtnInitiate',
+  agree: 'ehs.workflowBtnApprove',
+  approval: 'ehs.workflowBtnApprove',
+  approve: 'ehs.workflowBtnApprove',
+  reject: 'ehs.workflowBtnReject',
+  transfer: 'ehs.workflowBtnTransfer',
+  revoke: 'ehs.workflowBtnRevoke',
+  withdraw: 'ehs.workflowBtnRevoke',
+  submit: 'ehs.addSubmitReport',
+  submitreport: 'ehs.addSubmitReport',
 };
 
 /** operateVal → i18n 键（operateName 无中文时的兜底） */
 const WORKFLOW_VAL_I18N_KEY = {
-  tongyi: 'ehs.hiddenDanger.workflowBtnApprove',
-  faqi: 'ehs.hiddenDanger.workflowBtnInitiate',
-  tuihui: 'ehs.hiddenDanger.workflowBtnReject',
-  repeal: 'ehs.hiddenDanger.workflowBtnRevoke',
-  weipai: 'ehs.hiddenDanger.workflowBtnTransfer',
+  tongyi: 'ehs.workflowBtnApprove',
+  faqi: 'ehs.workflowBtnInitiate',
+  tuihui: 'ehs.workflowBtnReject',
+  repeal: 'ehs.workflowBtnRevoke',
+  weipai: 'ehs.workflowBtnTransfer',
 };
 
 /**
@@ -333,12 +333,12 @@ export const resolveWorkflowButtonLabel = (button, t) => {
   const normalizedName = name.toLowerCase().replace(/\s+/g, '');
   const nameKey = WORKFLOW_NAME_I18N_KEY[normalizedName];
   if (nameKey && typeof t === 'function') {
-    return t(nameKey);
+    return $t(nameKey);
   }
 
   const valKey = WORKFLOW_VAL_I18N_KEY[val];
   if (valKey && typeof t === 'function') {
-    return t(valKey);
+    return $t(valKey);
   }
 
   return name;
@@ -378,9 +378,9 @@ export const getSubmitReportButtonLabel = btn => {
     /^initiate$/i.test(operateName) ||
     operateName.includes('发起')
   ) {
-    return t('common.save');
+    return $t('common.save');
   }
-  return t('ehs.hiddenDanger.addSubmitReport');
+  return $t('ehs.addSubmitReport');
 };
 
 /** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */

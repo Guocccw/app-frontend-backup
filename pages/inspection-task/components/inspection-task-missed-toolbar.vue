@@ -15,7 +15,7 @@
             <text v-if="checkAll" class="it-missed-check-mark">✓</text>
           </view>
           <text class="it-missed-check-label">{{
-            $t('inspectionTask.selectAll')
+            $t('common.selectAll')
           }}</text>
         </view>
       </view>

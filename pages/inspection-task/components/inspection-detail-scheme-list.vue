@@ -93,7 +93,7 @@
 
             <view v-if="!simpleList && item.guide" class="id-item-guide">
               <text class="id-item-guide-txt">
-                {{ $t('inspectionTask.detail.itemGuide') }}：{{ item.guide }}
+                {{ $t('inspectionTask.detailItemGuide') }}：{{ item.guide }}
               </text>
             </view>
 
@@ -105,7 +105,7 @@
                 <view class="id-abnormal-title-wrap">
                   <view class="id-abnormal-dot" />
                   <text class="id-abnormal-title">
-                    {{ $t('inspectionTask.detail.hazardInfo') }}
+                    {{ $t('inspectionTask.detailHazardInfo') }}
                   </text>
                 </view>
                 <view class="id-treated-check">
@@ -118,7 +118,7 @@
                     >
                   </view>
                   <text class="id-treated-label">
-                    {{ $t('inspectionTask.detail.treatedOnSite') }}
+                    {{ $t('inspectionTask.detailTreatedOnSite') }}
                   </text>
                 </view>
               </view>
@@ -126,7 +126,7 @@
               <template v-if="item.hasHazardContent">
                 <view v-if="item.photoUrls.length" class="id-hazard-row id-hazard-row--photos">
                   <text class="id-hazard-row-label">
-                    {{ $t('inspectionTask.detail.hazardPhotos') }}
+                    {{ $t('inspectionTask.detailHazardPhotos') }}
                   </text>
                   <view class="id-photo-list">
                     <image
@@ -144,7 +144,7 @@
 
                 <view v-if="item.treatDesc" class="id-hazard-row">
                   <text class="id-hazard-row-label">
-                    {{ $t('inspectionTask.detail.hazardRemark') }}
+                    {{ $t('inspectionTask.detailHazardRemark') }}
                   </text>
                   <text class="id-hazard-row-value">{{ item.treatDesc }}</text>
                 </view>
@@ -165,7 +165,7 @@
         <view v-if="showLossEditor" class="id-loss-editor">
           <view class="id-loss-row">
             <text class="id-loss-label">{{
-              $t('inspectionTask.detail.lossExplainerLabel')
+              $t('inspectionTask.detailLossExplainerLabel')
             }}</text>
             <text class="id-loss-value">{{ lossExplainerName(task) }}</text>
           </view>
@@ -184,7 +184,7 @@
     <view v-if="!tasks.length" class="id-empty">
       <u-empty
         mode="list"
-        :text="$t('inspectionTask.detail.emptyItems')"
+        :text="$t('inspectionTask.detailEmptyItems')"
         margin-top="40"
       />
     </view>

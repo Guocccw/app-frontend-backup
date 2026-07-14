@@ -219,7 +219,7 @@ export function useInspectionDetailPage() {
     } catch (error) {
       console.error('[巡检详情] 警告明细加载失败:', error);
       uni.showToast({
-        title: t('inspectionTask.detail.warnLoadFailed'),
+        title: t('inspectionTask.detailWarnLoadFailed'),
         icon: 'none',
       });
     }
@@ -239,7 +239,7 @@ export function useInspectionDetailPage() {
         );
         if (!task?.taskItemList?.length) {
           uni.showToast({
-            title: t('inspectionTask.detail.emptyItems'),
+            title: t('inspectionTask.detailEmptyItems'),
             icon: 'none',
           });
           setTimeout(() => uni.navigateBack(), 1200);
@@ -276,7 +276,7 @@ export function useInspectionDetailPage() {
 
       if (!Array.isArray(tasks) || !tasks.length) {
         uni.showToast({
-          title: t('inspectionTask.detail.emptyItems'),
+          title: t('inspectionTask.detailEmptyItems'),
           icon: 'none',
         });
         // setTimeout(() => uni.navigateBack(), 1200);
@@ -298,7 +298,7 @@ export function useInspectionDetailPage() {
       rawTaskList.value = [];
       summaryView.value = null;
       uni.showToast({
-        title: t('inspectionTask.detail.loadFailed'),
+        title: t('inspectionTask.detailLoadFailed'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);
@@ -345,7 +345,7 @@ export function useInspectionDetailPage() {
 
       if (typeof uni?.createInnerAudioContext !== 'function') {
         uni.showToast({
-          title: t('inspectionTask.detail.audioUnsupported'),
+          title: t('inspectionTask.detailAudioUnsupported'),
           icon: 'none',
         });
         return;
@@ -357,14 +357,14 @@ export function useInspectionDetailPage() {
       audioContext.play();
       audioContext.onError(() => {
         uni.showToast({
-          title: t('inspectionTask.detail.audioPlayFailed'),
+          title: t('inspectionTask.detailAudioPlayFailed'),
           icon: 'none',
         });
       });
     } catch (error) {
       console.error('[巡检详情] 播放录音失败:', error);
       uni.showToast({
-        title: t('inspectionTask.detail.audioPlayFailed'),
+        title: t('inspectionTask.detailAudioPlayFailed'),
         icon: 'none',
       });
     }
@@ -385,7 +385,7 @@ export function useInspectionDetailPage() {
     canSubmit.value = true;
     prefetchOpcValues(rawTaskList.value);
     uni.showToast({
-      title: t('inspectionTask.detail.scanMatched'),
+      title: t('inspectionTask.detailScanMatched'),
       icon: 'none',
     });
   }
@@ -403,7 +403,7 @@ export function useInspectionDetailPage() {
           return;
         }
         uni.showToast({
-          title: t('inspectionTask.detail.scanMismatch'),
+          title: t('inspectionTask.detailScanMismatch'),
           icon: 'none',
         });
       },
@@ -424,7 +424,7 @@ export function useInspectionDetailPage() {
     if (!item?.showWaveformAction) return;
     if (!item?.id) {
       uni.showToast({
-        title: t('inspectionTask.waveform.missingId'),
+        title: t('inspectionTask.waveformMissingId'),
         icon: 'none',
       });
       return;
@@ -436,7 +436,7 @@ export function useInspectionDetailPage() {
       const chartPayload = unwrapApiData(res);
       if (!hasChartData(chartPayload)) {
         uni.showToast({
-          title: t('inspectionTask.waveform.emptyData'),
+          title: t('inspectionTask.waveformEmptyData'),
           icon: 'none',
         });
         return;
@@ -463,7 +463,7 @@ export function useInspectionDetailPage() {
     } catch (error) {
       console.error('[巡检详情] 加载波形频谱失败:', error);
       uni.showToast({
-        title: t('inspectionTask.waveform.loadFailed'),
+        title: t('inspectionTask.waveformLoadFailed'),
         icon: 'none',
       });
     } finally {
@@ -474,7 +474,10 @@ export function useInspectionDetailPage() {
   function openSelectItem(item) {
     const options = getSelectOptions(item);
     if (!options.length) {
-      uni.showToast({ title: '无可选项', icon: 'none' });
+      uni.showToast({
+        title: t('inspectionTask.noSelectOptions'),
+        icon: 'none',
+      });
       return;
     }
     uni.showActionSheet({
@@ -542,7 +545,7 @@ export function useInspectionDetailPage() {
     if (!item) return;
     uni.showModal({
       title: t('common.confirmDelete'),
-      content: t('inspectionTask.detail.confirmDeleteAudio'),
+      content: t('inspectionTask.detailConfirmDeleteAudio'),
       confirmColor: '#1677ff',
       success: res => {
         if (!res.confirm) return;
@@ -599,7 +602,7 @@ export function useInspectionDetailPage() {
       });
     } catch (error) {
       uni.showToast({
-        title: t('inspectionTask.measureCapture.loadFailed'),
+        title: t('inspectionTask.measureCaptureLoadFailed'),
         icon: 'none',
       });
       return;
@@ -636,7 +639,7 @@ export function useInspectionDetailPage() {
     const payload = buildLocalVibraChartPayload(item?.vibra);
     if (!payload || !hasChartData(payload)) {
       uni.showToast({
-        title: t('inspectionTask.waveform.emptyData'),
+        title: t('inspectionTask.waveformEmptyData'),
         icon: 'none',
       });
       return;

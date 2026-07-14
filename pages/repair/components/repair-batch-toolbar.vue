@@ -11,7 +11,7 @@
         <u-icon v-if="checkAll" name="checkmark" size="24rpx" :color="REPAIR_THEME.iconInverse" />
       </view>
       <text class="rp-batch-check-all-txt">{{
-        $t('repair.repairBatchSelectAll')
+        $t('common.selectAll')
       }}</text>
     </view>
     <view v-else class="rp-batch-spacer" />

@@ -19,7 +19,7 @@
 
   <custom-voice-input-popup
     :show="voicePopupShow"
-    :title="$t('ehs.hiddenDanger.voicePopupTitle')"
+    :title="$t('ehs.voicePopupTitle')"
     :initial-text="form.description"
     :max-record-sec="0"
     @close="closeVoicePopup"
