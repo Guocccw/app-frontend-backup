@@ -213,7 +213,7 @@
                 <view
                   v-if="form.audioPath"
                   class="hda-audio"
-                  @click="onAudioTap"
+                  @tap.stop="onAudioTap"
                 >
                   <image
                     class="hda-audio-sound"

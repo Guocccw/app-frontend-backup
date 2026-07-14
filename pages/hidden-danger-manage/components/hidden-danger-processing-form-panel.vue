@@ -75,7 +75,7 @@
               <view
                 v-if="infoData.audioDuration"
                 class="hdr-audio"
-                @click="onAudioTap"
+                @tap.stop="onAudioTap"
               >
                 <view class="hdr-audio-wave">
                   <view

@@ -44,8 +44,12 @@ export function useHiddenDangerInfoPage() {
   const pageStatus = ref('accepted');
   const activeTabKey = ref('detail');
   const recordId = ref('');
-  const audioRecorder = createBugReportAudioRecorder();
   const isAudioPlaying = ref(false);
+  const audioRecorder = createBugReportAudioRecorder({
+    onPlayStateChange: playing => {
+      isAudioPlaying.value = playing;
+    },
+  });
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
   const sectionExpanded = ref(createDefaultSectionExpanded());
   const detailData = ref({});
@@ -122,10 +126,15 @@ export function useHiddenDangerInfoPage() {
   };
 
   const onAudioTap = url => {
-    if (!url) {
+    const src = String(url || '').trim();
+    if (!src) {
+      uni.showToast({
+        title: t('common.voiceInputPlayFailed'),
+        icon: 'none',
+      });
       return;
     }
-    audioRecorder.play(url);
+    audioRecorder.play(src);
   };
 
   onUnmounted(() => {
