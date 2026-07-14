@@ -14,8 +14,8 @@
 
 | 注册方式 | 组件 |
 |----------|------|
-| **easycom**（模板直接写标签） | `custom-nav-bar`、`custom-page-wrapper`、`custom-bottom-popup`、`custom-selector-popup`、`custom-global-modal`、`custom-date-single-picker`、`custom-date-range-picker`、`custom-app-tab-bar`、`custom-voice-input-popup` |
-| **须显式 import** | `app-echart`、`app-page-shell`、`float-image`、`equipment-select-list`、`org-account-picker` |
+| **easycom**（模板直接写标签） | `custom-nav-bar`、`custom-page-wrapper`、`custom-bottom-popup`、`custom-selector-popup`、`custom-global-modal`、`custom-app-tab-bar`、`custom-voice-input-popup` |
+| **须显式 import** | `common/date-picker`、`app-echart`、`app-page-shell`、`float-image`、`equipment-select-list`、`org-account-picker` |
 | **勿在业务页 import** | `dev-status-bar-mock`（由 `custom-nav-bar` 内部挂载） |
 
 `custom-global-modal` 虽可走 easycom，但已在 `App.vue` 全局挂载一次；业务侧通过 `utils/modal.js` 调用，无需再引入组件。
@@ -32,8 +32,7 @@
 | custom-voice-input-popup | [custom-voice-input-popup/README.md](./custom-voice-input-popup/README.md) | 语音录入弹窗（文字 + 录音 + 试听） | 隐患登记 |
 | custom-selector-popup | [custom-selector-popup/README.md](./custom-selector-popup/README.md) | 列表选择弹层（可搜索、触底） | 生产、保养等 |
 | custom-global-modal | [custom-global-modal/README.md](./custom-global-modal/README.md) | 全局确认/信息弹窗 UI | `App.vue` + `modal.js` |
-| custom-date-single-picker | [custom-date-single-picker/README.md](./custom-date-single-picker/README.md) | 单日期/按年/按月选择 | 设备告警 |
-| custom-date-range-picker | [custom-date-range-picker/README.md](./custom-date-range-picker/README.md) | 日期范围选择 | 交接班历史 |
+| common/date-picker | [common/date-picker/README.md](./common/date-picker/README.md) | 单日期、统计粒度、日期范围、日期时间统一入口 | 能源、统计、生产、巡检、维修等 |
 | float-image | [float-image/README.md](./float-image/README.md) | 可拖动悬浮入口图 | 能源模块 |
 | equipment-select-list | [equipment-select-list/README.md](./equipment-select-list/README.md) | 设备选择列表（搜索 + z-paging 分页） | 安环选择设备页 |
 | org-account-picker | [org-account-picker/README.md](./org-account-picker/README.md) | 组织人员选择（部门侧栏 + 搜索 + 单/多选） | 维修、隐患管理等 |
@@ -51,6 +50,7 @@
 | 带搜索的选项列表弹层 | `custom-selector-popup` |
 | 全屏设备选择（编码/名称 + 区域 + 分页） | `equipment-select-list` |
 | 按组织/部门选人员（维修人、负责人等） | `org-account-picker` |
+| 单日期、统计周期、日期范围或日期时间 | `common/date-picker`（必须从公共入口显式导入） |
 | 删除/操作二次确认 | `showConfirmModal` / `showInfoModal`（见 [custom-global-modal](./custom-global-modal/README.md)） |
 | 图表 | `app-echart`（见 `.cursor/skills/app-echart/SKILL.md`） |
 | 列表分页 | `z-paging`（见 `.cursor/skills/z-paging/SKILL.md`） |
