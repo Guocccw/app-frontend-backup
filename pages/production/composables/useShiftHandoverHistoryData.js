@@ -6,6 +6,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { showConfirmModal } from '@/utils/modal.js';
+import { normalizeProductionScopeOptions } from '../utils/production-scope-selector.js';
 
 const DEFAULT_DATE_RANGE_DAYS = 5;
 
@@ -105,12 +106,13 @@ export const useShiftHandoverHistoryData = () => {
 
   const activeTab = ref('stats');
   const loading = ref(false);
+  const treeLoading = ref(false);
+  const treeErrorText = ref('');
   const scrollTop = ref(0);
   const pageQuery = ref({});
   const shiftTree = ref(null);
   const showLinePicker = ref(false);
   const showDatePicker = ref(false);
-  const pickerPath = ref([]);
   const selectedPath = ref([]);
   const selectedAreaNode = ref(null);
   const selectedNodeId = ref('');
@@ -140,16 +142,9 @@ export const useShiftHandoverHistoryData = () => {
   // ─── 派生状态 ───
 
   const activeTabLabel = computed(() => tabs.find(item => item.key === activeTab.value)?.label || '');
-  const selectedPathPrefix = computed(() => selectedPath.value.slice(0, -1).join(' › '));
-  const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value.length - 1] || '');
+  const currentLineLabel = computed(() => selectedPath.value.join(' / '));
   const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
-
-  const currentPickerNodes = computed(() => {
-    if (!shiftTree.value) return [];
-    if (!pickerPath.value.length) return shiftTree.value.children || [];
-    const last = pickerPath.value[pickerPath.value.length - 1];
-    return last?.children || [];
-  });
+  const scopeOptions = computed(() => normalizeProductionScopeOptions(shiftTree.value));
 
   const overviewCards = computed(() => [
     { label: t('system.shiftHandoverShiftTab'), value: countSummary.value.manuNum || 0 },
@@ -531,6 +526,8 @@ export const useShiftHandoverHistoryData = () => {
 
   const loadTree = async () => {
     if (!orgId.value) return;
+    treeLoading.value = true;
+    treeErrorText.value = '';
     try {
       const res = await uni.$API.shiftHandover.getShiftTree(orgId.value);
       if (res?.status === 'success' && res.data) {
@@ -543,9 +540,16 @@ export const useShiftHandoverHistoryData = () => {
         if (selectedNodeId.value && selectedAreaNode.value?.id) return;
         const defaultPath = findFirstLeafPath(shiftTree.value).slice(1);
         if (defaultPath.length) await selectPickerPath(defaultPath, false);
+      } else {
+        shiftTree.value = null;
+        treeErrorText.value = t('system.shiftHandoverLoadTreeFail');
       }
     } catch (error) {
       console.error('[统计与历史] 加载班组排班树失败:', error);
+      shiftTree.value = null;
+      treeErrorText.value = t('system.shiftHandoverLoadTreeFail');
+    } finally {
+      treeLoading.value = false;
     }
   };
 
@@ -593,7 +597,6 @@ export const useShiftHandoverHistoryData = () => {
     selectedNodeType.value = leaf.type || 'AREA';
     selectedAreaNode.value = leaf;
     selectedPath.value = path.map(item => item.name);
-    pickerPath.value = path.slice(0, Math.max(path.length - 1, 0));
     showLinePicker.value = false;
     if (shouldLoad) await loadData();
   };
@@ -602,17 +605,9 @@ export const useShiftHandoverHistoryData = () => {
     showLinePicker.value = true;
   };
 
-  const backToLevel = index => {
-    pickerPath.value = pickerPath.value.slice(0, index + 1);
-  };
-
-  const selectPickerNode = async node => {
-    const nextPath = [...pickerPath.value, node];
-    if (node.children && node.children.length) {
-      pickerPath.value = nextPath;
-      return;
-    }
-    await selectPickerPath(nextPath);
+  const confirmScope = async ({ path }) => {
+    const rawPath = path.map(node => node.raw || node);
+    await selectPickerPath(rawPath);
   };
 
   // ─── 页面操作 ───
@@ -894,11 +889,13 @@ export const useShiftHandoverHistoryData = () => {
     // 状态
     activeTab,
     loading,
+    treeLoading,
+    treeErrorText,
     scrollTop,
     showLinePicker,
     showDatePicker,
-    pickerPath,
     selectedPath,
+    selectedNodeId,
     dateRange,
     indicatorGroups,
 
@@ -907,10 +904,9 @@ export const useShiftHandoverHistoryData = () => {
 
     // 派生状态
     activeTabLabel,
-    selectedPathPrefix,
-    selectedPathCurrent,
+    currentLineLabel,
     datePickerMaxDate,
-    currentPickerNodes,
+    scopeOptions,
     overviewCards,
     currentRecords,
     stopStatBlocks,
@@ -923,8 +919,8 @@ export const useShiftHandoverHistoryData = () => {
     changeDateRange,
     confirmDateRange,
     openLineSelector,
-    backToLevel,
-    selectPickerNode,
+    confirmScope,
+    loadTree,
     handleRecordAction,
     createRecord,
     goWorkbench,
