@@ -1,6 +1,6 @@
 import { ref, computed, nextTick } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
-import { $t } from '@/locale';
 import {
   createDefaultTabs,
   REPAIR_LIST_REFRESH_KEY,
@@ -24,6 +24,7 @@ import {
  * @param {object} batchCtx 批量模式上下文（与 useRepairBatch 共享状态）
  */
 export function useRepairList(orgId, batchCtx) {
+  const { t } = useI18n();
   const searchKeyword = ref('');
   const filterVisible = ref(false);
   const draftStatuses = ref([]);
@@ -161,7 +162,7 @@ export function useRepairList(orgId, batchCtx) {
       });
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
-      uni.showToast({ title: t('device.repairLoadFailed'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairLoadFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);
@@ -262,7 +263,7 @@ export function useRepairList(orgId, batchCtx) {
       url: `/pages/repair/repair-info?${query}`,
       fail: () => {
         uni.showToast({
-          title: t('device.repairDetailPending'),
+          title: t('repair.repairDetailPending'),
           icon: 'none',
         });
       },
@@ -274,7 +275,7 @@ export function useRepairList(orgId, batchCtx) {
       url: '/pages/repair/add-repair',
       fail: () => {
         uni.showToast({
-          title: t('device.repairCreatePending'),
+          title: t('repair.repairCreatePending'),
           icon: 'none',
         });
       },

@@ -184,7 +184,7 @@ export function useRepairPendingAcceptPage() {
     try {
       await submitRepairWorkflow({ button, comment, task: taskDetail.value });
       finishWorkflowSuccess(
-        button.operateName || t('repair.repairTaskSaveSuccess')
+        button.operateName || t('common.saveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);

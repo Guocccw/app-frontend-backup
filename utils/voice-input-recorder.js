@@ -142,7 +142,7 @@ function createUniRecorderBackend({
       resetRecordTiming();
       onError(err);
       uni.showToast({
-        title: $t('common.voiceInput.recordFailed'),
+        title: $t('common.voiceInputRecordFailed'),
         icon: 'none',
       });
     });
@@ -219,7 +219,7 @@ function createH5RecorderBackend({
       }
       if (!canUseH5Recorder()) {
         uni.showToast({
-          title: $t('common.voiceInput.notSupported'),
+          title: $t('common.voiceInputNotSupported'),
           icon: 'none',
         });
         onError(new Error('h5 recorder unsupported'));
@@ -272,7 +272,7 @@ function createH5RecorderBackend({
           mediaRecorder = null;
           onError(event);
           uni.showToast({
-            title: $t('common.voiceInput.recordFailed'),
+            title: $t('common.voiceInputRecordFailed'),
             icon: 'none',
           });
         };
@@ -291,7 +291,7 @@ function createH5RecorderBackend({
         cleanupStream();
         onError(error);
         uni.showToast({
-          title: $t('common.voiceInput.micDenied'),
+          title: $t('common.voiceInputMicDenied'),
           icon: 'none',
         });
       }
@@ -443,7 +443,7 @@ function createUniPlayerBackend({ onPlayStateChange }) {
     resetPlaybackState();
     onPlayStateChange(false);
     uni.showToast({
-      title: $t('common.voiceInput.playFailed'),
+      title: $t('common.voiceInputPlayFailed'),
       icon: 'none',
     });
   };
@@ -650,7 +650,7 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
       playing = false;
       onPlayStateChange(false);
       uni.showToast({
-        title: $t('common.voiceInput.playFailed'),
+        title: $t('common.voiceInputPlayFailed'),
         icon: 'none',
       });
     });
@@ -683,7 +683,7 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
           playing = false;
           onPlayStateChange(false);
           uni.showToast({
-            title: $t('common.voiceInput.playFailed'),
+            title: $t('common.voiceInputPlayFailed'),
             icon: 'none',
           });
         });
@@ -775,7 +775,7 @@ export function createVoiceInputRecorder(options = {}) {
     }
     if (!useUniRecorder && !canUseH5Recorder()) {
       uni.showToast({
-        title: $t('common.voiceInput.notSupported'),
+        title: $t('common.voiceInputNotSupported'),
         icon: 'none',
       });
       return;
