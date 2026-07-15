@@ -113,14 +113,10 @@
 .hd-header {
   flex-shrink: 0;
   position: relative;
-  padding-bottom: 150rpx;
+  z-index: 2;
   width: 100%;
-  background: linear-gradient(
-    188deg,
-    lighten($mainColor, 8%) -2.12%,
-    rgba($mainColor, 0.35) 43.58%,
-    transparent 83.03%
-  );
+  /* 顶部透出整页淡蓝背景，与设备维修列表一致 */
+  background: transparent;
 
   &--filter-open {
     z-index: 90;
