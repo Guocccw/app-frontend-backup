@@ -17,15 +17,15 @@
     <view class="list-card app-energy-list-item" v-for="(item, index) in listData" :key="index">
       <view class="list-header">
         <text class="list-title">{{ item.name }}</text>
-        <text class="list-unit">{{ item.unit || $t('energy.unit') }}</text>
+        <text class="list-unit">{{ item.unit || '--' }}</text>
       </view>
 
       <view class="list-rate-row">
-        <image class="rate-icon"
-          :src="item.isUp ? '/static/image/home-energy/energy-trend-up.svg' : '/static/image/home-energy/energy-trend-down.svg'"
+        <image v-if="item.trend?.icon" class="rate-icon"
+          :src="item.trend.icon"
           mode="aspectFit" />
-        <text :class="['rate-val', item.isUp ? 'up' : 'down']">
-          {{ item.rate }}%
+        <text :class="['rate-val', `is-${item.trend?.tone || 'neutral'}`]">
+          {{ item.trend?.text || '--' }}
         </text>
         <text class="rate-label">{{ $t('energy.ringGrowth') }}</text>
       </view>
@@ -185,12 +185,16 @@ defineExpose({ refreshPie });
     color: #666;
   }
 
-  .up {
-    color: #EB5344;
+  .is-success {
+    color: #3DC99C;
   }
 
-  .down {
-    color: #10B981;
+  .is-danger {
+    color: #FA5454;
+  }
+
+  .is-neutral {
+    color: #3A9BFF;
   }
 }
 

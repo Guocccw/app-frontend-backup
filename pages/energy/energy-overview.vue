@@ -16,34 +16,34 @@
     </template>
 
     <!-- 模块一：企业能耗趋势 -->
-    <energy-card :title="$t('energy.enterpriseEnergyTrend') + ' (kW·h/t)'" class="trend-card">
+    <energy-card :title="$t('energy.enterpriseEnergyTrend')" class="trend-card">
       <view class="kpi-row">
         <view class="kpi-box kpi-box-current">
           <text class="kpi-label">{{ $t('energy.currentPeriod') }}</text>
           <text class="kpi-val kpi-val-current">{{ kpiData.current || '-' }}</text>
         </view>
-        <view class="kpi-box kpi-box-compare">
+        <view class="kpi-box kpi-box-current">
           <text class="kpi-label">{{ $t('energy.previousPeriod') }}</text>
           <view class="val-group">
             <text class="kpi-val">{{ kpiData.previous || '-' }}</text>
-            <text :class="['kpi-rate', kpiData.previousRate >= 0 ? 'up' : 'down']">
-              {{ kpiData.previousRate >= 0 ? '+' : '' }}{{ kpiData.previousRate || '-' }}%
+            <text :class="['kpi-rate', `is-${previousTrend.tone}`]">
+              {{ previousTrend.text }}
             </text>
           </view>
         </view>
-        <view class="kpi-box kpi-box-compare">
+        <view class="kpi-box kpi-box-current">
           <text class="kpi-label">{{ $t('energy.samePeriodLastYear') }}</text>
           <view class="val-group">
             <text class="kpi-val">{{ kpiData.yearOneYear || '-' }}</text>
-            <text :class="['kpi-rate', kpiData.yearRate >= 0 ? 'up' : 'down']">
-              {{ kpiData.yearRate >= 0 ? '+' : '' }}{{ kpiData.yearRate || '-' }}%
+            <text :class="['kpi-rate', `is-${yearTrend.tone}`]">
+              {{ yearTrend.text }}
             </text>
           </view>
         </view>
       </view>
 
       <view class="chart-header">
-        <text class="chart-title">{{ $t('energy.electricityConsumption') }}</text>
+        <text class="chart-title">{{ trendMetricTitle }}</text>
         <view class="chart-tools">
           <view v-for="(medium, idx) in mediumList" :key="idx"
             :class="['tool-icon', currentMediumId === medium.id ? 'active' : '']" @click="onMediumChange(medium)">
@@ -53,7 +53,11 @@
       </view>
 
       <view class="chart-container">
-        <app-echart :option="trendChartOption"></app-echart>
+        <app-echart
+          :option="trendChartOption"
+          data-cursor
+          @chart-data-change="onTrendDataChange"
+        ></app-echart>
       </view>
     </energy-card>
 
@@ -90,8 +94,21 @@ import AppEchart from '@/components/app-echart/app-echart.vue';
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyOverviewStructureCard from './components/EnergyOverviewStructureCard.vue';
-import { createTrendOption, createPieOption } from './composables/useEnergyOverviewCharts.js';
-import { formatAxisLabel, generateXAxisData, getMediumIcon } from './utils/energy-overview.js';
+import {
+  createTrendOption,
+  createPieOption,
+  ENERGY_LIMIT_ALARM_COLOR,
+  ENERGY_TREND_BAR_COLOR
+} from './composables/useEnergyOverviewCharts.js';
+import {
+  calculateEnergyChangeRate,
+  formatAxisLabel,
+  generateXAxisData,
+  getMediumIcon,
+  isEnergyValueOutsideLimit,
+  normalizeEnergyLimit,
+  resolveEnergyTrend
+} from './utils/energy-overview.js';
 import { normalizeEnergyLineOptions } from './utils/energy-scope-selector.js';
 
 const { t } = useI18n();
@@ -130,10 +147,29 @@ const pickerTypeMap = ['day', 'week', 'month', 'year'];
 const kpiData = reactive({
   current: 0,
   previous: 0,
-  previousRate: 0,
+  previousRate: null,
   yearOneYear: 0,
-  yearRate: 0
+  yearRate: null
 });
+
+const overviewMetric = reactive({
+  name: '',
+  unit: '',
+  direction: 'BACKWARD'
+});
+
+const trendMetricTitle = computed(() => {
+  const name = overviewMetric.name || t('energy.electricityConsumption');
+  return overviewMetric.unit ? `${name} (${overviewMetric.unit})` : name;
+});
+const previousTrend = computed(() => resolveEnergyTrend(
+  kpiData.previousRate,
+  overviewMetric.direction
+));
+const yearTrend = computed(() => resolveEnergyTrend(
+  kpiData.yearRate,
+  overviewMetric.direction
+));
 
 const listData = reactive([]);
 
@@ -141,6 +177,7 @@ const listData = reactive([]);
 const structureCardRef = ref(null);
 const trendOption = createTrendOption();
 const trendChartOption = ref({});  // 初始为空，不渲染图表，等数据到达后再设置
+const trendPointList = ref([]);
 const pieOption = createPieOption();
 
 const goBack = () => { uni.navigateBack(); };
@@ -182,6 +219,18 @@ const loadMediumList = async () => {
   }
 };
 
+const updateKpiData = (values = {}) => {
+  const current = Number(values.current) || 0;
+  const previous = Number(values.previous) || 0;
+  const yearOneYear = Number(values.yearOneYear) || 0;
+
+  kpiData.current = Number(current.toFixed(2));
+  kpiData.previous = Number(previous.toFixed(2));
+  kpiData.yearOneYear = Number(yearOneYear.toFixed(2));
+  kpiData.previousRate = calculateEnergyChangeRate(current, previous);
+  kpiData.yearRate = calculateEnergyChangeRate(current, yearOneYear);
+};
+
 // 加载能源概览数据
 const loadEnergyOverview = async () => {
   try {
@@ -198,27 +247,13 @@ const loadEnergyOverview = async () => {
 
     const res = await uni.$API.energy.getEnergyOverview(params);
     const data = res?.data || {};
+    const whole = data.whole || {};
 
-    kpiData.current = 0;
-    kpiData.previous = 0;
-    kpiData.previousRate = 0;
-    kpiData.yearOneYear = 0;
-    kpiData.yearRate = 0;
-    if (data.whole && data.whole.total) {
-      const total = data.whole.total;
-      const current = Number(total.current) || 0;
-      const previous = Number(total.previous) || 0;
-      const yearOneYear = Number(total.yearOneYear) || 0;
-      kpiData.current = Number(current.toFixed(2));
-      kpiData.previous = Number(previous.toFixed(2));
-      kpiData.yearOneYear = Number(yearOneYear.toFixed(2));
-      if (previous !== 0) {
-        kpiData.previousRate = Number((((current - previous) / previous) * 100).toFixed(2));
-      }
-      if (yearOneYear !== 0) {
-        kpiData.yearRate = Number((((current - yearOneYear) / yearOneYear) * 100).toFixed(2));
-      }
-    }
+    overviewMetric.name = whole.name || '';
+    overviewMetric.unit = whole.unit || '';
+    overviewMetric.direction = whole.direction || 'BACKWARD';
+
+    updateKpiData(whole.total);
 
     updateChartData(data);
     updateListAndPie(data.parts);
@@ -229,22 +264,64 @@ const loadEnergyOverview = async () => {
 
 // 更新趋势图数据
 const updateChartData = (data) => {
-  if (data.whole && data.whole.list && data.whole.list.length > 0) {
-    trendOption.xAxis.data = data.whole.list.map(item => {
-      return formatAxisLabel(new Date(item.gathertime), sourceSpanCode.value);
+  const whole = data.whole || {};
+  const upperLimit = normalizeEnergyLimit(whole.upperLimit);
+  const lowerLimit = normalizeEnergyLimit(whole.lowerLimit);
+  const trendList = Array.isArray(whole.list) ? whole.list : [];
+
+  trendOption.series[0].markLine.data = [
+    ...(upperLimit !== null
+      ? [{ yAxis: upperLimit }]
+      : []),
+    ...(lowerLimit !== null
+      ? [{ yAxis: lowerLimit }]
+      : [])
+  ];
+
+  if (trendList.length > 0) {
+    trendPointList.value = trendList.map(item => item.value || {});
+    trendOption.xAxis.data = trendList.map((item, index) => {
+      const date = new Date(item.gathertime);
+      return formatAxisLabel(date, sourceSpanCode.value) || String(index + 1);
     });
-    trendOption.series[0].data = data.whole.list.map(item =>
-      Number((Number(item.value?.current) || 0).toFixed(2))
-    );
-    trendOption.series[1].data = data.whole.list.map(item =>
-      Number((Number(item.value?.previous) || 0).toFixed(2))
+    trendOption.series[0].data = trendPointList.value.map(item => {
+      const hasValue = item.current !== null
+        && item.current !== undefined
+        && String(item.current).trim() !== ''
+        && Number.isFinite(Number(item.current));
+      const value = hasValue ? Number(Number(item.current).toFixed(2)) : 0;
+      const isAlarm = hasValue && isEnergyValueOutsideLimit(
+        value,
+        upperLimit,
+        lowerLimit
+      );
+
+      return {
+        value,
+        itemStyle: {
+          color: isAlarm ? ENERGY_LIMIT_ALARM_COLOR : ENERGY_TREND_BAR_COLOR,
+          borderRadius: [4, 4, 0, 0]
+        }
+      };
+    });
+    trendOption.series[1].data = trendPointList.value.map(item =>
+      Number((Number(item.previous) || 0).toFixed(2))
     );
   } else {
-    trendOption.xAxis.data = generateXAxisData(sourceSpanCode.value);
+    trendPointList.value = [];
+    trendOption.xAxis.data = generateXAxisData(sourceSpanCode.value, currentDatetime.value);
     trendOption.series[0].data = [];
     trendOption.series[1].data = [];
   }
   refreshTrendChart();
+};
+
+// 手指滑动时按横轴索引读取该点数据，直接覆盖顶部 KPI 卡片。
+const onTrendDataChange = ({ dataIndex }) => {
+  if (!Number.isInteger(dataIndex)) return;
+  const pointData = trendPointList.value[dataIndex];
+  if (!pointData) return;
+  updateKpiData(pointData);
 };
 
 // 更新列表与饼图
@@ -253,11 +330,12 @@ const updateListAndPie = (parts) => {
   listData.splice(0, listData.length, ...rows.map(item => {
     const current = Number(item.partData?.current) || 0;
     const previous = Number(item.partData?.previous) || 0;
+    const rate = calculateEnergyChangeRate(current, previous);
     const maxVal = Math.max(current, previous, 1);
     return {
       name: item.partName,
-      rate: previous !== 0 ? Number((((current - previous) / previous) * 100).toFixed(2)) : 0,
-      isUp: current > previous,
+      rate,
+      trend: resolveEnergyTrend(rate, item.direction),
       current: Number(current.toFixed(2)),
       prev: Number(previous.toFixed(2)),
       currentPercent: (current / maxVal * 100).toFixed(0),
@@ -399,12 +477,16 @@ onReady(() => {
 .kpi-rate {
   font-size: 24rpx;
 
-  &.up {
-    color: #FC584E;
+  &.is-success {
+    color: #3DC99C;
   }
 
-  &.down {
-    color: #10B981;
+  &.is-danger {
+    color: #FA5454;
+  }
+
+  &.is-neutral {
+    color: #3A9BFF;
   }
 }
 

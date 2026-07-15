@@ -3,6 +3,8 @@
  */
 
 export const ENERGY_STRUCTURE_COLORS = ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'];
+export const ENERGY_TREND_BAR_COLOR = '#3A8DFE';
+export const ENERGY_LIMIT_ALARM_COLOR = '#FA5454';
 
 /**
  * 创建趋势图初始配置（柱线组合）
@@ -28,7 +30,21 @@ export function createTrendOption() {
         name: '本期',
         type: 'bar',
         barWidth: 8,
-        itemStyle: { color: '#3A8DFE', borderRadius: [4, 4, 0, 0] },
+        itemStyle: { color: ENERGY_TREND_BAR_COLOR, borderRadius: [4, 4, 0, 0] },
+        markLine: {
+          silent: true,
+          symbol: ['none', 'none'],
+          precision: 2,
+          lineStyle: { color: ENERGY_LIMIT_ALARM_COLOR, width: 1 },
+          label: {
+            show: true,
+            color: ENERGY_LIMIT_ALARM_COLOR,
+            position: 'insideEndTop',
+            fontSize: 10,
+            formatter: '{c}'
+          },
+          data: []
+        },
         data: []
       },
       {

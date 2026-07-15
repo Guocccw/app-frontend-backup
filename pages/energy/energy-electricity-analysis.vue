@@ -148,7 +148,8 @@ const analysisData = reactive({
   electricitySum: 0,
   totalPowerRate: 0,
   avgPowerRate: 0,
-  powerRateChange: []
+  powerRateChange: [],
+  electricityTrend: []
 });
 const drillingData = reactive({
   times: [],
@@ -177,15 +178,28 @@ const dateRangeText = computed(() => {
   return `${formatShortDate(startDate.value)} - ${formatShortDate(endDate.value)}`;
 });
 
+const toFiniteNumber = (value, fallback = 0) => {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
+
 const statsCards = computed(() => {
   const trendRows = drillingData.electricTrendDataList || [];
-  const maxKwh = trendRows.length ? Math.max(...trendRows.map(item => Number(item.maxKwh) || 0)) : 0;
-  const minKwh = trendRows.length ? Math.min(...trendRows.map(item => Number(item.minKwh) || 0)) : 0;
-  const avgKwh = Number(analysisData.avgPowerRate) || (
+  const trendSummary = analysisData.electricityTrend?.[0]?.data || {};
+  const drillingMaxKwh = trendRows.length ? Math.max(...trendRows.map(item => toFiniteNumber(item.maxKwh))) : 0;
+  const drillingMinKwh = trendRows.length ? Math.min(...trendRows.map(item => toFiniteNumber(item.minKwh))) : 0;
+  const drillingAvgKwh = (
     trendRows.length
-      ? trendRows.reduce((sum, item) => sum + (Number(item.avgKwh) || 0), 0) / trendRows.length
+      ? trendRows.reduce((sum, item) => sum + toFiniteNumber(item.avgKwh), 0) / trendRows.length
       : 0
   );
+  const avgKwh = toFiniteNumber(
+    trendSummary.avgKwh,
+    toFiniteNumber(analysisData.avgPowerRate) || drillingAvgKwh
+  );
+  const maxKwh = toFiniteNumber(trendSummary.maxKwh, drillingMaxKwh);
+  const minKwh = toFiniteNumber(trendSummary.minKwh, drillingMinKwh);
 
   return [
     { label: t('energy.electricityTotalPower'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
@@ -262,6 +276,7 @@ const loadData = async () => {
     analysisData.totalPowerRate = Number(summary.totalPowerRate) || 0;
     analysisData.avgPowerRate = Number(summary.avgPowerRate) || 0;
     analysisData.powerRateChange = Array.isArray(summary.powerRateChange) ? summary.powerRateChange : [];
+    analysisData.electricityTrend = Array.isArray(summary.electricityTrend) ? summary.electricityTrend : [];
 
     const drilling = drillingRes?.data || {};
     drillingData.times = Array.isArray(drilling.times) ? drilling.times : [];

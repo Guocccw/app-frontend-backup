@@ -64,7 +64,7 @@ export const buildPeakValleyQueryParams = ({
     startTime = new Date(
       now.getFullYear(),
       now.getMonth(),
-      now.getDate() - 6,
+      now.getDate(),
       0,
       0,
       0
@@ -81,6 +81,19 @@ export const buildPeakValleyQueryParams = ({
     endDate: endTime.getTime(),
   };
 };
+
+export const buildElectricityCountQueryParams = ({
+  currentObjId,
+  currentDatetime,
+  sourceSpanCode,
+  orgId,
+}) => ({
+  nodeType: 'AREA',
+  nodeDataId: currentObjId,
+  orgId,
+  datetime: currentDatetime,
+  gran: sourceSpanCode === 'DAY' ? ['DAY', 'MONTH'] : ['MONTH', 'YEAR'],
+});
 
 export const applyElectCostData = (target, rootNode) => {
   const data = rootNode?.data || {};
@@ -100,27 +113,31 @@ export const applyElectCostData = (target, rootNode) => {
   return data;
 };
 
-export const buildStatsCardsFromRoot = ({ data, activeTab, t }) => {
-  if (activeTab === 0) {
+export const buildStatsCardsFromElectricityCount = ({
+  data,
+  sourceSpanCode,
+  t,
+}) => {
+  if (sourceSpanCode === 'DAY') {
     return [
       {
-        label: t('energy.peakValleyTotalPower'),
-        value: formatNumber(data.totalKwh || 0),
+        label: t('energy.peakValleyYesterdayPower'),
+        value: formatNumber(data?.DAY?.last),
         unit: 'kWh',
       },
       {
-        label: t('energy.peakValleyTotalCost'),
-        value: formatNumber(data.totalExpense || 0),
+        label: t('energy.peakValleyYesterdayCost'),
+        value: formatNumber(data?.DAY?.lastPowerRate),
         unit: '元',
       },
       {
-        label: t('energy.peakValleyPeakPower'),
-        value: formatNumber(data.ftotalKwh || 0),
+        label: t('energy.peakValleyMonthPower'),
+        value: formatNumber(data?.MONTH?.this),
         unit: 'kWh',
       },
       {
-        label: t('energy.peakValleyPeakCost'),
-        value: formatNumber(data.ftotalExpense || 0),
+        label: t('energy.peakValleyMonthCost'),
+        value: formatNumber(data?.MONTH?.thisPowerRate),
         unit: '元',
       },
     ];
@@ -128,23 +145,23 @@ export const buildStatsCardsFromRoot = ({ data, activeTab, t }) => {
 
   return [
     {
-      label: t('energy.peakValleyTotalPower'),
-      value: formatNumber(data.totalKwh || 0),
+      label: t('energy.peakValleyLastMonthPower'),
+      value: formatNumber(data?.MONTH?.last),
       unit: 'kWh',
     },
     {
-      label: t('energy.peakValleyTotalCost'),
-      value: formatNumber(data.totalExpense || 0),
+      label: t('energy.peakValleyLastMonthCost'),
+      value: formatNumber(data?.MONTH?.lastPowerRate),
       unit: '元',
     },
     {
-      label: t('energy.peakValleyValleyPower'),
-      value: formatNumber(data.gtotalKwh || 0),
+      label: t('energy.peakValleyYearPower'),
+      value: formatNumber(data?.YEAR?.this),
       unit: 'kWh',
     },
     {
-      label: t('energy.peakValleyValleyCost'),
-      value: formatNumber(data.gtotalExpense || 0),
+      label: t('energy.peakValleyYearCost'),
+      value: formatNumber(data?.YEAR?.thisPowerRate),
       unit: '元',
     },
   ];

@@ -97,7 +97,6 @@ const {
 } = useEnergyPeakValleyData({
   t,
   orgId,
-  activeTab,
   currentDatetime,
   sourceSpanCode,
   charts: chartActions,
