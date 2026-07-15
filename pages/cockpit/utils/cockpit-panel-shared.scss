@@ -1,3 +1,5 @@
+@import './cockpit-tokens.scss';
+
 // 驾驶舱模块通用面板壳：渐变/白底两种外框 + 标题区，内容区由插槽注入
 .ck-panel-card {
   position: relative;

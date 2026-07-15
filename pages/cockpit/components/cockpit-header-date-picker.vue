@@ -9,18 +9,19 @@
     <u-icon name="arrow-down" size="24rpx" color="#666666" />
   </view>
 
-  <u-datetime-picker
-    :show="pickerShow"
+  <app-date-time-picker
+    v-model:show="pickerShow"
     v-model="pickerValue"
     mode="date"
+    value-type="timestamp"
+    :max-date="Date.now()"
     @confirm="onPickerConfirm"
-    @cancel="pickerShow = false"
-    @close="pickerShow = false"
   />
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
+import { AppDateTimePicker } from '@/components/common/date-picker';
 import {
   COCKPIT_DEFAULT_DATE,
   formatCockpitDate,

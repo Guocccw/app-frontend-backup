@@ -2,10 +2,11 @@
   <app-page-shell :title="$t('energy.peakValleySharpPeakFlat')" page-class="app-energy-page"
     header-class="app-energy-page__header" nav-tint-color="#2F2F2F" nav-title-align="left" @back="goBack">
     <template #nav-right>
-      <view class="peak-line-trigger" @tap="showLinePicker = true">
-        <text class="peak-line-trigger__text">{{ currentLineName || $t('energy.selectProductionLine') }}</text>
-        <image class="peak-line-trigger__arrow" src="/static/image/common/down-arrow.png" mode="aspectFit" />
-      </view>
+      <custom-scope-trigger
+        :text="currentLineName"
+        :placeholder="$t('common.selectProductionLine')"
+        @click="showLinePicker = true"
+      />
     </template>
 
     <template #header>
@@ -16,15 +17,30 @@
 
     <energy-peak-valley-summary-card ref="summaryCardRef" :elect-cost-data="electCostData" :stats-cards="statsCards"
       :format-number="formatNumber" />
-    <energy-peak-valley-charts-card ref="chartsCardRef" />
+    <energy-peak-valley-charts-card
+      ref="chartsCardRef"
+      :electric-detail="electricDetail"
+      :format-number="formatNumber"
+    />
     <energy-peak-valley-rank-card :price-rank-list="priceRankList" :format-number="formatNumber" />
 
     <!-- 产线选择器 -->
-    <u-picker :show="showLinePicker" :columns="lineColumns" @confirm="onLineConfirm" @cancel="showLinePicker = false" />
+    <custom-scope-picker
+      v-model:show="showLinePicker"
+      :title="$t('common.selectProductionLine')"
+      :options="lineOptions"
+      :selected-id="currentObjId"
+      :loading="lineLoading"
+      :error-text="lineErrorText"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="onLineConfirm"
+      @retry="loadLineList"
+    />
 
     <!-- 日期选择器 -->
-    <u-picker :key="pickerKey" :show="showDatePicker" :columns="dateColumns" :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <app-date-single-picker v-model:show="showDatePicker" :type="activePickerType"
+      :allowed-types="[activePickerType]" :model-value="currentDatetime || Date.now()"
+      @confirm="onDateConfirm" />
 
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
@@ -36,6 +52,7 @@ import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue';
 import { userInfoStore } from '@/stores/user';
+import { AppDateSinglePicker, formatDatePickerDisplay } from '@/components/common/date-picker';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import EnergyFilterBar from './components/EnergyFilterBar.vue';
@@ -44,11 +61,6 @@ import EnergyPeakValleyRankCard from './components/EnergyPeakValleyRankCard.vue'
 import EnergyPeakValleySummaryCard from './components/EnergyPeakValleySummaryCard.vue';
 import { useEnergyPeakValleyCharts } from './composables/useEnergyPeakValleyCharts.js';
 import { useEnergyPeakValleyData } from './composables/useEnergyPeakValleyData.js';
-import {
-  buildEnergyDatePickerState,
-  formatEnergyDisplayDate,
-  parseEnergyPickerDate,
-} from '@/utils/energy-date-picker.js';
 import { formatNumber } from './utils/energy-peak-valley.js';
 const { t } = useI18n();
 
@@ -57,8 +69,6 @@ const orgId = computed(() => userStore.userInfo?.currentOrgId || '');
 
 const showLinePicker = ref(false);
 const showDatePicker = ref(false);
-const pickerKey = ref(0);
-const dateDefaultIndex = ref([0, 0, 0]);
 const summaryCardRef = ref(null);
 const chartsCardRef = ref(null);
 const currentDate = ref('');
@@ -70,21 +80,13 @@ const activePickerType = computed(() =>
   activeTab.value === 0 ? 'day' : 'month'
 );
 
-// 日期选择器列数据
-const dateColumns = computed(() => {
-  const pickerState = buildEnergyDatePickerState(
-    activePickerType.value,
-    new Date(currentDatetime.value || Date.now())
-  );
-  dateDefaultIndex.value = pickerState.defaultIndex;
-  return pickerState.columns;
-});
-
 const chartActions = {};
 const {
   currentLineName,
   currentObjId,
-  lineColumns,
+  lineOptions,
+  lineLoading,
+  lineErrorText,
   electCostData,
   electricDetail,
   statsCards,
@@ -95,13 +97,13 @@ const {
 } = useEnergyPeakValleyData({
   t,
   orgId,
-  activeTab,
   currentDatetime,
   sourceSpanCode,
   charts: chartActions,
 });
 
 const charts = useEnergyPeakValleyCharts({
+  t,
   electCostData,
   electricDetail,
   sourceSpanCode,
@@ -118,7 +120,7 @@ const goBack = () => {
 const setDefaultDate = () => {
   const now = new Date();
   currentDatetime.value = now.getTime();
-  currentDate.value = formatEnergyDisplayDate(
+  currentDate.value = formatDatePickerDisplay(
     now.getTime(),
     activePickerType.value
   );
@@ -127,12 +129,10 @@ const setDefaultDate = () => {
 // 产线选择确认
 const onLineConfirm = e => {
   confirmLine(e);
-  showLinePicker.value = false;
 };
 
 // 日期选择确认
-const onDateConfirm = e => {
-  const selectedDate = parseEnergyPickerDate(activePickerType.value, e.value);
+const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
     uni.showToast({
       title: t('energy.compareInvalidDate'),
@@ -151,7 +151,7 @@ const onDateConfirm = e => {
 // 更新日期显示
 const updateDateDisplay = () => {
   if (!currentDatetime.value || isNaN(currentDatetime.value)) return;
-  currentDate.value = formatEnergyDisplayDate(
+  currentDate.value = formatDatePickerDisplay(
     currentDatetime.value,
     activePickerType.value
   );
@@ -162,7 +162,6 @@ const onTimeTabChange = index => {
   activeTab.value = index;
   const spanCodes = ['DAY', 'MONTH'];
   sourceSpanCode.value = spanCodes[index];
-  pickerKey.value++;
   updateDateDisplay();
   loadData();
 };
@@ -191,25 +190,4 @@ onReady(() => {
 });
 </script>
 
-<style scoped lang="scss">
-.peak-line-trigger {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  height: 64rpx;
-  color: #2F2F2F;
-  font-size: 30rpx;
-}
-
-.peak-line-trigger__text {
-  max-width: 240rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.peak-line-trigger__arrow {
-  width: 28rpx;
-  height: 28rpx;
-}
-</style>
+<style scoped lang="scss"></style>

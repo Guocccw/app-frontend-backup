@@ -7,10 +7,11 @@
     @back="goBack"
   >
     <template #nav-right>
-      <view class="nav-selector" @click="showDeptPicker = true">
-        <text class="nav-selector__text">{{ currentDeptName || $t('energy.classRawMaterial') }}</text>
-        <text class="nav-selector__arrow">⌄</text>
-      </view>
+      <custom-scope-trigger
+        :text="currentScopeName"
+        :placeholder="$t('common.selectProductionScope')"
+        @click="showScopePicker = true"
+      />
     </template>
 
     <template #header>
@@ -59,8 +60,19 @@
     <EnergyClassPodiumCard :ranking-data="rankingData" />
     <EnergyClassTableCard :table-data="tableData" />
 
-    <u-picker :show="showDeptPicker" :columns="deptColumns" @confirm="onDeptConfirm" @cancel="showDeptPicker = false" />
-    <u-picker :show="showDatePicker" :columns="dateColumns" @confirm="onDateConfirm" @cancel="showDatePicker = false" />
+    <custom-scope-picker
+      v-model:show="showScopePicker"
+      :title="$t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="currentScopeId"
+      :loading="scopeLoading"
+      :error-text="scopeErrorText"
+      :search-placeholder="$t('common.searchProductionScope')"
+      @confirm="onScopeConfirm"
+      @retry="loadAreaTree"
+    />
+    <app-date-single-picker v-model:show="showDatePicker" type="month" :allowed-types="['month']"
+      :model-value="pickerDate" @confirm="onDateConfirm" />
 
     <float-image @click="onFloatImageClick" />
   </app-page-shell>
@@ -70,6 +82,7 @@
 import { useI18n } from 'vue-i18n';
 import { ref, computed } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
+import { AppDateSinglePicker, formatDateValue } from '@/components/common/date-picker';
 import FloatImage from '@/components/float-image/float-image.vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
@@ -77,24 +90,25 @@ import EnergyFilterBar from './components/EnergyFilterBar.vue';
 import EnergyCard from './components/EnergyCard.vue';
 import EnergyClassPodiumCard from './components/EnergyClassPodiumCard.vue';
 import EnergyClassTableCard from './components/EnergyClassTableCard.vue';
-import { buildEnergyDatePickerState } from '@/utils/energy-date-picker.js';
 import { loadAreaTreeData, fetchTeamPerformance } from './composables/useEnergyClassData.js';
+import { normalizeEnergyLineOptions } from './utils/energy-scope-selector.js';
 
 const { t } = useI18n();
 const userStore = userInfoStore();
 
 const goBack = () => { uni.navigateBack(); };
 
-const showDeptPicker = ref(false);
+const showScopePicker = ref(false);
 const showDatePicker = ref(false);
-const currentDeptName = ref('');
-const currentDeptId = ref('');
+const currentScopeName = ref('');
+const currentScopeId = ref('');
+const scopeLoading = ref(false);
+const scopeErrorText = ref('');
 const currentDate = ref('');
 const activeTab = ref(1);
 const timeTabs = computed(() => [t('energy.classTabDay'), t('energy.classTabMonth')]);
-const deptColumns = ref([[]]);
-const dateColumns = ref([[], []]);
 const areaList = ref([]);
+const scopeOptions = computed(() => normalizeEnergyLineOptions(areaList.value));
 const dateRangeType = ref('month');
 const tableData = ref([]);
 const currentProjectIndex = ref(0);
@@ -104,6 +118,7 @@ const selectedDateInfo = ref({
   year: new Date().getFullYear(),
   month: new Date().getMonth() + 1
 });
+const pickerDate = computed(() => new Date(selectedDateInfo.value.year, selectedDateInfo.value.month - 1, 1));
 
 const currentProjectName = computed(() => {
   if (tableData.value.length > 0) {
@@ -145,23 +160,32 @@ const updateChart = (data) => {
 };
 
 const loadAreaTree = async () => {
+  scopeLoading.value = true;
+  scopeErrorText.value = '';
   try {
     const areas = await loadAreaTreeData();
-    if (areas.length > 0) {
-      areaList.value = areas;
-      deptColumns.value = [areas.map(a => a.name)];
-      currentDeptName.value = areas[0].name;
-      currentDeptId.value = areas[0].id;
+    areaList.value = areas;
+    const firstScope = normalizeEnergyLineOptions(areas)[0];
+    if (firstScope) {
+      currentScopeName.value = firstScope.name;
+      currentScopeId.value = firstScope.id;
+    } else {
+      currentScopeName.value = '';
+      currentScopeId.value = '';
     }
   } catch (error) {
     console.error('[班组绩效] 加载区域设备树失败:', error);
+    areaList.value = [];
+    scopeErrorText.value = t('common.loadFailed');
+  } finally {
+    scopeLoading.value = false;
   }
 };
 
 const loadTeamPerformance = async () => {
   try {
     const result = await fetchTeamPerformance(
-      currentDeptId.value,
+      currentScopeId.value,
       dateRangeType.value,
       selectedDateInfo.value
     );
@@ -195,8 +219,6 @@ const updateDateDisplay = () => {
     currentDate.value = `${year}-${String(month).padStart(2, '0')}`;
   }
 
-  const { columns } = buildEnergyDatePickerState('month', now);
-  dateColumns.value = columns;
 };
 
 const onTimeTabChange = (index) => {
@@ -205,26 +227,18 @@ const onTimeTabChange = (index) => {
   loadTeamPerformance();
 };
 
-const onDeptConfirm = (e) => {
-  const selected = areaList.value.find(a => a.name === e.value[0]);
-  if (selected) {
-    currentDeptName.value = selected.name;
-    currentDeptId.value = selected.id;
-    showDeptPicker.value = false;
-    loadTeamPerformance();
-  }
+const onScopeConfirm = ({ node }) => {
+  currentScopeName.value = node.name;
+  currentScopeId.value = node.id;
+  loadTeamPerformance();
 };
 
-const onDateConfirm = (e) => {
-  const year = parseInt(e.value[0].replace('年', ''));
-  const month = parseInt(e.value[1].replace('月', ''));
+const onDateConfirm = ({ date }) => {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
   selectedDateInfo.value = { year, month };
 
-  if (activeTab.value === 0) {
-    currentDate.value = `${year}-${String(month).padStart(2, '0')}-01`;
-  } else {
-    currentDate.value = `${year}-${String(month).padStart(2, '0')}`;
-  }
+  currentDate.value = formatDateValue(date, activeTab.value === 0 ? 'YYYY-MM-01' : 'YYYY-MM');
 
   showDatePicker.value = false;
   loadTeamPerformance();
@@ -297,33 +311,6 @@ onLoad(() => {
   background: #ffffff;
   position: relative;
   z-index: 2;
-}
-
-.nav-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 8rpx;
-  max-width: 260rpx;
-  height: 56rpx;
-  padding: 0 16rpx 0 20rpx;
-  color: #2F2F2F;
-  box-sizing: border-box;
-}
-
-.nav-selector__text {
-  min-width: 0;
-  font-size: 26rpx;
-  line-height: 36rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav-selector__arrow {
-  flex: none;
-  font-size: 38rpx;
-  line-height: 1;
-  transform: translateY(-6rpx);
 }
 
 .card-title {

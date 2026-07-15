@@ -33,10 +33,14 @@ const props = defineProps({
   option: {
     type: Object,
     default: () => ({})
+  },
+  dataCursor: {
+    type: Boolean,
+    default: false
   }
 });
 
-const emit = defineEmits(['chartClick']);
+const emit = defineEmits(['chartClick', 'chartDataChange']);
 const chartId = ref(`app-echart-${Math.random().toString(36).slice(2)}`);
 
 function cloneOption(value, cache = new WeakMap()) {
@@ -106,11 +110,19 @@ function handleChartClick(params) {
   emit('chartClick', normalizeClickParams(params));
 }
 
-defineExpose({ handleChartClick });
+function handleChartDataChange(params = {}) {
+  emit('chartDataChange', {
+    dataIndex: params.dataIndex,
+    name: params.name
+  });
+}
+
+defineExpose({ handleChartClick, handleChartDataChange });
 
 const payload = computed(() => ({
   id: chartId.value,
-  option: prepareOption(props.option)
+  option: prepareOption(props.option),
+  dataCursor: props.dataCursor
 }));
 
 // #ifdef H5
@@ -120,9 +132,10 @@ let retryCount = 0;
 let chartDom = null;
 let resizeObserver = null;
 let touchEventName = '';
-let mouseMoveEventName = '';
+let moveEventNames = [];
 let mouseLeaveEventName = '';
 let outsideEventNames = [];
+let lastDataCursorIndex = -1;
 
 function getChartDom() {
   if (typeof document === 'undefined') return null;
@@ -183,6 +196,39 @@ function showItemTooltip(point) {
   });
 }
 
+// 手势只回传分类轴索引，业务页按索引读取原始数据，避免跨端传输整份数据。
+function getAxisData(point) {
+  if (!props.dataCursor || !chart || isItemTooltip()) return null;
+
+  const xAxisOption = chart.getOption()?.xAxis;
+  const xAxis = Array.isArray(xAxisOption) ? xAxisOption[0] : xAxisOption;
+  const xAxisData = Array.isArray(xAxis?.data) ? xAxis.data : [];
+  if (xAxis?.type !== 'category' || xAxisData.length === 0) return null;
+  if (!chart.containPixel({ gridIndex: 0 }, [point.x, point.y])) return null;
+
+  const converted = chart.convertFromPixel({ xAxisIndex: 0 }, point.x);
+  const rawIndex = Array.isArray(converted) ? converted[0] : converted;
+  if (!Number.isFinite(rawIndex)) return null;
+
+  const dataIndex = Math.max(
+    0,
+    Math.min(xAxisData.length - 1, Math.round(rawIndex))
+  );
+  const axisItem = xAxisData[dataIndex];
+  const name = axisItem && typeof axisItem === 'object'
+    ? axisItem.value ?? axisItem.name
+    : axisItem;
+  return { dataIndex, name };
+}
+
+function notifyChartDataChange(point) {
+  const axisData = getAxisData(point);
+  if (!axisData || axisData.dataIndex === lastDataCursorIndex) return;
+
+  lastDataCursorIndex = axisData.dataIndex;
+  handleChartDataChange(axisData);
+}
+
 function showTooltip(event) {
   if (event?.pointerType === 'mouse' && !isManuallyControlledTooltip()) return;
   const point = getEventPoint(event);
@@ -193,6 +239,7 @@ function showTooltip(event) {
     return;
   }
 
+  notifyChartDataChange(point);
   chart.dispatchAction({
     type: 'showTip',
     x: point.x,
@@ -200,8 +247,9 @@ function showTooltip(event) {
   });
 }
 
-function showMouseTooltip(event) {
-  if (event?.pointerType && event.pointerType !== 'mouse') return;
+function moveTooltip(event) {
+  const isMouse = event?.pointerType === 'mouse' || event?.type === 'mousemove';
+  if (!isMouse && !props.dataCursor) return;
   if (!isManuallyControlledTooltip()) return;
   showTooltip(event);
 }
@@ -221,7 +269,7 @@ function bindDomEvents(dom) {
   chartDom = dom;
   const supportsPointer = typeof window !== 'undefined' && 'PointerEvent' in window;
   touchEventName = supportsPointer ? 'pointerdown' : 'touchstart';
-  mouseMoveEventName = supportsPointer ? 'pointermove' : 'mousemove';
+  moveEventNames = supportsPointer ? ['pointermove'] : ['touchmove', 'mousemove'];
   mouseLeaveEventName = supportsPointer ? 'pointerleave' : 'mouseleave';
   outsideEventNames = supportsPointer ? ['pointerdown'] : ['touchstart', 'mousedown'];
 
@@ -229,9 +277,11 @@ function bindDomEvents(dom) {
     capture: true,
     passive: true
   });
-  dom.addEventListener(mouseMoveEventName, showMouseTooltip, {
-    capture: true,
-    passive: true
+  moveEventNames.forEach(eventName => {
+    dom.addEventListener(eventName, moveTooltip, {
+      capture: true,
+      passive: true
+    });
   });
   dom.addEventListener(mouseLeaveEventName, hideMouseTooltip, {
     capture: true,
@@ -253,7 +303,9 @@ function bindDomEvents(dom) {
 function unbindDomEvents() {
   if (chartDom && touchEventName) {
     chartDom.removeEventListener(touchEventName, showTooltip, true);
-    chartDom.removeEventListener(mouseMoveEventName, showMouseTooltip, true);
+    moveEventNames.forEach(eventName => {
+      chartDom.removeEventListener(eventName, moveTooltip, true);
+    });
     chartDom.removeEventListener(mouseLeaveEventName, hideMouseTooltip, true);
   }
   outsideEventNames.forEach(eventName => {
@@ -263,7 +315,7 @@ function unbindDomEvents() {
   resizeObserver = null;
   chartDom = null;
   touchEventName = '';
-  mouseMoveEventName = '';
+  moveEventNames = [];
   mouseLeaveEventName = '';
   outsideEventNames = [];
 }
@@ -297,6 +349,7 @@ function scheduleRender() {
 
   retryCount = 0;
   chart.setOption(option, true);
+  lastDataCursorIndex = -1;
   chart.resize();
 }
 
@@ -334,9 +387,10 @@ export default {
       retryCount: 0,
       chartDom: null,
       touchEventName: '',
-      mouseMoveEventName: '',
+      moveEventNames: [],
       mouseLeaveEventName: '',
-      outsideEventNames: []
+      outsideEventNames: [],
+      lastDataCursorIndex: -1
     };
   },
   beforeDestroy() {
@@ -413,6 +467,37 @@ export default {
         dataType: itemData.dataType
       });
     },
+    // renderjs 与逻辑层保持同一索引算法，确保 H5/App 手势结果一致。
+    getAxisData(point) {
+      if (!this.payload?.dataCursor || !this.chart || this.isItemTooltip()) return null;
+
+      const xAxisOption = this.chart.getOption()?.xAxis;
+      const xAxis = Array.isArray(xAxisOption) ? xAxisOption[0] : xAxisOption;
+      const xAxisData = Array.isArray(xAxis?.data) ? xAxis.data : [];
+      if (xAxis?.type !== 'category' || xAxisData.length === 0) return null;
+      if (!this.chart.containPixel({ gridIndex: 0 }, [point.x, point.y])) return null;
+
+      const converted = this.chart.convertFromPixel({ xAxisIndex: 0 }, point.x);
+      const rawIndex = Array.isArray(converted) ? converted[0] : converted;
+      if (!Number.isFinite(rawIndex)) return null;
+
+      const dataIndex = Math.max(
+        0,
+        Math.min(xAxisData.length - 1, Math.round(rawIndex))
+      );
+      const axisItem = xAxisData[dataIndex];
+      const name = axisItem && typeof axisItem === 'object'
+        ? axisItem.value ?? axisItem.name
+        : axisItem;
+      return { dataIndex, name };
+    },
+    notifyChartDataChange(point) {
+      const axisData = this.getAxisData(point);
+      if (!axisData || axisData.dataIndex === this.lastDataCursorIndex) return;
+
+      this.lastDataCursorIndex = axisData.dataIndex;
+      this.ownerInstance?.callMethod('handleChartDataChange', axisData);
+    },
     showTooltip(event) {
       if (event?.pointerType === 'mouse' && !this.isManuallyControlledTooltip()) return;
       const point = this.getEventPoint(event);
@@ -423,14 +508,16 @@ export default {
         return;
       }
 
+      this.notifyChartDataChange(point);
       this.chart.dispatchAction({
         type: 'showTip',
         x: point.x,
         y: point.y
       });
     },
-    showMouseTooltip(event) {
-      if (event?.pointerType && event.pointerType !== 'mouse') return;
+    moveTooltip(event) {
+      const isMouse = event?.pointerType === 'mouse' || event?.type === 'mousemove';
+      if (!isMouse && !this.payload?.dataCursor) return;
       if (!this.isManuallyControlledTooltip()) return;
       this.showTooltip(event);
     },
@@ -447,7 +534,7 @@ export default {
       this.chartDom = dom;
       const supportsPointer = typeof window !== 'undefined' && 'PointerEvent' in window;
       this.touchEventName = supportsPointer ? 'pointerdown' : 'touchstart';
-      this.mouseMoveEventName = supportsPointer ? 'pointermove' : 'mousemove';
+      this.moveEventNames = supportsPointer ? ['pointermove'] : ['touchmove', 'mousemove'];
       this.mouseLeaveEventName = supportsPointer ? 'pointerleave' : 'mouseleave';
       this.outsideEventNames = supportsPointer ? ['pointerdown'] : ['touchstart', 'mousedown'];
 
@@ -455,9 +542,11 @@ export default {
         capture: true,
         passive: true
       });
-      dom.addEventListener(this.mouseMoveEventName, this.showMouseTooltip, {
-        capture: true,
-        passive: true
+      this.moveEventNames.forEach(eventName => {
+        dom.addEventListener(eventName, this.moveTooltip, {
+          capture: true,
+          passive: true
+        });
       });
       dom.addEventListener(this.mouseLeaveEventName, this.hideMouseTooltip, {
         capture: true,
@@ -473,7 +562,9 @@ export default {
     unbindDomEvents() {
       if (this.chartDom && this.touchEventName) {
         this.chartDom.removeEventListener(this.touchEventName, this.showTooltip, true);
-        this.chartDom.removeEventListener(this.mouseMoveEventName, this.showMouseTooltip, true);
+        this.moveEventNames.forEach(eventName => {
+          this.chartDom.removeEventListener(eventName, this.moveTooltip, true);
+        });
         this.chartDom.removeEventListener(this.mouseLeaveEventName, this.hideMouseTooltip, true);
       }
       this.outsideEventNames.forEach(eventName => {
@@ -481,7 +572,7 @@ export default {
       });
       this.chartDom = null;
       this.touchEventName = '';
-      this.mouseMoveEventName = '';
+      this.moveEventNames = [];
       this.mouseLeaveEventName = '';
       this.outsideEventNames = [];
     },
@@ -520,6 +611,7 @@ export default {
       }
 
       this.chart.setOption(option, true);
+      this.lastDataCursorIndex = -1;
       this.chart.resize();
     }
   }

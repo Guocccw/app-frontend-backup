@@ -1,6 +1,7 @@
 import { reactive } from 'vue';
 
 export const useEnergyPeakValleyCharts = ({
+  t,
   electCostData,
   electricDetail,
   sourceSpanCode,
@@ -70,7 +71,7 @@ export const useEnergyPeakValleyCharts = ({
     },
     series: [
       {
-        name: '平均电价',
+        name: t('energy.peakValleyActualPrice'),
         type: 'line',
         // 平滑曲线让趋势观感更柔和；目标电价为常量虚线，无需平滑
         smooth: true,
@@ -93,7 +94,7 @@ export const useEnergyPeakValleyCharts = ({
         data: [],
       },
       {
-        name: '目标电价',
+        name: t('energy.peakValleyTargetPrice'),
         type: 'line',
         smooth: false,
         symbol: 'none',

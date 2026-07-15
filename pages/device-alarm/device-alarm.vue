@@ -70,9 +70,10 @@
     <DeviceAlarmBatchFooter :selected-count="selectedCount" :all-selected="allProcessableSelected"
       @select-all="toggleSelectAll" @confirm="batchProcess" />
 
-    <custom-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarmSelectDate')"
-      :type="dateSelection.type" :date="dateSelection.date" min-date="2020-01-01" :max-date="datePickerMaxDate"
-      @confirm="confirmDateSelection" />
+    <app-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarmSelectDate')"
+      :type="dateSelection.type" :allowed-types="['year', 'month', 'day']"
+      :model-value="dateSelection.date" value-type="string" format="YYYY-MM-DD"
+      min-date="2020-01-01" :max-date="datePickerMaxDate" @confirm="confirmDateSelection" />
   </view>
 </template>
 
@@ -80,7 +81,12 @@
 import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
-import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
+import {
+  AppDateSinglePicker,
+  formatDateValue,
+  getPeriodRange,
+  parseDateValue,
+} from '@/components/common/date-picker';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import DeviceAlarmBatchFooter from './components/DeviceAlarmBatchFooter.vue';
 import DeviceAlarmFilterPanel from './components/DeviceAlarmFilterPanel.vue';
@@ -174,16 +180,14 @@ const query = reactive({
   includeChildren: true,
 });
 
-const padDatePart = value => String(value).padStart(2, '0');
-const formatDateOnly = date => `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
 const createDefaultDateSelection = (baseDate = new Date()) => ({
   type: 'month',
-  date: formatDateOnly(new Date(baseDate.getFullYear(), baseDate.getMonth(), 1)),
+  date: formatDateValue(new Date(baseDate.getFullYear(), baseDate.getMonth(), 1), 'YYYY-MM-DD'),
 });
 const dateSelection = ref(createDefaultDateSelection());
 
 const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
-const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
+const datePickerMaxDate = computed(() => formatDateValue(new Date(), 'YYYY-MM-DD'));
 const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarmLevel'));
 const statusText = computed(() => {
   if (query.status === 'ALL') return t('device.alarm.deviceAlarmDeviceAlarm.statusFilter');
@@ -232,11 +236,11 @@ function createDefaultHealthStats() {
 }
 
 function formatDateByType(dateText, type) {
-  const [year, month, day] = String(dateText || '').split('-').map(item => Number(item));
-  if (!year) return '';
-  if (type === 'year') return `${year}年`;
-  if (type === 'month') return `${year}-${padDatePart(month || 1)}`;
-  return `${year}-${padDatePart(month || 1)}-${padDatePart(day || 1)}`;
+  const date = parseDateValue(dateText);
+  if (!date) return '';
+  if (type === 'year') return formatDateValue(date, 'YYYY年');
+  if (type === 'month') return formatDateValue(date, 'YYYY-MM');
+  return formatDateValue(date, 'YYYY-MM-DD');
 }
 function openHealthStatusDetail(item) {
   if (!item?.status) return;
@@ -523,7 +527,9 @@ async function queryList(pageNo, pageSize) {
 
   const reset = pageNo === 1;
   const targetPageNo = pageNo - 1;
-  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
+  const range = getPeriodRange(dateSelection.value.date, dateSelection.value.type);
+  const startDate = range.startTimestamp;
+  const endDate = range.endTimestamp;
   const params = {
     id: query.search_obj.id || null,
     nodeType: query.search_obj.type || DEFAULT_NODE_TYPE,
@@ -579,7 +585,7 @@ function confirmDateSelection(payload) {
   if (!payload || !payload.type || !payload.date) return;
   dateSelection.value = {
     type: payload.type,
-    date: payload.date,
+    date: payload.text,
   };
   reloadList();
 }
@@ -763,37 +769,6 @@ function hasNextPage(res, pageNo, pageSize, currentLength) {
   return currentLength >= pageSize;
 }
 
-function getDateTimestamp(value, endOfDay = false) {
-  const date = new Date(`${value}T${endOfDay ? '23:59:59' : '00:00:00'}`);
-  return date.getTime();
-}
-
-function getDateRangeBySelection(type, dateText) {
-  const [yearRaw, monthRaw, dayRaw] = String(dateText || '').split('-').map(item => Number(item));
-  const year = yearRaw || new Date().getFullYear();
-  const month = monthRaw || 1;
-  const day = dayRaw || 1;
-
-  if (type === 'year') {
-    return {
-      startDate: new Date(year, 0, 1, 0, 0, 0, 0).getTime(),
-      endDate: new Date(year, 11, 31, 23, 59, 59, 999).getTime(),
-    };
-  }
-  if (type === 'day') {
-    const fullDate = `${year}-${padDatePart(month)}-${padDatePart(day)}`;
-    return {
-      startDate: getDateTimestamp(fullDate),
-      endDate: getDateTimestamp(fullDate, true),
-    };
-  }
-  const monthDate = `${year}-${padDatePart(month)}-01`;
-  return {
-    startDate: getDateTimestamp(monthDate),
-    endDate: new Date(year, month, 0, 23, 59, 59, 999).getTime(),
-  };
-}
-
 function resolveOrgNode() {
   const userInfo = readStorageObject('userInfo');
   const orgUnit = userInfo?.orgUnit || userInfo?.org || {};
@@ -865,19 +840,7 @@ function toCountNumber(value) {
 
 function formatDateTime(value) {
   if (value === null || value === undefined || value === '') return '--';
-  const numberValue = toFiniteNumber(value);
-  const timestamp = numberValue !== null && numberValue > 0 && numberValue < 1000000000000
-    ? numberValue * 1000
-    : numberValue;
-  const date = timestamp !== null ? new Date(timestamp) : new Date(String(value).replace(/-/g, '/'));
-  if (Number.isNaN(date.getTime())) return String(value);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  const second = String(date.getSeconds()).padStart(2, '0');
-  return `${year}.${month}.${day} ${hour}:${minute}:${second}`;
+  return formatDateValue(value, 'YYYY.MM.DD HH:mm:ss') || String(value);
 }
 
 function formatDuration(value) {

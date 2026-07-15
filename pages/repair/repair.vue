@@ -73,13 +73,13 @@
       @update-field="onBatchFieldUpdate"
     />
 
-    <u-datetime-picker
-      :show="batchDatetimePickerShow"
+    <app-date-time-picker
+      v-model:show="batchDatetimePickerShow"
       v-model="batchDatetimePickerValue"
       mode="datetime"
+      value-type="timestamp"
+      :max-date="Date.now()"
       @confirm="onBatchDatetimeConfirm"
-      @cancel="batchDatetimePickerShow = false"
-      @close="batchDatetimePickerShow = false"
     />
 
     <org-account-picker-popup
@@ -103,6 +103,7 @@
 </template>
 
 <script setup>
+import { AppDateTimePicker } from '@/components/common/date-picker';
 import { computed } from 'vue';
 import { userInfoStore } from '@/stores/user';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';

@@ -2,16 +2,17 @@ import { computed, reactive, ref } from 'vue';
 
 import {
   applyElectCostData,
+  buildElectricityCountQueryParams,
   buildPeakValleyQueryParams,
   buildPriceRankList,
-  buildStatsCardsFromRoot,
+  buildStatsCardsFromElectricityCount,
   extractAreaListFromPowerTree,
 } from '../utils/energy-peak-valley.js';
+import { normalizeEnergyLineOptions } from '../utils/energy-scope-selector.js';
 
 export const useEnergyPeakValleyData = ({
   t,
   orgId,
-  activeTab,
   currentDatetime,
   sourceSpanCode,
   charts,
@@ -19,7 +20,9 @@ export const useEnergyPeakValleyData = ({
   const lineList = ref([]);
   const currentLineName = ref('');
   const currentObjId = ref('');
-  const lineColumns = computed(() => [lineList.value.map(item => item.name)]);
+  const lineOptions = computed(() => normalizeEnergyLineOptions(lineList.value));
+  const lineLoading = ref(false);
+  const lineErrorText = ref('');
 
   const electCostData = reactive({
     totalKwh: 0,
@@ -48,12 +51,15 @@ export const useEnergyPeakValleyData = ({
       return;
     }
 
+    lineLoading.value = true;
+    lineErrorText.value = '';
     try {
       const res = await uni.$API.energy.getPowerTree(orgId.value);
       lineList.value = extractAreaListFromPowerTree(res?.data);
-      if (lineList.value.length > 0) {
-        currentLineName.value = lineList.value[0].name;
-        currentObjId.value = lineList.value[0].id;
+      const firstLine = normalizeEnergyLineOptions(lineList.value)[0];
+      if (firstLine) {
+        currentLineName.value = firstLine.name;
+        currentObjId.value = firstLine.id;
       } else {
         currentLineName.value = '';
         currentObjId.value = '';
@@ -64,10 +70,14 @@ export const useEnergyPeakValleyData = ({
       }
     } catch (error) {
       console.error('加载产线列表失败:', error);
+      lineList.value = [];
+      lineErrorText.value = t('energy.peakValleyLoadLineFail');
       uni.showToast({
         title: t('energy.peakValleyLoadLineFail'),
         icon: 'none',
       });
+    } finally {
+      lineLoading.value = false;
     }
   };
 
@@ -78,36 +88,55 @@ export const useEnergyPeakValleyData = ({
       sourceSpanCode: sourceSpanCode.value,
     });
 
+  const buildCountQueryParams = () =>
+    buildElectricityCountQueryParams({
+      currentObjId: currentObjId.value,
+      currentDatetime: currentDatetime.value,
+      sourceSpanCode: sourceSpanCode.value,
+      orgId: orgId.value,
+    });
+
   const loadData = async () => {
     if (!currentObjId.value || !currentDatetime.value) return;
 
     try {
       uni.showLoading({ title: t('common.loadingMore') });
       const params = buildQueryParams();
-      const [electCostRes, dailyPriceRes, electricDetailRes] =
-        await Promise.all([
-          uni.$API.energy.getElectricityConsumptionAndCost(params),
-          uni.$API.energy.getDailyPrice(params),
-          uni.$API.energy.getElectricDetail(params),
-        ]);
+      const [
+        electCostRes,
+        dailyPriceRes,
+        electricDetailRes,
+        electricityCountRes,
+      ] = await Promise.all([
+        uni.$API.energy.getElectricityConsumptionAndCost(params),
+        uni.$API.energy.getDailyPrice(params),
+        uni.$API.energy.getElectricDetail(params),
+        uni.$API.energy.getElectricityCount(buildCountQueryParams()),
+      ]);
 
-      if (electricDetailRes.data && electricDetailRes.data.length > 0) {
-        const detail = electricDetailRes.data[0];
-        electricDetail.price = detail.price || 0;
-        electricDetail.targetPrice = detail.targetPrice || 0;
-      }
+      // 每次查询都覆盖电价详情，避免切换产线或周期后空结果沿用上一次数据。
+      const detail = Array.isArray(electricDetailRes.data)
+        ? electricDetailRes.data[0]
+        : null;
+      const actualPrice = Number(detail?.price);
+      const targetPrice = Number(detail?.targetPrice);
+      electricDetail.price = Number.isFinite(actualPrice) ? actualPrice : 0;
+      electricDetail.targetPrice = Number.isFinite(targetPrice)
+        ? targetPrice
+        : 0;
 
       if (electCostRes.data && electCostRes.data.length > 0) {
-        const data = applyElectCostData(electCostData, electCostRes.data[0]);
+        applyElectCostData(electCostData, electCostRes.data[0]);
         charts.updatePieCharts();
         charts.updateAreaBarChart();
         priceRankList.value = buildPriceRankList(electCostData.children);
-        statsCards.value = buildStatsCardsFromRoot({
-          data,
-          activeTab: activeTab.value,
-          t,
-        });
       }
+
+      statsCards.value = buildStatsCardsFromElectricityCount({
+        data: electricityCountRes.data,
+        sourceSpanCode: sourceSpanCode.value,
+        t,
+      });
 
       if (dailyPriceRes.data) {
         charts.updatePriceTrendChart(dailyPriceRes.data);
@@ -124,23 +153,19 @@ export const useEnergyPeakValleyData = ({
     }
   };
 
-  const onLineConfirm = e => {
-    const selectedLineName = e.value[0];
-    const selectedLine = lineList.value.find(
-      item => item.name === selectedLineName
-    );
-    if (selectedLine) {
-      currentLineName.value = selectedLine.name;
-      currentObjId.value = selectedLine.id;
-      loadData();
-    }
+  const onLineConfirm = ({ node }) => {
+    currentLineName.value = node.name;
+    currentObjId.value = node.id;
+    loadData();
   };
 
   return {
     lineList,
     currentLineName,
     currentObjId,
-    lineColumns,
+    lineOptions,
+    lineLoading,
+    lineErrorText,
     electCostData,
     electricDetail,
     statsCards,

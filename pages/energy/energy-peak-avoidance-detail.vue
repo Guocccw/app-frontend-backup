@@ -37,7 +37,8 @@
       <view class="safe-area-bottom"></view>
     </scroll-view>
 
-    <energy-period-picker v-model:show="showDatePicker" :gran="gran" :value="selectedDate"
+    <app-date-single-picker v-model:show="showDatePicker" :type="pickerType"
+      :allowed-types="['month', 'year']" :model-value="selectedDate"
       @confirm="onPeriodConfirm" />
   </app-page-shell>
 </template>
@@ -46,9 +47,12 @@
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
+import {
+  AppDateSinglePicker,
+  formatDatePickerDisplay,
+  getPeriodRange,
+} from '@/components/common/date-picker'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
-import EnergyPeriodPicker from './components/EnergyPeriodPicker.vue';
-import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
@@ -59,7 +63,11 @@ const showDatePicker = ref(false)
 const drillingRate = ref(null)
 
 const rate = computed(() => drillingRate.value || detail.value.rate || {})
-const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
+const dateText = computed(() => {
+  const type = gran.value === 'YEAR' ? 'year' : 'month'
+  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? 'YYYY年' : '')
+})
+const pickerType = computed(() => gran.value === 'YEAR' ? 'year' : 'month')
 
 const summaryRows = computed(() => [
   { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.calendarDuration) },
@@ -131,10 +139,10 @@ function normalizeResponse(res) {
 }
 
 function getQueryDate() {
-  if (gran.value === 'YEAR') {
-    return new Date(selectedDate.value.getFullYear(), 0, 1, 0, 0, 0, 0).getTime()
-  }
-  return new Date(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), 1, 0, 0, 0, 0).getTime()
+  return getPeriodRange(
+    selectedDate.value,
+    gran.value === 'YEAR' ? 'year' : 'month'
+  ).startTimestamp
 }
 
 async function loadDrillingRate() {
@@ -156,7 +164,8 @@ async function loadDrillingRate() {
   }
 }
 
-function onPeriodConfirm({ gran: nextGran, date }) {
+function onPeriodConfirm({ type, date }) {
+  const nextGran = type === 'year' ? 'YEAR' : 'MONTH'
   gran.value = nextGran
   selectedDate.value = nextGran === 'YEAR'
     ? new Date(date.getFullYear(), 0, 1)
@@ -274,6 +283,7 @@ onLoad(() => {
 .data-value {
   color: #333333;
   font-size: 26rpx;
+  text-align: right;
 }
 
 .data-value.warn {

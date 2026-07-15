@@ -168,6 +168,27 @@ export function useAddHiddenDangerForm(orgId) {
 
   const onDatetimeConfirm = e => {
     const ts = e?.value ?? datetimePickerValue.value;
+    const timestamp = parseDatetimeToTimestamp(ts);
+    const findTimestamp = parseDatetimeToTimestamp(form.findDate);
+    const expectTimestamp = parseDatetimeToTimestamp(form.expectDate);
+
+    if (
+      (datetimePickerField.value === 'expectDate' &&
+        timestamp != null &&
+        findTimestamp != null &&
+        timestamp <= findTimestamp) ||
+      (datetimePickerField.value === 'findDate' &&
+        timestamp != null &&
+        expectTimestamp != null &&
+        timestamp >= expectTimestamp)
+    ) {
+      uni.showToast({
+        title: t('ehs.hiddenDanger.addExpectedTimeAfterFindTime'),
+        icon: 'none',
+      });
+      return;
+    }
+
     const text = formatAddHiddenDangerDatetime(ts);
     if (datetimePickerField.value === 'findDate') {
       form.findDate = text;
@@ -329,6 +350,7 @@ export function useAddHiddenDangerForm(orgId) {
     specialtyPickerColumns,
     datetimePickerShow,
     datetimePickerValue,
+    datetimePickerField,
     specialtyPickerShow,
     voicePopupShow,
     isAudioPlaying,

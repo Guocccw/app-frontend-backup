@@ -1,11 +1,13 @@
 <template>
-  <u-datetime-picker
-    :show="datetimePickerShow"
+  <app-date-time-picker
+    v-model:show="datetimePickerShow"
     v-model="datetimePickerValue"
     mode="datetime"
+    precision="second"
+    value-type="timestamp"
+    format="YYYY-MM-DD HH:mm:ss"
+    :max-date="datetimePickerField === 'findDate' ? Date.now() : ''"
     @confirm="onDatetimeConfirm"
-    @cancel="datetimePickerShow = false"
-    @close="datetimePickerShow = false"
   />
 
   <u-picker
@@ -28,12 +30,14 @@
 </template>
 
 <script setup>
+import { AppDateTimePicker } from '@/components/common/date-picker';
 import { useAddHiddenDangerFormInject } from '../composables/use-add-hidden-danger-form-inject.js';
 
 const {
   form,
   datetimePickerShow,
   datetimePickerValue,
+  datetimePickerField,
   specialtyPickerShow,
   specialtyPickerColumns,
   voicePopupShow,

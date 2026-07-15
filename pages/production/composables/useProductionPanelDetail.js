@@ -2,6 +2,10 @@ import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
 import { userInfoStore } from '@/stores/user.js';
+import {
+  formatDateValue,
+  resolveDateRangeShortcut,
+} from '@/components/common/date-picker';
 
 /**
  * 生产看板详情页核心逻辑
@@ -79,7 +83,7 @@ export function useProductionPanelDetail() {
     { value: 'YEAR', label: t('system.productionPanelGranYear') },
   ];
 
-  // ── 日期工具函数 ──
+  // ── 日期范围适配 ──
   function createDefaultStartDate() {
     return getRangeByPeriod('last7').start;
   }
@@ -88,73 +92,20 @@ export function useProductionPanelDetail() {
     return getRangeByPeriod('last7').end;
   }
 
-  function cloneDate(date) {
-    return new Date(date.getTime());
-  }
-
-  function startOfDay(date) {
-    const next = cloneDate(date);
-    next.setHours(0, 0, 0, 0);
-    return next;
-  }
-
-  function endOfDay(date) {
-    const next = cloneDate(date);
-    next.setHours(23, 59, 59, 999);
-    return next;
-  }
-
-  function startOfMonth(date) {
-    return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
-  }
-
-  function endOfMonth(date) {
-    return new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999);
-  }
-
   function getRangeByPeriod(periodKey) {
-    const today = new Date();
-    const end = endOfDay(today);
-    const start = startOfDay(today);
-
-    switch (periodKey) {
-      case 'today':
-        return { start, end };
-      case 'yesterday': {
-        const prev = new Date(today);
-        prev.setDate(prev.getDate() - 1);
-        return { start: startOfDay(prev), end: endOfDay(prev) };
-      }
-      case 'last7': {
-        const prev = new Date(today);
-        prev.setDate(prev.getDate() - 6);
-        return { start: startOfDay(prev), end };
-      }
-      case 'last30': {
-        const prev = new Date(today);
-        prev.setDate(prev.getDate() - 29);
-        return { start: startOfDay(prev), end };
-      }
-      case 'month':
-        return { start: startOfMonth(today), end: endOfMonth(today) };
-      case 'lastMonth': {
-        const prev = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-        return { start: startOfMonth(prev), end: endOfMonth(prev) };
-      }
-      default:
-        return { start, end };
-    }
+    const presetMap = {
+      today: { preset: 'today' },
+      yesterday: { preset: 'yesterday' },
+      last7: { preset: 'naturalDays', days: 7 },
+      last30: { preset: 'naturalDays', days: 30 },
+      month: { preset: 'month' },
+      lastMonth: { preset: 'lastMonth' },
+    };
+    return resolveDateRangeShortcut(presetMap[periodKey] || presetMap.today);
   }
 
   function formatDateInput(date) {
-    const value = date instanceof Date ? date : new Date(date);
-    if (Number.isNaN(value.getTime())) {
-      return '';
-    }
-    const year = value.getFullYear();
-    const month = String(value.getMonth() + 1).padStart(2, '0');
-    const day = String(value.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return formatDateValue(date, 'YYYY-MM-DD');
   }
 
   // ── 数据处理函数 ──

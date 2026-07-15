@@ -1,11 +1,11 @@
 <template>
-  <u-datetime-picker
-    :show="datetimePickerShow"
+  <app-date-time-picker
+    v-model:show="datetimePickerShow"
     v-model="datetimePickerValue"
     mode="datetime"
+    value-type="timestamp"
+    :max-date="String(datetimePickerField).startsWith('actual') ? Date.now() : ''"
     @confirm="onDatetimeConfirm"
-    @cancel="datetimePickerShow = false"
-    @close="datetimePickerShow = false"
   />
 
   <org-account-picker-popup
@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+import { AppDateTimePicker } from '@/components/common/date-picker';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
 import RepairTaskItemPopup from './repair-task-item-popup.vue';
 import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
@@ -45,6 +46,7 @@ const {
   form,
   datetimePickerShow,
   datetimePickerValue,
+  datetimePickerField,
   safetyLeaderPickerShow,
   safetyLeaderDefaultUser,
   voicePopupShow,

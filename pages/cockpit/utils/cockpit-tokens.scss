@@ -1,0 +1,62 @@
+/**
+ * 驾驶舱模块本地样式 token（仅 pages/cockpit 内引用）
+ * - 全局色/间距优先用 uni.scss：$mainColor、$textColor、$selectColor、$textLighterColor、$appLightBgColor、$appBgColor、$errorColor 等
+ * - 此处只声明驾驶舱 UI 稿专用、无法直接复用 uni.scss 的变量
+ */
+
+/* rpx 字号（uni.scss 字号为 px 系，App 端面板沿用 rpx） */
+$app-font-size-xs: 20rpx;
+$app-font-size-sm: 22rpx;
+$app-font-size-md: 24rpx;
+$app-font-size-base: 26rpx;
+$app-font-size-lg: 28rpx;
+$app-font-size-xl: 30rpx;
+$app-font-size-xxl: 32rpx;
+$app-font-size-title: 34rpx;
+$app-font-size-display: 36rpx;
+$app-font-size-display-sm: 38rpx;
+$app-font-size-display-lg: 40rpx;
+
+/* 布局 */
+$cockpitPagePad: 24rpx;
+
+/* 浅底 / Tab / 轨道（稿色；接近 $appBgColor 处可直接复用全局） */
+$cockpitSoftCardBg: #f7faff;
+$cockpitSoftTintBg: #f5f8ff;
+$cockpitMetricTileBg: rgba(221, 235, 254, 0.4);
+$cockpitTabInactiveBg: rgba(255, 255, 255, 0.6);
+$cockpitTabActiveBg: rgba($mainColor, 0.08);
+$cockpitTrackBg: $appBgColor;
+$cockpitSegmentTrack: #eef1f5;
+$cockpitPeakFooterBg: #f0f5ff;
+
+/* 装饰渐变止点 */
+$cockpitDecoStart: #e8f2fc;
+$cockpitDecoMid: #f2f7fd;
+$cockpitDecoEnd: #fafcff;
+
+/* 柱状 / 进度条渐变 */
+$cockpitBarStart: #5ea2ff;
+$cockpitBarEnd: #2c76f6;
+$cockpitCyanStart: #9cf5f6;
+$cockpitCyanEnd: #72dedf;
+$cockpitDonutStart: #5b9cf5;
+
+/* 核心工序折线辅色、绩效卡渐变 */
+$cockpitOrange: #ff9a3e;
+$cockpitPurple: #8b5cf6;
+$cockpitPerfGradStart: #eaf4fd;
+$cockpitPerfGradMid: #f3f8fe;
+$cockpitPerfGradEnd: #f8fbff;
+
+/* 半环仪表盘 */
+$cockpitGaugeTick: #c6d0dc;
+$cockpitGaugeSplit: #9aa8b5;
+$cockpitGaugeProgress: #4a86f7;
+$cockpitAxisLine: #e8ecf0;
+
+/**
+ * 同/环比升降色：稿为升红降绿，与 uni.scss 的 $trendPositiveColor/$trendNegativeColor 色值不一致，故模块内单独声明
+ */
+$cockpitTrendUp: #f04438;
+$cockpitTrendDown: #12b76a;

@@ -1,5 +1,9 @@
 import { $t } from '@/locale';
 import {
+  formatDateValue,
+  parseDateValue,
+} from '@/components/common/date-picker';
+import {
   REPAIR_STATUS_LABEL,
   REPAIR_STATUS_TAG_CLASS,
 } from './repair-list-constants.js';
@@ -21,12 +25,7 @@ export const formatOrderDate = value => {
   if (!value) {
     return '--';
   }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return `${value}`;
-  }
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return formatDateValue(value, 'YYYY-MM-DD HH:mm') || `${value}`;
 };
 
 /** 列表卡片时间：与设计稿一致 YYYY.M.D HH:mm:ss */
@@ -34,12 +33,7 @@ export const formatCardDatetime = value => {
   if (!value) {
     return '--';
   }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return `${value}`;
-  }
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  return formatDateValue(value, 'YYYY.M.D HH:mm:ss') || `${value}`;
 };
 
 const TASK_TYPE_LABEL = {
@@ -67,21 +61,15 @@ export const formatDisplayDatetime = value => {
   if (!value) {
     return '';
   }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return formatDateValue(value, 'YYYY/MM/DD HH:mm');
 };
 
 export const parseDisplayDatetime = text => {
   if (!text) {
     return null;
   }
-  const normalized = String(text).replace(/\//g, '-').replace(' ', 'T');
-  const ts = new Date(normalized).getTime();
-  return Number.isNaN(ts) ? null : ts;
+  const date = parseDateValue(text);
+  return date ? date.getTime() : null;
 };
 
 /** 列表项补充展示字段，避免模板内重复查找 */
