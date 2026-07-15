@@ -46,11 +46,15 @@ import RepairPendingExecAuditPopups from './repair-pending-exec-audit-popups.vue
   $rpea-label-width: 216rpx;
 
   :deep(.rpea-summary) {
+    // 摘要区统一去掉 border-top，分隔线只走设备行底部分割，避免真机出现双线
+    .rpea-field.rpea-field--summary {
+      border-top: none;
+    }
+
     .rpea-field.rpea-field--summary:not(.rpea-field--block) {
       position: relative;
       justify-content: flex-start;
       align-items: center;
-      border-top: none;
 
       &::after {
         content: '';

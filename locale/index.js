@@ -112,6 +112,47 @@ const i18n = createI18n({
   globalInjection: true,
 });
 
+/**
+ * App 端 vue-i18n 命名/列表插值常失效（H5 正常），词条会原样露出 `{name}` / `{0}`。
+ * 仅在占位符仍残留时做字符串替换，H5 已插值成功时零成本直接返回。
+ */
+function fillI18nPlaceholders(text, values) {
+  if (typeof text !== 'string' || values == null) {
+    return text;
+  }
+  if (Array.isArray(values)) {
+    let out = text;
+    for (let i = 0; i < values.length; i++) {
+      const token = `{${i}}`;
+      if (out.includes(token)) {
+        out = out.split(token).join(String(values[i] ?? ''));
+      }
+    }
+    return out;
+  }
+  if (typeof values === 'object') {
+    return Object.keys(values).reduce((out, key) => {
+      const token = `{${key}}`;
+      if (!out.includes(token)) {
+        return out;
+      }
+      return out.split(token).join(String(values[key] ?? ''));
+    }, text);
+  }
+  return text;
+}
+
+const composerT = i18n.global.t.bind(i18n.global);
+i18n.global.t = (key, ...rest) => {
+  const text = composerT(key, ...rest);
+  const values = rest[0];
+  // 数字/字符串第二参是 plural 或 defaultMsg，不是插值对象
+  if (values == null || typeof values !== 'object') {
+    return text;
+  }
+  return fillI18nPlaceholders(text, values);
+};
+
 // uview-plus 在 install 时会 eager import 组件，默认文案会在这里先算一次。
 syncRuntimeLocale(initialLocale);
 

@@ -110,7 +110,11 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
     if (row?.personName) {
       return row.personName;
     }
-    return t('repair.repairPendingExecRepairerLabel', { index: index + 1 });
+    const n = index + 1;
+    // App 端 vue-i18n 命名插值常失效，H5 正常；replace 兜底避免露出 {index}
+    return String(
+      t('repair.repairPendingExecRepairerLabel', { index: n })
+    ).replace(/\{index\}/g, String(n));
   };
 
   const onRiskControl = () => {
