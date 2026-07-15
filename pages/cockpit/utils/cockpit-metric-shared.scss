@@ -1,3 +1,5 @@
+@import './cockpit-tokens.scss';
+
 // 生产经营数据等指标网格（单卡见 cockpit-metric-card，壳层见 cockpit-panel-card）
 .ck-metric-panel__grid {
   display: grid;

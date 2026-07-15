@@ -41,6 +41,7 @@ const onPeriodChange = key => {
 </script>
 
 <style lang="scss" scoped>
+@import '../utils/cockpit-tokens.scss';
 @import '../utils/cockpit-view-filter-shared.scss';
 
 .ck-composite-view {

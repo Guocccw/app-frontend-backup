@@ -76,26 +76,17 @@
       </view>
     </view>
 
-    <u-picker
-      :key="currentDatetime"
-      :show="showDatePicker"
-      :columns="dateColumns"
-      :defaultIndex="dateDefaultIndex"
-      @confirm="onDateConfirm"
-      @cancel="showDatePicker = false"
-    />
+    <app-date-single-picker v-model:show="showDatePicker" type="month" :allowed-types="['month']"
+      :model-value="currentDatetime" @confirm="onDateConfirm" />
   </app-page-shell>
 </template>
 
 <script setup>
 import { useI18n } from 'vue-i18n';
 import { computed, ref, reactive } from 'vue'
+import { AppDateSinglePicker, getPeriodRange } from '@/components/common/date-picker'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import AppEchart from '@/components/app-echart/app-echart.vue'
-import {
-  buildEnergyDatePickerState,
-  parseEnergyPickerDate,
-} from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
 defineOptions({
@@ -126,10 +117,6 @@ const dailyList = ref([])
 
 const startDate = ref(0)
 const endDate = ref(0)
-
-const pickerState = computed(() => buildEnergyDatePickerState('month', new Date(currentDatetime.value)))
-const dateColumns = computed(() => pickerState.value.columns)
-const dateDefaultIndex = computed(() => pickerState.value.defaultIndex)
 
 const loadData = async () => {
   if (!currentNodeId.value) {
@@ -253,16 +240,7 @@ const buildLineSeries = (data, color, areaColor) => ({
 
 const formatMonthText = date => `${date.getFullYear()}年${date.getMonth() + 1}月`
 
-const onDateConfirm = (e) => {
-  const value = Array.isArray(e.value) ? e.value : []
-  const fallbackValue = [
-    dateColumns.value[0]?.[dateDefaultIndex.value[0]],
-    dateColumns.value[1]?.[dateDefaultIndex.value[1]]
-  ]
-  const selectedDate = parseEnergyPickerDate('month', [
-    value[0] || fallbackValue[0],
-    value[1] || fallbackValue[1]
-  ])
+const onDateConfirm = ({ date: selectedDate, startTimestamp, endTimestamp }) => {
   showDatePicker.value = false
 
   if (Number.isNaN(selectedDate.getTime())) {
@@ -273,11 +251,8 @@ const onDateConfirm = (e) => {
   currentDatetime.value = selectedDate.getTime()
   currentMonthText.value = formatMonthText(selectedDate)
 
-  const start = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
-  const end = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0, 23, 59, 59)
-
-  startDate.value = start.getTime()
-  endDate.value = end.getTime()
+  startDate.value = startTimestamp
+  endDate.value = endTimestamp
 
   loadData()
 }
@@ -320,8 +295,9 @@ onLoad(() => {
   currentDatetime.value = selectedDate.getTime()
   currentMonthText.value = formatMonthText(selectedDate)
 
-  startDate.value = new Date(year, month, 1).getTime()
-  endDate.value = new Date(year, month + 1, 0, 23, 59, 59).getTime()
+  const range = getPeriodRange(selectedDate, 'month')
+  startDate.value = range.startTimestamp
+  endDate.value = range.endTimestamp
 
   if (currentNodeId.value) {
     loadData()

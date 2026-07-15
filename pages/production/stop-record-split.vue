@@ -35,15 +35,15 @@
 
         <view class="form-row datetime-row">
           <text class="form-label">{{ t('system.stopRecordSplitPoint1') }}</text>
-          <view class="datetime-wrap">
-            <uni-datetime-picker v-model="splitPoint1" type="datetime" :clear-icon="false" return-type="string" />
+          <view class="datetime-wrap" @click="splitPoint1PickerShow = true">
+            <text class="form-value time-value">{{ splitPoint1 || t('common.pleaseSelect') }}</text>
           </view>
         </view>
 
         <view v-if="segmentCount === 3" class="form-row datetime-row">
           <text class="form-label">{{ t('system.stopRecordSplitPoint2') }}</text>
-          <view class="datetime-wrap">
-            <uni-datetime-picker v-model="splitPoint2" type="datetime" :clear-icon="false" return-type="string" />
+          <view class="datetime-wrap" @click="splitPoint2PickerShow = true">
+            <text class="form-value time-value">{{ splitPoint2 || t('common.pleaseSelect') }}</text>
           </view>
         </view>
       </view>
@@ -125,6 +125,13 @@
         {{ t('common.save') }}
       </button>
     </view>
+
+    <app-date-time-picker v-model:show="splitPoint1PickerShow" v-model="splitPoint1"
+      mode="datetime" precision="second" value-type="string" format="YYYY-MM-DD HH:mm:ss"
+      :min-date="originalStart + 1000" :max-date="splitPoint1Max" />
+    <app-date-time-picker v-if="segmentCount === 3" v-model:show="splitPoint2PickerShow"
+      v-model="splitPoint2" mode="datetime" precision="second" value-type="string"
+      format="YYYY-MM-DD HH:mm:ss" :min-date="splitPoint2Min" :max-date="originalEnd - 1000" />
   </view>
 </template>
 
@@ -133,6 +140,11 @@ import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
+import {
+  AppDateTimePicker,
+  formatDateValue,
+  parseDateValue,
+} from '@/components/common/date-picker';
 const { t } = useI18n();
 
 // Mose 开发
@@ -152,6 +164,8 @@ const selectedPath = ref([]);
 const segmentCount = ref(2);
 const splitPoint1 = ref('');
 const splitPoint2 = ref('');
+const splitPoint1PickerShow = ref(false);
+const splitPoint2PickerShow = ref(false);
 const explainLoading = ref(false);
 const explainList = ref([]);
 
@@ -206,6 +220,13 @@ const segmentRanges = computed(() => {
     { start: first, end },
   ];
 });
+const splitPoint1Max = computed(() => {
+  const second = normalizeTimestamp(splitPoint2.value);
+  return segmentCount.value === 3 && second ? second - 1000 : originalEnd.value - 1000;
+});
+const splitPoint2Min = computed(() => {
+  return (normalizeTimestamp(splitPoint1.value) || originalStart.value) + 1000;
+});
 
 // 工具函数
 const valueOrFallback = (...values) => {
@@ -230,11 +251,7 @@ const pickTime = (source, keys = []) => {
 
 const normalizeTimestamp = value => {
   if (!value && value !== 0) return null;
-  const time = Number(value);
-  const normalizedValue = typeof value === 'string' ? value.replace(/-/g, '/') : value;
-  const date = Number.isFinite(time) ? new Date(time) : new Date(normalizedValue);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.getTime();
+  return parseDateValue(value)?.getTime() ?? null;
 };
 
 const normalizeDurationMs = value => {
@@ -254,26 +271,13 @@ const calcEndTime = (start, duration) => {
 const formatDateTime = value => {
   const timestamp = normalizeTimestamp(value);
   if (timestamp === null) return t('common.notFilled');
-  const date = new Date(timestamp);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  const second = String(date.getSeconds()).padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
+  return formatDateValue(timestamp, 'YYYY-MM-DD HH:mm:ss');
 };
 
 const formatDateTimeShort = value => {
   const timestamp = normalizeTimestamp(value);
   if (timestamp === null) return t('common.notFilled');
-  const date = new Date(timestamp);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hour = String(date.getHours()).padStart(2, '0');
-  const minute = String(date.getMinutes()).padStart(2, '0');
-  return `${year}-${month}-${day} ${hour}:${minute}`;
+  return formatDateValue(timestamp, 'YYYY-MM-DD HH:mm');
 };
 
 const clone = value => JSON.parse(JSON.stringify(value || {}));

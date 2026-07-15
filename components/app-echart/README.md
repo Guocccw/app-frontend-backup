@@ -47,12 +47,24 @@ const chartOption = ref({
 | 参数 | 说明 | 类型 | 默认值 |
 |------|------|------|--------|
 | option | 标准 ECharts option 对象 | `Object` | `{}` |
+| dataCursor | 是否在分类轴手势移动时回传数据索引 | `Boolean` | `false` |
 
 ## Events
 
 | 事件 | 说明 |
 |------|------|
 | chartClick | 点击图表数据项时触发 |
+| chartDataChange | 开启 `dataCursor` 后，手指/鼠标移动到新的分类轴点位时触发，参数包含 `dataIndex`、`name` |
+
+分类轴图表需要让页面数据随手势联动时，可按索引读取页面保留的原始业务数据：
+
+```vue
+<app-echart
+  :option="chartOption"
+  data-cursor
+  @chart-data-change="onChartDataChange"
+></app-echart>
+```
 
 ## 渲染实现
 

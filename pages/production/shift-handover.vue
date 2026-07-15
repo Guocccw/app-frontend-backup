@@ -12,14 +12,11 @@
         body-padding-right="24rpx"
       >
         <template #center>
-          <view class="line-selector" @tap.stop="openLineSelector">
-            <view v-if="selectedPath.length" class="line-path">
-              <text v-if="selectedPathPrefix" class="line-path-prefix">{{ selectedPathPrefix }}</text>
-              <text v-if="selectedPathPrefix" class="line-path-separator">›</text>
-              <text class="line-path-current">{{ selectedPathCurrent }}</text>
-            </view>
-            <text v-else class="line-placeholder">{{ t('system.shiftHandoverChooseLine') }}</text>
-          </view>
+          <custom-scope-trigger
+            :text="currentLineLabel"
+            :placeholder="t('system.shiftHandoverChooseLine')"
+            @click="openLineSelector"
+          />
         </template>
       </custom-nav-bar>
     </view>
@@ -60,19 +57,22 @@
       @go-history="goHistory"
     />
 
-    <shift-handover-line-picker
+    <custom-scope-picker
       v-model:show="showLinePicker"
-      :picker-path="pickerPath"
-      :current-picker-nodes="currentPickerNodes"
-      @reset="resetPicker"
-      @back-to-level="backToLevel"
-      @select-node="onSelectNode"
+      :title="t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="selectedNodeId"
+      :loading="treeLoading"
+      :error-text="treeErrorText"
+      search-mode="always"
+      @retry="retryLineTree"
+      @confirm="onScopeConfirm"
     />
 
-    <view v-if="treeLoading || recordsLoading" class="loading-mask">
+    <view v-if="recordsLoading" class="loading-mask">
       <view class="loading-panel">
         <uni-icons type="spinner-cycle" size="24" color="#1778FD"></uni-icons>
-        <text>{{ treeLoading ? t('system.shiftHandoverLoadingTree') : t('system.shiftHandoverLoadingRecords') }}</text>
+        <text>{{ t('system.shiftHandoverLoadingRecords') }}</text>
       </view>
     </view>
 
@@ -88,7 +88,6 @@ import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 import ShiftHandoverOverviewCard from './components/ShiftHandoverOverviewCard.vue';
 import ShiftHandoverActivityCard from './components/ShiftHandoverActivityCard.vue';
 import ShiftHandoverBottomBar from './components/ShiftHandoverBottomBar.vue';
-import ShiftHandoverLinePicker from './components/ShiftHandoverLinePicker.vue';
 import { useShiftHandoverData } from './composables/useShiftHandoverData.js';
 
 const { t } = useI18n();
@@ -97,21 +96,19 @@ const pagingRef = ref(null);
 const {
   // 状态
   showLinePicker,
-  pickerPath,
-  selectedPath,
   selectedNodeId,
   activeTab,
   treeLoading,
+  treeErrorText,
   recordsLoading,
   displayActivities,
   recordPageSize,
   hasShownOnce,
   // 计算属性
   hasSelectedLine,
-  selectedPathPrefix,
-  selectedPathCurrent,
+  currentLineLabel,
   summaryCards,
-  currentPickerNodes,
+  scopeOptions,
   emptyActivityText,
   activityTabs,
   // 方法
@@ -119,9 +116,7 @@ const {
   handlePagingQuery,
   isRecordDeleting,
   openLineSelector,
-  resetPicker,
-  backToLevel,
-  selectPickerNode,
+  confirmScope,
   goIndicator,
   createRecord,
   goHistory,
@@ -137,7 +132,12 @@ const onPagingQuery = pageNo => handlePagingQuery(pageNo, pagingRef);
 
 const onRecordAction = (record, actionKey) => handleRecordAction(record, actionKey, reloadActivityList);
 
-const onSelectNode = node => selectPickerNode(node, reloadActivityList);
+const onScopeConfirm = payload => confirmScope(payload, reloadActivityList);
+
+const retryLineTree = async () => {
+  await loadShiftTree(reloadActivityList);
+  showLinePicker.value = true;
+};
 
 // 首屏交接班树依赖页面上下文，放在 onLoad 中初始化。
 onLoad(async () => {
@@ -195,61 +195,6 @@ onShow(() => {
   z-index: 20;
   height: var(--shift-header-height);
   background: transparent;
-}
-
-.line-selector {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  min-width: 0;
-  color: #111111;
-}
-
-.line-path {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  min-width: 0;
-  width: 100%;
-  color: #111111;
-  font-size: 28rpx;
-  font-weight: 400;
-  line-height: 40rpx;
-}
-
-.line-placeholder {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #111111;
-  font-size: 28rpx;
-  font-weight: 400;
-  line-height: 40rpx;
-}
-
-.line-path-prefix {
-  min-width: 0;
-  max-width: 430rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.line-path-separator {
-  flex: 0 0 auto;
-  color: #202631;
-}
-
-.line-path-current {
-  flex: 0 0 auto;
-  max-width: 180rpx;
-  overflow: hidden;
-  color: #111111;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .page-scroll {

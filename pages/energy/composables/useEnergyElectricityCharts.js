@@ -21,7 +21,7 @@ export function buildTrendOption(analysisData, drillingData) {
   });
 
   return {
-    color: ['#ff9f43', '#3a8dfe', '#2fc7d3', '#7b61ff'],
+    color: ['#3a8dfe', '#2fc7d3', '#7b61ff'],
     tooltip: { trigger: 'axis' },
     legend: {
       top: 0,
@@ -44,19 +44,7 @@ export function buildTrendOption(analysisData, drillingData) {
       axisLabel: { color: '#8a97a6', fontSize: 10 },
       splitLine: { lineStyle: { type: 'dashed', color: '#e6ebf1' } }
     },
-    series: [
-      {
-        name: '功率偏差',
-        type: 'line',
-        smooth: true,
-        symbol: 'circle',
-        symbolSize: 5,
-        lineStyle: { width: 2, color: '#ff9f43' },
-        itemStyle: { color: '#ff9f43' },
-        data: mainPoints.map(item => Number(item.deviation) || 0)
-      },
-      ...childSeries
-    ]
+    series: childSeries
   };
 }
 

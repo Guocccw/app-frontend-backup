@@ -1,66 +1,7 @@
 /**
  * 运行报告页面工具函数
- * 日期范围计算、格式化等纯函数
+ * 运行数据展示与兼容处理纯函数
  */
-
-export function startOfDay(date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-}
-
-export function endOfDay(date) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-}
-
-/**
- * 根据预设 key 创建日期范围
- * @param {string} key - today/yesterday/last7/last30/month/lastMonth/custom
- */
-export function createRangeByKey(key) {
-  const now = new Date();
-  const todayStart = startOfDay(now);
-  const todayEnd = endOfDay(now);
-
-  if (key === 'today') {
-    return { start: todayStart, end: todayEnd };
-  }
-  if (key === 'yesterday') {
-    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    return { start: startOfDay(yesterday), end: endOfDay(yesterday) };
-  }
-  if (key === 'last7') {
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
-    return { start: startOfDay(start), end: todayEnd };
-  }
-  if (key === 'last30') {
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29);
-    return { start: startOfDay(start), end: todayEnd };
-  }
-  if (key === 'lastMonth') {
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0);
-    return { start: startOfDay(start), end: endOfDay(end) };
-  }
-  // 默认本月
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  return { start: startOfDay(start), end: endOfDay(end) };
-}
-
-export function parseDateInput(value, end = false) {
-  const parts = String(value || '').split('-').map(Number);
-  if (parts.length !== 3 || parts.some(item => Number.isNaN(item))) {
-    return end ? endOfDay(new Date()) : startOfDay(new Date());
-  }
-  const date = new Date(parts[0], parts[1] - 1, parts[2]);
-  return end ? endOfDay(date) : startOfDay(date);
-}
-
-export function formatDateInput(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
 export function formatDateDisplay(date) {
   return `${date.getFullYear()}.${date.getMonth() + 1}.${date.getDate()}`;

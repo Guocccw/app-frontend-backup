@@ -101,12 +101,14 @@
       </button>
     </view>
 
-    <uni-datetime-picker
-      ref="finishPickerRef"
+    <app-date-time-picker
+      v-model:show="finishPickerShow"
       v-model="finishTime"
-      type="datetime"
-      :clear-icon="false"
-      return-type="string"
+      mode="datetime"
+      precision="second"
+      value-type="string"
+      format="YYYY-MM-DD HH:mm:ss"
+      :max-date="Date.now()"
     />
   </app-page-shell>
 </template>
@@ -116,16 +118,21 @@ import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import { API } from '@/api';
+import {
+  AppDateTimePicker,
+  formatDateValue,
+  parseDateValue,
+} from '@/components/common/date-picker';
 const { t } = useI18n();
 
 const taskId = ref('');
 const rawTask = ref({});
-const finishTime = ref(formatDateTime(Date.now()));
+const finishTime = ref(formatDateValue(Date.now(), 'YYYY-MM-DD HH:mm:ss'));
 const completeDesc = ref('');
 const photos = ref([]);
 const maintItems = ref([]);
 const submitting = ref(false);
-const finishPickerRef = ref(null);
+const finishPickerShow = ref(false);
 
 const displayTask = computed(() => normalizeTask(rawTask.value));
 const equipmentTitle = computed(() => {
@@ -206,7 +213,7 @@ function unwrapResponse(res) {
 }
 
 function openFinishTimePicker() {
-  finishPickerRef.value?.show?.();
+  finishPickerShow.value = true;
 }
 
 function chooseImage() {
@@ -251,7 +258,7 @@ async function completeTask() {
   }
   submitting.value = true;
   try {
-    const time = new Date(finishTime.value.replace(/-/g, '/')).getTime();
+    const time = parseDateValue(finishTime.value, new Date()).getTime();
     await API.maintenance.updateMaintTask(taskId.value, buildCompletePayload(time));
     if (photos.value.length) {
       await API.maintenance.submitMaintanceComplete({
@@ -310,13 +317,6 @@ function buildTaskMaterialListPayload(source, editableRows) {
     ...row,
     realUsage: String(editableRows[index]?.amount ?? '').trim(),
   }));
-}
-
-function formatDateTime(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = number => String(number).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
 }
 
 function goBack() {
