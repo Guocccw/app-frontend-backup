@@ -1,5 +1,5 @@
 .ck-energy-core {
-  padding: 0 24rpx 32rpx;
+  padding: 0 $cockpitPagePad 32rpx;
   box-sizing: border-box;
 }
 
@@ -15,7 +15,7 @@
   margin-bottom: 20rpx;
   padding: 16rpx 20rpx;
   border-radius: 12rpx;
-  background: rgba(0, 111, 255, 0.08);
+  background: $cockpitTabActiveBg;
 }
 
 .ck-energy-core__banner-icon {
@@ -23,7 +23,7 @@
 }
 
 .ck-energy-core__banner-txt {
-  font-size: 24rpx;
+  font-size: $app-font-size-md;
   color: $mainColor;
   line-height: 34rpx;
 }
@@ -45,7 +45,7 @@
 .ck-energy-core-section__legend {
   display: flex;
   flex-direction: row;
-  gap: 24rpx;
+  gap: $cockpitPagePad;
   margin: 16rpx 0 8rpx;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .ck-energy-core-section__legend-dot--orange {
-  background: #ff9a3e;
+  background: $cockpitOrange;
 }
 
 .ck-energy-core-section__legend-dot--blue {
@@ -81,9 +81,9 @@
 }
 
 .ck-energy-core-section__legend-dot--hollow.ck-energy-core-section__legend-dot--orange {
-  color: #ff9a3e;
+  color: $cockpitOrange;
   background: transparent;
-  border-color: #ff9a3e;
+  border-color: $cockpitOrange;
 }
 
 .ck-energy-core-section__legend-dot--hollow.ck-energy-core-section__legend-dot--blue {
@@ -93,7 +93,7 @@
 }
 
 .ck-energy-core-section__legend-txt {
-  font-size: 22rpx;
+  font-size: $app-font-size-sm;
   color: $selectColor;
   line-height: 32rpx;
 }
@@ -119,7 +119,7 @@
   margin-bottom: 12rpx;
   padding: 16rpx 20rpx;
   border-radius: 12rpx;
-  background: #f7faff;
+  background: $cockpitSoftCardBg;
   box-sizing: border-box;
 }
 
@@ -130,7 +130,7 @@
 
 .ck-energy-output-hero__label {
   display: block;
-  font-size: 24rpx;
+  font-size: $app-font-size-md;
   color: $selectColor;
   line-height: 34rpx;
 }
@@ -138,7 +138,7 @@
 .ck-energy-output-hero__value {
   display: block;
   margin-top: 8rpx;
-  font-size: 40rpx;
+  font-size: $app-font-size-display-lg;
   font-weight: 700;
   color: $textColor;
   line-height: 48rpx;
@@ -155,12 +155,12 @@
   flex: 1;
   padding: 16rpx;
   border-radius: 12rpx;
-  background: #f7faff;
+  background: $cockpitSoftCardBg;
 }
 
 .ck-energy-output-sub__label {
   display: block;
-  font-size: 22rpx;
+  font-size: $app-font-size-sm;
   color: $selectColor;
   line-height: 32rpx;
 }
@@ -168,7 +168,7 @@
 .ck-energy-output-sub__value {
   display: block;
   margin-top: 4rpx;
-  font-size: 28rpx;
+  font-size: $app-font-size-lg;
   font-weight: 600;
   color: $textColor;
   line-height: 38rpx;
@@ -220,7 +220,7 @@
 .ck-energy-peak__legend-name {
   flex: 1;
   min-width: 0;
-  font-size: 24rpx;
+  font-size: $app-font-size-md;
   color: $textColor;
   line-height: 34rpx;
 }
@@ -228,7 +228,7 @@
 .ck-energy-peak__legend-price {
   flex-shrink: 0;
   min-width: 80rpx;
-  font-size: 24rpx;
+  font-size: $app-font-size-md;
   color: $textColor;
   line-height: 34rpx;
   text-align: right;
@@ -240,10 +240,10 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16rpx;
-  margin-top: 24rpx;
-  padding: 20rpx 24rpx;
+  margin-top: $cockpitPagePad;
+  padding: 20rpx $cockpitPagePad;
   border-radius: 12rpx;
-  background: #f0f5ff;
+  background: $cockpitPeakFooterBg;
   box-sizing: border-box;
 }
 
@@ -254,7 +254,7 @@
 
 .ck-energy-peak-footer__label {
   display: block;
-  font-size: 24rpx;
+  font-size: $app-font-size-md;
   color: $selectColor;
   line-height: 34rpx;
 }
@@ -262,7 +262,7 @@
 .ck-energy-peak-footer__value {
   display: block;
   margin-top: 6rpx;
-  font-size: 36rpx;
+  font-size: $app-font-size-display;
   font-weight: 700;
   color: $textColor;
   line-height: 46rpx;
@@ -321,7 +321,7 @@
 }
 
 .ck-energy-operation__gauge-value {
-  font-size: 36rpx;
+  font-size: $app-font-size-display;
   line-height: 44rpx;
   font-weight: 700;
   color: $textColor;
@@ -329,7 +329,7 @@
 
 .ck-energy-operation__gauge-label {
   margin-top: 4rpx;
-  font-size: 22rpx;
+  font-size: $app-font-size-sm;
   line-height: 30rpx;
   color: $selectColor;
 }
@@ -348,7 +348,7 @@
 }
 
 .ck-energy-compare__key {
-  font-size: 20rpx;
+  font-size: $app-font-size-xs;
   color: $textLighterColor;
   line-height: 28rpx;
 }
@@ -360,15 +360,14 @@
 }
 
 .ck-energy-compare__rate {
-  font-size: 20rpx;
+  font-size: $app-font-size-xs;
   line-height: 28rpx;
 }
 
 .ck-energy-compare__rate--up {
-  color: #f04438;
+  color: $cockpitTrendUp;
 }
 
 .ck-energy-compare__rate--down {
-  color: #12b76a;
+  color: $cockpitTrendDown;
 }
-

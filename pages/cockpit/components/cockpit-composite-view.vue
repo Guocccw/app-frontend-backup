@@ -1,7 +1,7 @@
 <template>
   <view class="ck-composite-view">
-    <!-- 图四：综合管理 - 今日/昨日/本月 -->
-    <view class="ck-view-filter-row ck-view-filter-row--end">
+    <!-- 综合管理驾驶舱：今日/昨日/本月靠左；其他驾驶舱靠右 -->
+    <view class="ck-view-filter-row">
       <cockpit-period-tabs
         :active-period="activePeriod"
         @update:active-period="onPeriodChange"
@@ -50,7 +50,7 @@ const onPeriodChange = key => {
 }
 
 .ck-composite-view__hero {
-  padding: 0 24rpx 8rpx;
+  padding: 0 $cockpitPagePad 8rpx;
   box-sizing: border-box;
 }
 </style>

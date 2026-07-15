@@ -12,7 +12,7 @@
 .ck-panel-card--plain {
   background-color: $appLightBgColor;
   border-radius: 20rpx;
-  box-shadow: 0 8rpx 32rpx rgba(22, 119, 255, 0.08);
+  box-shadow: 0 8rpx 32rpx rgba($mainColor, 0.08);
 }
 
 // 浅蓝渐变卡片（生产经营数据、能源/生产/销售绩效等）
@@ -20,16 +20,9 @@
   min-height: 380rpx;
   border-radius: 20rpx;
   overflow: hidden;
-  background:
-    radial-gradient(
-      ellipse 95% 75% at 100% 0%,
-      rgba(201, 224, 248, 0.5) 0%,
-      rgba(232, 242, 252, 0.18) 42%,
-      transparent 68%
-    ),
-    linear-gradient(140deg, #e8f2fc 0%, #f2f7fd 38%, #fafcff 72%, #ffffff 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 8rpx 32rpx rgba(22, 119, 255, 0.07);
+  border: 1rpx solid rgba($appLightBgColor, 0.72);
+  box-shadow: 0 8rpx 32rpx rgba($mainColor, 0.07);
+  background-color: $appLightBgColor;
 }
 
 .ck-panel-card__deco-wrap {
@@ -79,8 +72,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(22, 119, 255, 0.08) 1rpx, transparent 1rpx),
-    linear-gradient(90deg, rgba(22, 119, 255, 0.08) 1rpx, transparent 1rpx);
+    linear-gradient(rgba($mainColor, 0.08) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba($mainColor, 0.08) 1rpx, transparent 1rpx);
   background-size: 20rpx 20rpx;
   border-radius: 8rpx;
 }
@@ -101,6 +94,7 @@
     right: 0;
     bottom: 0;
     height: 48rpx;
+    // 折线装饰为一次性视觉，色值挂主色 token
     background: linear-gradient(
       to top right,
       transparent 0%,
@@ -138,29 +132,30 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  // 装饰遮罩渐变：止点收录于 uni.scss 驾驶舱 token
   background:
     linear-gradient(
       90deg,
-      #e8f2fc 0%,
-      rgba(232, 242, 252, 0.72) 14%,
-      rgba(242, 247, 253, 0.22) 36%,
+      $cockpitDecoStart 0%,
+      rgba($cockpitDecoStart, 0.72) 14%,
+      rgba($cockpitDecoMid, 0.22) 36%,
       transparent 54%
     ),
     linear-gradient(
       180deg,
       transparent 0%,
-      rgba(250, 252, 255, 0) 48%,
-      rgba(250, 252, 255, 0.78) 80%,
-      #fafcff 100%
+      rgba($cockpitDecoEnd, 0) 48%,
+      rgba($cockpitDecoEnd, 0.78) 80%,
+      $cockpitDecoEnd 100%
     );
 }
 
 .ck-panel-card__deco-fade--chart {
   background: linear-gradient(
     90deg,
-    #e8f2fc 0%,
-    rgba(232, 242, 252, 0.72) 20%,
-    rgba(242, 247, 253, 0.22) 50%,
+    $cockpitDecoStart 0%,
+    rgba($cockpitDecoStart, 0.72) 20%,
+    rgba($cockpitDecoMid, 0.22) 50%,
     transparent 72%
   );
 }
@@ -168,7 +163,7 @@
 .ck-panel-card__inner {
   position: relative;
   z-index: 1;
-  padding: 24rpx 20rpx;
+  padding: $cockpitPagePad 20rpx;
   box-sizing: border-box;
 }
 
@@ -199,20 +194,20 @@
 }
 
 .ck-panel-card__title {
-  font-size: 30rpx;
+  font-size: $app-font-size-xl;
   font-weight: 600;
   color: $textColor;
   line-height: 42rpx;
 }
 
 .ck-panel-card--gradient .ck-panel-card__title {
-  font-size: 32rpx;
+  font-size: $app-font-size-xxl;
   font-weight: 700;
   line-height: 44rpx;
 }
 
 .ck-panel-card__subtitle {
-  font-size: 24rpx;
+  font-size: $app-font-size-md;
   font-weight: 400;
   color: $textLighterColor;
   line-height: 34rpx;

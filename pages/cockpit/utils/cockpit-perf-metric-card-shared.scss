@@ -5,9 +5,15 @@
   border-radius: 12rpx;
   overflow: hidden;
   box-sizing: border-box;
-  background: linear-gradient(145deg, #eaf4fd 0%, #f3f8fe 55%, #f8fbff 100%);
-  border: 1rpx solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 2rpx 10rpx rgba(22, 119, 255, 0.06);
+  // 绩效卡浅蓝渐变：止点收录于 uni.scss
+  background: linear-gradient(
+    145deg,
+    $cockpitPerfGradStart 0%,
+    $cockpitPerfGradMid 55%,
+    $cockpitPerfGradEnd 100%
+  );
+  border: 1rpx solid rgba($appLightBgColor, 0.9);
+  box-shadow: 0 2rpx 10rpx rgba($mainColor, 0.06);
 }
 
 .ck-perf-metric-card--full {
@@ -24,7 +30,7 @@
 
 .ck-perf-metric-card__label {
   display: block;
-  font-size: 22rpx;
+  font-size: $app-font-size-sm;
   color: $selectColor;
   line-height: 32rpx;
 }
@@ -32,7 +38,7 @@
 .ck-perf-metric-card__value {
   display: block;
   margin-top: 8rpx;
-  font-size: 36rpx;
+  font-size: $app-font-size-display;
   font-weight: 700;
   color: $textColor;
   line-height: 46rpx;
@@ -60,7 +66,7 @@
 }
 
 .ck-perf-metric-card__compare-key {
-  font-size: 20rpx;
+  font-size: $app-font-size-xs;
   color: $textLighterColor;
   line-height: 28rpx;
 }
@@ -72,17 +78,17 @@
 }
 
 .ck-perf-metric-card__compare-rate {
-  font-size: 20rpx;
+  font-size: $app-font-size-xs;
   line-height: 28rpx;
   font-weight: 500;
 }
 
 .ck-perf-metric-card__compare-rate--up {
-  color: #f04438;
+  color: $cockpitTrendUp;
 }
 
 .ck-perf-metric-card__compare-rate--down {
-  color: #12b76a;
+  color: $cockpitTrendDown;
 }
 
 // 绩效指标网格：用 grid 分列，避免 scoped 下无法给子组件设 width 导致真机单列堆叠
@@ -109,6 +115,6 @@
 }
 
 .ck-perf-metric-grid--col-3 :deep(.ck-perf-metric-card__value) {
-  font-size: 32rpx;
+  font-size: $app-font-size-xxl;
   line-height: 42rpx;
 }

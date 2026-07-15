@@ -15,22 +15,21 @@
 // 三列时卡片更窄，略缩小内边距与字号
 .ck-metric-panel__grid--col-3 :deep(.ck-metric-card) {
   min-height: 136rpx;
-  padding: 12rpx 10rpx 10rpx;
 }
 
 .ck-metric-panel__grid--col-3 :deep(.ck-metric-card__label) {
-  font-size: 20rpx;
+  font-size: $app-font-size-xs;
   line-height: 28rpx;
 }
 
 .ck-metric-panel__grid--col-3 :deep(.ck-metric-card__value) {
-  font-size: 32rpx;
+  font-size: $app-font-size-xxl;
   line-height: 40rpx;
 }
 
 .ck-metric-panel__grid--col-3 :deep(.ck-metric-card__icon) {
-  width: 36rpx;
-  height: 36rpx;
+  width: 40rpx;
+  height: 40rpx;
 }
 
 .ck-metric-panel__grid--col-3 :deep(.ck-metric-card__foot) {

@@ -1,4 +1,5 @@
 import { $t } from '@/locale';
+import { COCKPIT_CHART_COLORS } from '../utils/cockpit-chart-colors.js';
 
 /** 驾驶舱图表 option 工厂，页面负责传数据并刷新 chartOption */
 
@@ -11,9 +12,10 @@ export function createSalesBarOption(
   const productionLabel =
     legendLabels.production || $t('cockpit.legendProduction');
   const salesLabel = legendLabels.sales || $t('cockpit.legendSalesVolume');
+  const colors = COCKPIT_CHART_COLORS;
 
   return {
-    color: ['#4E8CFF', '#33E2E2'],
+    color: [colors.legendBlue, colors.legendCyan],
     legend: {
       top: 0,
       left: 'center',
@@ -22,7 +24,7 @@ export function createSalesBarOption(
       itemGap: 28,
       icon: 'rect',
       textStyle: {
-        color: '#666666',
+        color: colors.textSecondary,
         fontSize: 11,
       },
       data: [productionLabel, salesLabel],
@@ -42,7 +44,7 @@ export function createSalesBarOption(
       data: categories,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#999999', fontSize: 10, margin: 8 },
+      axisLabel: { color: colors.textPlaceholder, fontSize: 10, margin: 8 },
     },
     yAxis: {
       type: 'value',
@@ -50,8 +52,8 @@ export function createSalesBarOption(
       interval: 5,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: '#999999', fontSize: 10 },
-      splitLine: { lineStyle: { color: '#eef3fb', type: 'dashed' } },
+      axisLabel: { color: colors.textPlaceholder, fontSize: 10 },
+      splitLine: { lineStyle: { color: colors.track, type: 'dashed' } },
     },
     series: [
       {
@@ -68,8 +70,8 @@ export function createSalesBarOption(
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: '#5ea2ff' },
-              { offset: 1, color: '#2c76f6' },
+              { offset: 0, color: colors.barBlueStart },
+              { offset: 1, color: colors.barBlueEnd },
             ],
           },
         },
@@ -87,8 +89,8 @@ export function createSalesBarOption(
             x2: 0,
             y2: 1,
             colorStops: [
-              { offset: 0, color: '#9cf5f6' },
-              { offset: 1, color: '#72dedf' },
+              { offset: 0, color: colors.barCyanStart },
+              { offset: 1, color: colors.barCyanEnd },
             ],
           },
         },
@@ -99,6 +101,8 @@ export function createSalesBarOption(
 
 export function createQualityDonutOption(percent) {
   const safePercent = Math.max(0, Math.min(100, Number(percent) || 0));
+  const colors = COCKPIT_CHART_COLORS;
+
   return {
     series: [
       {
@@ -112,7 +116,7 @@ export function createQualityDonutOption(percent) {
           formatter: `${safePercent}%`,
           fontSize: 13,
           fontWeight: 'bold',
-          color: '#333333',
+          color: colors.textPrimary,
         },
         labelLine: { show: false },
         data: [
@@ -126,19 +130,18 @@ export function createQualityDonutOption(percent) {
                 x2: 1,
                 y2: 1,
                 colorStops: [
-                  { offset: 0, color: '#5B9CF5' },
-                  { offset: 1, color: '#006fff' },
+                  { offset: 0, color: colors.donutStart },
+                  { offset: 1, color: colors.primary },
                 ],
               },
             },
           },
           {
             value: 100 - safePercent,
-            itemStyle: { color: '#eef3fb' },
+            itemStyle: { color: colors.track },
           },
         ],
       },
     ],
   };
 }
-

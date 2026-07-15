@@ -64,6 +64,7 @@
   "cockpit.trafficCumulativeLabel": "累计进厂",
   "cockpit.trafficTripUnit": "车次",
   "cockpit.trafficInPlantLabel": "当前厂内",
+  "cockpit.trafficTop": "TOP{rank}",
   "cockpit.rawMaterialInbound": "原材料进厂",
   "cockpit.energyTabIndicators": "综合指标",
   "cockpit.energyTabCoreProcess": "核心工序概况",

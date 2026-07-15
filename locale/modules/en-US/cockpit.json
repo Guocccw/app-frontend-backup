@@ -64,6 +64,7 @@
   "cockpit.trafficCumulativeLabel": "Total inbound",
   "cockpit.trafficTripUnit": "trips",
   "cockpit.trafficInPlantLabel": "In plant",
+  "cockpit.trafficTop": "TOP{rank}",
   "cockpit.rawMaterialInbound": "Raw Material Inbound",
   "cockpit.energyTabIndicators": "Comprehensive Indicators",
   "cockpit.energyTabCoreProcess": "Core Process Overview",

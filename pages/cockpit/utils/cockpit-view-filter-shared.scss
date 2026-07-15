@@ -1,6 +1,7 @@
-// 各驾驶舱视图内二级筛选行（图四：今日/昨日/本月、综合指标等）
+// 各驾驶舱视图内二级筛选行（今日/昨日/本月等）
+// 默认靠左（综合管理驾驶舱）；--end 靠右（其他驾驶舱）
 .ck-view-filter-row {
-  padding: 0 24rpx 20rpx;
+  padding: 0 $cockpitPagePad 20rpx;
   box-sizing: border-box;
 }
 
