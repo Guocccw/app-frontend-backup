@@ -66,7 +66,10 @@
     <app-date-range-picker
       v-if="activeTabKey === 'done' || activeTabKey === 'missed'"
       v-model:show="filterPopupShow"
-      :model-value="{ start: activeFilterDateRange[0], end: activeFilterDateRange[1] }"
+      :model-value="{
+        start: activeFilterDateRange[0],
+        end: activeFilterDateRange[1],
+      }"
       value-type="timestamp"
       :title="$t('inspectionTask.selectPatrolTime')"
       :shortcuts="inspectionRangeShortcuts"
@@ -132,12 +135,39 @@ const {
 } = pageApi;
 
 const inspectionRangeShortcuts = computed(() => [
-  { key: 'custom', label: t('inspectionTask.timePresetCustom'), preset: 'custom' },
-  { key: 'today', label: t('inspectionTask.timePresetToday'), preset: 'todayToNow' },
-  { key: 'yesterday', label: t('inspectionTask.timePresetYesterday'), preset: 'yesterday' },
-  { key: 'last3days', label: t('inspectionTask.timePresetLast3Days'), preset: 'rollingDays', days: 3 },
-  { key: 'last7days', label: t('inspectionTask.timePresetLast7Days'), preset: 'rollingDays', days: 7 },
-  { key: 'last30days', label: t('inspectionTask.timePresetLast30Days'), preset: 'rollingDays', days: 30 },
+  {
+    key: 'custom',
+    label: t('inspectionTask.timePresetCustom'),
+    preset: 'custom',
+  },
+  {
+    key: 'today',
+    label: t('inspectionTask.timePresetToday'),
+    preset: 'todayToNow',
+  },
+  {
+    key: 'yesterday',
+    label: t('inspectionTask.timePresetYesterday'),
+    preset: 'yesterday',
+  },
+  {
+    key: 'last3days',
+    label: t('inspectionTask.timePresetLast3Days'),
+    preset: 'rollingDays',
+    days: 3,
+  },
+  {
+    key: 'last7days',
+    label: t('inspectionTask.timePresetLast7Days'),
+    preset: 'rollingDays',
+    days: 7,
+  },
+  {
+    key: 'last30days',
+    label: t('inspectionTask.timePresetLast30Days'),
+    preset: 'rollingDays',
+    days: 30,
+  },
 ]);
 
 function handleRangeConfirm(payload) {
@@ -175,7 +205,13 @@ export default {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: $appBgColor;
+  /* 整页淡蓝竖直渐变，对齐设计稿（非灰底 + 顶部深色蓝条） */
+  background: linear-gradient(
+    180deg,
+    #ebf3ff 0%,
+    #e4effc 42%,
+    #dce8f6 100%
+  );
   box-sizing: border-box;
 }
 
@@ -183,19 +219,7 @@ export default {
   flex-shrink: 0;
   position: relative;
   z-index: 2;
-  padding-bottom: 150rpx;
-  background: linear-gradient(
-    188deg,
-    lighten($mainColor, 8%) -2.12%,
-    #a4deff99 43.58%,
-    transparent 83.03%
-  );
-  /* 渐变延伸区仅作视觉层，不拦截下方列表点击 */
-  pointer-events: none;
-
-  > * {
-    pointer-events: auto;
-  }
+  background: transparent;
 }
 
 .it-body {
@@ -203,7 +227,6 @@ export default {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin-top: -150rpx;
   position: relative;
   z-index: 1;
   overflow: hidden;
@@ -236,3 +259,4 @@ export default {
   overflow: visible;
 }
 </style>
+

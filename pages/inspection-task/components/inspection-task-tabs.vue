@@ -53,7 +53,7 @@ function formatBadge(value) {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: 0 16rpx;
+  padding: 0 12rpx;
   box-sizing: border-box;
 }
 
@@ -76,27 +76,32 @@ function formatBadge(value) {
   font-weight: 600;
 }
 
+/* 设计稿：选中项下方短粗蓝色指示条 */
 .it-tab--active::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 10rpx;
+  bottom: 8rpx;
   transform: translateX(-50%);
-  width: 48rpx;
-  height: 6rpx;
+  width: 100%;
+  height: 4rpx;
   border-radius: 6rpx;
   background-color: $mainColor;
 }
 
 .it-tab-badge {
   position: absolute;
-  top: -10rpx;
-  right: -28rpx;
+  top: -12rpx;
+  right: -30rpx;
   min-width: 36rpx;
   height: 32rpx;
   padding: 0 8rpx;
   border-radius: 16rpx;
-  background: linear-gradient(135deg, $errorColor 0%, lighten($errorColor, 8%) 100%);
+  background: linear-gradient(
+    135deg,
+    $errorColor 0%,
+    lighten($errorColor, 8%) 100%
+  );
   display: flex;
   align-items: center;
   justify-content: center;

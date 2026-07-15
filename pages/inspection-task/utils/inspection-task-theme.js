@@ -3,7 +3,7 @@
  * 供 custom-nav-bar、u-icon、swiper 等仅接受字符串色值的 props 使用。
  */
 export const INSPECTION_TASK_THEME = {
-  navBg: '#ffffff',
+  navBg: 'transparent',
   navTint: '#2F2F2F',
   navTintDark: '#1f1f1f',
   iconMuted: '#c8c9cc',
@@ -16,4 +16,8 @@ export const INSPECTION_TASK_THEME = {
   iconArrow: '#97a09c',
   iconDark: '#2F2F2F',
   iconStepPending: '#c8c9cc',
+  /** 列表页竖直淡蓝渐变（与设计稿对齐） */
+  pageBgTop: '#ebf3ff',
+  pageBgMid: '#e4effc',
+  pageBgBottom: '#dce8f6',
 };
