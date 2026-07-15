@@ -40,6 +40,7 @@
   "repair.repairFlowSourcePatrol": "设备巡检",
   "repair.repairInOutExternal": "外部",
   "repair.repairInOutInternal": "内部",
+  "repair.repairListCompleteTime": "完工时间",
   "repair.repairListExecutor": "执行人",
   "repair.repairListPlanTime": "计划时间",
   "repair.repairLoadFailed": "加载维修记录失败",

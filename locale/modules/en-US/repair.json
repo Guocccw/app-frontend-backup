@@ -40,6 +40,7 @@
   "repair.repairFlowSourcePatrol": "Equipment Patrol",
   "repair.repairInOutExternal": "External",
   "repair.repairInOutInternal": "Internal",
+  "repair.repairListCompleteTime": "Completion Time",
   "repair.repairListExecutor": "Executor",
   "repair.repairListPlanTime": "Planned Time",
   "repair.repairLoadFailed": "Failed to load repair records",

@@ -1,5 +1,8 @@
 <template>
   <view class="rp-page">
+    <!-- 右上角柔光：对齐设计稿淡蓝氛围，不拦截交互 -->
+    <view class="rp-page-glow" />
+
     <repair-list-header
       v-model:search-keyword="searchKeyword"
       :tabs="tabs"
@@ -52,6 +55,12 @@
           @toggle-select="toggleItemSelect"
         />
       </z-paging>
+
+      <!-- 首屏/Tab/搜索/筛选 reload 时列表区加载动画 -->
+      <view v-if="listLoading" class="rp-list-loading">
+        <u-loading-icon mode="circle" size="40" :color="REPAIR_THEME.iconPrimary" />
+        <text class="rp-list-loading-txt">{{ $t('common.loading') }}</text>
+      </view>
 
       <view v-if="filterVisible" class="rp-filter-mask" @click="closeFilter" />
     </view>
@@ -114,6 +123,7 @@ import RepairBatchDialog from './components/repair-batch-dialog.vue';
 import RepairCreateBar from './components/repair-create-bar.vue';
 import { useRepairBatch } from './composables/use-repair-batch.js';
 import { useRepairList } from './composables/use-repair-list.js';
+import { REPAIR_THEME } from './utils/repair-theme.js';
 
 const userStore = userInfoStore();
 const orgId = computed(
@@ -137,6 +147,7 @@ const {
   activeTabIndex,
   recordList,
   listReady,
+  listLoading,
   pagingKey,
   pagingRef,
   pageSize,
@@ -218,23 +229,49 @@ export default {
 
 <style lang="scss" scoped>
 .rp-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: $uni-bg-color-grey;
+  /* 整页淡蓝竖直渐变，对齐设计稿（非灰底 + 顶部深色蓝条） */
+  background: linear-gradient(
+    180deg,
+    #e8f2ff 0%,
+    #eef4fb 38%,
+    #f4f7fb 72%,
+    #f7f9fc 100%
+  );
   box-sizing: border-box;
 }
 
+/* 顶部右侧柔光晕，增强设计稿玻璃氛围 */
+.rp-page-glow {
+  position: absolute;
+  top: -120rpx;
+  right: -100rpx;
+  width: 480rpx;
+  height: 480rpx;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(120, 168, 255, 0.32) 0%,
+    rgba(168, 148, 255, 0.14) 42%,
+    rgba(232, 242, 255, 0) 72%
+  );
+}
+
 .rp-body {
-  // flex: 1;
-  // min-height: 0;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  margin-top: -150rpx;
   overflow: hidden;
+  background: transparent;
 }
 
 .rp-list-paging {
@@ -242,6 +279,28 @@ export default {
   width: 100%;
   height: 0;
   min-height: 0;
+}
+
+.rp-list-loading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-color: rgba(247, 249, 252, 0.55);
+}
+
+.rp-list-loading-txt {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: $textLighterColor;
+  line-height: 36rpx;
 }
 
 .rp-filter-mask {
@@ -256,7 +315,17 @@ export default {
 
 :deep(.z-paging-content),
 :deep(.zp-scroll-view-super),
-:deep(.zp-scroll-view) {
+:deep(.zp-scroll-view),
+:deep(.zp-paging-container-content) {
   background: transparent !important;
+}
+
+/* u-popup / u-datetime-picker 默认 flex:1，在页面 flex 列布局中会挤占列表剩余高度 */
+:deep(.u-popup),
+:deep(.u-datetime-picker),
+:deep(.u-picker) {
+  flex: none !important;
+  height: 0;
+  overflow: visible;
 }
 </style>

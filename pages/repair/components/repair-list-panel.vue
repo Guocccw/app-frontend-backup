@@ -26,28 +26,31 @@
         </view>
       </view>
       <view class="rp-card-head">
-        <text class="rp-card-title">{{ item.equipmentTitle }}</text>
+        <view class="rp-card-title-row">
+          <text class="rp-card-title">{{ item.equipmentTitle }}</text>
+          <text v-if="item.taskTypeLabel" class="rp-card-type">{{
+            item.taskTypeLabel
+          }}</text>
+        </view>
         <view class="rp-tag" :class="item.tagClass">
           <text class="rp-tag-txt">{{ item.statusLabel }}</text>
         </view>
       </view>
-      <view class="rp-card-meta">
-        <text class="rp-meta-item"
-          >{{ $t('repair.repairListExecutor') }}
-          {{ item.executorText }}</text
-        >
-        <text class="rp-meta-item"
-          >{{ $t('repair.repairListPlanTime') }}
-          {{ item.planTimeText }}</text
-        >
-      </view>
-      <view class="rp-card-divider" />
-      <view class="rp-card-foot">
-        <view class="rp-time-wrap">
-          <u-icon name="clock" size="24rpx" :color="REPAIR_THEME.iconSub" />
-          <text class="rp-time-txt">{{ item.completeTimeText }}</text>
+      <view class="rp-card-rows">
+        <view class="rp-card-row">
+          <text class="rp-row-label">{{ $t('repair.repairListExecutor') }}</text>
+          <text class="rp-row-value">{{ item.executorText }}</text>
         </view>
-        <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+        <view class="rp-card-row">
+          <text class="rp-row-label">{{ $t('repair.repairListPlanTime') }}</text>
+          <text class="rp-row-value">{{ item.planTimeText }}</text>
+        </view>
+        <view class="rp-card-row">
+          <text class="rp-row-label">{{
+            $t('repair.repairListCompleteTime')
+          }}</text>
+          <text class="rp-row-value">{{ item.completeTimeText }}</text>
+        </view>
       </view>
     </view>
 

@@ -35,6 +35,8 @@ export function useRepairList(orgId, batchCtx) {
   const activeTabIndex = ref(1);
   const recordList = ref([]);
   const listReady = ref(false);
+  /** 首屏 / reload（Tab、搜索、筛选）加载中，供列表区展示转圈 */
+  const listLoading = ref(false);
   const pagingKey = ref(0);
   const pagingRef = ref(null);
   const pageSize = PAGE_SIZE;
@@ -123,13 +125,19 @@ export function useRepairList(orgId, batchCtx) {
   };
 
   const queryList = async (pageNo, pageSizeParam) => {
+    const isFirstPage = pageNo === 1;
+
     if (!orgId.value) {
+      if (isFirstPage) {
+        listLoading.value = false;
+      }
       completePaging([]);
       return;
     }
 
-    // 首屏/下拉刷新时同步 Tab 角标
-    if (pageNo === 1) {
+    // 仅第一页（含 Tab/搜索/筛选 reload）展示列表区加载动画；触底加载更多不挡列表
+    if (isFirstPage) {
+      listLoading.value = true;
       fetchRepairTaskCount();
     }
 
@@ -166,6 +174,10 @@ export function useRepairList(orgId, batchCtx) {
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);
+      }
+    } finally {
+      if (isFirstPage) {
+        listLoading.value = false;
       }
     }
   };
@@ -305,6 +317,7 @@ export function useRepairList(orgId, batchCtx) {
     activeTabIndex,
     recordList,
     listReady,
+    listLoading,
     pagingKey,
     pagingRef,
     pageSize,
