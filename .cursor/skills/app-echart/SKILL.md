@@ -19,10 +19,11 @@ import AppEchart from '@/components/app-echart/app-echart.vue';
 
 | 项 | 说明 |
 |---|---|
-| Props | `option: Object`，标准 ECharts option |
+| Props | `option: Object`，标准 ECharts option；`dataCursor: Boolean`，分类轴手势数据游标，默认关闭 |
 | 渲染 | H5 在组件内直接初始化 Canvas；App 使用 renderjs；两端都由 `option` 驱动 |
 | 尺寸 | 组件自身 `width/height: 100%`，**父容器必须给定明确高度** |
 | 实例 API | 不对外暴露 ref / `init` / `resize`，由 `option` 驱动 |
+| Events | `chartClick`；开启 `dataCursor` 后通过 `chartDataChange` 回传 `{ dataIndex, name }` |
 
 ## 标准用法
 
@@ -68,6 +69,18 @@ function refreshChart() {
 **为何需要 `JSON.parse(JSON.stringify(...))`：** App 端仍通过 `payload` 变更通知 renderjs；赋值新引用可保证重绘。H5 端同时监听 option 的深层变化。
 
 子组件若封装图表，通过 `defineExpose` 暴露刷新方法，内部同样走上述模式（参考 `EnergyOverviewStructureCard.refreshPie`）。
+
+分类轴图表需要让页面数据随手指移动联动时，开启数据游标并在业务页按索引读取原始数据：
+
+```vue
+<app-echart
+  :option="chartOption"
+  data-cursor
+  @chart-data-change="onChartDataChange"
+/>
+```
+
+`dataCursor` 只负责回传分类轴索引，不把整份业务数据塞进通用组件；同一索引连续移动只触发一次。移动端仍保留 `touch-action: pan-y`，不阻断页面纵向滚动。
 
 ## Composables 约定
 
