@@ -117,6 +117,7 @@ import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
   appAuthorizedTreeToCategoryTabs,
+  internationalsApiResultToMap,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
 import { collectReportMenuNosFromAuthorizedTree } from '@/utils/desk-menu-split.js';
@@ -156,7 +157,7 @@ const runDoubleFrame = callback => {
   runNextFrame(() => runNextFrame(callback));
 };
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 /** 首屏接口聚合完成前展示 loading，避免空白闪烁 */
 const pageLoading = ref(true);
@@ -528,7 +529,7 @@ const onCategoryItemClick = item => {
 
 /**
  * 功能项点击：仅当 `menuNo` 命中 `config/app-function-menu-registry.js` 时跳转站内页；
- * 图标与文案亦由该表覆盖，不再信任后端 menuHref（权限仍以接口菜单为准）。
+ * 图标与跳转地址由该表补充，不再信任后端 menuHref（权限仍以接口菜单为准）。
  */
 const onFeatureClick = item => {
   const developing = () => {
@@ -698,14 +699,35 @@ const getCurrentInstanceProxy = () => {
   return currentInstance;
 };
 
-/** 聚合 getDeskMenus + getAuthorizedMenus4App，报表从常用拆分并与树一致 */
+/**
+ * 注册表仅补充 App 图标和跳转地址；菜单名保留后端国际化值或 menuName 回退值。
+ */
+const enrichFunctionListFeatureItem = item => ({
+  ...enrichDeskMenuFeatureItem(item, t),
+  label: item.label,
+});
+
+/**
+ * 聚合常用菜单、APP 授权树与后端国际化资源。
+ * 菜单展示名优先使用 internationalKey 对应的翻译，未命中或翻译接口失败时回退 menuName。
+ */
 const loadInitialData = async () => {
   pageLoading.value = true;
   try {
-    const [deskResult, treeResult] = await Promise.allSettled([
-      uni.$API.login.getDeskMenus(),
-      uni.$API.login.getAuthorizedMenus4App(),
-    ]);
+    const [deskResult, treeResult, internationalResult] =
+      await Promise.allSettled([
+        uni.$API.login.getDeskMenus(),
+        uni.$API.login.getAuthorizedMenus4App(),
+        uni.$API.login.getInternationals(locale.value),
+      ]);
+
+    const internationals =
+      internationalResult.status === 'fulfilled'
+        ? internationalsApiResultToMap(internationalResult.value)
+        : {};
+    if (internationalResult.status === 'rejected') {
+      console.warn('getInternationals failed', internationalResult.reason);
+    }
 
     let reportNoSet = null;
     if (treeResult.status === 'fulfilled') {
@@ -718,9 +740,11 @@ const loadInitialData = async () => {
     if (deskResult.status === 'fulfilled') {
       const deskRows = normalizeDeskMenusApiResult(deskResult.value);
       // 常用菜单以 getDeskMenus 为唯一数据源，避免前端固定项绕过后端授权与排序。
-      commonFeatures.value = deskMenuRowsToFeatures(deskRows, reportNoSet).map(
-        row => enrichDeskMenuFeatureItem(row, t)
-      );
+      commonFeatures.value = deskMenuRowsToFeatures(
+        deskRows,
+        reportNoSet,
+        internationals
+      ).map(enrichFunctionListFeatureItem);
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
       uni.showToast({
@@ -737,10 +761,11 @@ const loadInitialData = async () => {
         : [];
       categoryTabs.value = appAuthorizedTreeToCategoryTabs(
         roots,
-        reportNoSet
+        reportNoSet,
+        internationals
       ).map(tab => ({
         ...tab,
-        features: tab.features.map(f => enrichDeskMenuFeatureItem(f, t)),
+        features: tab.features.map(enrichFunctionListFeatureItem),
       }));
       if (categoryTabs.value.length > 0) {
         activeTab.value = categoryTabs.value[0].key;

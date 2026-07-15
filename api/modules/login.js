@@ -27,6 +27,18 @@ export const getAuthorizedMenus4App = async (params = {}) =>
     { hideLoading: true }
   );
 
+/**
+ * 获取指定语言的后端国际化资源，用于解析授权菜单中的 internationalKey。
+ */
+export const getInternationals = async (lanCode = 'zh-CN') => {
+  const normalizedLanCode = String(lanCode || '').trim() || 'zh-CN';
+  return await GET(
+    `/leapower-user/internal/${encodeURIComponent(normalizedLanCode)}/internationals`,
+    {},
+    { hideLoading: true }
+  );
+};
+
 export const logout = async () => await GET('/logout');
 
 /**
