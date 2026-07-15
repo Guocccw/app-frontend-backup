@@ -1,5 +1,5 @@
 /**
- * 驾驶舱图表色值常量（与 uni.scss 驾驶舱 token 对齐）
+ * 驾驶舱图表色值常量（与 pages/cockpit/utils/cockpit-tokens.scss + uni.scss 语义对齐）
  * ECharts option / 部分组件 props 无法直接引用 SCSS 变量，故在此集中维护
  */
 export const COCKPIT_CHART_COLORS = {
