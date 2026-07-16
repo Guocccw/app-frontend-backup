@@ -33,7 +33,7 @@
         </view>
         <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('system.loginRememberUserAndPassword')"
           labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
-        </up-checkbox>7.3测试包
+        </up-checkbox>
         <up-button class="login-btn" :text="$t('system.loginLogin')"
           color="linear-gradient(to right, #29c8ffb3, #1562ffb3)" @tap="handleLogin">
         </up-button>
