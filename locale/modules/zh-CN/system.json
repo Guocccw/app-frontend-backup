@@ -143,6 +143,7 @@
   "system.homeDashboardDualPreventionCompletionRate": "双重预防完成率 (%)",
   "system.homeDashboardEmergencySuppliesAvailability": "应急物资完好率 (%)",
   "system.homeFeatureSectionTitle": "常用功能",
+  "system.homeReportSectionTitle": "报表中心",
   "system.homeFunctionListNavTitle": "更多功能",
   "system.homeFunctionListEdit": "编辑",
   "system.homeFunctionListDragHint": "拖动可调整位置",

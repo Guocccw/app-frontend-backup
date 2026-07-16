@@ -143,6 +143,7 @@
   "system.homeDashboardDualPreventionCompletionRate": "Dual prev. done (%)",
   "system.homeDashboardEmergencySuppliesAvailability": "Emergency avail. (%)",
   "system.homeFeatureSectionTitle": "Common features",
+  "system.homeReportSectionTitle": "Reports",
   "system.homeFunctionListNavTitle": "More features",
   "system.homeFunctionListEdit": "Edit",
   "system.homeFunctionListDragHint": "Drag to reorder",

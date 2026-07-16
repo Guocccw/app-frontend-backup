@@ -216,6 +216,17 @@ export function getStoredLanguageId() {
   return 'zh_CN';
 }
 
+/**
+ * 将远程下载的菜单翻译（已带 menu. 前缀）合并到当前 locale 的 messages 中。
+ * 使 $t("menu.home_home") 能正确返回翻译值。
+ * @param {Record<string, string>} prefixedMenuData - { "menu.home_home": "Home", ... }
+ */
+export function mergeRemoteMenuMessages(prefixedMenuData) {
+  if (!prefixedMenuData || typeof prefixedMenuData !== 'object') return;
+  const currentLocale = i18n.global.locale.value;
+  i18n.global.mergeLocaleMessage(currentLocale, prefixedMenuData);
+}
+
 export default i18n;
 
 // 开发态：语言包 JSON 热更新后合并进已创建的 i18n 实例，避免新增 key 仍显示原始键名

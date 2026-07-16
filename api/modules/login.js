@@ -27,18 +27,6 @@ export const getAuthorizedMenus4App = async (params = {}) =>
     { hideLoading: true }
   );
 
-/**
- * 获取指定语言的后端国际化资源，用于解析授权菜单中的 internationalKey。
- */
-export const getInternationals = async (lanCode = 'zh-CN') => {
-  const normalizedLanCode = String(lanCode || '').trim() || 'zh-CN';
-  return await GET(
-    `/leapower-user/internal/${encodeURIComponent(normalizedLanCode)}/internationals`,
-    {},
-    { hideLoading: true }
-  );
-};
-
 export const logout = async () => await GET('/logout');
 
 /**
@@ -109,3 +97,9 @@ export const canModifyPassword = async () =>
 // 根据账号ID获取密码规则
 export const getPasswordRulesByAccountId = async id =>
   await GET(`/leapower-user/w/systemParamss/${id}/getByAccountId`);
+
+/**
+ * 获取客户端 i18n 版本详情（用于判断是否需要更新本地语言资源）
+ */
+export const getClientI18nVersionDetail = async (params = {}) =>
+  await GET('/leapower-user/w/i18n/version/clientDetail', params, { hideLoading: true });

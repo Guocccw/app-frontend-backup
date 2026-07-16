@@ -59,38 +59,45 @@ export function normalizeDeskMenusApiResult(apiResult) {
 }
 
 /**
- * 后端国际化列表 → internationalKey: internationalValue 字典。
- * 兼容接口直接返回数组或包在 RestDTO.data 中的两种结构。
+ * 菜单名国际化解析：
+ * 1. 优先使用 data.internationalKey 查翻译
+ * 2. internationalKey 为空时，兜底用 "menu." + menuNo 查翻译
+ * 3. 翻译结果等于 key 本身（未翻译）时，使用 menuName 兜底
  */
-export function internationalsApiResultToMap(apiResult) {
-  return normalizeDeskMenusApiResult(apiResult).reduce((dict, item) => {
-    const key = String(item?.internationalKey || '').trim();
-    const value = String(item?.internationalValue || '').trim();
-    if (key && value) {
-      dict[key] = value;
-    }
-    return dict;
-  }, {});
-}
+export const resolveMenuI18nName = (data, t, te) => {
+  if (!data) return '';
+  const internationalKey = String(data.internationalKey || '').trim();
+  const menuNo = String(data.menuNo || '').trim();
+  const fallbackName = String(data.menuName || data.shortName || '').trim();
 
-const resolveMenuInternationalValue = (item, internationals) => {
-  const internationalKey = String(item?.internationalKey || '').trim();
-  if (!internationalKey) {
-    return '';
+  if (internationalKey) {
+    const translated = t(internationalKey);
+    if (translated && translated !== internationalKey) {
+      return translated;
+    }
   }
-  return String(internationals?.[internationalKey] || '').trim();
+
+  if (menuNo) {
+    const fallbackKey = `menu.${menuNo}`;
+    const translated = t(fallbackKey);
+    if (translated && translated !== fallbackKey) {
+      return translated;
+    }
+  }
+
+  return fallbackName;
 };
 
 /**
  * 将 SysMenuDTO 转为更多功能页宫格项（与首页常用功能字段对齐，便于跳转与 setDeskMenus）。
  */
-export function sysMenuDtoToFeatureItem(item, internationals) {
+export function sysMenuDtoToFeatureItem(item, t, te) {
   if (!item) return null;
   // 与首页 `mapDeskMenusToFeatureItems` 一致，保证宫格 key 与接口主键策略统一
   const key = String(item.id ?? item.uuid ?? item.menuNo ?? '').trim();
   if (!key) return null;
   const label =
-    resolveMenuInternationalValue(item, internationals) ||
+    resolveMenuI18nName(item, t, te) ||
     String(item.menuName || item.shortName || item.menuNo || '').trim() ||
     '';
   return {
@@ -110,7 +117,7 @@ export function sysMenuDtoToFeatureItem(item, internationals) {
  * `getDeskMenus` 的数组顺序就是账号桌面偏好顺序，不能再按菜单自身的
  * `displayOrder` 重排，否则 setDeskMenus 保存的 `sortOrder` 不会在首页生效。
  */
-export function menuRowsToFeatureItems(rows, internationals) {
+export function menuRowsToFeatureItems(rows, t, te) {
   return (rows || [])
     .filter(
       item =>
@@ -118,7 +125,7 @@ export function menuRowsToFeatureItems(rows, internationals) {
         item.isValid !== false &&
         (item.menuName || item.shortName || item.menuNo)
     )
-    .map(item => sysMenuDtoToFeatureItem(item, internationals))
+    .map(item => sysMenuDtoToFeatureItem(item, t, te))
     .filter(Boolean);
 }
 
@@ -129,10 +136,11 @@ export function menuRowsToFeatureItems(rows, internationals) {
 export function deskMenuRowsToFeatures(
   rows,
   reportMenuNoSet,
-  internationals
+  t,
+  te
 ) {
   const { commonRows } = splitDeskMenuRowsForHome(rows, reportMenuNoSet);
-  return menuRowsToFeatureItems(commonRows, internationals);
+  return menuRowsToFeatureItems(commonRows, t, te);
 }
 
 /**
@@ -142,10 +150,11 @@ export function deskMenuRowsToFeatures(
 export function deskMenuRowsToReportItems(
   rows,
   reportMenuNoSet,
-  internationals
+  t,
+  te
 ) {
   const { reportRows } = splitDeskMenuRowsForHome(rows, reportMenuNoSet);
-  return menuRowsToFeatureItems(reportRows, internationals);
+  return menuRowsToFeatureItems(reportRows, t, te);
 }
 
 /**
@@ -208,10 +217,10 @@ export function authorizedTreeToReportMenuRows(apiRoots, reportMenuNoSet) {
  * 将授权接口第一层子节点转成一个 Tab（名称 + 宫格子项）。
  * TreeNode：`id`/`name`/`children`/`data`（见 app 授权菜单树文档）。
  */
-function firstLevelTreeNodeToTab(node, reportMenuNoSet, internationals) {
+function firstLevelTreeNodeToTab(node, reportMenuNoSet, t, te) {
   const key = String(node.id ?? node.data?.menuNo ?? '').trim();
   const label =
-    resolveMenuInternationalValue(node.data, internationals) ||
+    resolveMenuI18nName(node.data, t, te) ||
     String(node.name || node.data?.menuName || '').trim();
   const kids = node.children || [];
 
@@ -237,7 +246,7 @@ function firstLevelTreeNodeToTab(node, reportMenuNoSet, internationals) {
   // 报表中心菜单仅在首页报表区展示，不进更多功能待选
   const features = dtos
     .filter(d => d && d.isValid !== false && !isReportLeaf(d))
-    .map(item => sysMenuDtoToFeatureItem(item, internationals))
+    .map(item => sysMenuDtoToFeatureItem(item, t, te))
     .filter(Boolean);
 
   return { key, label, features };
@@ -251,7 +260,8 @@ function firstLevelTreeNodeToTab(node, reportMenuNoSet, internationals) {
 export function appAuthorizedTreeToCategoryTabs(
   apiRoots,
   reportMenuNoSet,
-  internationals
+  t,
+  te
 ) {
   const roots = Array.isArray(apiRoots) ? apiRoots : [];
   const tabs = [];
@@ -266,7 +276,8 @@ export function appAuthorizedTreeToCategoryTabs(
         const tab = firstLevelTreeNodeToTab(
           node,
           reportMenuNoSet,
-          internationals
+          t,
+          te
         );
         if (tab.key && tab.label && tab.features.length > 0) {
           tabs.push(tab);
@@ -276,7 +287,8 @@ export function appAuthorizedTreeToCategoryTabs(
       const tab = firstLevelTreeNodeToTab(
         root,
         reportMenuNoSet,
-        internationals
+        t,
+        te
       );
       if (tab.key && tab.label && tab.features.length > 0) {
         tabs.push(tab);
