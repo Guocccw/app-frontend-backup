@@ -60,8 +60,10 @@ import {
   navigateAppFeaturePage,
 } from '../../config/app-function-menu-registry.js';
 import { hasValidSession } from '@/router/permission.js';
+import { fetchMenuTranslations } from '@/utils/i18n-remote-loader.js';
+import { mergeRemoteMenuMessages } from '@/locale/index.js';
 
-const { t, locale } = useI18n();
+const { t, te, locale } = useI18n();
 
 const FIXED_HOME_REPORT_LIST = [
   {
@@ -173,7 +175,7 @@ const featureList = ref([]);
 const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
   const fromDesk =
     Array.isArray(deskRows) && deskRows.length > 0
-      ? deskMenuRowsToFeatures(deskRows, reportNoSet)
+      ? deskMenuRowsToFeatures(deskRows, reportNoSet, t, te)
       : [];
   return fromDesk.map(item => enrichDeskMenuFeatureItem(item, t));
 };
@@ -185,10 +187,18 @@ const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
  */
 const loadDeskMenus = async () => {
   try {
-    const [deskResult, treeResult] = await Promise.allSettled([
+    const [deskResult, treeResult, i18nResult] = await Promise.allSettled([
       uni.$API.login.getDeskMenus(),
       uni.$API.login.getAuthorizedMenus4App(),
+      fetchMenuTranslations(locale.value),
     ]);
+
+    // 将远程菜单翻译合并到 VueI18n
+    if (i18nResult.status === 'fulfilled' && i18nResult.value) {
+      mergeRemoteMenuMessages(i18nResult.value);
+    } else if (i18nResult.status === 'rejected') {
+      console.warn('[home] fetchMenuTranslations failed', i18nResult.reason);
+    }
 
     let reportNoSet = null;
     if (treeResult.status === 'fulfilled') {

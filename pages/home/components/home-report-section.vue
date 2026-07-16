@@ -1,7 +1,8 @@
 <template>
   <view class="section-card section-card-plain report-section-card">
     <view class="report-tag">
-      <image class="report-tag-bg" src="/static/image/home/report-bg.png" mode="scaleToFill"></image>
+      <image class="report-tag-bg" src="/static/image/home/report-bg.svg" mode="scaleToFill"></image>
+      <text class="report-tag-title">{{ $t('system.homeReportSectionTitle') }}</text>
     </view>
     <view class="report-grid">
       <view class="report-item" v-for="item in reportList" :key="item.key" @click="onItemClick(item)">
@@ -69,6 +70,21 @@ const onItemClick = item => {
   width: 100%;
   height: 100%;
   border-radius: 12rpx 0 0 0;
+}
+
+.report-tag-title {
+  /* 底图下半部是透明造型区，标题需按上方有效色块对齐。 */
+  position: absolute;
+  top: 5rpx;
+  right: 5rpx;
+  z-index: 1;
+  width: 100%;
+  color: $uni-text-color-inverse;
+  font-size: $uni-font-size-base;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .report-grid {

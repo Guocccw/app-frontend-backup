@@ -117,7 +117,6 @@ import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
   appAuthorizedTreeToCategoryTabs,
-  internationalsApiResultToMap,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
 import { collectReportMenuNosFromAuthorizedTree } from '@/utils/desk-menu-split.js';
@@ -128,6 +127,8 @@ import {
   enrichDeskMenuFeatureItem,
   navigateAppFeaturePage,
 } from '@/config/app-function-menu-registry.js';
+import { fetchMenuTranslations } from '@/utils/i18n-remote-loader.js';
+import { mergeRemoteMenuMessages } from '@/locale/index.js';
 
 /** 加号飞入动画时长（ms），落在 300–450ms 区间 */
 const FLY_DURATION_MS = 380;
@@ -157,7 +158,7 @@ const runDoubleFrame = callback => {
   runNextFrame(() => runNextFrame(callback));
 };
 
-const { t, locale } = useI18n();
+const { t, te, locale } = useI18n();
 
 /** 首屏接口聚合完成前展示 loading，避免空白闪烁 */
 const pageLoading = ref(true);
@@ -708,25 +709,25 @@ const enrichFunctionListFeatureItem = item => ({
 });
 
 /**
- * 聚合常用菜单、APP 授权树与后端国际化资源。
- * 菜单展示名优先使用 internationalKey 对应的翻译，未命中或翻译接口失败时回退 menuName。
+ * 聚合常用菜单、APP 授权树与远程菜单翻译。
+ * 菜单展示名优先使用 internationalKey 对应的翻译，
+ * 兜底用 menu.menuNo 查翻译，仍未命中则用 menuName。
  */
 const loadInitialData = async () => {
   pageLoading.value = true;
   try {
-    const [deskResult, treeResult, internationalResult] =
-      await Promise.allSettled([
-        uni.$API.login.getDeskMenus(),
-        uni.$API.login.getAuthorizedMenus4App(),
-        uni.$API.login.getInternationals(locale.value),
-      ]);
+    // 并行拉取菜单数据 + 远程 i18n 语言包
+    const [deskResult, treeResult, i18nResult] = await Promise.allSettled([
+      uni.$API.login.getDeskMenus(),
+      uni.$API.login.getAuthorizedMenus4App(),
+      fetchMenuTranslations(locale.value),
+    ]);
 
-    const internationals =
-      internationalResult.status === 'fulfilled'
-        ? internationalsApiResultToMap(internationalResult.value)
-        : {};
-    if (internationalResult.status === 'rejected') {
-      console.warn('getInternationals failed', internationalResult.reason);
+    // 将远程菜单翻译合并到 VueI18n
+    if (i18nResult.status === 'fulfilled' && i18nResult.value) {
+      mergeRemoteMenuMessages(i18nResult.value);
+    } else if (i18nResult.status === 'rejected') {
+      console.warn('[function-list] fetchMenuTranslations failed', i18nResult.reason);
     }
 
     let reportNoSet = null;
@@ -743,7 +744,8 @@ const loadInitialData = async () => {
       commonFeatures.value = deskMenuRowsToFeatures(
         deskRows,
         reportNoSet,
-        internationals
+        t,
+        te
       ).map(enrichFunctionListFeatureItem);
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
@@ -762,7 +764,8 @@ const loadInitialData = async () => {
       categoryTabs.value = appAuthorizedTreeToCategoryTabs(
         roots,
         reportNoSet,
-        internationals
+        t,
+        te
       ).map(tab => ({
         ...tab,
         features: tab.features.map(enrichFunctionListFeatureItem),
