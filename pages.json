@@ -401,6 +401,13 @@
       }
     },
     {
+      "path": "pages/report/production-report-demo",
+      "style": {
+        "navigationBarTitleText": "生料工序指标",
+        "navigationStyle": "default"
+      }
+    },
+    {
       "path": "pages/common/landscapeIframePage",
       "style": {
         "navigationBarTitleText": "监控画面",

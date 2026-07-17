@@ -102,6 +102,12 @@ const FIXED_HOME_REPORT_LIST = [
     icon: '/static/image/home-report/report-5.png',
     url: '',
   },
+  {
+    key: 'native-report-demo',
+    labelKey: 'system.homeReportNativeDemo',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/production-report-demo',
+  },
 ];
 
 const mapHomeReportItems = () =>
@@ -307,6 +313,12 @@ const onFeatureItemClick = item => {
 };
 
 const onReportItemClick = item => {
+  if (item?.nativePath) {
+    uni.navigateTo({
+      url: item.nativePath,
+    });
+    return;
+  }
   if (item?.rootMenuNo) {
     uni.navigateTo({
       url: `/pages/report/report-menu?key=${encodeURIComponent(item.key || '')}&title=${encodeURIComponent(item.reportTitle || item.label || t('system.reportMenuFallbackTitle'))}&rootMenuNo=${encodeURIComponent(item.rootMenuNo)}`,
