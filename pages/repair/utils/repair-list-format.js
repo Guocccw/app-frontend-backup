@@ -43,8 +43,8 @@ export const formatCardDatetime = value => {
 };
 
 const TASK_TYPE_LABEL = {
-  WEIXIU: t('repair.repairTaskTypeRepair'),
-  BAOYANG: t('repair.repairTaskTypeMaint'),
+  WEIXIU: $t('repair.repairTaskTypeRepair'),
+  BAOYANG: $t('repair.repairTaskTypeMaint'),
 };
 
 export const getTaskTypeLabel = taskType => {

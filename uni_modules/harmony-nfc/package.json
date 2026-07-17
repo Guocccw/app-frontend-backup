@@ -1,0 +1,26 @@
+{
+  "id": "harmony-nfc",
+  "displayName": "鸿蒙 NFC 读卡 UTS",
+  "version": "1.0.0",
+  "description": "鸿蒙前台读 NFC Tag UID，对齐 Android plus.android NfcAdapter 前台分发。供 harmony-api 调用（仅 App-Harmony）。",
+  "keywords": ["harmony", "nfc", "rfid", "uts"],
+  "engines": {
+    "HBuilderX": "^4.24"
+  },
+  "dcloudext": {
+    "type": "uts",
+    "declaration": {
+      "permissions": "ohos.permission.NFC_TAG（见 utssdk/app-harmony/module.json5）"
+    }
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "platforms": {
+      "client": {
+        "Vue": {
+          "vue3": "y"
+        }
+      }
+    }
+  }
+}

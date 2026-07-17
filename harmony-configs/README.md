@@ -42,6 +42,8 @@
 
 震动权限在 `uni_modules/harmony-device/utssdk/app-harmony/module.json5`（`VIBRATE`），勿重复加入主工程。
 
+NFC 读卡权限 `ohos.permission.NFC_TAG` 已在主工程 `requestPermissions` / fragment 中声明（reason 见 `permission_nfc_tag_reason`）；UTS 插件 `harmony-nfc` 内亦有声明以便打包编链。
+
 ## 横竖屏（与 `harmony-orientation`）
 
 `EntryAbility.orientation` **不要** 写死 `"portrait"` 或 `"landscape"`。  

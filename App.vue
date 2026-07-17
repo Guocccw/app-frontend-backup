@@ -12,7 +12,12 @@
 import silenceUpdate from './uni_modules/rt-uni-update/js_sdk/silence-update.js' //引入静默更新
 // #endif
 // #ifdef APP-HARMONY
-import { HARMONY_APP_GALLERY_URL, openHarmonyAppStore } from '@/utils/harmony-api.js';
+import {
+  HARMONY_APP_GALLERY_URL,
+  openHarmonyAppStore,
+  ensureHarmonyNfcForeground,
+  disableHarmonyNfcForeground,
+} from '@/utils/harmony-api.js';
 // #endif
 import { needAuth, hasToken, hasServerConfig } from './router/permission'
 import { useConfigStore } from '@/stores/config'
@@ -257,6 +262,8 @@ export default {
     //#endif
 
     // #ifdef APP-HARMONY
+    // 鸿蒙前台读卡：对齐安卓 ForegroundDispatch，贴卡后仍走 uni.$emit('nfc-tag')
+    ensureHarmonyNfcForeground()
     // const harmonyBase = uni.getAppBaseInfo()
     // const harmonyVersionCode = harmonyBase.appVersionCode || ''
     // uni.$API.common
@@ -310,6 +317,9 @@ export default {
     console.log('App Hide');
     // #ifdef APP-PLUS
     __disableNfcForegroundDispatch()
+    // #endif
+    // #ifdef APP-HARMONY
+    disableHarmonyNfcForeground()
     // #endif
   },
 };
