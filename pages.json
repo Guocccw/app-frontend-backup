@@ -393,6 +393,22 @@
       }
     },
     {
+      "path": "pages/quality/quality-match-list",
+      "style": {
+        "navigationBarTitleText": "%quality.matchTaskTitle%",
+        "disableScroll": true,
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/quality/quality-match-detail",
+      "style": {
+        "navigationBarTitleText": "%quality.matchNoticeTitle%",
+        "disableScroll": true,
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/report/report-menu",
       "style": {
         "navigationBarTitleText": "报表",
@@ -820,4 +836,3 @@
     "navigationStyle": "custom"
   }
 }
-
