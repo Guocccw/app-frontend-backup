@@ -1,7 +1,7 @@
 export const FIXED_PRODUCTION_ENV_ID = '__fixed_production_env__';
 
 const FIXED_PRODUCTION_ENV_URL = import.meta.env.VITE_FIXED_PRODUCTION_ENV_URL || '';
-const FIXED_PRODUCTION_ENV_NAME = import.meta.env.VITE_FIXED_PRODUCTION_ENV_NAME || '生产环境';
+const FIXED_PRODUCTION_ENV_NAME = import.meta.env.VITE_FIXED_PRODUCTION_ENV_NAME || '';
 
 function parseFixedProductionUrl() {
   if (!FIXED_PRODUCTION_ENV_URL) return null;
