@@ -78,6 +78,11 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureProductionShiftHandover',
     pagePath: '/pages/production/shift-handover',
   },
+  appQualityFactoryNotice: {
+    iconFile: 'feature-5',
+    i18nKey: 'quality.matchTaskTitle',
+    pagePath: '/pages/quality/quality-match-list',
+  },
   appDeviceMaintenance: {
     iconFile: 'feature-4',
     i18nKey: 'system.homeFeatureDeviceMaintenance',
@@ -270,4 +275,3 @@ export function enrichDeskMenuFeatureItem(item, t) {
     appNavigateUrl,
   };
 }
-
