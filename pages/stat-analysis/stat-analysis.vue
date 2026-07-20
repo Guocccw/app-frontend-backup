@@ -909,7 +909,8 @@ export default {
   width: 70%;
   height: 6rpx;
   border-radius: 6rpx;
-  background: $textColor;
+  // background: $textColor;
+  background: #1677ff;
 }
 
 .tab-scroll--accent-blue {
