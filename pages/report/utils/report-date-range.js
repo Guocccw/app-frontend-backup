@@ -2,6 +2,8 @@
  * 报表查询：起止日期区间（支持跨月，如 2026-06-01 ~ 2026-07-15）
  */
 
+const pad2 = num => String(num).padStart(2, '0');
+
 /** 解析 YYYY-MM-DD 为毫秒时间戳，供 u-datetime-picker 使用 */
 export function parseReportDate(value) {
   const text = String(value || '').trim();
@@ -14,14 +16,60 @@ export function parseReportDate(value) {
   return Number.isNaN(ts) ? null : ts;
 }
 
+/**
+ * 按粒度解析展示值：year=YYYY / month=YYYY-MM / day=YYYY-MM-DD
+ * @param {string} value
+ * @param {'year'|'month'|'day'} mode
+ */
+export function parseReportDateByMode(value, mode = 'day') {
+  const text = String(value || '').trim();
+  if (mode === 'year') {
+    const match = text.match(/^(\d{4})$/);
+    if (!match) return null;
+    const ts = new Date(Number(match[1]), 0, 1).getTime();
+    return Number.isNaN(ts) ? null : ts;
+  }
+  if (mode === 'month') {
+    const match = text.match(/^(\d{4})-(\d{2})$/);
+    if (!match) return null;
+    const ts = new Date(Number(match[1]), Number(match[2]) - 1, 1).getTime();
+    return Number.isNaN(ts) ? null : ts;
+  }
+  return parseReportDate(text);
+}
+
 /** 时间戳格式化为 YYYY-MM-DD */
 export function formatReportDate(timestamp) {
   const date = new Date(Number(timestamp));
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/**
+ * 按粒度格式化：year / month / day
+ * @param {number} timestamp
+ * @param {'year'|'month'|'day'} mode
+ */
+export function formatReportDateByMode(timestamp, mode = 'day') {
+  const date = new Date(Number(timestamp));
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const y = date.getFullYear();
+  if (mode === 'year') {
+    return `${y}`;
+  }
+  if (mode === 'month') {
+    return `${y}-${pad2(date.getMonth() + 1)}`;
+  }
+  return formatReportDate(timestamp);
+}
+
+/** u-datetime-picker 的 mode：year/month 用 year-month，day 用 date */
+export function toDatetimePickerMode(mode = 'day') {
+  return mode === 'day' ? 'date' : 'year-month';
 }
 
 /** 查询区展示文案 */

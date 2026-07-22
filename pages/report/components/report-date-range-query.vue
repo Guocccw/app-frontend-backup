@@ -4,11 +4,13 @@
 -->
 <template>
   <view class="report-date-range-query">
+    <!-- 初始化展示的数据 -->
     <view class="report-date-trigger" @click="openPopup">
       <text class="report-date-label">{{ displayLabel }}</text>
       <image class="report-date-arrow" src="/static/image/report/arrowdown.png" mode="aspectFit" />
     </view>
 
+    <!-- 弹窗筛选条件数据 -->
     <u-popup
       :show="popupVisible"
       mode="bottom"
