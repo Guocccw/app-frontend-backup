@@ -2,12 +2,13 @@
   竖屏宽表：首列 sticky，表头 sticky 暂不开启（与智脑 portrait-table 一致）
 -->
 <script setup>
-import { computed, reactive, watch } from 'vue';
+import { computed } from 'vue';
 import {
   buildTableColumnConfig,
   formatCellValue,
   isTotalRow,
 } from '../utils/report-table-columns.js';
+import { buildTableBodyRows } from '../utils/report-table-body.js';
 
 const props = defineProps({
   // 列配置
@@ -36,30 +37,42 @@ const tableConfig = computed(() => buildTableColumnConfig(props.columns));
 
 const childCols = computed(() => tableConfig.value.childCols);
 
-const state = reactive({
-  tableData: props.dataSource,
-});
-
-// 表格数据变了=>重新渲染
-watch(
-  () => props.dataSource,
-  () => {
-    state.tableData = props.dataSource;
-  }
-);
+// 嵌套 dataSource 展平；扁平行则原样
+const bodyPack = computed(() => buildTableBodyRows(props.dataSource));
+const tableRows = computed(() => bodyPack.value.rows);
+const hasBodyMerge = computed(() => bodyPack.value.hasBodyMerge);
 
 const getRowKey = (row, index) => row?.[props.rowKey] ?? index;
+
+/** 嵌套 tbody 合并时，后续行跳过 merge 列 td */
+const shouldRenderBodyCell = (row, col) => {
+  if (hasBodyMerge.value && col.merge && row.__groupRowspan === 0) {
+    return false;
+  }
+  return true;
+};
+
+/** 嵌套 tbody 合并时，由 columns 的 merge 决定 rowspan */
+const getBodyCellRowspan = (row, col) => {
+  if (hasBodyMerge.value && col.merge && row.__groupRowspan > 0) {
+    return row.__groupRowspan;
+  }
+  return undefined;
+};
 </script>
 
 <template>
   <view class="table-layer">
     <table border="0" cellspacing="0" cellpadding="0" :width="tableConfig.width">
       <thead>
+
+
         <tr>
+          <!-- 存在子表头时，无 children 的顶层列 rowspan=2 -->
           <th
             v-for="(col, index) in columns"
             :key="col.name || col.title || index"
-            :rowspan="col.children ? 1 : 2"
+            :rowspan="childCols.length && !col.children ? 2 : 1"
             :colspan="col.children ? col.children.length : 1"
             :width="col.width"
             :align="col.align || 'right'"
@@ -86,23 +99,26 @@ const getRowKey = (row, index) => row?.[props.rowKey] ?? index;
             {{ col.title }}
           </th>
         </tr>
+
       </thead>
       <tbody>
-        <tr v-for="(data, dataIndex) in state.tableData" :key="getRowKey(data, dataIndex)">
-          <td
-            v-for="(col, index) in tableConfig.newCols"
-            :key="col.name"
-            :width="col.width"
-            :align="col.align || 'right'"
-            :class="{
-              'first-col': index === 0,
-              'android-border': !isIos,
-              'ios-border': isIos,
-              isTotal: isTotalRow(data),
-            }"
-          >
-            {{ formatCellValue(data, col) }}
-          </td>
+        <tr v-for="(data, dataIndex) in tableRows" :key="getRowKey(data, dataIndex)">
+          <template v-for="(col, index) in tableConfig.newCols" :key="col.name">
+            <td
+              v-if="shouldRenderBodyCell(data, col)"
+              :rowspan="getBodyCellRowspan(data, col)"
+              :width="col.width"
+              :align="col.align || 'right'"
+              :class="{
+                'first-col': index === 0,
+                'android-border': !isIos,
+                'ios-border': isIos,
+                isTotal: isTotalRow(data),
+              }"
+            >
+              {{ formatCellValue(data, col) }}
+            </td>
+          </template>
         </tr>
       </tbody>
     </table>

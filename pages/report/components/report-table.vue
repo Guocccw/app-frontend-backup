@@ -5,7 +5,7 @@
  * - App 真机锁方向；H5 仅切换表格布局，不锁物理屏幕
  * - 插槽 tabs / name / search 供页面扩展查询条件
  */
-import { onMounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { onBackPress } from '@dcloudio/uni-app';
 // #ifdef APP-HARMONY
 import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
@@ -14,25 +14,32 @@ import ReportLandscapeTable from './report-landscape-table.vue';
 import ReportPortraitTable from './report-portrait-table.vue';
 
 const props = defineProps({
+  // 自定义表格header
   columns: {
     type: Array,
     default: () => [],
   },
+  // 表格数据源
   dataSource: {
     type: Array,
     default: () => [],
   },
+  // 表格刷新key
   rowKey: {
     type: String,
     default: 'id',
   },
 });
+const screenOrientation = ref('portrait'); // 屏幕方向
+const showHeader = ref(true); // 是否展示header
+const isIos = ref(false); // 针对ios样式调整
 
-const screenOrientation = ref('portrait');
-const showHeader = ref(true);
-const isIos = ref(false);
+onMounted(() => {
+  const systemInfo = uni.getSystemInfoSync();
+  isIos.value = String(systemInfo.osName || '').toLowerCase().indexOf('ios') > -1;
+});
 
-/** 锁定横竖屏：Android 走 plus，鸿蒙走 harmony-api */
+/** 横竖屏切换 API：Android 走 plus，鸿蒙走 harmony-api */
 const lockOrientation = landscape => {
   // #ifdef APP-PLUS
   try {
@@ -50,35 +57,30 @@ const toggleHeader = () => {
   showHeader.value = !showHeader.value;
 };
 
-/** 竖屏 FAB：切横屏表格；横屏 FAB：折叠/展开顶栏（与智脑一致） */
+/** 竖屏 FAB：切横屏 */
 const toggleLandscape = () => {
   screenOrientation.value = 'landscape';
   showHeader.value = true;
   lockOrientation(true);
 };
 
-defineExpose({
-  restorePortrait: () => {
-    if (screenOrientation.value === 'landscape') {
-      screenOrientation.value = 'portrait';
-      lockOrientation(false);
-    }
-  },
-});
-
-onMounted(() => {
-  const systemInfo = uni.getSystemInfoSync();
-  isIos.value = String(systemInfo.osName || '').toLowerCase().indexOf('ios') > -1;
-});
-
-/** 横屏时物理返回先回竖屏（与智脑 ts-table 一致，注册在组件内） */
 onBackPress(() => {
+  // 横屏变成竖屏，为true不返回上一个页面
   if (screenOrientation.value === 'landscape') {
     screenOrientation.value = 'portrait';
     lockOrientation(false);
     return true;
   }
+  // 竖屏为false返回上一个页面
   return false;
+});
+
+/** 离开页时若仍在横屏，恢复竖屏 */
+onUnmounted(() => {
+  if (screenOrientation.value === 'landscape') {
+    screenOrientation.value = 'portrait';
+    lockOrientation(false);
+  }
 });
 </script>
 
@@ -87,6 +89,8 @@ onBackPress(() => {
     class="report-table-shell"
     :class="{ 'report-table-shell--landscape': screenOrientation === 'landscape' }"
   >
+
+    <!-- 横屏 -->
     <view v-show="screenOrientation === 'landscape'">
       <view
         v-if="showHeader"
@@ -116,6 +120,7 @@ onBackPress(() => {
       </view>
     </view>
 
+    <!-- 竖屏 -->
     <view v-show="screenOrientation === 'portrait'">
       <view class="port-header">
         <slot name="tabs"></slot>
@@ -137,11 +142,11 @@ onBackPress(() => {
       />
     </view>
 
-    <!-- 智脑同款 FAB 图标：竖屏切横屏 -->
+    <!-- 竖屏图标 => 点击切横屏 -->
     <view v-if="screenOrientation === 'portrait'" class="fab" @click="toggleLandscape">
       <image class="fab-image" src="/static/image/report/flip.png" mode="aspectFit" />
     </view>
-    <!-- 横屏：折叠/展开顶栏 -->
+    <!-- 横屏图标 => 点击折叠/展开顶栏 -->
     <view v-if="screenOrientation === 'landscape'" class="fab" @click="toggleHeader">
       <image class="fab-image" src="/static/image/report/full.png" mode="aspectFit" />
     </view>
