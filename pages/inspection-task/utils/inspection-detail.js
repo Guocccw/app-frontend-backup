@@ -6,6 +6,13 @@ import {
   normalizeAttachmentRows,
   pickAttachmentUrls,
 } from './inspection-detail-attachment.js';
+import { resolveWaveformEntryKind } from './waveform-spectrum.js';
+
+const WAVEFORM_ENTRY_LABEL_KEY = {
+  wave: 'inspectionTask.waveformEntryWave',
+  spectrum: 'inspectionTask.waveformEntrySpectrum',
+  both: 'inspectionTask.waveformEntryBoth',
+};
 
 const PATROL_RESULT_LABEL = {
   NORMAL: 'common.normal',
@@ -56,8 +63,15 @@ export function buildPatrolDetailQueryParams(options = {}) {
     patrolStatus: status,
   };
 
-  if (options.planId !== undefined && options.planId !== '') {
-    params.planId = options.planId;
+  const planId = options.planId;
+  // -1 表示无计划分组，不作为查询条件传给后端
+  if (
+    planId !== undefined &&
+    planId !== null &&
+    planId !== '' &&
+    String(planId) !== '-1'
+  ) {
+    params.planId = planId;
   }
 
   if (status === 'PATROLED') {
@@ -199,11 +213,12 @@ function normalizePatrolItem(item, t) {
   const hasHazardContent =
     !!treatDesc || photoUrls.length > 0 || audioList.length > 0;
   const rightView = resolveItemRightView(item, decideMeta, t);
-  const isVibration = isVibrationPatrolItem(patrolItem);
-  const hasVibra = item?.vibra != null;
-  // 归档：测振类巡检项展示波形入口；vibra 仅控制图标可用态，点击仍尝试拉 getVibra
-  const showWaveformAction = isVibration;
-  const waveformEnabled = hasVibra;
+  // 有 vibra/波形数据时展示蓝色文案入口；文案按载荷区分「波形」「频谱」「波形频谱」
+  const waveformEntryKind = resolveWaveformEntryKind(item?.vibra);
+  const showWaveformAction = !!waveformEntryKind;
+  const waveformEntryLabel = waveformEntryKind
+    ? t(WAVEFORM_ENTRY_LABEL_KEY[waveformEntryKind])
+    : '';
 
   return {
     id: item?.id,
@@ -230,7 +245,7 @@ function normalizePatrolItem(item, t) {
     bugReportId: item?.bugReportId || '',
     bugReportCode: item?.bugReportCode || '',
     showWaveformAction,
-    waveformEnabled,
+    waveformEntryLabel,
     vibrationUnitLabel: resolveVibrationUnitLabel(patrolItem),
   };
 }

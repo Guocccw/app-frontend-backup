@@ -126,5 +126,8 @@
   "inspectionTask.waveformSpectrumTapHint": "Double-tap the spectrum chart for landscape view; double-tap again to exit",
   "inspectionTask.waveformLandscapeExitHint": "Double-tap the chart again to exit landscape",
   "inspectionTask.waveformLandscapeAppOnly": "Double-tap on the App device for landscape view",
-  "inspectionTask.waveformViewAction": "View waveform and spectrum"
+  "inspectionTask.waveformViewAction": "View waveform and spectrum",
+  "inspectionTask.waveformEntryWave": "Waveform",
+  "inspectionTask.waveformEntrySpectrum": "Spectrum",
+  "inspectionTask.waveformEntryBoth": "Waveform & Spectrum"
 }

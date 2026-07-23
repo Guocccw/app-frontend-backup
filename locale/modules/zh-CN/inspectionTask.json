@@ -126,5 +126,8 @@
   "inspectionTask.waveformSpectrumTapHint": "双击频谱图横屏查看，再次双击退出",
   "inspectionTask.waveformLandscapeExitHint": "再次双击图表退出横屏",
   "inspectionTask.waveformLandscapeAppOnly": "请在真机 App 中双击横屏查看",
-  "inspectionTask.waveformViewAction": "查看波形频谱"
+  "inspectionTask.waveformViewAction": "查看波形频谱",
+  "inspectionTask.waveformEntryWave": "波形",
+  "inspectionTask.waveformEntrySpectrum": "频谱",
+  "inspectionTask.waveformEntryBoth": "波形频谱"
 }

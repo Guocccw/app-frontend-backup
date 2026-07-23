@@ -70,16 +70,11 @@
                 <view
                   v-if="item.showWaveformAction"
                   class="id-waveform-entry"
-                  :class="{
-                    'id-waveform-entry--disabled': !item.waveformEnabled,
-                  }"
                   @click.stop="emitViewWaveform(item, task)"
                 >
-                  <image
-                    class="id-waveform-icon"
-                    src="/static/image/mine/scan/audio-wave.png"
-                    mode="aspectFit"
-                  />
+                  <text class="id-waveform-entry-txt">{{
+                    item.waveformEntryLabel
+                  }}</text>
                 </view>
                 <text
                   v-if="item.rightText"
@@ -416,17 +411,14 @@ function onLossDescInput(task, event) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 48rpx;
-  height: 48rpx;
+  flex-shrink: 0;
 }
 
-.id-waveform-entry--disabled {
-  opacity: 0.45;
-}
-
-.id-waveform-icon {
-  width: 36rpx;
-  height: 36rpx;
+.id-waveform-entry-txt {
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: $mainColor;
+  white-space: nowrap;
 }
 
 .id-item-right-txt {

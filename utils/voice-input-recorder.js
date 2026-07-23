@@ -55,6 +55,12 @@ export function formatAudioDurationMmSs(seconds) {
 }
 
 function canUseUniRecorder() {
+  // H5 上 getRecorderManager 为空实现：typeof 仍是 function，但一调用就会打
+  //「method not supported」且无可用实例，探测阶段直接跳过，走 MediaRecorder
+  // #ifdef H5
+  return false;
+  // #endif
+  // #ifndef H5
   if (typeof uni?.getRecorderManager !== 'function') {
     return false;
   }
@@ -64,6 +70,7 @@ function canUseUniRecorder() {
   } catch (error) {
     return false;
   }
+  // #endif
 }
 
 function canUseInnerAudioContext() {

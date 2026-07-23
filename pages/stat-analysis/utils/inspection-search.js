@@ -275,6 +275,7 @@ export function normalizeInspectionItem(item, t) {
   const equipment = item?.equipment || {};
   const equipmentCode = equipment.code || item?.equipmentCode || '';
   const equipmentName = equipment.name || item?.equipmentName || '';
+  // 设计稿：`[code] name`
   const equipmentTitle = equipmentCode
     ? `[${equipmentCode}] ${equipmentName}`
     : equipmentName || '--';
@@ -285,6 +286,7 @@ export function normalizeInspectionItem(item, t) {
     LOSS: t('statAnalysis.taskStatMissedInspection'),
     PATROLED: t('statAnalysis.taskStatInspected'),
   };
+  // 设计稿：漏检紫、已巡检灰；待巡检不展示右侧徽标
   const statusTagClassMap = {
     TOPATROL: '',
     LOSS: 'il-tag--missed',

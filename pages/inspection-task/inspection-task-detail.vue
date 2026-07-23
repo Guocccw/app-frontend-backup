@@ -31,7 +31,25 @@
           @click="openWarningPopup"
         />
 
-        <view v-if="isLossDetail" class="id-loss-card">
+        <!-- 统计分析 taskId 入口：单任务只读结果，对齐归档 eqtAnalysisPatrolDetail -->
+        <template v-if="isTaskIdEntry">
+          <inspection-detail-equipment-panel
+            v-if="equipmentView"
+            :equipment="equipmentView"
+            :summary="showSummary ? summaryView : null"
+          />
+
+          <inspection-detail-scheme-list
+            :tasks="rawTaskList"
+            :normalized-tasks="taskList"
+            :read-only="true"
+            @preview-photos="previewPhotos"
+            @play-audio="playAudio"
+            @view-waveform="openWaveform"
+          />
+        </template>
+
+        <view v-else-if="isLossDetail" class="id-loss-card">
           <inspection-detail-equipment-panel
             v-if="equipmentView"
             variant="loss"
@@ -157,6 +175,7 @@ const {
   showSummary,
   isLossDetail,
   isPendingDetail,
+  isTaskIdEntry,
   canEditItems,
   showSimpleList,
   showLossEditor,

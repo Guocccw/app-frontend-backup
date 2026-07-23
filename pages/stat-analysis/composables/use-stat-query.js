@@ -8,6 +8,7 @@ export const STAT_OBJECT_SELECTION_KEY = 'statAnalysisObjectSelection';
 export const STAT_INSPECTION_LIST_CONTEXT_KEY = 'statInspectionListContext';
 export const STAT_HAZARD_LIST_CONTEXT_KEY = 'statHazardListContext';
 export const STAT_WORK_ORDER_LIST_CONTEXT_KEY = 'statWorkOrderListContext';
+export const STAT_ALARM_LIST_CONTEXT_KEY = 'statAlarmListContext';
 
 export function useStatQuery() {
   const { t, locale } = useI18n();

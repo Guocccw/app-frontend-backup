@@ -198,23 +198,30 @@ function normalizePlanGroup(
   return {
     planId,
     planName,
-    eqtList: (group?.eqtList || []).map(normalizeEqtItem),
+    // 设备项常不带 planId，回填分组 planId，详情页跳转才能带上计划维度
+    eqtList: (group?.eqtList || []).map(item =>
+      normalizeEqtItem(item, planId)
+    ),
   };
 }
 
-function normalizeEqtItem(item) {
+function normalizeEqtItem(item, groupPlanId) {
   const eqtCode =
     item?.eqtCode || item?.code || item?.equipmentCode || item?.equipment?.code || '';
   const eqtName = item?.eqtName || item?.name || item?.equipment?.name || '';
   const equipmentTitle = eqtCode ? `[${eqtCode}] ${eqtName}` : eqtName || '--';
   const startTime = Number(item?.startTime) || 0;
   const endTime = Number(item?.endTime) || 0;
+  const planId =
+    item?.planId !== undefined && item?.planId !== null && item?.planId !== ''
+      ? item.planId
+      : groupPlanId;
 
   return {
     eqtId: item?.eqtId,
     eqtCode,
     eqtName,
-    planId: item?.planId,
+    planId,
     equipmentTitle,
     taskNum: Number(item?.taskNum) || 0,
     taskIds: item?.taskIds || '',
