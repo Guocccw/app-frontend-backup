@@ -111,6 +111,15 @@ export function useCockpitMenus() {
     order: -5,
   }));
 
+  const nativeQualityItem = computed(() => ({
+    id: NATIVE_COCKPIT_IDS.quality,
+    name: t('cockpit.qualityName'),
+    shortName: t('cockpit.qualityShort'),
+    desc: t('cockpit.qualityDesc'),
+    url: '',
+    order: -6,
+  }));
+
   const drawerCockpitList = computed(() =>
     mergeDrawerCockpitList(
       [
@@ -119,6 +128,7 @@ export function useCockpitMenus() {
         nativeEnvironmentalItem.value,
         nativeEquipmentItem.value,
         nativeSafetyItem.value,
+        nativeQualityItem.value,
       ],
       cockpitList.value
     )

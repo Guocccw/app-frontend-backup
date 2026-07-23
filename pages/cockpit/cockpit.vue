@@ -32,6 +32,11 @@
         ref="activeViewRef"
         :selected-date="selectedDate"
       />
+      <cockpit-quality-view
+        v-else-if="isQualityCockpit"
+        ref="activeViewRef"
+        v-model:active-period="activePeriod"
+      />
     </view>
 
     <template #overlay>
@@ -63,6 +68,7 @@ import CockpitEnergyView from './components/cockpit-energy-view.vue';
 import CockpitEnvironmentalView from './components/cockpit-environmental-view.vue';
 import CockpitEquipmentView from './components/cockpit-equipment-view.vue';
 import CockpitSafeView from './components/cockpit-safe-view.vue';
+import CockpitQualityView from './components/cockpit-quality-view.vue';
 import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
 import { useCockpitMenus } from './composables/use-cockpit-menus.js';
 import { useCockpitProductionLines } from './composables/use-cockpit-production-lines.js';
@@ -84,6 +90,7 @@ const COCKPIT_HEADER_RIGHT = {
   [NATIVE_COCKPIT_IDS.environmental]: 'date',
   [NATIVE_COCKPIT_IDS.safety]: 'date',
   [NATIVE_COCKPIT_IDS.equipment]: 'none',
+  [NATIVE_COCKPIT_IDS.quality]: 'line',
 };
 
 const { t } = useI18n();
@@ -140,6 +147,9 @@ const isEquipmentCockpit = computed(
 );
 const isSafetyCockpit = computed(
   () => activeCockpitId.value === NATIVE_COCKPIT_IDS.safety
+);
+const isQualityCockpit = computed(
+  () => activeCockpitId.value === NATIVE_COCKPIT_IDS.quality
 );
 
 const headerRightMode = computed(
@@ -226,7 +236,8 @@ const onCockpitChange = item => {
     nextId === NATIVE_COCKPIT_IDS.energy ||
     nextId === NATIVE_COCKPIT_IDS.environmental ||
     nextId === NATIVE_COCKPIT_IDS.equipment ||
-    nextId === NATIVE_COCKPIT_IDS.safety
+    nextId === NATIVE_COCKPIT_IDS.safety ||
+    nextId === NATIVE_COCKPIT_IDS.quality
   ) {
     activeCockpitId.value = nextId;
     scrollIntoView.value = '';

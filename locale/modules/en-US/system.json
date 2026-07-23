@@ -96,7 +96,7 @@
   "system.homeDashboardSwitchFail": "Failed to switch dashboard",
   "system.homeDashboardComposite": "Mgmt. Dashboard",
   "system.homeDashboardProduction": "Prod. & Energy",
-  "system.homeDashboardQuality": "Quality Mgmt.",
+  "system.homeDashboardQuality": "Quality Management Cockpit",
   "system.homeDashboardSafety": "Safety Mgmt.",
   "system.homeDashboardRawMealHourlyOutput": "Raw meal (t/h)",
   "system.homeDashboardRawMealPowerConsumption": "Raw meal power (kW/t)",

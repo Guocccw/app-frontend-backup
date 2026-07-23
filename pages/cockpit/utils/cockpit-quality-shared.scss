@@ -1,0 +1,14 @@
+@import './cockpit-tokens.scss';
+
+/* 质量管理驾驶舱本地色：对齐设计稿状态徽标与选中工序卡 */
+$qualityProcessActive: $mainColor;
+$qualityStatusNormalBg: rgba($mainColor, 0.1);
+$qualityStatusNormalText: $mainColor;
+$qualityStatusAbnormalBg: rgba($cockpitTrendUp, 0.1);
+$qualityStatusAbnormalText: $cockpitTrendUp;
+$qualityStatusAttentionBg: rgba($cockpitOrange, 0.12);
+$qualityStatusAttentionText: $cockpitOrange;
+$qualityCardBg: $appLightBgColor;
+$qualityIndicatorTileBg: #f5f7fa;
+$qualityWeaknessColor: $selectColor;
+$qualityPointerSize: 14rpx;

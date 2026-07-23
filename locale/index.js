@@ -32,6 +32,10 @@ import enUSOnlineCourse from './modules/en-US/onlineCourse.json';
 import enUSLearningCenter from './modules/en-US/learningCenter.json';
 import enUSGradingTask from './modules/en-US/gradingTask.json';
 import enUSTrainingRecords from './modules/en-US/trainingRecords.json';
+import {
+  QUALITY_COCKPIT_LOCALE_EN,
+  QUALITY_COCKPIT_LOCALE_ZH,
+} from './patches/quality-cockpit.js';
 
 const LANGUAGE_ID_STORAGE_KEY = 'language_id';
 const languageIdToLocale = {
@@ -67,6 +71,8 @@ const zhCN = {
   ...zhCNInspectionTask,
   ...zhCNRepair,
   ...zhCNCockpit,
+  // JS 词条覆盖：避免 App 端 cockpit.json 虚拟模块缓存导致质量新增 key 原文露出
+  ...QUALITY_COCKPIT_LOCALE_ZH,
   ...zhCNStatAnalysis,
   ...zhCNOnlineCourse,
   ...zhCNLearningCenter,
@@ -85,6 +91,7 @@ const enUS = {
   ...enUSInspectionTask,
   ...enUSRepair,
   ...enUSCockpit,
+  ...QUALITY_COCKPIT_LOCALE_EN,
   ...enUSStatAnalysis,
   ...enUSOnlineCourse,
   ...enUSLearningCenter,
@@ -237,6 +244,9 @@ if (import.meta.hot) {
       './modules/en-US/cockpit.json',
       './modules/zh-CN/quality.json',
       './modules/en-US/quality.json',
+      './modules/zh-CN/common.json',
+      './modules/en-US/common.json',
+      './patches/quality-cockpit.js',
     ],
     async () => {
       const [
@@ -244,16 +254,30 @@ if (import.meta.hot) {
         { default: enCockpit },
         { default: zhQuality },
         { default: enQuality },
+        { default: zhCommon },
+        { default: enCommon },
+        qualityPatch,
       ] = await Promise.all([
         import('./modules/zh-CN/cockpit.json'),
         import('./modules/en-US/cockpit.json'),
         import('./modules/zh-CN/quality.json'),
         import('./modules/en-US/quality.json'),
+        import('./modules/zh-CN/common.json'),
+        import('./modules/en-US/common.json'),
+        import('./patches/quality-cockpit.js'),
       ]);
-      i18n.global.mergeLocaleMessage('zh-CN', zhCockpit);
-      i18n.global.mergeLocaleMessage('en-US', enCockpit);
-      i18n.global.mergeLocaleMessage('zh-CN', zhQuality);
-      i18n.global.mergeLocaleMessage('en-US', enQuality);
+      i18n.global.mergeLocaleMessage('zh-CN', {
+        ...zhCommon,
+        ...zhQuality,
+        ...zhCockpit,
+        ...qualityPatch.QUALITY_COCKPIT_LOCALE_ZH,
+      });
+      i18n.global.mergeLocaleMessage('en-US', {
+        ...enCommon,
+        ...enQuality,
+        ...enCockpit,
+        ...qualityPatch.QUALITY_COCKPIT_LOCALE_EN,
+      });
     }
   );
 }

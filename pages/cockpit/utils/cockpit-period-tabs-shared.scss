@@ -155,3 +155,50 @@
   color: $mainColor;
   font-weight: 500;
 }
+
+// 质量驾驶舱：独立圆角块 + 实心蓝选中白字（今日/昨日/本月、生料磨切换）
+.ck-period-tabs--solid {
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.ck-period-tabs--solid .ck-period-tabs__item {
+  min-width: 104rpx;
+  height: 56rpx;
+  padding: 0 28rpx;
+  border-radius: 12rpx;
+  background: $appLightBgColor;
+  box-shadow: none;
+}
+
+.ck-period-tabs--solid .ck-period-tabs__item--active {
+  background: $mainColor;
+  box-shadow: 0 6rpx 16rpx rgba($mainColor, 0.28);
+}
+
+.ck-period-tabs--solid .ck-period-tabs__txt {
+  font-size: $app-font-size-base;
+  color: $selectColor;
+  line-height: 36rpx;
+  font-weight: 400;
+}
+
+.ck-period-tabs--solid .ck-period-tabs__item--active .ck-period-tabs__txt {
+  color: $appLightBgColor;
+  font-weight: 600;
+}
+
+.ck-period-tabs--solid.ck-period-tabs--block {
+  display: flex;
+  width: 100%;
+}
+
+.ck-period-tabs--solid.ck-period-tabs--block .ck-period-tabs__item {
+  flex: 1;
+  min-width: 0;
+}

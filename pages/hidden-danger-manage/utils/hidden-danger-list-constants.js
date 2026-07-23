@@ -10,7 +10,8 @@ export const TAB_PROCESS_TODO_MAP = {
   all: null,
 };
 
-export const HIDDEN_DANGER_LIST_PAGE_SIZE = 15;
+/** 列表默认每页条数：与产品要求一致，按发现时间倒序拉取 20 条 */
+export const HIDDEN_DANGER_LIST_PAGE_SIZE = 20;
 
 /** 隐患单状态码 -> 列表角标样式类 */
 export const BUG_REPORT_STATUS_TAG_CLASS = {
