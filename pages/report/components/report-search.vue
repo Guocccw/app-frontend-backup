@@ -1,8 +1,9 @@
 <!--
   报表搜索：统一「筛选」入口
-  - config：通用时间条件（年月日 / 区间）
-  - #fields：页面个性化条件（可多个），作用域参数 draft + update(key, value)
-  - 打开拷贝 query→draft；确定才 emit；取消丢弃
+  - 只传 config（search-config），不传 query
+  - 通用块：datePicker / dateRange / grain / presets（有配置才显示）
+  - draftQuery：唯一条件状态；打开拍 snapshot；取消还原；确认 emit
+  - #fields：业务条件，作用域 draft + update(key, value)
 -->
 <template>
   <view class="report-search">
@@ -15,7 +16,6 @@
       :show="filterVisible"
       mode="bottom"
       round="16"
-      :z-index="filterZIndex"
       :close-on-click-overlay="false"
       @close="closeFilter"
     >
@@ -28,38 +28,68 @@
           </text>
         </view>
 
-        <view class="report-search-panel">
-          <!-- 通用：年/月/日 -->
-          <view v-if="datePickerConf" class="report-search-row" @click="openDateSidePicker">
-            <text class="report-search-row-label">{{ t('system.reportDatePickerTitle') }}</text>
-            <view class="report-search-row-value">
-              <text class="report-search-row-text">{{ draftDatePickerText || '--' }}</text>
-              <u-icon name="arrow-right" size="28rpx" color="#999999" />
+        <!-- 条件区可滚动：横屏矮窗 / 业务字段多时避免顶出视口（对齐智脑 max-height） -->
+        <scroll-view scroll-y class="report-search-popup-body" :show-scrollbar="false">
+          <view class="report-search-panel">
+            <!-- 通用：按小时 / 按天 -->
+            <view v-if="config.grain" class="report-search-chips-block">
+              <view
+                v-for="item in grainOptions"
+                :key="item.value"
+                class="report-search-chip report-search-chip--outline"
+                :class="{ 'report-search-chip--outline-active': readDraft(config.grain.key) === item.value }"
+                @click="updateDraft(config.grain.key, item.value)"
+              >
+                <text class="report-search-chip-text">{{ item.label }}</text>
+              </view>
             </view>
+
+            <!-- 通用：年/月/日 -->
+            <view v-if="config.datePicker" class="report-search-row" @click="openDateSidePicker">
+              <text class="report-search-row-label">{{ t('system.reportDatePickerTitle') }}</text>
+              <view class="report-search-row-value">
+                <text class="report-search-row-text">{{ readDraft(config.datePicker.key) || '--' }}</text>
+                <u-icon name="arrow-right" size="28rpx" color="#999999" />
+              </view>
+            </view>
+
+            <!-- 通用：时间范围 -->
+            <template v-if="config.dateRange">
+              <view class="report-search-row" @click="openRangeSidePicker(0)">
+                <text class="report-search-row-label">{{ t('system.reportDateRangeStart') }}</text>
+                <view class="report-search-row-value">
+                  <text class="report-search-row-text">{{ readDraft(config.dateRange.startKey) || '--' }}</text>
+                  <u-icon name="arrow-right" size="28rpx" color="#999999" />
+                </view>
+              </view>
+              <view class="report-search-row" @click="openRangeSidePicker(1)">
+                <text class="report-search-row-label">{{ t('system.reportDateRangeEnd') }}</text>
+                <view class="report-search-row-value">
+                  <text class="report-search-row-text">{{ readDraft(config.dateRange.endKey) || '--' }}</text>
+                  <u-icon name="arrow-right" size="28rpx" color="#999999" />
+                </view>
+              </view>
+            </template>
+
+            <!-- 通用：快捷区间（依赖 dateRange） -->
+            <view v-if="config.presets && config.dateRange" class="report-search-chips-block report-search-chips-block--wrap">
+              <view
+                v-for="item in presetOptions"
+                :key="item.value"
+                class="report-search-chip report-search-chip--pill"
+                :class="{ 'report-search-chip--pill-active': readDraft(config.presets.key) === item.value }"
+                @click="selectPreset(item.value)"
+              >
+                <text class="report-search-chip-text">{{ item.label }}</text>
+              </view>
+            </view>
+
+            <!-- 个性化：页面可塞多个业务条件 -->
+            <slot name="fields" :draft="draftQuery" :update="updateDraft"></slot>
           </view>
+        </scroll-view>
 
-          <!-- 通用：时间范围 -->
-          <template v-if="dateRangeConf">
-            <view class="report-search-row" @click="openRangeSidePicker(0)">
-              <text class="report-search-row-label">{{ t('system.reportDateRangeStart') }}</text>
-              <view class="report-search-row-value">
-                <text class="report-search-row-text">{{ draftRangeStart || '--' }}</text>
-                <u-icon name="arrow-right" size="28rpx" color="#999999" />
-              </view>
-            </view>
-            <view class="report-search-row" @click="openRangeSidePicker(1)">
-              <text class="report-search-row-label">{{ t('system.reportDateRangeEnd') }}</text>
-              <view class="report-search-row-value">
-                <text class="report-search-row-text">{{ draftRangeEnd || '--' }}</text>
-                <u-icon name="arrow-right" size="28rpx" color="#999999" />
-              </view>
-            </view>
-          </template>
-
-          <!-- 个性化：页面可塞多个业务条件 -->
-          <slot name="fields" :draft="draftQuery" :update="updateDraft"></slot>
-        </view>
-
+        <!-- 二级时间选择放在滚动区外，避免被裁切 -->
         <u-datetime-picker
           :show="sidePickerShow"
           v-model="sidePickerValue"
@@ -74,26 +104,26 @@
 </template>
 
 <script setup>
-import { computed, provide, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
+  buildReportPresetRange,
   formatReportDate,
   formatReportDateByMode,
   isValidReportDateRange,
   parseReportDate,
   parseReportDateByMode,
-  toDatetimePickerMode,
 } from '../utils/report-date-range.js';
+import { buildStateFromConfig } from '../utils/search-config.js';
 
+/** 筛选配置：有对应块才展示；业务字段走 #fields */
 const props = defineProps({
-  query: {
-    type: Object,
-    default: () => ({}),
-  },
   /**
    * {
-   *   datePicker: { key: 'bizDate', mode: 'day' },
-   *   dateRange: { startKey: 'startDate', endKey: 'endDate' },
+   *   datePicker: { key, mode, default },
+   *   dateRange: { startKey, endKey, defaultStart, defaultEnd },
+   *   grain: { key, default },
+   *   presets: { key, default },
    * }
    */
   config: {
@@ -102,152 +132,144 @@ const props = defineProps({
   },
 });
 
+/** 确认筛选时向外抛出当前 draftQuery 整包条件 */
 const emit = defineEmits(['change']);
 
 const { t } = useI18n();
 
-const datePickerConf = computed(() => props.config?.datePicker || null);
-const dateRangeConf = computed(() => props.config?.dateRange || null);
+/** 粒度：按小时 / 按天 */
+const grainOptions = computed(() => [
+  { value: 'hour', label: t('system.reportSearchGrainHour') },
+  { value: 'day', label: t('system.reportSearchGrainDay') },
+]);
 
+/** 快捷区间 */
+const presetOptions = computed(() => [
+  { value: 'today', label: t('system.reportSearchPresetToday') },
+  { value: 'week', label: t('system.reportSearchPresetWeek') },
+  { value: 'month', label: t('system.reportSearchPresetMonth') },
+  { value: 'lastMonth', label: t('system.reportSearchPresetLastMonth') },
+  { value: 'last30', label: t('system.reportSearchPresetLast30') },
+]);
+
+/** 筛选主弹窗是否显示 */
 const filterVisible = ref(false);
-const draftQuery = ref({});
+/** 当前筛选条件；确认后保留，取消靠快照还原 */
+const draftQuery = ref(buildStateFromConfig(props.config));
+/** 打开弹窗时的快照，取消时还原 */
+const openSnapshot = ref(null);
+/** 二级时间滚轮显隐 */
 const sidePickerShow = ref(false);
-/** 业务插槽内二级弹层（如下拉）打开时，同样压低筛选层 */
-const businessOverlayShow = ref(false);
+/** 滚轮时间戳（回显用） */
+const sidePickerValue = ref(Date.now());
+/** 滚轮目标：'datePicker' | 'rangeStart' | 'rangeEnd' */
+const sidePickerTarget = ref('');
 
-const FILTER_Z_INDEX = 10080;
-const FILTER_Z_INDEX_UNDER_PICKER = 10070;
-const filterZIndex = computed(() =>
-  sidePickerShow.value || businessOverlayShow.value
-    ? FILTER_Z_INDEX_UNDER_PICKER
-    : FILTER_Z_INDEX
-);
-
-/** 供 #fields 内下拉等二级层调用，避免被筛选弹窗挡住 */
-provide('reportSearchSetOverlay', open => {
-  businessOverlayShow.value = !!open;
+/** u-datetime-picker 的 mode：区间固定 date；单日 day→date，否则 year-month */
+const sidePickerMode = computed(() => {
+  if (sidePickerTarget.value !== 'datePicker') return 'date';
+  const mode = props.config.datePicker?.mode || 'day';
+  return mode === 'day' ? 'date' : 'year-month';
 });
 
-const readDraft = key => {
-  if (!key) return '';
-  const val = draftQuery.value?.[key];
-  return val == null ? '' : String(val);
+/** 读 draft 某字段，缺省空串 */
+const readDraft = key => draftQuery.value[key] ?? '';
+
+/** 写 draft 某字段 */
+const updateDraft = (key, value) => {
+  draftQuery.value = { ...draftQuery.value, [key]: value };
 };
 
-const updateDraft = (key, value) => {
-  console.log('更新选项',key)
-  if (!key) return;
+/** 点快捷项：写起止 + 当前快捷 key */
+const selectPreset = preset => {
+  const { startKey, endKey } = props.config.dateRange;
+  const range = buildReportPresetRange(preset);
   draftQuery.value = {
     ...draftQuery.value,
-    [key]: value,
+    [startKey]: range.start,
+    [endKey]: range.end,
+    [props.config.presets.key]: preset,
   };
 };
 
-const draftDatePickerText = computed(() => {
-  const key = datePickerConf.value?.key;
-  return key ? readDraft(key) : '';
-});
-
-const draftRangeStart = computed(() => {
-  const key = dateRangeConf.value?.startKey;
-  return key ? readDraft(key) : '';
-});
-
-const draftRangeEnd = computed(() => {
-  const key = dateRangeConf.value?.endKey;
-  return key ? readDraft(key) : '';
-});
-
+/** 打开筛选 */
 const openFilter = () => {
-  draftQuery.value = { ...(props.query || {}) };
+  openSnapshot.value = { ...draftQuery.value };
   sidePickerShow.value = false;
-  businessOverlayShow.value = false;
   filterVisible.value = true;
 };
 
+/** 取消：还原快照并关窗 */
 const closeFilter = () => {
+  if (openSnapshot.value) {
+    draftQuery.value = { ...openSnapshot.value };
+    openSnapshot.value = null;
+  }
   sidePickerShow.value = false;
-  businessOverlayShow.value = false;
   filterVisible.value = false;
 };
 
+/** 确认：校验区间后 emit，保留 draft */
 const confirmFilter = () => {
-  console.log('确认筛选')
-  const rangeConf = dateRangeConf.value;
+  const rangeConf = props.config.dateRange;
   if (rangeConf) {
     const start = readDraft(rangeConf.startKey);
     const end = readDraft(rangeConf.endKey);
     if (start && end && !isValidReportDateRange(start, end)) {
-      uni.showToast({
-        title: t('system.reportDateRangeInvalid'),
-        icon: 'none',
-      });
+      uni.showToast({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
       return;
     }
   }
+  openSnapshot.value = null;
   emit('change', { ...draftQuery.value });
-  closeFilter();
+  sidePickerShow.value = false;
+  filterVisible.value = false;
 };
 
-const sidePickerValue = ref(Date.now());
-/** 'datePicker' | 'rangeStart' | 'rangeEnd' */
-const sidePickerTarget = ref('');
-
-const sidePickerMode = computed(() => {
-  if (sidePickerTarget.value === 'datePicker') {
-    return toDatetimePickerMode(datePickerConf.value?.mode || 'day');
-  }
-  return 'date';
-});
-
+/** 打开单日滚轮 */
 const openDateSidePicker = () => {
-  const conf = datePickerConf.value;
-  if (!conf?.key) return;
+  const conf = props.config.datePicker;
   sidePickerTarget.value = 'datePicker';
   const mode = conf.mode || 'day';
   sidePickerValue.value = parseReportDateByMode(readDraft(conf.key), mode) || Date.now();
   sidePickerShow.value = true;
 };
 
+/** 打开区间起止滚轮；index 0=开始 1=结束 */
 const openRangeSidePicker = index => {
-  const conf = dateRangeConf.value;
-  if (!conf) return;
+  const conf = props.config.dateRange;
   sidePickerTarget.value = index === 0 ? 'rangeStart' : 'rangeEnd';
   const text = index === 0 ? readDraft(conf.startKey) : readDraft(conf.endKey);
   sidePickerValue.value = parseReportDate(text) || Date.now();
   sidePickerShow.value = true;
 };
 
+/** 滚轮确定：写回字符串；区间非法则 toast 且不关 */
 const onSidePickerConfirm = event => {
   const ts = Number(event?.value ?? sidePickerValue.value);
-  if (!Number.isFinite(ts)) {
-    sidePickerShow.value = false;
-    return;
-  }
 
   if (sidePickerTarget.value === 'datePicker') {
-    const conf = datePickerConf.value;
-    if (conf?.key) {
-      updateDraft(conf.key, formatReportDateByMode(ts, conf.mode || 'day'));
-    }
+    const conf = props.config.datePicker;
+    updateDraft(conf.key, formatReportDateByMode(ts, conf.mode || 'day'));
     sidePickerShow.value = false;
     return;
   }
 
-  const conf = dateRangeConf.value;
-  if (!conf) {
-    sidePickerShow.value = false;
+  const conf = props.config.dateRange;
+  const nextDate = formatReportDate(ts);
+  const start = sidePickerTarget.value === 'rangeStart' ? nextDate : readDraft(conf.startKey);
+  const end = sidePickerTarget.value === 'rangeEnd' ? nextDate : readDraft(conf.endKey);
+
+  if (start && end && !isValidReportDateRange(start, end)) {
+    uni.showToast({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
     return;
   }
-  const nextDate = formatReportDate(ts);
-  if (sidePickerTarget.value === 'rangeStart') {
-    updateDraft(conf.startKey, nextDate);
-    const end = readDraft(conf.endKey);
-    if (end && !isValidReportDateRange(nextDate, end)) {
-      updateDraft(conf.endKey, nextDate);
-    }
-  } else {
-    updateDraft(conf.endKey, nextDate);
+
+  const key = sidePickerTarget.value === 'rangeStart' ? conf.startKey : conf.endKey;
+  updateDraft(key, nextDate);
+  // 手工改日期后取消快捷项高亮
+  if (props.config.presets?.key) {
+    updateDraft(props.config.presets.key, '');
   }
   sidePickerShow.value = false;
 };
@@ -279,15 +301,33 @@ const onSidePickerConfirm = event => {
 }
 
 .report-search-popup {
-  padding: 0 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  max-height: 80vh;
+  box-sizing: border-box;
+  /* 底 + 左右安全区：横屏刘海/圆角机型内容不贴边 */
+  padding-top: 0;
+  padding-right: calc(24rpx + constant(safe-area-inset-right));
+  padding-right: calc(24rpx + env(safe-area-inset-right));
+  padding-bottom: calc(28rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(28rpx + env(safe-area-inset-bottom));
+  padding-left: calc(24rpx + constant(safe-area-inset-left));
+  padding-left: calc(24rpx + env(safe-area-inset-left));
   background: #ffffff;
 }
 
 .report-search-popup-head {
+  flex-shrink: 0;
   height: 96rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+/* 头栏固定，条件列表超高时滚动；预留下头部与底 padding 空间 */
+.report-search-popup-body {
+  max-height: calc(80vh - 96rpx - 56rpx);
+  box-sizing: border-box;
 }
 
 .report-search-popup-title {
@@ -312,6 +352,68 @@ const onSidePickerConfirm = event => {
   border-radius: 12rpx;
   overflow: hidden;
   border: 1rpx solid #edf1f7;
+}
+
+.report-search-chips-block {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #edf1f7;
+  box-sizing: border-box;
+}
+
+.report-search-chips-block--wrap {
+  flex-wrap: wrap;
+}
+
+.report-search-chips-block:last-child {
+  border-bottom: 0;
+}
+
+.report-search-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.report-search-chip--outline {
+  min-width: 140rpx;
+  height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid #d0d5dd;
+}
+
+.report-search-chip--outline-active {
+  border-color: #1677ff;
+}
+
+.report-search-chip--outline-active .report-search-chip-text {
+  color: #1677ff;
+}
+
+.report-search-chip--pill {
+  height: 52rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: #f2f3f5;
+}
+
+.report-search-chip--pill-active {
+  background: #e8f3ff;
+}
+
+.report-search-chip--pill-active .report-search-chip-text {
+  color: #1677ff;
+}
+
+.report-search-chip-text {
+  color: #333333;
+  font-size: 26rpx;
+  line-height: 1;
 }
 
 .report-search-row {

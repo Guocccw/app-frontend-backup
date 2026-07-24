@@ -1,5 +1,6 @@
 <!--
-  筛选弹窗内：标签 + 下拉选择（options 由页面传入；二级 picker 通过 inject 协调 z-index）
+  筛选弹窗内：标签 + 下拉选择（options 由页面传入）
+  层级：u-picker 默认 10076 > 筛选 u-popup 默认 10075，无需再协调
 -->
 <template>
   <view class="report-filter-select" @click="openPicker">
@@ -22,7 +23,7 @@
 </template>
 
 <script setup>
-import { computed, inject, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
   label: {
@@ -46,8 +47,6 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const setOverlay = inject('reportSearchSetOverlay', () => {});
-
 const pickerShow = ref(false);
 
 const pickerColumns = computed(() => [props.options.map(item => item.label)]);
@@ -63,10 +62,6 @@ const displayText = computed(() => {
   const hit = props.options.find(item => String(item.value) === String(props.modelValue));
   if (hit) return hit.label;
   return props.placeholder || '--';
-});
-
-watch(pickerShow, open => {
-  setOverlay(open);
 });
 
 const openPicker = () => {

@@ -14,7 +14,7 @@ import ReportLandscapeTable from './report-landscape-table.vue';
 import ReportPortraitTable from './report-portrait-table.vue';
 
 const props = defineProps({
-  // 自定义表格header
+  // 自定义表格header，控制表头和表身合并
   columns: {
     type: Array,
     default: () => [],

@@ -67,19 +67,6 @@ export function formatReportDateByMode(timestamp, mode = 'day') {
   return formatReportDate(timestamp);
 }
 
-/** u-datetime-picker 的 mode：year/month 用 year-month，day 用 date */
-export function toDatetimePickerMode(mode = 'day') {
-  return mode === 'day' ? 'date' : 'year-month';
-}
-
-/** 查询区展示文案 */
-export function formatReportDateRangeLabel(startDate, endDate) {
-  if (!startDate || !endDate) {
-    return '';
-  }
-  return `${startDate} ~ ${endDate}`;
-}
-
 /** 校验起止日期：仅要求 start <= end，不限制是否同月 */
 export function isValidReportDateRange(startDate, endDate) {
   const start = new Date(`${startDate}T00:00:00`).getTime();
@@ -88,6 +75,61 @@ export function isValidReportDateRange(startDate, endDate) {
     return false;
   }
   return start <= end;
+}
+
+/**
+ * 快捷区间：今日 / 本周(周一~周日) / 本月 / 上月 / 近30天（含今天共 30 天）
+ * @param {'today'|'week'|'month'|'lastMonth'|'last30'} preset
+ * @param {Date} [base]
+ * @returns {{ start: string, end: string }}
+ */
+export function buildReportPresetRange(preset, base = new Date()) {
+  const today = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+
+  if (preset === 'today') {
+    const text = formatReportDate(today.getTime());
+    return { start: text, end: text };
+  }
+
+  if (preset === 'week') {
+    const weekDay = today.getDay();
+    const mondayOffset = weekDay === 0 ? -6 : 1 - weekDay;
+    const start = new Date(today);
+    start.setDate(today.getDate() + mondayOffset);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
+  }
+
+  if (preset === 'month') {
+    const start = new Date(today.getFullYear(), today.getMonth(), 1);
+    const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
+  }
+
+  if (preset === 'lastMonth') {
+    const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const end = new Date(today.getFullYear(), today.getMonth(), 0);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
+  }
+
+  // last30
+  const end = today;
+  const start = new Date(today);
+  start.setDate(today.getDate() - 29);
+  return {
+    start: formatReportDate(start.getTime()),
+    end: formatReportDate(end.getTime()),
+  };
 }
 
 /** 生成闭区间 [startDate, endDate] 内每日 YYYY-MM-DD 列表（mock / 联调用） */
