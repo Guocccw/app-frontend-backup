@@ -75,7 +75,10 @@ const currentDate = ref('');
 const activeTab = ref(0);
 const currentDatetime = ref(0);
 const sourceSpanCode = ref('DAY');
-const timeTabs = ['日', '月'];
+const timeTabs = computed(() => [
+  t('energy.granDayShort'),
+  t('energy.granMonthShort'),
+]);
 const activePickerType = computed(() =>
   activeTab.value === 0 ? 'day' : 'month'
 );

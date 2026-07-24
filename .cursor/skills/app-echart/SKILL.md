@@ -136,6 +136,28 @@ function refreshChart() {
 - 移出图表（仅鼠标）：隐藏 tooltip。
 - 点击图表外：隐藏 tooltip。
 - 移动端事件监听使用 `passive: true`，图表容器保留 `touch-action: pan-y`，不阻断页面纵向滚动。
+- 部分旧 Android WebView 会在触摸结束后派发 `pointerleave`，但 `pointerType` 是空字符串；只能在 `pointerType === 'mouse'` 或原生 `mouseleave` 时执行 `hideTip`。
+
+### renderjs 实例必须跳过响应式代理
+
+App 端 renderjs 的 `data()` 同样会被 Vue 响应式化。ECharts 实例必须在写入 `this.chart` 前使用 `markRaw`：
+
+```js
+import { markRaw } from 'vue';
+
+this.chart = markRaw(echarts.init(dom, null, { renderer: 'canvas' }));
+```
+
+不能把未处理的 ECharts 实例直接放进 `data()`。被 Proxy 后，图表可能仍能画出来，但会出现以下真机特有症状：
+
+- `series.coordinateSystem` 为空；
+- `chart.containPixel(...)` 恒为 `false`；
+- `dispatchAction({ type: 'showTip' })` 只画出轴指示线或完全无效；
+- H5 正常、App 真机 tooltip 不显示。
+
+renderjs 向逻辑层回传事件时，`ownerInstance.callMethod()` 的目标函数必须定义在组件 Options API 的 `methods` 中。不要将 `<script setup>` + `defineExpose` 当作 App renderjs 的跨层方法桥，否则真机上可能已计算出点击索引，但逻辑层完全收不到回调。
+
+回传点击事件时，只传 `dataIndex/name/value/data` 等可序列化字段，不得直接把完整 ECharts `params` 传给 `ownerInstance.callMethod`，否则可能报 `Converting circular structure to JSON`。
 
 ## Tooltip 故障排查
 
@@ -144,6 +166,10 @@ function refreshChart() {
 | 线/柱图按下出现后立即消失 | 手动 `showTip` 后又被 ECharts 默认 `click/leave` 隐藏 | 统一注入 `triggerOn: 'none'` |
 | 饼图 tooltip 反复闪烁 | `showTip({ x, y })` 的二次命中落到 richText tooltip 图元 | 改用 `getECData` 取 `seriesIndex + dataIndexInside` |
 | 饼图从闪烁变成完全不显示 | 只监听 ECharts `mousedown/mouseover`，移动端没有稳定产生数据项事件 | 在原生 pointer/touch 阶段直接读 ZRender 命中图元 |
+| H5 正常、App 真机完全不显示 | renderjs 中的 ECharts 实例被 Vue Proxy | 使用 `markRaw(echarts.init(...))`，并确认 `series.coordinateSystem` 与 `containPixel` 正常 |
+| tooltip 显示正常但点击不能更新页面 | `callMethod` 目标只在 `<script setup>` / `defineExpose` 中 | 在组件 Options API `methods` 中提供可序列化跨层入口 |
+| 真机点击后报循环 JSON | renderjs 跨层传了完整 ECharts 事件参数 | 回传前裁剪为 `dataIndex/name/value/data` 等可序列化字段 |
+| 饼图按下能生成内容但抬手即隐藏 | 旧 WebView 的触摸 `pointerleave.pointerType` 为空，被误判为鼠标移出 | 仅对 `pointerType === 'mouse'` 或 `mouseleave` 隐藏 tooltip |
 | H5 提示框受 DOM 层级/裁剪影响 | 默认 HTML tooltip | 统一使用 `renderMode: 'richText'` + `confine` |
 | formatter 显示 `<br>` 文本 | HTML formatter 直接切到 richText | 使用 `\n`，或在组件克隆阶段转换 |
 
@@ -153,6 +179,9 @@ function refreshChart() {
 - 不得只依赖 ECharts `mousedown`、`mouseover` 来恢复移动端饼图 tooltip。
 - 不得在各业务页重复添加 pointer/touch 监听；修复统一收口到 `app-echart.vue`。
 - 不得通过超长 `hideDelay` 掩盖命中错误。
+- 不得把未经 `markRaw` 处理的 ECharts 实例写入 renderjs 的响应式 `data()`。
+- 不得将 `<script setup>` 中的函数作为 `ownerInstance.callMethod` 的目标，跨层入口必须放在 Options API `methods` 中。
+- 不得通过 `ownerInstance.callMethod` 回传完整 ECharts 事件对象。
 
 ## 从 `l-echart` 迁移清单
 
@@ -198,6 +227,7 @@ chartRef.value.init(echarts, (chart) => {
 4. 移动端在图表区域纵向滑动时页面仍可滚动。
 5. formatter 换行正常，不显示 HTML 标签。
 6. `npm run build:h5` 通过，并说明是仅构建验证还是已完成真机/浏览器交互验证。
+7. App 真机可确认 ECharts 实例未被响应式代理，坐标轴图的 `containPixel` 能正确命中。
 
 ## 与相关技能的分工
 

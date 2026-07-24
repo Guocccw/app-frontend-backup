@@ -11,6 +11,7 @@
         },
         {
             "openVueDevtools" : true,
+            "playground" : "standard",
             "type" : "uni-app:app-ios"
         }
     ]

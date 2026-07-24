@@ -13,6 +13,28 @@
   <!-- #endif -->
 </template>
 
+<script>
+export default {
+  methods: {
+    // renderjs 通过 ownerInstance.callMethod 只能调用 Options API methods。
+    handleRenderChartClick(params = {}) {
+      this.$emit('chartClick', {
+        dataIndex: params.dataIndex,
+        name: params.name,
+        value: params.value,
+        data: params.data
+      });
+    },
+    handleRenderChartDataChange(params = {}) {
+      this.$emit('chartDataChange', {
+        dataIndex: params.dataIndex,
+        name: params.name
+      });
+    }
+  }
+};
+</script>
+
 <script setup>
 import {
   computed,
@@ -116,8 +138,6 @@ function handleChartDataChange(params = {}) {
     name: params.name
   });
 }
-
-defineExpose({ handleChartClick, handleChartDataChange });
 
 const payload = computed(() => ({
   id: chartId.value,
@@ -255,7 +275,8 @@ function moveTooltip(event) {
 }
 
 function hideMouseTooltip(event) {
-  if (event?.pointerType && event.pointerType !== 'mouse') return;
+  const isMouseLeave = event?.pointerType === 'mouse' || event?.type === 'mouseleave';
+  if (!isMouseLeave) return;
   if (!isManuallyControlledTooltip()) return;
   chart?.dispatchAction({ type: 'hideTip' });
 }
@@ -376,6 +397,7 @@ onBeforeUnmount(() => {
 <script module="renderScript" lang="renderjs">
 import * as echarts from 'echarts';
 import { getECData } from 'echarts/lib/util/innerStore.js';
+import { markRaw } from 'vue';
 
 export default {
   data() {
@@ -418,6 +440,14 @@ export default {
         result[key] = this.cloneOption(value[key], cache);
       });
       return result;
+    },
+    normalizeClickParams(params = {}) {
+      return {
+        dataIndex: params.dataIndex,
+        name: params.name,
+        value: this.cloneOption(params.value),
+        data: this.cloneOption(params.data)
+      };
     },
     getDom() {
       if (typeof document === 'undefined') return null;
@@ -496,7 +526,7 @@ export default {
       if (!axisData || axisData.dataIndex === this.lastDataCursorIndex) return;
 
       this.lastDataCursorIndex = axisData.dataIndex;
-      this.ownerInstance?.callMethod('handleChartDataChange', axisData);
+      this.ownerInstance?.callMethod('handleRenderChartDataChange', axisData);
     },
     showTooltip(event) {
       if (event?.pointerType === 'mouse' && !this.isManuallyControlledTooltip()) return;
@@ -522,7 +552,8 @@ export default {
       this.showTooltip(event);
     },
     hideMouseTooltip(event) {
-      if (event?.pointerType && event.pointerType !== 'mouse') return;
+      const isMouseLeave = event?.pointerType === 'mouse' || event?.type === 'mouseleave';
+      if (!isMouseLeave) return;
       if (!this.isManuallyControlledTooltip()) return;
       this.chart?.dispatchAction({ type: 'hideTip' });
     },
@@ -580,9 +611,14 @@ export default {
       if (this.chart) return true;
       const dom = this.getDom();
       if (!dom || !dom.clientWidth || !dom.clientHeight) return false;
-      this.chart = echarts.init(dom, null, { renderer: 'canvas' });
+      // renderjs 的 data() 会被 Vue 代理；ECharts 实例必须保持原始对象，
+      // 否则坐标系和 dispatchAction 等内部状态会被响应式 Proxy 破坏。
+      this.chart = markRaw(echarts.init(dom, null, { renderer: 'canvas' }));
       this.chart.on('click', params => {
-        this.ownerInstance?.callMethod('handleChartClick', params);
+        this.ownerInstance?.callMethod(
+          'handleRenderChartClick',
+          this.normalizeClickParams(params)
+        );
       });
       this.bindDomEvents(dom);
       return true;

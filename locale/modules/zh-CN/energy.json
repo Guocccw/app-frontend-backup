@@ -69,7 +69,7 @@
   "energy.nodeSelectThis": "选择此节点",
   "energy.nodeRangeLoadFail": "加载范围失败",
   "energy.nodeCurrentOrg": "当前组织",
-  "energy.overviewTitle": "能源概览",
+  "energy.overviewTitle": "能源概况",
   "energy.peakBill": "电费账单",
   "energy.peakTotalPower": "总电量（kWh）",
   "energy.peakTotalCost": "总电费（元）",

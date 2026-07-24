@@ -1,5 +1,5 @@
 /**
- * 能源概览 — 工具函数
+ * 能源概况 — 工具函数
  */
 
 const ENERGY_TREND_ICON_MAP = {

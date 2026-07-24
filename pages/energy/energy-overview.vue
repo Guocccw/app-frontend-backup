@@ -231,7 +231,7 @@ const updateKpiData = (values = {}) => {
   kpiData.yearRate = calculateEnergyChangeRate(current, yearOneYear);
 };
 
-// 加载能源概览数据
+// 加载能源概况数据
 const loadEnergyOverview = async () => {
   try {
     if (!currentMediumId.value || !currentObjId.value || !currentDatetime.value) return;
@@ -258,7 +258,7 @@ const loadEnergyOverview = async () => {
     updateChartData(data);
     updateListAndPie(data.parts);
   } catch (error) {
-    console.error('加载能源概览数据失败:', error);
+    console.error('加载能源概况数据失败:', error);
   }
 };
 

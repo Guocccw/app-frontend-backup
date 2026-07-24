@@ -78,6 +78,35 @@ function getToken() {
 }
 
 /**
+ * 跨端下载远程语言包。
+ * App 运行时不保证提供浏览器 fetch/blob，因此统一使用 uni.request 返回 ArrayBuffer。
+ */
+function downloadI18nZip(downloadUrl, token) {
+  return new Promise((resolve, reject) => {
+    uni.request({
+      url: downloadUrl,
+      method: 'GET',
+      responseType: 'arraybuffer',
+      header: {
+        ...(token ? { Authentication: token } : {}),
+        Accept: 'application/zip',
+      },
+      timeout: 120000,
+      withCredentials: true,
+      success: res => {
+        const statusCode = Number(res?.statusCode || 0);
+        if (statusCode < 200 || statusCode >= 300) {
+          reject(new Error(`zip download failed, status: ${statusCode}`));
+          return;
+        }
+        resolve(res.data);
+      },
+      fail: reject,
+    });
+  });
+}
+
+/**
  * 将 menu.json 的扁平 key 加上 "menu." 前缀。
  * { "home_home": "Home" } → { "menu.home_home": "Home" }
  */
@@ -139,23 +168,10 @@ export async function fetchMenuTranslations(langCode) {
     const downloadUrl = `${base}/file/leapower-oss/download/${fileId}`;
     console.log('[i18n-remote-loader] downloading zip from:', downloadUrl);
 
-    const resp = await fetch(downloadUrl, {
-      headers: {
-        ...(token ? { Authentication: token } : {}),
-        'Content-Type': 'application/zip',
-      },
-      credentials: 'include',
-    });
+    const zipData = await downloadI18nZip(downloadUrl, token);
+    console.log('[i18n-remote-loader] zip byte length:', zipData?.byteLength || 0);
 
-    if (!resp.ok) {
-      console.warn('[i18n-remote-loader] zip download failed, status:', resp.status);
-      return {};
-    }
-
-    const blob = await resp.blob();
-    console.log('[i18n-remote-loader] zip blob size:', blob.size);
-
-    const zip = await JSZip.loadAsync(blob);
+    const zip = await JSZip.loadAsync(zipData);
     const jsonFileNames = Object.keys(zip.files).filter(
       name => !zip.files[name].dir && name.endsWith('.json')
     );

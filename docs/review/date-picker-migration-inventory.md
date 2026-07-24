@@ -15,7 +15,7 @@
 
 | 页面 | 迁移前实现/交互 | 输入与展示 | 输出与接口字段 | 迁移目标 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| 能源概览 `energy-overview.vue` | `EnergyPeriodPicker`，日/月 | `currentDatetime` 毫秒；`YYYY-MM-DD` / `YYYY-MM` | `datetime` 毫秒、`sourceSpanCode` | `AppDateSinglePicker` | 已迁移 |
+| 能源概况 `energy-overview.vue` | `EnergyPeriodPicker`，日/月 | `currentDatetime` 毫秒；`YYYY-MM-DD` / `YYYY-MM` | `datetime` 毫秒、`sourceSpanCode` | `AppDateSinglePicker` | 已迁移 |
 | 峰谷分析 `energy-peak-valley.vue` | `EnergyPeriodPicker`，日/月 | 毫秒；日/月文本 | `datetime`、`sourceSpanCode` | `AppDateSinglePicker` | 已迁移 |
 | 能效对比 `energy-compare.vue` | `EnergyPeriodPicker`，日 | 毫秒；`YYYY-MM-DD` | 原查询时间戳与对比参数不变 | `AppDateSinglePicker` | 已迁移 |
 | 热力分析 `energy-thermal-analysis.vue` | `EnergyPeriodPicker`，日/月 | 毫秒；日/月文本 | `datetime`、`sourceSpanCode` | `AppDateSinglePicker` | 已迁移 |

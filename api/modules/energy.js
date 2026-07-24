@@ -29,7 +29,7 @@ export const getMediumByObj = async (objId, objType = 'AREA') => {
 };
 
 /**
- * 获取能源概览数据
+ * 获取能源概况数据
  * @param {Object} params - 查询参数
  * @param {number} params.datetime - 时间戳
  * @param {string} params.mediumId - 介质ID
@@ -37,7 +37,7 @@ export const getMediumByObj = async (objId, objType = 'AREA') => {
  * @param {string} params.objType - 对象类型
  * @param {string} params.orgId - 组织ID
  * @param {string} params.sourceSpanCode - 时间跨度代码（DAY/WEEK/MONTH/YEAR）
- * @returns {Promise} 能源概览数据；whole.name/unit/direction/upperLimit/lowerLimit 描述总趋势指标，
+ * @returns {Promise} 能源概况数据；whole.name/unit/direction/upperLimit/lowerLimit 描述总趋势指标，
  * parts[].unit/direction 描述各能源结构项的单位与正反向属性
  */
 export const getEnergyOverview = async params => {

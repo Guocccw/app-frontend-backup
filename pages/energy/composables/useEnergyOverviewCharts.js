@@ -1,5 +1,5 @@
 /**
- * 能源概览 — 图表配置
+ * 能源概况 — 图表配置
  */
 
 export const ENERGY_STRUCTURE_COLORS = ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'];
