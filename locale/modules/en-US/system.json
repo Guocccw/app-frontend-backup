@@ -204,6 +204,7 @@
   "system.reportDateRangeEnd": "End date",
   "system.reportDateRangeInvalid": "Start date cannot be after end date",
   "system.homeReportNativeDemo": "Native report demo",
+  "system.homeReportFactoryDaily": "Factory daily report",
   "system.productionMonitorTitle": "Production monitoring",
   "system.productionMonitorLoading": "Loading menus...",
   "system.productionMonitorEmpty": "No production monitoring menus available",

@@ -108,6 +108,12 @@ const FIXED_HOME_REPORT_LIST = [
     icon: '/static/image/home-report/report-5.png',
     nativePath: '/pages/report/production-report-demo',
   },
+  {
+  key: 'factory-daily-report',
+  labelKey: 'system.homeReportFactoryDaily',
+  icon: '/static/image/home-report/report-5.png', // 临时复用，后面可换
+  nativePath: '/pages/report/factory-daily-report',
+},
 ];
 
 const mapHomeReportItems = () =>

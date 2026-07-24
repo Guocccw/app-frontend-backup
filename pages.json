@@ -408,6 +408,13 @@
       }
     },
     {
+      "path": "pages/report/factory-daily-report",
+      "style": {
+        "navigationBarTitleText": "全厂生产日报",
+        "navigationStyle": "default"
+      }
+    },
+    {
       "path": "pages/common/landscapeIframePage",
       "style": {
         "navigationBarTitleText": "监控画面",

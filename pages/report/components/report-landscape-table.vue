@@ -2,13 +2,12 @@
   横屏宽表：表头 + 首列 sticky，外层由 report-table 控制高度
 -->
 <script setup>
-import { computed } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import {
   buildTableColumnConfig,
   formatCellValue,
   isTotalRow,
 } from '../utils/report-table-columns.js';
-import { buildTableBodyRows } from '../utils/report-table-body.js';
 
 const props = defineProps({
   // 列配置
@@ -37,28 +36,18 @@ const tableConfig = computed(() => buildTableColumnConfig(props.columns));
 
 const childCols = computed(() => tableConfig.value.childCols);
 
-// 嵌套 dataSource 展平；扁平行则原样
-const bodyPack = computed(() => buildTableBodyRows(props.dataSource));
-const tableRows = computed(() => bodyPack.value.rows);
-const hasBodyMerge = computed(() => bodyPack.value.hasBodyMerge);
+const state = reactive({
+  tableData: props.dataSource,
+});
+
+watch(
+  () => props.dataSource,
+  () => {
+    state.tableData = props.dataSource;
+  }
+);
 
 const getRowKey = (row, index) => row?.[props.rowKey] ?? index;
-
-/** 嵌套 tbody 合并时，后续行跳过 merge 列 td */
-const shouldRenderBodyCell = (row, col) => {
-  if (hasBodyMerge.value && col.merge && row.__groupRowspan === 0) {
-    return false;
-  }
-  return true;
-};
-
-/** 嵌套 tbody 合并时，由 columns 的 merge 决定 rowspan */
-const getBodyCellRowspan = (row, col) => {
-  if (hasBodyMerge.value && col.merge && row.__groupRowspan > 0) {
-    return row.__groupRowspan;
-  }
-  return undefined;
-};
 </script>
 
 <template>
@@ -66,13 +55,11 @@ const getBodyCellRowspan = (row, col) => {
     <table border="0" cellspacing="0" cellpadding="0" :width="tableConfig.width">
       <thead>
         <tr>
-          <!-- :rowspan="col.children ? 1 : 2" -->
-         <!-- 存在第二行表头（子表头）时（columns只要有1个children有值），无 children 的顶层列（如「时间」）rowspan=2；有 children 的为 1 -->
-           <th
+          <th
             v-for="(col, index) in columns"
             :key="col.name || col.title || index"
-            :rowspan="childCols.length && !col.children ? 2 : 1"
-            :colspan="col.children ? col.children.length : 1"
+            :rowspan="col.children ? 1 : 2"
+            :colspan="col.children ? col.children.length : 1" 
             :width="col.width"
             :align="col.align || 'right'"
             :class="{
@@ -84,7 +71,6 @@ const getBodyCellRowspan = (row, col) => {
             {{ col.title }}
           </th>
         </tr>
-        <!-- 第二行表头：渲染各分组 children 展平后的子列标题 -->
         <tr v-if="childCols.length">
           <th
             v-for="col in childCols"
@@ -101,25 +87,21 @@ const getBodyCellRowspan = (row, col) => {
         </tr>
       </thead>
       <tbody>
-        <!-- tableRows=>后端嵌套数据展平后的数据 = 列表实际的行数据 -->
-        <tr v-for="(data, dataIndex) in tableRows" :key="getRowKey(data, dataIndex)">
-          <!-- newCols=>展平后的culmns = table实际的列数 -->
-          <template v-for="(col, index) in tableConfig.newCols" :key="col.name">
-            <td
-              v-if="shouldRenderBodyCell(data, col)"
-              :rowspan="getBodyCellRowspan(data, col)"
-              :width="col.width"
-              :align="col.align || 'right'"
-              :class="{
-                'first-col': index === 0,
-                'android-border': !isIos,
-                'ios-border': isIos,
-                isTotal: isTotalRow(data),
-              }"
-            >
-              {{ formatCellValue(data, col) }}
-            </td>
-          </template>
+        <tr v-for="(data, dataIndex) in state.tableData" :key="getRowKey(data, dataIndex)">
+          <td
+            v-for="(col, index) in tableConfig.newCols"
+            :key="col.name"
+            :width="col.width"
+            :align="col.align || 'right'"
+            :class="{
+              'first-col': index === 0,
+              'android-border': !isIos,
+              'ios-border': isIos,
+              isTotal: isTotalRow(data),
+            }"
+          >
+            {{ formatCellValue(data, col) }}
+          </td>
         </tr>
       </tbody>
     </table>

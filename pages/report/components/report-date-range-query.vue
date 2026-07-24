@@ -1,6 +1,7 @@
 <!--
   报表查询：起止日期区间（支持跨月）
   对齐 IMOM inspection-task-time-range-popup：u-popup + u-datetime-picker，避免原生 picker 叠层
+  日期选择弹窗组件（长下拉弹窗、日历选择那一大坨代码）
 -->
 <template>
   <view class="report-date-range-query">
@@ -46,7 +47,7 @@
 
       <u-datetime-picker
         :show="datePickerShow"
-        v-model="datePickerValue"
+        v-model="datePickerValue" 
         mode="date"
         @confirm="onDateConfirm"
         @cancel="datePickerShow = false"
@@ -67,6 +68,7 @@ import {
 } from '../utils/report-date-range.js';
 
 const props = defineProps({
+  //接收父传过来的值（props）
   startDate: {
     type: String,
     default: '',
@@ -77,6 +79,7 @@ const props = defineProps({
   },
 });
 
+//// 2.【重点】定义要向外触发的事件 change
 const emit = defineEmits(['change']);
 
 const { t } = useI18n();
@@ -143,6 +146,8 @@ const confirmRange = () => {
     });
     return;
   }
+  //我（子）触发一个叫 change 的事件，把新日期打包发出去！
+  //发信息的人
   emit('change', {
     startDate: draftStart.value,
     endDate: draftEnd.value,

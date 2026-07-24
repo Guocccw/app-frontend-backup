@@ -204,6 +204,7 @@
   "system.reportDateRangeEnd": "结束日期",
   "system.reportDateRangeInvalid": "开始日期不能晚于结束日期",
   "system.homeReportNativeDemo": "原生报表Demo",
+  "system.homeReportFactoryDaily": "全厂生产日报",
   "system.productionMonitorTitle": "生产监控",
   "system.productionMonitorLoading": "正在加载菜单...",
   "system.productionMonitorEmpty": "暂无生产监控菜单",
