@@ -1,6 +1,6 @@
 <!--
   原生宽表 Demo 页
-  查询条件走 #search 插槽，表格能力由 report-table 提供
+  查询：只传 searchConfig（含 grain / dateRange / presets）
 -->
 <template>
   <view class="report-demo-page">
@@ -9,50 +9,48 @@
         <view class="report-demo-table-name">{{ t('system.reportNativeDemoSubtitle') }}</view>
       </template>
       <template #search>
-        <report-date-range-query
-          :start-date="query.startDate"
-          :end-date="query.endDate"
-          @change="onQueryDateChange"
-        />
+        <report-search :config="searchConfig" @change="onSearchChange">
+          <!-- 业务关联性较强的组件我们使用fields插槽 -->
+          <!-- <template #fields="{ draft, update }">
+            <report-filter-input
+              :label="t('system.reportSearchSupplier')"
+              :model-value="draft.supplierName || ''"
+              :placeholder="t('system.reportSearchSupplierPlaceholder')"
+              @update:model-value="v => update('supplierName', v)"
+            />
+            <report-filter-select
+              :label="t('system.reportSearchAuditStatus')"
+              :model-value="draft.auditStatus"
+              :options="auditStatusOptions"
+              :placeholder="t('common.all')"
+              @update:model-value="v => update('auditStatus', v)"
+            />
+          </template> -->
+        </report-search>
       </template>
     </report-table>
   </view>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ReportTable from './components/report-table.vue';
-import ReportDateRangeQuery from './components/report-date-range-query.vue';
-// INSPECTION_REPORT_COLUMNS + buildMockInspectionRows：合并 thead + 合并 tbody 表样
-
+import ReportSearch from './components/report-search.vue';
 import { INSPECTION_REPORT_COLUMNS } from './utils/columns-config.js';
-import {
-  MOCK_DEFAULT_END_DATE,
-  MOCK_DEFAULT_START_DATE,
-  buildMockInspectionRows,
-} from './utils/report-table-mock.js';
+import { INSPECTION_REPORT_SEARCH_CONFIG } from './utils/search-config.js';
+import { buildMockInspectionRows } from './utils/report-table-mock.js';
 
 const { t } = useI18n();
 
-const columns = INSPECTION_REPORT_COLUMNS;
-
-/** 查询条件：后续可扩展 dimension、orgCode 等字段 */
-const query = reactive({
-  startDate: MOCK_DEFAULT_START_DATE,
-  endDate: MOCK_DEFAULT_END_DATE,
-});
+const columns = INSPECTION_REPORT_COLUMNS; // 行配置
+const searchConfig = INSPECTION_REPORT_SEARCH_CONFIG; // 搜索条件配置
 
 const tableData = ref(buildMockInspectionRows());
 
-const onQueryDateChange = payload => {
-  query.startDate = payload.startDate;
-  query.endDate = payload.endDate;
-  reloadTableData();
-};
-
-/** 日期区间变更后重载 mock 数据（接 API 时在页面内请求并更新 tableData） */
-const reloadTableData = () => {
+const onSearchChange = nextQuery => {
+  // 正式页用 nextQuery 请求列表；Demo 仅刷新 mock
+  console.log('筛选条件', nextQuery);
   tableData.value = buildMockInspectionRows();
 };
 </script>

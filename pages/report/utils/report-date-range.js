@@ -2,6 +2,8 @@
  * 报表查询：起止日期区间（支持跨月，如 2026-06-01 ~ 2026-07-15）
  */
 
+const pad2 = num => String(num).padStart(2, '0');
+
 /** 解析 YYYY-MM-DD 为毫秒时间戳，供 u-datetime-picker 使用 */
 export function parseReportDate(value) {
   const text = String(value || '').trim();
@@ -14,22 +16,55 @@ export function parseReportDate(value) {
   return Number.isNaN(ts) ? null : ts;
 }
 
+/**
+ * 按粒度解析展示值：year=YYYY / month=YYYY-MM / day=YYYY-MM-DD
+ * @param {string} value
+ * @param {'year'|'month'|'day'} mode
+ */
+export function parseReportDateByMode(value, mode = 'day') {
+  const text = String(value || '').trim();
+  if (mode === 'year') {
+    const match = text.match(/^(\d{4})$/);
+    if (!match) return null;
+    const ts = new Date(Number(match[1]), 0, 1).getTime();
+    return Number.isNaN(ts) ? null : ts;
+  }
+  if (mode === 'month') {
+    const match = text.match(/^(\d{4})-(\d{2})$/);
+    if (!match) return null;
+    const ts = new Date(Number(match[1]), Number(match[2]) - 1, 1).getTime();
+    return Number.isNaN(ts) ? null : ts;
+  }
+  return parseReportDate(text);
+}
+
 /** 时间戳格式化为 YYYY-MM-DD */
 export function formatReportDate(timestamp) {
   const date = new Date(Number(timestamp));
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
-/** 查询区展示文案 */
-export function formatReportDateRangeLabel(startDate, endDate) {
-  if (!startDate || !endDate) {
+/**
+ * 按粒度格式化：year / month / day
+ * @param {number} timestamp
+ * @param {'year'|'month'|'day'} mode
+ */
+export function formatReportDateByMode(timestamp, mode = 'day') {
+  const date = new Date(Number(timestamp));
+  if (Number.isNaN(date.getTime())) {
     return '';
   }
-  return `${startDate} ~ ${endDate}`;
+  const y = date.getFullYear();
+  if (mode === 'year') {
+    return `${y}`;
+  }
+  if (mode === 'month') {
+    return `${y}-${pad2(date.getMonth() + 1)}`;
+  }
+  return formatReportDate(timestamp);
 }
 
 /** 校验起止日期：仅要求 start <= end，不限制是否同月 */
@@ -40,6 +75,61 @@ export function isValidReportDateRange(startDate, endDate) {
     return false;
   }
   return start <= end;
+}
+
+/**
+ * 快捷区间：今日 / 本周(周一~周日) / 本月 / 上月 / 近30天（含今天共 30 天）
+ * @param {'today'|'week'|'month'|'lastMonth'|'last30'} preset
+ * @param {Date} [base]
+ * @returns {{ start: string, end: string }}
+ */
+export function buildReportPresetRange(preset, base = new Date()) {
+  const today = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+
+  if (preset === 'today') {
+    const text = formatReportDate(today.getTime());
+    return { start: text, end: text };
+  }
+
+  if (preset === 'week') {
+    const weekDay = today.getDay();
+    const mondayOffset = weekDay === 0 ? -6 : 1 - weekDay;
+    const start = new Date(today);
+    start.setDate(today.getDate() + mondayOffset);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
+  }
+
+  if (preset === 'month') {
+    const start = new Date(today.getFullYear(), today.getMonth(), 1);
+    const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
+  }
+
+  if (preset === 'lastMonth') {
+    const start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const end = new Date(today.getFullYear(), today.getMonth(), 0);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
+  }
+
+  // last30
+  const end = today;
+  const start = new Date(today);
+  start.setDate(today.getDate() - 29);
+  return {
+    start: formatReportDate(start.getTime()),
+    end: formatReportDate(end.getTime()),
+  };
 }
 
 /** 生成闭区间 [startDate, endDate] 内每日 YYYY-MM-DD 列表（mock / 联调用） */

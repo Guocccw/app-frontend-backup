@@ -18,6 +18,7 @@ import ReportPortraitTable from './report-portrait-table.vue';
 const props = defineProps({
   // 自定义表格header
   //columns核心必须传，
+  // 自定义表格header，控制表头和表身合并
   columns: {
     type: Array, //数组，就是你前面代码里的 FACTORY_DAILY_COLUMNS
     default: () => [],
