@@ -56,6 +56,45 @@ export function unwrapApiData(res) {
   return res;
 }
 
+/** 统一解析巡检任务列表接口返回（数组或分页壳） */
+export function normalizePatrolTaskRows(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.content)) return payload.content;
+  if (Array.isArray(payload?.records)) return payload.records;
+  if (Array.isArray(payload?.list)) return payload.list;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
+
+/**
+ * 按计划 id 过滤任务；无匹配时回退全量，避免列表回填 planId 后详情被滤空
+ * （对齐归档：eqt 项常无 planId，详情实际走 listTopatrolByEqt 全量待检）
+ */
+export function filterPatrolTasksByPlanId(tasks = [], planId) {
+  if (
+    planId === undefined ||
+    planId === null ||
+    planId === '' ||
+    String(planId) === '-1'
+  ) {
+    return tasks;
+  }
+  const target = String(planId);
+  const matched = tasks.filter(task => {
+    const candidates = [
+      task?.planId,
+      task?.patrolPlanId,
+      task?.eqtPatrolSchemeId,
+      task?.patrolSchemeId,
+      task?.eqtPatrolScheme?.id,
+      task?.eqtPatrolScheme?.planId,
+      task?.patrolScheme?.id,
+    ];
+    return candidates.some(id => id != null && String(id) === target);
+  });
+  return matched.length ? matched : tasks;
+}
+
 export function buildPatrolDetailQueryParams(options = {}) {
   const status = options.status || 'PATROLED';
   const params = {

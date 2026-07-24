@@ -5,6 +5,7 @@ import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils
 import {
   buildPatrolDetailQueryParams,
   buildWarningMessage,
+  filterPatrolTasksByPlanId,
   formatInspectionSubmitToast,
   interpolateI18nMessage,
   isLossPatrolStatus,
@@ -12,6 +13,7 @@ import {
   isReadOnlyPatrolStatus,
   normalizeEquipmentView,
   normalizePatrolTaskList,
+  normalizePatrolTaskRows,
   normalizeWarningPopupData,
   pickLossSummaryFromTasks,
   pickSummaryFromTasks,
@@ -174,21 +176,23 @@ export function useInspectionDetailPage() {
       planId !== '' &&
       String(planId) !== '-1';
 
+    // 归档 clickItem：eqt 项通常不带 planId，待检详情实际走 listTopatrolByEqt；
+    // app 列表回填了分组 planId 后若走 listPatrolByParams，易被滤空。
+    // 待检统一先拉设备待检任务，再按 planId 客户端过滤（无匹配则回退全量）。
+    if (status === 'TOPATROL') {
+      const res = await API.inspectionTask.listTopatrolByEqt(equipmentId);
+      const rows = normalizePatrolTaskRows(unwrapApiData(res));
+      return hasPlanId ? filterPatrolTasksByPlanId(rows, planId) : rows;
+    }
+
     const params = buildPatrolDetailQueryParams({
       equipmentId,
       planId: hasPlanId ? planId : undefined,
       status: options.status,
     });
 
-    // 对齐归档：仅「待检且无 planId」走 listTopatrolByEqt；
-    // 漏检/已检（即使 planId 为空）必须走 listPatrolByParams + 近一日时间窗
-    if (status === 'TOPATROL' && !hasPlanId) {
-      const res = await API.inspectionTask.listTopatrolByEqt(equipmentId);
-      return unwrapApiData(res) || [];
-    }
-
     const res = await API.inspectionTask.listPatrolByParams(params);
-    return unwrapApiData(res) || [];
+    return normalizePatrolTaskRows(unwrapApiData(res));
   }
 
   function isScannedEntry(options = {}) {
@@ -325,24 +329,26 @@ export function useInspectionDetailPage() {
         }),
       ]);
 
+      // 先挂设备与警告（对齐归档：即使任务为空也展示设备头）
+      equipmentView.value = normalizeEquipmentView(equipment, runState, t);
+      detectThermalDeviceByEquipment(equipmentView.value);
+      await refreshWarningBanner(equipment.id);
+
       if (!Array.isArray(tasks) || !tasks.length) {
+        rawTaskList.value = [];
+        summaryView.value = null;
         uni.showToast({
           title: t('inspectionTask.detailEmptyItems'),
           icon: 'none',
         });
-        // 无任务：展示空态，不自动返回（与产品「可停留查看」一致）
         return;
       }
 
-      equipmentView.value = normalizeEquipmentView(equipment, runState, t);
-      detectThermalDeviceByEquipment(equipmentView.value);
       applyLoadedTasks(tasks);
 
       if (canEditItems.value) {
         await prefetchOpcValues(rawTaskList.value);
       }
-
-      await refreshWarningBanner(equipment.id);
     } catch (error) {
       console.error('[巡检详情] 加载失败:', error);
       equipmentView.value = null;

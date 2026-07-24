@@ -93,6 +93,7 @@ import DeviceAlarmFilterPanel from './components/DeviceAlarmFilterPanel.vue';
 import DeviceAlarmListCard from './components/DeviceAlarmListCard.vue';
 import DeviceAlarmStatsCard from './components/DeviceAlarmStatsCard.vue';
 import { resolveAlarmSourceLabel, normalizeAlarmSourceCode } from './utils/alarmSource.js';
+import { STAT_ALARM_LIST_CONTEXT_KEY } from '@/pages/stat-analysis/composables/use-stat-query.js';
 const { t } = useI18n();
 
 const NODE_SELECTION_KEY = 'energyNodeSelection';
@@ -101,6 +102,12 @@ const PROCESS_STORAGE_KEY = 'deviceAlarmProcessItems';
 const PROCESS_RESULT_KEY = 'deviceAlarmProcessDone';
 const DEFAULT_NODE_TYPE = 'ORG';
 const PAGE_SIZE = 20;
+
+const STAT_SPAN_TO_DATE_TYPE = {
+  DAY: 'day',
+  MONTH: 'month',
+  YEAR: 'year',
+};
 
 const statusTabs = [
   { key: 'ALL', label: t('common.all') },
@@ -862,7 +869,43 @@ onShow(() => {
   consumeObjectSelection();
 });
 
+/** 对齐归档 eqtAlarmList(type=stats)：消费统计分析下钻上下文 */
+function applyStatAlarmListContext() {
+  const cached = uni.getStorageSync(STAT_ALARM_LIST_CONTEXT_KEY);
+  if (!cached || typeof cached !== 'object' || !cached.time) return false;
+  uni.removeStorageSync(STAT_ALARM_LIST_CONTEXT_KEY);
+
+  const search = cached.search || {};
+  if (search.objId != null && search.objId !== '') {
+    const name = search.objName || search.objCode || '';
+    query.search_obj = {
+      id: search.objId,
+      type: search.objType || DEFAULT_NODE_TYPE,
+      name,
+    };
+    query.search_value = name;
+  }
+
+  if (typeof cached.hasChild === 'boolean') {
+    query.includeChildren = cached.hasChild;
+  }
+
+  // 归档统计下钻默认停留在「待处理」
+  query.status = 'PENDING';
+
+  const spanId = String(cached.curSpan?.id || 'MONTH').toUpperCase();
+  const dateType = STAT_SPAN_TO_DATE_TYPE[spanId] || 'month';
+  const baseDate = parseDateValue(cached.currentDate) || new Date();
+  dateSelection.value = {
+    type: dateType,
+    date: formatDateValue(baseDate, 'YYYY-MM-DD'),
+  };
+
+  return true;
+}
+
 onLoad(async () => {
+  applyStatAlarmListContext();
   await nextTick();
   pagingRef.value?.reload();
 });

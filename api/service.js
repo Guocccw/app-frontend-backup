@@ -236,10 +236,16 @@ export function fetch(options) {
           return;
         }
 
-        const resData =
-          typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())
-            ? JSON.parse(res.data)
-            : res.data;
+        let resData = res.data;
+        if (typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())) {
+          try {
+            resData = JSON.parse(res.data);
+          } catch (error) {
+            console.warn('[Request] JSON parse failed', options.url, error);
+            reject(error);
+            return;
+          }
+        }
         if (
           (resData === '' || resData === null || resData === undefined) &&
           res.statusCode >= 200 &&
@@ -249,8 +255,9 @@ export function fetch(options) {
           return;
         }
 
-        if (resData.status === 'success') {
-          resolve(res.data);
+        // App 端 res.data 可能仍是字符串，统一回传已解析对象，避免业务侧 unwrap 失败
+        if (resData?.status === 'success') {
+          resolve(resData);
           return;
         }
         if (
