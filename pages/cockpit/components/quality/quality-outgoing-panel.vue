@@ -45,6 +45,7 @@
     <quality-chart-card
       :title="$t('cockpit.qualitySpcProcessTitle')"
       :option="spcOption"
+      chart-height="420rpx"
     >
       <template #head-extra>
         <cockpit-period-tabs
@@ -196,8 +197,6 @@ function refreshCharts() {
       categories: spc.categories || [],
       series: spc.series || [],
       legend: t(spcLegendKey),
-      uclValue: spc.uclValue,
-      lclValue: spc.lclValue,
       yMin: spc.yMin,
       yMax: spc.yMax,
       lineTone: spc.lineColor === 'purple' ? 'purple' : 'blue',
@@ -233,7 +232,7 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-@import '../../utils/cockpit-tokens.scss';
+@import '../../utils/cockpit-quality-shared.scss';
 
 .ck-quality-outgoing {
   display: flex;
@@ -242,29 +241,20 @@ watch(
 }
 
 .ck-quality-outgoing__grades {
-  padding: 8rpx $cockpitPagePad 0;
+  padding: 12rpx $cockpitPagePad 0;
   box-sizing: border-box;
   overflow-x: auto;
 }
 
 .ck-quality-outgoing__spc-item {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 8rpx;
-  min-width: calc(50% - 12rpx);
+  @include quality-spc-meta-item;
 }
 
 .ck-quality-outgoing__spc-label {
-  font-size: $app-font-size-sm;
-  line-height: 32rpx;
-  color: $selectColor;
+  @include quality-spc-meta-label;
 }
 
 .ck-quality-outgoing__spc-value {
-  font-size: $app-font-size-base;
-  line-height: 34rpx;
-  font-weight: 600;
-  color: $textColor;
+  @include quality-spc-meta-value;
 }
 </style>

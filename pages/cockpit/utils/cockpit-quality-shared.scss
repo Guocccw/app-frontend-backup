@@ -12,3 +12,29 @@ $qualityCardBg: $appLightBgColor;
 $qualityIndicatorTileBg: #f5f7fa;
 $qualityWeaknessColor: $selectColor;
 $qualityPointerSize: 14rpx;
+
+/* SPC 统计格（图一）：浅底圆角方块，label 左 value 右 */
+@mixin quality-spc-meta-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(50% - 8rpx);
+  padding: 16rpx 18rpx;
+  border-radius: 12rpx;
+  background: $qualityIndicatorTileBg;
+  box-sizing: border-box;
+}
+
+@mixin quality-spc-meta-label {
+  font-size: $app-font-size-sm;
+  line-height: 32rpx;
+  color: $selectColor;
+}
+
+@mixin quality-spc-meta-value {
+  font-size: $app-font-size-base;
+  line-height: 34rpx;
+  font-weight: 600;
+  color: $textColor;
+}

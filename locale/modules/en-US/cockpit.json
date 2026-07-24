@@ -127,6 +127,7 @@
   "cockpit.qualityThreeRateTitle": "Three-rate Trend · Raw Meal",
   "cockpit.qualityThreeRateTrend": "Three-rate Trend",
   "cockpit.qualityFinenessTitle": "Kiln-in Raw Meal Fineness",
+  "cockpit.qualityFinenessUnit": "80μm · 200μm Residue",
   "cockpit.qualityFcaoTrendTitle": "f-CaO Trend",
   "cockpit.qualityFcaoTrendSubtitle": "Kiln-out free lime",
   "cockpit.qualityCementTrendTitle": "Cement Quality Trend",

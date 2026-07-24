@@ -127,6 +127,7 @@
   "cockpit.qualityThreeRateTitle": "三率值趋势·生料",
   "cockpit.qualityThreeRateTrend": "三率值趋势",
   "cockpit.qualityFinenessTitle": "入窑生料细度",
+  "cockpit.qualityFinenessUnit": "80μm · 200μm 筛余",
   "cockpit.qualityFcaoTrendTitle": "f-CaO趋势",
   "cockpit.qualityFcaoTrendSubtitle": "出窑熟料游离钙",
   "cockpit.qualityCementTrendTitle": "水泥品质趋势",

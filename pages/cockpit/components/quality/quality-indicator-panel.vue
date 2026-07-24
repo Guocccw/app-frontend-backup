@@ -17,7 +17,10 @@
         v-for="item in items"
         :key="item.key"
         class="ck-quality-indicator__tile"
-        :class="`ck-quality-indicator__tile--cols-${columns}`"
+        :class="[
+          `ck-quality-indicator__tile--cols-${columns}`,
+          `ck-quality-indicator__tile--${item.status}`,
+        ]"
       >
         <view class="ck-quality-indicator__main">
           <text class="ck-quality-indicator__name">
@@ -33,6 +36,7 @@
             {{ item.value }}
           </text>
         </view>
+        <!-- 状态角标贴右上角，对齐图一 -->
         <view
           class="ck-quality-indicator__status"
           :class="`ck-quality-indicator__status--${item.status}`"
@@ -117,59 +121,49 @@ const statusLabel = status => {
   margin: 0 -8rpx;
 }
 
+/* 图一：纵向块卡 + 右上角状态角标，避免图二横向扁条 */
 .ck-quality-indicator__tile {
+  position: relative;
   width: calc(50% - 16rpx);
   margin: 0 8rpx 16rpx;
-  padding: 18rpx 16rpx;
-  border-radius: 14rpx;
+  padding: 22rpx 18rpx 28rpx;
+  min-height: 132rpx;
+  border-radius: 16rpx;
   background: $qualityIndicatorTileBg;
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8rpx;
+  flex-direction: column;
+  align-items: flex-start;
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.ck-quality-indicator__tile--abnormal {
+  background: rgba($cockpitTrendUp, 0.08);
+}
+
+.ck-quality-indicator__tile--attention {
+  background: rgba($cockpitOrange, 0.1);
 }
 
 .ck-quality-indicator__tile--cols-3 {
-  position: relative;
   width: calc(33.333% - 16rpx);
-  padding: 14rpx 10rpx 14rpx;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10rpx;
-}
-
-.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__main {
-  width: 100%;
-  padding-right: 8rpx;
-}
-
-.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__name {
-  font-size: $app-font-size-sm;
-  line-height: 30rpx;
-  padding-right: 56rpx;
-}
-
-.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__value {
-  font-size: $app-font-size-xl;
-  line-height: 36rpx;
-  color: $mainColor;
-}
-
-.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__status {
-  position: absolute;
-  top: 12rpx;
-  right: 10rpx;
-  align-self: auto;
+  padding: 18rpx 12rpx 22rpx;
+  min-height: 120rpx;
 }
 
 .ck-quality-indicator__main {
-  flex: 1;
+  width: 100%;
   min-width: 0;
+  padding-right: 72rpx;
   display: flex;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 18rpx;
+  box-sizing: border-box;
+}
+
+.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__main {
+  padding-right: 56rpx;
+  gap: 12rpx;
 }
 
 .ck-quality-indicator__name {
@@ -178,21 +172,39 @@ const statusLabel = status => {
   color: $textColor;
 }
 
+.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__name {
+  font-size: $app-font-size-sm;
+  line-height: 30rpx;
+}
+
 .ck-quality-indicator__value {
-  font-size: $app-font-size-xxl;
-  line-height: 40rpx;
+  font-size: $app-font-size-display;
+  line-height: 44rpx;
   font-weight: 700;
-  color: $textColor;
+  color: $mainColor;
+}
+
+.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__value {
+  font-size: $app-font-size-xl;
+  line-height: 36rpx;
 }
 
 .ck-quality-indicator__value--abnormal {
   color: $cockpitTrendUp;
 }
 
+/* 角标贴卡片右上角：仅左下圆角，与卡片右上圆角贴合 */
 .ck-quality-indicator__status {
-  flex-shrink: 0;
-  padding: 4rpx 12rpx;
-  border-radius: 999rpx;
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 6rpx 14rpx;
+  border-radius: 0 16rpx 0 16rpx;
+}
+
+.ck-quality-indicator__tile--cols-3 .ck-quality-indicator__status {
+  padding: 4rpx 10rpx;
+  border-radius: 0 16rpx 0 12rpx;
 }
 
 .ck-quality-indicator__status--pass {
