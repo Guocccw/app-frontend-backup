@@ -162,7 +162,8 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
         { label: $t('ehs.infoMaintStaff'), value: d.maintStaff },
         { label: $t('ehs.infoProcessTime'), value: d.processTime },
         {
-          label: $t('ehs.infoProcessMeasure'),
+          // 用例「处理结果」：展示处理措施/完成说明
+          label: $t('ehs.infoProcessResult'),
           value: d.processMeasure,
           block: true,
         },

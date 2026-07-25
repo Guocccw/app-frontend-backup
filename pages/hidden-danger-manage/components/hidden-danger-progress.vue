@@ -77,6 +77,9 @@
               <text v-if="step.personName" class="hdp-card-person">{{
                 step.personName
               }}</text>
+              <text v-if="step.opinion" class="hdp-card-opinion">
+                {{ $t('ehs.processingOpinion') }}：{{ step.opinion }}
+              </text>
             </view>
           </view>
         </view>
@@ -327,5 +330,12 @@ watch(
   font-size: 24rpx;
   color: $textLighterColor;
   line-height: 34rpx;
+}
+
+.hdp-card-opinion {
+  font-size: 24rpx;
+  color: $selectColor;
+  line-height: 34rpx;
+  word-break: break-all;
 }
 </style>

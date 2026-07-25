@@ -23,17 +23,24 @@ export const BUG_REPORT_STATUS_TAG_CLASS = {
   YISHENHE: 'hd-tag--processing',
 };
 
-/** 接口 status 转页面路由用的 statusKey */
+/** 接口 status 转页面路由用的 statusKey（与详情页 createStatusMeta 键一致） */
 export const BUG_REPORT_STATUS_KEY = {
   XINJIAN: 'new',
   TUIHUI: 'returned',
   DAISHENHE: 'audit',
-  YICHULI: 'processing',
+  YISHENHE: 'audited',
+  YICHULI: 'processed',
   YIYANSHOU: 'accepted',
 };
 
-/** 进入隐患信息页：待审核可撤回，已验收为只读详情 */
-export const INFO_NAV_STATUS_KEYS = ['accepted'];
+/** 进入隐患信息只读详情页的 statusKey（办理页除外） */
+export const INFO_NAV_STATUS_KEYS = [
+  'returned',
+  'audit',
+  'audited',
+  'processed',
+  'accepted',
+];
 
 export function createDefaultHiddenDangerTabs() {
   return [

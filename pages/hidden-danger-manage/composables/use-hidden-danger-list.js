@@ -1,6 +1,7 @@
 import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
 import { HIDDEN_DANGER_LIST_REFRESH_KEY } from '../utils/add-hidden-danger-constants.js';
 import {
   TAB_PROCESS_TODO_MAP,
@@ -26,6 +27,8 @@ import {
 /** 隐患列表页：Tab、搜索、筛选与 z-paging 分页加载 */
 export function useHiddenDangerList(orgId) {
   const { t } = useI18n();
+  const userStore = userInfoStore();
+  const userInfo = computed(() => userStore.userInfo || {});
 
   const searchKeyword = ref('');
   const activeTabIndex = ref(0);
@@ -204,7 +207,7 @@ export function useHiddenDangerList(orgId) {
 
   const onCardClick = item => {
     const processTodo = TAB_PROCESS_TODO_MAP[activeTabKey.value];
-    navigateToBugReportDetail(item, processTodo ?? '2');
+    navigateToBugReportDetail(item, processTodo ?? '2', userInfo.value);
   };
 
   const onCreateTap = () => {

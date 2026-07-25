@@ -303,7 +303,7 @@ export function useAddHiddenDangerPage() {
       });
       if (wfRes?.status === 'success') {
         uni.showToast({
-          title: button.operateName || t('common.submitSuccess'),
+          title: t('common.submitSuccess'),
           icon: 'success',
         });
         uni.setStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY, true);

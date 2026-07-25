@@ -129,6 +129,22 @@
   transform: rotate(-18deg);
   pointer-events: none;
   z-index: 2;
+  border: 4rpx solid rgba($selectColor, 0.35);
+  background-color: rgba($appLightBgColor, 0.92);
+  box-sizing: border-box;
+}
+
+.hdi-stamp--returned .hdi-stamp-txt {
+  color: #fd7717;
+}
+
+.hdi-stamp--audited .hdi-stamp-txt {
+  color: $uni-color-success;
+}
+
+.hdi-stamp--processed .hdi-stamp-txt,
+.hdi-stamp--accepted .hdi-stamp-txt {
+  color: #7d8592;
 }
 
 .hdi-stamp--accepted,

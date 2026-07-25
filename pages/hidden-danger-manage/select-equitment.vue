@@ -18,16 +18,17 @@
 </template>
 
 <script setup>
-import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import EquipmentSelectList from '@/components/equipment-select-list/equipment-select-list.vue';
+import { formatEquipmentLabel } from './utils/add-hidden-danger-form.js';
+import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 
 const { t } = useI18n();
 
-// 与隐患登记页约定：选择结果写入本地缓存后 navigateBack
+/** 与隐患登记页约定：选择结果写入本地缓存后 navigateBack */
 const SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 
 const userStore = userInfoStore();
@@ -53,28 +54,6 @@ const normalizeItem = row => ({
   ...row,
   areaName: row.areaName || row.area?.name || '',
 });
-
-const getPagingInstance = () => {
-  const paging = pagingRef.value;
-  return paging && typeof paging.reload === 'function' ? paging : null;
-};
-
-const reloadPaging = () => {
-  nextTick(() => {
-    const paging = getPagingInstance();
-    if (paging) {
-      paging.reload().catch(() => {});
-      return;
-    }
-    pagingKey.value += 1;
-  });
-};
-
-const completePaging = rows => {
-  const paging = pagingRef.value;
-  if (!paging || typeof paging.complete !== 'function') return;
-  paging.complete(rows);
-};
 
 const buildEquipmentParams = pageNo => {
   const children = [
@@ -160,18 +139,12 @@ const queryList = async (pageNo, pageSizeParam) => {
     listRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
-    uni.showToast({ title: t('ehs.selectEquipmentLoadFailed'), icon: 'none' });
+    uni.showToast({
+      title: t('ehs.selectEquipmentLoadFailed'),
+      icon: 'none',
+    });
     listRef.value?.complete(false);
   }
-};
-
-const formatEquipmentLabel = item => {
-  const code = item.code || '';
-  const name = item.name || '';
-  if (code && name) {
-    return `【${code}】${name}`;
-  }
-  return code || name || '';
 };
 
 const onSelectItem = item => {
@@ -184,7 +157,7 @@ const onSelectItem = item => {
   uni.navigateBack();
 };
 
-onLoad(async options => {
+const initSelectEquipmentPage = async options => {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
@@ -196,7 +169,20 @@ onLoad(async options => {
   }
   await nextTick();
   listRef.value?.reload();
-});
+};
+
+selectEquipmentPageApi.initSelectEquipmentPage = initSelectEquipmentPage;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const selectEquipmentPageApi = {};
+
+export default {
+  onLoad(options) {
+    selectEquipmentPageApi.initSelectEquipmentPage?.(options);
+  },
+};
 </script>
 
 <style lang="scss" scoped>

@@ -18,6 +18,22 @@ export const formatProgressTime = value => {
   return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
+/** 兼容工作流节点上的处理意见字段 */
+function resolveProgressOpinion(row) {
+  if (!row) {
+    return '';
+  }
+  const raw =
+    row.downComment ??
+    row.comment ??
+    row.suggestion ??
+    row.remark ??
+    row.opinion ??
+    row.message ??
+    '';
+  return String(raw || '').trim();
+}
+
 /**
  * 将 getAllWorkFlowInfo 返回数据转为时间轴步骤
  * @param {Array} list 接口 data 数组
@@ -40,6 +56,8 @@ export const mapWorkFlowProgressSteps = (
       actionLabel: nodeName ? `${nodeName}：` : '',
       timeText: done ? formatProgressTime(row?.endTime) : '',
       personName: row?.assigneeName || '',
+      // 处理意见：对齐用例「执行进度」展示
+      opinion: done ? resolveProgressOpinion(row) : '',
       done,
     };
   });

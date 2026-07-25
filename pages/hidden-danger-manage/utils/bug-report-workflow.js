@@ -366,19 +366,13 @@ export const getSubmitReportWorkflowButton = workFlowDef => {
   );
 };
 
-/** 登记页底部主按钮文案：发起节点后端可能返回英文 Initiate，前端统一展示「保存」 */
+/**
+ * 登记页保存草稿后的主按钮文案：统一「提交上报」
+ * （发起节点后端可能返回 Initiate/发起，勿再映射为「保存」，避免与草稿保存混淆）
+ */
 export const getSubmitReportButtonLabel = btn => {
   if (!btn) {
     return '';
-  }
-  const operateVal = String(btn.operateVal || '');
-  const operateName = String(btn.operateName || '');
-  if (
-    operateVal === 'faqi' ||
-    /^initiate$/i.test(operateName) ||
-    operateName.includes('发起')
-  ) {
-    return $t('common.save');
   }
   return $t('ehs.addSubmitReport');
 };
@@ -388,7 +382,7 @@ export const shouldShowBugReportSave = workFlowDef => {
   return !getSubmitReportWorkflowButton(workFlowDef);
 };
 
-/** 登记页是否展示「提交上报」：以工作流发起按钮为准 */
+/** 登记页是否展示「删除 + 提交上报」：已保存且存在发起类工作流按钮 */
 export const shouldShowBugReportSubmit = (workFlowDef, recordId) => {
   return !!recordId && !!getSubmitReportWorkflowButton(workFlowDef);
 };
