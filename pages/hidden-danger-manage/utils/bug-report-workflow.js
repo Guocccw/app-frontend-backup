@@ -227,6 +227,29 @@ export const getCurrentAccountId = userInfo => {
   );
 };
 
+/**
+ * 立即处理 + 同意：当前用户即维修负责人时，询问是否跳转派工
+ * （与旧版 bugverify.afterWfSuccess 一致；维修单由后端审核通过后生成）
+ */
+export const shouldOfferImmediateDispatchAfterAudit = ({
+  operateVal,
+  report,
+  userInfo,
+}) => {
+  if (String(operateVal || '') !== 'tongyi') {
+    return false;
+  }
+  if (String(report?.processMode || '').toUpperCase() !== 'LIJICHULI') {
+    return false;
+  }
+  const leaderId = report?.leadingAccount?.id;
+  const currentId = getCurrentAccountId(userInfo);
+  if (!leaderId || !currentId) {
+    return false;
+  }
+  return String(leaderId) === String(currentId);
+};
+
 /** 隐患单创建人账号 ID（兼容 creator / submitAccount / createdBy） */
 export const getBugReportCreatorId = report => {
   if (!report) {

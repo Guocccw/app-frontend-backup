@@ -100,6 +100,13 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     const index = e?.indexs?.[0] ?? 0;
     const code = PROCESS_MODE_CODES[index];
     auditForm.processMethod = processModeLabelMap[code] || '';
+    // 立即处理/列入计划：保证维修类型有默认「维修」
+    if (
+      (code === 'LIJICHULI' || code === 'LIERUJIHUA') &&
+      !auditForm.repairType
+    ) {
+      auditForm.repairType = 'WEIXIU';
+    }
     processMethodPickerShow.value = false;
   };
 

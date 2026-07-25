@@ -130,6 +130,8 @@
   "ehs.progressEmpty": "暂无执行进度",
   "ehs.progressLoadFailed": "加载执行进度失败",
   "ehs.progressSourceLabel": "设备隐患",
+  "ehs.reviewConfirmDispatchNow": "是否立即派工？",
+  "ehs.reviewDispatchBack": "返回",
   "ehs.reviewSaveFailed": "保存审核信息失败",
   "ehs.saving": "保存中...",
   "ehs.selectEquipmentArea": "区域",
@@ -144,6 +146,7 @@
   "ehs.workflowBtnInitiate": "发起",
   "ehs.workflowBtnReject": "退回",
   "ehs.workflowBtnRevoke": "撤回",
+  "ehs.workflowBtnSubmitAudit": "提交审核",
   "ehs.workflowBtnTransfer": "转交",
   "ehs.workflowSelectMaintLeaderRequired": "请选择维修负责人"
 }

@@ -130,6 +130,8 @@
   "ehs.progressEmpty": "No progress",
   "ehs.progressLoadFailed": "Failed to load progress",
   "ehs.progressSourceLabel": "Equipment Hazard",
+  "ehs.reviewConfirmDispatchNow": "Dispatch now?",
+  "ehs.reviewDispatchBack": "Back",
   "ehs.reviewSaveFailed": "Failed to save audit information",
   "ehs.saving": "Saving...",
   "ehs.selectEquipmentArea": "Area",
@@ -144,6 +146,7 @@
   "ehs.workflowBtnInitiate": "Initiate",
   "ehs.workflowBtnReject": "Reject",
   "ehs.workflowBtnRevoke": "Revoke",
+  "ehs.workflowBtnSubmitAudit": "Submit Audit",
   "ehs.workflowBtnTransfer": "Transfer",
   "ehs.workflowSelectMaintLeaderRequired": "Please select maintenance lead"
 }

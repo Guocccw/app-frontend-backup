@@ -14,6 +14,7 @@ import {
   isPrimaryWorkflowButton,
   isRejectWorkflowButton,
   isWithdrawWorkflowButton,
+  shouldOfferImmediateDispatchAfterAudit,
   validateAuditPayload,
 } from '../utils/bug-report-workflow.js';
 import {
@@ -113,6 +114,70 @@ export function useHiddenDangerReviewPage() {
     }, 400);
   };
 
+  /** 立即处理生成的维修/保养任务：跳转派工页（对齐旧版 jumpTask） */
+  const navigateToGeneratedTask = task => {
+    const taskId = task?.id;
+    if (!taskId) {
+      finishWorkflowSuccess(t('common.submitSuccess'));
+      return;
+    }
+    const taskType = String(task.taskType || '').toUpperCase();
+    markListNeedRefresh();
+    let url = '';
+    if (taskType === 'WEIXIU') {
+      url = `/pages/repair/repair-info?id=${taskId}&needWf=1`;
+    } else if (taskType === 'BAOYANG') {
+      url = `/pages/maintenance/maintenance-detail?id=${taskId}`;
+    } else {
+      finishWorkflowSuccess(t('common.submitSuccess'));
+      return;
+    }
+    uni.redirectTo({
+      url,
+      fail: () => {
+        uni.navigateTo({
+          url,
+          fail: () => {
+            uni.navigateBack();
+          },
+        });
+      },
+    });
+  };
+
+  const offerImmediateDispatch = async () => {
+    uni.showModal({
+      title: t('common.tip'),
+      content: t('ehs.reviewConfirmDispatchNow'),
+      confirmText: t('common.confirm'),
+      cancelText: t('ehs.reviewDispatchBack'),
+      success: async modalRes => {
+        if (!modalRes.confirm) {
+          markListNeedRefresh();
+          uni.navigateBack();
+          return;
+        }
+        uni.showLoading({ title: t('common.loadingMore'), mask: true });
+        try {
+          const detailRes = await API.hiddenDanger.getReportsInfo(
+            recordId.value
+          );
+          const task = detailRes?.data?.task;
+          if (detailRes?.status === 'success' && task?.id) {
+            navigateToGeneratedTask(task);
+            return;
+          }
+          finishWorkflowSuccess(t('common.submitSuccess'));
+        } catch (err) {
+          console.error('[hidden-danger-review] load task after audit failed', err);
+          finishWorkflowSuccess(t('common.submitSuccess'));
+        } finally {
+          uni.hideLoading();
+        }
+      },
+    });
+  };
+
   const buildReportPayload = () =>
     applyAuditFormToReport(
       rawReportData.value,
@@ -170,9 +235,18 @@ export function useHiddenDangerReviewPage() {
       try {
         await persistReportBeforeWorkflow();
         await submitWorkflow({ button });
-        finishWorkflowSuccess(
-          button.operateName || t('common.submitSuccess')
-        );
+        // 立即处理且当前用户为维修负责人：询问是否进入派工
+        if (
+          shouldOfferImmediateDispatchAfterAudit({
+            operateVal,
+            report: rawReportData.value,
+            userInfo: userInfo.value,
+          })
+        ) {
+          await offerImmediateDispatch();
+          return;
+        }
+        finishWorkflowSuccess(t('common.submitSuccess'));
       } catch (err) {
         uni.showToast({
           title: err?.message || t('common.submitFail'),
