@@ -150,7 +150,10 @@ import { useConfigStore } from '@/stores/config';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
 import { showConfirmModal } from '@/utils/modal.js';
 import { hasValidSession } from '@/router/permission.js';
-import { mergeWithFixedProductionConfig } from '@/utils/server-config';
+import {
+  isFixedProductionEnv,
+  mergeWithFixedProductionConfig,
+} from '@/utils/server-config';
 
 const userStore = userInfoStore();
 const configStore = useConfigStore();
@@ -272,7 +275,10 @@ const applyServiceSelectionFromCache = () => {
   const match = serviceConfigList.value.find(
     config => String(config.id) === String(saved?.id)
   );
-  loginForm.serviceConfig = match?.id || serviceConfigList.value[0]?.id || '';
+  const fallback =
+    serviceConfigList.value.find(config => !isFixedProductionEnv(config)) ||
+    serviceConfigList.value[0];
+  loginForm.serviceConfig = match?.id || fallback?.id || '';
   persistSelectedServiceConfigItem();
 };
 
@@ -429,7 +435,7 @@ const handleLogin = async () => {
     }
   } catch (err) {
     uni.hideLoading();
-    const errMsg = err?.errmsg || err?.message || err?.msg || '';
+    const errMsg = err.errors[0].errmsg || '';
     showToast(errMsg || t('system.loginFailed'), 'error');
   }
 };
