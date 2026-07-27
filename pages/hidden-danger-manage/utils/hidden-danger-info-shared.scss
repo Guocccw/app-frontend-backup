@@ -102,6 +102,8 @@
 
   .hdi-field {
     position: relative;
+    /* 字段在印章之上，避免「已处理/已验收」水印遮挡设备等文案 */
+    z-index: 1;
     border-top: none;
   }
 
@@ -128,9 +130,11 @@
   justify-content: center;
   transform: rotate(-18deg);
   pointer-events: none;
-  z-index: 2;
-  border: 4rpx solid rgba($selectColor, 0.35);
-  background-color: rgba($appLightBgColor, 0.92);
+  /* 水印垫在文本下方，不遮盖字段内容 */
+  z-index: 0;
+  opacity: 0.55;
+  border: 4rpx solid rgba($selectColor, 0.28);
+  background-color: transparent;
   box-sizing: border-box;
 }
 
@@ -158,6 +162,7 @@
   box-shadow: none;
   transform: none;
   border-radius: 0;
+  opacity: 0.72;
 }
 
 .hdi-stamp-img {

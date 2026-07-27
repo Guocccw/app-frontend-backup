@@ -63,7 +63,11 @@
                 :hover-stay-time="100"
                 @click.stop="onFieldTip(field)"
               >
-                <u-icon name="question-circle" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+                <u-icon
+                  name="question-circle"
+                  size="28rpx"
+                  :color="HIDDEN_DANGER_THEME.iconMuted"
+                />
               </view>
             </view>
 
