@@ -3,7 +3,7 @@
     "appid" : "__UNI__58C37CC",
     "description" : "",
     "versionName" : "1.0.0",
-    "versionCode" : 300,
+    "versionCode" : 302,
     "transformPx" : true,
     "alias" : {
         "@" : "/"
@@ -51,7 +51,9 @@
             "ios" : {
                 "privacyDescription" : {
                     "NFCReaderUsageDescription" : "用于读取RFID标签，完成设备发卡绑定操作",
-                    "NSMicrophoneUsageDescription" : "用于隐患登记时录制语音说明"
+                    "NSMicrophoneUsageDescription" : "用于隐患登记时录制语音说明",
+                    "NSCameraUsageDescription" : "The camera is used to scan equipment QR codes for equipment inspection and work order confirmation, and to take on-site photos for inspection, hazard reporting, maintenance, and work order records. Photos are uploaded only when you choose to submit them.",
+                    "NSPhotoLibraryUsageDescription" : "The photo library is used to select on-site equipment photos for inspection, hazard reporting, maintenance, and work order records. Only photos you select are uploaded when you submit them."
                 },
                 "dSYMs" : false
             },
