@@ -1,5 +1,7 @@
 /** 核心工序概况演示数据，与 UI 稿数值一致，后续可替换为真实接口 */
 
+import { COCKPIT_CHART_COLORS } from './cockpit-chart-colors.js';
+
 const CHART_CATEGORIES = ['1', '2', '3', '4', '5', '6', '7'];
 const CHART_TIME_CATEGORIES = [
   '00:00',
@@ -87,28 +89,28 @@ const buildPeakValleySection = () => ({
         labelKey: 'cockpit.energyPeakSharp',
         priceValue: '1.2',
         value: 38,
-        color: '#1890FF',
+        color: COCKPIT_CHART_COLORS.peakSegSharp,
       },
       {
         key: 'peak',
         labelKey: 'cockpit.energyPeakHigh',
         priceValue: '1.2',
         value: 17,
-        color: '#13C2C2',
+        color: COCKPIT_CHART_COLORS.peakSegPeak,
       },
       {
         key: 'flat',
         labelKey: 'cockpit.energyPeakFlat',
         priceValue: '1.2',
         value: 17,
-        color: '#FFC53D',
+        color: COCKPIT_CHART_COLORS.peakSegFlat,
       },
       {
         key: 'valley',
         labelKey: 'cockpit.energyPeakValleySeg',
         priceValue: '1.2',
         value: 28,
-        color: '#FF766B',
+        color: COCKPIT_CHART_COLORS.peakSegValley,
       },
     ],
   },

@@ -103,11 +103,14 @@
       <u-icon name="plus" color="#ffffff" size="52rpx" />
     </view>
 
-    <custom-date-single-picker
+    <app-date-single-picker
       v-model:show="showDatePicker"
       :title="$t('device.alarmSelectDate')"
       :type="dateSelection.type"
-      :date="dateSelection.date"
+      :allowed-types="['year', 'month', 'day']"
+      :model-value="dateSelection.date"
+      value-type="string"
+      format="YYYY-MM-DD"
       min-date="2020-01-01"
       :max-date="datePickerMaxDate"
       @confirm="confirmDateSelection"
@@ -120,7 +123,12 @@ import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user';
-import CustomDateSinglePicker from '@/components/custom-date-single-picker/custom-date-single-picker.vue';
+import {
+  AppDateSinglePicker,
+  formatDateValue,
+  getPeriodRange,
+  parseDateValue,
+} from '@/components/common/date-picker';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 const { t } = useI18n();
 
@@ -176,24 +184,22 @@ const pageState = reactive({
   pageSize: PAGE_SIZE,
 });
 
-const padDatePart = value => String(value).padStart(2, '0');
-const formatDateOnly = date => `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`;
 const createDefaultDateSelection = (baseDate = new Date()) => ({
   type: 'day',
-  date: formatDateOnly(baseDate),
+  date: formatDateValue(baseDate, 'YYYY-MM-DD'),
 });
 const dateSelection = ref(createDefaultDateSelection());
-const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
+const datePickerMaxDate = computed(() => formatDateValue(new Date(), 'YYYY-MM-DD'));
 const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
 
 let requestSeq = 0;
 
 function formatDateByType(dateText, type) {
-  const [year, month, day] = String(dateText || '').split('-').map(item => Number(item));
-  if (!year) return '';
-  if (type === 'year') return `${year}年`;
-  if (type === 'month') return `${year}年${month || 1}月`;
-  return `${year}年${month || 1}月${day || 1}日`;
+  const date = parseDateValue(dateText);
+  if (!date) return '';
+  if (type === 'year') return formatDateValue(date, 'YYYY年');
+  if (type === 'month') return formatDateValue(date, 'YYYY年M月');
+  return formatDateValue(date, 'YYYY年M月D日');
 }
 
 function normalizeStatus(value, fallback = 'NORMAL') {
@@ -225,7 +231,9 @@ function getOrgNode() {
 
 function buildRequestParams(status, pageNo, pageSize) {
   const org = getOrgNode();
-  const { startDate, endDate } = getDateRangeBySelection(dateSelection.value.type, dateSelection.value.date);
+  const range = getPeriodRange(dateSelection.value.date, dateSelection.value.type);
+  const startDate = range.startTimestamp;
+  const endDate = range.endTimestamp;
   return {
     id: currentNode.id || null,
     orgId: org.id,
@@ -295,39 +303,9 @@ function confirmDateSelection(payload) {
   if (!payload || !payload.type || !payload.date) return;
   dateSelection.value = {
     type: payload.type,
-    date: payload.date,
+    date: payload.text,
   };
   reloadList();
-}
-
-function getDateTimestamp(value, endOfDay = false) {
-  const date = new Date(`${value}T${endOfDay ? '23:59:59' : '00:00:00'}`);
-  return date.getTime();
-}
-
-function getDateRangeBySelection(type, dateText) {
-  const [yearRaw, monthRaw, dayRaw] = String(dateText || '').split('-').map(item => Number(item));
-  const year = yearRaw || new Date().getFullYear();
-  const month = monthRaw || 1;
-  const day = dayRaw || 1;
-
-  if (type === 'year') {
-    return {
-      startDate: new Date(year, 0, 1, 0, 0, 0, 0).getTime(),
-      endDate: new Date(year, 11, 31, 23, 59, 59, 999).getTime(),
-    };
-  }
-  if (type === 'month') {
-    return {
-      startDate: new Date(year, month - 1, 1, 0, 0, 0, 0).getTime(),
-      endDate: new Date(year, month, 0, 23, 59, 59, 999).getTime(),
-    };
-  }
-  const fullDate = `${year}-${padDatePart(month)}-${padDatePart(day)}`;
-  return {
-    startDate: getDateTimestamp(fullDate),
-    endDate: getDateTimestamp(fullDate, true),
-  };
 }
 
 function handleFabClick() {

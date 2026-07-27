@@ -1,3 +1,5 @@
+import { $t } from '@/locale';
+
 const DAY_MS = 86400000;
 
 export const INSPECTION_TASK_TAB_STATUS = {
@@ -33,80 +35,6 @@ export function formatPatrolFilterDateTime(value) {
   if (Number.isNaN(date.getTime())) return '--';
   const pad = num => String(num).padStart(2, '0');
   return `${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-/** 时间范围子弹框内日期展示：YYYY/MM/DD */
-export function formatPatrolFilterDate(value) {
-  if (!value || Number(value) <= 0) return '--';
-  const date = new Date(Number(value));
-  if (Number.isNaN(date.getTime())) return '--';
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}`;
-}
-
-export const PATROL_TIME_PRESET_KEYS = [
-  'custom',
-  'today',
-  'yesterday',
-  'last3days',
-  'last7days',
-  'last30days',
-];
-
-function startOfDay(ts) {
-  const date = new Date(ts);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
-}
-
-function endOfDay(ts) {
-  const date = new Date(ts);
-  date.setHours(23, 59, 59, 999);
-  return date.getTime();
-}
-
-/** 按预设项计算巡检筛选时间范围 */
-export function getPatrolTimePresetRange(presetKey) {
-  const now = Date.now();
-  switch (presetKey) {
-    case 'today':
-      return [startOfDay(now), now];
-    case 'yesterday': {
-      const yesterday = now - DAY_MS;
-      return [startOfDay(yesterday), endOfDay(yesterday)];
-    }
-    case 'last3days':
-      return [now - 3 * DAY_MS, now];
-    case 'last7days':
-      return [now - 7 * DAY_MS, now];
-    case 'last30days':
-      return [now - 30 * DAY_MS, now];
-    default:
-      return createDefaultDoneFilterRange();
-  }
-}
-
-/** 根据时间范围反推预设项，无法匹配时返回 custom */
-export function detectPatrolTimePreset(dateRange = []) {
-  if (!Array.isArray(dateRange) || dateRange.length !== 2) return 'custom';
-  const [start, end] = dateRange.map(Number);
-  if (!start || !end) return 'custom';
-
-  for (let i = 1; i < PATROL_TIME_PRESET_KEYS.length; i += 1) {
-    const key = PATROL_TIME_PRESET_KEYS[i];
-    const [presetStart, presetEnd] = getPatrolTimePresetRange(key);
-    if (Math.abs(start - presetStart) < 60000 && Math.abs(end - presetEnd) < 60000) {
-      return key;
-    }
-  }
-  return 'custom';
-}
-
-/** 自定义模式下将日期戳对齐到日初/日末 */
-export function normalizePatrolCustomDateRange(start, end) {
-  const normalizedStart = startOfDay(Number(start));
-  const normalizedEnd = endOfDay(Number(end));
-  return [normalizedStart, normalizedEnd];
 }
 
 export function createDefaultDoneFilterRange() {
@@ -239,7 +167,10 @@ export function formatTaskNum(num) {
 }
 
 /** 单页内合并相邻相同 planId 的分组 */
-export function mergeGroupsWithinPage(groups = [], noPlanLabel = '无巡检计划') {
+export function mergeGroupsWithinPage(
+  groups = [],
+  noPlanLabel = $t('inspectionTask.noPlan')
+) {
   const merged = [];
 
   groups.forEach(group => {
@@ -257,30 +188,40 @@ export function mergeGroupsWithinPage(groups = [], noPlanLabel = '无巡检计�
   return merged;
 }
 
-function normalizePlanGroup(group, noPlanLabel = '无巡检计划') {
+function normalizePlanGroup(
+  group,
+  noPlanLabel = $t('inspectionTask.noPlan')
+) {
   const planId = group?.planId;
   const planName = planId === -1 ? noPlanLabel : group?.planName || noPlanLabel;
 
   return {
     planId,
     planName,
-    eqtList: (group?.eqtList || []).map(normalizeEqtItem),
+    // 设备项常不带 planId，回填分组 planId，详情页跳转才能带上计划维度
+    eqtList: (group?.eqtList || []).map(item =>
+      normalizeEqtItem(item, planId)
+    ),
   };
 }
 
-function normalizeEqtItem(item) {
+function normalizeEqtItem(item, groupPlanId) {
   const eqtCode =
     item?.eqtCode || item?.code || item?.equipmentCode || item?.equipment?.code || '';
   const eqtName = item?.eqtName || item?.name || item?.equipment?.name || '';
   const equipmentTitle = eqtCode ? `[${eqtCode}] ${eqtName}` : eqtName || '--';
   const startTime = Number(item?.startTime) || 0;
   const endTime = Number(item?.endTime) || 0;
+  const planId =
+    item?.planId !== undefined && item?.planId !== null && item?.planId !== ''
+      ? item.planId
+      : groupPlanId;
 
   return {
     eqtId: item?.eqtId,
     eqtCode,
     eqtName,
-    planId: item?.planId,
+    planId,
     equipmentTitle,
     taskNum: Number(item?.taskNum) || 0,
     taskIds: item?.taskIds || '',
@@ -331,4 +272,3 @@ export function mergeBoundaryGroups(existingGroups, incomingGroups) {
   last.eqtList = last.eqtList.concat(first.eqtList);
   return incomingGroups.slice(1);
 }
-

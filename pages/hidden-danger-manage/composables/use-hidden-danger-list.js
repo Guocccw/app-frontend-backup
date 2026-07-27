@@ -129,7 +129,7 @@ export function useHiddenDangerList(orgId) {
       completePaging(list);
     } catch (error) {
       console.error('[隐患记录] 列表加载失败:', error);
-      uni.showToast({ title: t('ehs.hiddenDanger.loadListFailed'), icon: 'none' });
+      uni.showToast({ title: t('ehs.loadListFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);

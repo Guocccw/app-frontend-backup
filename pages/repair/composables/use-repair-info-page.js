@@ -106,7 +106,7 @@ export function useRepairInfoPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || t('repair.repairTaskSaveSuccess'),
+      title: message || t('common.saveSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -158,7 +158,7 @@ export function useRepairInfoPage() {
       }
       await submitRepairWorkflow({ button });
       finishWorkflowSuccess(
-        button.operateName || t('repair.repairTaskSaveSuccess')
+        button.operateName || t('common.saveSuccess')
       );
     } catch (error) {
       console.error('[维修任务详情] 工作流提交失败:', error);
@@ -182,7 +182,7 @@ export function useRepairInfoPage() {
     try {
       await submitRepairWorkflow({ button, comment });
       finishWorkflowSuccess(
-        button.operateName || t('repair.repairTaskSaveSuccess')
+        button.operateName || t('common.saveSuccess')
       );
     } catch (error) {
       uni.showToast({
@@ -231,7 +231,7 @@ export function useRepairInfoPage() {
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await persistTask();
-      finishWorkflowSuccess(t('repair.repairTaskSaveSuccess'));
+      finishWorkflowSuccess(t('common.saveSuccess'));
     } catch (error) {
       console.error('[维修任务详情] 保存失败:', error);
       uni.showToast({

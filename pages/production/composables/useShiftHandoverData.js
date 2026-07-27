@@ -13,6 +13,7 @@ import {
   getErrorMessage,
   RECORD_ACTION_KEYS,
 } from '../utils/shift-handover.js';
+import { normalizeProductionScopeOptions } from '../utils/production-scope-selector.js';
 
 export const useShiftHandoverData = (t) => {
   const userStore = userInfoStore();
@@ -20,13 +21,13 @@ export const useShiftHandoverData = (t) => {
   // ─── 页面 & 树状态 ───
   const shiftTree = ref(null);
   const showLinePicker = ref(false);
-  const pickerPath = ref([]);
   const selectedPath = ref([]);
   const selectedAreaNode = ref(null);
   const selectedNodeId = ref('');
   const selectedNodeType = ref('AREA');
   const activeTab = ref('all');
   const treeLoading = ref(false);
+  const treeErrorText = ref('');
   const recordsLoading = ref(false);
   const recordsLoadingMore = ref(false);
   const hasShownOnce = ref(false);
@@ -63,8 +64,6 @@ export const useShiftHandoverData = (t) => {
 
   // ─── 派生状态 ───
   const hasSelectedLine = computed(() => Boolean(selectedNodeId.value));
-  const selectedPathPrefix = computed(() => selectedPath.value.slice(0, -1).join(' › '));
-  const selectedPathCurrent = computed(() => selectedPath.value[selectedPath.value.length - 1] || '');
   const currentLineLabel = computed(() => selectedPath.value.join(' / '));
 
   const summaryCards = computed(() => {
@@ -90,12 +89,7 @@ export const useShiftHandoverData = (t) => {
     return allActivities.value.filter(item => item.type === activeTab.value);
   });
 
-  const currentPickerNodes = computed(() => {
-    if (!shiftTree.value) return [];
-    if (!pickerPath.value.length) return shiftTree.value.children || [];
-    const last = pickerPath.value[pickerPath.value.length - 1];
-    return (last && last.children) || [];
-  });
+  const scopeOptions = computed(() => normalizeProductionScopeOptions(shiftTree.value));
 
   const emptyActivityText = computed(() => {
     if (!hasSelectedLine.value) return t('system.shiftHandoverOverviewEmpty');
@@ -223,7 +217,6 @@ export const useShiftHandoverData = (t) => {
     selectedNodeType.value = leaf.type || 'AREA';
     selectedAreaNode.value = leaf;
     selectedPath.value = path.map(item => item.name);
-    pickerPath.value = path.slice(0, Math.max(path.length - 1, 0));
     showLinePicker.value = false;
     activeTab.value = 'all';
 
@@ -241,6 +234,7 @@ export const useShiftHandoverData = (t) => {
     }
 
     treeLoading.value = true;
+    treeErrorText.value = '';
     try {
       const res = await uni.$API.shiftHandover.getShiftTree(orgId);
       if (res?.status === 'success' && res.data) {
@@ -249,7 +243,6 @@ export const useShiftHandoverData = (t) => {
         if (defaultPath.length > 1) {
           await selectPickerPath(defaultPath.slice(1), reloadFn);
         } else if (shiftTree.value?.children?.length) {
-          pickerPath.value = [];
           const firstChild = shiftTree.value.children[0];
           if (firstChild) {
             await selectPickerPath([firstChild], reloadFn);
@@ -257,10 +250,13 @@ export const useShiftHandoverData = (t) => {
         }
       } else {
         shiftTree.value = null;
+        treeErrorText.value = t('system.shiftHandoverLoadTreeFail');
         uni.showToast({ title: t('system.shiftHandoverLoadTreeFail'), icon: 'none' });
       }
     } catch (error) {
       console.error('[交接班] 加载班组排班树失败:', error);
+      shiftTree.value = null;
+      treeErrorText.value = t('system.shiftHandoverLoadTreeFail');
       uni.showToast({ title: t('system.shiftHandoverLoadTreeFail'), icon: 'none' });
     } finally {
       treeLoading.value = false;
@@ -360,16 +356,9 @@ export const useShiftHandoverData = (t) => {
 
   // ─── Picker 操作 ───
   const openLineSelector = () => { showLinePicker.value = true; };
-  const resetPicker = () => { pickerPath.value = []; };
-  const backToLevel = index => { pickerPath.value = pickerPath.value.slice(0, index + 1); };
-
-  const selectPickerNode = async (node, reloadFn) => {
-    const nextPath = [...pickerPath.value, node];
-    if (node.children && node.children.length) {
-      pickerPath.value = nextPath;
-      return;
-    }
-    await selectPickerPath(nextPath, reloadFn);
+  const confirmScope = async ({ path }, reloadFn) => {
+    const rawPath = path.map(node => node.raw || node);
+    await selectPickerPath(rawPath, reloadFn);
   };
 
   // ─── 导航操作 ───
@@ -512,13 +501,13 @@ export const useShiftHandoverData = (t) => {
     // 状态
     shiftTree,
     showLinePicker,
-    pickerPath,
     selectedPath,
     selectedAreaNode,
     selectedNodeId,
     selectedNodeType,
     activeTab,
     treeLoading,
+    treeErrorText,
     recordsLoading,
     recordsLoadingMore,
     hasShownOnce,
@@ -528,12 +517,10 @@ export const useShiftHandoverData = (t) => {
 
     // 计算属性
     hasSelectedLine,
-    selectedPathPrefix,
-    selectedPathCurrent,
     currentLineLabel,
     summaryCards,
     filteredActivities,
-    currentPickerNodes,
+    scopeOptions,
     emptyActivityText,
     activityTabs,
 
@@ -545,9 +532,7 @@ export const useShiftHandoverData = (t) => {
     deleteManufacturingRecord,
     selectPickerPath,
     openLineSelector,
-    resetPicker,
-    backToLevel,
-    selectPickerNode,
+    confirmScope,
     goIndicator,
     createRecord,
     goHistory,

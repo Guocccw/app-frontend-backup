@@ -1,10 +1,11 @@
-import { computed, reactive, ref } from 'vue';
+import { computed, onUnmounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   AUDITOR_CANDIDATE_POOL,
   DEFAULT_FLOW_AUDITORS,
   createProcessMethodTips,
 } from '../utils/hidden-danger-processing-constants.js';
+import { createBugReportAudioRecorder } from '../utils/bug-report-audio.js';
 import {
   buildInfoPlainRows,
   cloneAuditorList,
@@ -26,6 +27,11 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const isAudioPlaying = ref(false);
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
+  const audioRecorder = createBugReportAudioRecorder({
+    onPlayStateChange: playing => {
+      isAudioPlaying.value = playing;
+    },
+  });
 
   const sectionExpanded = reactive({
     info: true,
@@ -92,31 +98,37 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const onSelectFaultInfo = () => {
     uni.showToast({
-      title: t('ehs.hiddenDanger.processingSelectFaultInfoPending'),
+      title: t('ehs.processingSelectFaultInfoPending'),
       icon: 'none',
     });
   };
 
   const onSelectMaintLeader = () => {
     uni.showToast({
-      title: t('ehs.hiddenDanger.processingSelectMaintLeaderPending'),
+      title: t('ehs.processingSelectMaintLeaderPending'),
       icon: 'none',
     });
   };
 
   const onAudioTap = () => {
-    isAudioPlaying.value = !isAudioPlaying.value;
-    uni.showToast({
-      title: isAudioPlaying.value
-        ? t('ehs.hiddenDanger.voicePlayPending')
-        : t('ehs.hiddenDanger.paused'),
-      icon: 'none',
-    });
+    const src = String(infoData.value?.audioUrl || '').trim();
+    if (!src) {
+      uni.showToast({
+        title: t('common.voiceInputPlayFailed'),
+        icon: 'none',
+      });
+      return;
+    }
+    audioRecorder.play(src);
   };
 
   const onPreviewImage = (urls, index) => {
     uni.previewImage({ urls, current: index });
   };
+
+  onUnmounted(() => {
+    audioRecorder.destroy();
+  });
 
   const openFlowAuditPopup = () => {
     flowAuditDraft.auditors = cloneAuditorList(flowAuditCommitted.value.auditors);
@@ -142,7 +154,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     );
     if (!candidate) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.processingNoAuditorAvailable'),
+        title: t('ehs.processingNoAuditorAvailable'),
         icon: 'none',
       });
       return;
@@ -162,7 +174,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
       item => item.selected
     );
     uni.showToast({
-      title: t('ehs.hiddenDanger.submittedWithAuditorCount', {
+      title: t('ehs.submittedWithAuditorCount', {
         count: selectedAuditors.length,
       }),
       icon: 'none',

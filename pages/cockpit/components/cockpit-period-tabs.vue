@@ -42,7 +42,7 @@ const props = defineProps({
     type: String,
     default: 'default',
   },
-  /** capsule 胶囊分段（今日/昨日/本月）| process 工序独立按钮 | segment 卡片内图表维度左右切换 */
+  /** capsule 胶囊分段（今日/昨日/本月）| process 工序独立按钮 | segment 卡片内图表维度左右切换 | solid 实心蓝选中（质量驾驶舱） */
   variant: {
     type: String,
     default: 'capsule',
@@ -70,9 +70,11 @@ const resolvedActiveKey = computed(() => {
 const rootClass = computed(() => ({
   'ck-period-tabs--compact':
     props.size === 'compact' && props.variant === 'capsule',
-  'ck-period-tabs--block': props.block && props.variant === 'capsule',
+  'ck-period-tabs--block':
+    props.block && (props.variant === 'capsule' || props.variant === 'solid'),
   'ck-period-tabs--process': props.variant === 'process',
   'ck-period-tabs--segment': props.variant === 'segment',
+  'ck-period-tabs--solid': props.variant === 'solid',
 }));
 
 const getTabLabel = tab => {

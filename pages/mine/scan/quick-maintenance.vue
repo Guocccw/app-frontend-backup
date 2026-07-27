@@ -50,12 +50,14 @@
     />
 
     <template #overlay>
-      <uni-datetime-picker
-        ref="finishPickerRef"
+      <app-date-time-picker
+        v-model:show="finishPickerShow"
         v-model="finishTime"
-        type="datetime"
-        :clear-icon="false"
-        return-type="string"
+        mode="datetime"
+        precision="second"
+        value-type="string"
+        format="YYYY-MM-DD HH:mm:ss"
+        :max-date="Date.now()"
       />
     </template>
 
@@ -68,6 +70,7 @@
 <script setup>
 import { ref } from 'vue';
 import { API } from '@/api';
+import { AppDateTimePicker, parseDateValue } from '@/components/common/date-picker';
 import ScanActionShell from './components/scan-action-shell.vue';
 import ScanCompleteCard from './components/scan-complete-card.vue';
 import ScanDeviceCard from './components/scan-device-card.vue';
@@ -95,7 +98,7 @@ const {
   runningStatusClass,
   init,
 } = useScanDevice();
-const finishPickerRef = ref(null);
+const finishPickerShow = ref(false);
 const finishTime = ref(formatDateTime(Date.now()));
 const completeDesc = ref('');
 const maintItems = ref([]);
@@ -154,7 +157,7 @@ function showMaterialPicker(index) {
 }
 
 function openFinishTimePicker() {
-  finishPickerRef.value?.show?.();
+  finishPickerShow.value = true;
 }
 
 async function submitMaint() {
@@ -173,7 +176,7 @@ async function submitMaint() {
     const attachments = await uploadPhotos();
     await API.maintenance.quickMaintenance({
       equipment: { id: device.id },
-      maintTaskEndDate: parseDateTime(finishTime.value),
+      maintTaskEndDate: parseDateValue(finishTime.value, new Date()).getTime(),
       completeDesc: completeDesc.value,
       taskItemList: maintItems.value.map(buildTaskItemPayload),
       attachmentPackage: {
@@ -290,11 +293,6 @@ function consumeMaterialSelection() {
 function resolveOrgId() {
   const user = getUserContext();
   return user.orgId || uni.getStorageSync('currentOrgId') || uni.getStorageSync('orgId') || '';
-}
-
-function parseDateTime(value) {
-  const time = new Date(String(value || '').replace(/-/g, '/')).getTime();
-  return Number.isNaN(time) ? Date.now() : time;
 }
 
 function toastAndBack(title) {

@@ -208,8 +208,7 @@ export function splitDeskMenuRowsForHome(rows, reportMenuNoSet) {
       commonRows.push(row);
     }
   }
-  const sortFn = (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
-  commonRows.sort(sortFn);
-  reportRows.sort(sortFn);
+  // 保留 getDeskMenus 的返回顺序：后端已按账号偏好 sortOrder 返回，
+  // displayOrder 是系统菜单固有顺序，不能覆盖用户拖动后的排序。
   return { commonRows, reportRows };
 }

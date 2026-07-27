@@ -1,4 +1,4 @@
-import { computed, reactive, ref } from 'vue';
+import { computed, onUnmounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   MAJOR_CODES,
@@ -6,6 +6,7 @@ import {
   getMajorLabelMap,
   getProcessModeLabelMap,
 } from '../utils/bug-report-enum.js';
+import { createBugReportAudioRecorder } from '../utils/bug-report-audio.js';
 import { createProcessMethodTips } from '../utils/hidden-danger-processing-constants.js';
 import {
   buildReviewInfoPlainRows,
@@ -23,6 +24,11 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
 
   const isAudioPlaying = ref(false);
   const audioBarHeights = ['16rpx', '28rpx', '20rpx', '32rpx', '18rpx'];
+  const audioRecorder = createBugReportAudioRecorder({
+    onPlayStateChange: playing => {
+      isAudioPlaying.value = playing;
+    },
+  });
 
   const sectionExpanded = reactive({
     info: true,
@@ -34,6 +40,7 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     faultPart: '',
     symptom: '',
     audioDuration: '',
+    audioUrl: '',
     images: [],
   });
 
@@ -150,18 +157,24 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
   };
 
   const onAudioTap = () => {
-    isAudioPlaying.value = !isAudioPlaying.value;
-    uni.showToast({
-      title: isAudioPlaying.value
-        ? t('ehs.hiddenDanger.voicePlayPending')
-        : t('ehs.hiddenDanger.paused'),
-      icon: 'none',
-    });
+    const src = String(infoData.value?.audioUrl || '').trim();
+    if (!src) {
+      uni.showToast({
+        title: t('common.voiceInputPlayFailed'),
+        icon: 'none',
+      });
+      return;
+    }
+    audioRecorder.play(src);
   };
 
   const onPreviewImage = (urls, index) => {
     uni.previewImage({ urls, current: index });
   };
+
+  onUnmounted(() => {
+    audioRecorder.destroy();
+  });
 
   return {
     detailData,

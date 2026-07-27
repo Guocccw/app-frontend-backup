@@ -1,0 +1,58 @@
+/**
+ * 驾驶舱模块本地样式 token（仅 pages/cockpit 内 @import，勿写入 uni.scss）
+ *
+ * 优先复用 uni.scss 全局变量；下方 $app-font-* / $cockpit* 仅为仍无全局等价或稿色专用时使用。
+ */
+
+/* ---------- 已有全局等价：别名到 uni.scss（避免业务侧再写字面量） ---------- */
+$cockpitPagePad: $scopeSelectorPageGap; // 24rpx
+$app-font-size-md: $scopeSelectorFontSm; // 24rpx
+$app-font-size-base: $datePickerSmallTextSize; // 26rpx
+$app-font-size-lg: $scopeSelectorFontBase; // 28rpx
+$app-font-size-xl: $scopeSelectorFontLg; // 30rpx
+$cockpitTrackBg: $appBgColor;
+
+/* ---------- 无全局 rpx 字号等价，驾驶舱本地声明 ---------- */
+$app-font-size-xs: 20rpx;
+$app-font-size-sm: 22rpx;
+$app-font-size-xxl: 32rpx;
+$app-font-size-title: 34rpx;
+$app-font-size-display: 36rpx;
+$app-font-size-display-sm: 38rpx;
+$app-font-size-display-lg: 40rpx;
+
+/* ---------- UI 稿专用色（与 $mainColor / $textColor 等语义不同，本地维护） ---------- */
+$cockpitSoftCardBg: #f7faff;
+$cockpitSoftTintBg: #f5f8ff;
+$cockpitMetricTileBg: rgba(221, 235, 254, 0.4);
+$cockpitTabInactiveBg: rgba($appLightBgColor, 0.6);
+$cockpitTabActiveBg: rgba($mainColor, 0.08);
+$cockpitSegmentTrack: #eef1f5;
+$cockpitPeakFooterBg: #f0f5ff;
+
+$cockpitDecoStart: #e8f2fc;
+$cockpitDecoMid: #f2f7fd;
+$cockpitDecoEnd: #fafcff;
+
+$cockpitBarStart: #5ea2ff;
+$cockpitBarEnd: #2c76f6;
+$cockpitCyanStart: #9cf5f6;
+$cockpitCyanEnd: #72dedf;
+$cockpitDonutStart: #5b9cf5;
+
+$cockpitOrange: #ff9a3e;
+$cockpitPurple: #8b5cf6;
+$cockpitPerfGradStart: #eaf4fd;
+$cockpitPerfGradMid: #f3f8fe;
+$cockpitPerfGradEnd: #f8fbff;
+
+$cockpitGaugeTick: #c6d0dc;
+$cockpitGaugeSplit: #9aa8b5;
+$cockpitGaugeProgress: #4a86f7;
+$cockpitAxisLine: #e8ecf0;
+
+/**
+ * 同/环比升红降绿：与 uni.scss $trendPositiveColor/$trendNegativeColor 色值不一致，故本地单独声明
+ */
+$cockpitTrendUp: #f04438;
+$cockpitTrendDown: #12b76a;

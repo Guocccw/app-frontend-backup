@@ -142,7 +142,7 @@ const rejectPopupTitle = computed(
     t('repair.repairPendingExecSubmitAudit')
 );
 
-const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, $t);
+const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, t);
 
 const rejectPopupPlaceholder = computed(() =>
   t('repair.repairWorkflowCommentRequired')

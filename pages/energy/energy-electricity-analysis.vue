@@ -8,10 +8,11 @@
     @back="goBack"
   >
     <template #nav-right>
-      <view class="scope-trigger" @tap="openNodeSelector">
-        <text class="scope-trigger__text">{{ scopeText }}</text>
-        <uni-icons type="down" size="14" color="#2F2F2F" />
-      </view>
+      <custom-scope-trigger
+        :text="scopeText"
+        :placeholder="$t('common.selectProductionScope')"
+        @click="openNodeSelector"
+      />
     </template>
 
     <template #header>
@@ -73,12 +74,16 @@
       </view>
     </energy-card>
 
-    <EnergyElectricityNodePicker
-      :show="showNodeSelector"
-      :tree-root="treeRoot"
-      :tree-loading="treeLoading"
-      @close="showNodeSelector = false"
-      @select="onNodeSelect"
+    <custom-scope-picker
+      v-model:show="showNodeSelector"
+      :title="$t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="currentNode?.id"
+      :loading="treeLoading"
+      :error-text="treeErrorText"
+      search-mode="always"
+      @retry="loadElecTree"
+      @confirm="onNodeSelect"
     />
   </app-page-shell>
 </template>
@@ -89,11 +94,12 @@ import { computed, reactive, ref } from 'vue';
 import { userInfoStore } from '@/stores/user';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import AppEchart from '@/components/app-echart/app-echart.vue';
+import { resolveDateRangeShortcut } from '@/components/common/date-picker';
 import EnergyCard from './components/EnergyCard.vue';
-import EnergyElectricityNodePicker from './components/EnergyElectricityNodePicker.vue';
 import { buildTrendOption, buildDonutOption } from './composables/useEnergyElectricityCharts.js';
+import { normalizeEnergyTreeOptions } from './utils/energy-scope-selector.js';
 import {
-  computePresetRange, formatShortDate, formatNumber, formatCompactNumber, normalizeTreeNode
+  formatShortDate, formatNumber, formatCompactNumber, normalizeTreeNode
 } from './utils/energy-electricity-analysis.js';
 
 const { t } = useI18n();
@@ -130,6 +136,7 @@ const trendChartOption = ref({});
 const donutChartOption = ref({});
 const showNodeSelector = ref(false);
 const treeLoading = ref(false);
+const treeErrorText = ref('');
 const treeRoot = ref(null);
 const currentNode = ref(null);
 const periodKey = ref('month');
@@ -141,7 +148,8 @@ const analysisData = reactive({
   electricitySum: 0,
   totalPowerRate: 0,
   avgPowerRate: 0,
-  powerRateChange: []
+  powerRateChange: [],
+  electricityTrend: []
 });
 const drillingData = reactive({
   times: [],
@@ -154,23 +162,44 @@ const granLabel = computed(() => granOptions.find(item => item.value === gran.va
 const scopeText = computed(() => {
   const node = currentNode.value;
   if (!node || node.type === 'ORG') return t('energy.electricityWholePlant');
-  return node.name.length > 6 ? `${node.name.slice(0, 6)}...` : node.name;
+  return node.name;
 });
+
+const scopeOptions = computed(() =>
+  normalizeEnergyTreeOptions(treeRoot.value, {
+    fallbackName: orgName.value,
+    selectableMode: 'all',
+    includeRoot: true,
+  })
+);
 
 const dateRangeText = computed(() => {
   if (!startDate.value || !endDate.value) return '';
   return `${formatShortDate(startDate.value)} - ${formatShortDate(endDate.value)}`;
 });
 
+const toFiniteNumber = (value, fallback = 0) => {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : fallback;
+};
+
 const statsCards = computed(() => {
   const trendRows = drillingData.electricTrendDataList || [];
-  const maxKwh = trendRows.length ? Math.max(...trendRows.map(item => Number(item.maxKwh) || 0)) : 0;
-  const minKwh = trendRows.length ? Math.min(...trendRows.map(item => Number(item.minKwh) || 0)) : 0;
-  const avgKwh = Number(analysisData.avgPowerRate) || (
+  const trendSummary = analysisData.electricityTrend?.[0]?.data || {};
+  const drillingMaxKwh = trendRows.length ? Math.max(...trendRows.map(item => toFiniteNumber(item.maxKwh))) : 0;
+  const drillingMinKwh = trendRows.length ? Math.min(...trendRows.map(item => toFiniteNumber(item.minKwh))) : 0;
+  const drillingAvgKwh = (
     trendRows.length
-      ? trendRows.reduce((sum, item) => sum + (Number(item.avgKwh) || 0), 0) / trendRows.length
+      ? trendRows.reduce((sum, item) => sum + toFiniteNumber(item.avgKwh), 0) / trendRows.length
       : 0
   );
+  const avgKwh = toFiniteNumber(
+    trendSummary.avgKwh,
+    toFiniteNumber(analysisData.avgPowerRate) || drillingAvgKwh
+  );
+  const maxKwh = toFiniteNumber(trendSummary.maxKwh, drillingMaxKwh);
+  const minKwh = toFiniteNumber(trendSummary.minKwh, drillingMinKwh);
 
   return [
     { label: t('energy.electricityTotalPower'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
@@ -207,6 +236,7 @@ const loadElecTree = async () => {
     return;
   }
   treeLoading.value = true;
+  treeErrorText.value = '';
   try {
     const res = await uni.$API.energy.getElecTree(orgId.value);
     const firstRoot = Array.isArray(res?.data) ? res.data[0] : res?.data;
@@ -216,6 +246,7 @@ const loadElecTree = async () => {
     console.error('[电量分析] 获取电力设备树失败:', error);
     treeRoot.value = buildFallbackRoot();
     currentNode.value = treeRoot.value;
+    treeErrorText.value = t('energy.electricityRangeLoadFail');
     uni.showToast({ title: t('energy.electricityRangeLoadFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
@@ -245,6 +276,7 @@ const loadData = async () => {
     analysisData.totalPowerRate = Number(summary.totalPowerRate) || 0;
     analysisData.avgPowerRate = Number(summary.avgPowerRate) || 0;
     analysisData.powerRateChange = Array.isArray(summary.powerRateChange) ? summary.powerRateChange : [];
+    analysisData.electricityTrend = Array.isArray(summary.electricityTrend) ? summary.electricityTrend : [];
 
     const drilling = drillingRes?.data || {};
     drillingData.times = Array.isArray(drilling.times) ? drilling.times : [];
@@ -273,9 +305,8 @@ const openNodeSelector = async () => {
   showNodeSelector.value = true;
 };
 
-const onNodeSelect = (node) => {
+const onNodeSelect = ({ node }) => {
   currentNode.value = node;
-  showNodeSelector.value = false;
   loadData();
 };
 
@@ -319,9 +350,17 @@ const applyFilterResult = payload => {
 };
 
 const setPresetRange = key => {
-  const range = computePresetRange(key);
-  startDate.value = range.start;
-  endDate.value = range.end;
+  const presetMap = {
+    today: { preset: 'today' },
+    yesterday: { preset: 'yesterday' },
+    last7: { preset: 'naturalDays', days: 7 },
+    last30: { preset: 'naturalDays', days: 30 },
+    lastMonth: { preset: 'lastMonth' },
+    month: { preset: 'monthToDate' },
+  };
+  const range = resolveDateRangeShortcut(presetMap[key] || presetMap.month);
+  startDate.value = range.start.getTime();
+  endDate.value = range.end.getTime();
 };
 
 const initPage = async () => {
@@ -351,22 +390,6 @@ onShow(() => {
 
 :deep(.electricity-header) {
   padding-bottom: 178rpx;
-}
-
-.scope-trigger {
-  height: 52rpx;
-  display: flex;
-  align-items: center;
-  gap: 4rpx;
-  color: #2F2F2F;
-  font-size: 26rpx;
-}
-
-.scope-trigger__text {
-  max-width: 140rpx;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .filter-panel {

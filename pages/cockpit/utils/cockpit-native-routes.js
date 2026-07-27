@@ -5,6 +5,7 @@ export const NATIVE_COCKPIT_IDS = {
   environmental: '__native_environmental__',
   equipment: '__native_equipment__',
   safety: '__native_safety__',
+  quality: '__native_quality__',
 };
 
 export const NATIVE_COCKPIT_TAB_ROUTE = '/pages/cockpit/cockpit';
@@ -16,6 +17,7 @@ export const NATIVE_COCKPIT_ROUTES = {
   [NATIVE_COCKPIT_IDS.environmental]: '/pages/cockpit/cockpit-environmental',
   [NATIVE_COCKPIT_IDS.equipment]: '/pages/cockpit/cockpit-equipment',
   [NATIVE_COCKPIT_IDS.safety]: '/pages/cockpit/cockpit-safe',
+  [NATIVE_COCKPIT_IDS.quality]: NATIVE_COCKPIT_TAB_ROUTE,
 };
 
 const COCKPIT_SWITCH_STORAGE_KEY = 'cockpit_active_native_id';
@@ -25,12 +27,36 @@ export function isNativeCockpitId(id) {
   return !!NATIVE_COCKPIT_ROUTES[id];
 }
 
-/** 合并内置驾驶舱与接口菜单，按名称去重避免列表重复 */
+/**
+ * 同义驾驶舱名称归一：质量驾驶舱 ≡ 质量管理驾驶舱，避免抽屉出现两项
+ * 规范名取 UI 稿标题（短名）
+ */
+const COCKPIT_NAME_ALIAS_GROUPS = [
+  ['质量驾驶舱', '质量管理驾驶舱'],
+  ['Quality Cockpit', 'Quality Management Cockpit'],
+];
+
+export function normalizeCockpitDisplayName(name) {
+  const trimmed = String(name || '').trim();
+  if (!trimmed) {
+    return '';
+  }
+  for (const group of COCKPIT_NAME_ALIAS_GROUPS) {
+    if (group.includes(trimmed)) {
+      return group[0];
+    }
+  }
+  return trimmed;
+}
+
+/** 合并内置驾驶舱与接口菜单，按规范名去重避免列表重复 */
 export function mergeDrawerCockpitList(nativeItems = [], apiList = []) {
   const natives = (nativeItems || []).filter(Boolean);
-  const occupied = new Set(natives.map(item => String(item.name || '').trim()));
+  const occupied = new Set(
+    natives.map(item => normalizeCockpitDisplayName(item.name))
+  );
   const extras = (apiList || []).filter(item => {
-    const name = String(item?.name || '').trim();
+    const name = normalizeCockpitDisplayName(item?.name);
     return name && !occupied.has(name);
   });
   return [...natives, ...extras];

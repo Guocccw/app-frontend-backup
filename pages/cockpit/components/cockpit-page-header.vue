@@ -34,19 +34,11 @@
         </view>
         <view class="ck-header__right-action">
           <slot name="header-right">
-            <view
+            <custom-scope-trigger
               v-if="productionLineLabel"
-              class="ck-header__selector ck-header__selector--right"
-              hover-class="ck-header__selector--hover"
-              :hover-stay-time="100"
+              :text="productionLineLabel"
               @click="onOpenLinePicker"
-            >
-              <text
-                class="ck-header__selector-txt ck-header__selector-txt--muted"
-                >{{ productionLineLabel }}</text
-              >
-              <u-icon name="arrow-down" size="24rpx" color="#666666" />
-            </view>
+            />
           </slot>
         </view>
       </view>

@@ -16,7 +16,7 @@
           confirm-type="search"
           :placeholder="
             $t(
-              'ehs.hiddenDanger.maintLeaderPickerSearchPlaceholder'
+              'ehs.maintLeaderPickerSearchPlaceholder'
             )
           "
           placeholder-class="mlp-search-ph"
@@ -41,7 +41,7 @@
               mode="list"
               :text="
                 $t(
-                  'ehs.hiddenDanger.maintLeaderPickerEmpty'
+                  'ehs.maintLeaderPickerEmpty'
                 )
               "
               margin-top="80"
@@ -246,7 +246,7 @@ const fetchAccountList = async (isRefresh = false) => {
     console.error('[maint-leader-picker] load failed', err);
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.maintLeaderPickerLoadFailed'
+        'ehs.maintLeaderPickerLoadFailed'
       ),
       icon: 'none',
     });

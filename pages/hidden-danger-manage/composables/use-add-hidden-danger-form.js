@@ -68,7 +68,7 @@ export function useAddHiddenDangerForm(orgId) {
   const ensureEquipmentSelected = () => {
     if (!hasEquipmentSelected.value) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.addSelectEquipmentFirst'),
+        title: t('ehs.addSelectEquipmentFirst'),
         icon: 'none',
       });
       return false;
@@ -119,7 +119,7 @@ export function useAddHiddenDangerForm(orgId) {
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
         uni.showToast({
-          title: t('ehs.hiddenDanger.addOpenSelectEquipmentFailed'),
+          title: t('ehs.addOpenSelectEquipmentFailed'),
           icon: 'none',
         });
       },
@@ -168,6 +168,27 @@ export function useAddHiddenDangerForm(orgId) {
 
   const onDatetimeConfirm = e => {
     const ts = e?.value ?? datetimePickerValue.value;
+    const timestamp = parseDatetimeToTimestamp(ts);
+    const findTimestamp = parseDatetimeToTimestamp(form.findDate);
+    const expectTimestamp = parseDatetimeToTimestamp(form.expectDate);
+
+    if (
+      (datetimePickerField.value === 'expectDate' &&
+        timestamp != null &&
+        findTimestamp != null &&
+        timestamp <= findTimestamp) ||
+      (datetimePickerField.value === 'findDate' &&
+        timestamp != null &&
+        expectTimestamp != null &&
+        timestamp >= expectTimestamp)
+    ) {
+      uni.showToast({
+        title: t('ehs.hiddenDanger.addExpectedTimeAfterFindTime'),
+        icon: 'none',
+      });
+      return;
+    }
+
     const text = formatAddHiddenDangerDatetime(ts);
     if (datetimePickerField.value === 'findDate') {
       form.findDate = text;
@@ -205,7 +226,7 @@ export function useAddHiddenDangerForm(orgId) {
     }
     if (form.audioPath) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.addDeleteExistingVoiceFirst'),
+        title: t('ehs.addDeleteExistingVoiceFirst'),
         icon: 'none',
       });
       return;
@@ -240,7 +261,7 @@ export function useAddHiddenDangerForm(orgId) {
   const onDeleteAudio = () => {
     uni.showModal({
       title: t('common.tip'),
-      content: t('ehs.hiddenDanger.addConfirmDelete'),
+      content: t('ehs.addConfirmDelete'),
       confirmColor: '#006fff',
       success: res => {
         if (!res.confirm) {
@@ -264,7 +285,7 @@ export function useAddHiddenDangerForm(orgId) {
     const remain = ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.maxImages', {
+        title: t('ehs.maxImages', {
           count: ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT,
         }),
         icon: 'none',
@@ -329,6 +350,7 @@ export function useAddHiddenDangerForm(orgId) {
     specialtyPickerColumns,
     datetimePickerShow,
     datetimePickerValue,
+    datetimePickerField,
     specialtyPickerShow,
     voicePopupShow,
     isAudioPlaying,

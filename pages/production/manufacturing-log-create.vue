@@ -4,12 +4,15 @@
 
     <view class="page-body">
       <view class="form-panel">
-        <view class="form-row selectable" @tap="openAreaSelector">
+        <view class="form-row selectable">
           <text class="form-label">{{ t('system.manufacturingLogFieldPath') }}</text>
-          <view class="form-value-wrap">
-            <text class="form-value path-value">{{ pathLabel }}</text>
-            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
-          </view>
+          <custom-scope-trigger
+            class="form-scope-trigger"
+            :text="selectedScopeText"
+            :placeholder="t('system.manufacturingLogChoosePath')"
+            variant="field"
+            @click="openAreaSelector"
+          />
         </view>
 
         <view class="form-row">
@@ -43,30 +46,18 @@
       </button>
     </view>
 
-    <custom-selector-popup v-model:show="showAreaPicker" :title="t('system.manufacturingLogSelectPath')">
-      <template #prefix>
-        <view class="selector-breadcrumb">
-          <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="resetPicker">
-            {{ t('common.all') }}
-          </text>
-          <text v-for="(node, index) in pickerPath" :key="node.id" class="selector-crumb" @tap="backToLevel(index)">
-            / {{ node.name }}
-          </text>
-        </view>
-      </template>
-
-      <view v-if="treeLoading" class="selector-empty">{{ t('system.manufacturingLogPathLoading') }}</view>
-      <view v-else-if="!currentPickerNodes.length" class="selector-empty">{{ t('system.manufacturingLogPathEmpty') }}</view>
-      <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
-        <view class="selector-row-main">
-          <text class="selector-row-title">{{ node.name }}</text>
-          <text v-if="node.children && node.children.length" class="selector-row-tip">{{ t('system.manufacturingLogPathDeeper') }}</text>
-          <text v-else class="selector-row-tip">{{ t('system.manufacturingLogPathChoose') }}</text>
-        </view>
-        <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
-          :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
-      </view>
-    </custom-selector-popup>
+    <custom-scope-picker
+      v-model:show="showAreaPicker"
+      :title="t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="areaNode?.id"
+      :loading="treeLoading"
+      :error-text="treeErrorText"
+      :empty-text="t('system.manufacturingLogPathEmpty')"
+      search-mode="always"
+      @retry="loadShiftTree"
+      @confirm="selectScope"
+    />
   </view>
 </template>
 
@@ -75,6 +66,7 @@
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
+import { normalizeProductionScopeOptions } from './utils/production-scope-selector.js';
 const { t } = useI18n();
 
 // 存储与上下文常量
@@ -97,7 +89,7 @@ const orgId = ref('');
 const shiftTree = ref(null);
 const showAreaPicker = ref(false);
 const treeLoading = ref(false);
-const pickerPath = ref([]);
+const treeErrorText = ref('');
 
 // 默认生产记事类型
 const SHIFT_RECORD_TYPE = {
@@ -120,12 +112,10 @@ const pathLabel = computed(() => {
   return areaNode.value?.name || t('system.manufacturingLogChoosePath');
 });
 
-const currentPickerNodes = computed(() => {
-  if (!shiftTree.value) return [];
-  if (!pickerPath.value.length) return shiftTree.value.children || [];
-  const last = pickerPath.value[pickerPath.value.length - 1];
-  return (last && last.children) || [];
-});
+const selectedScopeText = computed(() =>
+  selectedPath.value.length ? pathLabel.value : areaNode.value?.name || ''
+);
+const scopeOptions = computed(() => normalizeProductionScopeOptions(shiftTree.value));
 
 // 工具函数
 const parseJsonOption = value => {
@@ -206,25 +196,45 @@ const findNodePath = (node, targetId, path = []) => {
   return [];
 };
 
+const findFirstLeafPath = node => {
+  if (!node) return [];
+  if (!node.children?.length) return [node];
+  for (const child of node.children) {
+    const childPath = findFirstLeafPath(child);
+    if (childPath.length) return [node, ...childPath];
+  }
+  return [];
+};
+
 // 业务函数
 const loadShiftTree = async () => {
   if (!orgId.value) return;
   treeLoading.value = true;
+  treeErrorText.value = '';
   try {
     const res = await uni.$API.shiftHandover.getShiftTree(orgId.value);
     if (res?.status === 'success' && res.data) {
       shiftTree.value = normalizeTree(res.data);
       const currentPath = findNodePath(shiftTree.value, areaNode.value?.id);
       if (currentPath.length) {
-        pickerPath.value = currentPath.slice(0, Math.max(currentPath.length - 1, 0));
+        if (!selectedPath.value.length) selectedPath.value = currentPath.map(item => item.name);
+      } else if (!areaNode.value) {
+        const defaultPath = findFirstLeafPath(shiftTree.value).slice(1);
+        const defaultLeaf = defaultPath[defaultPath.length - 1];
+        if (defaultLeaf) {
+          areaNode.value = defaultLeaf;
+          selectedPath.value = defaultPath.map(item => item.name);
+        }
       }
     } else {
       shiftTree.value = null;
+      treeErrorText.value = t('system.manufacturingLogLoadPathFail');
       uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
     }
   } catch (error) {
     console.error('[生产记事] 加载工艺段失败:', error);
     shiftTree.value = null;
+    treeErrorText.value = t('system.manufacturingLogLoadPathFail');
     uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
@@ -242,25 +252,9 @@ const openAreaSelector = async () => {
   }
 };
 
-const resetPicker = () => {
-  pickerPath.value = [];
-};
-
-const backToLevel = index => {
-  pickerPath.value = pickerPath.value.slice(0, index + 1);
-};
-
-const selectPickerNode = node => {
-  const nextPath = [...pickerPath.value, node];
-  if (node.children && node.children.length) {
-    pickerPath.value = nextPath;
-    return;
-  }
-
-  areaNode.value = node;
-  selectedPath.value = nextPath.map(item => item.name);
-  pickerPath.value = nextPath.slice(0, Math.max(nextPath.length - 1, 0));
-  showAreaPicker.value = false;
+const selectScope = ({ node, path }) => {
+  areaNode.value = node.raw || node;
+  selectedPath.value = path.map(item => item.name);
 };
 
 const handleCancel = () => {
@@ -422,10 +416,9 @@ onLoad(async options => {
   @include record-form-value;
 }
 
-.path-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.form-scope-trigger {
+  flex: 1;
+  min-width: 0;
 }
 
 .log-section {
@@ -536,55 +529,4 @@ onLoad(async options => {
   opacity: 0.86;
 }
 
-.selector-breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8rpx;
-  margin-top: 24rpx;
-  color: #667085;
-  font-size: 24rpx;
-}
-
-.selector-crumb.active {
-  color: #1778fd;
-}
-
-.selector-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 180rpx;
-  color: #98a2b3;
-  font-size: 26rpx;
-}
-
-.selector-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20rpx;
-  min-height: 100rpx;
-  padding: 0 8rpx;
-  border-bottom: 1rpx solid #eef1f5;
-}
-
-.selector-row-main {
-  min-width: 0;
-}
-
-.selector-row-title {
-  display: block;
-  color: #202631;
-  font-size: 30rpx;
-  line-height: 40rpx;
-}
-
-.selector-row-tip {
-  display: block;
-  margin-top: 8rpx;
-  color: #98a2b3;
-  font-size: 24rpx;
-  line-height: 32rpx;
-}
 </style>

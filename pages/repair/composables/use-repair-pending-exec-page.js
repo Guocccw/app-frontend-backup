@@ -90,7 +90,7 @@ export function useRepairPendingExecPage() {
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
-      title: message || t('repair.repairTaskSaveSuccess'),
+      title: message || t('common.saveSuccess'),
       icon: 'success',
     });
     setTimeout(() => uni.navigateBack(), 800);
@@ -161,7 +161,7 @@ export function useRepairPendingExecPage() {
       await submitRepairWorkflow({ button });
 
       finishWorkflowSuccess(
-        button.operateName || t('repair.repairTaskSaveSuccess')
+        button.operateName || t('common.saveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 工作流提交失败:', error);
@@ -187,7 +187,7 @@ export function useRepairPendingExecPage() {
     try {
       await submitRepairWorkflow({ button, comment });
       finishWorkflowSuccess(
-        button.operateName || t('repair.repairTaskSaveSuccess')
+        button.operateName || t('common.saveSuccess')
       );
     } catch (error) {
       console.error('[维修任务待执行] 退回失败:', error);

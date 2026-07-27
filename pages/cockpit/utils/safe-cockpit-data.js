@@ -1,4 +1,4 @@
-import { $t } from '@/locale/index.js';
+import { $t } from '@/locale';
 import { COCKPIT_DEFAULT_DATE } from './cockpit-date.js';
 // import { API } from '@/api/index.js';
 

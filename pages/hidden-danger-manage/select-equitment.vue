@@ -142,7 +142,7 @@ const buildEquipmentParams = pageNo => {
 
 const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
-    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.4e7769'), icon: 'none' });
+    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
     listRef.value?.complete(false);
     return;
   }
@@ -160,7 +160,7 @@ const queryList = async (pageNo, pageSizeParam) => {
     listRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
-    uni.showToast({ title: t('ehs.hiddenDanger.hiddenDangerManageSelectEquitment.d291b7'), icon: 'none' });
+    uni.showToast({ title: t('ehs.selectEquipmentLoadFailed'), icon: 'none' });
     listRef.value?.complete(false);
   }
 };

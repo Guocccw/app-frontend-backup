@@ -1,12 +1,18 @@
+import { COCKPIT_CHART_COLORS as C } from '../utils/cockpit-chart-colors.js';
+
 /** 核心工序概况折线面积图 option 工厂（对齐 UI 稿：空心圆点 + 直线 + 浅渐变） */
 
-const CORE_LINE_ORANGE = '#FF9A3E';
-const CORE_LINE_BLUE = '#006fff';
-const CORE_LINE_PURPLE = '#8B5CF6';
+const CORE_LINE_ORANGE = C.lineOrange;
+const CORE_LINE_BLUE = C.primary;
+const CORE_LINE_PURPLE = C.linePurple;
 
-const CORE_AXIS_LABEL_COLOR = '#999999';
-const CORE_GRID_LINE_COLOR = '#eef1f5';
-const CORE_X_AXIS_LINE_COLOR = '#e8ecf0';
+const CORE_AXIS_LABEL_COLOR = C.textPlaceholder;
+const CORE_GRID_LINE_COLOR = C.gridLine;
+const CORE_X_AXIS_LINE_COLOR = C.axisLine;
+
+const AREA_ORANGE = 'rgba(255, 154, 62, 0.22)';
+const AREA_BLUE = 'rgba(0, 111, 255, 0.16)';
+const AREA_PURPLE = 'rgba(139, 92, 246, 0.16)';
 
 const buildCoreLineGrid = (withLegend = false) => ({
   // 固定左侧留白，避免 120/150 等刻度在 uni-app 画布中被裁切
@@ -30,7 +36,7 @@ const buildCoreLineLegend = (labels = []) => {
     itemWidth: 10,
     itemHeight: 10,
     itemGap: 16,
-    textStyle: { color: '#666666', fontSize: 11 },
+    textStyle: { color: C.textSecondary, fontSize: 11 },
     data,
   };
 };
@@ -43,7 +49,7 @@ const buildCoreLineTooltip = axisPointerColor => ({
   },
   backgroundColor: 'rgba(0, 0, 0, 0.75)',
   borderWidth: 0,
-  textStyle: { color: '#ffffff', fontSize: 11 },
+  textStyle: { color: C.white, fontSize: 11 },
   padding: [6, 10],
 });
 
@@ -99,7 +105,7 @@ const buildHollowLineAreaSeries = (data, lineColor, areaColor, name = '') => ({
   showSymbol: true,
   lineStyle: { width: 1.5, color: lineColor },
   itemStyle: {
-    color: '#ffffff',
+    color: C.white,
     borderColor: lineColor,
     borderWidth: 1.5,
   },
@@ -142,15 +148,10 @@ export function createDualLineAreaOption({
       buildHollowLineAreaSeries(
         seriesA,
         CORE_LINE_ORANGE,
-        'rgba(255, 154, 62, 0.22)',
+        AREA_ORANGE,
         legendA
       ),
-      buildHollowLineAreaSeries(
-        seriesB,
-        CORE_LINE_BLUE,
-        'rgba(0, 111, 255, 0.16)',
-        legendB
-      ),
+      buildHollowLineAreaSeries(seriesB, CORE_LINE_BLUE, AREA_BLUE, legendB),
     ],
   };
 }
@@ -181,19 +182,14 @@ export function createTripleLineAreaOption({
       buildHollowLineAreaSeries(
         seriesA,
         CORE_LINE_ORANGE,
-        'rgba(255, 154, 62, 0.22)',
+        AREA_ORANGE,
         legendA
       ),
-      buildHollowLineAreaSeries(
-        seriesB,
-        CORE_LINE_BLUE,
-        'rgba(0, 111, 255, 0.16)',
-        legendB
-      ),
+      buildHollowLineAreaSeries(seriesB, CORE_LINE_BLUE, AREA_BLUE, legendB),
       buildHollowLineAreaSeries(
         seriesC,
         CORE_LINE_PURPLE,
-        'rgba(139, 92, 246, 0.16)',
+        AREA_PURPLE,
         legendC
       ),
     ],
@@ -212,10 +208,7 @@ export function createSingleLineAreaOption({
   yUnit = 'kg/t',
   color = CORE_LINE_BLUE,
 }) {
-  const areaColor =
-    color === CORE_LINE_ORANGE
-      ? 'rgba(255, 154, 62, 0.22)'
-      : 'rgba(0, 111, 255, 0.16)';
+  const areaColor = color === CORE_LINE_ORANGE ? AREA_ORANGE : AREA_BLUE;
 
   return {
     animation: false,
@@ -259,13 +252,13 @@ export function createOperationGaugeOption(percent = 83.3) {
           splitNumber: 4,
           length: 7,
           distance: -18,
-          lineStyle: { color: '#c6d0dc', width: 1 },
+          lineStyle: { color: C.gaugeTick, width: 1 },
         },
         splitLine: {
           show: true,
           length: 12,
           distance: -18,
-          lineStyle: { color: '#9aa8b5', width: 1.5 },
+          lineStyle: { color: C.gaugeSplit, width: 1.5 },
         },
         title: { show: false },
         detail: { show: false },
@@ -282,7 +275,7 @@ export function createOperationGaugeOption(percent = 83.3) {
         label: { show: false },
         labelLine: { show: false },
         data: [
-          { value: safePercent, itemStyle: { color: '#4A86F7' } },
+          { value: safePercent, itemStyle: { color: C.gaugeProgress } },
           {
             value: remainPercent,
             itemStyle: { color: 'rgba(0, 111, 255, 0.12)' },
@@ -293,4 +286,3 @@ export function createOperationGaugeOption(percent = 83.3) {
     ],
   };
 }
-

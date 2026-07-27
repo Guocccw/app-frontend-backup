@@ -5,6 +5,7 @@ import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils
 import {
   buildPatrolDetailQueryParams,
   buildWarningMessage,
+  filterPatrolTasksByPlanId,
   formatInspectionSubmitToast,
   interpolateI18nMessage,
   isLossPatrolStatus,
@@ -12,6 +13,7 @@ import {
   isReadOnlyPatrolStatus,
   normalizeEquipmentView,
   normalizePatrolTaskList,
+  normalizePatrolTaskRows,
   normalizeWarningPopupData,
   pickLossSummaryFromTasks,
   pickSummaryFromTasks,
@@ -58,6 +60,8 @@ export function useInspectionDetailPage() {
   const rawTaskList = ref([]);
   const summaryView = ref(null);
   const canSubmit = ref(false);
+  /** 统计分析等：按 taskId 进入的单任务只读结果（对齐归档 eqtAnalysisPatrolDetail） */
+  const isTaskIdEntry = ref(false);
   const isS60 = ref(false);
   const isRecording = ref(false);
   const recordingItemId = ref('');
@@ -74,15 +78,24 @@ export function useInspectionDetailPage() {
   );
   const canEditItems = computed(() => canSubmit.value && isPendingDetail.value);
   const showSimpleList = computed(
-    () => isPendingDetail.value && !canSubmit.value
+    () =>
+      isPendingDetail.value && !canSubmit.value && !isTaskIdEntry.value
   );
-  const showLossEditor = computed(() => isLossDetail.value && canSubmit.value);
+  const showLossEditor = computed(
+    () => isLossDetail.value && canSubmit.value && !isTaskIdEntry.value
+  );
   const showSubmitFooter = computed(
-    () => canSubmit.value && (isPendingDetail.value || isLossDetail.value)
+    () =>
+      !isTaskIdEntry.value &&
+      canSubmit.value &&
+      (isPendingDetail.value || isLossDetail.value)
   );
   const showScanFooter = computed(
     () =>
-      isPendingDetail.value && !canSubmit.value && rawTaskList.value.length > 0
+      !isTaskIdEntry.value &&
+      isPendingDetail.value &&
+      !canSubmit.value &&
+      rawTaskList.value.length > 0
   );
   const navTitle = computed(
     () =>
@@ -97,6 +110,8 @@ export function useInspectionDetailPage() {
   const warnMessage = ref('');
   const warnPopupShow = ref(false);
   const warnPopupData = ref({ bugReports: [], repairTasks: [] });
+  /** 加载失败自动返回定时器：卸载时清掉，避免回退与渲染竞态 */
+  let navigateBackTimer = null;
 
   const audioRecorder = createBugReportAudioRecorder({
     onStarted: () => {
@@ -152,19 +167,32 @@ export function useInspectionDetailPage() {
   }
 
   async function loadPatrolTasks(equipmentId, options) {
+    const status = String(options.status || '').toUpperCase();
+    const planId = options.planId;
+    // planId 为空或 -1（无计划）时不传计划维度
+    const hasPlanId =
+      planId !== undefined &&
+      planId !== null &&
+      planId !== '' &&
+      String(planId) !== '-1';
+
+    // 归档 clickItem：eqt 项通常不带 planId，待检详情实际走 listTopatrolByEqt；
+    // app 列表回填了分组 planId 后若走 listPatrolByParams，易被滤空。
+    // 待检统一先拉设备待检任务，再按 planId 客户端过滤（无匹配则回退全量）。
+    if (status === 'TOPATROL') {
+      const res = await API.inspectionTask.listTopatrolByEqt(equipmentId);
+      const rows = normalizePatrolTaskRows(unwrapApiData(res));
+      return hasPlanId ? filterPatrolTasksByPlanId(rows, planId) : rows;
+    }
+
     const params = buildPatrolDetailQueryParams({
       equipmentId,
-      planId: options.planId,
+      planId: hasPlanId ? planId : undefined,
       status: options.status,
     });
 
-    if (options.planId !== undefined && options.planId !== '') {
-      const res = await API.inspectionTask.listPatrolByParams(params);
-      return unwrapApiData(res) || [];
-    }
-
-    const res = await API.inspectionTask.listTopatrolByEqt(equipmentId);
-    return unwrapApiData(res) || [];
+    const res = await API.inspectionTask.listPatrolByParams(params);
+    return normalizePatrolTaskRows(unwrapApiData(res));
   }
 
   function isScannedEntry(options = {}) {
@@ -219,30 +247,55 @@ export function useInspectionDetailPage() {
     } catch (error) {
       console.error('[巡检详情] 警告明细加载失败:', error);
       uni.showToast({
-        title: t('inspectionTask.detail.warnLoadFailed'),
+        title: t('inspectionTask.detailWarnLoadFailed'),
         icon: 'none',
       });
     }
   }
 
+  function clearNavigateBackTimer() {
+    if (navigateBackTimer) {
+      clearTimeout(navigateBackTimer);
+      navigateBackTimer = null;
+    }
+  }
+
+  function scheduleNavigateBack(delayMs = 1500) {
+    clearNavigateBackTimer();
+    navigateBackTimer = setTimeout(() => {
+      navigateBackTimer = null;
+      // App Weex：页面仍在 patch 时立刻返回易触发 nodeId of null，延后一帧再退
+      setTimeout(() => {
+        try {
+          uni.navigateBack();
+        } catch (error) {
+          console.warn('[巡检详情] navigateBack 失败:', error);
+        }
+      }, 50);
+    }, delayMs);
+  }
+
   async function fetchDetail(options = {}) {
+    clearNavigateBackTimer();
     pageLoading.value = true;
     try {
-      // 台账等：taskId 精确查（旧 patroldetail → getPatrolTask）
+      // 台账/统计分析：taskId 精确查（旧 eqtAnalysisPatrolDetail → getPatrolTask）
       if (options.taskId) {
         allowSaveDraft = false;
+        isTaskIdEntry.value = true;
         routeStatus.value = options.status || 'PATROLED';
-        initSubmitState(routeStatus.value, options);
+        // 只读结果页，不启用扫码提交/漏检说明
+        canSubmit.value = false;
 
         const task = unwrapApiData(
           await API.inspectionTask.getPatrolTask(options.taskId)
         );
         if (!task?.taskItemList?.length) {
           uni.showToast({
-            title: t('inspectionTask.detail.emptyItems'),
+            title: t('inspectionTask.detailEmptyItems'),
             icon: 'none',
           });
-          setTimeout(() => uni.navigateBack(), 1200);
+          scheduleNavigateBack(1200);
           return;
         }
 
@@ -253,6 +306,8 @@ export function useInspectionDetailPage() {
         applyLoadedTasks([task]);
         return;
       }
+
+      isTaskIdEntry.value = false;
 
       const code = decodeURIComponent(options.code || '');
       if (!code) {
@@ -274,36 +329,43 @@ export function useInspectionDetailPage() {
         }),
       ]);
 
+      // 先挂设备与警告（对齐归档：即使任务为空也展示设备头）
+      equipmentView.value = normalizeEquipmentView(equipment, runState, t);
+      detectThermalDeviceByEquipment(equipmentView.value);
+      await refreshWarningBanner(equipment.id);
+
       if (!Array.isArray(tasks) || !tasks.length) {
+        rawTaskList.value = [];
+        summaryView.value = null;
         uni.showToast({
-          title: t('inspectionTask.detail.emptyItems'),
+          title: t('inspectionTask.detailEmptyItems'),
           icon: 'none',
         });
-        // setTimeout(() => uni.navigateBack(), 1200);
         return;
       }
 
-      equipmentView.value = normalizeEquipmentView(equipment, runState, t);
-      detectThermalDeviceByEquipment(equipmentView.value);
       applyLoadedTasks(tasks);
 
       if (canEditItems.value) {
         await prefetchOpcValues(rawTaskList.value);
       }
-
-      await refreshWarningBanner(equipment.id);
     } catch (error) {
       console.error('[巡检详情] 加载失败:', error);
       equipmentView.value = null;
       rawTaskList.value = [];
       summaryView.value = null;
       uni.showToast({
-        title: t('inspectionTask.detail.loadFailed'),
+        title: t('inspectionTask.detailLoadFailed'),
         icon: 'none',
       });
-      setTimeout(() => uni.navigateBack(), 1500);
+      // 保持 loading，避免 App 先挂载空态/u-empty 再 navigateBack 触发 Weex nodeId of null
+      scheduleNavigateBack(1500);
+      return;
     } finally {
-      pageLoading.value = false;
+      // 仅在未安排「失败返回」时结束 loading；失败路径保持 loading 直到页面卸载
+      if (!navigateBackTimer) {
+        pageLoading.value = false;
+      }
     }
   }
 
@@ -345,7 +407,7 @@ export function useInspectionDetailPage() {
 
       if (typeof uni?.createInnerAudioContext !== 'function') {
         uni.showToast({
-          title: t('inspectionTask.detail.audioUnsupported'),
+          title: t('inspectionTask.detailAudioUnsupported'),
           icon: 'none',
         });
         return;
@@ -357,14 +419,14 @@ export function useInspectionDetailPage() {
       audioContext.play();
       audioContext.onError(() => {
         uni.showToast({
-          title: t('inspectionTask.detail.audioPlayFailed'),
+          title: t('inspectionTask.detailAudioPlayFailed'),
           icon: 'none',
         });
       });
     } catch (error) {
       console.error('[巡检详情] 播放录音失败:', error);
       uni.showToast({
-        title: t('inspectionTask.detail.audioPlayFailed'),
+        title: t('inspectionTask.detailAudioPlayFailed'),
         icon: 'none',
       });
     }
@@ -385,7 +447,7 @@ export function useInspectionDetailPage() {
     canSubmit.value = true;
     prefetchOpcValues(rawTaskList.value);
     uni.showToast({
-      title: t('inspectionTask.detail.scanMatched'),
+      title: t('inspectionTask.detailScanMatched'),
       icon: 'none',
     });
   }
@@ -403,7 +465,7 @@ export function useInspectionDetailPage() {
           return;
         }
         uni.showToast({
-          title: t('inspectionTask.detail.scanMismatch'),
+          title: t('inspectionTask.detailScanMismatch'),
           icon: 'none',
         });
       },
@@ -424,7 +486,7 @@ export function useInspectionDetailPage() {
     if (!item?.showWaveformAction) return;
     if (!item?.id) {
       uni.showToast({
-        title: t('inspectionTask.waveform.missingId'),
+        title: t('inspectionTask.waveformMissingId'),
         icon: 'none',
       });
       return;
@@ -436,7 +498,7 @@ export function useInspectionDetailPage() {
       const chartPayload = unwrapApiData(res);
       if (!hasChartData(chartPayload)) {
         uni.showToast({
-          title: t('inspectionTask.waveform.emptyData'),
+          title: t('inspectionTask.waveformEmptyData'),
           icon: 'none',
         });
         return;
@@ -463,7 +525,7 @@ export function useInspectionDetailPage() {
     } catch (error) {
       console.error('[巡检详情] 加载波形频谱失败:', error);
       uni.showToast({
-        title: t('inspectionTask.waveform.loadFailed'),
+        title: t('inspectionTask.waveformLoadFailed'),
         icon: 'none',
       });
     } finally {
@@ -474,7 +536,10 @@ export function useInspectionDetailPage() {
   function openSelectItem(item) {
     const options = getSelectOptions(item);
     if (!options.length) {
-      uni.showToast({ title: '无可选项', icon: 'none' });
+      uni.showToast({
+        title: t('inspectionTask.noSelectOptions'),
+        icon: 'none',
+      });
       return;
     }
     uni.showActionSheet({
@@ -542,7 +607,7 @@ export function useInspectionDetailPage() {
     if (!item) return;
     uni.showModal({
       title: t('common.confirmDelete'),
-      content: t('inspectionTask.detail.confirmDeleteAudio'),
+      content: t('inspectionTask.detailConfirmDeleteAudio'),
       confirmColor: '#1677ff',
       success: res => {
         if (!res.confirm) return;
@@ -599,7 +664,7 @@ export function useInspectionDetailPage() {
       });
     } catch (error) {
       uni.showToast({
-        title: t('inspectionTask.measureCapture.loadFailed'),
+        title: t('inspectionTask.measureCaptureLoadFailed'),
         icon: 'none',
       });
       return;
@@ -636,7 +701,7 @@ export function useInspectionDetailPage() {
     const payload = buildLocalVibraChartPayload(item?.vibra);
     if (!payload || !hasChartData(payload)) {
       uni.showToast({
-        title: t('inspectionTask.waveform.emptyData'),
+        title: t('inspectionTask.waveformEmptyData'),
         icon: 'none',
       });
       return;
@@ -754,6 +819,7 @@ export function useInspectionDetailPage() {
   }
 
   function destroyInspectionDetailPage() {
+    clearNavigateBackTimer();
     audioRecorder.destroy();
     if (allowSaveDraft) {
       persistDraft();
@@ -770,6 +836,7 @@ export function useInspectionDetailPage() {
     showSummary,
     isLossDetail,
     isPendingDetail,
+    isTaskIdEntry,
     canEditItems,
     showSimpleList,
     showLossEditor,

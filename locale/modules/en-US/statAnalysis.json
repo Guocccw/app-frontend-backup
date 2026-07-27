@@ -73,6 +73,7 @@
   "statAnalysis.inspectionOverdueTag": "Overdue",
   "statAnalysis.inspectionEmptyList": "No inspection tasks",
   "statAnalysis.inspectionLoadListFailed": "Failed to load inspection list",
+  "statAnalysis.inspectionMissingTaskId": "Missing task id, cannot open detail",
   "statAnalysis.hazardListTitle": "Hazard list",
   "statAnalysis.hazardDiscoverer": "Discoverer",
   "statAnalysis.hazardDiscoverTime": "Discovery time",

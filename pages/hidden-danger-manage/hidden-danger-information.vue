@@ -8,7 +8,7 @@
     }"
   >
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.infoSectionTitle')"
+      :title="$t('ehs.infoSectionTitle')"
       :show-back="true"
       :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
@@ -48,7 +48,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('ehs.hiddenDanger.infoTransferHandler')"
+      :title="$t('ehs.infoTransferHandler')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

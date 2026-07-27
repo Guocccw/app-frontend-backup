@@ -30,6 +30,7 @@ import * as deviceLedger from './modules/device-ledger';
 import * as statAnalysis from './modules/stat-analysis';
 import * as patrol from './modules/patrol';
 import * as inspectionTask from './modules/inspection-task';
+import * as quality from './modules/quality';
 
 export const API = {
   login,
@@ -56,6 +57,7 @@ export const API = {
   statAnalysis,
   patrol,
   inspectionTask,
+  quality,
 };
 
 const install = function (app) {

@@ -219,12 +219,14 @@
     <material-analysis v-if="activeTab === 'material'" />
     <alarm-analysis v-if="activeTab === 'alarm'" />
 
-    <stat-date-span-popup
-      :show="showDatePopup"
-      :current-date="currentDate"
-      :cur-span-id="curSpan.id"
-      :span-options="spanOptions"
-      @close="showDatePopup = false"
+    <app-date-single-picker
+      v-model:show="showDatePopup"
+      :model-value="currentDate"
+      :type="String(curSpan.id || 'MONTH').toLowerCase()"
+      :allowed-types="spanOptions.map(item => item.id.toLowerCase())"
+      :title="$t('statAnalysis.taskStatSelectTime')"
+      :past-years="5"
+      :future-years="5"
       @confirm="onDateConfirm"
     />
   </view>
@@ -235,6 +237,7 @@ import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import { AppDateSinglePicker } from '@/components/common/date-picker';
 import { calcPercent } from '@/utils/stat-date.js';
 import MaintenanceAnalysis from './components/maintenance-analysis.vue';
 import HazardAnalysis from './components/hazard-analysis.vue';
@@ -242,7 +245,6 @@ import FaultAnalysis from './components/fault-analysis.vue';
 import MaterialAnalysis from './components/material-analysis.vue';
 import AlarmAnalysis from './components/alarm-analysis.vue';
 import StatContentScroll from './components/stat-content-scroll.vue';
-import StatDateSpanPopup from './components/stat-date-span-popup.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
 import {
   useStatQuery,
@@ -708,7 +710,10 @@ function clearObject() {
 
 function onDateConfirm(payload) {
   showDatePopup.value = false;
-  applyDateSelection(payload);
+  applyDateSelection({
+    curSpan: { id: payload.type.toUpperCase() },
+    currentDate: payload.timestamp,
+  });
 }
 
 function onTabChange(key) {
@@ -904,7 +909,8 @@ export default {
   width: 70%;
   height: 6rpx;
   border-radius: 6rpx;
-  background: $textColor;
+  // background: $textColor;
+  background: #1677ff;
 }
 
 .tab-scroll--accent-blue {
@@ -1127,4 +1133,3 @@ export default {
   opacity: 0.88;
 }
 </style>
-

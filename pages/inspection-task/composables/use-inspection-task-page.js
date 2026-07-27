@@ -418,7 +418,7 @@ export function useInspectionTaskPage() {
     }
   }
 
-  function onItemClick(item) {
+  function onItemClick(item, group) {
     const eqtCode =
       item?.eqtCode ||
       item?.code ||
@@ -433,12 +433,19 @@ export function useInspectionTaskPage() {
       return;
     }
 
+    // planId 优先取设备项，其次取分组（列表接口常把 planId 挂在分组上）
+    const planId = item?.planId ?? group?.planId ?? '';
+    const planIdQuery =
+      planId === undefined || planId === null || String(planId) === '-1'
+        ? ''
+        : String(planId);
+
     if (activeTabKey.value === 'missed') {
       if (batchMode.value) return;
 
       const query = [
         `code=${encodeURIComponent(eqtCode)}`,
-        `planId=${encodeURIComponent(item.planId ?? '')}`,
+        `planId=${encodeURIComponent(planIdQuery)}`,
         `status=LOSS`,
       ].join('&');
 
@@ -451,7 +458,7 @@ export function useInspectionTaskPage() {
     const status = activeTabKey.value === 'done' ? 'PATROLED' : 'TOPATROL';
     const query = [
       `code=${encodeURIComponent(eqtCode)}`,
-      `planId=${encodeURIComponent(item.planId ?? '')}`,
+      `planId=${encodeURIComponent(planIdQuery)}`,
       `status=${status}`,
     ].join('&');
 

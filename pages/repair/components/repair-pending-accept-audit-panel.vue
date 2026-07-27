@@ -396,7 +396,7 @@
                   mode="aspectFit"
                 />
                 <text class="rpaa-accept-media-btn-txt">{{
-                  $t('common.voiceInput.title')
+                  $t('common.voiceInputTitle')
                 }}</text>
               </view>
             </view>
@@ -924,11 +924,15 @@ const {
   $rpaa-label-width: 216rpx;
 
   .rpaa-summary {
+    // 摘要区统一去掉 border-top，分隔线只走设备行底部分割，避免真机出现双线
+    .rpaa-field.rpaa-field--summary {
+      border-top: none;
+    }
+
     .rpaa-field.rpaa-field--summary:not(.rpaa-field--block) {
       position: relative;
       justify-content: flex-start;
       align-items: center;
-      border-top: none;
 
       &::after {
         content: '';

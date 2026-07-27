@@ -167,7 +167,18 @@ const flattenMenus = rows => {
 
 const normalizeMenuName = item => {
   const key = String(item?.internationalKey || '').trim();
-  if (key && te(key)) return t(key);
+  if (key && te(key)) {
+    const translated = t(key);
+    if (translated && translated !== key) return translated;
+  }
+  const menuNo = String(item?.menuNo || '').trim();
+  if (menuNo) {
+    const fallbackKey = `menu.${menuNo}`;
+    if (te(fallbackKey)) {
+      const translated = t(fallbackKey);
+      if (translated && translated !== fallbackKey) return translated;
+    }
+  }
   return String(item?.menuName || item?.shortName || item?.menuNo || '').trim();
 };
 

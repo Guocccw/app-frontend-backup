@@ -134,8 +134,7 @@ const applyPayload = payload => {
 
 const displayTime = computed(() => {
   if (!routeTime.value) return '--'
-  if (/^\d{2}-\d{2}$/.test(routeTime.value)) return `2025-${routeTime.value}  16：00`
-  return `${routeTime.value}  16：00`
+  return routeTime.value
 })
 
 const goBack = () => {

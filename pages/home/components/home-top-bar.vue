@@ -18,10 +18,8 @@
 </template>
 
 <script setup>
-const { t } = useI18n();
 import { computed } from 'vue';
 import { userInfoStore } from '@/stores/user';
-import { useI18n } from 'vue-i18n';
 
 const emit = defineEmits(['search-click']);
 const userStore = userInfoStore();
@@ -47,17 +45,21 @@ const getSelectedServiceName = () => {
   }
 };
 
-const brandName = computed(() =>
-  getSelectedServiceName() ||
-  pickFirst(userStore.userInfo || {}, [
-    'currentOrgName',
-    'orgName',
-    'orgUnit.orgName',
-    'orgUnit.name',
-    'org.name',
-  ]) ||
-  t('system.homeTopbarBrandName')
-);
+const brandName = computed(() => {
+  const name =
+    getSelectedServiceName() ||
+    pickFirst(userStore.userInfo || {}, [
+      'currentOrgName',
+      'orgName',
+      'orgUnit.orgName',
+      'orgUnit.name',
+      'org.name',
+    ]);
+  if (!name) {
+    console.error('[home-top-bar] 无法获取品牌名称：服务配置名称和用户组织信息均为空');
+  }
+  return name;
+});
 
 const onSearchClick = () => {
   emit('search-click');

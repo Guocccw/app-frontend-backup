@@ -10,7 +10,7 @@
     <view class="hdr-method-tip">
       <view class="hdr-method-tip-head">
         <text class="hdr-method-tip-title">{{
-          $t('ehs.hiddenDanger.processingMethodHelpTitle')
+          $t('ehs.processingMethodHelpTitle')
         }}</text>
         <view
           class="hdr-method-tip-close"
@@ -59,7 +59,7 @@
     <view class="hdr-flow-popup">
       <view class="hdr-flow-popup-head">
         <text class="hdr-flow-popup-title">{{
-          $t('ehs.hiddenDanger.processingFlowAudit')
+          $t('ehs.processingFlowAudit')
         }}</text>
         <view
           class="hdr-flow-popup-close"
@@ -74,7 +74,7 @@
       <view class="hdr-flow-popup-body">
         <view class="hdr-flow-audit-bar">
           <text class="hdr-flow-audit-label">{{
-            $t('ehs.hiddenDanger.processingAuditor')
+            $t('ehs.processingAuditor')
           }}</text>
           <text
             class="hdr-flow-audit-add"
@@ -82,7 +82,7 @@
             :hover-stay-time="100"
             @click="onAddFlowAuditor"
           >
-            {{ $t('ehs.hiddenDanger.processingAddAuditor') }}
+            {{ $t('ehs.processingAddAuditor') }}
           </text>
         </view>
 
@@ -95,7 +95,7 @@
           @click="toggleFlowAuditor(item.id)"
         >
           <text class="hdr-flow-auditor-txt"
-            >{{ item.name }} {{ $t('ehs.hiddenDanger.deptLabel')
+            >{{ item.name }} {{ $t('ehs.deptLabel')
             }}{{ item.dept }}</text
           >
           <view
@@ -112,7 +112,7 @@
         </view>
 
         <text class="hdr-flow-opinion-label">{{
-          $t('ehs.hiddenDanger.processingOpinion')
+          $t('ehs.processingOpinion')
         }}</text>
         <textarea
           v-model="flowAuditDraft.comment"

@@ -2,7 +2,7 @@
   <view class="hd-filter-panel">
     <view class="hd-filter-section">
       <text class="hd-filter-section-title">{{
-        $t('ehs.hiddenDanger.listFilterStatus')
+        $t('ehs.listFilterStatus')
       }}</text>
       <view class="hd-filter-tags">
         <view

@@ -13,13 +13,16 @@
         <view class="header-title">{{ t('system.todoTitle') }}</view>
       </view>
 
-      <view class="tabs">
-        <view class="tab-item" v-for="(tab, index) in tabs" :key="tab.key" :class="{ active: currentTab === index }"
-          hover-class="tab-item-hover" :hover-start-time="0" :hover-stay-time="100" @click="handleTabChange(index)">
-          <text class="tab-text">{{ tab.name }}</text>
-          <view v-if="tab.badge" class="tab-badge">{{ tab.badge }}</view>
+      <scroll-view class="tabs-scroll" scroll-x :show-scrollbar="false">
+        <view class="tabs">
+          <view class="tab-item" v-for="(tab, index) in tabs" :key="tab.key"
+            :class="{ active: currentTab === index }" hover-class="tab-item-hover" :hover-start-time="0"
+            :hover-stay-time="100" @click="handleTabChange(index)">
+            <text class="tab-text">{{ tab.name }}</text>
+            <view v-if="tab.badge" class="tab-badge">{{ tab.badge }}</view>
+          </view>
         </view>
-      </view>
+      </scroll-view>
     </view>
 
     <z-paging ref="pagingRef" v-model="todoList" class="list-container" :fixed="false" :auto="false"
@@ -390,25 +393,40 @@ onLoad(async () => {
 /* #endif */
 
 /* Tab 栏 */
-.tabs {
+.tabs-scroll {
   position: relative;
   z-index: 1;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 32rpx;
+  width: 100%;
+  height: 80rpx;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.tabs {
+  position: relative;
+  display: inline-flex;
+  min-width: 100%;
+  height: 100%;
+  padding: 0 $left-right-gap;
+  box-sizing: border-box;
+  vertical-align: top;
 
   &::after {
     content: '';
     position: absolute;
     bottom: 0;
-    left: 32rpx;
-    right: 32rpx;
+    left: $left-right-gap;
+    right: $left-right-gap;
     height: 1rpx;
     background-color: rgba(0, 0, 0, 0.06);
   }
 }
 
 /* #ifdef H5 */
+.tabs-scroll {
+  height: 44px;
+}
+
 .tabs {
   height: 44px;
   align-items: center;
@@ -424,7 +442,7 @@ onLoad(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
+  flex: 1 0 auto;
   background-size: cover;
 
   &.active {

@@ -21,7 +21,7 @@
           <view v-if="summary" class="id-status-grid">
             <view class="id-status-col">
               <text class="id-status-label">{{
-                $t('inspectionTask.detail.runStateLabel')
+                $t('inspectionTask.detailRunStateLabel')
               }}</text>
               <text
                 class="id-status-value"
@@ -32,7 +32,7 @@
             </view>
             <view class="id-status-col">
               <text class="id-status-label">{{
-                $t('inspectionTask.detail.resultLabel')
+                $t('inspectionTask.detailResultLabel')
               }}</text>
               <text class="id-status-value" :class="summary.resultClass">
                 {{ summary.resultText }}
@@ -40,7 +40,7 @@
             </view>
             <view class="id-status-col">
               <text class="id-status-label">{{
-                $t('inspectionTask.detail.approveLabel')
+                $t('inspectionTask.detailApproveLabel')
               }}</text>
               <text class="id-status-value id-status-value--default">
                 {{ summary.approveText }}
@@ -54,31 +54,31 @@
           <template v-if="variant === 'loss'">
             <view class="id-meta-row">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.inspectorLabel')
+                $t('inspectionTask.detailInspectorLabel')
               }}</view>
               <text class="id-meta-value">{{ summary.inspector }}</text>
             </view>
             <view class="id-meta-row">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.lossExplainerLabel')
+                $t('inspectionTask.detailLossExplainerLabel')
               }}</view>
               <text class="id-meta-value">{{ summary.lossExplainer }}</text>
             </view>
             <view class="id-meta-row">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.scheduleStartLabel')
+                $t('inspectionTask.detailScheduleStartLabel')
               }}</view>
               <text class="id-meta-value">{{ summary.scheduleStartTime }}</text>
             </view>
             <view class="id-meta-row">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.scheduleEndLabel')
+                $t('inspectionTask.detailScheduleEndLabel')
               }}</view>
               <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
             </view>
             <view class="id-meta-row id-meta-row--desc">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.lossDescLabel')
+                $t('inspectionTask.detailLossDescLabel')
               }}</view>
               <text class="id-meta-value id-meta-value--desc">{{
                 summary.lossDesc
@@ -88,13 +88,13 @@
           <template v-else>
             <view class="id-meta-row">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.inspectorLabel')
+                $t('inspectionTask.detailInspectorLabel')
               }}</view>
               <text class="id-meta-value">{{ summary.inspector }}</text>
             </view>
             <view class="id-meta-row">
               <view class="id-meta-label">{{
-                $t('inspectionTask.detail.inspectTimeLabel')
+                $t('inspectionTask.detailInspectTimeLabel')
               }}</view>
               <text class="id-meta-value">{{ summary.inspectTime }}</text>
             </view>
@@ -122,7 +122,7 @@
             <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
             <view class="id-status-col id-status-col--pending">
               <text class="id-status-label">
-                {{ $t('inspectionTask.detail.runStateLabel') }}
+                {{ $t('inspectionTask.detailRunStateLabel') }}
               </text>
               <text
                 class="id-status-value"

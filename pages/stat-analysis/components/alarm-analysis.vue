@@ -58,7 +58,10 @@
           $t('common.noData')
         }}</view>
         <view v-else class="combo-chart">
-          <app-echart :option="frequencyChartOption" />
+          <app-echart
+            :option="frequencyChartOption"
+            @chart-click="onFrequencyChartClick"
+          />
         </view>
       </view>
 
@@ -75,6 +78,9 @@
             v-for="(item, index) in durationStat.items"
             :key="index"
             class="rank-item"
+            hover-class="rank-item--hover"
+            :hover-stay-time="100"
+            @click="onDurationItemClick(item)"
           >
             <view class="rank-item__rank">
               <image
@@ -111,7 +117,10 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import StatContentScroll from './stat-content-scroll.vue';
-import { STAT_QUERY_KEY } from '../composables/use-stat-query.js';
+import {
+  STAT_ALARM_LIST_CONTEXT_KEY,
+  STAT_QUERY_KEY,
+} from '../composables/use-stat-query.js';
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import { buildBarStyle } from '../utils/chart.js';
 
@@ -127,10 +136,27 @@ const statQuery = inject(STAT_QUERY_KEY);
 const loading = ref(false);
 const includeChildren = ref(true);
 const frequencyChartOption = ref({});
-const frequencyStat = ref({ categories: [], counts: [], percents: [] });
+const frequencyStat = ref({
+  categories: [],
+  counts: [],
+  percents: [],
+  rows: [],
+});
 const durationStat = ref({ maxValue: 1, items: [] });
 const { hiddenKeys, isLegendHidden, toggleLegend, resetLegendToggle } =
   useStatLegendToggle();
+
+/** 规范化统计行中的工厂对象，供下钻报警列表使用 */
+function normalizeAlarmStatTarget(item = {}) {
+  const objId = item.objId ?? item.id ?? null;
+  if (objId == null || objId === '') return null;
+  return {
+    objId,
+    objType: item.objType || item.nodeType || 'EQT',
+    objCode: item.objCode || '',
+    objName: item.objName || '',
+  };
+}
 
 function getRankMedal(index) {
   return RANK_MEDALS[index] || '';
@@ -192,20 +218,27 @@ function mapFrequencyStat(rows) {
     percents: list.map(item =>
       Number(((item.cumulativePercentage || 0) * 100).toFixed(2))
     ),
+    // 与 categories 等长，点击用 dataIndex 反查；无 objId 的项为 null
+    rows: list.map(item => normalizeAlarmStatTarget(item)),
   };
 }
 
 function mapDurationStat(rows) {
   const list = Array.isArray(rows) ? rows : [];
-  const items = list.map(item => {
-    const value = Number(item.duration || 0);
-    const hours = formatDurationHours(value);
-    return {
-      label: formatDurationLabel(item),
-      value,
-      hoursText: `${hours}h`,
-    };
-  });
+  const items = list
+    .map(item => {
+      const target = normalizeAlarmStatTarget(item);
+      if (!target) return null;
+      const value = Number(item.duration || 0);
+      const hours = formatDurationHours(value);
+      return {
+        ...target,
+        label: formatDurationLabel(item),
+        value,
+        hoursText: `${hours}h`,
+      };
+    })
+    .filter(Boolean);
   const maxValue = Math.max(...items.map(item => item.value), 0);
   durationStat.value = {
     maxValue: maxValue || 1,
@@ -332,7 +365,12 @@ async function loadData() {
     refreshFrequencyChart();
   } catch (error) {
     console.error('[报警统计] 加载失败:', error);
-    frequencyStat.value = { categories: [], counts: [], percents: [] };
+    frequencyStat.value = {
+      categories: [],
+      counts: [],
+      percents: [],
+      rows: [],
+    };
     durationStat.value = { maxValue: 1, items: [] };
     frequencyChartOption.value = {};
     uni.showToast({
@@ -342,6 +380,46 @@ async function loadData() {
   } finally {
     loading.value = false;
   }
+}
+
+/**
+ * 对齐归档 eqtAlarmList：带入点击对象、统计时间范围、是否包含下级
+ */
+function navigateToAlarmList(search) {
+  if (!statQuery || !search?.objId) return;
+
+  uni.setStorageSync(STAT_ALARM_LIST_CONTEXT_KEY, {
+    selectedObject: statQuery.selectedObject.value,
+    curSpan: statQuery.curSpan.value,
+    currentDate: statQuery.currentDate.value,
+    hasChild: includeChildren.value,
+    drillSource: 'alarmAnalysis',
+    type: 'stats',
+    search,
+    time: Date.now(),
+  });
+
+  uni.navigateTo({
+    url: '/pages/device-alarm/device-alarm',
+  });
+}
+
+function onFrequencyChartClick(params = {}) {
+  const index = Number(params.dataIndex);
+  if (!Number.isInteger(index) || index < 0) return;
+  const target = frequencyStat.value.rows[index];
+  if (!target) return;
+  navigateToAlarmList(target);
+}
+
+function onDurationItemClick(item) {
+  if (!item?.objId) return;
+  navigateToAlarmList({
+    objId: item.objId,
+    objType: item.objType,
+    objCode: item.objCode,
+    objName: item.objName,
+  });
 }
 
 watch(
@@ -482,6 +560,10 @@ watch(hiddenKeys, () => {
   display: flex;
   align-items: center;
   gap: 12rpx;
+}
+
+.rank-item--hover {
+  opacity: 0.88;
 }
 
 .rank-item__rank {

@@ -14,7 +14,7 @@ export const COCKPIT_SECTION_TABS = [
   { key: 'material', labelKey: 'cockpit.tabRawMaterial' },
 ];
 
-/** 分类 Tab 与 scroll-into-view 锚点 id 映射 */
+/** 分类 Tab 与 scroll-into-view 锚点 id 映射（点击 Tab 时跳转到对应区块） */
 export const COCKPIT_SECTION_ANCHORS = {
   sales: 'ck-anchor-sales',
   equipment: 'ck-anchor-equipment',

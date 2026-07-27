@@ -10,7 +10,9 @@
       <view class="header-row">
         <view class="date-pill" @click="showDatePicker = true">
           <text>{{ dateText }}</text>
-          <text class="date-pill__arrow">⌄</text>
+          <view class="date-pill__arrow" aria-hidden="true">
+            <u-icon name="arrow-down" size="24rpx" color="#2F2F2F" />
+          </view>
         </view>
         <view class="detail-link" @click="openAvoidanceDetail">{{ $t('energy.peakAvoidDeviceDetail') }}</view>
       </view>
@@ -61,7 +63,8 @@
       <view class="safe-area-bottom"></view>
     </scroll-view>
 
-    <energy-period-picker v-model:show="showDatePicker" :gran="gran" :value="selectedDate"
+    <app-date-single-picker v-model:show="showDatePicker" :type="pickerType"
+      :allowed-types="['month', 'year']" :model-value="selectedDate"
       @confirm="onPeriodConfirm" />
   </app-page-shell>
 </template>
@@ -70,10 +73,13 @@
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
+import {
+  AppDateSinglePicker,
+  formatDatePickerDisplay,
+  getPeriodRange,
+} from '@/components/common/date-picker'
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 import AppEchart from '@/components/app-echart/app-echart.vue'
-import EnergyPeriodPicker from './components/EnergyPeriodPicker.vue';
-import { formatEnergyDisplayDate } from '@/utils/energy-date-picker.js'
 const { t } = useI18n();
 
 const DEVICE_DETAIL_KEY = 'energyPeakAvoidanceDeviceDetail'
@@ -90,7 +96,11 @@ const runningChartOption = ref({})
 const performanceChartOption = ref({})
 
 const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.peakAvoidDetailDeviceCode')}】 ${baseDetail.value.name || t('energy.peakAvoidDetailName')}`)
-const dateText = computed(() => formatEnergyDisplayDate(selectedDate.value.getTime(), gran.value === 'YEAR' ? 'year' : 'month'))
+const dateText = computed(() => {
+  const type = gran.value === 'YEAR' ? 'year' : 'month'
+  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? 'YYYY年' : '')
+})
+const pickerType = computed(() => gran.value === 'YEAR' ? 'year' : 'month')
 const compareLabel = computed(() => gran.value === 'YEAR' ? '较上年' : '较上月')
 const current = computed(() => drillingData.value.current || baseDetail.value.rate || {})
 const qoq = computed(() => drillingData.value.qoq || {})
@@ -175,10 +185,10 @@ function formatDuration(value) {
 }
 
 function getQueryDate() {
-  if (gran.value === 'YEAR') {
-    return new Date(selectedDate.value.getFullYear(), 0, 1, 0, 0, 0, 0).getTime()
-  }
-  return new Date(selectedDate.value.getFullYear(), selectedDate.value.getMonth(), 1, 0, 0, 0, 0).getTime()
+  return getPeriodRange(
+    selectedDate.value,
+    gran.value === 'YEAR' ? 'year' : 'month'
+  ).startTimestamp
 }
 
 function buildParams() {
@@ -289,7 +299,8 @@ async function loadData() {
   }
 }
 
-function onPeriodConfirm({ gran: nextGran, date }) {
+function onPeriodConfirm({ type, date }) {
+  const nextGran = type === 'year' ? 'YEAR' : 'MONTH'
   gran.value = nextGran
   selectedDate.value = nextGran === 'YEAR'
     ? new Date(date.getFullYear(), 0, 1)
@@ -373,8 +384,12 @@ onReady(() => {
 }
 
 .date-pill__arrow {
-  font-size: 34rpx;
-  transform: translateY(-4rpx);
+  width: 28rpx;
+  height: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
 }
 
 .detail-link {

@@ -96,6 +96,42 @@ export function hasChartData(payload) {
   return hasWaveform || hasSpectrum;
 }
 
+/**
+ * 根据 vibra 载荷判定入口文案类型：
+ * wave → 波形；spectrum → 频谱；both → 波形频谱；空串 → 不展示入口
+ */
+export function resolveWaveformEntryKind(raw) {
+  if (raw == null || raw === false || raw === '') return '';
+
+  if (raw && typeof raw === 'object' && (raw.timePoint || raw.spectrum)) {
+    const chart = normalizeVibraChartPayload(raw);
+    const hasWaveform = chart.waveform.values.some(value =>
+      Number.isFinite(value)
+    );
+    const hasSpectrum = chart.spectrum.values.some(value =>
+      Number.isFinite(value)
+    );
+    if (hasWaveform && hasSpectrum) return 'both';
+    if (hasWaveform) return 'wave';
+    if (hasSpectrum) return 'spectrum';
+  }
+
+  // 现场采集结构：仅有波形序列时展示「波形」
+  const measureSource = Array.isArray(raw)
+    ? raw
+    : raw?.wave || raw?.waves || raw?.data || raw?.series || raw?.values;
+  if (Array.isArray(measureSource) && measureSource.length) {
+    return 'wave';
+  }
+
+  // 后端仅回传 vibra 标记、明细需再拉 getVibra：与归档一致仍展示入口
+  if (typeof raw === 'object' || raw === true) {
+    return 'both';
+  }
+
+  return '';
+}
+
 export function writeWaveformPayloadToStorage(key, payload) {
   if (!key) return;
   try {

@@ -33,31 +33,51 @@
             </view>
           </view>
 
-          <view class="it-card-divider" />
-
           <view class="it-card-body">
             <view class="it-card-rows">
               <view v-if="item.showEstimatedTime" class="it-card-row">
-                <u-icon name="clock" size="24rpx" :color="INSPECTION_TASK_THEME.iconSub" />
+                <view class="it-card-row-icon">
+                  <u-icon
+                    name="clock"
+                    size="24rpx"
+                    :color="INSPECTION_TASK_THEME.iconSub"
+                  />
+                </view>
                 <text class="it-card-row-label">{{ startLabel }}：</text>
                 <text class="it-card-row-value">{{ item.startTimeText }}</text>
               </view>
 
               <view v-if="item.showEstimatedTime" class="it-card-row">
-                <u-icon name="clock" size="24rpx" :color="INSPECTION_TASK_THEME.iconSub" />
+                <view class="it-card-row-icon">
+                  <u-icon
+                    name="clock"
+                    size="24rpx"
+                    :color="INSPECTION_TASK_THEME.iconSub"
+                  />
+                </view>
                 <text class="it-card-row-label">{{ endLabel }}：</text>
                 <text class="it-card-row-value">{{ item.endTimeText }}</text>
               </view>
 
               <view v-else class="it-card-row">
-                <u-icon name="clock" size="24rpx" :color="INSPECTION_TASK_THEME.iconSub" />
+                <view class="it-card-row-icon">
+                  <u-icon
+                    name="clock"
+                    size="24rpx"
+                    :color="INSPECTION_TASK_THEME.iconSub"
+                  />
+                </view>
                 <text class="it-card-row-label">{{ actualEndLabel }}：</text>
                 <text class="it-card-row-value">{{ item.endTimeText }}</text>
               </view>
             </view>
 
             <view v-if="!selectable" class="it-card-arrow">
-              <u-icon name="arrow-right" size="28rpx" :color="INSPECTION_TASK_THEME.iconMuted" />
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="INSPECTION_TASK_THEME.iconMuted"
+              />
             </view>
           </view>
         </view>

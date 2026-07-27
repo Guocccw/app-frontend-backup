@@ -1,5 +1,5 @@
 <template>
-  <app-page-shell :title="$t('device.maintTaskPageTitle')" page-class="maintenance-page" header-class="maintenance-page__header"
+  <app-page-shell :title="pageTitle" page-class="maintenance-page" header-class="maintenance-page__header"
     nav-tint-color="#1f1f1f" nav-bg-color="transparent" :nav-blur="false" @back="goBack">
     <template #header>
       <view class="top-tabs">
@@ -114,6 +114,10 @@ const emptyViewTitleStyle = {
   fontSize: '24rpx',
   textAlign: 'center',
 };
+
+const pageTitle = computed(() =>
+  activeTab.value === 'report' ? t('device.maintReportTitle') : t('device.maintTaskPageTitle')
+);
 
 const pageTabs = [
   { key: 'task', label: t('device.maintTaskListTitle') },

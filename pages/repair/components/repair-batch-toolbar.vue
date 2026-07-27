@@ -11,7 +11,7 @@
         <u-icon v-if="checkAll" name="checkmark" size="24rpx" :color="REPAIR_THEME.iconInverse" />
       </view>
       <text class="rp-batch-check-all-txt">{{
-        $t('repair.repairBatchSelectAll')
+        $t('common.selectAll')
       }}</text>
     </view>
     <view v-else class="rp-batch-spacer" />
@@ -69,16 +69,16 @@ defineEmits(['check-all', 'enter', 'confirm', 'cancel']);
 
 <style lang="scss" scoped>
 .rp-batch-bar {
+  position: relative;
+  z-index: 2;
   flex-shrink: 0;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
   padding: 16rpx 24rpx;
-  background-color: $appLightBgColor;
+  background-color: transparent;
   box-sizing: border-box;
-  margin-top: -140rpx;
-  margin-bottom: 150rpx;
 }
 
 .rp-batch-spacer {

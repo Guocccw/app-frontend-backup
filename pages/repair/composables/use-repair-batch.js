@@ -1,6 +1,6 @@
 import { ref, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
-import { $t } from '@/locale';
 import { formatDisplayDatetime } from '../utils/repair-list-format.js';
 
 /**
@@ -8,6 +8,7 @@ import { formatDisplayDatetime } from '../utils/repair-list-format.js';
  * @param {import('vue').ComputedRef<string>} orgId
  */
 export function useRepairBatch(orgId) {
+  const { t } = useI18n();
   /** 由 repair.vue 在 useRepairList 初始化后 bindList，避免 composable 循环依赖 */
   let recordListRef = null;
   let reloadPagingFn = null;
@@ -34,9 +35,9 @@ export function useRepairBatch(orgId) {
 
   const batchDialogTitle = computed(() => {
     const map = {
-      dispatch: t('device.repairBatchDispatch'),
-      finished: t('device.repairBatchComplete'),
-      delay: t('device.repairBatchDelay'),
+      dispatch: t('repair.repairBatchDispatch'),
+      finished: t('repair.repairBatchComplete'),
+      delay: t('repair.repairBatchDelay'),
     };
     return map[batchType.value] || '';
   });
@@ -127,7 +128,7 @@ export function useRepairBatch(orgId) {
   const onBatchOpenDialog = () => {
     const ids = selectedIds.value.filter(Boolean);
     if (!ids.length) {
-      uni.showToast({ title: t('device.repairBatchSelectTask'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairBatchSelectTask'), icon: 'none' });
       return;
     }
     batchData.value = {};
@@ -204,7 +205,7 @@ export function useRepairBatch(orgId) {
   const validateBatchDispatch = () => {
     if (!batchData.value.accountList?.length) {
       uni.showToast({
-        title: t('device.repairTaskValidateMaintainer'),
+        title: t('repair.repairTaskValidateMaintainer'),
         icon: 'none',
       });
       return false;
@@ -215,7 +216,7 @@ export function useRepairBatch(orgId) {
   const validateBatchDelay = () => {
     if (!(batchData.value.delayDescription || '').trim()) {
       uni.showToast({
-        title: t('device.repairBatchValidateDelayDesc'),
+        title: t('repair.repairBatchValidateDelayDesc'),
         icon: 'none',
       });
       return false;
@@ -226,21 +227,21 @@ export function useRepairBatch(orgId) {
   const validateBatchFinished = () => {
     if (!batchData.value.maintTaskStartDate) {
       uni.showToast({
-        title: t('device.repairBatchValidateActualStart'),
+        title: t('repair.repairBatchValidateActualStart'),
         icon: 'none',
       });
       return false;
     }
     if (!batchData.value.maintTaskEndDate) {
       uni.showToast({
-        title: t('device.repairBatchValidateActualEnd'),
+        title: t('repair.repairBatchValidateActualEnd'),
         icon: 'none',
       });
       return false;
     }
     if (batchData.value.maintTaskStartDate >= batchData.value.maintTaskEndDate) {
       uni.showToast({
-        title: t('device.repairBatchValidateTimeOrder'),
+        title: t('repair.repairBatchValidateTimeOrder'),
         icon: 'none',
       });
       return false;
@@ -262,7 +263,7 @@ export function useRepairBatch(orgId) {
     }
     const ids = selectedIds.value.filter(Boolean);
     if (!ids.length) {
-      uni.showToast({ title: t('device.repairBatchSelectTask'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairBatchSelectTask'), icon: 'none' });
       return;
     }
 
@@ -311,20 +312,20 @@ export function useRepairBatch(orgId) {
       }
       if (res?.status === 'success') {
         const successMap = {
-          dispatch: t('device.repairBatchDispatchSuccess'),
-          delay: t('device.repairBatchDelaySuccess'),
-          finished: t('device.repairBatchCompleteSuccess'),
+          dispatch: t('repair.repairBatchDispatchSuccess'),
+          delay: t('repair.repairBatchDelaySuccess'),
+          finished: t('repair.repairBatchCompleteSuccess'),
         };
         await finishBatchOperation(res.data || successMap[batchType.value]);
         return;
       }
       uni.showToast({
-        title: res?.message || t('device.repairBatchSubmitFail'),
+        title: res?.message || t('repair.repairBatchSubmitFail'),
         icon: 'none',
       });
     } catch (error) {
       console.error('[设备维修] 批量处理失败:', error);
-      uni.showToast({ title: t('device.repairBatchSubmitFail'), icon: 'none' });
+      uni.showToast({ title: t('repair.repairBatchSubmitFail'), icon: 'none' });
     } finally {
       batchSubmitting.value = false;
     }

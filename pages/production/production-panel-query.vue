@@ -18,18 +18,14 @@
         </view>
 
         <view class="section-label">{{ rangeSectionLabel }}</view>
-        <view class="range-row">
-          <picker mode="date" :value="startDateText" @change="onStartDateChange">
-            <view class="range-field">
-              <text class="range-value">{{ startDateText }}</text>
-            </view>
-          </picker>
+        <view class="range-row" @click="showRangePicker = true">
+          <view class="range-field">
+            <text class="range-value">{{ startDateText }}</text>
+          </view>
           <text class="range-separator">—</text>
-          <picker mode="date" :value="endDateText" @change="onEndDateChange">
-            <view class="range-field">
-              <text class="range-value">{{ endDateText }}</text>
-            </view>
-          </picker>
+          <view class="range-field">
+            <text class="range-value">{{ endDateText }}</text>
+          </view>
         </view>
 
         <view class="section-label">{{ granSectionLabel }}</view>
@@ -52,24 +48,38 @@
       <view class="footer-btn footer-btn--ghost" @click="onCancel">{{ t('common.cancel') }}</view>
       <view class="footer-btn footer-btn--primary" @click="onConfirm">{{ t('common.confirm') }}</view>
     </view>
+
+    <app-date-range-picker
+      v-model:show="showRangePicker"
+      :model-value="rangeModel"
+      value-type="date"
+      :title="rangeSectionLabel"
+      :shortcuts="periodOptions"
+      @confirm="onDateRangeConfirm"
+    />
   </view>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import {
+  AppDateRangePicker,
+  formatDateValue,
+  resolveDateRangeShortcut,
+} from '@/components/common/date-picker';
 const { t } = useI18n();
 
 // Mose 开发
 
 const periodOptions = computed(() => [
-  { value: 'today', label: t('system.productionPanelPeriodToday') },
-  { value: 'yesterday', label: t('system.productionPanelPeriodYesterday') },
-  { value: 'last7', label: t('system.productionPanelPeriodLast7') },
-  { value: 'last30', label: t('system.productionPanelPeriodLast30') },
-  { value: 'month', label: t('system.productionPanelPeriodMonth') },
-  { value: 'lastMonth', label: t('system.productionPanelPeriodLastMonth') },
-  { value: 'custom', label: t('system.productionPanelPeriodCustom') },
+  { key: 'today', value: 'today', label: t('system.productionPanelPeriodToday'), preset: 'today' },
+  { key: 'yesterday', value: 'yesterday', label: t('system.productionPanelPeriodYesterday'), preset: 'yesterday' },
+  { key: 'last7', value: 'last7', label: t('system.productionPanelPeriodLast7'), preset: 'naturalDays', days: 7 },
+  { key: 'last30', value: 'last30', label: t('system.productionPanelPeriodLast30'), preset: 'naturalDays', days: 30 },
+  { key: 'month', value: 'month', label: t('system.productionPanelPeriodMonth'), preset: 'month' },
+  { key: 'lastMonth', value: 'lastMonth', label: t('system.productionPanelPeriodLastMonth'), preset: 'lastMonth' },
+  { key: 'custom', value: 'custom', label: t('system.productionPanelPeriodCustom'), preset: 'custom' },
 ]);
 
 const granOptions = computed(() => [
@@ -85,8 +95,10 @@ const granOptions = computed(() => [
 // 页面状态
 const periodKey = ref('last7');
 const gran = ref('DAY');
-const startDate = ref(createDefaultStartDate());
-const endDate = ref(createDefaultEndDate());
+const defaultRange = resolveDateRangeShortcut({ preset: 'naturalDays', days: 7 });
+const startDate = ref(defaultRange.start);
+const endDate = ref(defaultRange.end);
+const showRangePicker = ref(false);
 const pageTitle = ref(t('system.productionPanelQueryTitle'));
 const periodSectionLabel = ref(t('system.productionPanelPeriodSection'));
 const rangeSectionLabel = ref(t('system.productionPanelRangeSection'));
@@ -95,95 +107,16 @@ let eventChannel = null;
 let stateKey = '';
 
 // 派生状态
-const startDateText = computed(() => formatDateInput(startDate.value));
-const endDateText = computed(() => formatDateInput(endDate.value));
-
-// 工具函数
-function cloneDate(date) {
-  return new Date(date.getTime());
-}
-
-function startOfDay(date) {
-  const next = cloneDate(date);
-  next.setHours(0, 0, 0, 0);
-  return next;
-}
-
-function endOfDay(date) {
-  const next = cloneDate(date);
-  next.setHours(23, 59, 59, 999);
-  return next;
-}
-
-function startOfMonth(date) {
-  return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
-}
-
-function endOfMonth(date) {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0, 23, 59, 59, 999);
-}
-
-function getRangeByPeriod(key) {
-  const today = new Date();
-  const end = endOfDay(today);
-  const start = startOfDay(today);
-  switch (key) {
-    case 'today':
-      return { start, end };
-    case 'yesterday': {
-      const prev = new Date(today);
-      prev.setDate(prev.getDate() - 1);
-      return { start: startOfDay(prev), end: endOfDay(prev) };
-    }
-    case 'last7': {
-      const prev = new Date(today);
-      prev.setDate(prev.getDate() - 6);
-      return { start: startOfDay(prev), end };
-    }
-    case 'last30': {
-      const prev = new Date(today);
-      prev.setDate(prev.getDate() - 29);
-      return { start: startOfDay(prev), end };
-    }
-    case 'month':
-      return { start: startOfMonth(today), end: endOfMonth(today) };
-    case 'lastMonth': {
-      const prev = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      return { start: startOfMonth(prev), end: endOfMonth(prev) };
-    }
-    default:
-      return { start, end };
-  }
-}
-
-function createDefaultStartDate() {
-  return getRangeByPeriod('last7').start;
-}
-
-function createDefaultEndDate() {
-  return getRangeByPeriod('last7').end;
-}
-
-function formatDateInput(date) {
-  const value = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(value.getTime())) return '';
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, '0');
-  const day = String(value.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
-function parseDateInput(value, isEnd = false) {
-  const text = String(value || '').trim();
-  if (!text) return null;
-  const date = new Date(`${text}T${isEnd ? '23:59:59.999' : '00:00:00.000'}`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
+const startDateText = computed(() => formatDateValue(startDate.value, 'YYYY-MM-DD'));
+const endDateText = computed(() => formatDateValue(endDate.value, 'YYYY-MM-DD'));
+const rangeModel = computed(() => ({ start: startDate.value, end: endDate.value }));
 
 function selectPeriod(key) {
   periodKey.value = key;
   if (key !== 'custom') {
-    const range = getRangeByPeriod(key);
+    const option = periodOptions.value.find(item => item.value === key);
+    const range = resolveDateRangeShortcut(option);
+    if (!range) return;
     startDate.value = range.start;
     endDate.value = range.end;
   }
@@ -193,20 +126,11 @@ function selectGran(key) {
   gran.value = key;
 }
 
-function onStartDateChange(event) {
-  const next = parseDateInput(event.detail.value, false);
-  if (next) {
-    startDate.value = next;
-    periodKey.value = 'custom';
-  }
-}
-
-function onEndDateChange(event) {
-  const next = parseDateInput(event.detail.value, true);
-  if (next) {
-    endDate.value = next;
-    periodKey.value = 'custom';
-  }
+function onDateRangeConfirm(payload) {
+  startDate.value = payload.startDate;
+  endDate.value = payload.endDate;
+  periodKey.value = payload.shortcutKey || 'custom';
+  showRangePicker.value = false;
 }
 
 function onCancel() {
@@ -275,7 +199,8 @@ onLoad(options => {
   if (Number.isFinite(nextEnd) && nextEnd > 0) {
     endDate.value = new Date(nextEnd);
   } else {
-    const range = getRangeByPeriod(periodKey.value);
+    const option = periodOptions.value.find(item => item.value === periodKey.value);
+    const range = resolveDateRangeShortcut(option || { preset: 'naturalDays', days: 7 });
     startDate.value = range.start;
     endDate.value = range.end;
   }

@@ -1,4 +1,4 @@
-import { $t } from '@/locale/index.js';
+import { $t } from '@/locale';
 
 export const STAT_PIE_COLORS = [
   '#1677ff',
@@ -59,7 +59,7 @@ function buildDonutTooltipFormatter() {
     const name = resolveSegmentName(params.data || {}) || params.name || '';
     const value = params.value ?? 0;
     const percent = params.percent ?? 0;
-    const shareLabel = t('statAnalysis.chartTooltipShare');
+    const shareLabel = $t('statAnalysis.chartTooltipShare');
     return `${name}：${value}\n${shareLabel}${percent}%`;
   };
 }

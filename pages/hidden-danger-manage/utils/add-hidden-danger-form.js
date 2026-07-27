@@ -1,12 +1,15 @@
 import { $t } from '@/locale';
+import {
+  addDateDays,
+  formatDateValue,
+  parseDateValue,
+} from '@/components/common/date-picker';
 import { getMajorLabelMap, MAJOR_CODES } from './bug-report-enum.js';
 import { parseBugReportAttachments } from './bug-report-attachment.js';
 
 /** 与旧版 addrecord mounted 一致：展示 yyyy-MM-dd HH:mm:ss */
 export function formatAddHiddenDangerDatetime(timestamp) {
-  const d = new Date(timestamp);
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return formatDateValue(timestamp, 'YYYY-MM-DD HH:mm:ss');
 }
 
 export function getNowDatetimeText() {
@@ -15,9 +18,7 @@ export function getNowDatetimeText() {
 
 /** 与旧版 addrecord mounted 一致：在发现时间基础上日期 +1 天（时刻不变） */
 export function getDefaultExpectDatetimeText() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return formatAddHiddenDangerDatetime(d.getTime());
+  return formatAddHiddenDangerDatetime(addDateDays(new Date(), 1));
 }
 
 /** 提交接口要求毫秒时间戳，与旧版 addrecord 的 findDate/expectDate 一致 */
@@ -25,12 +26,8 @@ export function parseDatetimeToTimestamp(value) {
   if (value == null || value === '') {
     return null;
   }
-  if (typeof value === 'number') {
-    return value;
-  }
-  const normalized = String(value).trim().replace(' ', 'T');
-  const ts = new Date(normalized).getTime();
-  return Number.isNaN(ts) ? null : ts;
+  const date = parseDateValue(value);
+  return date ? date.getTime() : null;
 }
 
 export function normalizeStatusCode(status) {
@@ -59,9 +56,9 @@ export function resolveMajorCode(major) {
 export function createSpecialtyOptions() {
   const majorLabelMap = getMajorLabelMap();
   return [
-    { value: '', label: t('ehs.hiddenDanger.addMajorUnlimited') },
+    { value: '', label: $t('ehs.addMajorUnlimited') },
     ...MAJOR_CODES.map(code => ({ value: code, label: majorLabelMap[code] })),
-    { value: 'OTHER', label: t('ehs.hiddenDanger.addMajorOther') },
+    { value: 'OTHER', label: $t('ehs.addMajorOther') },
   ];
 }
 
@@ -134,7 +131,7 @@ export function mapDetailToAddHiddenDangerState(raw, specialtyOptions) {
 export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   if (!hasEquipmentSelected) {
     uni.showToast({
-      title: t('ehs.hiddenDanger.addSelectEquipmentFirst'),
+      title: $t('ehs.addSelectEquipmentFirst'),
       icon: 'none',
     });
     return false;
@@ -144,7 +141,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
     const findTs = parseDatetimeToTimestamp(form.findDate);
     if (expectTs != null && findTs != null && expectTs <= findTs) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.addExpectedTimeAfterFindTime'),
+        title: $t('ehs.addExpectedTimeAfterFindTime'),
         icon: 'none',
       });
       return false;
@@ -152,7 +149,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   }
   if (!String(form.description || '').trim()) {
     uni.showToast({
-      title: t('ehs.hiddenDanger.addSymptomRequired'),
+      title: $t('ehs.addSymptomRequired'),
       icon: 'none',
     });
     return false;

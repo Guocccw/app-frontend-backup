@@ -44,6 +44,7 @@ const props = defineProps({
 
 const hasCompare = computed(() => !!(props.metric.yoy || props.metric.mom));
 
+/** 设计稿约定：上升红色、下降绿色（与绩效指标卡一致） */
 const getRateClass = dir =>
   dir === 'up' ? 'ck-energy-compare__rate--up' : 'ck-energy-compare__rate--down';
 

@@ -384,13 +384,12 @@
     </view>
   </scroll-view>
 
-  <u-datetime-picker
-    :show="datetimePickerShow"
+  <app-date-time-picker
+    v-model:show="datetimePickerShow"
     v-model="datetimePickerValue"
     mode="datetime"
+    value-type="timestamp"
     @confirm="onDatetimeConfirm"
-    @cancel="datetimePickerShow = false"
-    @close="datetimePickerShow = false"
   />
 
   <u-picker
@@ -448,6 +447,7 @@
 <script setup>
 import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { inject } from 'vue';
+import { AppDateTimePicker } from '@/components/common/date-picker';
 import RepairTaskItemPopup from './repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './service-dept-picker-popup.vue';

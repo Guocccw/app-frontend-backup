@@ -111,6 +111,15 @@ export function useCockpitMenus() {
     order: -5,
   }));
 
+  const nativeQualityItem = computed(() => ({
+    id: NATIVE_COCKPIT_IDS.quality,
+    name: t('cockpit.qualityName'),
+    shortName: t('cockpit.qualityShort'),
+    desc: t('cockpit.qualityDesc'),
+    url: '',
+    order: -6,
+  }));
+
   const drawerCockpitList = computed(() =>
     mergeDrawerCockpitList(
       [
@@ -119,6 +128,7 @@ export function useCockpitMenus() {
         nativeEnvironmentalItem.value,
         nativeEquipmentItem.value,
         nativeSafetyItem.value,
+        nativeQualityItem.value,
       ],
       cockpitList.value
     )
@@ -127,7 +137,16 @@ export function useCockpitMenus() {
   const normalizeMenuName = item => {
     const key = String(item?.internationalKey || '').trim();
     if (key && te(key)) {
-      return t(key);
+      const translated = t(key);
+      if (translated && translated !== key) return translated;
+    }
+    const menuNo = String(item?.menuNo || '').trim();
+    if (menuNo) {
+      const fallbackKey = `menu.${menuNo}`;
+      if (te(fallbackKey)) {
+        const translated = t(fallbackKey);
+        if (translated && translated !== fallbackKey) return translated;
+      }
     }
     return String(item?.menuName || item?.shortName || item?.menuNo || '').trim();
   };

@@ -97,3 +97,9 @@ export const canModifyPassword = async () =>
 // 根据账号ID获取密码规则
 export const getPasswordRulesByAccountId = async id =>
   await GET(`/leapower-user/w/systemParamss/${id}/getByAccountId`);
+
+/**
+ * 获取客户端 i18n 版本详情（用于判断是否需要更新本地语言资源）
+ */
+export const getClientI18nVersionDetail = async (params = {}) =>
+  await GET('/leapower-user/w/i18n/version/clientDetail', params, { hideLoading: true });
