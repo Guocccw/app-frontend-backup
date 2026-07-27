@@ -113,9 +113,6 @@ function __disableNfcForegroundDispatch() {
 function syncSelectedServiceToConfigStore() {
   try {
     const configStore = useConfigStore()
-    // 如果 configStore 已有值，无需重复同步
-    if (configStore.fullBaseUrl) return
-
     const raw = uni.getStorageSync('login_selected_service_config_item')
     if (!raw) return
     const item = typeof raw === 'string' ? JSON.parse(raw) : raw
