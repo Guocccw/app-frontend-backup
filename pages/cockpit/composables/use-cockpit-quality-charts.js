@@ -14,8 +14,6 @@ const LINE_YELLOW = '#f5b942';
 const AREA_YELLOW = 'rgba(245, 185, 66, 0.22)';
 const AREA_BLUE = 'rgba(0, 111, 255, 0.16)';
 const AREA_PURPLE = 'rgba(139, 92, 246, 0.16)';
-const SPC_BAND_BLUE = 'rgba(0, 111, 255, 0.1)';
-const SPC_BAND_PURPLE = 'rgba(139, 92, 246, 0.1)';
 
 export { cloneChartOption };
 
@@ -77,15 +75,15 @@ export function createQualityThreeRateOption({
   return option;
 }
 
-/** 入窑生料细度：80μm / 200μm */
+/** 入窑生料细度（图一）：80μm 蓝 + 200μm 紫，线下渐变面积；纵轴 0.8–1.8 */
 export function createQualityFinenessOption({
   categories = [],
   um80 = [],
   um200 = [],
   legend80 = '80μm',
   legend200 = '200μm',
-  yMin = 0,
-  yMax = 20,
+  yMin = 0.8,
+  yMax = 1.8,
 } = {}) {
   const option = createDualLineAreaOption({
     categories,
@@ -106,7 +104,7 @@ export function createQualityFinenessOption({
     ...option.xAxis.axisLabel,
     interval: 1,
   };
-  // 第一序列改为蓝（createDualLineArea 默认橙+蓝）
+
   if (option.series?.[0]) {
     option.series[0].lineStyle = { width: 1.5, color: C.primary };
     option.series[0].itemStyle = {
@@ -134,6 +132,19 @@ export function createQualityFinenessOption({
       color: C.white,
       borderColor: C.linePurple,
       borderWidth: 1.5,
+    };
+    option.series[1].areaStyle = {
+      color: {
+        type: 'linear',
+        x: 0,
+        y: 0,
+        x2: 0,
+        y2: 1,
+        colorStops: [
+          { offset: 0, color: AREA_PURPLE },
+          { offset: 1, color: 'rgba(255, 255, 255, 0)' },
+        ],
+      },
     };
   }
   return option;
@@ -221,40 +232,30 @@ export function createQualitySettingTimeOption({
 }
 
 /**
- * SPC 过程控制：单折线 + UCL/LCL 控制带
+ * SPC 过程控制（图一）：单折线 + 线下浅渐变面积，无图例/无 UCL·LCL 控制带
+ * 指标名放卡片标题右侧；CL/UCL/LCL/σ² 用上方统计格展示
  * lineTone: blue | purple，熟料稿 f-CaO 为紫线
  */
 export function createQualitySpcOption({
   categories = [],
   series = [],
   legend = 'KH',
-  uclValue = 1.86,
-  lclValue = 0.609,
-  yMin = 0.4,
-  yMax = 2.0,
+  yMin = 0.8,
+  yMax = 1.8,
   lineTone = 'blue',
 } = {}) {
   const isPurple = lineTone === 'purple';
   const lineColor = isPurple ? C.linePurple : C.primary;
   const areaColor = isPurple ? AREA_PURPLE : AREA_BLUE;
-  const bandColor = isPurple ? SPC_BAND_PURPLE : SPC_BAND_BLUE;
 
   return {
     animation: false,
     color: [lineColor],
-    legend: {
-      show: true,
-      left: 'center',
-      top: 0,
-      itemWidth: 10,
-      itemHeight: 10,
-      textStyle: { color: C.textSecondary, fontSize: 11 },
-      data: [legend],
-    },
+    legend: { show: false },
     grid: {
       left: 30,
-      right: 16,
-      top: 52,
+      right: 12,
+      top: 12,
       bottom: 28,
       containLabel: false,
     },
@@ -316,6 +317,7 @@ export function createQualitySpcOption({
           borderColor: lineColor,
           borderWidth: 1.5,
         },
+        // 线下渐变面积：对齐图一体量感，避免图二控制带扁平观感
         areaStyle: {
           color: {
             type: 'linear',
@@ -328,25 +330,6 @@ export function createQualitySpcOption({
               { offset: 1, color: 'rgba(255, 255, 255, 0)' },
             ],
           },
-        },
-        markLine: {
-          silent: true,
-          symbol: 'none',
-          lineStyle: { type: 'dashed', width: 1, color: lineColor },
-          label: {
-            color: C.textPlaceholder,
-            fontSize: 9,
-            formatter: '{b}',
-          },
-          data: [
-            { yAxis: uclValue, name: 'UCL' },
-            { yAxis: lclValue, name: 'LCL' },
-          ],
-        },
-        markArea: {
-          silent: true,
-          itemStyle: { color: bandColor },
-          data: [[{ yAxis: lclValue }, { yAxis: uclValue }]],
         },
         data: series,
       },

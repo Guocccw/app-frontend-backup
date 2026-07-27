@@ -11,6 +11,7 @@ import {
   getSubmitReportWorkflowButton,
   shouldShowBugReportSave,
   shouldShowBugReportSubmit,
+  toastBugReportRequestError,
 } from '../utils/bug-report-workflow.js';
 import { HIDDEN_DANGER_LIST_REFRESH_KEY } from '../utils/add-hidden-danger-constants.js';
 import {
@@ -223,10 +224,8 @@ export function useAddHiddenDangerPage() {
       }
     } catch (err) {
       console.error('[add-hidden-danger] save failed', err);
-      uni.showToast({
-        title: err?.message || t('common.saveFail'),
-        icon: 'none',
-      });
+      // 断网时底层已提示网络异常，表单不清理以便恢复后重试
+      toastBugReportRequestError(err, t('common.saveFail'));
     } finally {
       uni.hideLoading();
       isSubmitting.value = false;
@@ -303,7 +302,7 @@ export function useAddHiddenDangerPage() {
       });
       if (wfRes?.status === 'success') {
         uni.showToast({
-          title: button.operateName || t('common.submitSuccess'),
+          title: t('common.submitSuccess'),
           icon: 'success',
         });
         uni.setStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY, true);
@@ -321,10 +320,8 @@ export function useAddHiddenDangerPage() {
       }
     } catch (err) {
       console.error('[add-hidden-danger] submit failed', err);
-      uni.showToast({
-        title: err?.message || t('common.submitFail'),
-        icon: 'none',
-      });
+      // 断网时底层已提示「网络异常，请检查网络连接」，页面数据保留
+      toastBugReportRequestError(err, t('common.submitFail'));
     } finally {
       uni.hideLoading();
       isSubmitting.value = false;

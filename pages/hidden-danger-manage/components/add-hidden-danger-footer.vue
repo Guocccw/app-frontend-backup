@@ -4,11 +4,9 @@
       v-if="showSaveBtn"
       class="hda-footer-btn hda-footer-btn--primary hda-footer-btn--full"
       :class="{
-        'hda-footer-btn--disabled': !hasEquipmentSelected || isSubmitting,
+        'hda-footer-btn--disabled': isSubmitting,
       }"
-      :hover-class="
-        hasEquipmentSelected && !isSubmitting ? 'hda-footer-btn--active' : ''
-      "
+      :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''"
       :hover-stay-time="100"
       @click="$emit('save')"
     >

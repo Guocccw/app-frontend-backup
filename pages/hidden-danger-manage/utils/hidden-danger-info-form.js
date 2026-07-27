@@ -61,6 +61,8 @@ export function mapBugReportToDetailView(raw) {
     images,
     processMethod: enumLabel(raw.processMode, processModeLabelMap),
     repairType: enumLabel(raw.bugRepairType, bugRepairTypeLabelMap),
+    // 关联计划展示编号，与审核页/旧版 disPlan 一致
+    relatedPlan: raw.inspectPlan?.code || '',
     auditSpecialty: major,
     faultInfo: raw.faultName || '',
     approver: personName(raw.approveByAccount) || personName(raw.approveBy),
@@ -139,6 +141,10 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
           label: $t('ehs.infoRepairType'),
           value: d.repairType,
         },
+        // 列入计划审核后展示关联检修计划编号
+        ...(d.relatedPlan
+          ? [{ label: $t('ehs.infoRelatedPlan'), value: d.relatedPlan }]
+          : []),
         { label: $t('ehs.addFieldMajor'), value: d.auditSpecialty },
         { label: $t('ehs.infoFaultInfo'), value: d.faultInfo },
         { label: $t('ehs.infoApprover'), value: d.approver },
@@ -162,7 +168,8 @@ export function buildDetailSections({ detailData, pageMeta, sectionExpanded }) {
         { label: $t('ehs.infoMaintStaff'), value: d.maintStaff },
         { label: $t('ehs.infoProcessTime'), value: d.processTime },
         {
-          label: $t('ehs.infoProcessMeasure'),
+          // 用例「处理结果」：展示处理措施/完成说明
+          label: $t('ehs.infoProcessResult'),
           value: d.processMeasure,
           block: true,
         },

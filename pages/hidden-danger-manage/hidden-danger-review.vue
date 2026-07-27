@@ -63,6 +63,14 @@
       @confirm="onFaultInfoConfirm"
     />
 
+    <inspect-plan-picker-popup
+      :show="inspectPlanPickerShow"
+      :area-id="equipmentAreaId"
+      :default-selected="inspectPlan"
+      @close="inspectPlanPickerShow = false"
+      @confirm="onRelatedPlanConfirm"
+    />
+
     <hidden-danger-review-popups />
   </view>
 </template>
@@ -72,6 +80,7 @@ import { HIDDEN_DANGER_THEME } from './utils/hidden-danger-theme.js';
 import { provide } from 'vue';
 import OrgAccountPickerPopup from '../repair/components/org-account-picker-popup.vue';
 import FaultInfoPickerPopup from './components/fault-info-picker-popup.vue';
+import InspectPlanPickerPopup from './components/inspect-plan-picker-popup.vue';
 import MaintLeaderPickerPopup from './components/maint-leader-picker-popup.vue';
 import HiddenDangerProgress from './components/hidden-danger-progress.vue';
 import HiddenDangerInfoTabs from './components/hidden-danger-info-tabs.vue';
@@ -113,10 +122,14 @@ const {
 const {
   maintLeaderPickerShow,
   faultPickerShow,
+  inspectPlanPickerShow,
   leadingAccount,
   faultList,
+  inspectPlan,
+  equipmentAreaId,
   onMaintLeaderConfirm,
   onFaultInfoConfirm,
+  onRelatedPlanConfirm,
 } = formApi;
 
 hiddenDangerReviewPageApi.initHiddenDangerReviewPage =

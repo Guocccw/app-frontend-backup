@@ -11,9 +11,12 @@ import {
   canNonCreatorGoBackBugReport,
   fetchBugReportWorkflow,
   getWorkflowButtons,
+  isBugReportCreator,
   isPrimaryWorkflowButton,
   isRejectWorkflowButton,
   isWithdrawWorkflowButton,
+  shouldOfferImmediateDispatchAfterAudit,
+  toastBugReportRequestError,
   validateAuditPayload,
 } from '../utils/bug-report-workflow.js';
 import {
@@ -54,8 +57,11 @@ export function useHiddenDangerReviewPage() {
     canCreatorWithdrawBugReport(rawReportData.value, userInfo.value)
   );
 
-  const showGoBackBtn = computed(() =>
-    canNonCreatorGoBackBugReport(rawReportData.value, userInfo.value)
+  /** 仅当前有办理工作流按钮时展示退回（避免非审核人误显退回） */
+  const showGoBackBtn = computed(
+    () =>
+      canNonCreatorGoBackBugReport(rawReportData.value, userInfo.value) &&
+      getWorkflowButtons(workFlowDef.value).length > 0
   );
 
   const workflowButtons = computed(() => {
@@ -113,12 +119,77 @@ export function useHiddenDangerReviewPage() {
     }, 400);
   };
 
+  /** 立即处理生成的维修/保养任务：跳转派工页（对齐旧版 jumpTask） */
+  const navigateToGeneratedTask = task => {
+    const taskId = task?.id;
+    if (!taskId) {
+      finishWorkflowSuccess(t('common.submitSuccess'));
+      return;
+    }
+    const taskType = String(task.taskType || '').toUpperCase();
+    markListNeedRefresh();
+    let url = '';
+    if (taskType === 'WEIXIU') {
+      url = `/pages/repair/repair-info?id=${taskId}&needWf=1`;
+    } else if (taskType === 'BAOYANG') {
+      url = `/pages/maintenance/maintenance-detail?id=${taskId}`;
+    } else {
+      finishWorkflowSuccess(t('common.submitSuccess'));
+      return;
+    }
+    uni.redirectTo({
+      url,
+      fail: () => {
+        uni.navigateTo({
+          url,
+          fail: () => {
+            uni.navigateBack();
+          },
+        });
+      },
+    });
+  };
+
+  const offerImmediateDispatch = async () => {
+    uni.showModal({
+      title: t('common.tip'),
+      content: t('ehs.reviewConfirmDispatchNow'),
+      confirmText: t('common.confirm'),
+      cancelText: t('ehs.reviewDispatchBack'),
+      success: async modalRes => {
+        if (!modalRes.confirm) {
+          markListNeedRefresh();
+          uni.navigateBack();
+          return;
+        }
+        uni.showLoading({ title: t('common.loadingMore'), mask: true });
+        try {
+          const detailRes = await API.hiddenDanger.getReportsInfo(
+            recordId.value
+          );
+          const task = detailRes?.data?.task;
+          if (detailRes?.status === 'success' && task?.id) {
+            navigateToGeneratedTask(task);
+            return;
+          }
+          finishWorkflowSuccess(t('common.submitSuccess'));
+        } catch (err) {
+          console.error('[hidden-danger-review] load task after audit failed', err);
+          finishWorkflowSuccess(t('common.submitSuccess'));
+        } finally {
+          uni.hideLoading();
+        }
+      },
+    });
+  };
+
   const buildReportPayload = () =>
     applyAuditFormToReport(
       rawReportData.value,
       formApi.auditForm,
       formApi.leadingAccount.value,
-      formApi.faultList.value
+      formApi.faultList.value,
+      formApi.inspectPlan.value
     );
 
   const persistReportBeforeWorkflow = async () => {
@@ -170,14 +241,21 @@ export function useHiddenDangerReviewPage() {
       try {
         await persistReportBeforeWorkflow();
         await submitWorkflow({ button });
-        finishWorkflowSuccess(
-          button.operateName || t('common.submitSuccess')
-        );
+        // 立即处理且当前用户为维修负责人：询问是否进入派工
+        if (
+          shouldOfferImmediateDispatchAfterAudit({
+            operateVal,
+            report: rawReportData.value,
+            userInfo: userInfo.value,
+          })
+        ) {
+          await offerImmediateDispatch();
+          return;
+        }
+        finishWorkflowSuccess(t('common.submitSuccess'));
       } catch (err) {
-        uni.showToast({
-          title: err?.message || t('common.submitFail'),
-          icon: 'none',
-        });
+        // 断网时底层已提示网络异常；审核表单不清理，恢复网络后可重提
+        toastBugReportRequestError(err, t('common.submitFail'));
       } finally {
         uni.hideLoading();
         isSubmitting.value = false;
@@ -390,8 +468,16 @@ export function useHiddenDangerReviewPage() {
           report: res.data,
           orgId: orgId.value,
         });
-        if (!getWorkflowButtons(workFlowDef.value).length) {
+        const wfButtons = getWorkflowButtons(workFlowDef.value);
+        if (!wfButtons.length) {
           needWorkflow.value = false;
+          // 非办理人（且非可撤回的创建人）尝试进入审核办理：提示无权操作
+          if (!isBugReportCreator(res.data, userInfo.value)) {
+            uni.showToast({
+              title: t('ehs.noPermissionOperate'),
+              icon: 'none',
+            });
+          }
         }
       }
     } catch (err) {

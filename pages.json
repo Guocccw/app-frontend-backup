@@ -660,6 +660,7 @@
     {
       "path": "pages/hidden-danger-manage/hidden-danger-review",
       "style": {
+        "navigationStyle": "custom",
         "navigationBarTitleText": ""
       }
     },

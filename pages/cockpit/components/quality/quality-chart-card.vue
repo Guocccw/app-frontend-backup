@@ -88,9 +88,9 @@ defineProps({
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 8rpx 24rpx;
-  margin-bottom: 8rpx;
-  padding: 0 8rpx 8rpx;
+  gap: 12rpx 16rpx;
+  margin-bottom: 16rpx;
+  padding: 0 8rpx 4rpx;
 }
 
 .ck-quality-chart-card__chart {

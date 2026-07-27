@@ -26,12 +26,25 @@
     <quality-chart-card
       :title="$t('cockpit.qualityFinenessTitle')"
       :option="finenessOption"
-    />
+      chart-height="420rpx"
+    >
+      <template #head-extra>
+        <text class="ck-quality-raw-meal__fineness-unit">
+          {{ $t('cockpit.qualityFinenessUnit') }}
+        </text>
+      </template>
+    </quality-chart-card>
 
     <quality-chart-card
-      :title="spcTitle"
+      :title="$t('cockpit.qualitySpcProcessTitle')"
       :option="spcOption"
+      chart-height="420rpx"
     >
+      <template #head-extra>
+        <text class="ck-quality-raw-meal__spc-metric">
+          {{ $t('cockpit.qualityLegendKh') }}
+        </text>
+      </template>
       <template #meta>
         <view
           v-for="item in spcMetaItems"
@@ -107,12 +120,6 @@ const threeRateOption = ref({});
 const finenessOption = ref({});
 const spcOption = ref({});
 
-const spcTitle = computed(() =>
-  t('cockpit.qualitySpcTitle', {
-    metric: t('cockpit.qualityLegendKh'),
-  })
-);
-
 const spcMetaItems = computed(() =>
   buildQualitySpcMetaItems(millData.value?.spc, t)
 );
@@ -155,8 +162,6 @@ function refreshCharts() {
       categories: spc.categories || [],
       series: spc.series || [],
       legend: t('cockpit.qualityLegendKh'),
-      uclValue: spc.uclValue,
-      lclValue: spc.lclValue,
       yMin: spc.yMin,
       yMax: spc.yMax,
     })
@@ -177,7 +182,7 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-@import '../../utils/cockpit-tokens.scss';
+@import '../../utils/cockpit-quality-shared.scss';
 
 .ck-quality-raw-meal {
   display: flex;
@@ -190,24 +195,29 @@ watch(
   box-sizing: border-box;
 }
 
-.ck-quality-raw-meal__spc-item {
-  display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 8rpx;
-  min-width: calc(50% - 12rpx);
-}
-
-.ck-quality-raw-meal__spc-label {
+.ck-quality-raw-meal__spc-metric {
+  flex-shrink: 0;
   font-size: $app-font-size-sm;
   line-height: 32rpx;
   color: $selectColor;
 }
 
+.ck-quality-raw-meal__fineness-unit {
+  flex-shrink: 0;
+  font-size: $app-font-size-sm;
+  line-height: 32rpx;
+  color: $selectColor;
+}
+
+.ck-quality-raw-meal__spc-item {
+  @include quality-spc-meta-item;
+}
+
+.ck-quality-raw-meal__spc-label {
+  @include quality-spc-meta-label;
+}
+
 .ck-quality-raw-meal__spc-value {
-  font-size: $app-font-size-base;
-  line-height: 34rpx;
-  font-weight: 600;
-  color: $textColor;
+  @include quality-spc-meta-value;
 }
 </style>

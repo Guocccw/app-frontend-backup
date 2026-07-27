@@ -72,8 +72,10 @@ export function useHiddenDangerInfoPage() {
     canCreatorWithdrawBugReport(info.value, userInfo.value)
   );
 
-  const showGoBackBtn = computed(() =>
-    canNonCreatorGoBackBugReport(info.value, userInfo.value)
+  const showGoBackBtn = computed(
+    () =>
+      canNonCreatorGoBackBugReport(info.value, userInfo.value) &&
+      getWorkflowButtons(workFlowDef.value).length > 0
   );
 
   const rejectPopupTitle = computed(() => {

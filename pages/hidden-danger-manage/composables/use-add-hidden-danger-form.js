@@ -19,6 +19,7 @@ import {
   createEmptyAddHiddenDangerForm,
   createSpecialtyOptions,
   formatAddHiddenDangerDatetime,
+  formatEquipmentLabel,
   mapDetailToAddHiddenDangerState,
   parseDatetimeToTimestamp,
 } from '../utils/add-hidden-danger-form.js';
@@ -140,13 +141,27 @@ export function useAddHiddenDangerForm(orgId) {
     uni.scanCode({
       scanType: ['qrCode'],
       success: async res => {
-        const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(
-          buildEquipmentScanParams(orgId.value, res.result)
-        );
-        const rows = Array.isArray(data?.data) ? data.data : [];
-        if (rows.length > 0) {
-          const eq = rows[0];
-          applyEquipmentSelection(eq, eq.name);
+        try {
+          const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(
+            buildEquipmentScanParams(orgId.value, res.result)
+          );
+          const rows = Array.isArray(data?.data) ? data.data : [];
+          if (rows.length > 0) {
+            const eq = rows[0];
+            // 扫码与手动选择统一为「[编号] 名称」
+            applyEquipmentSelection(eq, formatEquipmentLabel(eq));
+            return;
+          }
+          uni.showToast({
+            title: t('ehs.addScanEquipmentNotFound'),
+            icon: 'none',
+          });
+        } catch (err) {
+          console.error('[add-hidden-danger] scan equipment failed', err);
+          uni.showToast({
+            title: t('ehs.addScanEquipmentNotFound'),
+            icon: 'none',
+          });
         }
       },
       fail: error => {
@@ -172,6 +187,19 @@ export function useAddHiddenDangerForm(orgId) {
     const findTimestamp = parseDatetimeToTimestamp(form.findDate);
     const expectTimestamp = parseDatetimeToTimestamp(form.expectDate);
 
+    // 期望处理时间不能早于当前时间
+    if (
+      datetimePickerField.value === 'expectDate' &&
+      timestamp != null &&
+      timestamp < Date.now()
+    ) {
+      uni.showToast({
+        title: t('ehs.addExpectedTimeNotBeforeNow'),
+        icon: 'none',
+      });
+      return;
+    }
+
     if (
       (datetimePickerField.value === 'expectDate' &&
         timestamp != null &&
@@ -183,7 +211,7 @@ export function useAddHiddenDangerForm(orgId) {
         timestamp >= expectTimestamp)
     ) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.addExpectedTimeAfterFindTime'),
+        title: t('ehs.addExpectedTimeAfterFindTime'),
         icon: 'none',
       });
       return;
