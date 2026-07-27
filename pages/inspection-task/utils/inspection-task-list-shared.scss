@@ -4,6 +4,19 @@
   box-sizing: border-box;
 }
 
+.it-plan-title {
+  margin: 8rpx 0 16rpx;
+  padding: 0 4rpx;
+  box-sizing: border-box;
+}
+
+.it-plan-title-txt {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: $textColor;
+  line-height: 40rpx;
+}
+
 .it-card {
   position: relative;
   margin-bottom: 24rpx;
@@ -157,3 +170,4 @@
   margin-left: 12rpx;
   align-self: center;
 }
+

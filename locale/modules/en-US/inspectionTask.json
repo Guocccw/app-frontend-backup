@@ -16,7 +16,7 @@
   "inspectionTask.schemeCount": "Plan: ",
   "inspectionTask.estimatedStart": "Estimated start",
   "inspectionTask.estimatedEnd": "Estimated end",
-  "inspectionTask.actualEnd": "Actual end",
+  "inspectionTask.actualEnd": "Actual completion time",
   "inspectionTask.emptyList": "No inspection tasks",
   "inspectionTask.loadListFailed": "Failed to load inspection tasks",
   "inspectionTask.missingEquipmentCode": "Missing equipment code, cannot open detail",

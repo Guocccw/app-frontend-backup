@@ -21,7 +21,9 @@
 
         <view class="nav-center">
           <slot name="center">
-            <text class="main-title" :style="{ color: tintColor }">{{ title }}</text>
+            <text class="main-title" :lines="1" :style="{ color: tintColor }">{{
+              title
+            }}</text>
           </slot>
         </view>
 
@@ -191,17 +193,23 @@ const handleBack = () => {
 
 .nav-center {
   flex: 2;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
 
   .main-title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: #000000;
     font-family: "PingFang SC";
     font-size: 19px;
     font-style: normal;
     font-weight: 700;
-    line-height: normal;
+    line-height: 1.2;
     opacity: 0.9;
     // 渐入动画
     animation: fadeInDown 0.4s ease-out;

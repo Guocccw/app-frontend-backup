@@ -1,5 +1,4 @@
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
-import { getLastDayRange } from './inspection-task-list.js';
 import { resolveEquipmentMediaList } from './inspection-equipment-media.js';
 import {
   formatAudioDuration,
@@ -113,19 +112,46 @@ export function buildPatrolDetailQueryParams(options = {}) {
     params.planId = planId;
   }
 
+  // 对齐归档 listPatrolByPlanAndEqt：仅当路由/列表筛选显式带入时间与账号时才过滤；
+  // 勿默认近 24h，否则深链（无时间参数）会被滤空。
   if (status === 'PATROLED') {
-    const range = getLastDayRange();
-    params.actualEndTimeStart = options.actualEndTimeStart ?? range.start;
-    params.actualEndTimeEnd = options.actualEndTimeEnd ?? range.end;
+    const start = normalizeOptionalTimestamp(options.actualEndTimeStart);
+    const end = normalizeOptionalTimestamp(options.actualEndTimeEnd);
+    if (start != null) params.actualEndTimeStart = start;
+    if (end != null) params.actualEndTimeEnd = end;
+    const accountIds = normalizeIdList(options.actualAccountIds);
+    if (accountIds.length) params.actualAccountIds = accountIds;
   }
 
   if (status === 'LOSS') {
-    const range = getLastDayRange();
-    params.scheduleEndTimeStart = options.scheduleEndTimeStart ?? range.start;
-    params.scheduleEndTimeEnd = options.scheduleEndTimeEnd ?? range.end;
+    const start = normalizeOptionalTimestamp(options.scheduleEndTimeStart);
+    const end = normalizeOptionalTimestamp(options.scheduleEndTimeEnd);
+    if (start != null) params.scheduleEndTimeStart = start;
+    if (end != null) params.scheduleEndTimeEnd = end;
+    const accountIds = normalizeIdList(options.lossAccountIds);
+    if (accountIds.length) params.lossAccountIds = accountIds;
   }
 
   return params;
+}
+
+function normalizeOptionalTimestamp(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
+function normalizeIdList(value) {
+  if (Array.isArray(value)) {
+    return value.map(id => String(id).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map(id => id.trim())
+      .filter(Boolean);
+  }
+  return [];
 }
 
 export function formatPatrolDetailDateTime(value) {

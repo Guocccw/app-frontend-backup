@@ -16,7 +16,7 @@
   "inspectionTask.schemeCount": "巡检方案：",
   "inspectionTask.estimatedStart": "预计开始时间",
   "inspectionTask.estimatedEnd": "预计结束时间",
-  "inspectionTask.actualEnd": "实际结束时间",
+  "inspectionTask.actualEnd": "实际完成时间",
   "inspectionTask.emptyList": "暂无巡检任务",
   "inspectionTask.loadListFailed": "加载巡检任务失败",
   "inspectionTask.missingEquipmentCode": "缺少设备编号，无法进入详情",

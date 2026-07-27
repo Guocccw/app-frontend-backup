@@ -1,7 +1,10 @@
 /** 按设备层级码 + 任务编号排序，对齐归档 listTopatrolByEqt?isSort=true */
 export function sortPatrolTasks(tasks = []) {
   return [...(Array.isArray(tasks) ? tasks : [])].sort((left, right) => {
-    const levelDiff = compareText(left?.equipment?.levelCode, right?.equipment?.levelCode);
+    const levelDiff = compareText(
+      left?.equipment?.levelCode,
+      right?.equipment?.levelCode
+    );
     if (levelDiff !== 0) return levelDiff;
     return compareText(left?.code || left?.id, right?.code || right?.id);
   });
@@ -12,7 +15,11 @@ export function sortPatrolTaskItems(items = []) {
   return [...(Array.isArray(items) ? items : [])].sort((left, right) => {
     const leftOrder = Number(left?.sortOrder);
     const rightOrder = Number(right?.sortOrder);
-    if (Number.isFinite(leftOrder) && Number.isFinite(rightOrder) && leftOrder !== rightOrder) {
+    if (
+      Number.isFinite(leftOrder) &&
+      Number.isFinite(rightOrder) &&
+      leftOrder !== rightOrder
+    ) {
       return leftOrder - rightOrder;
     }
     const positionDiff = compareText(left?.position, right?.position);
@@ -50,3 +57,4 @@ function compareText(left, right) {
     sensitivity: 'base',
   });
 }
+

@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user.js';
 import {
+  applyDoneListPresentation,
   buildDoneTabFilters,
   buildMissedTabFilters,
   buildOpexPatrolListRequest,
@@ -17,6 +18,8 @@ import {
   parseOpexPatrolGroups,
   parsePatrolCount,
   resolveCurrentUserAccount,
+  sortDoneEqtList,
+  sortDonePatrolGroups,
 } from '../utils/inspection-task-list.js';
 
 const PAGE_SIZE = 10;
@@ -80,7 +83,8 @@ export function useInspectionTaskPage() {
 
   const pageTitle = computed(() => {
     if (activeTabKey.value === 'done') return t('inspectionTask.pageTitleDone');
-    if (activeTabKey.value === 'missed') return t('inspectionTask.pageTitleMissed');
+    if (activeTabKey.value === 'missed')
+      return t('inspectionTask.pageTitleMissed');
     return t('inspectionTask.pageTitlePending');
   });
 
@@ -217,12 +221,24 @@ export function useInspectionTaskPage() {
         t('inspectionTask.noPlan')
       );
 
+      // 近一日已检：只展示实际完成时间，并按完成时间倒序 + levelCode、无计划置后
+      if (activeTabKey.value === 'done') {
+        groups = sortDonePatrolGroups(applyDoneListPresentation(groups));
+      }
+
       if (batchMode.value && activeTabKey.value === 'missed') {
         groups = mapGroupsWithSelection(groups, false);
       }
 
       if (pageNo > 1) {
         groups = mergeBoundaryGroups(groupList.value, groups);
+        // 跨页合并同计划后，需重排被拼接的上一页末组设备顺序
+        if (activeTabKey.value === 'done' && groupList.value.length) {
+          const last = groupList.value[groupList.value.length - 1];
+          if (last?.eqtList?.length) {
+            last.eqtList = sortDoneEqtList(last.eqtList);
+          }
+        }
       }
 
       completePaging(groups);
@@ -447,6 +463,7 @@ export function useInspectionTaskPage() {
         `code=${encodeURIComponent(eqtCode)}`,
         `planId=${encodeURIComponent(planIdQuery)}`,
         `status=LOSS`,
+        ...buildMissedDetailFilterQuery(),
       ].join('&');
 
       uni.navigateTo({
@@ -456,15 +473,58 @@ export function useInspectionTaskPage() {
     }
 
     const status = activeTabKey.value === 'done' ? 'PATROLED' : 'TOPATROL';
-    const query = [
+    const queryParts = [
       `code=${encodeURIComponent(eqtCode)}`,
       `planId=${encodeURIComponent(planIdQuery)}`,
       `status=${status}`,
-    ].join('&');
+    ];
+    // 已检详情需带上列表当前时间窗/巡检人，与归档 extraParams 一致
+    if (status === 'PATROLED') {
+      queryParts.push(...buildDoneDetailFilterQuery());
+    }
 
     uni.navigateTo({
-      url: `/pages/inspection-task/inspection-task-detail?${query}`,
+      url: `/pages/inspection-task/inspection-task-detail?${queryParts.join('&')}`,
     });
+  }
+
+  /** 已检列表 → 详情：仅透传用户显式筛选的时间/人（对齐归档 extraParams） */
+  function buildDoneDetailFilterQuery() {
+    const parts = [];
+    // 归档：dateRange 为空时不传 actualEndTime*，否则会把列表里可见的历史已检滤空
+    if (doneFilter.value.dateRange?.length === 2) {
+      const range = doneFilter.value.dateRange;
+      parts.push(`actualEndTimeStart=${range[0]}`);
+      parts.push(`actualEndTimeEnd=${range[1]}`);
+    }
+    const accountIds = (doneFilter.value.accounts || [])
+      .map(item => item?.id)
+      .filter(Boolean);
+    if (accountIds.length) {
+      parts.push(
+        `actualAccountIds=${encodeURIComponent(accountIds.join(','))}`
+      );
+    }
+    return parts;
+  }
+
+  /** 漏检列表 → 详情：仅透传用户显式筛选的时间/人 */
+  function buildMissedDetailFilterQuery() {
+    const parts = [];
+    if (missedFilter.value.dateRange?.length === 2) {
+      const range = missedFilter.value.dateRange;
+      parts.push(`scheduleEndTimeStart=${range[0]}`);
+      parts.push(`scheduleEndTimeEnd=${range[1]}`);
+    }
+    const accountIds = (missedFilter.value.accounts || [])
+      .map(item => item?.id)
+      .filter(Boolean);
+    if (accountIds.length) {
+      parts.push(
+        `lossAccountIds=${encodeURIComponent(accountIds.join(','))}`
+      );
+    }
+    return parts;
   }
 
   function initInspectionTaskPage(options = {}) {

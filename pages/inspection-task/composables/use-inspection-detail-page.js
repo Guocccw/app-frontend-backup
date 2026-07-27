@@ -189,6 +189,12 @@ export function useInspectionDetailPage() {
       equipmentId,
       planId: hasPlanId ? planId : undefined,
       status: options.status,
+      actualEndTimeStart: options.actualEndTimeStart,
+      actualEndTimeEnd: options.actualEndTimeEnd,
+      actualAccountIds: options.actualAccountIds,
+      scheduleEndTimeStart: options.scheduleEndTimeStart,
+      scheduleEndTimeEnd: options.scheduleEndTimeEnd,
+      lossAccountIds: options.lossAccountIds,
     });
 
     const res = await API.inspectionTask.listPatrolByParams(params);
@@ -326,6 +332,13 @@ export function useInspectionDetailPage() {
         loadPatrolTasks(equipment.id, {
           planId: options.planId,
           status: routeStatus.value,
+          // 列表筛选透传；深链无时间参数时不强制近 24h（对齐归档）
+          actualEndTimeStart: options.actualEndTimeStart,
+          actualEndTimeEnd: options.actualEndTimeEnd,
+          actualAccountIds: options.actualAccountIds,
+          scheduleEndTimeStart: options.scheduleEndTimeStart,
+          scheduleEndTimeEnd: options.scheduleEndTimeEnd,
+          lossAccountIds: options.lossAccountIds,
         }),
       ]);
 
