@@ -21,6 +21,7 @@ export const BUG_REPORT_STATUS_TAG_CLASS = {
   YICHULI: 'hd-tag--accepted',
   YIYANSHOU: 'hd-tag--accepted',
   YISHENHE: 'hd-tag--processing',
+  YIJIESHU: 'hd-tag--accepted',
 };
 
 /** 接口 status 转页面路由用的 statusKey（与详情页 createStatusMeta 键一致） */
@@ -31,6 +32,7 @@ export const BUG_REPORT_STATUS_KEY = {
   YISHENHE: 'audited',
   YICHULI: 'processed',
   YIYANSHOU: 'accepted',
+  YIJIESHU: 'accepted',
 };
 
 /** 进入隐患信息只读详情页的 statusKey（办理页除外） */

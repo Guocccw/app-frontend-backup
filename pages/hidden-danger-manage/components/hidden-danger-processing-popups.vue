@@ -30,6 +30,18 @@
           {{ tipIdx + 1 }}.{{ tip }}
         </text>
       </view>
+      <view class="hdr-method-tip-footer">
+        <view
+          class="hdr-method-tip-confirm"
+          hover-class="hdr-method-tip-confirm--hover"
+          :hover-stay-time="100"
+          @click="onCloseProcessMethodTip"
+        >
+          <text class="hdr-method-tip-confirm-txt">{{
+            $t('common.confirm')
+          }}</text>
+        </view>
+      </view>
     </view>
   </u-popup>
 
@@ -156,6 +168,7 @@ import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useHiddenDangerProcessingInject } from '../composables/use-hidden-danger-processing-inject.js';
 
 const {
+  processMethodTipShow,
   processMethodTips,
   processMethodPickerShow,
   processMethodColumns,

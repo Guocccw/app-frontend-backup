@@ -83,6 +83,8 @@ export function mapReviewPageState(raw) {
     auditForm: applyAuditFormFromRaw(raw),
     faultList: Array.isArray(raw?.faultList) ? [...raw.faultList] : [],
     leadingAccount: raw?.leadingAccount || null,
+    inspectPlan: raw?.inspectPlan || null,
+    equipmentAreaId: raw?.equipment?.areaId || '',
   };
 }
 
@@ -94,6 +96,7 @@ export function applyAuditFormFromRaw(raw) {
     repairType: defaults.repairType,
     specialty: defaults.specialty,
     faultInfo: defaults.faultInfo,
+    relatedPlan: defaults.relatedPlan,
     maintLeader: defaults.maintLeader,
     techAdvice: defaults.techAdvice,
   };

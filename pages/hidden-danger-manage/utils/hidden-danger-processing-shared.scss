@@ -1,4 +1,4 @@
-﻿.hdr-tabs {
+.hdr-tabs {
   flex-shrink: 0;
   display: flex;
   flex-direction: row;
@@ -693,7 +693,7 @@
 }
 
 .hdr-method-tip-body {
-  padding: 8rpx 40rpx 40rpx;
+  padding: 8rpx 40rpx 24rpx;
   box-sizing: border-box;
 }
 
@@ -704,4 +704,29 @@
   line-height: 48rpx;
   text-align: left;
   word-break: break-all;
+}
+
+.hdr-method-tip-footer {
+  padding: 8rpx 40rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.hdr-method-tip-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80rpx;
+  border-radius: 40rpx;
+  background-color: $appColor;
+}
+
+.hdr-method-tip-confirm--hover {
+  opacity: 0.88;
+}
+
+.hdr-method-tip-confirm-txt {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 42rpx;
 }

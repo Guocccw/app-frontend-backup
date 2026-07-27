@@ -15,6 +15,7 @@ import {
   isRejectWorkflowButton,
   isWithdrawWorkflowButton,
   shouldOfferImmediateDispatchAfterAudit,
+  toastBugReportRequestError,
   validateAuditPayload,
 } from '../utils/bug-report-workflow.js';
 import {
@@ -183,7 +184,8 @@ export function useHiddenDangerReviewPage() {
       rawReportData.value,
       formApi.auditForm,
       formApi.leadingAccount.value,
-      formApi.faultList.value
+      formApi.faultList.value,
+      formApi.inspectPlan.value
     );
 
   const persistReportBeforeWorkflow = async () => {
@@ -248,10 +250,8 @@ export function useHiddenDangerReviewPage() {
         }
         finishWorkflowSuccess(t('common.submitSuccess'));
       } catch (err) {
-        uni.showToast({
-          title: err?.message || t('common.submitFail'),
-          icon: 'none',
-        });
+        // 断网时底层已提示网络异常；审核表单不清理，恢复网络后可重提
+        toastBugReportRequestError(err, t('common.submitFail'));
       } finally {
         uni.hideLoading();
         isSubmitting.value = false;
