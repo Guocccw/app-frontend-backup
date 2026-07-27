@@ -1,13 +1,15 @@
 <!--
   横屏宽表：表头 + 首列 sticky，外层由 report-table 控制高度
+  约定与竖屏一致：columns + dataSource + 可选 footerRows
 -->
 <script setup>
-import { computed, reactive, watch } from 'vue';
+import { computed } from 'vue';
 import {
   buildTableColumnConfig,
   formatCellValue,
   isTotalRow,
 } from '../utils/report-table-columns.js';
+import { buildTableBodyRows } from '../utils/report-table-body.js';
 
 const props = defineProps({
   // 列配置
@@ -45,6 +47,22 @@ const tableRows = computed(() => bodyPack.value.rows);
 const hasBodyMerge = computed(() => bodyPack.value.hasBodyMerge);
 
 const getRowKey = (row, index) => row?.[props.rowKey] ?? index;
+
+/** 嵌套 tbody 合并时，后续行跳过 merge 列 td */
+const shouldRenderBodyCell = (row, col) => {
+  if (hasBodyMerge.value && col.merge && row.__groupRowspan === 0) {
+    return false;
+  }
+  return true;
+};
+
+/** 嵌套 tbody 合并时，由 columns 的 merge 决定 rowspan */
+const getBodyCellRowspan = (row, col) => {
+  if (hasBodyMerge.value && col.merge && row.__groupRowspan > 0) {
+    return row.__groupRowspan;
+  }
+  return undefined;
+};
 </script>
 
 <template>
@@ -71,21 +89,23 @@ const getRowKey = (row, index) => row?.[props.rowKey] ?? index;
         </tr>
       </thead>
       <tbody>
-        <tr v-for="(data, dataIndex) in state.tableData" :key="getRowKey(data, dataIndex)">
-          <td
-            v-for="(col, index) in tableConfig.newCols"
-            :key="col.name"
-            :width="col.width"
-            :align="col.align || 'right'"
-            :class="{
-              'first-col': index === 0,
-              'android-border': !isIos,
-              'ios-border': isIos,
-              isTotal: isTotalRow(data),
-            }"
-          >
-            {{ formatCellValue(data, col) }}
-          </td>
+        <tr v-for="(data, dataIndex) in tableRows" :key="getRowKey(data, dataIndex)">
+          <template v-for="(col, index) in tableConfig.newCols" :key="col.name">
+            <td
+              v-if="shouldRenderBodyCell(data, col)"
+              :rowspan="getBodyCellRowspan(data, col)"
+              :width="col.width"
+              :align="col.align || 'right'"
+              :class="{
+                'first-col': index === 0,
+                'android-border': !isIos,
+                'ios-border': isIos,
+                isTotal: isTotalRow(data),
+              }"
+            >
+              {{ formatCellValue(data, col) }}
+            </td>
+          </template>
         </tr>
         <!-- 表尾：页面已对齐的 cells；勿加 first-col sticky，避免 colspan 被撑满 -->
         <tr v-for="(row, rowIndex) in footerRows" :key="row.key || rowIndex">

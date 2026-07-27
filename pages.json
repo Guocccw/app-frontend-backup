@@ -412,6 +412,10 @@
       "path": "pages/report/production-quality-report",
       "style": {
         "navigationBarTitleText": "生产品质报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
       "path": "pages/report/factory-daily-report",
       "style": {
         "navigationBarTitleText": "全厂生产日报",
