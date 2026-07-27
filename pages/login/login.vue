@@ -1,10 +1,22 @@
 <template>
-  <view class="login" :class="screenClass" :style="loginStyle">
-    <image class="login-decor-vector" src="/static/image/login/vector.png" mode="aspectFit"></image>
-    <view class="login-panel" :style="loginPanelStyle">
+  <view
+    class="login"
+    :class="[screenClass, { 'login--keyboard': isKeyboardVisible }]"
+    :style="loginStyle"
+  >
+    <image
+      class="login-decor-vector"
+      src="/static/image/login/vector.png"
+      mode="aspectFit"
+    ></image>
+    <view class="login-panel">
       <view class="login-hero">
         <view class="ai-icon-container">
-          <image class="ai-icon" src="/static/image/login/ai-icon.png" mode="aspectFit"></image>
+          <image
+            class="ai-icon"
+            src="/static/image/login/ai-icon.png"
+            mode="aspectFit"
+          ></image>
         </view>
         <view class="logo-text">
           <view class="welcome">{{ $t('system.loginWelcome') }}</view>
@@ -12,48 +24,117 @@
         </view>
       </view>
       <view class="form-wrap">
-        <view class="input-wrap select-wrap">
-          <view class="select-preffix-icon">
-            <image class="preffix-icon" src="/static/image/login/select-prefix-icon.png" mode="aspectFit"></image>
-          </view>
-          <up-picker-data :key="servicePickerKey" class="service-picker" v-model="loginForm.serviceConfig"
-            :options="serviceConfigList" valueKey="id" labelKey="name" />
-          <view class="select-suffix-icon">
-            <image class="suffix-icon" src="/static/image/login/select-suffix-icon.png"></image>
-          </view>
+        <view class="input-wrap company-wrap">
+          <u-picker-data
+            v-model="selectedTenantValue"
+            class="company-picker"
+            :class="{ 'company-picker--empty': !tenants.length }"
+            :options="tenants"
+            value-key="index"
+            label-key="name"
+          >
+            <template #trigger>
+              <view class="company-trigger">
+                <image
+                  class="company-prefix-icon"
+                  src="/static/image/login/select-prefix-icon.png"
+                  mode="aspectFit"
+                ></image>
+                <text class="company-label">{{ companyLabel }}</text>
+                <image
+                  class="company-suffix-icon"
+                  src="/static/image/login/select-suffix-icon.png"
+                  mode="aspectFit"
+                ></image>
+              </view>
+            </template>
+          </u-picker-data>
         </view>
         <view class="input-wrap">
-          <up-input class="flex1" :placeholder="$t('system.loginPleaseEnterAccount')" prefixIcon="account"
-            v-model="loginForm.loginName" :customStyle="customInputStyle" />
+          <up-input
+            v-model="loginForm.loginName"
+            class="flex1"
+            :placeholder="$t('system.loginPleaseEnterAccount')"
+            prefix-icon="account"
+            border="none"
+            font-size="28rpx"
+            :custom-style="customInputStyle"
+            :placeholder-style="inputPlaceholderStyle"
+            :prefix-icon-style="inputPrefixIconStyle"
+          />
         </view>
-        <view class="input-wrap">
-          <up-input class="flex1" :type="isShowPassword ? 'text' : 'password'"
-            :placeholder="$t('system.loginPleaseEnterPassword')" prefixIcon="lock" v-model="loginForm.passWord"
-            :customStyle="customInputStyle" />
+        <view class="input-wrap password-wrap">
+          <up-input
+            v-model="loginForm.passWord"
+            class="flex1"
+            type="password"
+            :placeholder="$t('system.loginPleaseEnterPassword')"
+            prefix-icon="lock"
+            border="none"
+            font-size="28rpx"
+            :password-visibility-toggle="false"
+            :custom-style="customInputStyle"
+            :placeholder-style="inputPlaceholderStyle"
+            :prefix-icon-style="inputPrefixIconStyle"
+          />
         </view>
-        <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('system.loginRememberUserAndPassword')"
-          labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
+        <up-checkbox
+          v-model:checked="isRemember"
+          class="checkbox"
+          active-color="#006FFF"
+          inactive-color="#9CA7C7"
+          :label="$t('system.loginRememberUserAndPassword')"
+          label-color="#888888"
+          label-size="28rpx"
+          name="remember"
+          used-alone
+        >
         </up-checkbox>
-        <up-button class="login-btn" :text="$t('system.loginLogin')"
-          color="linear-gradient(to right, #29c8ffb3, #1562ffb3)" @tap="handleLogin">
+        <up-button
+          class="login-btn"
+          :text="$t('system.loginLogin')"
+          color="linear-gradient(to right, #5dd1fe, #508afd)"
+          @tap="handleLogin"
+        >
         </up-button>
         <view class="toolbar">
-          <text class="config-btn" @click="goToServerConfig">{{ $t('system.loginServerConfig') }}</text>
-          <u-select class="lang-select" v-model:current="languageId" :label="languageLabel" iconColor="#666"
-            :options="languageList" keyName="value" labelName="label" @select="handleSelectLanguage"></u-select>
+          <u-select
+            v-model:current="languageId"
+            class="lang-select"
+            :label="languageLabel"
+            icon-color="#666"
+            :options="languageList"
+            key-name="value"
+            label-name="label"
+            @select="handleSelectLanguage"
+          ></u-select>
         </view>
         <u-toast ref="uToastRef" />
       </view>
     </view>
 
     <!-- 租户选择弹框 -->
-    <up-popup :show="showTenantDialog" @update:show="showTenantDialog = $event" mode="center" round="10"
-      :closeable="false">
+    <up-popup
+      :show="showTenantDialog"
+      @update:show="showTenantDialog = $event"
+      mode="center"
+      round="10"
+      :closeable="false"
+    >
       <view class="tenant-dialog">
         <view class="dialog-title">{{ $t('system.loginSelectTenant') }}</view>
-        <u-picker-data :options="tenants" labelKey="name" valueKey="index" v-model="selectedTenantValue" />
-        <u-button type="primary" class="dialog-buttons" @click="handleTenantConfirm">{{ $t('common.confirm')
-        }}</u-button>
+        <u-picker-data
+          :options="tenants"
+          labelKey="name"
+          valueKey="index"
+          v-model="selectedTenantValue"
+        />
+        <u-button
+          type="primary"
+          class="dialog-buttons"
+          @click="handleTenantConfirm"
+          >{{ $t('common.confirm') }}</u-button
+        >
       </view>
     </up-popup>
 
@@ -69,63 +150,65 @@ import { useConfigStore } from '@/stores/config';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
 import { showConfirmModal } from '@/utils/modal.js';
 import { hasValidSession } from '@/router/permission.js';
-import { mergeWithFixedProductionConfig } from '@/utils/server-config';
+import { applyFixedProductionConfigToConfigStore } from '@/utils/server-config';
 
 const userStore = userInfoStore();
 const configStore = useConfigStore();
 const { t } = useI18n();
 
-// 服务器配置缓存 KEY
-const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';
-const SELECTED_SERVICE_ITEM_KEY = 'login_selected_service_config_item';
 const ACCOUNT_KEY = 'account_key';
 const PASSWORD_KEY = 'pwd_key';
 
 // 登录表单
 const loginForm = reactive({
-  serviceConfig: '',
   loginName: '',
   passWord: '',
 });
 
-const serviceConfigList = ref([]);
-const isShowPassword = ref(false);
 const isRemember = ref(false);
 const uToastRef = ref(null);
 const screenClass = ref('');
 const screenInfo = reactive({
-  width: 0,
   height: 0,
 });
+const isKeyboardVisible = ref(false);
 
 // 租户选择相关
 const showTenantDialog = ref(false);
 const tenants = ref([]);
 const selectedTenantValue = ref(0);
 
-// 服务选择器 key
-const servicePickerKey = computed(() =>
-  serviceConfigList.value.length
-    ? serviceConfigList.value.map(item => String(item.id)).join(',')
-    : 'empty',
-);
-
 // 语言选择
 const languageId = ref(getStoredLanguageId());
 const languageList = computed(() => [
-  { value: 'zh_CN', label: t('system.localeZhCn') },
-  { value: 'en_US', label: t('system.localeEnUs') },
+  { value: 'zh_CN', label: t('system.loginLocaleZhCn') },
+  { value: 'en_US', label: t('system.loginLocaleEnUs') },
 ]);
-const languageLabel = computed(() => languageList.value.find(item => item.value === languageId.value)?.label || '');
+const languageLabel = computed(
+  () =>
+    languageList.value.find(item => item.value === languageId.value)?.label ||
+    ''
+);
+const companyLabel = computed(
+  () =>
+    tenants.value.find(item => item.index === selectedTenantValue.value)
+      ?.name || ''
+);
 
-// 自定义 input 样式
-const customInputStyle = ref({
+// uview-plus 的样式属性无法使用 SCSS 变量，固定值与登录页 375px 设计基准保持一致。
+const customInputStyle = {
   width: '100%',
   height: '100%',
   background: 'transparent',
   border: 'none',
-  borderRadius: '8rpx',
-});
+  borderRadius: '0',
+  padding: '0 28rpx',
+};
+const inputPlaceholderStyle =
+  'color: #999999; font-family: PingFang SC; font-size: 28rpx;';
+const inputPrefixIconStyle = {
+  color: '#999999',
+};
 
 // 显示提示
 const showToast = (msg, type) => {
@@ -138,112 +221,33 @@ const showToast = (msg, type) => {
 
 const updateScreenClass = () => {
   const info = uni.getSystemInfoSync();
-  const width = info.windowWidth || info.screenWidth || 0;
   const height = info.windowHeight || info.screenHeight || 0;
-  screenInfo.width = width;
   screenInfo.height = height;
-  screenClass.value = width <= 360 || height <= 620 ? 'login--tiny' : width <= 430 || height <= 760 ? 'login--compact' : '';
+  screenClass.value =
+    height <= 560 ? 'login--tiny' : height <= 700 ? 'login--compact' : '';
 };
 
-const loginStyle = computed(() => screenInfo.height ? {
-  minHeight: `${screenInfo.height}px`,
-} : {});
-
-const loginPanelStyle = computed(() => {
-  if (!screenInfo.height || screenClass.value) return {};
-  return {
-    minHeight: `${Math.max(screenInfo.height - 100, 480)}px`,
-  };
-});
-
-// 从缓存加载服务器配置列表
-const loadServiceConfigListFromCache = () => {
-  try {
-    const raw = uni.getStorageSync(SERVICE_CONFIG_LIST_KEY);
-    if (!raw) {
-      serviceConfigList.value = mergeWithFixedProductionConfig([]);
-      return;
-    }
-    const list = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    serviceConfigList.value = mergeWithFixedProductionConfig(Array.isArray(list) ? list : []);
-  } catch (e) {
-    console.log(e);
-    serviceConfigList.value = mergeWithFixedProductionConfig([]);
-  }
-};
-
-/** 将当前选中的服务器配置同步到 configStore，确保请求层能拿到 baseUrl */
-const syncSelectedServiceToConfigStore = () => {
-  const list = serviceConfigList.value;
-  const id = loginForm.serviceConfig;
-  if (!id || !list.length) return;
-  const item = list.find(x => String(x.id) === String(id));
-  if (item?.serverIp && item?.serverPort) {
-    configStore.updateServerConfig(item.serverIp, item.serverPort);
-    console.log('[Login] 已同步服务器配置到 configStore:', `${item.serverIp}:${item.serverPort}`);
-  } else if (item?.ip) {
-    configStore.updateBaseUrl(item.ip);
-    console.log('[Login] 已同步服务器地址到 configStore:', item.ip);
-  }
-};
-
-// 初始化选中的服务器配置
-const applyServiceSelectionFromCache = () => {
-  const list = serviceConfigList.value;
-  if (!list.length) {
-    loginForm.serviceConfig = '';
-    return;
-  }
-  try {
-    const raw = uni.getStorageSync(SELECTED_SERVICE_ITEM_KEY);
-    if (raw) {
-      const saved = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      const match = list.find(x => String(x.id) === String(saved?.id));
-      if (match) {
-        loginForm.serviceConfig = match.id;
-        persistSelectedServiceConfigItem();
-        syncSelectedServiceToConfigStore();
-        return;
+const loginStyle = computed(() =>
+  screenInfo.height
+    ? {
+        minHeight: `${screenInfo.height}px`,
       }
-    }
-  } catch (e) {
-    console.log(e);
-  }
-  loginForm.serviceConfig = list[0].id;
-  // 同步到 configStore
-  syncSelectedServiceToConfigStore();
+    : {}
+);
+
+const handleKeyboardHeightChange = ({ height = 0 } = {}) => {
+  isKeyboardVisible.value = height > 0;
 };
 
-// 持久化选中的服务器配置
-const persistSelectedServiceConfigItem = () => {
-  const list = serviceConfigList.value;
-  const id = loginForm.serviceConfig;
-  if (!id) return;
-  const item = list.find(x => String(x.id) === String(id));
-  if (!item) return;
-  try {
-    uni.setStorageSync(SELECTED_SERVICE_ITEM_KEY, JSON.stringify(item));
-  } catch (e) {
-    console.log(e);
-  }
+/** 登录页不再暴露服务器选择，进入页面时直接写入 iOS 上架固定外网配置。 */
+const applyFixedServerConfig = () => {
+  applyFixedProductionConfigToConfigStore(configStore);
 };
-
-watch(() => loginForm.serviceConfig, () => {
-  persistSelectedServiceConfigItem();
-  syncSelectedServiceToConfigStore();
-});
 
 // 切换语言
 const handleSelectLanguage = item => {
   if (!item?.value) return;
   applyLanguageId(item.value);
-};
-
-// 跳转到服务器配置页面
-const goToServerConfig = () => {
-  uni.navigateTo({
-    url: '/pages/login/server-config',
-  });
 };
 
 // 保存/清除记住的账号密码
@@ -300,7 +304,7 @@ const doLogin = (accountName, force = false) => {
           // 该错误的后端 errmsg 可能是英文固定句，前端按当前语言展示确认提示。
           content: t('system.loginAccountLoggedIn'),
           confirmText: t('common.confirm'),
-          cancelText: t('common.cancel')
+          cancelText: t('common.cancel'),
         }).then(({ confirm }) => {
           if (confirm) {
             doLogin(accountName, true);
@@ -308,7 +312,14 @@ const doLogin = (accountName, force = false) => {
         });
       } else {
         uni.hideLoading();
-        showToast(firstErr?.errmsg || err?.errmsg || err?.message || err?.msg || t('system.loginFailed'), 'error');
+        showToast(
+          firstErr?.errmsg ||
+            err?.errmsg ||
+            err?.message ||
+            err?.msg ||
+            t('system.loginFailed'),
+          'error'
+        );
       }
     });
 };
@@ -316,7 +327,9 @@ const doLogin = (accountName, force = false) => {
 // 租户选择确认
 const handleTenantConfirm = () => {
   showTenantDialog.value = false;
-  const selectedTenant = tenants.value.find(item => item.index === selectedTenantValue.value);
+  const selectedTenant = tenants.value.find(
+    item => item.index === selectedTenantValue.value
+  );
   if (selectedTenant) {
     doLogin(selectedTenant.accountName);
   }
@@ -324,11 +337,8 @@ const handleTenantConfirm = () => {
 
 // 主登录处理
 const handleLogin = async () => {
+  applyFixedServerConfig();
   // 数据校验
-  if (loginForm.serviceConfig === '') {
-    showToast(t('system.loginPleaseSelectServerConfig'));
-    return;
-  }
   if (loginForm.loginName === '') {
     showToast(t('system.loginPleaseEnterAccount'));
     return;
@@ -382,7 +392,7 @@ const handleLogin = async () => {
 
 // #ifdef H5
 // 浏览器环境下监听回车键触发登录
-const handleKeydown = (e) => {
+const handleKeydown = e => {
   if (e.key === 'Enter' && !showTenantDialog.value) {
     handleLogin();
   }
@@ -391,6 +401,8 @@ const handleKeydown = (e) => {
 
 onMounted(() => {
   updateScreenClass();
+  applyFixedServerConfig();
+  uni.onKeyboardHeightChange?.(handleKeyboardHeightChange);
   // 恢复记住的账号密码
   const account = uni.getStorageSync(ACCOUNT_KEY) || '';
   const pwd = uni.getStorageSync(PASSWORD_KEY) || '';
@@ -409,11 +421,14 @@ onUnmounted(() => {
 });
 // #endif
 
+onUnmounted(() => {
+  uni.offKeyboardHeightChange?.(handleKeyboardHeightChange);
+});
+
 // 每次页面显示时重新加载服务器配置列表（从配置页面返回时需要）
 onShow(() => {
   updateScreenClass();
-  loadServiceConfigListFromCache();
-  applyServiceSelectionFromCache();
+  applyFixedServerConfig();
   if (hasValidSession()) {
     uni.reLaunch({ url: '/pages/home/home' });
   }
@@ -424,7 +439,9 @@ onShow(() => {
 .login {
   min-height: 100vh;
   min-height: 100dvh;
-  padding: calc(64rpx + env(safe-area-inset-top)) 40rpx calc(36rpx + env(safe-area-inset-bottom));
+  padding: $loginPageTopSpace $loginPageRightSpace
+    calc($loginPageBottomSpace + env(safe-area-inset-bottom))
+    $loginPageSideSpace;
   background-image: url('/static/image/login/login-bg-2.png');
   background-size: cover;
   background-position: center top;
@@ -437,10 +454,10 @@ onShow(() => {
 
 .login-decor-vector {
   position: absolute;
-  top: calc(44rpx + env(safe-area-inset-top));
-  right: 52rpx;
-  width: 114rpx;
-  height: 114rpx;
+  top: $loginDecorTopSpace;
+  right: $loginDecorRightSpace;
+  width: $loginDecorSize;
+  height: $loginDecorSize;
   opacity: 0.02;
   pointer-events: none;
 }
@@ -450,6 +467,8 @@ onShow(() => {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  box-sizing: border-box;
 }
 
 .login-hero {
@@ -459,49 +478,53 @@ onShow(() => {
 .ai-icon-container {
   position: relative;
   width: 100%;
-  height: 80rpx;
-  max-height: 44px;
+  height: $loginLogoHeight;
   display: flex;
   align-items: center;
   justify-content: flex-start;
 }
 
 .ai-icon {
-  width: 84rpx;
-  max-width: 46px;
-  height: 80rpx;
-  max-height: 44px;
+  width: $loginLogoWidth;
+  height: $loginLogoHeight;
 }
 
 .logo-text {
   font-family: 'DingTalk JinBuTi';
-  font-size: 46rpx;
+  font-size: $loginTitleSize;
   font-style: normal;
   font-weight: 400;
   line-height: 1.16;
-  margin-bottom: 48rpx;
+  margin-bottom: $loginHeroFormGap;
   letter-spacing: 0;
 
   .welcome {
-    color: #333333;
-    margin: 30rpx 0 22rpx;
+    color: $loginHeadingColor;
+    margin: $loginHeroTopGap 0 $loginHeroLineGap;
   }
 
   .platname {
-    color: #1456f0;
+    color: $loginBrandColor;
     word-break: break-word;
   }
 }
 
-.config-btn {
-  font-size: 28rpx;
-  color: #1456f0;
-  white-space: nowrap;
-}
-
 .lang-select {
-  color: #666;
+  color: $selectColor;
+  font-size: $loginBodySize;
   min-width: 0;
+
+  :deep(.u-select__label) {
+    align-items: center;
+  }
+
+  :deep(.u-select__text) {
+    margin-right: 8rpx;
+    color: $selectColor;
+    font-family: 'PingFang SC';
+    font-size: $loginBodySize;
+    line-height: 40rpx;
+  }
 }
 
 .form-wrap {
@@ -515,15 +538,14 @@ onShow(() => {
   display: flex;
   width: 100%;
   max-width: 100%;
-  height: 86rpx;
+  height: $loginControlHeight;
   align-items: center;
-  gap: 12rpx;
   box-sizing: border-box;
-  border-radius: 8rpx;
-  background: #fbfdff;
+  border-radius: $loginControlRadius;
+  background: $loginFieldBgColor;
   justify-content: space-between;
   overflow: hidden;
-  margin-bottom: 24rpx;
+  margin-bottom: $loginControlGap;
 
   .flex1 {
     flex: 1;
@@ -532,51 +554,104 @@ onShow(() => {
     background: transparent;
   }
 
-  .select-preffix-icon {
-    width: 32rpx;
-    height: 32rpx;
-    flex: 0 0 32rpx;
-    position: relative;
-
-    .preffix-icon {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
+  :deep(.u-input) {
+    box-sizing: border-box;
+    border-radius: $loginControlRadius;
+    background: transparent;
   }
 
-  .select-suffix-icon {
-    width: 24rpx;
-    height: 24rpx;
-    flex: 0 0 24rpx;
-    position: relative;
+  :deep(.u-input__content__field-wrapper__field) {
+    height: $loginControlHeight;
+    color: $textColor;
+    font-family: 'PingFang SC';
+    font-size: $loginBodySize;
+    line-height: $loginControlHeight;
+    background: transparent;
+  }
 
-    .suffix-icon {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
+  :deep(.uni-input-input) {
+    background-color: transparent !important;
+  }
+
+  :deep(input:-webkit-autofill) {
+    box-shadow: inset 0 0 0 1000px $loginFieldBgColor !important;
+    transition: background-color 99999s ease-out 0s;
   }
 }
 
-.select-wrap {
-  padding: 0 36rpx 0 28rpx;
+.password-wrap {
+  margin-bottom: $loginPasswordToRememberGap;
+}
 
-  .service-picker {
-    flex: 1;
-    min-width: 0;
+.company-wrap {
+  padding: 0;
+}
+
+.company-picker {
+  width: 100%;
+  height: 100%;
+
+  :deep(.u-picker-data__trigger) {
+    width: 100%;
+    height: 100%;
   }
+}
+
+.company-picker--empty {
+  :deep(.u-picker-data__trigger__cover) {
+    pointer-events: none;
+  }
+}
+
+.company-trigger {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 $loginCompanyPaddingRight 0 $loginControlPaddingX;
+  display: flex;
+  align-items: center;
+}
+
+.company-prefix-icon {
+  width: 32rpx;
+  height: 32rpx;
+  flex: 0 0 32rpx;
+}
+
+.company-label {
+  flex: 1;
+  min-width: 0;
+  margin: 0 10rpx;
+  overflow: hidden;
+  color: $textColor;
+  font-family: 'PingFang SC';
+  font-size: $loginBodySize;
+  line-height: 40rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company-suffix-icon {
+  width: 24rpx;
+  height: 24rpx;
+  flex: 0 0 24rpx;
 }
 
 .login-btn {
-  height: 86rpx;
-  margin-bottom: 24rpx;
+  height: $loginControlHeight;
+  margin-bottom: $loginButtonToToolbarGap;
+  border-radius: $loginControlRadius;
+
+  :deep(.u-button__text) {
+    color: $uni-text-color-inverse;
+    font-family: 'PingFang SC';
+    font-size: 32rpx !important;
+    font-weight: 600;
+  }
 }
 
 .checkbox {
-  margin: 0 0 24rpx;
+  margin: 0 0 $loginRememberToButtonGap;
 
   :deep(.u-checkbox__icon-wrap) {
     box-sizing: border-box;
@@ -586,14 +661,20 @@ onShow(() => {
     border-width: 2rpx !important;
     border-style: solid !important;
   }
+
+  :deep(.u-checkbox__label-wrap text) {
+    color: $loginMutedTextColor !important;
+    font-family: 'PingFang SC';
+    font-size: $loginBodySize !important;
+    line-height: $loginBodySize !important;
+  }
 }
 
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 18rpx 24rpx;
-  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-height: 40rpx;
 }
 
 .tenant-dialog {
@@ -622,28 +703,12 @@ onShow(() => {
   }
 }
 
-@media screen and (max-width: 360px) {
-  .login {
-    padding-left: 32rpx;
-    padding-right: 32rpx;
-  }
-
-  .logo-text {
-    font-size: 42rpx;
-  }
-
-  .toolbar {
-    gap: 14rpx 18rpx;
-  }
-}
-
 .login--compact {
   padding-top: calc(148rpx + env(safe-area-inset-top));
   padding-bottom: calc(22rpx + env(safe-area-inset-bottom));
 
   .login-panel {
-    min-height: auto;
-    justify-content: flex-start;
+    justify-content: center;
   }
 
   .ai-icon-container {
@@ -684,7 +749,8 @@ onShow(() => {
   }
 }
 
-.login--tiny {
+.login--tiny,
+.login--keyboard {
   padding-left: 30rpx;
   padding-right: 30rpx;
   padding-top: calc(72rpx + env(safe-area-inset-top));
@@ -693,6 +759,7 @@ onShow(() => {
   .login-panel {
     min-height: auto;
     justify-content: flex-start;
+    padding-bottom: 0;
   }
 
   .ai-icon-container {
@@ -749,6 +816,7 @@ onShow(() => {
   .login-panel {
     min-height: auto;
     justify-content: flex-start;
+    padding-bottom: 0;
   }
 
   .ai-icon-container {

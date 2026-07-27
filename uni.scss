@@ -98,6 +98,34 @@ $statusTagProcessingBg: #f9f0ff;
 $statusTagProcessingText: #722ed1;
 $left-right-gap: 32rpx;
 
+/* 登录页：以 375×812 UI 稿为基准集中维护尺寸，避免页面内散落重复字面量。 */
+$loginBrandColor: #1456f0;
+$loginHeadingColor: #333333;
+$loginFieldBgColor: #fbfdff;
+$loginMutedTextColor: #888888;
+$loginPageSideSpace: 54rpx;
+$loginPageRightSpace: 56rpx;
+$loginPageTopSpace: 158rpx;
+$loginPageBottomSpace: 36rpx;
+$loginDecorTopSpace: 44rpx;
+$loginDecorRightSpace: 48rpx;
+$loginDecorSize: 114rpx;
+$loginLogoWidth: 91rpx;
+$loginLogoHeight: 88rpx;
+$loginTitleSize: 46rpx;
+$loginBodySize: 28rpx;
+$loginHeroTopGap: 38rpx;
+$loginHeroLineGap: 22rpx;
+$loginHeroFormGap: 65rpx;
+$loginControlHeight: 88rpx;
+$loginControlGap: 32rpx;
+$loginControlRadius: 8rpx;
+$loginControlPaddingX: 28rpx;
+$loginCompanyPaddingRight: 36rpx;
+$loginPasswordToRememberGap: 40rpx;
+$loginRememberToButtonGap: 38rpx;
+$loginButtonToToolbarGap: 40rpx;
+
 /* 公共日期选择器：集中维护弹层的尺寸和层级，页面不得复制这些值。 */
 $datePickerPopupRadius: 28rpx;
 $datePickerPanelPadding: 28rpx;
