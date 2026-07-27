@@ -276,11 +276,7 @@ const goBack = () => {
   uni.navigateBack()
 }
 
-onLoad(() => {
-  const pages = getCurrentPages()
-  const currentPage = pages[pages.length - 1]
-  const options = currentPage.options || {}
-
+onLoad((options = {}) => {
   if (options.nodeId) {
     currentNodeId.value = options.nodeId
   }

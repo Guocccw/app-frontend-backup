@@ -9,11 +9,12 @@ export function formatShortDate(timestamp) {
 
 export function formatNumber(value, digits = 1) {
   const number = Number(value);
-  if (!Number.isFinite(number)) return Number(0).toFixed(digits);
-  return number.toLocaleString('zh-CN', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits
-  });
+  const precision = Number.isInteger(digits) ? Math.min(Math.max(digits, 0), 20) : 1;
+  const fixedValue = (Number.isFinite(number) ? number : 0).toFixed(precision);
+  const [integerPart, decimalPart] = fixedValue.split('.');
+  // 部分手机 WebView 不支持 toLocaleString 的小数位选项，手动补零并添加千分位以保证跨端显示一致。
+  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return decimalPart === undefined ? formattedInteger : `${formattedInteger}.${decimalPart}`;
 }
 
 export function formatCompactNumber(value) {
