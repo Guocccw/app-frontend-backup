@@ -108,6 +108,18 @@ const FIXED_HOME_REPORT_LIST = [
     icon: '/static/image/home-report/report-5.png',
     nativePath: '/pages/report/production-report-demo',
   },
+  {
+    key: 'incoming-quality-report',
+    labelKey: 'system.incomingQualityReportTitle',
+    icon: '/static/image/home-report/report-4.png',
+    nativePath: '/pages/report/incoming-quality-report',
+  },
+  {
+    key: 'production-quality-report',
+    labelKey: 'system.productionQualityReportTitle',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/production-quality-report',
+  },
 ];
 
 const mapHomeReportItems = () =>
@@ -256,14 +268,14 @@ const loadDeskMenus = async () => {
       menuNo: 'appEquipmentLedger',
       label: t('system.homeFeatureEquipmentLedger'),
     },
-    {
-      menuNo: 'appEquipmentCockpit',
-      label: t('system.homeFeatureDeviceCockpit'),
-    },
-    {
-      menuNo: 'appSafetyCockpit',
-      label: t('system.homeFeatureSafetyCockpit'),
-    },
+    // {
+    //   menuNo: 'appEquipmentCockpit',
+    //   label: t('system.homeFeatureDeviceCockpit'),
+    // },
+    // {
+    //   menuNo: 'appSafetyCockpit',
+    //   label: t('system.homeFeatureSafetyCockpit'),
+    // },
     // TODO(test): 设备巡检快捷入口，验证完成后删除
     {
       menuNo: 'appEquipmentInspectionTask',

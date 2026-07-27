@@ -43,6 +43,14 @@
       "style": {}
     },
     {
+      "path": "pages/cockpit/cockpit-equipment",
+      "style": {}
+    },
+    {
+      "path": "pages/cockpit/cockpit-safe",
+      "style": {}
+    },
+    {
       "path": "pages/cockpit/cockpit-frame",
       "style": {
         "disableScroll": true
@@ -117,20 +125,6 @@
     },
     {
       "path": "pages/device-ledger/device-info",
-      "style": {
-        "navigationBarTitleText": "",
-        "disableScroll": true
-      }
-    },
-    {
-      "path": "pages/device-ledger/equipment-cockpit",
-      "style": {
-        "navigationBarTitleText": "",
-        "disableScroll": true
-      }
-    },
-    {
-      "path": "pages/safe-cockpit/safe-cockpit",
       "style": {
         "navigationBarTitleText": "",
         "disableScroll": true
@@ -404,6 +398,20 @@
       "path": "pages/report/production-report-demo",
       "style": {
         "navigationBarTitleText": "生料工序指标",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/report/incoming-quality-report",
+      "style": {
+        "navigationBarTitleText": "进厂品质报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/report/production-quality-report",
+      "style": {
+        "navigationBarTitleText": "生产品质报表",
         "navigationStyle": "default"
       }
     },

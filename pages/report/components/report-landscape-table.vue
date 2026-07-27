@@ -31,11 +31,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // 表尾行：页面 util 对齐后的 [{ key, cells:[{ text, colspan?, rowspan?, align? }] }]
+  footerRows: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const tableConfig = computed(() => buildTableColumnConfig(props.columns));
-
-const childCols = computed(() => tableConfig.value.childCols);
 
 // 嵌套 dataSource 展平；扁平行则原样
 const bodyPack = computed(() => buildTableBodyRows(props.dataSource));
@@ -62,41 +65,25 @@ const getBodyCellRowspan = (row, col) => {
 </script>
 
 <template>
-  <view class="table-layer">
+  <view class="table-layer" :class="{ 'is-ios': isIos }">
     <table border="0" cellspacing="0" cellpadding="0" :width="tableConfig.width">
       <thead>
-        <tr>
-          <!-- :rowspan="col.children ? 1 : 2" -->
-         <!-- 存在第二行表头（子表头）时（columns只要有1个children有值），无 children 的顶层列（如「时间」）rowspan=2；有 children 的为 1 -->
-           <th
-            v-for="(col, index) in columns"
-            :key="col.name || col.title || index"
-            :rowspan="childCols.length && !col.children ? 2 : 1"
-            :colspan="col.children ? col.children.length : 1"
-            :width="col.width"
-            :align="col.align || 'right'"
-            :class="{
-              'first-col': index === 0,
-              'android-border': !isIos,
-              'ios-border': isIos,
-            }"
-          >
-            {{ col.title }}
-          </th>
-        </tr>
-        <!-- 第二行表头：渲染各分组 children 展平后的子列标题 -->
-        <tr v-if="childCols.length">
+        <!-- headerRows：按 children 深度生成的多级表头（含 rowspan/colspan） -->
+        <tr v-for="(row, rowIndex) in tableConfig.headerRows" :key="rowIndex">
           <th
-            v-for="col in childCols"
-            :key="col.name"
-            :width="col.width"
-            :align="col.align || 'right'"
+            v-for="(cell, cellIndex) in row"
+            :key="cell.name || `${rowIndex}-${cellIndex}`"
+            :rowspan="cell.rowspan"
+            :colspan="cell.colspan"
+            :width="cell.width"
+            :align="cell.align || 'right'"
             :class="{
+              'first-col': rowIndex === 0 && cellIndex === 0,
               'android-border': !isIos,
               'ios-border': isIos,
             }"
           >
-            {{ col.title }}
+            {{ cell.title }}
           </th>
         </tr>
       </thead>
@@ -120,6 +107,23 @@ const getBodyCellRowspan = (row, col) => {
               {{ formatCellValue(data, col) }}
             </td>
           </template>
+        </tr>
+        <!-- 表尾：页面已对齐的 cells；勿加 first-col sticky，避免 colspan 被撑满 -->
+        <tr v-for="(row, rowIndex) in footerRows" :key="row.key || rowIndex">
+          <td
+            v-for="(cell, cellIndex) in row.cells || []"
+            :key="`${row.key || rowIndex}-${cellIndex}`"
+            :colspan="cell.colspan || 1"
+            :rowspan="cell.rowspan || 1"
+            :align="cell.align || 'right'"
+            :class="{
+              'android-border': !isIos,
+              'ios-border': isIos,
+              isTotal: true,
+            }"
+          >
+            {{ cell.text }}
+          </td>
         </tr>
       </tbody>
     </table>

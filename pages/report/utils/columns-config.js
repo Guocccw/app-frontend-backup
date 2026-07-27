@@ -8,7 +8,7 @@
  * - title  表头展示文案
  * - width  列宽（数字，缺省按工具内默认）
  * - align  对齐，缺省 right；首列等常用 left
- * - children 有则双层表头：父级只写 title（可 align），子项为叶子列；父级不要写 merge
+ * - children 可多层嵌套：有几层就生成几级表头；仅叶子写 name；父级不要写 merge
  * - merge  控制tbody是否为合并行，为true表示该列在tbody需要合并行；
  * - type   如 'rate' 时展示追加 %（见 formatCellValue），后期可以弄一套映射
  * - hidePercent  type 为 rate 时为 true 则不加 %
@@ -91,3 +91,178 @@ export const INSPECTION_REPORT_COLUMNS = [
     ],
   },
 ];
+
+/** 进厂品质：左侧固定列（样品号等 merge 字段挂父节点） */
+export const INCOMING_QUALITY_FIXED_COLUMNS = [
+  { name: 'inspectStatus', title: '检验状态', width: 90, align: 'left', merge: true },
+  { name: 'inTime', title: '进厂时间', width: 120, merge: true },
+  { name: 'outTime', title: '出厂时间', width: 120, merge: true },
+  { name: 'sampleNo', title: '样品编号', width: 90, align: 'left', merge: true },
+  { name: 'materialName', title: '材料名称', width: 90, align: 'left', merge: true },
+  { name: 'supplier', title: '供应商', width: 100, align: 'left' },
+  { name: 'transportNo', title: '运输编号', width: 100, align: 'left' },
+  { name: 'netWeight', title: '净重', width: 70 },
+  { name: 'deductWeight', title: '扣重', width: 70 },
+  { name: 'finalWeight', title: '最终重量', width: 80 },
+];
+
+/** 样品类型对应的右侧三级品质列（mock，正式由接口替换整段） */
+export const INCOMING_QUALITY_DYNAMIC_COLUMNS = {
+  coal: [
+    {
+      title: '品质指标',
+      align: 'center',
+      children: [
+        {
+          title: '水分',
+          align: 'center',
+          children: [
+            { name: 'mad', title: 'Mad', width: 70 },
+            { name: 'mar', title: 'Mar', width: 70 },
+          ],
+        },
+        {
+          title: '灰分',
+          align: 'center',
+          children: [
+            { name: 'ad', title: 'Ad', width: 70 },
+            { name: 'aar', title: 'Aar', width: 70 },
+          ],
+        },
+        {
+          title: '硫分',
+          align: 'center',
+          children: [
+            { name: 'std', title: 'St,d', width: 70 },
+            { name: 'star', title: 'St,ar', width: 70 },
+          ],
+        },
+      ],
+    },
+  ],
+  limestone: [
+    {
+      title: '品质指标',
+      align: 'center',
+      children: [
+        {
+          title: '化学成分',
+          align: 'center',
+          children: [
+            { name: 'cao', title: 'CaO', width: 70 },
+            { name: 'sio2', title: 'SiO2', width: 70 },
+            { name: 'fe2o3', title: 'Fe2O3', width: 70 },
+          ],
+        },
+        {
+          title: '其他',
+          align: 'center',
+          children: [
+            { name: 'loss', title: '烧失量', width: 80 },
+            { name: 'moisture', title: '水分', width: 70 },
+          ],
+        },
+      ],
+    },
+  ],
+  gypsum: [
+    {
+      title: '品质指标',
+      align: 'center',
+      children: [
+        {
+          title: '成分',
+          align: 'center',
+          children: [
+            { name: 'so3', title: 'SO3', width: 70 },
+            { name: 'h2o', title: '结晶水', width: 80 },
+            { name: 'cl', title: 'Cl', width: 70 },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** 固定列 + 样品类型动态列 */
+export function buildIncomingQualityColumns(sampleType) {
+  const dynamic = INCOMING_QUALITY_DYNAMIC_COLUMNS[sampleType] || INCOMING_QUALITY_DYNAMIC_COLUMNS.coal;
+  return [...INCOMING_QUALITY_FIXED_COLUMNS, ...dynamic];
+}
+
+/** 生产品质：左侧 6 叶（表尾空白 4 + 标签 2）+ 右侧动态项目 */
+export const PRODUCTION_QUALITY_FIXED_COLUMNS = [
+  { name: 'lineName', title: '产线', width: 90, align: 'left', merge: true },
+  { name: 'shiftName', title: '班次', width: 70, merge: true },
+  { name: 'productName', title: '品种', width: 90, align: 'left', merge: true },
+  { name: 'sampleNo', title: '样品编号', width: 90, align: 'left', merge: true },
+  { name: 'inspectTime', title: '检验时间', width: 120 },
+  { name: 'inspector', title: '检验人', width: 80, align: 'left' },
+];
+
+/** 生产品质动态三级列（mock，正式由接口替换） */
+export const PRODUCTION_QUALITY_DYNAMIC_COLUMNS = {
+  clinker: [
+    {
+      title: '大标题',
+      align: 'center',
+      children: [
+        {
+          title: '小标题1',
+          align: 'center',
+          children: [
+            { name: 'item1', title: '项目1', width: 70 },
+            { name: 'item2', title: '项目2', width: 70 },
+          ],
+        },
+        {
+          title: '小标题2',
+          align: 'center',
+          children: [
+            { name: 'item3', title: '项目3', width: 70 },
+            { name: 'item4', title: '项目4', width: 70 },
+          ],
+        },
+        {
+          title: '小标题3',
+          align: 'center',
+          children: [
+            { name: 'item5', title: '项目5', width: 70 },
+            { name: 'item6', title: '项目6', width: 70 },
+          ],
+        },
+      ],
+    },
+  ],
+  cement: [
+    {
+      title: '大标题',
+      align: 'center',
+      children: [
+        {
+          title: '强度',
+          align: 'center',
+          children: [
+            { name: 'item1', title: '3d抗压', width: 80 },
+            { name: 'item2', title: '28d抗压', width: 80 },
+          ],
+        },
+        {
+          title: '其它',
+          align: 'center',
+          children: [
+            { name: 'item3', title: '细度', width: 70 },
+            { name: 'item4', title: '比表', width: 70 },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export function buildProductionQualityColumns(productType) {
+  const dynamic =
+    PRODUCTION_QUALITY_DYNAMIC_COLUMNS[productType] ||
+    PRODUCTION_QUALITY_DYNAMIC_COLUMNS.clinker;
+  return [...PRODUCTION_QUALITY_FIXED_COLUMNS, ...dynamic];
+}

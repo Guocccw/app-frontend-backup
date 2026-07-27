@@ -13,10 +13,10 @@
 
 /** Demo：粒度 + 区间 + 快捷预设（正式页按需裁剪） */
 export const INSPECTION_REPORT_SEARCH_CONFIG = {
-    datePicker: {
-    key: 'day',
-    default: '2026-07-24',
-  },
+  //   datePicker: {
+  //   key: 'day',
+  //   default: '2026-07-24',
+  // },
   grain: {            
     key: 'timeGrain',
     default: 'day',
@@ -30,6 +30,26 @@ export const INSPECTION_REPORT_SEARCH_CONFIG = {
   presets: {
     key: 'datePreset',
     default: '',
+  },
+};
+
+/** 进厂品质：进厂日期区间（样品类型走 #fields） */
+export const INCOMING_QUALITY_SEARCH_CONFIG = {
+  dateRange: {
+    startKey: 'startDate',
+    endKey: 'endDate',
+    defaultStart: '2026-06-01',
+    defaultEnd: '2026-07-15',
+  },
+};
+
+/** 生产品质：检验日期区间（品种走 #fields） */
+export const PRODUCTION_QUALITY_SEARCH_CONFIG = {
+  dateRange: {
+    startKey: 'startDate',
+    endKey: 'endDate',
+    defaultStart: '2026-06-01',
+    defaultEnd: '2026-07-15',
   },
 };
 
