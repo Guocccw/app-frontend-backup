@@ -1,13 +1,13 @@
 <template>
-  <scan-action-shell title="快速巡检" :loading="deviceLoading || pageLoading">
+  <scan-action-shell :title="$t('mine.quickInspection')" :loading="deviceLoading || pageLoading">
     <template #device>
       <scan-device-card :title="deviceTitle" :model="device.model" :image-url="device.imageUrl"
         :status-text="runningStatusText" :status-class="runningStatusClass" />
     </template>
 
-    <scan-section-head title="巡检项目" />
+    <scan-section-head :title="$t('mine.inspectionItems')" />
 
-    <view v-if="!tasks.length" class="empty-card">没有可执行的巡检任务！</view>
+    <view v-if="!tasks.length" class="empty-card">{{ $t('mine.noExecutableInspectionTask') }}</view>
 
     <view v-for="(task, taskIndex) in tasks" :key="task.localKey || task.id" class="inspection-card">
             <view class="item-head">
@@ -39,7 +39,7 @@
                     <u-icon name="reload" size="28rpx" color="#1677ff" />
                   </view>
                   <input v-else-if="isManualEntryItem(item)" class="row-input" :type="isNumberInput(item) ? 'digit' : 'text'"
-                    :value="item.patrolValue || ''" placeholder="点击输入" placeholder-class="row-input-placeholder"
+                    :value="item.patrolValue || ''" :placeholder="$t('mine.tapToInput')" placeholder-class="row-input-placeholder"
                     @input="onItemInput(item, $event)" @blur="formatItemInput(item)" />
                   <view v-if="showMeasureButton(item)" class="measure-btn" @tap.stop="openMeasureAction(item)">
                     <text class="measure-btn-text">{{ getMeasureButtonText(item) }}</text>
@@ -53,16 +53,16 @@
                 <view class="bug-head">
                   <view class="bug-title">
                     <text class="red-dot" />
-                    <text class="bug-title-text">隐患信息</text>
+                    <text class="bug-title-text">{{ $t('mine.hazardInfo') }}</text>
                   </view>
                   <view class="treated-row" @tap="toggleTreated(item)">
                     <view class="treated-check" :class="{ 'treated-check--active': item.submitStatus === 'TREATED' }">
                       <u-icon v-if="item.submitStatus === 'TREATED'" name="checkbox-mark" size="24rpx" color="#ffffff" />
                     </view>
-                    <text class="treated-text">现场已处理</text>
+                    <text class="treated-text">{{ $t('mine.treatedOnSite') }}</text>
                   </view>
                 </view>
-                <textarea v-model="item.treatDesc" class="bug-textarea" placeholder="请输入完工说明"
+                <textarea v-model="item.treatDesc" class="bug-textarea" :placeholder="$t('mine.completeDescPlaceholder')"
                   placeholder-class="bug-placeholder" maxlength="200" :show-confirm-bar="false" :auto-height="false"
                   @input="saveLocalTasks" />
                 <view v-if="item.localAudio?.url || getItemPhotoList(item).length" class="bug-media">
@@ -86,12 +86,12 @@
                 <view class="media-actions">
                   <view v-if="getItemPhotoList(item).length < 3" class="media-btn" @tap="chooseItemImage(taskIndex, itemIndex)">
                     <u-icon name="camera-fill" size="30rpx" color="#1677ff" />
-                    <text class="media-text">上传照片</text>
+                    <text class="media-text">{{ $t('mine.uploadPhoto') }}</text>
                   </view>
                   <view v-if="!item.localAudio?.url" class="media-btn" @touchstart.stop.prevent="onAudioPressStart(item)"
                     @touchend.stop.prevent="onAudioPressEnd" @touchcancel.stop.prevent="onAudioPressCancel">
                     <u-icon name="mic" size="30rpx" color="#1677ff" />
-                    <text class="media-text">{{ isRecording && recordingItem === item ? '录音中' : '语音录入' }}</text>
+                    <text class="media-text">{{ isRecording && recordingItem === item ? $t('mine.recording') : $t('common.voiceInputTitle') }}</text>
                   </view>
                 </view>
               </view>
@@ -102,7 +102,7 @@
       <view v-if="waveVisible" class="wave-mask" @tap="closeWave">
         <view class="wave-panel" @tap.stop>
           <view class="wave-head">
-            <text class="wave-title">振动图表</text>
+            <text class="wave-title">{{ $t('mine.vibrationChart') }}</text>
             <view class="wave-close" @tap="closeWave">
               <u-icon name="close" size="28rpx" color="#333333" />
             </view>
@@ -115,13 +115,14 @@
     </template>
 
     <template #footer>
-      <scan-submit-bar :text="submitting ? '提交中...' : '提交'" :disabled="submitting" @submit="submitInspection" />
+      <scan-submit-bar :text="submitting ? $t('mine.scanSubmitting') : $t('common.submit')" :disabled="submitting" @submit="submitInspection" />
     </template>
   </scan-action-shell>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils/bug-report-audio.js';
@@ -138,6 +139,8 @@ import {
   unwrapData,
   useScanDevice,
 } from './utils/scan-device.js';
+
+const { t } = useI18n();
 
 const LOCAL_KEY = 'localPatrolItems';
 const SCAN_RESULT_PATROL_REFRESH_KEY = 'scanResultPatrolNeedRefresh';
@@ -200,12 +203,12 @@ async function loadTasks() {
     const res = await API.patrol.getEqtPatrolSchemes(device.id);
     tasks.value = normalizeSchemes(unwrapData(res));
     if (!tasks.value.length) {
-      toastAndBack('没有可执行的巡检任务！');
+      toastAndBack(t('mine.noExecutableInspectionTask'));
       return;
     }
     fetchInitialOpcValues();
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || '巡检项目加载失败', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('mine.inspectionLoadFailed'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -234,7 +237,7 @@ function normalizeRows(data) {
 
 function buildRapidTask(scheme, schemeIndex, localMap) {
   const schemeId = pickFirst(scheme, ['id', 'schemeId']) || `scheme-${schemeIndex}`;
-  const schemeName = pickFirst(scheme, ['name', 'schemeName']) || '巡检方案';
+  const schemeName = pickFirst(scheme, ['name', 'schemeName']) || t('mine.schemeFallback');
   const items = scheme.schemeItemList || scheme.patrolSchemeItemList || scheme.itemList || [];
   const tmpId = Date.now() + schemeIndex * 1000;
   const task = {
@@ -364,9 +367,9 @@ function showMeasureButton(item) {
 }
 
 function getMeasureButtonText(item) {
-  if (isTemperatureItem(item)) return isS60.value ? '热像' : '获取';
-  if (isVibrationItem(item)) return item.vibra ? '更多' : '获取';
-  return '获取';
+  if (isTemperatureItem(item)) return isS60.value ? t('mine.measureThermal') : t('mine.measureFetch');
+  if (isVibrationItem(item)) return item.vibra ? t('mine.measureMore') : t('mine.measureFetch');
+  return t('mine.measureFetch');
 }
 
 function getValueMethod(item) {
@@ -392,7 +395,7 @@ function getOptionLabel(option) {
 function openSelectItem(item) {
   const options = getSelectOptions(item);
   if (!options.length) {
-    uni.showToast({ title: '无可选项', icon: 'none' });
+    uni.showToast({ title: t('mine.noOptions'), icon: 'none' });
     return;
   }
   uni.showActionSheet({
@@ -457,7 +460,7 @@ async function readBluetoothTemperature(item) {
     ['getTemperature', 'measure', 'startMeasure', 'read'],
     item
   );
-  applyMeasureValue(item, value, '蓝牙测温不可用');
+  applyMeasureValue(item, value, t('mine.bluetoothTempUnavailable'));
 }
 
 async function readThermalTemperature(item) {
@@ -466,7 +469,7 @@ async function readThermalTemperature(item) {
     ['getTemperature', 'measure', 'captureTemperature', 'read'],
     item
   );
-  applyMeasureValue(item, value, '热成像测温不可用');
+  applyMeasureValue(item, value, t('mine.thermalTempUnavailable'));
 }
 
 async function readVibrationValue(item) {
@@ -479,7 +482,7 @@ async function readVibrationValue(item) {
   const directValue = resolveMeasureValue(result);
   const value = hasValue(directValue) ? directValue : series.find(hasValue);
   if (!hasValue(value)) {
-    uni.showToast({ title: '测振不可用', icon: 'none' });
+    uni.showToast({ title: t('mine.vibrationUnavailable'), icon: 'none' });
     return;
   }
   item.vibra = result || { value };
@@ -571,7 +574,7 @@ async function fetchItemValue(item, silent = false) {
   const paramId = getFactoryObjParamId(item);
   if (!paramId) {
     if (!silent) {
-      uni.showToast({ title: '未绑定采集参数', icon: 'none' });
+      uni.showToast({ title: t('mine.opcParamNotBound'), icon: 'none' });
     }
     return;
   }
@@ -585,7 +588,7 @@ async function fetchItemValue(item, silent = false) {
     }
   } catch (error) {
     if (!silent) {
-      uni.showToast({ title: '实时值获取失败', icon: 'none' });
+      uni.showToast({ title: t('mine.realtimeFetchFailed'), icon: 'none' });
     }
   }
 }
@@ -791,11 +794,11 @@ function closeWave() {
 async function submitInspection() {
   if (submitting.value) return;
   if (!device.id) {
-    uni.showToast({ title: '设备信息缺失', icon: 'none' });
+    uni.showToast({ title: t('mine.deviceInfoMissing'), icon: 'none' });
     return;
   }
   if (!tasks.value.length) {
-    uni.showToast({ title: '没有可提交的巡检项目', icon: 'none' });
+    uni.showToast({ title: t('mine.noSubmittableInspectionItem'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -828,8 +831,8 @@ async function submitInspection() {
     const errorMessage = errorMessages.find(Boolean);
     uni.showToast({
       title: errorMessage || (okNum > 0
-        ? `${okNum}条任务提交成功，${failedTasks.length}条提交失败`
-        : '提交失败，请稍后重试'),
+        ? t('mine.submitResult', { ok: okNum, fail: failedTasks.length })
+        : t('mine.submitRetry')),
       icon: 'none',
       duration: errorMessage ? 5000 : 3000,
     });
@@ -838,7 +841,7 @@ async function submitInspection() {
   allowSaveDraft = false;
   clearLocalTasks();
   markScanResultPatrolNeedRefresh();
-  uni.showToast({ title: '提交成功', icon: 'success' });
+  uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
   setTimeout(() => uni.navigateBack(), 500);
 }
 
@@ -853,7 +856,7 @@ function markScanResultPatrolNeedRefresh() {
 function validateTask(task) {
   for (let i = 0; i < task.taskItemList.length; i += 1) {
     const item = task.taskItemList[i];
-    if (!hasValue(item.patrolValue)) return `请填写${getItemTitle(item)}`;
+    if (!hasValue(item.patrolValue)) return t('mine.fillItem', { title: getItemTitle(item) });
   }
   return '';
 }
@@ -922,8 +925,8 @@ async function uploadItemMedia(item) {
   const res = await API.patrol.uploadPatrolTaskAttachment({
     files: buildUploadFiles(paths),
     formData: {
-      name: '附件包',
-      filename: '附件包',
+      name: t('mine.attachmentPack'),
+      filename: t('mine.attachmentPack'),
     },
   });
   const attachments = normalizeUploadAttachments(res, paths);
@@ -1015,20 +1018,20 @@ function hasValue(value) {
 }
 
 function getItemTitle(item) {
-  return [item.position, item.patrolItem?.name || item.patrolItem?.itemName || '巡检项'].filter(Boolean).join(' ');
+  return [item.position, item.patrolItem?.name || item.patrolItem?.itemName || t('mine.inspectionItemFallback')].filter(Boolean).join(' ');
 }
 
 function displayPatrolValue(item) {
   if (hasValue(item.patrolValue)) return item.patrolValue;
-  if (isSelectItem(item)) return '点击选择';
-  if (getValueMethod(item) === 'OPC') return '点击获取';
-  return '点击输入';
+  if (isSelectItem(item)) return t('mine.tapToSelect');
+  if (getValueMethod(item) === 'OPC') return t('mine.tapToFetch');
+  return t('mine.tapToInput');
 }
 
 function getDecideText(decide) {
-  if (decide === 'NORMAL') return '正常';
-  if (decide === 'LIGHT') return '异常';
-  if (decide === 'SERIVAL') return '严重';
+  if (decide === 'NORMAL') return t('common.normal');
+  if (decide === 'LIGHT') return t('common.abnormal');
+  if (decide === 'SERIVAL') return t('mine.decideSevere');
   return '';
 }
 

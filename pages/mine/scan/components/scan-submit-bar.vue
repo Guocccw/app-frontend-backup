@@ -1,7 +1,7 @@
 <template>
   <view class="bottom-bar">
     <button class="submit-btn" :disabled="disabled" hover-class="submit-btn--hover" @tap="$emit('submit')">
-      {{ text }}
+      {{ text || $t('common.submit') }}
     </button>
   </view>
 </template>
@@ -10,7 +10,7 @@
 defineProps({
   text: {
     type: String,
-    default: '提交',
+    default: '',
   },
   disabled: {
     type: Boolean,

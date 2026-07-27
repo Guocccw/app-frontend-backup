@@ -62,7 +62,7 @@ export function isReportCategoryTreeNode(node) {
   }
   // 后端树节点 id 不一定带 REPORT，但展示名常为「报表中心」
   const name = String(node.name || node.data?.menuName || '').trim();
-  if (name.includes('报表中心')) {
+  if (name.includes('报表中心')) { // i18n-skip
     return true;
   }
   return false;

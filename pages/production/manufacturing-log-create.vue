@@ -100,7 +100,7 @@ const SHIFT_RECORD_TYPE = {
   lastModifiedDate: 1765329377000,
   orgId: '604034056782368769',
   shiftRecordSetId: '1205442033209069568',
-  name: '记事',
+  name: t('system.manufacturingLogRecordTypeNote'),
 };
 
 // 派生状态

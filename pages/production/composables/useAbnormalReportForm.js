@@ -136,7 +136,8 @@ export function useAbnormalReportForm() {
     ]);
     if (!spec) return '';
     const firstLine = String(spec).split(/\r?\n/).find(line => line.trim()) || '';
-    return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
+    const specLabel = t('system.abnormalReportSpec');
+    return firstLine.startsWith(specLabel) ? firstLine : t('system.abnormalReportSpecLine', { value: firstLine });
   };
 
   /** 从隐患记录中归一化设备信息，保证后续提交和展示使用统一结构。 */

@@ -1,5 +1,5 @@
 <template>
-  <scan-action-shell title="快速报修" :loading="deviceLoading">
+  <scan-action-shell :title="$t('mine.quickRepair')" :loading="deviceLoading">
     <template #device>
       <scan-device-card
         :title="deviceTitle"
@@ -10,7 +10,7 @@
       />
     </template>
 
-    <scan-section-head title="报修项目" />
+    <scan-section-head :title="$t('mine.repairItems')" />
     <scan-complete-card
       v-model="completeDesc"
       :photos="photos"
@@ -21,13 +21,14 @@
     />
 
     <template #footer>
-      <scan-submit-bar :text="submitting ? '提交中...' : '提交'" :disabled="submitting" @submit="submitRepair" />
+      <scan-submit-bar :text="submitting ? $t('mine.scanSubmitting') : $t('common.submit')" :disabled="submitting" @submit="submitRepair" />
     </template>
   </scan-action-shell>
 </template>
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import ScanActionShell from './components/scan-action-shell.vue';
 import ScanCompleteCard from './components/scan-complete-card.vue';
@@ -41,6 +42,8 @@ import {
   useScanPhotos,
   useScanDevice,
 } from './utils/scan-device.js';
+
+const { t } = useI18n();
 
 const {
   loading: deviceLoading,
@@ -68,11 +71,11 @@ async function submitRepair() {
   if (submitting.value) return;
   const description = completeDesc.value.trim();
   if (!device.id) {
-    uni.showToast({ title: '设备信息缺失', icon: 'none' });
+    uni.showToast({ title: t('mine.deviceInfoMissing'), icon: 'none' });
     return;
   }
   if (!description) {
-    uni.showToast({ title: '隐患说明不能为空', icon: 'none' });
+    uni.showToast({ title: t('mine.hazardDescRequired'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -97,10 +100,10 @@ async function submitRepair() {
       },
     });
     uni.setStorageSync('hiddenDangerListNeedRefresh', true);
-    uni.showToast({ title: '提交成功', icon: 'success' });
+    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || '提交失败', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('common.submitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

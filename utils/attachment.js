@@ -270,7 +270,7 @@ function openKkfilePreview(kkUrl, title) {
       uni.removeStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY);
       const failMsg = resolveAttachmentMessage(
         'device.detail.docOpenFail',
-        '无法打开文档'
+        $t('device.detail.docOpenFail')
       );
       uni.showToast({ title: failMsg, icon: 'none' });
     },
@@ -285,7 +285,7 @@ function openOssVideoPreview(no, title) {
     fail: () => {
       const failMsg = resolveAttachmentMessage(
         'device.detail.videoOpenFail',
-        '无法打开视频'
+        $t('device.detail.videoOpenFail')
       );
       uni.showToast({ title: failMsg, icon: 'none' });
     },
@@ -300,15 +300,15 @@ function openOssVideoPreview(no, title) {
 export function downloadOssAttachment({ no, name }) {
   const failMsg = resolveAttachmentMessage(
     'device.detail.docDownloadFail',
-    '下载失败'
+    $t('device.detail.docDownloadFail')
   );
   const successMsg = resolveAttachmentMessage(
     'device.detail.docDownloadSuccess',
-    '下载成功'
+    $t('device.detail.docDownloadSuccess')
   );
   const loadingMsg = resolveAttachmentMessage(
     'device.detail.docDownloading',
-    '下载中...'
+    $t('device.detail.docDownloading')
   );
 
   return new Promise(resolve => {
@@ -411,11 +411,11 @@ function showDownloadSuccessToast(title) {
 export function previewOssAttachment({ no, type, name }) {
   const failMsg = resolveAttachmentMessage(
     'device.detail.docOpenFail',
-    '无法打开文档'
+    $t('device.detail.docOpenFail')
   );
   const unsupportedMsg = resolveAttachmentMessage(
     'device.detail.docPreviewUnsupported',
-    '暂不支持预览'
+    $t('device.detail.docPreviewUnsupported')
   );
 
   const showFail = () => uni.showToast({ title: failMsg, icon: 'none' });

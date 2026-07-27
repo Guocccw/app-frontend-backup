@@ -31,8 +31,11 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { OSS_FILE_PREVIEW_STORAGE_KEY } from '@/utils/attachment.js';
 import { getEffectiveStatusBarHeight } from '@/utils/status-bar-height';
+
+const { t } = useI18n();
 
 /** 与 custom-nav-bar 内容区高度 44px 一致 */
 const NAV_BODY_HEIGHT_PX = 44;
@@ -101,7 +104,7 @@ onLoad(() => {
   const payload = uni.getStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY);
   uni.removeStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY);
   if (payload && typeof payload === 'object' && payload.url) {
-    pageTitle.value = payload.title || '文档预览';
+    pageTitle.value = payload.title || t('common.ossFilePreviewTitle');
     previewUrl.value = payload.url;
   }
 });

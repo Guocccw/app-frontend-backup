@@ -21,11 +21,11 @@ export const getDashboardDetailDemo = async (params = {}) => {
   await sleep(280);
   const dashboardId = params.dashboardId;
   if (!dashboardId) {
-    throw new Error('dashboardId不能为空');
+    throw new Error('dashboardId不能为空'); // i18n-skip 参数校验，面向开发者
   }
   const detail = DASHBOARD_DETAIL_DEMO[dashboardId];
   if (!detail) {
-    throw new Error('未找到对应驾驶舱详情数据');
+    throw new Error('未找到对应驾驶舱详情数据'); // i18n-skip demo 数据缺失错误
   }
   return {
     code: 200,

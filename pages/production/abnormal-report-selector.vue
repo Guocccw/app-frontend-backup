@@ -150,7 +150,8 @@ const formatSpec = item => {
   ]);
   if (!spec) return '';
   const firstLine = String(spec).split(/\r?\n/).find(line => line.trim()) || '';
-  return firstLine.startsWith('规格') ? firstLine : `规格：${firstLine}`;
+  const specLabel = t('system.abnormalReportSpec');
+  return firstLine.startsWith(specLabel) ? firstLine : t('system.abnormalReportSpecLine', { value: firstLine });
 };
 
 /** 根据选择类型构造统一列表项结构，便于模板复用。 */

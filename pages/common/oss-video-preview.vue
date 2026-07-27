@@ -19,7 +19,7 @@
         enable-play-gesture
       />
       <view v-else class="oss-video-empty">
-        <u-empty mode="data" text="无法加载视频" />
+        <u-empty mode="data" :text="$t('common.ossVideoLoadFail')" />
       </view>
     </view>
   </view>
@@ -27,7 +27,10 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { buildOssPreviewAttUrl } from '@/utils/attachment.js';
+
+const { t } = useI18n();
 
 const pageTitle = ref('');
 const videoUrl = ref('');
@@ -46,7 +49,7 @@ function goBack() {
 }
 
 onLoad(options => {
-  pageTitle.value = safeDecode(options?.title) || '视频预览';
+  pageTitle.value = safeDecode(options?.title) || t('common.ossVideoPreviewTitle');
   const no = safeDecode(options?.no);
   videoUrl.value = buildOssPreviewAttUrl(no);
 });
