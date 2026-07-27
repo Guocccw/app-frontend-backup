@@ -58,6 +58,14 @@
         "navigationBarTitleText": "更换密码"
       }
     },
+
+    {
+      "path": "pages/login/server-config",
+      "style": {
+        "navigationBarTitleText": "服务器设置",
+        "disableScroll": true
+      }
+    },
     {
       "path": "pages/home/function-list",
       "style": {

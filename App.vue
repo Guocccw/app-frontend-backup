@@ -16,7 +16,6 @@ import { HARMONY_APP_GALLERY_URL, openHarmonyAppStore } from '@/utils/harmony-ap
 // #endif
 import { needAuth, hasToken, hasServerConfig } from './router/permission'
 import { useConfigStore } from '@/stores/config'
-import { applyFixedProductionConfigToConfigStore } from '@/utils/server-config'
 import { userInfoStore } from '@/stores/user'
 import { scheduleTabBarLocaleSync } from '@/locale'
 import { syncStatusBarHeightCssVar } from '@/utils/status-bar-height'
@@ -108,15 +107,27 @@ function __disableNfcForegroundDispatch() {
 // #endif
 
 /**
- * App 启动时写入固定外网服务地址。
- * iOS 上架包不再读取历史内网服务器配置，避免覆盖安装后请求走错环境。
+ * App 启动时将已选服务器配置同步到 configStore
+ * 解决：非登录页（首页、App.vue 版本检查等）发起请求时 configStore.fullBaseUrl 为空的问题
  */
-function syncFixedServiceToConfigStore() {
+function syncSelectedServiceToConfigStore() {
   try {
     const configStore = useConfigStore()
-    applyFixedProductionConfigToConfigStore(configStore)
+    // 如果 configStore 已有值，无需重复同步
+    if (configStore.fullBaseUrl) return
+
+    const raw = uni.getStorageSync('login_selected_service_config_item')
+    if (!raw) return
+    const item = typeof raw === 'string' ? JSON.parse(raw) : raw
+    if (item?.serverIp && item?.serverPort) {
+      configStore.updateServerConfig(item.serverIp, item.serverPort)
+      console.log('[App] 已同步服务器配置到 configStore:', `${item.serverIp}:${item.serverPort}`)
+    } else if (item?.ip) {
+      configStore.updateBaseUrl(item.ip)
+      console.log('[App] 已同步服务器地址到 configStore:', item.ip)
+    }
   } catch (e) {
-    console.error('[App] 同步固定外网服务器配置失败:', e)
+    console.error('[App] 同步服务器配置失败:', e)
   }
 }
 
@@ -165,7 +176,7 @@ export default {
     scheduleTabBarLocaleSync()
     registerTabBarMidButtonTap()
     // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
-    syncFixedServiceToConfigStore()
+    syncSelectedServiceToConfigStore()
     clearInvalidSession()
     // #ifdef APP-PLUS
     plus.navigator.setStatusBarStyle('light');
@@ -175,7 +186,7 @@ export default {
     console.log('App Show');
     syncStatusBarHeightCssVar()
     scheduleTabBarLocaleSync()
-    syncFixedServiceToConfigStore()
+    syncSelectedServiceToConfigStore()
     clearInvalidSession()
     // 路由鉴权：若当前页需要登录且无 token，则重定向到登录页
     const pages = getCurrentPages()

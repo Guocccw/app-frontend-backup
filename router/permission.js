@@ -4,13 +4,12 @@
  * - 非白名单页面需已登录，未登录时重定向到登录页
  */
 
-import { getFixedProductionBaseUrl } from '@/utils/server-config';
-
 const LOGIN_PATH = '/pages/login/login';
 
 /** 白名单：无需登录即可访问的页面 path（与 pages.json 中 path 一致，可带前缀 /） */
 const whiteList = [
   '/pages/login/login',
+  '/pages/login/server-config',
   // 应用更新页面（不需要登录即可进入）
   '/uni_modules/rt-uni-update/components/rt-uni-update/rt-uni-update',
 ];
@@ -47,10 +46,9 @@ export function hasToken() {
 
 /**
  * 是否已有可用于请求的服务器地址。
- * iOS 上架分支固定使用代码内置外网地址，不再依赖用户配置。
+ * 兼容历史存储：既支持 SERVER_URL，也支持已选服务器配置项。
  */
 export function hasServerConfig() {
-  if (getFixedProductionBaseUrl()) return true;
   try {
     const savedUrl = uni.getStorageSync('SERVER_URL');
     if (savedUrl) return true;
