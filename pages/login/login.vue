@@ -24,31 +24,28 @@
         </view>
       </view>
       <view class="form-wrap">
-        <view class="input-wrap company-wrap">
+        <view class="input-wrap select-wrap">
+          <view class="select-preffix-icon">
+            <image
+              class="preffix-icon"
+              src="/static/image/login/select-prefix-icon.png"
+              mode="aspectFit"
+            ></image>
+          </view>
           <u-picker-data
-            v-model="selectedTenantValue"
-            class="company-picker"
-            :class="{ 'company-picker--empty': !tenants.length }"
-            :options="tenants"
-            value-key="index"
+            :key="servicePickerKey"
+            class="service-picker"
+            v-model="loginForm.serviceConfig"
+            :options="serviceConfigList"
+            value-key="id"
             label-key="name"
-          >
-            <template #trigger>
-              <view class="company-trigger">
-                <image
-                  class="company-prefix-icon"
-                  src="/static/image/login/select-prefix-icon.png"
-                  mode="aspectFit"
-                ></image>
-                <text class="company-label">{{ companyLabel }}</text>
-                <image
-                  class="company-suffix-icon"
-                  src="/static/image/login/select-suffix-icon.png"
-                  mode="aspectFit"
-                ></image>
-              </view>
-            </template>
-          </u-picker-data>
+          />
+          <view class="select-suffix-icon">
+            <image
+              class="suffix-icon"
+              src="/static/image/login/select-suffix-icon.png"
+            ></image>
+          </view>
         </view>
         <view class="input-wrap">
           <up-input
@@ -98,6 +95,9 @@
         >
         </up-button>
         <view class="toolbar">
+          <text class="config-btn" @click="goToServerConfig">
+            {{ $t('system.loginServerConfig') }}
+          </text>
           <u-select
             v-model:current="languageId"
             class="lang-select"
@@ -150,7 +150,7 @@ import { useConfigStore } from '@/stores/config';
 import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
 import { showConfirmModal } from '@/utils/modal.js';
 import { hasValidSession } from '@/router/permission.js';
-import { applyFixedProductionConfigToConfigStore } from '@/utils/server-config';
+import { mergeWithFixedProductionConfig } from '@/utils/server-config';
 
 const userStore = userInfoStore();
 const configStore = useConfigStore();
@@ -158,14 +158,18 @@ const { t } = useI18n();
 
 const ACCOUNT_KEY = 'account_key';
 const PASSWORD_KEY = 'pwd_key';
+const SERVICE_CONFIG_LIST_KEY = 'serviceConfigList';
+const SELECTED_SERVICE_ITEM_KEY = 'login_selected_service_config_item';
 
 // 登录表单
 const loginForm = reactive({
+  serviceConfig: '',
   loginName: '',
   passWord: '',
 });
 
 const isRemember = ref(false);
+const serviceConfigList = ref([]);
 const uToastRef = ref(null);
 const screenClass = ref('');
 const screenInfo = reactive({
@@ -178,6 +182,12 @@ const showTenantDialog = ref(false);
 const tenants = ref([]);
 const selectedTenantValue = ref(0);
 
+const servicePickerKey = computed(() =>
+  serviceConfigList.value.length
+    ? serviceConfigList.value.map(item => String(item.id)).join(',')
+    : 'empty'
+);
+
 // 语言选择
 const languageId = ref(getStoredLanguageId());
 const languageList = computed(() => [
@@ -188,11 +198,6 @@ const languageLabel = computed(
   () =>
     languageList.value.find(item => item.value === languageId.value)?.label ||
     ''
-);
-const companyLabel = computed(
-  () =>
-    tenants.value.find(item => item.index === selectedTenantValue.value)
-      ?.name || ''
 );
 
 // uview-plus 的样式属性无法使用 SCSS 变量，固定值与登录页 375px 设计基准保持一致。
@@ -239,15 +244,51 @@ const handleKeyboardHeightChange = ({ height = 0 } = {}) => {
   isKeyboardVisible.value = height > 0;
 };
 
-/** 登录页不再暴露服务器选择，进入页面时直接写入 iOS 上架固定外网配置。 */
-const applyFixedServerConfig = () => {
-  applyFixedProductionConfigToConfigStore(configStore);
+const loadServiceConfigListFromCache = () => {
+  try {
+    const raw = uni.getStorageSync(SERVICE_CONFIG_LIST_KEY);
+    const list = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : [];
+    serviceConfigList.value = mergeWithFixedProductionConfig(
+      Array.isArray(list) ? list : []
+    );
+  } catch (e) {
+    console.log(e);
+    serviceConfigList.value = mergeWithFixedProductionConfig([]);
+  }
 };
+
+const persistSelectedServiceConfigItem = () => {
+  const item = serviceConfigList.value.find(
+    config => String(config.id) === String(loginForm.serviceConfig)
+  );
+  if (item) {
+    uni.setStorageSync(SELECTED_SERVICE_ITEM_KEY, JSON.stringify(item));
+  }
+};
+
+const applyServiceSelectionFromCache = () => {
+  const raw = uni.getStorageSync(SELECTED_SERVICE_ITEM_KEY);
+  const saved = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
+  const match = serviceConfigList.value.find(
+    config => String(config.id) === String(saved?.id)
+  );
+  loginForm.serviceConfig = match?.id || serviceConfigList.value[0]?.id || '';
+  persistSelectedServiceConfigItem();
+};
+
+watch(
+  () => loginForm.serviceConfig,
+  () => persistSelectedServiceConfigItem()
+);
 
 // 切换语言
 const handleSelectLanguage = item => {
   if (!item?.value) return;
   applyLanguageId(item.value);
+};
+
+const goToServerConfig = () => {
+  uni.navigateTo({ url: '/pages/login/server-config' });
 };
 
 // 保存/清除记住的账号密码
@@ -337,8 +378,11 @@ const handleTenantConfirm = () => {
 
 // 主登录处理
 const handleLogin = async () => {
-  applyFixedServerConfig();
   // 数据校验
+  if (loginForm.serviceConfig === '') {
+    showToast(t('system.loginPleaseSelectServerConfig'));
+    return;
+  }
   if (loginForm.loginName === '') {
     showToast(t('system.loginPleaseEnterAccount'));
     return;
@@ -401,7 +445,6 @@ const handleKeydown = e => {
 
 onMounted(() => {
   updateScreenClass();
-  applyFixedServerConfig();
   uni.onKeyboardHeightChange?.(handleKeyboardHeightChange);
   // 恢复记住的账号密码
   const account = uni.getStorageSync(ACCOUNT_KEY) || '';
@@ -428,7 +471,8 @@ onUnmounted(() => {
 // 每次页面显示时重新加载服务器配置列表（从配置页面返回时需要）
 onShow(() => {
   updateScreenClass();
-  applyFixedServerConfig();
+  loadServiceConfigListFromCache();
+  applyServiceSelectionFromCache();
   if (hasValidSession()) {
     uni.reLaunch({ url: '/pages/home/home' });
   }
@@ -583,24 +627,41 @@ onShow(() => {
   margin-bottom: $loginPasswordToRememberGap;
 }
 
-.company-wrap {
-  padding: 0;
+.select-wrap {
+  padding: 0 $loginCompanyPaddingRight 0 $loginControlPaddingX;
+
+  .service-picker {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
-.company-picker {
+.select-preffix-icon,
+.select-suffix-icon {
+  position: relative;
+  flex: 0 0 32rpx;
+  width: 32rpx;
+  height: 32rpx;
+}
+
+.select-suffix-icon {
+  flex-basis: 24rpx;
+  width: 24rpx;
+  height: 24rpx;
+}
+
+.preffix-icon,
+.suffix-icon {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-
-  :deep(.u-picker-data__trigger) {
-    width: 100%;
-    height: 100%;
-  }
 }
 
-.company-picker--empty {
-  :deep(.u-picker-data__trigger__cover) {
-    pointer-events: none;
-  }
+.config-btn {
+  color: $loginBrandColor;
+  font-size: $loginBodySize;
+  white-space: nowrap;
 }
 
 .company-trigger {
@@ -673,8 +734,9 @@ onShow(() => {
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  min-height: 40rpx;
+  justify-content: space-between;
+  gap: 18rpx 24rpx;
+  flex-wrap: wrap;
 }
 
 .tenant-dialog {
