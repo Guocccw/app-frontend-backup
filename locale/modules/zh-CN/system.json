@@ -224,6 +224,7 @@
   "system.incomingQualitySampleType": "样品类型",
   "system.productionQualityReportTitle": "生产品质报表",
   "system.productionQualityProductType": "品种",
+  "system.homeReportFactoryDaily": "全厂生产日报",
   "system.productionMonitorTitle": "生产监控",
   "system.productionMonitorLoading": "正在加载菜单...",
   "system.productionMonitorEmpty": "暂无生产监控菜单",

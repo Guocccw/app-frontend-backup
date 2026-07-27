@@ -224,6 +224,7 @@
   "system.incomingQualitySampleType": "Sample type",
   "system.productionQualityReportTitle": "Production quality report",
   "system.productionQualityProductType": "Product type",
+  "system.homeReportFactoryDaily": "Factory daily report",
   "system.productionMonitorTitle": "Production monitoring",
   "system.productionMonitorLoading": "Loading menus...",
   "system.productionMonitorEmpty": "No production monitoring menus available",

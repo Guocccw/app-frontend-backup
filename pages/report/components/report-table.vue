@@ -14,18 +14,23 @@ import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
 import ReportLandscapeTable from './report-landscape-table.vue';
 import ReportPortraitTable from './report-portrait-table.vue';
 
+//父页面获取父→ 当前外壳组件 的入参
+//我这个自组建允许父页面传入以下参数，defineProps()写在子组件ReportTable.vue内部
 const props = defineProps({
+  // 自定义表格header
+  //columns核心必须传，
   // 自定义表格header，控制表头和表身合并
   columns: {
-    type: Array,
+    type: Array, //数组，就是你前面代码里的 FACTORY_DAILY_COLUMNS
     default: () => [],
   },
   // 表格数据源
+  //核心：必须传 表格渲染的数据数组，也就是 buildFactoryDailyMockRows(date) 返回的树形数组
   dataSource: {
     type: Array,
     default: () => [],
   },
-  // 表格刷新key
+  // 列表渲染唯一标识，优化 dom diff，默认使用数据里的 id 字段。
   rowKey: {
     type: String,
     default: 'id',
@@ -40,6 +45,7 @@ const screenOrientation = ref('portrait'); // 屏幕方向
 const showHeader = ref(true); // 是否展示header
 const isIos = ref(false); // 针对ios样式调整
 
+//组件渲染完成之后，同步获取设备信息，判断是否是苹果系统
 onMounted(() => {
   const systemInfo = uni.getSystemInfoSync();
   isIos.value = String(systemInfo.osName || '').toLowerCase().indexOf('ios') > -1;

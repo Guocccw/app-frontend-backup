@@ -10,6 +10,7 @@ import {
 } from '../utils/report-table-columns.js';
 import { buildTableBodyRows } from '../utils/report-table-body.js';
 
+//用来接收上层传下来的数据
 const props = defineProps({
   // 列配置
   columns: {
@@ -38,9 +39,12 @@ const props = defineProps({
   },
 });
 
+// 2. computed 计算属性：对原始columns做加工（支持多级表头分组）
+//这里的props.columns实际上就是FACTORY_DAILY_COLUMNS的完整数据
 const tableConfig = computed(() => buildTableColumnConfig(props.columns));
 
 // 嵌套 dataSource 展平；扁平行则原样
+//rops.dataSource 拿到的是factory-daily-report.vue → tableData = ref(buildFactoryDailyMockRows(日期))
 const bodyPack = computed(() => buildTableBodyRows(props.dataSource));
 const tableRows = computed(() => bodyPack.value.rows);
 const hasBodyMerge = computed(() => bodyPack.value.hasBodyMerge);
