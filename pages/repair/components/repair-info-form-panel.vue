@@ -17,8 +17,8 @@
           </view>
           <u-icon
             :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
+            size="32rpx"
+            color="#000000"
           />
         </view>
 
@@ -124,8 +124,8 @@
           </view>
           <u-icon
             :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
+            size="32rpx"
+            color="#000000"
           />
         </view>
 
@@ -168,9 +168,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.serviceDeptLabel }"
               >
-                {{
-                  form.serviceDeptLabel || $t('common.pleaseSelect')
-                }}
+                {{ form.serviceDeptLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -221,9 +219,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.maintainerLabel }"
               >
-                {{
-                  form.maintainerLabel || $t('common.pleaseSelect')
-                }}
+                {{ form.maintainerLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -247,9 +243,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }"
               >
-                {{
-                  form.safetyLeaderLabel || $t('common.pleaseSelect')
-                }}
+                {{ form.safetyLeaderLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"

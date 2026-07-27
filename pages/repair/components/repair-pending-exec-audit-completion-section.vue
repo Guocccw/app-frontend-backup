@@ -14,8 +14,8 @@
       </view>
       <u-icon
         :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'"
-        size="28rpx"
-        :color="REPAIR_THEME.iconMuted"
+        size="32rpx"
+        color="#000000"
       />
     </view>
 
@@ -51,11 +51,12 @@
               mode="aspectFill"
               @click="onPreviewImage(imgIdx)"
             />
-            <view
-              class="rpea-image-del"
-              @click.stop="onRemoveImage(imgIdx)"
-            >
-              <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
+            <view class="rpea-image-del" @click.stop="onRemoveImage(imgIdx)">
+              <u-icon
+                name="close"
+                size="20rpx"
+                :color="REPAIR_THEME.iconInverse"
+              />
             </view>
           </view>
         </view>
@@ -112,7 +113,11 @@
             />
           </view>
           <view class="rpea-audio-del" @click.stop="onDeleteAudio">
-            <u-icon name="close" size="20rpx" :color="REPAIR_THEME.iconInverse" />
+            <u-icon
+              name="close"
+              size="20rpx"
+              :color="REPAIR_THEME.iconInverse"
+            />
           </view>
         </view>
       </view>
@@ -136,7 +141,11 @@
           >
             {{ form.actualStartTime || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
 
@@ -159,7 +168,11 @@
           >
             {{ form.actualEndTime || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
     </view>

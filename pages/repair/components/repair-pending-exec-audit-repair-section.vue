@@ -14,8 +14,8 @@
       </view>
       <u-icon
         :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
-        size="28rpx"
-        :color="REPAIR_THEME.iconMuted"
+        size="32rpx"
+        color="#000000"
       />
     </view>
 
@@ -64,7 +64,11 @@
           >
             {{ form.safetyLeaderLabel || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
       <view class="rpea-field">
@@ -107,7 +111,11 @@
           >
             {{ form.planStartTime || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
       <view
@@ -116,7 +124,9 @@
         :hover-stay-time="100"
         @click="openDatetimePicker('planEndTime')"
       >
-        <text class="rpea-field-label">{{ $t('repair.repairTaskPlanEnd') }}</text>
+        <text class="rpea-field-label">{{
+          $t('repair.repairTaskPlanEnd')
+        }}</text>
         <view class="rpea-field-right">
           <text
             class="rpea-field-placeholder"
@@ -124,7 +134,11 @@
           >
             {{ form.planEndTime || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
     </view>
