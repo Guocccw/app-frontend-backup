@@ -89,6 +89,8 @@
   "ehs.infoTransferSuccess": "转交成功",
   "ehs.initiator": "发起人",
   "ehs.listEmpty": "暂无隐患记录",
+  "ehs.noPermission": "无权限",
+  "ehs.noPermissionOperate": "无权操作",
   "ehs.listFilterStatus": "状态",
   "ehs.listPageTitle": "隐患记录",
   "ehs.listSearchBtn": "查询",

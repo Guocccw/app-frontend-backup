@@ -11,6 +11,7 @@ import {
   canNonCreatorGoBackBugReport,
   fetchBugReportWorkflow,
   getWorkflowButtons,
+  isBugReportCreator,
   isPrimaryWorkflowButton,
   isRejectWorkflowButton,
   isWithdrawWorkflowButton,
@@ -56,8 +57,11 @@ export function useHiddenDangerReviewPage() {
     canCreatorWithdrawBugReport(rawReportData.value, userInfo.value)
   );
 
-  const showGoBackBtn = computed(() =>
-    canNonCreatorGoBackBugReport(rawReportData.value, userInfo.value)
+  /** 仅当前有办理工作流按钮时展示退回（避免非审核人误显退回） */
+  const showGoBackBtn = computed(
+    () =>
+      canNonCreatorGoBackBugReport(rawReportData.value, userInfo.value) &&
+      getWorkflowButtons(workFlowDef.value).length > 0
   );
 
   const workflowButtons = computed(() => {
@@ -464,8 +468,16 @@ export function useHiddenDangerReviewPage() {
           report: res.data,
           orgId: orgId.value,
         });
-        if (!getWorkflowButtons(workFlowDef.value).length) {
+        const wfButtons = getWorkflowButtons(workFlowDef.value);
+        if (!wfButtons.length) {
           needWorkflow.value = false;
+          // 非办理人（且非可撤回的创建人）尝试进入审核办理：提示无权操作
+          if (!isBugReportCreator(res.data, userInfo.value)) {
+            uni.showToast({
+              title: t('ehs.noPermissionOperate'),
+              icon: 'none',
+            });
+          }
         }
       }
     } catch (err) {

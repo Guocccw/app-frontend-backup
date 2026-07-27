@@ -23,12 +23,14 @@ import {
   navigateToBugReportDetail,
   navigateToCreateBugReport,
 } from '../utils/hidden-danger-list-nav.js';
+import { canCreateBugReport } from '../utils/hidden-danger-auth.js';
 
 /** 隐患列表页：Tab、搜索、筛选与 z-paging 分页加载 */
 export function useHiddenDangerList(orgId) {
   const { t } = useI18n();
   const userStore = userInfoStore();
   const userInfo = computed(() => userStore.userInfo || {});
+  const menuPermissions = computed(() => userStore.menuPermissions || []);
 
   const searchKeyword = ref('');
   const activeTabIndex = ref(0);
@@ -45,9 +47,11 @@ export function useHiddenDangerList(orgId) {
   const pageSize = HIDDEN_DANGER_LIST_PAGE_SIZE;
 
   const statusOptions = createHiddenDangerStatusFilterOptions();
-  /** 仅「已发起」Tab 展示右下角新增按钮，与 UI 稿一致 */
+  /** 有登记权限且在「已发起」Tab 时展示新建（对齐归档 opBugRecord + inewlyCreatedNum） */
   const showCreateFab = computed(
-    () => activeTabKey.value === 'inewlyCreatedNum'
+    () =>
+      activeTabKey.value === 'inewlyCreatedNum' &&
+      canCreateBugReport(menuPermissions.value)
   );
 
   const isDraftStatusActive = value => {
@@ -211,6 +215,14 @@ export function useHiddenDangerList(orgId) {
   };
 
   const onCreateTap = () => {
+    // 无登记权限：不跳转并提示（用例：点击提示「无权限」）
+    if (!canCreateBugReport(menuPermissions.value)) {
+      uni.showToast({
+        title: t('ehs.noPermission'),
+        icon: 'none',
+      });
+      return;
+    }
     navigateToCreateBugReport();
   };
 

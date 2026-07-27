@@ -89,6 +89,8 @@
   "ehs.infoTransferSuccess": "Transferred successfully",
   "ehs.initiator": "Initiator",
   "ehs.listEmpty": "No hazard records",
+  "ehs.noPermission": "No permission",
+  "ehs.noPermissionOperate": "Operation not allowed",
   "ehs.listFilterStatus": "Status",
   "ehs.listPageTitle": "Hazard Records",
   "ehs.listSearchBtn": "Search",
