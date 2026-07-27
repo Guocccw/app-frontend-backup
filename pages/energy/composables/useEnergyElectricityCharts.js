@@ -1,3 +1,5 @@
+import { $t } from '@/locale';
+
 export function buildTrendOption(analysisData, drillingData) {
   const mainPoints = analysisData.powerRateChange || [];
   const times = drillingData.times.length ? drillingData.times : mainPoints.map(item => item.time);
@@ -9,7 +11,7 @@ export function buildTrendOption(analysisData, drillingData) {
   const childSeries = (drillingData.electricTrendDataList || []).slice(0, 3).map((item, index) => {
     const color = ['#3a8dfe', '#2fc7d3', '#7b61ff'][index];
     return {
-      name: item.name || `区域${index + 1}`,
+      name: item.name || $t('energy.regionFallback', { index: index + 1 }),
       type: 'line',
       smooth: true,
       symbol: 'circle',

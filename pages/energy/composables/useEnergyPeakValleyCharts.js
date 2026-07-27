@@ -1,4 +1,5 @@
 import { reactive } from 'vue';
+import { $t } from '@/locale';
 
 export const useEnergyPeakValleyCharts = ({
   t,
@@ -29,17 +30,17 @@ export const useEnergyPeakValleyCharts = ({
         label: { show: false },
         labelLine: { show: false },
         data: [
-          { value: 0, name: '峰' },
-          { value: 0, name: '谷' },
-          { value: 0, name: '平' },
-          { value: 0, name: '尖' },
+          { value: 0, name: periodNames.peak },
+          { value: 0, name: periodNames.valley },
+          { value: 0, name: periodNames.flat },
+          { value: 0, name: periodNames.tip },
         ],
       },
     ],
   });
 
   const costPieOption = reactive({
-    tooltip: { trigger: 'item', formatter: '{b}: {c} 元 ({d}%)' },
+    tooltip: { trigger: 'item', formatter: t('energy.tooltipCostItem') },
     color: ['#FFB800', '#18C7BE', '#2388FF', '#FF514A'],
     series: [
       {
@@ -51,10 +52,10 @@ export const useEnergyPeakValleyCharts = ({
         label: { show: false },
         labelLine: { show: false },
         data: [
-          { value: 0, name: '峰' },
-          { value: 0, name: '谷' },
-          { value: 0, name: '平' },
-          { value: 0, name: '尖' },
+          { value: 0, name: periodNames.peak },
+          { value: 0, name: periodNames.valley },
+          { value: 0, name: periodNames.flat },
+          { value: 0, name: periodNames.tip },
         ],
       },
     ],
@@ -162,7 +163,7 @@ export const useEnergyPeakValleyCharts = ({
       {
         name: periodNames.peak,
         type: 'bar',
-        stack: '峰尖谷平',
+        stack: 'periodTotal',
         // 用 barMaxWidth 替代固定宽度：区域数量多时柱宽自适应收窄，避免重叠
         barMaxWidth: 28,
         itemStyle: { color: '#FFB800' },
@@ -171,7 +172,7 @@ export const useEnergyPeakValleyCharts = ({
       {
         name: periodNames.valley,
         type: 'bar',
-        stack: '峰尖谷平',
+        stack: 'periodTotal',
         barMaxWidth: 28,
         itemStyle: { color: '#18C7BE' },
         data: [],
@@ -179,7 +180,7 @@ export const useEnergyPeakValleyCharts = ({
       {
         name: periodNames.flat,
         type: 'bar',
-        stack: '峰尖谷平',
+        stack: 'periodTotal',
         barMaxWidth: 28,
         itemStyle: { color: '#2388FF' },
         data: [],
@@ -187,7 +188,7 @@ export const useEnergyPeakValleyCharts = ({
       {
         name: periodNames.tip,
         type: 'bar',
-        stack: '峰尖谷平',
+        stack: 'periodTotal',
         barMaxWidth: 28,
         itemStyle: { color: '#FF514A' },
         data: [],
@@ -197,17 +198,17 @@ export const useEnergyPeakValleyCharts = ({
 
   const updatePieCharts = () => {
     kwhPieOption.series[0].data = [
-      { value: electCostData.ftotalKwh, name: '峰' },
-      { value: electCostData.gtotalKwh, name: '谷' },
-      { value: electCostData.ptotalKwh, name: '平' },
-      { value: electCostData.jtotalKwh, name: '尖' },
+      { value: electCostData.ftotalKwh, name: periodNames.peak },
+      { value: electCostData.gtotalKwh, name: periodNames.valley },
+      { value: electCostData.ptotalKwh, name: periodNames.flat },
+      { value: electCostData.jtotalKwh, name: periodNames.tip },
     ];
 
     costPieOption.series[0].data = [
-      { value: electCostData.ftotalExpense, name: '峰' },
-      { value: electCostData.gtotalExpense, name: '谷' },
-      { value: electCostData.ptotalExpense, name: '平' },
-      { value: electCostData.jtotalExpense, name: '尖' },
+      { value: electCostData.ftotalExpense, name: periodNames.peak },
+      { value: electCostData.gtotalExpense, name: periodNames.valley },
+      { value: electCostData.ptotalExpense, name: periodNames.flat },
+      { value: electCostData.jtotalExpense, name: periodNames.tip },
     ];
 
     summaryCardRef.value?.initCharts(null, kwhPieOption, costPieOption);
@@ -223,7 +224,7 @@ export const useEnergyPeakValleyCharts = ({
         const day = String(date.getDate()).padStart(2, '0');
         return `${month}/${day}`;
       }
-      return `${date.getDate()}日`;
+      return $t('energy.axisDayLabel', { day: date.getDate() });
     });
     priceTrendOption.series[0].data = data.values.map(v =>
       v !== null && v !== undefined ? Number(v.toFixed(4)) : 0

@@ -65,7 +65,7 @@ const drillingRate = ref(null)
 const rate = computed(() => drillingRate.value || detail.value.rate || {})
 const dateText = computed(() => {
   const type = gran.value === 'YEAR' ? 'year' : 'month'
-  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? 'YYYY年' : '')
+  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? t('energy.dateFmtYear') : '')
 })
 const pickerType = computed(() => gran.value === 'YEAR' ? 'year' : 'month')
 
@@ -123,8 +123,8 @@ function formatDuration(value) {
   const totalMinutes = Math.round(seconds / 60)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60
-  if (hours > 0) return `${hours}小时${minutes}分钟`
-  return `${minutes}分钟`
+  if (hours > 0) return t('energy.durationHourMin', { hours, minutes })
+  return t('energy.durationMinutes', { minutes })
 }
 
 function normalizeResponse(res) {

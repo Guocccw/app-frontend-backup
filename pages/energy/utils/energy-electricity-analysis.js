@@ -1,6 +1,7 @@
 /**
  * 电量分析 — 工具函数
  */
+import i18n from '@/locale';
 
 export function formatShortDate(timestamp) {
   const date = new Date(timestamp);
@@ -20,7 +21,12 @@ export function formatNumber(value, digits = 1) {
 export function formatCompactNumber(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return '0';
-  if (number >= 10000) return `${(number / 10000).toFixed(2)}万`;
+  // 中文按万缩写，英文按 k 缩写，避免单位直译造成数值误读
+  if (i18n.global.locale.value === 'en-US') {
+    if (number >= 1000) return `${(number / 1000).toFixed(1)}k`;
+    return number.toFixed(0);
+  }
+  if (number >= 10000) return `${(number / 10000).toFixed(2)}万`; // i18n-skip
   return number.toFixed(0);
 }
 

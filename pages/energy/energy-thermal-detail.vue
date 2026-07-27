@@ -68,7 +68,7 @@ const { t } = useI18n();
 const routeTime = ref('')
 const clinker = ref('--')
 const sanreTon = ref('--')
-const configName = ref('1#回转窑')
+const configName = ref(t('energy.kiln1'))
 const totalHeat = ref('--')
 const rowData = ref({})
 const configData = ref({})
@@ -113,7 +113,7 @@ const buildSegments = () => {
   }
 
   segments.value = details.map((item, index) => ({
-    name: item?.name || `${index + 1}段`,
+    name: item?.name || t('energy.kilnSegment', { index: index + 1 }),
     length: formatLength(item?.length),
     temperature: formatValue(rowData.value[`wendu_${index}`]),
     heat: formatValue(rowData.value[`sanre_${index}`])

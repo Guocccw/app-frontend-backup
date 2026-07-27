@@ -98,10 +98,10 @@ const performanceChartOption = ref({})
 const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.peakAvoidDetailDeviceCode')}】 ${baseDetail.value.name || t('energy.peakAvoidDetailName')}`)
 const dateText = computed(() => {
   const type = gran.value === 'YEAR' ? 'year' : 'month'
-  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? 'YYYY年' : '')
+  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? t('energy.dateFmtYear') : '')
 })
 const pickerType = computed(() => gran.value === 'YEAR' ? 'year' : 'month')
-const compareLabel = computed(() => gran.value === 'YEAR' ? '较上年' : '较上月')
+const compareLabel = computed(() => gran.value === 'YEAR' ? t('energy.vsLastYear') : t('energy.vsLastMonth'))
 const current = computed(() => drillingData.value.current || baseDetail.value.rate || {})
 const qoq = computed(() => drillingData.value.qoq || {})
 const trendList = computed(() => Array.isArray(drillingData.value.list) ? drillingData.value.list : [])
@@ -204,7 +204,7 @@ function axisLabels() {
   return trendTimes.value.map(time => {
     const date = new Date(Number(time))
     if (Number.isNaN(date.getTime())) return ''
-    if (gran.value === 'YEAR') return `${date.getMonth() + 1}月`
+    if (gran.value === 'YEAR') return t('energy.axisMonthLabel', { month: date.getMonth() + 1 })
     return `${date.getMonth() + 1}-${String(date.getDate()).padStart(2, '0')}`
   })
 }
@@ -250,11 +250,11 @@ function buildRunningChartOption() {
     xAxis: { type: 'category', data: labels, axisTick: { show: false }, axisLabel: { color: '#8792a2', fontSize: 11 } },
     yAxis: { type: 'value', min: 0, splitLine: { lineStyle: { color: '#d8dee8', type: 'dashed' } }, axisLabel: { color: '#8792a2', fontSize: 11 } },
     series: [
-      { name: '峰', type: 'bar', stack: 'period', barWidth: 18, itemStyle: { color: '#ff8a00' }, data: trendList.value.map(item => formatDuration(item?.peakRunningTime)) },
-      { name: '尖', type: 'bar', stack: 'period', itemStyle: { color: '#f45b64' }, data: trendList.value.map(item => formatDuration(item?.tipRunningTime)) },
-      { name: '谷', type: 'bar', stack: 'period', itemStyle: { color: '#1c78ff' }, data: trendList.value.map(item => formatDuration(item?.valleyRunningTime)) },
-      { name: '平', type: 'bar', stack: 'period', itemStyle: { color: '#30c6c9' }, data: trendList.value.map(item => formatDuration(item?.levelRunningTime)) },
-      { name: '运转率', type: 'line', smooth: true, symbolSize: 5, itemStyle: { color: '#ff9f43' }, lineStyle: { color: '#ff9f43' }, data: trendList.value.map(item => toNumber(item?.operationRate)) },
+      { name: t('energy.periodPeak'), type: 'bar', stack: 'period', barWidth: 18, itemStyle: { color: '#ff8a00' }, data: trendList.value.map(item => formatDuration(item?.peakRunningTime)) },
+      { name: t('energy.periodTip'), type: 'bar', stack: 'period', itemStyle: { color: '#f45b64' }, data: trendList.value.map(item => formatDuration(item?.tipRunningTime)) },
+      { name: t('energy.periodValley'), type: 'bar', stack: 'period', itemStyle: { color: '#1c78ff' }, data: trendList.value.map(item => formatDuration(item?.valleyRunningTime)) },
+      { name: t('energy.periodFlat'), type: 'bar', stack: 'period', itemStyle: { color: '#30c6c9' }, data: trendList.value.map(item => formatDuration(item?.levelRunningTime)) },
+      { name: t('energy.peakAvoidDetailRunRate'), type: 'line', smooth: true, symbolSize: 5, itemStyle: { color: '#ff9f43' }, lineStyle: { color: '#ff9f43' }, data: trendList.value.map(item => toNumber(item?.operationRate)) },
     ],
   }
 }
@@ -268,9 +268,9 @@ function buildPerformanceChartOption() {
     xAxis: { type: 'category', data: labels, axisTick: { show: false }, axisLabel: { color: '#8792a2', fontSize: 11 } },
     yAxis: { type: 'value', min: 0, splitLine: { lineStyle: { color: '#d8dee8', type: 'dashed' } }, axisLabel: { color: '#8792a2', fontSize: 11 } },
     series: [
-      { name: '运转率', type: 'line', smooth: true, itemStyle: { color: '#ff6b6b' }, lineStyle: { color: '#ff6b6b' }, data: trendList.value.map(item => toNumber(item?.operationRate)) },
-      { name: '避峰率', type: 'line', smooth: true, itemStyle: { color: '#ff9f43' }, lineStyle: { color: '#ff9f43' }, data: trendList.value.map(item => toNumber(item?.peakAvoidanceRate)) },
-      { name: '用平率', type: 'line', smooth: true, itemStyle: { color: '#2f7cff' }, lineStyle: { color: '#2f7cff' }, data: trendList.value.map(item => toNumber(item?.utilizationRate)) },
+      { name: t('energy.peakAvoidDetailRunRate'), type: 'line', smooth: true, itemStyle: { color: '#ff6b6b' }, lineStyle: { color: '#ff6b6b' }, data: trendList.value.map(item => toNumber(item?.operationRate)) },
+      { name: t('energy.peakAvoidDetailRate'), type: 'line', smooth: true, itemStyle: { color: '#ff9f43' }, lineStyle: { color: '#ff9f43' }, data: trendList.value.map(item => toNumber(item?.peakAvoidanceRate)) },
+      { name: t('energy.peakAvoidDetailFlatRate'), type: 'line', smooth: true, itemStyle: { color: '#2f7cff' }, lineStyle: { color: '#2f7cff' }, data: trendList.value.map(item => toNumber(item?.utilizationRate)) },
     ],
   }
 }
@@ -315,8 +315,8 @@ function openAvoidanceDetail() {
     date: getQueryDate(),
     gran: gran.value,
     dateText: gran.value === 'YEAR'
-      ? `${selectedDate.value.getFullYear()}年`
-      : `${selectedDate.value.getFullYear()}年${selectedDate.value.getMonth() + 1}月`,
+      ? t('energy.dateTextYear', { year: selectedDate.value.getFullYear() })
+      : t('energy.dateTextYearMonth', { year: selectedDate.value.getFullYear(), month: selectedDate.value.getMonth() + 1 }),
   }
   uni.setStorageSync(DETAIL_KEY, payload)
   uni.navigateTo({

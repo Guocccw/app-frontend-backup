@@ -194,6 +194,12 @@ const statsCards = computed(() => {
       ? trendRows.reduce((sum, item) => sum + toFiniteNumber(item.avgKwh), 0) / trendRows.length
       : 0
   );
+  // 钻取数据中每行都有 totalKwh，整体总计等于各行之和；
+  // 当分析汇总接口未返回 electricitySum 时（后端未提供），用钻取合计兜底，避免总计电量显示 0。
+  const drillingTotalKwh = trendRows.length
+    ? trendRows.reduce((sum, item) => sum + toFiniteNumber(item.totalKwh), 0)
+    : 0;
+  const totalKwh = toFiniteNumber(analysisData.electricitySum) || drillingTotalKwh;
   const avgKwh = toFiniteNumber(
     trendSummary.avgKwh,
     toFiniteNumber(analysisData.avgPowerRate) || drillingAvgKwh
@@ -202,7 +208,7 @@ const statsCards = computed(() => {
   const minKwh = toFiniteNumber(trendSummary.minKwh, drillingMinKwh);
 
   return [
-    { label: t('energy.electricityTotalPower'), value: formatNumber(analysisData.electricitySum), unit: 'kWh' },
+    { label: t('energy.electricityTotalPower'), value: formatNumber(totalKwh), unit: 'kWh' },
     { label: t('energy.electricityAvgPower'), value: formatNumber(avgKwh, 1), unit: 'kWh' },
     { label: t('energy.electricityMaxPower'), value: formatNumber(maxKwh), unit: 'kWh' },
     { label: t('energy.electricityMinPower'), value: formatNumber(minKwh), unit: 'kWh' }

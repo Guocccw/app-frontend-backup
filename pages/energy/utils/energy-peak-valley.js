@@ -128,7 +128,7 @@ export const buildStatsCardsFromElectricityCount = ({
       {
         label: t('energy.peakValleyYesterdayCost'),
         value: formatNumber(data?.DAY?.lastPowerRate),
-        unit: '元',
+        unit: t('energy.unitYuan'),
       },
       {
         label: t('energy.peakValleyMonthPower'),
@@ -138,7 +138,7 @@ export const buildStatsCardsFromElectricityCount = ({
       {
         label: t('energy.peakValleyMonthCost'),
         value: formatNumber(data?.MONTH?.thisPowerRate),
-        unit: '元',
+        unit: t('energy.unitYuan'),
       },
     ];
   }
@@ -152,7 +152,7 @@ export const buildStatsCardsFromElectricityCount = ({
     {
       label: t('energy.peakValleyLastMonthCost'),
       value: formatNumber(data?.MONTH?.lastPowerRate),
-      unit: '元',
+      unit: t('energy.unitYuan'),
     },
     {
       label: t('energy.peakValleyYearPower'),
@@ -162,7 +162,7 @@ export const buildStatsCardsFromElectricityCount = ({
     {
       label: t('energy.peakValleyYearCost'),
       value: formatNumber(data?.YEAR?.thisPowerRate),
-      unit: '元',
+      unit: t('energy.unitYuan'),
     },
   ];
 };

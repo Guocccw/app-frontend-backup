@@ -72,7 +72,7 @@ import { AppDateSinglePicker, formatDateValue } from '@/components/common/date-p
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue'
 const { t } = useI18n();
 
-const currentDate = ref('2025年5月')
+const currentDate = ref(formatDateValue(new Date(), t('energy.dateFmtYearMonth')))
 const showDatePicker = ref(false)
 
 const goBack = () => {
@@ -81,23 +81,23 @@ const goBack = () => {
 
 const reportList = ref([
   {
-    name: '班组甲',
+    name: t('energy.classTeamA'),
     score: 98,
     expanded: false,
     details: [
-      { date: '31日', shift: '中班' },
-      { date: '30日', shift: '中班' },
-      { date: '29日', shift: '中班' }
+      { date: t('energy.axisDayLabel', { day: 31 }), shift: t('energy.shiftMiddle') },
+      { date: t('energy.axisDayLabel', { day: 30 }), shift: t('energy.shiftMiddle') },
+      { date: t('energy.axisDayLabel', { day: 29 }), shift: t('energy.shiftMiddle') }
     ]
   },
   {
-    name: '班组乙',
+    name: t('energy.classTeamB'),
     score: 98,
     expanded: true,
     details: [
-      { date: '31日', shift: '中班' },
-      { date: '30日', shift: '中班' },
-      { date: '29日', shift: '中班' }
+      { date: t('energy.axisDayLabel', { day: 31 }), shift: t('energy.shiftMiddle') },
+      { date: t('energy.axisDayLabel', { day: 30 }), shift: t('energy.shiftMiddle') },
+      { date: t('energy.axisDayLabel', { day: 29 }), shift: t('energy.shiftMiddle') }
     ]
   }
 ])
@@ -107,7 +107,7 @@ const toggleExpand = (index) => {
 }
 
 const onDateConfirm = ({ date }) => {
-  currentDate.value = formatDateValue(date, 'YYYY年M月')
+  currentDate.value = formatDateValue(date, t('energy.dateFmtYearMonth'))
   showDatePicker.value = false
 }
 </script>
