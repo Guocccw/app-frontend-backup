@@ -91,3 +91,44 @@ export const INSPECTION_REPORT_COLUMNS = [
     ],
   },
 ];
+
+/** 全厂生产日报：单层表头，工序列 merge 合并行 */
+export const FACTORY_DAILY_COLUMNS = [
+  { name: 'process', title: '工序', width: 100, align: 'center', merge: true },
+  { name: 'indicator', title: '指标', width: 140, align: 'center' },
+  { name: 'dayShift', title: '白班', width: 80, align: 'center' },
+  { name: 'middleShift', title: '中班', width: 80, align: 'center' },
+  { name: 'nightShift', title: '夜班', width: 80, align: 'center' },
+  { name: 'dailyTotal', title: '日累计', width: 90, align: 'center' },
+  { name: 'weeklyTotal', title: '周累计', width: 90, align: 'center' },
+  { name: 'monthlyTotal', title: '月累计', width: 90, align: 'center' },
+  { name: 'yearlyTotal', title: '年累计', width: 90, align: 'center' },
+];
+
+/** 生料工序指标报表：name 与 mock / 接口字段名一致 */
+export const RAW_MATERIAL_COLUMNS = [
+  { name: 'time', title: '时间', width: 100, align: 'center' },
+  { name: 'feedAmount', title: '喂料量', width: 90, align: 'center' },
+  { name: 'output', title: '产量', width: 90, align: 'center' },
+  { name: 'hourlyOutput', title: '台时', width: 90, align: 'center' },
+  { name: 'processPower', title: '工序电耗', width: 100, align: 'center' },
+  {
+    title: '1#原料磨',
+    align: 'center',
+    children: [
+      { name: 'mill1_millPower', title: '磨机电耗', width: 90 },
+      { name: 'mill1_fan', title: '循环风机电耗', width: 110 },
+      { name: 'mill1_classifier', title: '选粉机电耗', width: 110 },
+      { name: 'mill1_exhaustFan', title: '尾排风机电耗', width: 110 },
+      { name: 'mill1_rate', title: '有效运转率', width: 100, type: 'rate' },
+    ],
+  },
+];
+
+
+export const CLINKER_COLUMNS = [
+  {name: 'time', title: '时间', width: 100, align: 'center'},
+  {name: 'output', title: '产量', width: 90, align: 'center'},
+  
+
+];

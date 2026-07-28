@@ -3,13 +3,10 @@
   <view class="factory-daily-report">
     <!-- components/report-table.vue 这个公共外壳组件，里面封装了报表的查询条件、标题、表格等,-->
     <!-- defineProps可以接收columns\dataSource\rowkey(默认值是id，表格渲染多行的时候，考每行数据里的id区分每一行，所以后续我们的数据每一行都要带上id)所以标签上可以写这三个参数 -->
-    <!-- reportTableRef 子组件内部defineExpose暴露了 restorePortrait 方法，用于切换横屏竖屏 -->
     <report-table
-      ref="reportTableRef" 
       :columns="columns"
-      :data-source = "tableData"
+      :data-source="tableData"
       row-key="id"
-
     >
 
   <!-- 报表标题插槽 -->
@@ -36,14 +33,11 @@ import { ref } from 'vue';
 import ReportDateRangeQuery from './components/report-date-range-query.vue';
 // 文件名是report-table.vue，导入变量名习惯大驼峰 ReportTable，导入后模板里才能写 <report-table>（小写横线格式，Vue 自动转换）；
 import ReportTable from './components/report-table.vue';
-import {MOCK_DEFAULT_DATE,FACTORY_DAILY_COLUMNS} from './utils/factory-daily-columns.js';
-import {buildFactoryDailyMockRows} from './utils/factory-daily-report-mock.js';
+import { FACTORY_DAILY_COLUMNS } from './utils/columns-config.js';
+import { MOCK_DEFAULT_DATE, buildFactoryDailyMockRows } from './utils/factory-daily-report-mock.js';
 
 //1.表头
 const columns = FACTORY_DAILY_COLUMNS;
-
-// 2. 表格外壳 ref（横屏返回会用到）
-const reportTableRef = ref(null);
 
 /** 查询条件：后续可扩展 dimension、orgCode 等字段 */
 // 3. 查询条件
@@ -64,14 +58,9 @@ const tableData = ref(buildFactoryDailyMockRows(query.value.startDate));
 //父的 handleDateChange 收到消息，更新自己仓库 query
 //父组件监听子组件发出来的 change 事件，一旦收到，立刻执行 handleDateChange
 //{startDate, endDate}匹配的是子emit传过来的参数
-const handleDateChange = ({startDate, endDate}) => {
-  query.value.startDate = startDate
-  query.value.endDate = endDate
-}
-
-// 单独抽取加载表格函数，点击查询执行
-const loadTableData = () => {
-  // 使用query里面最新日期重新生成数据
-  tableData.value = buildFactoryDailyMockRows(query.value.startDate);
-}
+const handleDateChange = ({ startDate, endDate }) => {
+  query.value.startDate = startDate;
+  query.value.endDate = endDate;
+  tableData.value = buildFactoryDailyMockRows(startDate);
+};
 </script>

@@ -28,7 +28,7 @@ export const INSPECTION_REPORT_SEARCH_CONFIG = {
     defaultEnd: '2026-07-15',
   },
   presets: {
-    key: 'datePreset',
+    key: 'datePreset', //预设
     default: '',
   },
 };
@@ -38,6 +38,9 @@ export const INSPECTION_REPORT_SEARCH_CONFIG = {
  * @param {object} config
  * @returns {Record<string, string>}
  */
+//buildStateFromConfig 函数里面写死判断这三个字段
+// 自动打包工具 输入父组件的config配置规则，输出一个干净的初始筛选条件对象，直接给草稿本draftQuery用。
+// buildStateFromConfig 把说明书转成实际查询对象：
 export function buildStateFromConfig(config = {}) {
   const state = {};
 
@@ -60,3 +63,46 @@ export function buildStateFromConfig(config = {}) {
 
   return state;
 }
+
+export const RAW_MATERIAL_SEARCH_CONFIG = {
+  // 粒度：字段名grain前端自己约定的固定KEY不是后端给的，默认hour按小时
+  grain: {
+    // 后端接收参数名：timeGrain
+    key: 'timeGrain', 
+    default: 'hour', // 默认值：hour（后端枚举值 hour=按小时 day=按天）
+  }, 
+  // dateRange是前端的字段，不是后端给的
+  dateRange: {
+    // 后端入参：startDate
+    startKey: 'startDate', 
+     // 后端入参：endDate
+    endKey: 'endDate', 
+    defaultStart: '2026-06-22',
+    defaultEnd: '2026-06-22',
+  },
+  presets: {
+    key: 'datePreset', //// 快捷区间标记字段
+    default: '',
+  },
+};
+
+
+//经过函数转换后产出
+// {
+//   timeGrain: "hour",
+//   startDate: "2026-06-22",
+//   endDate: "2026-06-22",
+//   datePreset: ""
+// }
+
+export const CLINKER_SEARCH_CONFIG = {
+  grain: { key: 'timeGrain', default: 'hour' },
+  dateRange: {
+    startKey: 'startDate',
+    endKey: 'endDate',
+    defaultStart: '2026-06-22',
+    defaultEnd: '2026-06-22',
+  },
+  presets: { key: 'datePreset', default: '' },
+  
+};

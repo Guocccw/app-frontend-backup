@@ -114,6 +114,12 @@ const FIXED_HOME_REPORT_LIST = [
   icon: '/static/image/home-report/report-5.png', // 临时复用，后面可换
   nativePath: '/pages/report/factory-daily-report',
 },
+ {
+    key: 'raw-material-report',
+    labelKey: 'system.homeReportRawMaterial',
+    icon: '/static/image/home-report/report-5.png', // 先复用，有图再换
+    nativePath: '/pages/report/raw-material-report',
+  },
 ];
 
 const mapHomeReportItems = () =>

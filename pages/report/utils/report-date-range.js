@@ -67,6 +67,14 @@ export function formatReportDateByMode(timestamp, mode = 'day') {
   return formatReportDate(timestamp);
 }
 
+/** 查询区展示文案 */
+export function formatReportDateRangeLabel(startDate, endDate) {
+  if (!startDate || !endDate) {
+    return '';
+  }
+  return `${startDate} ~ ${endDate}`;
+}
+
 /** 校验起止日期：仅要求 start <= end，不限制是否同月 */
 export function isValidReportDateRange(startDate, endDate) {
   const start = new Date(`${startDate}T00:00:00`).getTime();

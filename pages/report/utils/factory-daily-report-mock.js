@@ -1,3 +1,5 @@
+export const MOCK_DEFAULT_DATE = '2026-07-20';
+
 // 1. 4个工序+内部所有指标
 const INDICATOR_GROUPS = [
   {
@@ -61,4 +63,5 @@ export function buildFactoryDailyMockRows(date) {
       yearlyTotal: 106470 + index * 5000,
     })),
   }));
+  
 }

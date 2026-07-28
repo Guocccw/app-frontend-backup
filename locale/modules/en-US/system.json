@@ -221,6 +221,7 @@
   "system.reportSearchAuditApproved": "2.Approved",
   "system.homeReportNativeDemo": "Native report demo",
   "system.homeReportFactoryDaily": "Factory daily report",
+  "system.homeReportRawMaterial": "Raw material report", 
   "system.productionMonitorTitle": "Production monitoring",
   "system.productionMonitorLoading": "Loading menus...",
   "system.productionMonitorEmpty": "No production monitoring menus available",

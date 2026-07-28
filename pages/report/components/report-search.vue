@@ -5,6 +5,8 @@
   - draftQuery：唯一条件状态；打开拍 snapshot；取消还原；确认 emit
   - #fields：业务条件，作用域 draft + update(key, value)
 -->
+
+
 <template>
   <view class="report-search">
     <view class="report-search-trigger" @click="openFilter">
@@ -12,12 +14,21 @@
       <image class="report-search-arrow" src="/static/image/report/arrowdown.png" mode="aspectFit" />
     </view>
 
+    <!-- 点击【筛选】文字 → openFilter() → filterVisible = true
+    → 第一层底部抽屉 u-popup 从底部滑出（筛选面板）
+
+    在抽屉里面点击【选择日期 / 开始时间 / 结束时间】
+    → 触发 openDateSidePicker / openRangeSidePicker
+    → sidePickerShow = true
+    → 第二层日期滚轮 u-datetime-picker 再次从底部滑出，盖在抽屉上面
+    -->
+    <!-- 第 2 层：u-popup 整个筛选抽屉面板（带灰色遮罩） -->
     <u-popup
       :show="filterVisible"
       mode="bottom"
       round="16"
       :close-on-click-overlay="false"
-      @close="closeFilter"
+      @close="closeFilter"   
     >
       <view class="report-search-popup">
         <view class="report-search-popup-head">
@@ -29,9 +40,13 @@
         </view>
 
         <!-- 条件区可滚动：横屏矮窗 / 业务字段多时避免顶出视口（对齐智脑 max-height） -->
+         <!-- scroll-view 默认自带 overflow: hidden，如果把 Picker 塞进滚动容器内部，弹出会直接被截断看不见； -->
         <scroll-view scroll-y class="report-search-popup-body" :show-scrollbar="false">
           <view class="report-search-panel">
             <!-- 通用：按小时 / 按天 -->
+             <!-- 有config.grain才渲染粒度按钮 父传了grain → 显示粒度切换按钮 
+              只要 config 这个大对象里面存在 grain 这个属性，不管 grain 里面是什么内容，Vue 都判定为 true，直接渲染按钮。
+             -->
             <view v-if="config.grain" class="report-search-chips-block">
               <view
                 v-for="item in grainOptions"
@@ -44,7 +59,10 @@
               </view>
             </view>
 
-            <!-- 通用：年/月/日 -->
+            <!-- 通用：年/月/日  父没有配置datePicker所以是false-->
+            <!-- 在抽屉里面点击【选择日期 / 开始时间 / 结束时间】 -->
+             <!-- → 触发 openDateSidePicker / openRangeSidePicker → sidePickerShow = true 弹出小日历滚轮-->
+
             <view v-if="config.datePicker" class="report-search-row" @click="openDateSidePicker">
               <text class="report-search-row-label">{{ t('system.reportDatePickerTitle') }}</text>
               <view class="report-search-row-value">
@@ -54,6 +72,7 @@
             </view>
 
             <!-- 通用：时间范围 -->
+            <!-- 有config.dateRange才渲染起止日期行 -->
             <template v-if="config.dateRange">
               <view class="report-search-row" @click="openRangeSidePicker(0)">
                 <text class="report-search-row-label">{{ t('system.reportDateRangeStart') }}</text>
@@ -72,6 +91,7 @@
             </template>
 
             <!-- 通用：快捷区间（依赖 dateRange） -->
+             <!-- presets依赖dateRange -->
             <view v-if="config.presets && config.dateRange" class="report-search-chips-block report-search-chips-block--wrap">
               <view
                 v-for="item in presetOptions"
@@ -90,8 +110,10 @@
         </scroll-view>
 
         <!-- 二级时间选择放在滚动区外，避免被裁切 -->
-        <u-datetime-picker
-          :show="sidePickerShow"
+        <!-- u-datetime-picker 底部日期滚轮弹窗-->
+         <!-- 你把 u-datetime-picker 放在滚动容器同级、popup 最外层内部，脱离滚动裁切区域，从根源解决裁剪。 -->
+        <u-datetime-picker 
+          :show="sidePickerShow" 
           v-model="sidePickerValue"
           :mode="sidePickerMode"
           @confirm="onSidePickerConfirm"
@@ -117,6 +139,7 @@ import {
 import { buildStateFromConfig } from '../utils/search-config.js';
 
 /** 筛选配置：有对应块才展示；业务字段走 #fields */
+// props 是语法关键字（
 const props = defineProps({
   /**
    * {
@@ -126,6 +149,7 @@ const props = defineProps({
    *   presets: { key, default },
    * }
    */
+  // 这边才是父组件传值的属性名
   config: {
     type: Object,
     default: () => ({}),
@@ -133,13 +157,16 @@ const props = defineProps({
 });
 
 /** 确认筛选时向外抛出当前 draftQuery 整包条件 */
+// 子抛给父事件：change
 const emit = defineEmits(['change']);
 
 const { t } = useI18n();
 
 /** 粒度：按小时 / 按天 */
 const grainOptions = computed(() => [
+  //第一次循环渲染按小时
   { value: 'hour', label: t('system.reportSearchGrainHour') },
+  //第二次循环渲染按天
   { value: 'day', label: t('system.reportSearchGrainDay') },
 ]);
 
@@ -154,13 +181,18 @@ const presetOptions = computed(() => [
 
 /** 筛选主弹窗是否显示 */
 const filterVisible = ref(false);
+
 /** 当前筛选条件；确认后保留，取消靠快照还原 */
+// props.config是父组件传过来的数据，子组件不能直接修改，所以用 ref 包装一下，防止修改原始数据，并赋值给draftQuery
 const draftQuery = ref(buildStateFromConfig(props.config));
 /** 打开弹窗时的快照，取消时还原 */
+// 刚打开看到的样子，靠这个复原
 const openSnapshot = ref(null);
 /** 二级时间滚轮显隐 */
 const sidePickerShow = ref(false);
 /** 滚轮时间戳（回显用） */
+// 3. sidePickerShow = 【小日历滚轮开关】
+// 点日期弹出来的底部时间滚轮，true弹出，false收起
 const sidePickerValue = ref(Date.now());
 /** 滚轮目标：'datePicker' | 'rangeStart' | 'rangeEnd' */
 const sidePickerTarget = ref('');
@@ -194,7 +226,9 @@ const selectPreset = preset => {
 
 /** 打开筛选 */
 const openFilter = () => {
-  openSnapshot.value = { ...draftQuery.value };
+  //对象展开运算符（浅拷贝）加 ... 等于：复制一份全新一模一样的对象给 openSnapshot
+  //openSnapshot 就是点开瞬间拍的一张数据照片，取消时回滚用。
+  openSnapshot.value = { ...draftQuery.value }; //就是面板出来之前
   sidePickerShow.value = false;
   filterVisible.value = true;
 };

@@ -415,6 +415,13 @@
       }
     },
     {
+      "path": "pages/report/raw-material-report",
+      "style": {
+        "navigationBarTitleText": "生料工序生产报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
       "path": "pages/common/landscapeIframePage",
       "style": {
         "navigationBarTitleText": "监控画面",

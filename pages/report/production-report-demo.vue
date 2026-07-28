@@ -18,7 +18,7 @@
               :placeholder="t('system.reportSearchSupplierPlaceholder')"
               @update:model-value="v => update('supplierName', v)"
             />
-            <report-filter-select
+            <report-filter-select 
               :label="t('system.reportSearchAuditStatus')"
               :model-value="draft.auditStatus"
               :options="auditStatusOptions"
@@ -43,11 +43,12 @@ import { buildMockInspectionRows } from './utils/report-table-mock.js';
 
 const { t } = useI18n();
 
-const columns = INSPECTION_REPORT_COLUMNS; // 行配置
+const columns = INSPECTION_REPORT_COLUMNS; // 行配置，表头直接拿配置
 const searchConfig = INSPECTION_REPORT_SEARCH_CONFIG; // 搜索条件配置
 
 const tableData = ref(buildMockInspectionRows());
 
+// // 正式页用 nextQuery 请求列表；Demo 仅刷新 mock
 const onSearchChange = nextQuery => {
   // 正式页用 nextQuery 请求列表；Demo 仅刷新 mock
   console.log('筛选条件', nextQuery);
