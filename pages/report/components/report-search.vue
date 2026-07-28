@@ -120,10 +120,10 @@ import { buildStateFromConfig } from '../utils/search-config.js';
 const props = defineProps({
   /**
    * {
-   *   datePicker: { key, mode, default },
-   *   dateRange: { startKey, endKey, defaultStart, defaultEnd },
-   *   grain: { key, default },
-   *   presets: { key, default },
+   *   datePicker: { key, mode, default }, // default 为日期 preset，如 today
+   *   dateRange: { startKey, endKey, default }, // default 为日期 preset：today / pastWeek / week …
+   *   grain: { key, default }, // hour | day
+   *   presets: { key, default }, // 快捷 chip 初始高亮，可空；与 dateRange.default 独立
    * }
    */
   config: {
@@ -228,10 +228,13 @@ const confirmFilter = () => {
 
 /** 打开单日滚轮 */
 const openDateSidePicker = () => {
+  // 得到值
   const conf = props.config.datePicker;
   sidePickerTarget.value = 'datePicker';
   const mode = conf.mode || 'day';
+  // 时间戳回显成字符串
   sidePickerValue.value = parseReportDateByMode(readDraft(conf.key), mode) || Date.now();
+  // 打开弹窗
   sidePickerShow.value = true;
 };
 
@@ -247,7 +250,8 @@ const openRangeSidePicker = index => {
 /** 滚轮确定：写回字符串；区间非法则 toast 且不关 */
 const onSidePickerConfirm = event => {
   const ts = Number(event?.value ?? sidePickerValue.value);
-
+  // console.log('字符串',ts)
+  // 单个时间处理
   if (sidePickerTarget.value === 'datePicker') {
     const conf = props.config.datePicker;
     updateDraft(conf.key, formatReportDateByMode(ts, conf.mode || 'day'));
@@ -255,11 +259,14 @@ const onSidePickerConfirm = event => {
     return;
   }
 
+  // 时间范围处理
   const conf = props.config.dateRange;
+  // 根据mode得到字符串时间
   const nextDate = formatReportDate(ts);
   const start = sidePickerTarget.value === 'rangeStart' ? nextDate : readDraft(conf.startKey);
   const end = sidePickerTarget.value === 'rangeEnd' ? nextDate : readDraft(conf.endKey);
 
+  // 结束时间小于开始时间，toast提示
   if (start && end && !isValidReportDateRange(start, end)) {
     uni.showToast({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
     return;

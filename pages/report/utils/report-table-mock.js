@@ -249,11 +249,12 @@ function sumIncomingWeightCols(groups) {
   INCOMING_WEIGHT_KEYS.forEach(key => {
     sum[key] = Math.round(sum[key] * 1000) / 1000;
   });
+  console.log(sum)
   return sum;
 }
 
 /**
- * 进厂品质表尾统计 mock（正式由接口算好返回）
+ * 进厂品质表尾统计 mock，有几行前端写死，数据正式由接口算好返回
  * 页面再经 buildIncomingQualityFooterRows 对齐成 cells
  * - 合计行重量列在对齐时显示「合计」文案
  * - 其它行：只填净重、扣重、最终重量；动态品质列不填

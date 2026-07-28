@@ -1,8 +1,8 @@
 <!--
   进厂品质报表
-  - 筛选：进厂日期区间 + 样品类型
-  - 表头：固定列 + 样品类型对应三级品质列
-  - 表尾：页面 util 对齐为 footerRows.cells（合计行四个「合计」文案）
+  - 样品类型接口：仅下拉选项（含「全部」，默认全部）
+  - 列表接口：dynamicColumns + rows + footerStats
+  - 表头：本地固定列 + 列表返回的 dynamicColumns
 -->
 <template>
   <view class="incoming-quality-page">
@@ -20,7 +20,7 @@
           <template #fields="{ draft, update }">
             <report-filter-select
               :label="t('system.incomingQualitySampleType')"
-              :model-value="draft.sampleType || 'coal'"
+              :model-value="draft.sampleType || DEFAULT_SAMPLE_TYPE"
               :options="sampleOptions"
               @update:model-value="v => update('sampleType', v)"
             />
@@ -34,46 +34,106 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
 import ReportTable from './components/report-table.vue';
 import ReportSearch from './components/report-search.vue';
 import ReportFilterSelect from './components/report-filter-select.vue';
-import { buildIncomingQualityColumns } from './utils/columns-config.js';
+import { INCOMING_QUALITY_FIXED_COLUMNS } from './utils/columns-config.js';
 import { buildIncomingQualityFooterRows } from './utils/incoming-quality-footer.js';
-import { INCOMING_QUALITY_SEARCH_CONFIG } from './utils/search-config.js';
 import {
-  buildMockIncomingQualityRows,
-  buildMockIncomingQualityFooterStats,
-} from './utils/report-table-mock.js';
+  INCOMING_QUALITY_SEARCH_CONFIG,
+  buildStateFromConfig,
+} from './utils/search-config.js';
 
 const { t } = useI18n();
 
+// 搜索条件配置
 const searchConfig = INCOMING_QUALITY_SEARCH_CONFIG;
+// 全部样品下拉框数据
+const sampleOptions = ref([
+  { label: '全部', value: 'all' },
+]);
+// 默认查全部样品 
+const DEFAULT_SAMPLE_TYPE = 'all'; 
+const sampleType = ref(DEFAULT_SAMPLE_TYPE);
 
-/** 样品类型（#fields；正式由接口下发） */
-const sampleOptions = [
-  { label: '原煤', value: 'coal' },
-  { label: '石灰石', value: 'limestone' },
-  { label: '石膏', value: 'gypsum' },
-];
+// 表格相关数据 
+const dynamicColumns = ref([]); // 列表接口返回的动态列树
+const tableData = ref([]); // 表身数据源
+const footerStats = ref([]); //表尾数据
 
-const sampleType = ref('coal');
-const tableData = ref(buildMockIncomingQualityRows('coal'));
+// 表头列：计算属性 => 固定列本地写死 + 列表接口 dynamicColumns
+const columns = computed(() => [
+  ...INCOMING_QUALITY_FIXED_COLUMNS,
+  ...(dynamicColumns.value || []),
+]);
 
-const columns = computed(() => buildIncomingQualityColumns(sampleType.value));
-
+// 表尾：根据后端接口footerStats计算表尾
 const footerRows = computed(() =>
-  buildIncomingQualityFooterRows(
-    buildMockIncomingQualityFooterStats(tableData.value),
-    columns.value
-  )
+  buildIncomingQualityFooterRows(footerStats.value, columns.value)
 );
 
+// 初始化页面，根据默认条件查数据，以及查询样品类型数据
+initPage();
+async function initPage() {
+  await loadSampleTypes();
+  await loadReport({
+    sampleType: DEFAULT_SAMPLE_TYPE,
+    ...buildStateFromConfig(searchConfig),
+  });
+}
+
+// 拉取列表：dynamicColumns / rows / footerStats //
+async function loadReport(query = {}) {
+  // 请求参数处理
+  const type = query.sampleType || sampleType.value || DEFAULT_SAMPLE_TYPE;
+  const startDate = query.startDate || '';
+  const endDate = query.endDate || '';
+  try {
+    const res = await API.report.getIncomingQualityReport({
+      sampleType: type,
+      startDate,
+      endDate,
+    });
+    const data = res?.data || {};
+    sampleType.value = data.sampleType || type;
+    // 重新生成动态列 => columns改变
+    dynamicColumns.value = Array.isArray(data.dynamicColumns) ? data.dynamicColumns : [];
+    // 重新生成数据源
+    tableData.value = data.rows || [];
+    // 重新生成表尾
+    footerStats.value = data.footerStats || [];
+  } catch (e) {
+    console.error('[incoming-quality] report failed', e);
+    uni.showToast({
+      title: t('common.apiServerError') || '加载失败',
+      icon: 'none',
+    });
+  }
+}
+
+// 筛选条件改变 => 重新查询报表接口
 const onSearchChange = nextQuery => {
-  console.log('筛选条件', nextQuery);
-  const type = nextQuery.sampleType || sampleType.value;
-  sampleType.value = type;
-  tableData.value = buildMockIncomingQualityRows(type);
+  loadReport({
+    sampleType: nextQuery.sampleType || sampleType.value || DEFAULT_SAMPLE_TYPE,
+    startDate: nextQuery.startDate,
+    endDate: nextQuery.endDate,
+  });
 };
+
+// 查询样品类型
+async function loadSampleTypes() {
+  try {
+    const res = await API.report.getIncomingQualitySampleTypes();
+    const list = res?.data;
+    if (Array.isArray(list) && list.length) {
+      sampleOptions.value = list;
+    }
+  } catch (e) {
+    console.error('[incoming-quality] sample-types failed', e);
+  }
+}
+
 </script>
 
 <style lang="scss" scoped>

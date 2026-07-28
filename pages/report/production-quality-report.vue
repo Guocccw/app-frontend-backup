@@ -1,8 +1,9 @@
 <!--
   生产品质报表
-  - 筛选：检验日期区间 + 品种
-  - 表头：固定列 + 品种对应三级动态列
-  - 表尾：空白 rowspan + 标签 colspan + 动态数值区（production-quality-footer）
+  - 品种接口：仅下拉选项（含「全部」，默认全部）
+  - 列表接口：dynamicColumns + rows + footerStats
+  - 表头：本地固定列 + 列表返回的 dynamicColumns
+  - 表尾：本地 buildProductionQualityFooterRows（空白 rowspan + 标签 + 动态值）
 -->
 <template>
   <view class="production-quality-page">
@@ -20,7 +21,7 @@
           <template #fields="{ draft, update }">
             <report-filter-select
               :label="t('system.productionQualityProductType')"
-              :model-value="draft.productType || 'clinker'"
+              :model-value="draft.productType || DEFAULT_PRODUCT_TYPE"
               :options="productOptions"
               @update:model-value="v => update('productType', v)"
             />
@@ -34,45 +35,96 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
 import ReportTable from './components/report-table.vue';
 import ReportSearch from './components/report-search.vue';
 import ReportFilterSelect from './components/report-filter-select.vue';
-import { buildProductionQualityColumns } from './utils/columns-config.js';
+import { PRODUCTION_QUALITY_FIXED_COLUMNS } from './utils/columns-config.js';
 import { buildProductionQualityFooterRows } from './utils/production-quality-footer.js';
-import { PRODUCTION_QUALITY_SEARCH_CONFIG } from './utils/search-config.js';
 import {
-  buildMockProductionQualityRows,
-  buildMockProductionQualityFooterStats,
-} from './utils/report-table-mock.js';
+  PRODUCTION_QUALITY_SEARCH_CONFIG,
+  buildStateFromConfig,
+} from './utils/search-config.js';
 
 const { t } = useI18n();
 
+/** 默认查全部品种 */
+const DEFAULT_PRODUCT_TYPE = 'all';
+
 const searchConfig = PRODUCTION_QUALITY_SEARCH_CONFIG;
 
-/** 品种（#fields；正式由接口下发） */
-const productOptions = [
-  { label: '熟料', value: 'clinker' },
-  { label: '水泥', value: 'cement' },
-];
+const productOptions = ref([{ label: '全部', value: 'all' }]);
+const productType = ref(DEFAULT_PRODUCT_TYPE);
+/** 列表接口返回的动态列树 */
+const dynamicColumns = ref([]);
+const tableData = ref([]);
+const footerStats = ref([]);
 
-const productType = ref('clinker');
-const tableData = ref(buildMockProductionQualityRows('clinker'));
-
-const columns = computed(() => buildProductionQualityColumns(productType.value));
+/** 表头：固定列本地写死 + 列表接口 dynamicColumns */
+const columns = computed(() => [
+  ...PRODUCTION_QUALITY_FIXED_COLUMNS,
+  ...(dynamicColumns.value || []),
+]);
 
 const footerRows = computed(() =>
-  buildProductionQualityFooterRows(
-    buildMockProductionQualityFooterStats(productType.value),
-    columns.value
-  )
+  buildProductionQualityFooterRows(footerStats.value, columns.value)
 );
 
+/** 拉取列表：dynamicColumns / rows / footerStats */
+async function loadReport(query = {}) {
+  const type = query.productType || productType.value || DEFAULT_PRODUCT_TYPE;
+  const startDate = query.startDate || '';
+  const endDate = query.endDate || '';
+
+  try {
+    const res = await API.report.getProductionQualityReport({
+      productType: type,
+      startDate,
+      endDate,
+    });
+    const data = res?.data || {};
+    productType.value = data.productType || type;
+    dynamicColumns.value = Array.isArray(data.dynamicColumns) ? data.dynamicColumns : [];
+    tableData.value = data.rows || [];
+    footerStats.value = data.footerStats || [];
+  } catch (e) {
+    console.error('[production-quality] report failed', e);
+    uni.showToast({
+      title: t('common.apiServerError') || '加载失败',
+      icon: 'none',
+    });
+  }
+}
+
+async function loadProductTypes() {
+  try {
+    const res = await API.report.getProductionQualityProductTypes();
+    const list = res?.data;
+    if (Array.isArray(list) && list.length) {
+      productOptions.value = list;
+    }
+  } catch (e) {
+    console.error('[production-quality] product-types failed', e);
+  }
+}
+
 const onSearchChange = nextQuery => {
-  console.log('筛选条件', nextQuery);
-  const type = nextQuery.productType || productType.value;
-  productType.value = type;
-  tableData.value = buildMockProductionQualityRows(type);
+  loadReport({
+    productType: nextQuery.productType || productType.value || DEFAULT_PRODUCT_TYPE,
+    startDate: nextQuery.startDate,
+    endDate: nextQuery.endDate,
+  });
 };
+
+async function initPage() {
+  await loadProductTypes();
+  await loadReport({
+    productType: DEFAULT_PRODUCT_TYPE,
+    ...buildStateFromConfig(searchConfig),
+  });
+}
+
+initPage();
 </script>
 
 <style lang="scss" scoped>

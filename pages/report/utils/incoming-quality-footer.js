@@ -10,7 +10,7 @@ import { buildTableColumnConfig } from './report-table-columns.js';
 /** 表尾文案合并：检验状态…运输编号 */
 export const INCOMING_FOOTER_LABEL_COLSPAN = 7;
 
-/** 标签右侧有数的固定列 */
+/** 标签右侧有数的固定列，根据后端字段调整 */
 export const INCOMING_FOOTER_VALUE_NAMES = [
   'netWeight',
   'deductWeight',
@@ -25,21 +25,23 @@ function cellText(value) {
 }
 
 /**
- * stats: [{ key, label, values }]（接口或 mock）
- * columns: 当前完整列配置（内部展平叶子）
+ * stats: [{ key, label, values }]（接口或 mock） => 行数据
+ * columns: 当前完整列配置（内部展平叶子） => 列数据
  */
 export function buildIncomingQualityFooterRows(stats, columns) {
-  const leafCols = buildTableColumnConfig(columns || []).newCols;
+  const leafCols = buildTableColumnConfig(columns || []).newCols; // 总的列个数
 
-  const labelColspan = INCOMING_FOOTER_LABEL_COLSPAN;
-  const valueNames = INCOMING_FOOTER_VALUE_NAMES;
-  const fixedLeafCount = labelColspan + valueNames.length;
-  const dynamicCols = leafCols.slice(fixedLeafCount);
+  const labelColspan = INCOMING_FOOTER_LABEL_COLSPAN; // 表尾合并列Colspan
+  const valueNames = INCOMING_FOOTER_VALUE_NAMES; // 合计列
+  const fixedLeafCount = labelColspan + valueNames.length; // 总列数
+  const dynamicCols = leafCols.slice(fixedLeafCount); // 动态列数量
   const list = stats || [];
 
   return list.map(row => {
     const isSum = row.key === 'sum' || row.label === '合计';
     const values = row.values || {};
+
+    // 首列
     const cells = [
       {
         colspan: labelColspan,
@@ -48,6 +50,7 @@ export function buildIncomingQualityFooterRows(stats, columns) {
       },
     ];
 
+    // 计算每一列的值（只包含三个重量）
     valueNames.forEach(name => {
       cells.push({
         text: isSum ? '合计' : cellText(values[name]),
@@ -55,6 +58,7 @@ export function buildIncomingQualityFooterRows(stats, columns) {
       });
     });
 
+    // 动态空列填充
     dynamicCols.forEach(col => {
       cells.push({
         text: cellText(values[col.name]),

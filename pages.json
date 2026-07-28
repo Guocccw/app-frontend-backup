@@ -413,7 +413,7 @@
     {
       "path": "pages/report/production-report-demo",
       "style": {
-        "navigationBarTitleText": "生料工序指标",
+        "navigationBarTitleText": "全厂综合用电统计报表",
         "navigationStyle": "default"
       }
     },
