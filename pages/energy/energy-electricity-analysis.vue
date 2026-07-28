@@ -124,7 +124,7 @@ const periodOptions = [
 
 const granOptions = [
   { value: 'HOUR', label: t('energy.granHourShort') },
-  { value: 'SHIFT', label: t('energy.granShiftShort') },
+  { value: 'BAN', label: t('energy.granShiftShort') },
   { value: 'DAY', label: t('energy.granDayShort') },
   { value: 'WEEK', label: t('energy.granWeekShort') },
   { value: 'MONTH', label: t('energy.granMonthShort') },
@@ -148,6 +148,7 @@ const analysisData = reactive({
   electricitySum: 0,
   totalPowerRate: 0,
   avgPowerRate: 0,
+  electricityChange: [],
   powerRateChange: [],
   electricityTrend: []
 });
@@ -187,6 +188,12 @@ const toFiniteNumber = (value, fallback = 0) => {
 const statsCards = computed(() => {
   const trendRows = drillingData.electricTrendDataList || [];
   const trendSummary = analysisData.electricityTrend?.[0]?.data || {};
+  const banValues = gran.value === 'BAN'
+    ? analysisData.electricityChange
+      .map(item => toFiniteNumber(item.deviation, Number.NaN))
+      .filter(Number.isFinite)
+    : [];
+  const hasBanValues = banValues.length > 0;
   const drillingMaxKwh = trendRows.length ? Math.max(...trendRows.map(item => toFiniteNumber(item.maxKwh))) : 0;
   const drillingMinKwh = trendRows.length ? Math.min(...trendRows.map(item => toFiniteNumber(item.minKwh))) : 0;
   const drillingAvgKwh = (
@@ -199,13 +206,21 @@ const statsCards = computed(() => {
   const drillingTotalKwh = trendRows.length
     ? trendRows.reduce((sum, item) => sum + toFiniteNumber(item.totalKwh), 0)
     : 0;
-  const totalKwh = toFiniteNumber(analysisData.electricitySum) || drillingTotalKwh;
-  const avgKwh = toFiniteNumber(
-    trendSummary.avgKwh,
-    toFiniteNumber(analysisData.avgPowerRate) || drillingAvgKwh
-  );
-  const maxKwh = toFiniteNumber(trendSummary.maxKwh, drillingMaxKwh);
-  const minKwh = toFiniteNumber(trendSummary.minKwh, drillingMinKwh);
+  const totalKwh = hasBanValues
+    ? banValues.reduce((sum, value) => sum + value, 0)
+    : toFiniteNumber(analysisData.electricitySum) || drillingTotalKwh;
+  const avgKwh = hasBanValues
+    ? totalKwh / banValues.length
+    : toFiniteNumber(
+      trendSummary.avgKwh,
+      toFiniteNumber(analysisData.avgPowerRate) || drillingAvgKwh
+    );
+  const maxKwh = hasBanValues
+    ? Math.max(...banValues)
+    : toFiniteNumber(trendSummary.maxKwh, drillingMaxKwh);
+  const minKwh = hasBanValues
+    ? Math.min(...banValues)
+    : toFiniteNumber(trendSummary.minKwh, drillingMinKwh);
 
   return [
     { label: t('energy.electricityTotalPower'), value: formatNumber(totalKwh), unit: 'kWh' },
@@ -281,6 +296,7 @@ const loadData = async () => {
     analysisData.electricitySum = Number(summary.electricitySum) || 0;
     analysisData.totalPowerRate = Number(summary.totalPowerRate) || 0;
     analysisData.avgPowerRate = Number(summary.avgPowerRate) || 0;
+    analysisData.electricityChange = Array.isArray(summary.electricityChange) ? summary.electricityChange : [];
     analysisData.powerRateChange = Array.isArray(summary.powerRateChange) ? summary.powerRateChange : [];
     analysisData.electricityTrend = Array.isArray(summary.electricityTrend) ? summary.electricityTrend : [];
 
@@ -300,7 +316,7 @@ const loadData = async () => {
 };
 
 const refreshCharts = () => {
-  trendChartOption.value = buildTrendOption(analysisData, drillingData);
+  trendChartOption.value = buildTrendOption(analysisData, drillingData, gran.value);
   donutChartOption.value = rankList.value.length ? buildDonutOption(rankList.value) : {};
 };
 
