@@ -104,7 +104,7 @@
   "inspectionTask.detailLoadFailed": "加载巡检详情失败",
   "inspectionTask.detailWarnPrefix": "警告",
   "inspectionTask.detailWarnInTransit": "当前有在途隐患/维修工单",
-  "inspectionTask.detailWarnRecentHazard": "近{days}天内发生过异常",
+  "inspectionTask.detailWarnRecentHazard": "近{days}天内发生过隐患",
   "inspectionTask.detailWarnLoadFailed": "加载警告信息失败",
   "inspectionTask.detailWarnPopupTransitHazard": "在途隐患",
   "inspectionTask.detailWarnPopupRecentHazard": "近期隐患",

@@ -17,11 +17,12 @@
 
         <view class="id-equipment-main id-equipment-main--summary">
           <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+          <text class="id-equipment-model">{{ equipment.modelText }}</text>
 
           <view v-if="summary" class="id-status-grid">
             <view class="id-status-col">
               <text class="id-status-label">{{
-                $t('inspectionTask.detailRunStateLabel')
+                $t('inspectionTask.detailDeviceStatus')
               }}</text>
               <text
                 class="id-status-value"
@@ -51,58 +52,58 @@
       </view>
 
       <view v-if="summary" class="id-meta-list">
-          <template v-if="variant === 'loss'">
-            <view class="id-meta-row">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailInspectorLabel')
-              }}</view>
-              <text class="id-meta-value">{{ summary.inspector }}</text>
-            </view>
-            <view class="id-meta-row">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailLossExplainerLabel')
-              }}</view>
-              <text class="id-meta-value">{{ summary.lossExplainer }}</text>
-            </view>
-            <view class="id-meta-row">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailScheduleStartLabel')
-              }}</view>
-              <text class="id-meta-value">{{ summary.scheduleStartTime }}</text>
-            </view>
-            <view class="id-meta-row">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailScheduleEndLabel')
-              }}</view>
-              <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
-            </view>
-            <view class="id-meta-row id-meta-row--desc">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailLossDescLabel')
-              }}</view>
-              <text class="id-meta-value id-meta-value--desc">{{
-                summary.lossDesc
-              }}</text>
-            </view>
-          </template>
-          <template v-else>
-            <view class="id-meta-row">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailInspectorLabel')
-              }}</view>
-              <text class="id-meta-value">{{ summary.inspector }}</text>
-            </view>
-            <view class="id-meta-row">
-              <view class="id-meta-label">{{
-                $t('inspectionTask.detailInspectTimeLabel')
-              }}</view>
-              <text class="id-meta-value">{{ summary.inspectTime }}</text>
-            </view>
-          </template>
-        </view>
+        <template v-if="variant === 'loss'">
+          <view class="id-meta-row">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailInspectorLabel')
+            }}</view>
+            <text class="id-meta-value">{{ summary.inspector }}</text>
+          </view>
+          <view class="id-meta-row">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailLossExplainerLabel')
+            }}</view>
+            <text class="id-meta-value">{{ summary.lossExplainer }}</text>
+          </view>
+          <view class="id-meta-row">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailScheduleStartLabel')
+            }}</view>
+            <text class="id-meta-value">{{ summary.scheduleStartTime }}</text>
+          </view>
+          <view class="id-meta-row">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailScheduleEndLabel')
+            }}</view>
+            <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
+          </view>
+          <view class="id-meta-row id-meta-row--desc">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailLossDescLabel')
+            }}</view>
+            <text class="id-meta-value id-meta-value--desc">{{
+              summary.lossDesc
+            }}</text>
+          </view>
+        </template>
+        <template v-else>
+          <view class="id-meta-row">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailInspectorLabel')
+            }}</view>
+            <text class="id-meta-value">{{ summary.inspector }}</text>
+          </view>
+          <view class="id-meta-row">
+            <view class="id-meta-label">{{
+              $t('inspectionTask.detailInspectTimeLabel')
+            }}</view>
+            <text class="id-meta-value">{{ summary.inspectTime }}</text>
+          </view>
+        </template>
+      </view>
     </template>
 
-    <!-- 待检：缩略图 + 标题 + 运行状态 -->
+    <!-- 待检：设备名称、规格型号、设备状态（对齐用例/归档） -->
     <template v-else>
       <view class="id-equipment-top">
         <view
@@ -119,10 +120,13 @@
 
         <view class="id-equipment-main id-equipment-main--pending">
           <view class="id-equipment-head-row">
-            <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+            <view class="id-equipment-text">
+              <text class="id-equipment-title">{{ equipment.displayTitle }}</text>
+              <text class="id-equipment-model">{{ equipment.modelText }}</text>
+            </view>
             <view class="id-status-col id-status-col--pending">
               <text class="id-status-label">
-                {{ $t('inspectionTask.detailRunStateLabel') }}
+                {{ $t('inspectionTask.detailDeviceStatus') }}
               </text>
               <text
                 class="id-status-value"
@@ -271,14 +275,17 @@ function closeVideo() {
   gap: 24rpx;
 }
 
+.id-equipment-text {
+  flex: 1;
+  min-width: 0;
+}
+
 .id-status-col--pending {
   flex-shrink: 0;
   text-align: right;
 }
 
 .id-equipment-main--pending .id-equipment-title {
-  flex: 1;
-  min-width: 0;
   font-size: 28rpx;
   line-height: 40rpx;
 }
@@ -289,6 +296,15 @@ function closeVideo() {
   font-weight: 600;
   color: $textColor;
   line-height: 44rpx;
+  word-break: break-all;
+}
+
+.id-equipment-model {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: $textLighterColor;
+  line-height: 34rpx;
   word-break: break-all;
 }
 

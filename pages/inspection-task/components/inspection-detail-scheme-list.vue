@@ -57,102 +57,131 @@
         </template>
 
         <template v-else>
+          <!-- 只读/待检预览：按部位分组；待检仅项目名，无输入与实际值 -->
           <view
-            v-for="item in displayItems(task)"
-            :key="item.id"
-            class="id-item-wrap"
+            v-for="group in getDisplayPositionGroups(task)"
+            :key="`${task.id}-${group.position || 'default'}`"
+            class="id-position-group"
           >
-            <view class="id-item" :class="{ 'id-item--simple': simpleList, 'id-item--readonly': readOnly && !editable && !simpleList }">
-              <text class="id-item-title">{{
-                simpleList || (readOnly && !editable) ? item.itemName : item.title
-              }}</text>
-              <view v-if="!simpleList" class="id-item-right">
-                <view
-                  v-if="item.showWaveformAction"
-                  class="id-waveform-entry"
-                  @click.stop="emitViewWaveform(item, task)"
-                >
-                  <text class="id-waveform-entry-txt">{{
-                    item.waveformEntryLabel
-                  }}</text>
+            <view v-if="group.position" class="id-position-head">
+              <text class="id-position-title">{{ group.position }}</text>
+            </view>
+            <view
+              v-for="item in group.items"
+              :key="item.id"
+              class="id-item-wrap"
+            >
+              <view
+                class="id-item"
+                :class="{
+                  'id-item--simple': simpleList,
+                  'id-item--readonly': readOnly && !editable && !simpleList,
+                }"
+              >
+                <text class="id-item-title">{{ item.itemName }}</text>
+                <view v-if="!simpleList" class="id-item-right">
+                  <view
+                    v-if="item.showWaveformAction"
+                    class="id-waveform-entry"
+                    @click.stop="emitViewWaveform(item, task)"
+                  >
+                    <text class="id-waveform-entry-txt">{{
+                      item.waveformEntryLabel
+                    }}</text>
+                  </view>
+                  <text
+                    v-if="item.rightText"
+                    class="id-item-right-txt"
+                    :class="item.rightClass"
+                  >
+                    {{ item.rightText }}
+                  </text>
                 </view>
-                <text
-                  v-if="item.rightText"
-                  class="id-item-right-txt"
-                  :class="item.rightClass"
-                >
-                  {{ item.rightText }}
+              </view>
+
+              <view v-if="!simpleList && item.guide" class="id-item-guide">
+                <text class="id-item-guide-txt">
+                  {{ $t('inspectionTask.detailItemGuide') }}：{{ item.guide }}
                 </text>
               </view>
-            </view>
 
-            <view v-if="!simpleList && item.guide" class="id-item-guide">
-              <text class="id-item-guide-txt">
-                {{ $t('inspectionTask.detailItemGuide') }}：{{ item.guide }}
-              </text>
-            </view>
-
-            <view
-              v-if="!simpleList && item.showAbnormalPanel"
-              class="id-abnormal"
-            >
-              <view class="id-abnormal-head">
-                <view class="id-abnormal-title-wrap">
-                  <view class="id-abnormal-dot" />
-                  <text class="id-abnormal-title">
-                    {{ $t('inspectionTask.detailHazardInfo') }}
-                  </text>
-                </view>
-                <view class="id-treated-check">
-                  <view
-                    class="id-treated-box"
-                    :class="{ 'id-treated-box--checked': item.isTreatedOnSite }"
-                  >
-                    <text v-if="item.isTreatedOnSite" class="id-treated-mark"
-                      >✓</text
-                    >
+              <view
+                v-if="!simpleList && item.showAbnormalPanel"
+                class="id-abnormal"
+              >
+                <view class="id-abnormal-head">
+                  <view class="id-abnormal-title-wrap">
+                    <view class="id-abnormal-dot" />
+                    <text class="id-abnormal-title">
+                      {{ $t('inspectionTask.detailHazardInfo') }}
+                    </text>
                   </view>
-                  <text class="id-treated-label">
-                    {{ $t('inspectionTask.detailTreatedOnSite') }}
-                  </text>
+                  <view class="id-treated-check">
+                    <view
+                      class="id-treated-box"
+                      :class="{
+                        'id-treated-box--checked': item.isTreatedOnSite,
+                      }"
+                    >
+                      <text
+                        v-if="item.isTreatedOnSite"
+                        class="id-treated-mark"
+                        >✓</text
+                      >
+                    </view>
+                    <text class="id-treated-label">
+                      {{ $t('inspectionTask.detailTreatedOnSite') }}
+                    </text>
+                  </view>
                 </view>
-              </view>
 
-              <template v-if="item.hasHazardContent">
-                <view v-if="item.photoUrls.length" class="id-hazard-row id-hazard-row--photos">
-                  <text class="id-hazard-row-label">
-                    {{ $t('inspectionTask.detailHazardPhotos') }}
-                  </text>
-                  <view class="id-photo-list">
-                    <image
-                      v-for="(photo, photoIndex) in item.photoUrls"
-                      :key="`${item.id}-photo-${photoIndex}`"
-                      class="id-photo"
-                      :src="photo"
-                      mode="aspectFill"
-                      @click="
-                        $emit('preview-photos', item.photoUrls, photoIndex)
-                      "
+                <template v-if="item.hasHazardContent">
+                  <view
+                    v-if="item.photoUrls.length"
+                    class="id-hazard-row id-hazard-row--photos"
+                  >
+                    <text class="id-hazard-row-label">
+                      {{ $t('inspectionTask.detailHazardPhotos') }}
+                    </text>
+                    <!-- 缩略图横滑，最多 3 张 -->
+                    <scroll-view
+                      scroll-x
+                      class="id-photo-scroll"
+                      :show-scrollbar="false"
+                      enable-flex
+                    >
+                      <view class="id-photo-list">
+                        <image
+                          v-for="(photo, photoIndex) in item.photoUrls"
+                          :key="`${item.id}-photo-${photoIndex}`"
+                          class="id-photo"
+                          :src="photo"
+                          mode="aspectFill"
+                          @click="
+                            $emit('preview-photos', item.photoUrls, photoIndex)
+                          "
+                        />
+                      </view>
+                    </scroll-view>
+                  </view>
+
+                  <view v-if="item.treatDesc" class="id-hazard-row">
+                    <text class="id-hazard-row-label">
+                      {{ $t('inspectionTask.detailHazardRemark') }}
+                    </text>
+                    <text class="id-hazard-row-value">{{ item.treatDesc }}</text>
+                  </view>
+
+                  <view v-if="item.audioList.length" class="id-audio-row">
+                    <inspection-detail-audio-chip
+                      v-for="audio in item.audioList"
+                      :key="audio.id || audio.url"
+                      :audio="audio"
+                      @play="$emit('play-audio', audio)"
                     />
                   </view>
-                </view>
-
-                <view v-if="item.treatDesc" class="id-hazard-row">
-                  <text class="id-hazard-row-label">
-                    {{ $t('inspectionTask.detailHazardRemark') }}
-                  </text>
-                  <text class="id-hazard-row-value">{{ item.treatDesc }}</text>
-                </view>
-
-                <view v-if="item.audioList.length" class="id-audio-row">
-                  <inspection-detail-audio-chip
-                    v-for="audio in item.audioList"
-                    :key="audio.id"
-                    :audio="audio"
-                    @play="$emit('play-audio', audio)"
-                  />
-                </view>
-              </template>
+                </template>
+              </view>
             </view>
           </view>
         </template>
@@ -234,6 +263,11 @@ function getPositionGroups(task) {
   return groupPatrolItemsByPosition(task?.taskItemList || []);
 }
 
+/** 只读/待检预览列表：规范化项按部位分组 */
+function getDisplayPositionGroups(task) {
+  return groupPatrolItemsByPosition(displayItems(task));
+}
+
 function emitViewWaveform(item, task) {
   if (!item?.showWaveformAction) return;
   emit('view-waveform', { item, task });
@@ -297,6 +331,10 @@ function onLossDescInput(task, event) {
 
 .id-scheme-list--pending .id-item {
   padding: 28rpx 32rpx;
+}
+
+.id-scheme-list--pending .id-position-head {
+  padding: 16rpx 32rpx 8rpx;
 }
 
 .id-scheme-list--editable .id-item-editor + .id-item-editor {
@@ -545,14 +583,20 @@ function onLossDescInput(task, event) {
   word-break: break-all;
 }
 
-.id-photo-list {
+.id-photo-scroll {
   flex: 1;
   min-width: 0;
-  display: flex;
+  white-space: nowrap;
+}
+
+.id-photo-list {
+  display: inline-flex;
   flex-direction: row;
   flex-wrap: nowrap;
   justify-content: flex-end;
   gap: 16rpx;
+  padding: 4rpx 0;
+  box-sizing: border-box;
 }
 
 .id-photo {

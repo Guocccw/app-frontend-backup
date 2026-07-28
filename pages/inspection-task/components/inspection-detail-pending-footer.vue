@@ -24,7 +24,7 @@ defineEmits(['scan']);
 .id-pending-footer {
   flex-shrink: 0;
   padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  background-color: $uni-bg-color-grey;
+  background-color: $appLightBgColor;
   box-sizing: border-box;
 }
 
@@ -58,4 +58,3 @@ defineEmits(['scan']);
   line-height: 44rpx;
 }
 </style>
-

@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils/bug-report-audio.js';
@@ -67,6 +67,8 @@ export function useInspectionDetailPage() {
   const recordingItemId = ref('');
   let allowSaveDraft = true;
   let recordingItem = null;
+  /** 扫码/RFID 校验进行中，避免连刷重复解锁 */
+  let verifyingPatrolIdentity = false;
 
   const taskList = computed(() =>
     normalizePatrolTaskList(rawTaskList.value, t)
@@ -456,7 +458,10 @@ export function useInspectionDetailPage() {
     return text;
   }
 
+  /** 扫码/RFID 成功后进入可填写提交态（对齐归档 canSubmit=true） */
   function enablePatrolAfterScan() {
+    if (canSubmit.value) return;
+    unbindPatrolNfcListener();
     canSubmit.value = true;
     prefetchOpcValues(rawTaskList.value);
     uni.showToast({
@@ -465,22 +470,63 @@ export function useInspectionDetailPage() {
     });
   }
 
-  function onScanPatrol() {
+  function showScanMismatch() {
+    uni.showToast({
+      title: t('inspectionTask.detailScanMismatch'),
+      icon: 'none',
+    });
+  }
+
+  /**
+   * 校验扫码/RFID 是否对应当前设备：
+   * 1) 直接比对设备编号；2) 走 queryEquipmentByCodeOrRfid（RFID 卡号可解析为设备）
+   */
+  async function isCurrentEquipmentToken(rawToken) {
+    const token = normalizeScanResult(rawToken);
+    if (!token) return false;
+
     const expectedCode = equipmentView.value?.code;
-    if (!expectedCode) return;
+    const expectedId = equipmentView.value?.id;
+    if (expectedCode && token === expectedCode) return true;
+
+    try {
+      const equipment = await loadEquipmentByCode(token);
+      if (expectedId && String(equipment.id) === String(expectedId)) {
+        return true;
+      }
+      if (expectedCode && equipment.code === expectedCode) {
+        return true;
+      }
+    } catch (error) {
+      console.warn('[巡检详情] 扫码/RFID 设备校验失败:', error);
+    }
+    return false;
+  }
+
+  async function handlePatrolIdentityToken(rawToken) {
+    // 仅待检且尚未解锁提交时受理扫码/RFID；防止连续刷卡重复提交态切换
+    if (!showScanFooter.value || verifyingPatrolIdentity) return;
+    verifyingPatrolIdentity = true;
+    try {
+      const matched = await isCurrentEquipmentToken(rawToken);
+      if (matched) {
+        enablePatrolAfterScan();
+        return;
+      }
+      showScanMismatch();
+    } finally {
+      verifyingPatrolIdentity = false;
+    }
+  }
+
+  function onScanPatrol() {
+    if (!equipmentView.value?.code && !equipmentView.value?.id) return;
+    if (verifyingPatrolIdentity) return;
 
     uni.scanCode({
       scanType: ['qrCode', 'barCode'],
       success: res => {
-        const scannedCode = normalizeScanResult(res?.result);
-        if (scannedCode === expectedCode) {
-          enablePatrolAfterScan();
-          return;
-        }
-        uni.showToast({
-          title: t('inspectionTask.detailScanMismatch'),
-          icon: 'none',
-        });
+        handlePatrolIdentityToken(res?.result);
       },
       fail: error => {
         if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
@@ -492,6 +538,33 @@ export function useInspectionDetailPage() {
       },
     });
   }
+
+  /** App.vue 前台 NFC 分发后广播 nfc-tag，待检页监听以支持 RFID 刷卡 */
+  function onPatrolNfcTag(tagId) {
+    handlePatrolIdentityToken(tagId);
+  }
+
+  function bindPatrolNfcListener() {
+    unbindPatrolNfcListener();
+    uni.$on('nfc-tag', onPatrolNfcTag);
+  }
+
+  function unbindPatrolNfcListener() {
+    uni.$off('nfc-tag', onPatrolNfcTag);
+  }
+
+  // 底部扫码区可见时开启 RFID 监听；进入提交态或离开页面后关闭
+  watch(
+    showScanFooter,
+    show => {
+      if (show) {
+        bindPatrolNfcListener();
+      } else {
+        unbindPatrolNfcListener();
+      }
+    },
+    { immediate: true }
+  );
 
   async function openWaveform(payload = {}) {
     const item = payload?.item || payload;
@@ -832,6 +905,7 @@ export function useInspectionDetailPage() {
   }
 
   function destroyInspectionDetailPage() {
+    unbindPatrolNfcListener();
     clearNavigateBackTimer();
     audioRecorder.destroy();
     if (allowSaveDraft) {

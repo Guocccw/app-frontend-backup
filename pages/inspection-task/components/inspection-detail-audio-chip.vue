@@ -13,7 +13,7 @@
         :style="{ height: `${bar}rpx` }"
       />
     </view>
-    <text class="id-audio-duration">{{ audio.durationText || '0"' }}</text>
+    <text class="id-audio-duration">{{ audio.durationText || '0\'\'' }}</text>
     <view class="id-audio-play">
       <view class="id-audio-play-triangle" />
     </view>

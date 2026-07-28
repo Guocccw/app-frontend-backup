@@ -104,7 +104,7 @@
   "inspectionTask.detailLoadFailed": "Failed to load inspection details",
   "inspectionTask.detailWarnPrefix": "Warning",
   "inspectionTask.detailWarnInTransit": "Active hazard or repair work orders",
-  "inspectionTask.detailWarnRecentHazard": "Hazards in the last {days} days",
+  "inspectionTask.detailWarnRecentHazard": "Hazards occurred in the last {days} days",
   "inspectionTask.detailWarnLoadFailed": "Failed to load warning info",
   "inspectionTask.detailWarnPopupTransitHazard": "Active hazards",
   "inspectionTask.detailWarnPopupRecentHazard": "Recent hazards",
