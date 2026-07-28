@@ -18,12 +18,12 @@
         </view>
 
         <view class="section-label">{{ rangeSectionLabel }}</view>
-        <view class="range-row" @click="showRangePicker = true">
-          <view class="range-field">
+        <view class="range-row">
+          <view class="range-field" @click="openRangeDatePicker('start')">
             <text class="range-value">{{ startDateText }}</text>
           </view>
           <text class="range-separator">—</text>
-          <view class="range-field">
+          <view class="range-field" @click="openRangeDatePicker('end')">
             <text class="range-value">{{ endDateText }}</text>
           </view>
         </view>
@@ -49,13 +49,18 @@
       <view class="footer-btn footer-btn--primary" @click="onConfirm">{{ t('common.confirm') }}</view>
     </view>
 
-    <app-date-range-picker
-      v-model:show="showRangePicker"
-      :model-value="rangeModel"
+    <app-date-picker
+      v-model:show="showDatePicker"
+      :model-value="pickingRangeField === 'start' ? startDate : endDate"
+      type="day"
       value-type="date"
-      :title="rangeSectionLabel"
-      :shortcuts="periodOptions"
-      @confirm="onDateRangeConfirm"
+      :title="pickingRangeField === 'start' ? t('common.startDate') : t('common.endDate')"
+      :min-date="pickingRangeField === 'end' ? startDate : ''"
+      :max-date="pickingRangeField === 'start' ? endDate : ''"
+      :past-years="20"
+      :future-years="5"
+      year-order="asc"
+      @confirm="onRangeDateConfirm"
     />
   </view>
 </template>
@@ -64,9 +69,11 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
-  AppDateRangePicker,
+  AppDatePicker,
+  endOfDay,
   formatDateValue,
   resolveDateRangeShortcut,
+  startOfDay,
 } from '@/components/common/date-picker';
 const { t } = useI18n();
 
@@ -84,7 +91,7 @@ const periodOptions = computed(() => [
 
 const granOptions = computed(() => [
   { value: 'HOUR', label: t('system.productionPanelGranHour') },
-  { value: 'SHIFT', label: t('system.productionPanelGranShift') },
+  { value: 'BAN', label: t('system.productionPanelGranShift') },
   { value: 'DAY', label: t('system.productionPanelGranDay') },
   { value: 'WEEK', label: t('system.productionPanelGranWeek') },
   { value: 'MONTH', label: t('system.productionPanelGranMonth') },
@@ -98,7 +105,8 @@ const gran = ref('DAY');
 const defaultRange = resolveDateRangeShortcut({ preset: 'naturalDays', days: 7 });
 const startDate = ref(defaultRange.start);
 const endDate = ref(defaultRange.end);
-const showRangePicker = ref(false);
+const showDatePicker = ref(false);
+const pickingRangeField = ref('start');
 const pageTitle = ref(t('system.productionPanelQueryTitle'));
 const periodSectionLabel = ref(t('system.productionPanelPeriodSection'));
 const rangeSectionLabel = ref(t('system.productionPanelRangeSection'));
@@ -109,7 +117,6 @@ let stateKey = '';
 // 派生状态
 const startDateText = computed(() => formatDateValue(startDate.value, 'YYYY-MM-DD'));
 const endDateText = computed(() => formatDateValue(endDate.value, 'YYYY-MM-DD'));
-const rangeModel = computed(() => ({ start: startDate.value, end: endDate.value }));
 
 function selectPeriod(key) {
   periodKey.value = key;
@@ -126,11 +133,19 @@ function selectGran(key) {
   gran.value = key;
 }
 
-function onDateRangeConfirm(payload) {
-  startDate.value = payload.startDate;
-  endDate.value = payload.endDate;
-  periodKey.value = payload.shortcutKey || 'custom';
-  showRangePicker.value = false;
+function openRangeDatePicker(field) {
+  pickingRangeField.value = field;
+  showDatePicker.value = true;
+}
+
+function onRangeDateConfirm({ date }) {
+  if (pickingRangeField.value === 'start') {
+    startDate.value = startOfDay(date);
+  } else {
+    endDate.value = endOfDay(date);
+  }
+  periodKey.value = 'custom';
+  showDatePicker.value = false;
 }
 
 function onCancel() {
