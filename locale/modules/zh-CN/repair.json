@@ -75,7 +75,7 @@
   "repair.repairPendingExecDeleteVoiceFirst": "请先删除已有录音",
   "repair.repairPendingExecConfirmDeleteVoice": "确定删除该录音吗？",
   "repair.repairPendingExecAttachmentUploadFail": "附件上传失败",
-  "repair.repairSearchPlaceholder": "查询",
+  "repair.repairSearchPlaceholder": "请输入设备编码或设备名称",
   "repair.repairStatusDispatch": "待派工",
   "repair.repairStatusExecuted": "已执行",
   "repair.repairStatusPendingExec": "待执行",

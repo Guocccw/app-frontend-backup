@@ -157,6 +157,7 @@
   "common.voiceInputTextPlaceholder": "请描述相关情况",
   "common.voiceInputTapToRecord": "点击开始录音",
   "common.voiceInputTapToCancel": "点击取消录音",
+  "common.voiceInputConfirmWhileRecording": "点击取消录音，才能点击确认按钮",
   "common.voiceInputReRecord": "重录",
   "common.voiceInputRecordTooShort": "录音时间太短",
   "common.voiceInputRecordFailed": "录音失败",

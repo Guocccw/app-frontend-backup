@@ -1,18 +1,53 @@
 <template>
   <view class="id-equipment" :class="equipmentClasses">
-    <!-- 已检/漏检：左侧设备缩略图 + 标题状态 + 元信息 -->
+    <!-- 已检/漏检：左侧设备媒体 + 标题状态 + 元信息 -->
     <template v-if="isSummaryLayout">
       <view class="id-equipment-top id-equipment-top--summary">
-        <view
-          v-if="equipment.hasMedia"
-          class="id-equipment-thumb-wrap"
-          @click="previewImage(equipment.photoUrl)"
-        >
-          <image
-            class="id-equipment-thumb"
-            :src="equipment.photoUrl"
-            mode="aspectFill"
-          />
+        <view v-if="hasMedia" class="id-equipment-thumb-wrap">
+          <swiper
+            class="id-equipment-swiper"
+            :indicator-dots="mediaList.length > 1"
+            indicator-color="rgba(255,255,255,0.45)"
+            indicator-active-color="#ffffff"
+            :circular="mediaList.length > 1"
+          >
+            <swiper-item
+              v-for="(media, index) in mediaList"
+              :key="`${media.type}-${media.url}-${index}`"
+            >
+              <view
+                class="id-equipment-media-item"
+                @click="onMediaTap(media, index)"
+              >
+                <image
+                  v-if="media.type !== 'video'"
+                  class="id-equipment-thumb"
+                  :src="media.url"
+                  mode="aspectFill"
+                />
+                <view v-else class="id-equipment-video-wrap">
+                  <video
+                    class="id-equipment-thumb"
+                    :src="media.url"
+                    :controls="false"
+                    :show-center-play-btn="false"
+                    :show-play-btn="false"
+                    :show-fullscreen-btn="false"
+                    :enable-progress-gesture="false"
+                    object-fit="cover"
+                    muted
+                  />
+                  <view class="id-equipment-video-mask">
+                    <u-icon
+                      name="play-right-fill"
+                      size="36rpx"
+                      :color="INSPECTION_TASK_THEME.iconInverse"
+                    />
+                  </view>
+                </view>
+              </view>
+            </swiper-item>
+          </swiper>
         </view>
 
         <view class="id-equipment-main id-equipment-main--summary">
@@ -103,19 +138,54 @@
       </view>
     </template>
 
-    <!-- 待检：设备名称、规格型号、设备状态（对齐用例/归档） -->
+    <!-- 待检：设备媒体 + 名称/规格/状态 -->
     <template v-else>
       <view class="id-equipment-top">
-        <view
-          v-if="equipment.hasMedia"
-          class="id-equipment-thumb-wrap"
-          @click="previewImage(equipment.photoUrl)"
-        >
-          <image
-            class="id-equipment-thumb"
-            :src="equipment.photoUrl"
-            mode="aspectFill"
-          />
+        <view v-if="hasMedia" class="id-equipment-thumb-wrap">
+          <swiper
+            class="id-equipment-swiper"
+            :indicator-dots="mediaList.length > 1"
+            indicator-color="rgba(255,255,255,0.45)"
+            indicator-active-color="#ffffff"
+            :circular="mediaList.length > 1"
+          >
+            <swiper-item
+              v-for="(media, index) in mediaList"
+              :key="`${media.type}-${media.url}-${index}`"
+            >
+              <view
+                class="id-equipment-media-item"
+                @click="onMediaTap(media, index)"
+              >
+                <image
+                  v-if="media.type !== 'video'"
+                  class="id-equipment-thumb"
+                  :src="media.url"
+                  mode="aspectFill"
+                />
+                <view v-else class="id-equipment-video-wrap">
+                  <video
+                    class="id-equipment-thumb"
+                    :src="media.url"
+                    :controls="false"
+                    :show-center-play-btn="false"
+                    :show-play-btn="false"
+                    :show-fullscreen-btn="false"
+                    :enable-progress-gesture="false"
+                    object-fit="cover"
+                    muted
+                  />
+                  <view class="id-equipment-video-mask">
+                    <u-icon
+                      name="play-right-fill"
+                      size="36rpx"
+                      :color="INSPECTION_TASK_THEME.iconInverse"
+                    />
+                  </view>
+                </view>
+              </view>
+            </swiper-item>
+          </swiper>
         </view>
 
         <view class="id-equipment-main id-equipment-main--pending">
@@ -167,18 +237,41 @@ const props = defineProps({
 const videoPreviewShow = ref(false);
 const videoPreviewUrl = ref('');
 
+const mediaList = computed(() =>
+  Array.isArray(props.equipment?.mediaList) ? props.equipment.mediaList : []
+);
+const hasMedia = computed(() => mediaList.value.length > 0);
+const imageUrls = computed(() =>
+  mediaList.value
+    .filter(item => item?.type !== 'video' && item?.url)
+    .map(item => item.url)
+);
+
+const isSummaryLayout = computed(() => props.variant !== 'pending');
+
 const equipmentClasses = computed(() => ({
   'id-equipment--embedded': props.embedded,
   'id-equipment--pending': props.variant === 'pending',
   'id-equipment--summary': isSummaryLayout.value,
-  'id-equipment--with-media': props.equipment?.hasMedia,
+  'id-equipment--with-media': hasMedia.value,
 }));
 
-const isSummaryLayout = computed(() => props.variant !== 'pending');
+function onMediaTap(media) {
+  if (!media?.url) return;
+  // 视频点开全屏播放；图片走系统预览并可左右滑动
+  if (media.type === 'video') {
+    openVideo(media.url);
+    return;
+  }
+  previewImages(media.url);
+}
 
-function previewImage(url) {
-  if (!url) return;
-  uni.previewImage({ urls: [url], current: url });
+function previewImages(currentUrl) {
+  const urls = imageUrls.value.length ? imageUrls.value : [currentUrl];
+  uni.previewImage({
+    urls,
+    current: currentUrl || urls[0],
+  });
 }
 
 function openVideo(url) {
@@ -246,9 +339,25 @@ function closeVideo() {
   background-color: $uni-bg-color-hover;
 }
 
+.id-equipment-swiper {
+  width: 160rpx;
+  height: 160rpx;
+}
+
+.id-equipment-media-item {
+  width: 160rpx;
+  height: 160rpx;
+}
+
 .id-equipment-thumb {
-  width: 100%;
-  height: 100%;
+  width: 160rpx;
+  height: 160rpx;
+}
+
+.id-equipment-video-wrap {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
 }
 
 .id-equipment-top {
@@ -407,7 +516,7 @@ function closeVideo() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(0, 0, 0, 0.18);
+  background-color: rgba(0, 0, 0, 0.28);
 }
 
 .id-video-preview {
@@ -425,4 +534,3 @@ function closeVideo() {
   height: 56vh;
 }
 </style>
-

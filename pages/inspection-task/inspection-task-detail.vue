@@ -87,8 +87,6 @@
             :editable="canEditItems"
             :simple-list="showSimpleList"
             :is-s60="isS60"
-            :is-recording="isRecording"
-            :recording-item-id="recordingItemId"
             @preview-photos="previewPhotos"
             @play-audio="playAudio"
             @view-waveform="openWaveform"
@@ -102,9 +100,7 @@
             @choose-photo="chooseItemPhoto"
             @remove-photo="removeItemPhoto"
             @remove-audio="removeItemAudio"
-            @audio-press-start="onAudioPressStart"
-            @audio-press-end="onAudioPressEnd"
-            @audio-press-cancel="onAudioPressCancel"
+            @open-voice="openVoicePopup"
             @switch-select="onSwitchSelect"
           />
         </template>
@@ -147,6 +143,16 @@
       :repair-tasks="warnPopupData.repairTasks"
       @close="warnPopupShow = false"
     />
+
+    <!-- 与隐患登记一致：公共语音录入弹窗（文字描述 + 点击录音） -->
+    <custom-voice-input-popup
+      :show="voicePopupShow"
+      :title="$t('inspectionTask.voicePopupTitle')"
+      :initial-text="voicePopupInitialText"
+      :max-record-sec="0"
+      @close="closeVoicePopup"
+      @confirm="onVoicePopupConfirm"
+    />
   </view>
 </template>
 
@@ -188,8 +194,8 @@ const {
   warnPopupShow,
   warnPopupData,
   isS60,
-  isRecording,
-  recordingItemId,
+  voicePopupShow,
+  voicePopupInitialText,
   initInspectionDetailPage,
   destroyInspectionDetailPage,
   openWarningPopup,
@@ -206,9 +212,9 @@ const {
   chooseItemPhoto,
   removeItemPhoto,
   removeItemAudio,
-  onAudioPressStart,
-  onAudioPressEnd,
-  onAudioPressCancel,
+  openVoicePopup,
+  closeVoicePopup,
+  onVoicePopupConfirm,
   onMeasureMain,
   onMeasureAction,
   onSubmit,

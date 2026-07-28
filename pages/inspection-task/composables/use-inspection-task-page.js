@@ -20,6 +20,7 @@ import {
   resolveCurrentUserAccount,
   sortDoneEqtList,
   sortDonePatrolGroups,
+  INSPECTION_TASK_LIST_REFRESH_KEY,
 } from '../utils/inspection-task-list.js';
 
 const PAGE_SIZE = 10;
@@ -550,6 +551,20 @@ export function useInspectionTaskPage() {
     refreshTabCounts();
   }
 
+  /** 详情提交成功返回后刷新列表与角标 */
+  function refreshInspectionTaskListIfNeeded() {
+    const needRefresh = uni.getStorageSync(INSPECTION_TASK_LIST_REFRESH_KEY);
+    if (!needRefresh) {
+      refreshTabCounts();
+      return;
+    }
+    uni.removeStorageSync(INSPECTION_TASK_LIST_REFRESH_KEY);
+    refreshTabCounts();
+    if (listReady.value) {
+      reloadPaging();
+    }
+  }
+
   return {
     activeTabKey,
     listReady,
@@ -577,6 +592,7 @@ export function useInspectionTaskPage() {
     onTabChange,
     onItemClick,
     refreshTabCounts,
+    refreshInspectionTaskListIfNeeded,
     toggleMyPatroled,
     openFilterPopup,
     closeFilterPopup,

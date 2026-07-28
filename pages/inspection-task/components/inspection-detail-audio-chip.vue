@@ -3,7 +3,7 @@
     class="id-audio-chip"
     hover-class="id-audio-chip--hover"
     :hover-stay-time="100"
-    @click="$emit('play', audio)"
+    @tap.stop="onTapPlay"
   >
     <view class="id-audio-wave-wrap">
       <view
@@ -23,11 +23,16 @@
 <script setup>
 const waveBars = [16, 24, 20, 28, 18, 26, 22, 30, 20, 24, 18, 26];
 
-defineProps({
+const props = defineProps({
   audio: { type: Object, required: true },
 });
 
-defineEmits(['play']);
+const emit = defineEmits(['play-click']);
+
+/** App 端用 tap；避免自定义事件名 play 与原生媒体事件冲突 */
+function onTapPlay() {
+  emit('play-click', props.audio);
+}
 </script>
 
 <style lang="scss" scoped>

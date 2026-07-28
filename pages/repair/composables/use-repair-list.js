@@ -26,6 +26,8 @@ import {
 export function useRepairList(orgId, batchCtx) {
   const { t } = useI18n();
   const searchKeyword = ref('');
+  /** input=手动模糊搜；scan=扫码按设备编码精确匹配（对齐旧版 search_from） */
+  const searchFrom = ref('input');
   const filterVisible = ref(false);
   const draftStatuses = ref([]);
   const appliedStatuses = ref([]);
@@ -63,6 +65,7 @@ export function useRepairList(orgId, batchCtx) {
     orgId: orgId.value,
     activeTabKey: activeTabKey.value,
     searchKeyword: searchKeyword.value,
+    searchFrom: searchFrom.value,
     batchFlag: batchCtx.batchFlag.value,
     batchStatusFilter: batchCtx.batchStatusFilter.value,
     appliedStatuses: appliedStatuses.value,
@@ -141,6 +144,8 @@ export function useRepairList(orgId, batchCtx) {
       fetchRepairTaskCount();
     }
 
+    // 本轮是否扫码精确查询；请求结束后复位，避免后续分页误用 EQ
+    const isScanQuery = searchFrom.value === 'scan';
     try {
       const params = {
         page: {
@@ -168,6 +173,12 @@ export function useRepairList(orgId, batchCtx) {
       nextTick(() => {
         batchCtx.syncCheckAllState?.(recordList.value);
       });
+      // 扫码且当前 Tab 下仅命中 1 条：直接进入对应维修单详情（对齐用例与旧版单条跳转）
+      if (isFirstPage && isScanQuery && list.length === 1) {
+        nextTick(() => {
+          onCardClick(list[0]);
+        });
+      }
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
       uni.showToast({ title: t('repair.repairLoadFailed'), icon: 'none' });
@@ -178,6 +189,9 @@ export function useRepairList(orgId, batchCtx) {
     } finally {
       if (isFirstPage) {
         listLoading.value = false;
+        if (isScanQuery) {
+          searchFrom.value = 'input';
+        }
       }
     }
   };
@@ -187,12 +201,14 @@ export function useRepairList(orgId, batchCtx) {
       return;
     }
     batchCtx.resetBatchState?.();
+    searchFrom.value = 'input';
     activeTabIndex.value = index;
     activeTabKey.value = tab.key;
     reloadPaging();
   };
 
   const onSearchConfirm = () => {
+    searchFrom.value = 'input';
     reloadPaging();
   };
 
@@ -200,7 +216,12 @@ export function useRepairList(orgId, batchCtx) {
     uni.scanCode({
       scanType: ['qrCode'],
       success: res => {
-        searchKeyword.value = res.result;
+        const code = String(res?.result || '').trim();
+        if (!code) {
+          return;
+        }
+        searchKeyword.value = code;
+        searchFrom.value = 'scan';
         reloadPaging();
       },
       fail: error => {

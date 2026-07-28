@@ -2,6 +2,9 @@ import { $t } from '@/locale';
 
 const DAY_MS = 86400000;
 
+/** 详情提交成功后，列表页 onShow 据此刷新（对齐归档 callback refresh） */
+export const INSPECTION_TASK_LIST_REFRESH_KEY = 'inspectionTaskListNeedRefresh';
+
 export const INSPECTION_TASK_TAB_STATUS = {
   pending: 'TOPATROL',
   done: 'PATROLED',
