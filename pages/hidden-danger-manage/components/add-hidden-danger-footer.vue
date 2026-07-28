@@ -22,7 +22,7 @@
         @click="$emit('delete')"
       >
         <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{
-          $t('ehs.hiddenDanger.addDelete')
+          $t('common.delete')
         }}</text>
       </view>
       <view
@@ -33,7 +33,7 @@
         @click="$emit('submit')"
       >
         <text class="hda-footer-btn-txt">{{
-          submitButtonLabel || $t('ehs.hiddenDanger.addSubmitReport')
+          submitButtonLabel || $t('ehs.addSubmitReport')
         }}</text>
       </view>
     </template>

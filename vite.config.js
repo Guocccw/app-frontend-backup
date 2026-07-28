@@ -222,6 +222,13 @@ export default async ({ mode }) => {
           secure: false,
           rewrite: path => path.replace(new RegExp(`^${proxyBase}`), ''),
         },
+        // 进厂品质联调：仅 /mock-api → 同级 node_mock，其它接口仍走 /lapi
+        '/mock-api': {
+          target: env.VITE_MOCK_PROXY_URL || 'http://127.0.0.1:3001',
+          changeOrigin: true,
+          secure: false,
+          rewrite: path => path.replace(/^\/mock-api/, ''),
+        },
       },
     },
     build: {

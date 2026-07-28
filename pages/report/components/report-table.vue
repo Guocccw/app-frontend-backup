@@ -4,6 +4,7 @@
  * - 竖屏 / 横屏两套 table 组件，FAB 切换布局
  * - App 真机锁方向；H5 仅切换表格布局，不锁物理屏幕
  * - 插槽 tabs / name / search 供页面扩展查询条件
+ * - 表尾只透传 footerRows（页面 util 对齐后的 cells；勿给表尾加 sticky）
  */
 import { onMounted, onUnmounted, ref } from 'vue';
 import { onBackPress } from '@dcloudio/uni-app';
@@ -33,6 +34,11 @@ const props = defineProps({
   rowKey: {
     type: String,
     default: 'id',
+  },
+  // 表尾：[{ key, cells:[{ text, colspan?, rowspan?, align? }] }]
+  footerRows: {
+    type: Array,
+    default: () => [],
   },
 });
 const screenOrientation = ref('portrait'); // 屏幕方向
@@ -122,6 +128,7 @@ onUnmounted(() => {
           :data-source="dataSource"
           :row-key="rowKey"
           :is-ios="isIos"
+          :footer-rows="footerRows"
         />
       </view>
     </view>
@@ -145,6 +152,7 @@ onUnmounted(() => {
         :data-source="dataSource"
         :row-key="rowKey"
         :is-ios="isIos"
+        :footer-rows="footerRows"
       />
     </view>
 

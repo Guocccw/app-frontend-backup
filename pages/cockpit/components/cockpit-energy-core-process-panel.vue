@@ -9,7 +9,7 @@
 
     <view v-if="showBanner" class="ck-energy-core__banner">
       <view class="ck-energy-core__banner-icon">
-        <u-icon name="volume-fill" size="28rpx" color="#006fff" />
+        <u-icon name="volume-fill" size="28rpx" :color="bannerIconColor" />
       </view>
       <text class="ck-energy-core__banner-txt">{{ bannerText }}</text>
     </view>
@@ -41,8 +41,12 @@ import {
   createOperationGaugeOption,
   createSingleLineAreaOption,
 } from '../composables/use-cockpit-energy-core-charts.js';
+import { COCKPIT_CHART_COLORS } from '../utils/cockpit-chart-colors.js';
 
 const { t } = useI18n();
+
+/** u-icon 无法引用 SCSS，色值与 $mainColor / chart-colors.primary 对齐 */
+const bannerIconColor = COCKPIT_CHART_COLORS.primary;
 
 const props = defineProps({
   processKey: {
@@ -73,6 +77,7 @@ const sectionToggleMap = reactive({});
 const chartOptionMap = ref({});
 
 const buildChartFromConfig = (chartConfig, section) => {
+  // 峰尖谷平环图由 section-host 内部用统计分析 donut 组装，此处不产出 option
   if (
     !chartConfig &&
     section.layout !== 'peakValley' &&
@@ -110,6 +115,7 @@ const buildChartFromConfig = (chartConfig, section) => {
   });
 };
 
+/** 按当前工序区块 + 图表维度 toggle 重建 ECharts option（深拷贝保证 App 端刷新） */
 const refreshSectionChart = (section, toggleKey) => {
   let chartConfig = section.chart;
 
@@ -164,6 +170,7 @@ watch(
   { immediate: true }
 );
 
+/** 语言切换时图例/单位文案变化，需整页重建各区块图表 option */
 watch(
   () => [
     t('cockpit.peakTotalFee'),

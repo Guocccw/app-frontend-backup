@@ -152,7 +152,9 @@
               :src="getOrderIcon(row.key)"
               mode="aspectFit"
             />
-            <text v-else class="rck-traffic-rank-text">TOP{{ row.key }}</text>
+            <text v-else class="rck-traffic-rank-text">{{
+              $t('cockpit.trafficTop', { rank: row.key })
+            }}</text>
           </view>
           <view class="rck-traffic-row__content">
             <view class="rck-traffic-row__head">
@@ -236,6 +238,7 @@ const refreshSalesCharts = () => {
   cementChartOption.value = JSON.parse(JSON.stringify(option));
 };
 
+/** 语言切换时重建产销柱图 option（图例/月份轴文案依赖 i18n） */
 watch(
   () => t('cockpit.chartMonth1'),
   () => {
@@ -255,6 +258,7 @@ const maxTrafficValue = Math.max(
   1
 );
 
+/** 进度条按相对最大值换算宽度；下限 8% 避免近零条目几乎不可见 */
 const getTrafficBarWidth = value => {
   const num = Number(value) || 0;
   return Math.max(8, Math.round((num / maxTrafficValue) * 100));
@@ -262,6 +266,7 @@ const getTrafficBarWidth = value => {
 
 const getOrderIcon = rank => COCKPIT_ORDER_ICONS[rank] || '';
 
+/** 切换分类 Tab 时同步滚动到对应锚点区块 */
 const onSectionTabClick = key => {
   activeSection.value = key;
   emit('section-anchor', COCKPIT_SECTION_ANCHORS[key] || '');

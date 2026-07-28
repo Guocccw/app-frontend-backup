@@ -1,12 +1,20 @@
 import { reactive } from 'vue';
 
 export const useEnergyPeakValleyCharts = ({
+  t,
   electCostData,
   electricDetail,
   sourceSpanCode,
   summaryCardRef,
   chartsCardRef,
 }) => {
+  const periodNames = {
+    peak: t('energy.periodPeak'),
+    valley: t('energy.periodValley'),
+    flat: t('energy.periodFlat'),
+    tip: t('energy.periodTip'),
+  };
+
   const kwhPieOption = reactive({
     tooltip: { trigger: 'item', formatter: '{b}: {c} kWh ({d}%)' },
     color: ['#FFB800', '#18C7BE', '#2388FF', '#FF514A'],
@@ -70,7 +78,7 @@ export const useEnergyPeakValleyCharts = ({
     },
     series: [
       {
-        name: '平均电价',
+        name: t('energy.peakValleyActualPrice'),
         type: 'line',
         // 平滑曲线让趋势观感更柔和；目标电价为常量虚线，无需平滑
         smooth: true,
@@ -93,7 +101,7 @@ export const useEnergyPeakValleyCharts = ({
         data: [],
       },
       {
-        name: '目标电价',
+        name: t('energy.peakValleyTargetPrice'),
         type: 'line',
         smooth: false,
         symbol: 'none',
@@ -107,7 +115,12 @@ export const useEnergyPeakValleyCharts = ({
   const areaBarOption = reactive({
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
     legend: {
-      data: ['峰', '谷', '平', '尖'],
+      data: [
+        periodNames.peak,
+        periodNames.valley,
+        periodNames.flat,
+        periodNames.tip,
+      ],
       top: 0,
       right: 0,
       icon: 'circle',
@@ -147,7 +160,7 @@ export const useEnergyPeakValleyCharts = ({
     },
     series: [
       {
-        name: '峰',
+        name: periodNames.peak,
         type: 'bar',
         stack: '峰尖谷平',
         // 用 barMaxWidth 替代固定宽度：区域数量多时柱宽自适应收窄，避免重叠
@@ -156,7 +169,7 @@ export const useEnergyPeakValleyCharts = ({
         data: [],
       },
       {
-        name: '谷',
+        name: periodNames.valley,
         type: 'bar',
         stack: '峰尖谷平',
         barMaxWidth: 28,
@@ -164,7 +177,7 @@ export const useEnergyPeakValleyCharts = ({
         data: [],
       },
       {
-        name: '平',
+        name: periodNames.flat,
         type: 'bar',
         stack: '峰尖谷平',
         barMaxWidth: 28,
@@ -172,7 +185,7 @@ export const useEnergyPeakValleyCharts = ({
         data: [],
       },
       {
-        name: '尖',
+        name: periodNames.tip,
         type: 'bar',
         stack: '峰尖谷平',
         barMaxWidth: 28,

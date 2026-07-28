@@ -1,7 +1,7 @@
 <template>
   <view class="id-pending-footer">
     <text class="id-pending-footer-hint">{{
-      $t('inspectionTask.detail.scanHint')
+      $t('inspectionTask.detailScanHint')
     }}</text>
     <view
       class="id-pending-footer-btn"
@@ -10,7 +10,7 @@
       @click="$emit('scan')"
     >
       <text class="id-pending-footer-btn-txt">{{
-        $t('inspectionTask.detail.scanBtn')
+        $t('inspectionTask.detailScanBtn')
       }}</text>
     </view>
   </view>

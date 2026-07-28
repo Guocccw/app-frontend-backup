@@ -1,8 +1,8 @@
 <template>
   <view class="hdr-page" :class="{ 'hdr-page--footer': showFooter }">
-    <!-- :title="$t('ehs.hiddenDanger.infoAuditSection')" -->
+    <!-- :title="$t('ehs.infoAuditSection')" -->
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.infoAuditSection')"
+      :title="$t('ehs.infoAuditSection')"
       :show-back="true"
       :bg-color="HIDDEN_DANGER_THEME.navBg"
       :blur="false"
@@ -42,7 +42,7 @@
 
     <org-account-picker-popup
       :show="transferPickerShow"
-      :title="$t('ehs.hiddenDanger.infoTransferHandler')"
+      :title="$t('ehs.infoTransferHandler')"
       :default-user="transferDefaultUser"
       @close="transferPickerShow = false"
       @confirm="onTransferConfirm"

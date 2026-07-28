@@ -3,11 +3,11 @@
     <view class="history-header">
       <custom-nav-bar bg-color="#ffffff" tint-color="#111111" :blur="false">
         <template #center>
-          <view class="nav-title" @tap.stop="openLineSelector">
-            <text v-if="selectedPath.length" class="nav-prefix">{{ selectedPathPrefix }}</text>
-            <text v-if="selectedPathPrefix" class="nav-separator">›</text>
-            <text class="nav-current">{{ selectedPathCurrent || t('system.shiftHandoverDefaultLine') }}</text>
-          </view>
+          <custom-scope-trigger
+            :text="currentLineLabel"
+            :placeholder="t('system.shiftHandoverDefaultLine')"
+            @click="openLineSelector"
+          />
         </template>
       </custom-nav-bar>
 
@@ -71,31 +71,24 @@
       </view>
     </view>
 
-    <custom-selector-popup v-model:show="showLinePicker" :title="t('system.shiftHandoverSelectLine')">
-      <template #prefix>
-        <view class="selector-breadcrumb">
-          <text class="selector-crumb" :class="{ active: pickerPath.length === 0 }" @tap="pickerPath = []">{{ t('common.all') }}</text>
-          <text v-for="(node, index) in pickerPath" :key="node.id" class="selector-crumb" @tap="backToLevel(index)">
-            / {{ node.name }}
-          </text>
-        </view>
-      </template>
+    <custom-scope-picker
+      v-model:show="showLinePicker"
+      :title="t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="selectedNodeId"
+      :loading="treeLoading"
+      :error-text="treeErrorText"
+      search-mode="always"
+      @retry="retryLineTree"
+      @confirm="confirmScope"
+    />
 
-      <view v-for="node in currentPickerNodes" :key="node.id" class="selector-row" @tap="selectPickerNode(node)">
-        <view class="selector-row-main">
-          <text class="selector-row-title">{{ node.name }}</text>
-          <text class="selector-row-tip">{{ node.children && node.children.length ? t('system.shiftHandoverDeeper') : t('system.shiftHandoverQueryStats') }}</text>
-        </view>
-        <uni-icons :type="node.children && node.children.length ? 'right' : 'checkbox-filled'" size="18"
-          :color="node.children && node.children.length ? '#98a2b3' : '#1778FD'"></uni-icons>
-      </view>
-    </custom-selector-popup>
-
-    <custom-date-range-picker
+    <app-date-range-picker
       v-model:show="showDatePicker"
       :title="t('system.shiftHandoverSelectDateRange')"
-      :start="dateRange.start"
-      :end="dateRange.end"
+      :model-value="dateRange"
+      value-type="string"
+      :shortcuts="rangeShortcuts"
       min-date="2020-01-01"
       :max-date="datePickerMaxDate"
       @confirm="confirmDateRange"
@@ -106,9 +99,10 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { AppDateRangePicker } from '@/components/common/date-picker';
 import ShiftRecordTimeline from './components/shift-record-timeline.vue';
 import ShiftHandoverHistoryStatsPanel from './components/ShiftHandoverHistoryStatsPanel.vue';
-import CustomDateRangePicker from '@/components/custom-date-range-picker/custom-date-range-picker.vue';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 import { useShiftHandoverHistoryData } from './composables/useShiftHandoverHistoryData.js';
 
@@ -120,19 +114,19 @@ defineOptions({
 const {
   activeTab,
   loading,
+  treeLoading,
+  treeErrorText,
   scrollTop,
   showLinePicker,
   showDatePicker,
-  pickerPath,
-  selectedPath,
+  selectedNodeId,
   dateRange,
   indicatorGroups,
   tabs,
   activeTabLabel,
-  selectedPathPrefix,
-  selectedPathCurrent,
+  currentLineLabel,
   datePickerMaxDate,
-  currentPickerNodes,
+  scopeOptions,
   overviewCards,
   currentRecords,
   stopStatBlocks,
@@ -143,8 +137,8 @@ const {
   changeDateRange,
   confirmDateRange,
   openLineSelector,
-  backToLevel,
-  selectPickerNode,
+  confirmScope,
+  loadTree,
   handleRecordAction,
   createRecord,
   goWorkbench,
@@ -152,6 +146,20 @@ const {
   onPageShow,
   t,
 } = useShiftHandoverHistoryData();
+
+const rangeShortcuts = computed(() => [
+  { key: '7d', label: t('common.last7Days'), preset: 'naturalDays', days: 7 },
+  { key: '30d', label: t('common.last30Days'), preset: 'naturalDays', days: 30 },
+  { key: '90d', label: t('common.last90Days'), preset: 'naturalDays', days: 90 },
+  { key: 'month', label: t('common.thisMonth'), preset: 'monthToDate' },
+  { key: 'year', label: t('common.thisYear'), preset: 'yearToDate' },
+  { key: 'custom', label: t('common.custom'), preset: 'custom' },
+]);
+
+const retryLineTree = async () => {
+  await loadTree();
+  showLinePicker.value = true;
+};
 
 onLoad(async options => {
   await initPage(options);
@@ -182,40 +190,6 @@ onShow(() => {
   z-index: 20;
   height: var(--history-header-height);
   background: #ffffff;
-}
-
-.nav-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  width: 100%;
-  gap: 10rpx;
-  color: #40444c;
-  font-size: 28rpx;
-  line-height: 44rpx;
-}
-
-.nav-prefix,
-.nav-current {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav-prefix {
-  max-width: 300rpx;
-}
-
-.nav-current {
-  max-width: 156rpx;
-  font-weight: 600;
-}
-
-.nav-separator {
-  flex: 0 0 auto;
-  color: #7a818c;
 }
 
 .date-filter {
@@ -335,51 +309,4 @@ onShow(() => {
   box-shadow: 0 8rpx 18rpx rgba(23, 120, 253, 0.34);
 }
 
-.selector-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10rpx;
-  margin-top: 24rpx;
-  color: #667085;
-  font-size: 24rpx;
-}
-
-.selector-crumb.active {
-  color: #1778fd;
-}
-
-.selector-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20rpx;
-  min-height: 96rpx;
-  border-bottom: 1rpx solid #edf0f5;
-}
-
-.selector-row-main {
-  min-width: 0;
-}
-
-.selector-row-title,
-.selector-row-tip {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.selector-row-title {
-  color: #303744;
-  font-size: 28rpx;
-  line-height: 40rpx;
-}
-
-.selector-row-tip {
-  margin-top: 4rpx;
-  color: #98a2b3;
-  font-size: 22rpx;
-  line-height: 30rpx;
-}
 </style>

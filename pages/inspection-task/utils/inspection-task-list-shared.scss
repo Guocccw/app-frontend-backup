@@ -1,17 +1,19 @@
-// 列表左右留白一致，与统计/维修列表页对齐
+// 巡检任务列表卡片：淡蓝底上的毛玻璃白卡 + 角饰 + 方案标签 + 时钟行
 .it-card-list {
-  padding: 0 24rpx calc(32rpx + env(safe-area-inset-bottom));
+  padding: 8rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .it-card {
   position: relative;
-  margin-bottom: 20rpx;
+  margin-bottom: 24rpx;
   border-radius: 24rpx;
-  background-color: $appLightBgColor;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8rpx 28rpx rgba(0, 111, 255, 0.06);
   box-sizing: border-box;
   overflow: hidden;
+  /* 右上角光泽装饰，与待办/维修列表同图 */
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -58,21 +60,22 @@
 }
 
 .it-card-content {
-  padding: 28rpx 24rpx;
+  padding: 28rpx 28rpx 24rpx;
   box-sizing: border-box;
 }
 
 .it-card-head {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16rpx;
+  margin-bottom: 20rpx;
 }
 
 .it-card-title {
   flex: 1;
   min-width: 0;
+  margin-right: 16rpx;
   font-size: 30rpx;
   font-weight: 600;
   color: $textColor;
@@ -86,33 +89,21 @@
   flex-shrink: 0;
   padding: 6rpx 16rpx;
   border-radius: 8rpx;
-  background: #00b7ff1f;
+  background: rgba($mainColor, 0.1);
 }
 
 .it-card-tag-txt {
   font-size: 24rpx;
   font-weight: 500;
-  color: #00b7ff;
+  color: $mainColor;
   line-height: 32rpx;
   white-space: nowrap;
-}
-
-.it-card-divider {
-  height: 1rpx;
-  margin: 20rpx 0 16rpx;
-  background: linear-gradient(
-    90deg,
-    rgba(230, 234, 240, 0) 0%,
-    $borderLightColor 50%,
-    rgba(230, 234, 240, 0) 100%
-  );
 }
 
 .it-card-body {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 12rpx;
 }
 
 .it-card-rows {
@@ -124,12 +115,19 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8rpx;
-  margin-top: 8rpx;
+  margin-top: 12rpx;
 
   &:first-child {
     margin-top: 0;
   }
+}
+
+.it-card-row-icon {
+  flex-shrink: 0;
+  margin-right: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .it-card-row-label {
@@ -156,6 +154,6 @@
   align-items: center;
   justify-content: center;
   width: 32rpx;
+  margin-left: 12rpx;
   align-self: center;
 }
-

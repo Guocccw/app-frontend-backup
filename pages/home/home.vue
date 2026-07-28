@@ -60,8 +60,10 @@ import {
   navigateAppFeaturePage,
 } from '../../config/app-function-menu-registry.js';
 import { hasValidSession } from '@/router/permission.js';
+import { fetchMenuTranslations } from '@/utils/i18n-remote-loader.js';
+import { mergeRemoteMenuMessages } from '@/locale/index.js';
 
-const { t, locale } = useI18n();
+const { t, te, locale } = useI18n();
 
 const FIXED_HOME_REPORT_LIST = [
   {
@@ -109,12 +111,24 @@ const FIXED_HOME_REPORT_LIST = [
     nativePath: '/pages/report/production-report-demo',
   },
   {
-  key: 'factory-daily-report',
-  labelKey: 'system.homeReportFactoryDaily',
-  icon: '/static/image/home-report/report-5.png', // 临时复用，后面可换
-  nativePath: '/pages/report/factory-daily-report',
-},
- {
+    key: 'incoming-quality-report',
+    labelKey: 'system.incomingQualityReportTitle',
+    icon: '/static/image/home-report/report-4.png',
+    nativePath: '/pages/report/incoming-quality-report',
+  },
+  {
+    key: 'production-quality-report',
+    labelKey: 'system.productionQualityReportTitle',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/production-quality-report',
+  },
+  {
+    key: 'factory-daily-report',
+    labelKey: 'system.homeReportFactoryDaily',
+    icon: '/static/image/home-report/report-5.png', // 临时复用，后面可换
+    nativePath: '/pages/report/factory-daily-report',
+  },
+   {
     key: 'raw-material-report',
     labelKey: 'system.homeReportRawMaterial',
     icon: '/static/image/home-report/report-5.png', // 先复用，有图再换
@@ -191,7 +205,7 @@ const featureList = ref([]);
 const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
   const fromDesk =
     Array.isArray(deskRows) && deskRows.length > 0
-      ? deskMenuRowsToFeatures(deskRows, reportNoSet)
+      ? deskMenuRowsToFeatures(deskRows, reportNoSet, t, te)
       : [];
   return fromDesk.map(item => enrichDeskMenuFeatureItem(item, t));
 };
@@ -203,10 +217,18 @@ const mapHomeCommonFeatures = (deskRows, reportNoSet) => {
  */
 const loadDeskMenus = async () => {
   try {
-    const [deskResult, treeResult] = await Promise.allSettled([
+    const [deskResult, treeResult, i18nResult] = await Promise.allSettled([
       uni.$API.login.getDeskMenus(),
       uni.$API.login.getAuthorizedMenus4App(),
+      fetchMenuTranslations(locale.value),
     ]);
+
+    // 将远程菜单翻译合并到 VueI18n
+    if (i18nResult.status === 'fulfilled' && i18nResult.value) {
+      mergeRemoteMenuMessages(i18nResult.value);
+    } else if (i18nResult.status === 'rejected') {
+      console.warn('[home] fetchMenuTranslations failed', i18nResult.reason);
+    }
 
     let reportNoSet = null;
     if (treeResult.status === 'fulfilled') {
@@ -237,63 +259,6 @@ const loadDeskMenus = async () => {
     featureList.value = mapHomeCommonFeatures([], null);
     reportList.value = mapHomeReportItems();
   }
-
-  // TODO(test): 写死能源模块全部菜单用于本地测试，验证完成后删除
-  const TEST_ENERGY_MENUS = [
-    { menuNo: 'appEnergyOverview', label: t('system.homeFeatureEnergyOverview') },
-    { menuNo: 'appEnergyCompare', label: t('system.homeFeatureEnergyCompare') },
-    {
-      menuNo: 'appEnergyElectricityAnalysis',
-      label: t('system.homeFeatureEnergyElectricityAnalysis'),
-    },
-    { menuNo: 'appEnergyPeakValley', label: t('system.homeFeatureEnergyPeakValley') },
-    {
-      menuNo: 'appEnergyRunningReport',
-      label: t('system.homeFeatureEnergyRunningReport'),
-    },
-    {
-      menuNo: 'appEnergyClassPerformance',
-      label: t('system.homeFeatureEnergyClassPerformance'),
-    },
-    {
-      menuNo: 'appEnergyThermalAnalysis',
-      label: t('system.homeFeatureEnergyThermalAnalysis'),
-    },
-    { menuNo: 'appletEnergyPeakAvoidance', label: t('system.homeFeatureEnergyPeakAvoidance') },
-    {
-      menuNo: 'appDeviceAlarm',
-      label: t('system.homeFeatureDeviceAlarm'),
-    },
-    {
-      menuNo: 'appEquipmentLedger',
-      label: t('system.homeFeatureEquipmentLedger'),
-    },
-    {
-      menuNo: 'appEquipmentCockpit',
-      label: t('system.homeFeatureDeviceCockpit'),
-    },
-    {
-      menuNo: 'appSafetyCockpit',
-      label: t('system.homeFeatureSafetyCockpit'),
-    },
-    // TODO(test): 设备巡检快捷入口，验证完成后删除
-    {
-      menuNo: 'appEquipmentInspectionTask',
-      label: t('device.repairFlowSourcePatrol'),
-    },
-  ];
-  const existingMenuNos = new Set(
-    featureList.value.map(item => item?.menuNo).filter(Boolean)
-  );
-  const testItems = TEST_ENERGY_MENUS.filter(
-    item => !existingMenuNos.has(item.menuNo)
-  ).map(item =>
-    enrichDeskMenuFeatureItem(
-      { key: `test-${item.menuNo}`, menuNo: item.menuNo, label: item.label },
-      t
-    )
-  );
-  featureList.value = [...testItems, ...featureList.value];
 };
 const onCommonFeatureAction = () => {
   uni.navigateTo({

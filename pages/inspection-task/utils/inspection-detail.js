@@ -6,6 +6,13 @@ import {
   normalizeAttachmentRows,
   pickAttachmentUrls,
 } from './inspection-detail-attachment.js';
+import { resolveWaveformEntryKind } from './waveform-spectrum.js';
+
+const WAVEFORM_ENTRY_LABEL_KEY = {
+  wave: 'inspectionTask.waveformEntryWave',
+  spectrum: 'inspectionTask.waveformEntrySpectrum',
+  both: 'inspectionTask.waveformEntryBoth',
+};
 
 const PATROL_RESULT_LABEL = {
   NORMAL: 'common.normal',
@@ -13,10 +20,10 @@ const PATROL_RESULT_LABEL = {
 };
 
 const APPROVE_STATUS_LABEL = {
-  APPROVED: 'inspectionTask.detail.approveApproved',
-  UNAUDITED: 'inspectionTask.detail.approvePending',
-  PENDING: 'inspectionTask.detail.approvePending',
-  REJECTED: 'inspectionTask.detail.approveRejected',
+  APPROVED: 'inspectionTask.detailApproveApproved',
+  UNAUDITED: 'inspectionTask.detailApprovePending',
+  PENDING: 'inspectionTask.detailApprovePending',
+  REJECTED: 'inspectionTask.detailApproveRejected',
 };
 
 const PATROL_DECIDE_META = {
@@ -38,15 +45,54 @@ const PATROL_DECIDE_META = {
 };
 
 const RUN_STATE_LABEL = {
-  RUN: 'inspectionTask.detail.runStateRunning',
-  STOP: 'inspectionTask.detail.runStateStopped',
-  RUNNING: 'inspectionTask.detail.runStateRunning',
-  STOPPED: 'inspectionTask.detail.runStateStopped',
+  RUN: 'inspectionTask.detailRunStateRunning',
+  STOP: 'inspectionTask.detailRunStateStopped',
+  RUNNING: 'inspectionTask.detailRunStateRunning',
+  STOPPED: 'inspectionTask.detailRunStateStopped',
 };
 
 export function unwrapApiData(res) {
   if (res?.data !== undefined && res?.data !== null) return res.data;
   return res;
+}
+
+/** 统一解析巡检任务列表接口返回（数组或分页壳） */
+export function normalizePatrolTaskRows(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.content)) return payload.content;
+  if (Array.isArray(payload?.records)) return payload.records;
+  if (Array.isArray(payload?.list)) return payload.list;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+}
+
+/**
+ * 按计划 id 过滤任务；无匹配时回退全量，避免列表回填 planId 后详情被滤空
+ * （对齐归档：eqt 项常无 planId，详情实际走 listTopatrolByEqt 全量待检）
+ */
+export function filterPatrolTasksByPlanId(tasks = [], planId) {
+  if (
+    planId === undefined ||
+    planId === null ||
+    planId === '' ||
+    String(planId) === '-1'
+  ) {
+    return tasks;
+  }
+  const target = String(planId);
+  const matched = tasks.filter(task => {
+    const candidates = [
+      task?.planId,
+      task?.patrolPlanId,
+      task?.eqtPatrolSchemeId,
+      task?.patrolSchemeId,
+      task?.eqtPatrolScheme?.id,
+      task?.eqtPatrolScheme?.planId,
+      task?.patrolScheme?.id,
+    ];
+    return candidates.some(id => id != null && String(id) === target);
+  });
+  return matched.length ? matched : tasks;
 }
 
 export function buildPatrolDetailQueryParams(options = {}) {
@@ -56,8 +102,15 @@ export function buildPatrolDetailQueryParams(options = {}) {
     patrolStatus: status,
   };
 
-  if (options.planId !== undefined && options.planId !== '') {
-    params.planId = options.planId;
+  const planId = options.planId;
+  // -1 表示无计划分组，不作为查询条件传给后端
+  if (
+    planId !== undefined &&
+    planId !== null &&
+    planId !== '' &&
+    String(planId) !== '-1'
+  ) {
+    params.planId = planId;
   }
 
   if (status === 'PATROLED') {
@@ -199,11 +252,12 @@ function normalizePatrolItem(item, t) {
   const hasHazardContent =
     !!treatDesc || photoUrls.length > 0 || audioList.length > 0;
   const rightView = resolveItemRightView(item, decideMeta, t);
-  const isVibration = isVibrationPatrolItem(patrolItem);
-  const hasVibra = item?.vibra != null;
-  // 归档：测振类巡检项展示波形入口；vibra 仅控制图标可用态，点击仍尝试拉 getVibra
-  const showWaveformAction = isVibration;
-  const waveformEnabled = hasVibra;
+  // 有 vibra/波形数据时展示蓝色文案入口；文案按载荷区分「波形」「频谱」「波形频谱」
+  const waveformEntryKind = resolveWaveformEntryKind(item?.vibra);
+  const showWaveformAction = !!waveformEntryKind;
+  const waveformEntryLabel = waveformEntryKind
+    ? t(WAVEFORM_ENTRY_LABEL_KEY[waveformEntryKind])
+    : '';
 
   return {
     id: item?.id,
@@ -230,7 +284,7 @@ function normalizePatrolItem(item, t) {
     bugReportId: item?.bugReportId || '',
     bugReportCode: item?.bugReportCode || '',
     showWaveformAction,
-    waveformEnabled,
+    waveformEntryLabel,
     vibrationUnitLabel: resolveVibrationUnitLabel(patrolItem),
   };
 }
@@ -281,10 +335,10 @@ export function pickSummaryFromTasks(tasks) {
 export function buildWarningMessage(warnInfo, t) {
   if (!warnInfo?.bugReportViewTypeEnum) return '';
   if (warnInfo.bugReportViewTypeEnum === 'INTRANSIT') {
-    return t('inspectionTask.detail.warnInTransit');
+    return t('inspectionTask.detailWarnInTransit');
   }
   const days = warnInfo.dayInterval || 7;
-  return t('inspectionTask.detail.warnRecentHazard', { days });
+  return t('inspectionTask.detailWarnRecentHazard', { days });
 }
 
 export function normalizeWarningPopupData(data = {}) {
@@ -377,12 +431,12 @@ export function interpolateI18nMessage(t, key, params = {}) {
 
 export function formatInspectionSubmitToast(t, { okNum = 0, failNum = 0 }) {
   if (okNum > 0) {
-    return interpolateI18nMessage(t, 'inspectionTask.detail.submitPartialSuccess', {
+    return interpolateI18nMessage(t, 'inspectionTask.detailSubmitPartialSuccess', {
       okNum,
       failNum,
     });
   }
-  return interpolateI18nMessage(t, 'inspectionTask.detail.submitAllFailed', {
+  return interpolateI18nMessage(t, 'inspectionTask.detailSubmitAllFailed', {
     failNum,
   });
 }

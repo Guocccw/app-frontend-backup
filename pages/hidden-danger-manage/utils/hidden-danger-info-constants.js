@@ -8,8 +8,8 @@ export const API_STATUS_TO_PAGE = {
 
 export function createHiddenDangerInfoTabs() {
   return [
-    { key: 'detail', label: t('ehs.hiddenDanger.infoPageTitle') },
-    { key: 'progress', label: t('ehs.hiddenDanger.infoProgressTab') },
+    { key: 'detail', label: $t('ehs.infoPageTitle') },
+    { key: 'progress', label: $t('ehs.infoProgressTab') },
   ];
 }
 
@@ -17,13 +17,13 @@ export function createHiddenDangerInfoTabs() {
 export function createStatusMeta() {
   return {
     audit: {
-      stampText: t('ehs.hiddenDanger.listStatusPendingAudit'),
+      stampText: $t('ehs.listStatusPendingAudit'),
       sectionKeys: ['info'],
       showWithdraw: true,
       equipmentRequired: true,
     },
     accepted: {
-      stampText: t('ehs.hiddenDanger.listStatusAccepted'),
+      stampText: $t('ehs.listStatusAccepted'),
       sectionKeys: ['info', 'audit', 'process'],
       showWithdraw: false,
       equipmentRequired: true,

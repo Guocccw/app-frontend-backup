@@ -1,7 +1,7 @@
 <template>
   <view class="sm-page">
     <custom-nav-bar
-      :title="$t('device.repairTaskSelectMaterialTitle')"
+      :title="$t('repair.repairTaskSelectMaterialTitle')"
       :show-back="true"
       :bg-color="REPAIR_THEME.navBg"
       :blur="false"
@@ -14,7 +14,7 @@
           v-model="keyword"
           class="sm-search-input"
           type="text"
-          :placeholder="$t('device.repairTaskSelectMaterialSearchPh')"
+          :placeholder="$t('repair.repairTaskSelectMaterialSearchPh')"
           placeholder-class="sm-search-ph"
           confirm-type="search"
           @confirm="reloadPaging"
@@ -39,7 +39,7 @@
     >
       <template #empty>
         <view class="sm-empty">{{
-          $t('device.repairTaskSelectMaterialEmpty')
+          $t('repair.repairTaskSelectMaterialEmpty')
         }}</view>
       </template>
 
@@ -59,13 +59,13 @@
             <view class="sm-col">
               <text class="sm-main">{{ item.code || '—' }}</text>
               <text class="sm-sub">{{
-                $t('device.repairTaskSelectMaterialCode')
+                $t('repair.repairTaskSelectMaterialCode')
               }}</text>
             </view>
             <view class="sm-col sm-col--right">
               <text class="sm-main">{{ item.name || '—' }}</text>
               <text class="sm-sub">{{
-                $t('device.repairTaskSelectMaterialName')
+                $t('repair.repairTaskSelectMaterialName')
               }}</text>
             </view>
           </view>
@@ -230,7 +230,7 @@ const queryList = async (pageNo, pageSizeParam) => {
   } catch (error) {
     console.error('[选择物料] 加载失败:', error);
     uni.showToast({
-      title: t('device.repairTaskSelectMaterialLoadFail'),
+      title: t('repair.repairTaskSelectMaterialLoadFail'),
       icon: 'none',
     });
     const paging = pagingRef.value;

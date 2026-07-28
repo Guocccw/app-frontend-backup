@@ -89,7 +89,7 @@
               mode="aspectFit"
             />
             <text class="rpea-media-btn-txt">{{
-              $t('common.voiceInput.title')
+              $t('common.voiceInputTitle')
             }}</text>
           </view>
         </view>

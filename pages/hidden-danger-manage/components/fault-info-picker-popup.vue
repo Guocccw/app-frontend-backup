@@ -16,7 +16,7 @@
           confirm-type="search"
           :placeholder="
             $t(
-              'ehs.hiddenDanger.faultInfoPickerSearchPlaceholder'
+              'ehs.faultInfoPickerSearchPlaceholder'
             )
           "
           placeholder-class="fip-search-ph"
@@ -40,7 +40,7 @@
               mode="list"
               :text="
                 $t(
-                  'ehs.hiddenDanger.faultInfoPickerEmpty'
+                  'ehs.faultInfoPickerEmpty'
                 )
               "
               margin-top="80"
@@ -268,7 +268,7 @@ const fetchFaultList = async (isRefresh = false) => {
     console.error('[fault-info-picker] load failed', err);
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.faultInfoPickerLoadFailed'
+        'ehs.faultInfoPickerLoadFailed'
       ),
       icon: 'none',
     });

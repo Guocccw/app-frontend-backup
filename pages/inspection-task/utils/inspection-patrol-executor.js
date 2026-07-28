@@ -1,4 +1,5 @@
 import { API } from '@/api/index.js';
+import { $t } from '@/locale';
 import {
   buildUploadFiles,
   getUserContext,
@@ -81,7 +82,10 @@ export function getOptionLabel(option) {
 
 export function getItemTitle(item, options = {}) {
   const { includePosition = true } = options;
-  const name = item?.patrolItem?.name || item?.patrolItem?.itemName || '巡检项';
+  const name =
+    item?.patrolItem?.name ||
+    item?.patrolItem?.itemName ||
+    $t('inspectionTask.defaultItemName');
   if (!includePosition) return name;
   return [item?.position, name].filter(Boolean).join(' ');
 }
@@ -273,7 +277,9 @@ export function prepareEditableTasks(
       ...task,
       patrolResult: task.patrolResult || 'NORMAL',
       patrolSchemeName:
-        task.patrolSchemeName || task.eqtPatrolScheme?.name || '无巡检计划',
+        task.patrolSchemeName ||
+        task.eqtPatrolScheme?.name ||
+        $t('inspectionTask.noPlan'),
       abnormalItemIds: Array.isArray(task.abnormalItemIds)
         ? task.abnormalItemIds
         : [],
@@ -378,13 +384,13 @@ export function validateTask(task, t) {
     const title = getItemTitle(item);
     if (!hasValue(item.patrolValue)) {
       return t
-        ? t('inspectionTask.detail.validateFillItem', { title })
+        ? t('inspectionTask.detailValidateFillItem', { title })
         : `请填写${title}`;
     }
     // 异常项须上传隐患照片（与归档 patroltasks 校验一致）
     if (isAbnormalItem(item) && !hasItemPhotos(item)) {
       return t
-        ? t('inspectionTask.detail.validateUploadPhoto', { title })
+        ? t('inspectionTask.detailValidateUploadPhoto', { title })
         : `请上传${title}隐患照片`;
     }
   }
@@ -427,7 +433,7 @@ async function uploadItemMedia(item, t) {
     item.localPhotos = [];
   } else if ((item.localPhotos || []).length) {
     const uploadFailedText = t
-      ? t('inspectionTask.detail.validateUploadPhotoFailed')
+      ? t('inspectionTask.detailValidateUploadPhotoFailed')
       : '隐患照片上传失败，请重试';
     throw new Error(uploadFailedText);
   }
@@ -554,7 +560,7 @@ async function buildSubmitPayload(task, equipmentId, t) {
         const title = getItemTitle(item);
         throw new Error(
           t
-            ? t('inspectionTask.detail.validateUploadPhoto', { title })
+            ? t('inspectionTask.detailValidateUploadPhoto', { title })
             : `请上传${title}隐患照片`
         );
       }
@@ -619,7 +625,10 @@ export async function fetchOpcValue(item, silent = false) {
   const paramId = getFactoryObjParamId(item);
   if (!paramId) {
     if (!silent) {
-      uni.showToast({ title: '未绑定采集参数', icon: 'none' });
+      uni.showToast({
+        title: $t('inspectionTask.opcParamNotBound'),
+        icon: 'none',
+      });
     }
     return false;
   }
@@ -634,7 +643,10 @@ export async function fetchOpcValue(item, silent = false) {
     }
   } catch (error) {
     if (!silent) {
-      uni.showToast({ title: '实时值获取失败', icon: 'none' });
+      uni.showToast({
+        title: $t('inspectionTask.opcRealtimeFailed'),
+        icon: 'none',
+      });
     }
   }
   return false;
@@ -673,16 +685,18 @@ export function switchBinarySelectItem(item) {
 
 export function displayPatrolValue(item) {
   if (hasValue(item.patrolValue)) return item.patrolValue;
-  if (isSelectItem(item)) return '点击选择';
-  if (isOpcItem(item)) return '点击获取';
-  if (isTemperatureItem(item)) return '点击测温';
-  if (isVibrationItem(item)) return '点击测振';
-  return '点击输入';
+  if (isSelectItem(item)) return $t('inspectionTask.detailSelectPlaceholder');
+  if (isOpcItem(item)) return $t('inspectionTask.detailOpcPlaceholder');
+  if (isTemperatureItem(item)) return $t('inspectionTask.detailTempPlaceholder');
+  if (isVibrationItem(item)) {
+    return $t('inspectionTask.detailVibrationPlaceholder');
+  }
+  return $t('inspectionTask.detailInputPlaceholder');
 }
 
 export function getDecideText(decide) {
-  if (decide === 'NORMAL') return '正常';
-  if (decide === 'LIGHT' || decide === 'SERIVAL') return '异常';
+  if (decide === 'NORMAL') return $t('common.normal');
+  if (decide === 'LIGHT' || decide === 'SERIVAL') return $t('common.abnormal');
   return '';
 }
 

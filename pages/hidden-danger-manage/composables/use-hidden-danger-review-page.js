@@ -85,17 +85,17 @@ export function useHiddenDangerReviewPage() {
 
   const rejectPopupTitle = computed(() => {
     if (isGoBackAction.value) {
-      return t('ehs.hiddenDanger.infoGoBack');
+      return t('ehs.infoGoBack');
     }
     return (
-      pendingAction.value?.operateName || t('ehs.hiddenDanger.infoGoBack')
+      pendingAction.value?.operateName || t('ehs.infoGoBack')
     );
   });
 
   const rejectPopupPlaceholder = computed(() =>
     isGoBackAction.value
-      ? t('ehs.hiddenDanger.goBackReasonPh')
-      : t('ehs.hiddenDanger.processingOpinionPlaceholder')
+      ? t('ehs.goBackReasonPh')
+      : t('ehs.processingOpinionPlaceholder')
   );
 
   const markListNeedRefresh = () => {
@@ -125,7 +125,7 @@ export function useHiddenDangerReviewPage() {
     const payload = buildReportPayload();
     const res = await API.hiddenDanger.updateReport(payload);
     if (res?.status !== 'success' || !res?.data) {
-      throw new Error(res?.message || t('ehs.hiddenDanger.reviewSaveFailed'));
+      throw new Error(res?.message || t('ehs.reviewSaveFailed'));
     }
     rawReportData.value = res.data;
     return res.data;
@@ -141,7 +141,7 @@ export function useHiddenDangerReviewPage() {
     });
     if (res?.status !== 'success') {
       throw new Error(
-        res?.message || t('ehs.hiddenDanger.addWorkflowSubmitFailed')
+        res?.message || t('ehs.addWorkflowSubmitFailed')
       );
     }
     return res;
@@ -164,7 +164,7 @@ export function useHiddenDangerReviewPage() {
       }
       isSubmitting.value = true;
       uni.showLoading({
-        title: t('ehs.hiddenDanger.addSubmitting'),
+        title: t('ehs.addSubmitting'),
         mask: true,
       });
       try {
@@ -208,7 +208,7 @@ export function useHiddenDangerReviewPage() {
   const onGoBack = () => {
     if (!rawReportData.value?.id) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.infoMissingRecord'),
+        title: t('ehs.infoMissingRecord'),
         icon: 'none',
       });
       return;
@@ -223,25 +223,25 @@ export function useHiddenDangerReviewPage() {
     const comment = rejectComment.value.trim();
     if (!comment) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.infoGoBackReasonRequired'),
+        title: t('ehs.infoGoBackReasonRequired'),
         icon: 'none',
       });
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: t('ehs.hiddenDanger.addSubmitting'), mask: true });
+    uni.showLoading({ title: t('ehs.addSubmitting'), mask: true });
     try {
       const params = buildGoBackParams(rawReportData.value, comment);
       const res = await API.hiddenDanger.goBackReport(params);
       if (res?.status !== 'success') {
-        throw new Error(res?.message || t('ehs.hiddenDanger.infoGoBackFailed'));
+        throw new Error(res?.message || t('ehs.infoGoBackFailed'));
       }
       rejectPopupShow.value = false;
       isGoBackAction.value = false;
-      finishWorkflowSuccess(t('ehs.hiddenDanger.goBackSuccess'));
+      finishWorkflowSuccess(t('ehs.goBackSuccess'));
     } catch (err) {
       uni.showToast({
-        title: err?.message || t('ehs.hiddenDanger.infoGoBackFailed'),
+        title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
     } finally {
@@ -262,7 +262,7 @@ export function useHiddenDangerReviewPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: t('ehs.hiddenDanger.addSubmitting'), mask: true });
+    uni.showLoading({ title: t('ehs.addSubmitting'), mask: true });
     try {
       await submitWorkflow({
         button: pendingAction.value,
@@ -272,7 +272,7 @@ export function useHiddenDangerReviewPage() {
       finishWorkflowSuccess(pendingAction.value.operateName);
     } catch (err) {
       uni.showToast({
-        title: err?.message || t('ehs.hiddenDanger.infoGoBackFailed'),
+        title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
     } finally {
@@ -292,18 +292,18 @@ export function useHiddenDangerReviewPage() {
       return;
     }
     isSubmitting.value = true;
-    uni.showLoading({ title: t('ehs.hiddenDanger.addSubmitting'), mask: true });
+    uni.showLoading({ title: t('ehs.addSubmitting'), mask: true });
     try {
       await submitWorkflow({
         button: pendingAction.value,
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        pendingAction.value.operateName || t('ehs.hiddenDanger.infoTransferSuccess')
+        pendingAction.value.operateName || t('ehs.infoTransferSuccess')
       );
     } catch (err) {
       uni.showToast({
-        title: err?.message || t('ehs.hiddenDanger.infoTransferFailed'),
+        title: err?.message || t('ehs.infoTransferFailed'),
         icon: 'none',
       });
     } finally {
@@ -316,20 +316,20 @@ export function useHiddenDangerReviewPage() {
   const onWithdraw = () => {
     if (!rawReportData.value?.id) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.infoMissingRecord'),
+        title: t('ehs.infoMissingRecord'),
         icon: 'none',
       });
       return;
     }
     uni.showModal({
       title: t('common.tip'),
-      content: t('ehs.hiddenDanger.infoConfirmRevoke'),
+      content: t('ehs.infoConfirmRevoke'),
       success: async res => {
         if (!res.confirm) {
           return;
         }
         uni.showLoading({
-          title: t('ehs.hiddenDanger.infoRevoking'),
+          title: t('ehs.infoRevoking'),
           mask: true,
         });
         try {
@@ -338,13 +338,13 @@ export function useHiddenDangerReviewPage() {
           if (withdrawRes?.status !== 'success') {
             uni.showToast({
               title:
-                withdrawRes?.message || t('ehs.hiddenDanger.infoRevokeFailed'),
+                withdrawRes?.message || t('ehs.infoRevokeFailed'),
               icon: 'none',
             });
             return;
           }
           uni.showToast({
-            title: t('ehs.hiddenDanger.infoRevokeSuccess'),
+            title: t('ehs.infoRevokeSuccess'),
             icon: 'success',
           });
           markListNeedRefresh();
@@ -354,7 +354,7 @@ export function useHiddenDangerReviewPage() {
         } catch (err) {
           console.error('[hidden-danger-review] withdraw failed', err);
           uni.showToast({
-            title: t('ehs.hiddenDanger.infoRevokeFailed'),
+            title: t('ehs.infoRevokeFailed'),
             icon: 'none',
           });
         } finally {
@@ -367,7 +367,7 @@ export function useHiddenDangerReviewPage() {
   const loadReportsInfo = async () => {
     if (!recordId.value) {
       uni.showToast({
-        title: t('ehs.hiddenDanger.infoMissingRecordId'),
+        title: t('ehs.infoMissingRecordId'),
         icon: 'none',
       });
       return;
@@ -377,7 +377,7 @@ export function useHiddenDangerReviewPage() {
       const res = await API.hiddenDanger.getReportsInfo(recordId.value);
       if (res?.status !== 'success' || !res?.data) {
         uni.showToast({
-          title: res?.message || t('ehs.hiddenDanger.addLoadDetailFailed'),
+          title: res?.message || t('ehs.addLoadDetailFailed'),
           icon: 'none',
         });
         return;

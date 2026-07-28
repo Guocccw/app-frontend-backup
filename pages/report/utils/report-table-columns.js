@@ -1,32 +1,81 @@
 /**
- * 报表列配置工具（类型 A：表头 children 合并）
- * - buildTableColumnConfig：展平叶子列并算总宽
+ * 报表列配置工具
+ * - buildTableColumnConfig：递归多级表头矩阵 + 叶子列展平 + 总宽
  * - isTotalRow / formatCellValue：行样式与单元格展示
  */
 
-/** 将 columns 配置展平为 tbody 可用的叶子列，并计算表格总宽 */
-export function buildTableColumnConfig(columns) {
-  const newCols = [];
-  let width = 0;
+/** 叶子列数量（用于父级 colspan） */
+function getLeafCount(col) {
+  if (!col.children?.length) return 1;
+  return col.children.reduce((sum, child) => sum + getLeafCount(child), 0);
+}
 
+/** 单列树深度 */
+function getDepth(col) {
+  if (!col.children?.length) return 1;
+  return 1 + Math.max(...col.children.map(getDepth));
+}
+
+/** 收集叶子列（tbody 用） */
+function collectLeaves(columns, out = []) {
   (columns || []).forEach(col => {
-    if (col.children && col.children.length) {
-      col.children.forEach(childCol => {
-        const colWidth = childCol.width || 80;
-        width += colWidth;
-        newCols.push({ ...childCol, parentName: col.title });
-      });
-      return;
+    if (col.children?.length) {
+      collectLeaves(col.children, out);
+    } else {
+      out.push(col);
     }
-    const colWidth = col.width || 80;
-    width += colWidth;
-    newCols.push(col);
+  });
+  return out;
+}
+
+/**
+ * 按 children 深度生成 thead 二维行
+ * 每格：{ title, colspan, rowspan, width?, align?, name? }
+ */
+function buildHeaderRows(columns) {
+  const list = columns || [];
+  const maxDepth = list.length ? Math.max(...list.map(getDepth)) : 1;
+  const rows = Array.from({ length: maxDepth }, () => []);
+
+  const walk = (cols, depth) => {
+    cols.forEach(col => {
+      if (!col.children?.length) {
+        rows[depth].push({
+          title: col.title,
+          name: col.name,
+          colspan: 1,
+          rowspan: maxDepth - depth,
+          width: col.width,
+          align: col.align,
+        });
+        return;
+      }
+      rows[depth].push({
+        title: col.title,
+        colspan: getLeafCount(col),
+        rowspan: 1,
+        align: col.align,
+      });
+      walk(col.children, depth + 1);
+    });
+  };
+
+  walk(list, 0);
+  return rows;
+}
+
+/** 将 columns 配置展平为叶子列，并生成多级 headerRows */
+export function buildTableColumnConfig(columns) {
+  const newCols = collectLeaves(columns);
+  let width = 0;
+  newCols.forEach(col => {
+    width += col.width || 80;
   });
 
   return {
     newCols,
     width,
-    childCols: newCols.filter(col => col.parentName),
+    headerRows: buildHeaderRows(columns),
   };
 }
 

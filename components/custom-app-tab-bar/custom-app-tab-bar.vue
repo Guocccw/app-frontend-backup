@@ -50,6 +50,7 @@ const COCKPIT_ROUTE_SET = new Set([
   '/pages/cockpit/cockpit-energy',
   '/pages/cockpit/cockpit-environmental',
   '/pages/cockpit/cockpit-equipment',
+  '/pages/cockpit/cockpit-safe',
 ]);
 
 const { t } = useI18n();

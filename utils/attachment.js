@@ -60,15 +60,15 @@ export function normalizeLocalMediaPath(path) {
   return path;
 }
 
-// ========== 以下为台账技术文档等增量，勿改上方 getOssDownloadPrefix / buildOssDownloadUrl ==========
+// ========== 附件预览 / 下载（公共能力：图片、视频、kkfile 文档） ==========
 
-/** 工具层 toast 文案：走全局 i18n，避免组件传入 t 与当前语言不一致 */
+/** 工具层 toast：走全局 common i18n */
 function resolveAttachmentMessage(key, fallback) {
   const text = $t(key);
   return text && text !== key ? text : fallback;
 }
 
-/** 除图片及视频的文档预览流程说明：App 请求 kkfile → kkfile 根据 url 去拉原文件 → kkfile 转成预览页 HTML → WebView 显示*/
+/** 文档预览：App 请求 kkfile → kkfile 拉原文件 → 转预览 HTML → WebView 显示 */
 
 /** 与老项目 Util.previewAtt 一致 */
 const OSS_PREVIEW_PATH = '/leapower-oss/filePreview/';
@@ -135,22 +135,9 @@ export function buildOssPreviewAttUrl(no) {
   return `${base}${OSS_PREVIEW_PATH}${no}`;
 }
 
-/** 旧版 filePreview 地址：{base}/leapower-oss/filePreview/{no}{ext} */
-export function buildOssFilePreviewUrl(no, fileName) {
-  if (!no) {
-    return '';
-  }
-  const base = getPreviewApiBase();
-  if (!base) {
-    return '';
-  }
-  const ext = getFileExtension(fileName);
-  return `${base}${OSS_PREVIEW_PATH}${no}${ext}`;
-}
-
 /**
- * kkfile 文档在线预览完整地址（台账 type=file 专用）。
- * 内层 filePreview、外层 kkfile 均须绝对地址，与 buildOssFilePreviewUrl + buildKkfilePreviewUrl 分离，避免改动原有 export。
+ * kkfile 文档在线预览完整地址（type=file）。
+ * 内层 filePreview、外层 kkfile 均须绝对地址。
  */
 function buildKkfileDocumentPreviewUrl(no, fileName) {
   const base = getKkfileApiBase();
@@ -237,18 +224,6 @@ function encodeUrlForKkfile(url) {
   return encodeUtf8ToBase64(url);
 }
 
-/** 旧版 kkfile 在线预览地址 */
-export function buildKkfilePreviewUrl(filePreviewUrl) {
-  if (!filePreviewUrl) {
-    return '';
-  }
-  const base = getPreviewApiBase();
-  if (!base) {
-    return '';
-  }
-  return `${base}${KKFILE_PREVIEW_PATH}?url=${encodeUrlForKkfile(filePreviewUrl)}`;
-}
-
 /** 是否属于旧版 preViewFile 白名单扩展名 */
 export function canPreviewOssFile(fileName) {
   const ext = getFileExtension(fileName).toLowerCase();
@@ -269,8 +244,8 @@ function openKkfilePreview(kkUrl, title) {
     fail: () => {
       uni.removeStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY);
       const failMsg = resolveAttachmentMessage(
-        'device.detail.docOpenFail',
-        '无法打开文档'
+        'common.attachmentOpenFail',
+        '无法打开附件'
       );
       uni.showToast({ title: failMsg, icon: 'none' });
     },
@@ -284,7 +259,7 @@ function openOssVideoPreview(no, title) {
     url: `/pages/common/oss-video-preview?no=${encodeURIComponent(no)}&title=${encodeURIComponent(title || '')}`,
     fail: () => {
       const failMsg = resolveAttachmentMessage(
-        'device.detail.videoOpenFail',
+        'common.attachmentVideoOpenFail',
         '无法打开视频'
       );
       uni.showToast({ title: failMsg, icon: 'none' });
@@ -299,15 +274,15 @@ function openOssVideoPreview(no, title) {
  */
 export function downloadOssAttachment({ no, name }) {
   const failMsg = resolveAttachmentMessage(
-    'device.detail.docDownloadFail',
+    'common.attachmentDownloadFail',
     '下载失败'
   );
   const successMsg = resolveAttachmentMessage(
-    'device.detail.docDownloadSuccess',
+    'common.attachmentDownloadSuccess',
     '下载成功'
   );
   const loadingMsg = resolveAttachmentMessage(
-    'device.detail.docDownloading',
+    'common.attachmentDownloading',
     '下载中...'
   );
 
@@ -406,15 +381,15 @@ function showDownloadSuccessToast(title) {
 
 /**
  * 附件预览（对齐旧版 Util.preViewFile）
- * @param {{ no: string, type?: string, name?: string, t?: Function }} options
+ * @param {{ no: string, type?: string, name?: string }} options
  */
 export function previewOssAttachment({ no, type, name }) {
   const failMsg = resolveAttachmentMessage(
-    'device.detail.docOpenFail',
-    '无法打开文档'
+    'common.attachmentOpenFail',
+    '无法打开附件'
   );
   const unsupportedMsg = resolveAttachmentMessage(
-    'device.detail.docPreviewUnsupported',
+    'common.attachmentPreviewUnsupported',
     '暂不支持预览'
   );
 

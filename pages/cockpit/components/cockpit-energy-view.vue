@@ -58,6 +58,7 @@ const onPeriodChange = key => {
   activePeriod.value = key;
 };
 
+/** 综合指标 / 核心工序概况互斥切换，避免重复点击触发无意义刷新 */
 const onSectionChange = key => {
   if (activeSection.value === key) {
     return;

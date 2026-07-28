@@ -9,7 +9,7 @@
       <u-empty
         mode="list"
         :text="
-          $t('ehs.hiddenDanger.progressEmpty')
+          $t('ehs.progressEmpty')
         "
         margin-top="80"
       />
@@ -26,7 +26,7 @@
         </view>
         <text class="hdp-head-title">{{
           $t(
-            'ehs.hiddenDanger.progressSourceLabel'
+            'ehs.progressSourceLabel'
           )
         }}</text>
         <u-icon
@@ -133,7 +133,7 @@ const loadProgress = async () => {
     steps.value = [];
     uni.showToast({
       title: t(
-        'ehs.hiddenDanger.progressLoadFailed'
+        'ehs.progressLoadFailed'
       ),
       icon: 'none',
     });

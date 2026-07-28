@@ -32,13 +32,16 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // 表尾行：页面 util 对齐后的 [{ key, cells:[{ text, colspan?, rowspan?, align? }] }]
+  footerRows: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 // 2. computed 计算属性：对原始columns做加工（支持多级表头分组）
 //这里的props.columns实际上就是FACTORY_DAILY_COLUMNS的完整数据
 const tableConfig = computed(() => buildTableColumnConfig(props.columns));
-
-const childCols = computed(() => tableConfig.value.childCols);
 
 // 嵌套 dataSource 展平；扁平行则原样
 //rops.dataSource 拿到的是factory-daily-report.vue → tableData = ref(buildFactoryDailyMockRows(日期))
@@ -66,47 +69,32 @@ const getBodyCellRowspan = (row, col) => {
 </script>
 
 <template>
-  <view class="table-layer">
+  <view class="table-layer" :class="{ 'is-ios': isIos }">
     <table border="0" cellspacing="0" cellpadding="0" :width="tableConfig.width">
       <thead>
-
-
-        <tr>
-          <!-- 存在子表头时，无 children 的顶层列 rowspan=2 -->
+        <!-- headerRows：按 children 深度生成的多级表头（含 rowspan/colspan） -->
+        <tr v-for="(row, rowIndex) in tableConfig.headerRows" :key="rowIndex">
           <th
-            v-for="(col, index) in columns" 
-            :key="col.name || col.title || index"
-            :rowspan="childCols.length && !col.children ? 2 : 1"
-            :colspan="col.children ? col.children.length : 1"
-            :width="col.width"
-            :align="col.align || 'right'"
+            v-for="(cell, cellIndex) in row"
+            :key="cell.name || `${rowIndex}-${cellIndex}`"
+            :rowspan="cell.rowspan"
+            :colspan="cell.colspan"
+            :width="cell.width"
+            :align="cell.align || 'right'"
             :class="{
-              'first-col': index === 0,
+              'first-col': rowIndex === 0 && cellIndex === 0,
               'android-border': !isIos,
               'ios-border': isIos,
             }"
           >
-            {{ col.title }}
+            {{ cell.title }}
           </th>
         </tr>
-        <tr v-if="childCols.length">
-          <th
-            v-for="col in childCols"
-            :key="col.name"
-            :width="col.width"
-            :align="col.align || 'right'"
-            :class="{
-              'android-border': !isIos,
-              'ios-border': isIos,
-            }"
-          >
-            {{ col.title }}
-          </th>
-        </tr>
-
       </thead>
       <tbody>
+        <!-- tableRows=>后端嵌套数据展平后的数据 = 列表实际的行数据 -->
         <tr v-for="(data, dataIndex) in tableRows" :key="getRowKey(data, dataIndex)">
+          <!-- newCols=>展平后的culmns = table实际的列数 -->
           <template v-for="(col, index) in tableConfig.newCols" :key="col.name">
             <td
               v-if="shouldRenderBodyCell(data, col)"
@@ -123,6 +111,23 @@ const getBodyCellRowspan = (row, col) => {
               {{ formatCellValue(data, col) }}
             </td>
           </template>
+        </tr>
+        <!-- 表尾：页面已对齐的 cells；勿加 first-col sticky，避免 colspan 被撑满 -->
+        <tr v-for="(row, rowIndex) in footerRows" :key="row.key || rowIndex">
+          <td
+            v-for="(cell, cellIndex) in row.cells || []"
+            :key="`${row.key || rowIndex}-${cellIndex}`"
+            :colspan="cell.colspan || 1"
+            :rowspan="cell.rowspan || 1"
+            :align="cell.align || 'right'"
+            :class="{
+              'android-border': !isIos,
+              'ios-border': isIos,
+              isTotal: true,
+            }"
+          >
+            {{ cell.text }}
+          </td>
         </tr>
       </tbody>
     </table>

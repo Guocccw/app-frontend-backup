@@ -33,7 +33,7 @@
         </view>
         <up-checkbox class="checkbox" activeColor="#006FFF" :label="$t('system.loginRememberUserAndPassword')"
           labelColor="#888888" labelSize="28rpx" name="remember" usedAlone v-model:checked="isRemember">
-        </up-checkbox>7.17测试包
+        </up-checkbox>
         <up-button class="login-btn" :text="$t('system.loginLogin')"
           color="linear-gradient(to right, #29c8ffb3, #1562ffb3)" @tap="handleLogin">
         </up-button>
@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, computed, watch } from 'vue';
+import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
 import { useConfigStore } from '@/stores/config';
@@ -308,7 +308,7 @@ const doLogin = (accountName, force = false) => {
         });
       } else {
         uni.hideLoading();
-        showToast(firstErr?.errmsg || err?.message || t('system.loginFailed'), 'error');
+        showToast(firstErr?.errmsg || err?.errmsg || err?.message || err?.msg || t('system.loginFailed'), 'error');
       }
     });
 };
@@ -375,9 +375,19 @@ const handleLogin = async () => {
     }
   } catch (err) {
     uni.hideLoading();
-    showToast(err?.message || t('system.loginFailed'), 'error');
+    const errMsg = err?.errmsg || err?.message || err?.msg || '';
+    showToast(errMsg || t('system.loginFailed'), 'error');
   }
 };
+
+// #ifdef H5
+// 浏览器环境下监听回车键触发登录
+const handleKeydown = (e) => {
+  if (e.key === 'Enter' && !showTenantDialog.value) {
+    handleLogin();
+  }
+};
+// #endif
 
 onMounted(() => {
   updateScreenClass();
@@ -387,7 +397,17 @@ onMounted(() => {
   loginForm.loginName = account;
   loginForm.passWord = pwd;
   isRemember.value = !!(account || pwd);
+
+  // #ifdef H5
+  document.addEventListener('keydown', handleKeydown);
+  // #endif
 });
+
+// #ifdef H5
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown);
+});
+// #endif
 
 // 每次页面显示时重新加载服务器配置列表（从配置页面返回时需要）
 onShow(() => {

@@ -4,7 +4,7 @@
     :class="{ 'hd-header--filter-open': filterVisible }"
   >
     <custom-nav-bar
-      :title="$t('ehs.hiddenDanger.listPageTitle')"
+      :title="$t('ehs.listPageTitle')"
       :show-back="true"
       bg-color="transparent"
       :tint-color="HIDDEN_DANGER_THEME.navTint"
@@ -34,7 +34,7 @@
           :hover-stay-time="100"
           @click="$emit('search')"
         >
-          <text class="hd-search-btn-txt">{{ $t('ehs.hiddenDanger.listSearchBtn') }}</text>
+          <text class="hd-search-btn-txt">{{ $t('ehs.listSearchBtn') }}</text>
         </view>
       </view>
       <view

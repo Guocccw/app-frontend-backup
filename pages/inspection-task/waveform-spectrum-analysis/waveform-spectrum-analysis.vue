@@ -39,7 +39,7 @@
     <scroll-view v-else-if="!landscapeMode" scroll-y class="wsa-scroll">
       <view class="wsa-card">
         <text class="wsa-card-title">
-          {{ $t('inspectionTask.waveform.title') }} ({{ unitLabel }})
+          {{ $t('inspectionTask.waveformTitle') }} ({{ unitLabel }})
         </text>
         <view
           :key="`wave-${portraitChartKey}`"
@@ -49,13 +49,13 @@
           <app-echart :option="waveChartOption" />
         </view>
         <text v-if="canLandscape" class="wsa-chart-hint">{{
-          $t('inspectionTask.waveform.tapHint')
+          $t('inspectionTask.waveformTapHint')
         }}</text>
       </view>
 
       <view class="wsa-card">
         <text class="wsa-card-title">
-          {{ $t('inspectionTask.waveform.spectrumTitle') }} ({{ unitLabel }})
+          {{ $t('inspectionTask.waveformSpectrumTitle') }} ({{ unitLabel }})
         </text>
         <view
           :key="`spectrum-${portraitChartKey}`"
@@ -68,7 +68,7 @@
           />
         </view>
         <text v-if="canLandscape" class="wsa-chart-hint">{{
-          $t('inspectionTask.waveform.spectrumTapHint')
+          $t('inspectionTask.waveformSpectrumTapHint')
         }}</text>
       </view>
     </scroll-view>
@@ -149,10 +149,10 @@ let lastWaveformTapAt = 0;
 
 const landscapeTitleText = computed(() => {
   if (landscapeMode.value === 'waveform') {
-    return `${t('inspectionTask.waveform.title')} (${unitLabel.value})`;
+    return `${t('inspectionTask.waveformTitle')} (${unitLabel.value})`;
   }
   if (landscapeMode.value === 'spectrum') {
-    return `${t('inspectionTask.waveform.spectrumTitle')} (${unitLabel.value})`;
+    return `${t('inspectionTask.waveformSpectrumTitle')} (${unitLabel.value})`;
   }
   return '';
 });
@@ -200,7 +200,7 @@ function refreshCharts(payload) {
 
 function notifyLandscapeUnavailable() {
   uni.showToast({
-    title: t('inspectionTask.waveform.landscapeAppOnly'),
+    title: t('inspectionTask.waveformLandscapeAppOnly'),
     icon: 'none',
   });
 }
@@ -212,14 +212,14 @@ function openLandscape(mode) {
   }
   if (mode === 'waveform' && !waveformChartData.value.values.length) {
     uni.showToast({
-      title: t('inspectionTask.waveform.emptyData'),
+      title: t('inspectionTask.waveformEmptyData'),
       icon: 'none',
     });
     return;
   }
   if (mode === 'spectrum' && !spectrumChartData.value.values.length) {
     uni.showToast({
-      title: t('inspectionTask.waveform.emptyData'),
+      title: t('inspectionTask.waveformEmptyData'),
       icon: 'none',
     });
     return;
@@ -293,7 +293,7 @@ async function loadWaveformData(options = {}) {
     );
     if (!taskItemId) {
       uni.showToast({
-        title: t('inspectionTask.waveform.missingId'),
+        title: t('inspectionTask.waveformMissingId'),
         icon: 'none',
       });
       setTimeout(() => goBack(), 1200);
@@ -304,7 +304,7 @@ async function loadWaveformData(options = {}) {
     const payload = unwrapApiData(res);
     if (!hasChartData(payload)) {
       uni.showToast({
-        title: t('inspectionTask.waveform.emptyData'),
+        title: t('inspectionTask.waveformEmptyData'),
         icon: 'none',
       });
     }
@@ -312,7 +312,7 @@ async function loadWaveformData(options = {}) {
   } catch (error) {
     console.error('[波形频谱] 加载失败:', error);
     uni.showToast({
-      title: t('inspectionTask.waveform.loadFailed'),
+      title: t('inspectionTask.waveformLoadFailed'),
       icon: 'none',
     });
     setTimeout(() => goBack(), 1200);

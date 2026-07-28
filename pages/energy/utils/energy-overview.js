@@ -1,6 +1,89 @@
 /**
- * 能源概览 — 工具函数
+ * 能源概况 — 工具函数
  */
+
+const ENERGY_TREND_ICON_MAP = {
+  'up-success': '/static/image/home-energy/energy-overview-trend-up-success.svg',
+  'up-danger': '/static/image/home-energy/energy-overview-trend-up-danger.svg',
+  'down-success': '/static/image/home-energy/energy-overview-trend-down-success.svg',
+  'down-danger': '/static/image/home-energy/energy-overview-trend-down-danger.svg'
+};
+
+/**
+ * 计算本期相对上期的变化率。上期为 0 时不强行计算，避免把无效数据展示为 0%。
+ */
+export function calculateEnergyChangeRate(currentValue, previousValue) {
+  const current = Number(currentValue);
+  const previous = Number(previousValue);
+
+  if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) {
+    return null;
+  }
+
+  return Number((((current - previous) / previous) * 100).toFixed(2));
+}
+
+/**
+ * 按接口 direction 判断涨跌是良好还是异常：
+ * FORWARD 越大越好，BACKWARD 越小越好（能源消耗通常为 BACKWARD）。
+ */
+export function resolveEnergyTrend(rate, direction = 'BACKWARD') {
+  const hasRate = rate !== null && rate !== undefined && String(rate).trim() !== '';
+  const value = Number(rate);
+  if (!hasRate || !Number.isFinite(value)) {
+    return {
+      movement: 'flat',
+      tone: 'neutral',
+      icon: '',
+      text: '--'
+    };
+  }
+  if (value === 0) {
+    return {
+      movement: 'flat',
+      tone: 'neutral',
+      icon: '',
+      text: '0%'
+    };
+  }
+
+  const movement = value > 0 ? 'up' : 'down';
+  const normalizedDirection = String(direction || 'BACKWARD').toUpperCase();
+  const isSuccess = normalizedDirection === 'FORWARD'
+    ? value > 0
+    : value < 0;
+  const tone = isSuccess ? 'success' : 'danger';
+
+  return {
+    movement,
+    tone,
+    icon: ENERGY_TREND_ICON_MAP[`${movement}-${tone}`],
+    text: `${value > 0 ? '+' : ''}${value}%`
+  };
+}
+
+/**
+ * 接口阈值统一转成最多两位小数；空值不会被误当成 0。
+ */
+export function normalizeEnergyLimit(value) {
+  if (value === null || value === undefined || String(value).trim() === '') {
+    return null;
+  }
+
+  const number = Number(value);
+  return Number.isFinite(number) ? Number(number.toFixed(2)) : null;
+}
+
+/**
+ * 判断本期能耗是否超过上限或低于下限。
+ */
+export function isEnergyValueOutsideLimit(value, upperLimit, lowerLimit) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return false;
+
+  return (upperLimit !== null && number > upperLimit)
+    || (lowerLimit !== null && number < lowerLimit);
+}
 
 /**
  * 格式化图表坐标轴标签
@@ -9,10 +92,7 @@ export function formatAxisLabel(date, spanCode) {
   switch (spanCode) {
     case 'DAY':
       return `${date.getHours()}:00`;
-    case 'WEEK': {
-      const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-      return weekdays[date.getDay()];
-    }
+    case 'WEEK':
     case 'MONTH':
       return `${date.getDate()}日`;
     case 'YEAR':
@@ -25,12 +105,21 @@ export function formatAxisLabel(date, spanCode) {
 /**
  * 生成默认 x 轴数据（无数据时使用）
  */
-export function generateXAxisData(spanCode) {
+export function generateXAxisData(spanCode, baseDatetime = Date.now()) {
   switch (spanCode) {
     case 'DAY':
       return Array.from({ length: 24 }, (_, i) => `${i}:00`);
-    case 'WEEK':
-      return ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    case 'WEEK': {
+      const selectedDate = new Date(baseDatetime);
+      const weekStart = Number.isNaN(selectedDate.getTime()) ? new Date() : selectedDate;
+      // 周粒度横轴展示当周的真实日期，跨月时也依次按日期衔接。
+      weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
+      return Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + index);
+        return `${date.getDate()}日`;
+      });
+    }
     case 'MONTH':
       return Array.from({ length: 30 }, (_, i) => `${i + 1}日`);
     case 'YEAR':

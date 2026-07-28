@@ -55,6 +55,12 @@ export function formatAudioDurationMmSs(seconds) {
 }
 
 function canUseUniRecorder() {
+  // H5 上 getRecorderManager 为空实现：typeof 仍是 function，但一调用就会打
+  //「method not supported」且无可用实例，探测阶段直接跳过，走 MediaRecorder
+  // #ifdef H5
+  return false;
+  // #endif
+  // #ifndef H5
   if (typeof uni?.getRecorderManager !== 'function') {
     return false;
   }
@@ -64,6 +70,7 @@ function canUseUniRecorder() {
   } catch (error) {
     return false;
   }
+  // #endif
 }
 
 function canUseInnerAudioContext() {
@@ -142,7 +149,7 @@ function createUniRecorderBackend({
       resetRecordTiming();
       onError(err);
       uni.showToast({
-        title: $t('common.voiceInput.recordFailed'),
+        title: $t('common.voiceInputRecordFailed'),
         icon: 'none',
       });
     });
@@ -219,7 +226,7 @@ function createH5RecorderBackend({
       }
       if (!canUseH5Recorder()) {
         uni.showToast({
-          title: $t('common.voiceInput.notSupported'),
+          title: $t('common.voiceInputNotSupported'),
           icon: 'none',
         });
         onError(new Error('h5 recorder unsupported'));
@@ -272,7 +279,7 @@ function createH5RecorderBackend({
           mediaRecorder = null;
           onError(event);
           uni.showToast({
-            title: $t('common.voiceInput.recordFailed'),
+            title: $t('common.voiceInputRecordFailed'),
             icon: 'none',
           });
         };
@@ -291,7 +298,7 @@ function createH5RecorderBackend({
         cleanupStream();
         onError(error);
         uni.showToast({
-          title: $t('common.voiceInput.micDenied'),
+          title: $t('common.voiceInputMicDenied'),
           icon: 'none',
         });
       }
@@ -350,6 +357,36 @@ function normalizePlaybackSrc(src) {
   return normalizeLocalMediaPath(value);
 }
 
+/** App 本地路径常见几种形态，真机 InnerAudio 兼容性不同，需一并尝试 */
+function expandLocalPathCandidates(path) {
+  const raw = String(path || '').trim();
+  if (!raw) {
+    return [];
+  }
+  if (isRemoteHttpSrc(raw)) {
+    return [raw];
+  }
+  const set = new Set();
+  const add = value => {
+    const next = String(value || '').trim();
+    if (next) {
+      set.add(next);
+    }
+  };
+  add(raw);
+  add(normalizePlaybackSrc(raw));
+  const stripped = raw.replace(/^file:\/\//i, '');
+  if (stripped && stripped !== raw) {
+    add(stripped);
+    add(normalizePlaybackSrc(stripped));
+  }
+  const normalized = normalizeLocalMediaPath(stripped || raw);
+  if (normalized && !/^file:/i.test(normalized) && normalized.startsWith('/')) {
+    add(`file://${normalized}`);
+  }
+  return [...set];
+}
+
 /** 本地录音回放：归一化路径与原始 tempFilePath 在真机上兼容性不同，需依次尝试 */
 function getLocalPlaybackCandidates(src, fallbackSrc = '') {
   const list = [src, fallbackSrc]
@@ -357,13 +394,9 @@ function getLocalPlaybackCandidates(src, fallbackSrc = '') {
     .filter(Boolean);
   const candidates = [];
   list.forEach(item => {
-    const normalized = normalizePlaybackSrc(item);
-    if (normalized) {
-      candidates.push(normalized);
-    }
-    if (item !== normalized) {
-      candidates.push(item);
-    }
+    expandLocalPathCandidates(item).forEach(path => {
+      candidates.push(path);
+    });
   });
   return [...new Set(candidates)];
 }
@@ -375,30 +408,100 @@ function isRemoteHttpSrc(src) {
 /** 远程 OSS 附件需带鉴权头，InnerAudioContext 无法直链播放，先 download 到临时目录 */
 const remoteAudioCache = new Map();
 
+/** 真机 InnerAudio 依赖扩展名识别格式；downloadFile 临时路径常无后缀，需补齐 */
+function ensurePlayableLocalAudioPath(tempFilePath, sourceUrl) {
+  const path = String(tempFilePath || '').trim();
+  if (!path) {
+    return Promise.resolve('');
+  }
+  if (/\.(mp3|aac|wav|m4a|ogg|webm|amr)$/i.test(path.split('?')[0])) {
+    return Promise.resolve(normalizeLocalMediaPath(path));
+  }
+  const match = String(sourceUrl || '').match(
+    /\.(mp3|aac|wav|m4a|ogg|webm|amr)(\?|$)/i
+  );
+  const ext = (match && match[1]) || 'aac';
+
+  // #ifdef APP-PLUS
+  return new Promise(resolve => {
+    if (typeof plus === 'undefined' || !plus?.io?.resolveLocalFileSystemURL) {
+      resolve(normalizeLocalMediaPath(path));
+      return;
+    }
+    plus.io.resolveLocalFileSystemURL(
+      path,
+      entry => {
+        entry.getParent(
+          parent => {
+            const name = `voice_${Date.now()}.${ext}`;
+            entry.copyTo(
+              parent,
+              name,
+              newEntry => {
+                // 复制刚完成立即赋给 InnerAudio 时，部分真机会首次 onError，稍延后交给调用方
+                const finish = local => {
+                  setTimeout(() => resolve(local), 60);
+                };
+                try {
+                  finish(
+                    plus.io.convertLocalFileSystemURL(newEntry.fullPath) ||
+                      newEntry.fullPath
+                  );
+                } catch (error) {
+                  finish(normalizeLocalMediaPath(path));
+                }
+              },
+              () => resolve(normalizeLocalMediaPath(path))
+            );
+          },
+          () => resolve(normalizeLocalMediaPath(path))
+        );
+      },
+      () => resolve(normalizeLocalMediaPath(path))
+    );
+  });
+  // #endif
+  // #ifndef APP-PLUS
+  return Promise.resolve(normalizeLocalMediaPath(path));
+  // #endif
+}
+
 function downloadRemoteAudioSrc(url) {
   const key = String(url || '').trim();
   if (!key) {
     return Promise.reject(new Error('empty url'));
   }
+  // 缓存 Promise，避免连点重复下载；失败后清除以便重试
   if (remoteAudioCache.has(key)) {
-    return Promise.resolve(remoteAudioCache.get(key));
+    return remoteAudioCache.get(key);
   }
-  return new Promise((resolve, reject) => {
+  const task = new Promise((resolve, reject) => {
     uni.downloadFile({
       url: key,
       header: getOssRequestHeaders(),
       success: res => {
         if (res.statusCode === 200 && res.tempFilePath) {
-          const localPath = normalizeLocalMediaPath(res.tempFilePath);
-          remoteAudioCache.set(key, localPath);
-          resolve(localPath);
+          ensurePlayableLocalAudioPath(res.tempFilePath, key)
+            .then(localPath => {
+              if (!localPath) {
+                reject(new Error('download empty path'));
+                return;
+              }
+              resolve(localPath);
+            })
+            .catch(reject);
           return;
         }
         reject(new Error(`download failed: ${res.statusCode}`));
       },
       fail: reject,
     });
+  }).catch(err => {
+    remoteAudioCache.delete(key);
+    throw err;
   });
+  remoteAudioCache.set(key, task);
+  return task;
 }
 
 function resolvePlaybackSrcForPlatform(src) {
@@ -422,6 +525,17 @@ function createUniPlayerBackend({ onPlayStateChange }) {
   let currentPlayKey = '';
   let playbackCandidates = [];
   let playbackCandidateIndex = 0;
+  /** 同路径静默重试：真机常「第一次失败、第二次成功」 */
+  let sameSrcRetryCount = 0;
+  /**
+   * 真机 play 失败时可能先打 onStop 再打 onError。
+   * 若 onStop 里清空候选，onError 无法静默重试，会立刻 toast「播放失败」。
+   */
+  let ignoreStopEvent = false;
+  /** 预热赋 src 阶段，忽略 onError，避免误走正式播放重试 / toast */
+  let isPreparing = false;
+  let preparedSrc = '';
+  let preparedReady = false;
 
   const clearPendingPlayTimer = () => {
     if (pendingPlayTimer) {
@@ -433,17 +547,40 @@ function createUniPlayerBackend({ onPlayStateChange }) {
   const resetPlaybackState = () => {
     playbackCandidates = [];
     playbackCandidateIndex = 0;
+    sameSrcRetryCount = 0;
     playGeneration += 1;
     clearPendingPlayTimer();
+  };
+
+  const destroyPlayerInstance = () => {
+    if (!innerAudioContext) {
+      return;
+    }
+    ignoreStopEvent = true;
+    try {
+      innerAudioContext.stop();
+    } catch (error) {
+      // ignore
+    }
+    try {
+      innerAudioContext.destroy();
+    } catch (error) {
+      // ignore
+    }
+    innerAudioContext = null;
+    ignoreStopEvent = false;
+    preparedSrc = '';
+    preparedReady = false;
   };
 
   const failPlayback = () => {
     playing = false;
     currentPlayKey = '';
     resetPlaybackState();
+    destroyPlayerInstance();
     onPlayStateChange(false);
     uni.showToast({
-      title: $t('common.voiceInput.playFailed'),
+      title: $t('common.voiceInputPlayFailed'),
       icon: 'none',
     });
   };
@@ -453,12 +590,27 @@ function createUniPlayerBackend({ onPlayStateChange }) {
       playing = false;
       return;
     }
+    ignoreStopEvent = true;
     try {
       innerAudioContext.stop();
     } catch (error) {
       // ignore
     }
+    ignoreStopEvent = false;
     playing = false;
+  };
+
+  const tryNextCandidateOrFail = playKey => {
+    if (playbackCandidateIndex + 1 < playbackCandidates.length) {
+      sameSrcRetryCount = 0;
+      playbackCandidateIndex += 1;
+      destroyPlayerInstance();
+      pendingPlayTimer = setTimeout(() => {
+        loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
+      }, 120);
+      return;
+    }
+    failPlayback();
   };
 
   const ensurePlayer = () => {
@@ -471,47 +623,72 @@ function createUniPlayerBackend({ onPlayStateChange }) {
       playing = false;
       currentPlayKey = '';
       resetPlaybackState();
+      preparedReady = false;
+      preparedSrc = '';
       onPlayStateChange(false);
     });
     innerAudioContext.onStop(() => {
-      if (!playing) {
+      // 失败恢复 / 主动 stop / destroy 时不要清候选，否则 onError 无法重试
+      if (ignoreStopEvent || !playing) {
         return;
       }
       playing = false;
       currentPlayKey = '';
-      resetPlaybackState();
+      preparedReady = false;
       onPlayStateChange(false);
     });
     innerAudioContext.onError(() => {
-      clearPendingPlayTimer();
-      playGeneration += 1;
-      if (playbackCandidateIndex + 1 < playbackCandidates.length) {
-        playbackCandidateIndex += 1;
-        loadAndPlaySrc(
-          playbackCandidates[playbackCandidateIndex],
-          currentPlayKey
-        );
+      if (isPreparing) {
+        preparedReady = false;
         return;
       }
-      failPlayback();
+      clearPendingPlayTimer();
+      const failedSrc = playbackCandidates[playbackCandidateIndex] || preparedSrc;
+      const failedKey = currentPlayKey;
+      const failedCandidates = playbackCandidates.slice();
+      const failedIndex = playbackCandidateIndex;
+      playGeneration += 1;
+      playing = false;
+      onPlayStateChange(false);
+
+      // 恢复候选（防止与 onStop 竞态后列表被清空）
+      if (!playbackCandidates.length && failedCandidates.length) {
+        playbackCandidates = failedCandidates;
+        playbackCandidateIndex = failedIndex;
+      }
+
+      // 同路径静默重试最多 2 次，覆盖「首次点击必失败」
+      if (failedSrc && sameSrcRetryCount < 2) {
+        sameSrcRetryCount += 1;
+        destroyPlayerInstance();
+        playbackCandidates = failedCandidates.length
+          ? failedCandidates
+          : [failedSrc];
+        playbackCandidateIndex = Math.min(
+          failedIndex,
+          Math.max(0, playbackCandidates.length - 1)
+        );
+        pendingPlayTimer = setTimeout(() => {
+          loadAndPlaySrc(failedSrc, failedKey);
+        }, 320 + sameSrcRetryCount * 180);
+        return;
+      }
+      tryNextCandidateOrFail(failedKey);
     });
     return innerAudioContext;
   };
 
-  const loadAndPlaySrc = (resolvedSrc, playKey) => {
+  const loadAndPlaySrc = (resolvedSrc, playKey, options = {}) => {
+    const { reusePrepared = false } = options;
     if (!resolvedSrc) {
-      if (playbackCandidateIndex + 1 < playbackCandidates.length) {
-        playbackCandidateIndex += 1;
-        loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
-        return;
-      }
-      failPlayback();
+      tryNextCandidateOrFail(playKey);
       return;
     }
 
     const player = ensurePlayer();
     const generation = ++playGeneration;
     clearPendingPlayTimer();
+    currentPlayKey = playKey;
 
     const startPlay = () => {
       if (generation !== playGeneration) {
@@ -520,36 +697,49 @@ function createUniPlayerBackend({ onPlayStateChange }) {
       try {
         player.play();
         playing = true;
-        currentPlayKey = playKey;
+        preparedSrc = resolvedSrc;
+        preparedReady = true;
         onPlayStateChange(true);
       } catch (error) {
-        if (playbackCandidateIndex + 1 < playbackCandidates.length) {
-          playbackCandidateIndex += 1;
-          loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
-          return;
-        }
-        failPlayback();
+        tryNextCandidateOrFail(playKey);
       }
     };
+
+    // 预热成功后首次点击：只 play，不再重新赋 src（避免真机再次触发首载失败）
+    if (reusePrepared && preparedReady && preparedSrc === resolvedSrc) {
+      startPlay();
+      return;
+    }
 
     const assignSrc = () => {
       if (generation !== playGeneration) {
         return;
       }
-      try {
-        player.src = resolvedSrc;
-        pendingPlayTimer = setTimeout(startPlay, 120);
-      } catch (error) {
-        if (playbackCandidateIndex + 1 < playbackCandidates.length) {
-          playbackCandidateIndex += 1;
-          loadAndPlaySrc(playbackCandidates[playbackCandidateIndex], playKey);
+      let started = false;
+      // 不读取 player.src、不调用 offCanplay，避免真机内部 indexOf 报错
+      const tryStart = () => {
+        if (started || generation !== playGeneration) {
           return;
         }
-        failPlayback();
+        started = true;
+        clearPendingPlayTimer();
+        startPlay();
+      };
+      try {
+        preparedReady = false;
+        preparedSrc = resolvedSrc;
+        player.src = resolvedSrc;
+        try {
+          player.onCanplay(tryStart);
+        } catch (error) {
+          // 部分端 onCanplay 不可用，走超时兜底
+        }
+        pendingPlayTimer = setTimeout(tryStart, 420);
+      } catch (error) {
+        tryNextCandidateOrFail(playKey);
       }
     };
 
-    // 不读取 player.src，不调用 offCanplay，避免真机内部 indexOf 报错
     if (playing) {
       safeStopPlayer();
       setTimeout(assignSrc, 80);
@@ -567,16 +757,59 @@ function createUniPlayerBackend({ onPlayStateChange }) {
     if (playing && currentPlayKey === playKey) {
       safeStopPlayer();
       currentPlayKey = '';
-      resetPlaybackState();
       onPlayStateChange(false);
       return;
     }
 
+    const canReusePrepared =
+      preparedReady && preparedSrc && list.includes(preparedSrc);
+
     resetPlaybackState();
     playbackCandidates = list;
-    playbackCandidateIndex = 0;
+    playbackCandidateIndex = canReusePrepared
+      ? Math.max(0, list.indexOf(preparedSrc))
+      : 0;
     currentPlayKey = playKey;
-    loadAndPlaySrc(list[0], playKey);
+    loadAndPlaySrc(list[playbackCandidateIndex], playKey, {
+      reusePrepared: canReusePrepared,
+    });
+  };
+
+  /** 预下载后预热 InnerAudio，使首次用户点击只需 play() */
+  const prepareLocalSrc = localSrc => {
+    const variants = expandLocalPathCandidates(localSrc);
+    const target = variants[0];
+    if (!target) {
+      return Promise.resolve('');
+    }
+    destroyPlayerInstance();
+    const player = ensurePlayer();
+    preparedSrc = target;
+    preparedReady = false;
+    isPreparing = true;
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = ok => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        isPreparing = false;
+        preparedReady = !!ok;
+        if (!ok) {
+          preparedSrc = '';
+        }
+        resolve(ok ? target : '');
+      };
+      try {
+        player.onCanplay(() => finish(true));
+        player.src = target;
+        // 未收到 canplay 时仍乐观标记就绪：多数真机只需「已赋 src」即可首次 play
+        setTimeout(() => finish(true), 560);
+      } catch (error) {
+        finish(false);
+      }
+    });
   };
 
   return {
@@ -591,18 +824,46 @@ function createUniPlayerBackend({ onPlayStateChange }) {
         resolvePlaybackSrcForPlatform(remoteCandidate)
           .then(resolvedSrc => {
             const merged = getLocalPlaybackCandidates(resolvedSrc, fallbackSrc);
-            playResolvedSrc(playKey, merged.length ? merged : candidates);
+            // App 端必须用本地临时文件播放，勿回退到需鉴权的远程直链
+            if (merged.length) {
+              playResolvedSrc(playKey, merged);
+              return;
+            }
+            uni.showToast({
+              title: $t('common.voiceInputPlayFailed'),
+              icon: 'none',
+            });
           })
           .catch(() => {
-            playResolvedSrc(playKey, candidates);
+            const localOnly = candidates.filter(item => !isRemoteHttpSrc(item));
+            if (localOnly.length) {
+              playResolvedSrc(playKey, localOnly);
+              return;
+            }
+            uni.showToast({
+              title: $t('common.voiceInputPlayFailed'),
+              icon: 'none',
+            });
           });
         return;
       }
       playResolvedSrc(playKey, candidates);
     },
+    /** 详情进入时预下载并预热播放器，避免首次点击边下边播失败 */
+    prefetch(src) {
+      const normalized = normalizePlaybackSrc(src);
+      if (!normalized) {
+        return Promise.resolve('');
+      }
+      if (!isRemoteHttpSrc(normalized)) {
+        return prepareLocalSrc(normalized);
+      }
+      return resolvePlaybackSrcForPlatform(normalized)
+        .then(local => (local ? prepareLocalSrc(local) : ''))
+        .catch(() => '');
+    },
     stop() {
       const wasPlaying = playing;
-      resetPlaybackState();
       safeStopPlayer();
       currentPlayKey = '';
       if (wasPlaying) {
@@ -611,15 +872,8 @@ function createUniPlayerBackend({ onPlayStateChange }) {
     },
     destroy() {
       resetPlaybackState();
-      safeStopPlayer();
-      if (innerAudioContext) {
-        try {
-          innerAudioContext.destroy();
-        } catch (error) {
-          // ignore
-        }
-        innerAudioContext = null;
-      }
+      destroyPlayerInstance();
+      playing = false;
       currentPlayKey = '';
     },
   };
@@ -650,7 +904,7 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
       playing = false;
       onPlayStateChange(false);
       uni.showToast({
-        title: $t('common.voiceInput.playFailed'),
+        title: $t('common.voiceInputPlayFailed'),
         icon: 'none',
       });
     });
@@ -683,7 +937,7 @@ function createHtmlAudioPlayerBackend({ onPlayStateChange }) {
           playing = false;
           onPlayStateChange(false);
           uni.showToast({
-            title: $t('common.voiceInput.playFailed'),
+            title: $t('common.voiceInputPlayFailed'),
             icon: 'none',
           });
         });
@@ -775,7 +1029,7 @@ export function createVoiceInputRecorder(options = {}) {
     }
     if (!useUniRecorder && !canUseH5Recorder()) {
       uni.showToast({
-        title: $t('common.voiceInput.notSupported'),
+        title: $t('common.voiceInputNotSupported'),
         icon: 'none',
       });
       return;
@@ -866,6 +1120,10 @@ export function createVoiceInputRecorder(options = {}) {
       startRecord();
     },
     play: (src, fallbackSrc = '') => playerBackend.play(src, fallbackSrc),
+    prefetch: src =>
+      typeof playerBackend.prefetch === 'function'
+        ? playerBackend.prefetch(src)
+        : Promise.resolve(''),
     stopPlayback: () => playerBackend.stop(),
     destroy,
     buildLocalAudioItem,

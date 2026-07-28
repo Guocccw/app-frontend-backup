@@ -1,9 +1,5 @@
 import { $t, getStoredLanguageId } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
-import {
-  getFixedProductionBaseUrl,
-  isFixedProductionEnvSelected,
-} from '@/utils/server-config';
 
 const LOGIN_PATH = '/pages/login/login';
 let isRedirectingToLogin = false;
@@ -91,13 +87,8 @@ function rejectUnauthorized(reject, payload) {
  */
 function getBaseUrl() {
   // #ifdef H5
-  // H5 环境：开发走代理，生产走配置；选中固定生产环境时直连该地址
+  // H5 环境：开发走代理，生产走配置
   if (import.meta.env.DEV) {
-    if (isFixedProductionEnvSelected()) {
-      const fixedUrl = getFixedProductionBaseUrl();
-      console.log('[Request] H5 开发环境，已选固定生产环境:', fixedUrl);
-      return fixedUrl;
-    }
     console.log(
       '[Request] H5 开发环境，使用 Vite Proxy:',
       import.meta.env.VITE_PROXY_H5_API || ''
@@ -245,10 +236,16 @@ export function fetch(options) {
           return;
         }
 
-        const resData =
-          typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())
-            ? JSON.parse(res.data)
-            : res.data;
+        let resData = res.data;
+        if (typeof res.data === 'string' && /^[\[{]/.test(res.data.trim())) {
+          try {
+            resData = JSON.parse(res.data);
+          } catch (error) {
+            console.warn('[Request] JSON parse failed', options.url, error);
+            reject(error);
+            return;
+          }
+        }
         if (
           (resData === '' || resData === null || resData === undefined) &&
           res.statusCode >= 200 &&
@@ -258,8 +255,9 @@ export function fetch(options) {
           return;
         }
 
-        if (resData.status === 'success') {
-          resolve(res.data);
+        // App 端 res.data 可能仍是字符串，统一回传已解析对象，避免业务侧 unwrap 失败
+        if (resData?.status === 'success') {
+          resolve(resData);
           return;
         }
         if (

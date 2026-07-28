@@ -32,6 +32,11 @@
         ref="activeViewRef"
         :selected-date="selectedDate"
       />
+      <cockpit-quality-view
+        v-else-if="isQualityCockpit"
+        ref="activeViewRef"
+        v-model:active-period="activePeriod"
+      />
     </view>
 
     <template #overlay>
@@ -41,18 +46,21 @@
         :active-id="activeCockpitId"
         @cockpit-change="onCockpitChange"
       />
-      <cockpit-production-line-picker
-        ref="linePickerRef"
-        :line-list="productionLineList"
-        :active-id="activeProductionLineId"
-        @line-change="onProductionLineChange"
+      <custom-scope-picker
+        v-model:show="showLinePicker"
+        :title="t('common.selectProductionLine')"
+        :options="productionLineOptions"
+        :selected-id="activeProductionLineId"
+        search-mode="auto"
+        :search-placeholder="t('common.searchProductionScope')"
+        @confirm="onProductionLineConfirm"
       />
     </template>
   </cockpit-page-layout>
 </template>
 
 <script setup>
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CockpitPageLayout from './components/cockpit-page-layout.vue';
 import CockpitCompositeView from './components/cockpit-composite-view.vue';
@@ -60,8 +68,8 @@ import CockpitEnergyView from './components/cockpit-energy-view.vue';
 import CockpitEnvironmentalView from './components/cockpit-environmental-view.vue';
 import CockpitEquipmentView from './components/cockpit-equipment-view.vue';
 import CockpitSafeView from './components/cockpit-safe-view.vue';
+import CockpitQualityView from './components/cockpit-quality-view.vue';
 import CockpitDashboardDrawer from './components/cockpit-dashboard-drawer.vue';
-import CockpitProductionLinePicker from './components/cockpit-production-line-picker.vue';
 import { useCockpitMenus } from './composables/use-cockpit-menus.js';
 import { useCockpitProductionLines } from './composables/use-cockpit-production-lines.js';
 import { COCKPIT_DEFAULT_DATE } from './utils/cockpit-date.js';
@@ -70,7 +78,10 @@ import {
   consumePendingCockpitSwitch,
   handleCockpitDrawerChange,
 } from './utils/cockpit-native-routes.js';
-import { resetNativeTabBarMask } from './utils/cockpit-tab-bar-mask.js';
+import {
+  resetNativeTabBarMask,
+  setNativeTabBarMasked,
+} from './utils/cockpit-tab-bar-mask.js';
 
 /** 各驾驶舱 header 右侧：line 产线 | date 日期 | none 空白 */
 const COCKPIT_HEADER_RIGHT = {
@@ -79,6 +90,7 @@ const COCKPIT_HEADER_RIGHT = {
   [NATIVE_COCKPIT_IDS.environmental]: 'date',
   [NATIVE_COCKPIT_IDS.safety]: 'date',
   [NATIVE_COCKPIT_IDS.equipment]: 'none',
+  [NATIVE_COCKPIT_IDS.quality]: 'line',
 };
 
 const { t } = useI18n();
@@ -96,8 +108,30 @@ const activePeriod = ref('today');
 const selectedDate = ref(COCKPIT_DEFAULT_DATE);
 const scrollIntoView = ref('');
 const drawerRef = ref(null);
-const linePickerRef = ref(null);
+const showLinePicker = ref(false);
 const activeViewRef = ref(null);
+
+const productionLineOptions = computed(() =>
+  productionLineList.value.map(item => ({
+    id: String(item.id),
+    name: item.nameKey ? t(item.nameKey) : item.name || '',
+    type: 'AREA',
+    description: '',
+    selectable: true,
+    disabled: false,
+    root: false,
+    children: [],
+    raw: item,
+  }))
+);
+
+watch(showLinePicker, masked => {
+  setNativeTabBarMasked(masked);
+});
+
+onUnmounted(() => {
+  setNativeTabBarMasked(false);
+});
 
 const isCompositeCockpit = computed(
   () => activeCockpitId.value === NATIVE_COCKPIT_IDS.composite
@@ -113,6 +147,9 @@ const isEquipmentCockpit = computed(
 );
 const isSafetyCockpit = computed(
   () => activeCockpitId.value === NATIVE_COCKPIT_IDS.safety
+);
+const isQualityCockpit = computed(
+  () => activeCockpitId.value === NATIVE_COCKPIT_IDS.quality
 );
 
 const headerRightMode = computed(
@@ -158,10 +195,11 @@ const onHeaderSecondaryAction = () => {
   if (headerRightMode.value !== 'line') {
     return;
   }
-  linePickerRef.value?.open?.();
+  showLinePicker.value = true;
 };
 
-const onProductionLineChange = item => {
+const onProductionLineConfirm = ({ node }) => {
+  const item = node?.raw || node;
   if (!item?.id || item.id === activeProductionLineId.value) {
     return;
   }
@@ -198,7 +236,8 @@ const onCockpitChange = item => {
     nextId === NATIVE_COCKPIT_IDS.energy ||
     nextId === NATIVE_COCKPIT_IDS.environmental ||
     nextId === NATIVE_COCKPIT_IDS.equipment ||
-    nextId === NATIVE_COCKPIT_IDS.safety
+    nextId === NATIVE_COCKPIT_IDS.safety ||
+    nextId === NATIVE_COCKPIT_IDS.quality
   ) {
     activeCockpitId.value = nextId;
     scrollIntoView.value = '';

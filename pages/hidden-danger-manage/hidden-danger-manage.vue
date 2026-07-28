@@ -1,5 +1,8 @@
 <template>
   <view class="hd-page">
+    <!-- 右上角柔光：与设备维修列表同款淡蓝氛围，不拦截交互 -->
+    <view class="hd-page-glow" />
+
     <hidden-danger-list-header
       v-model:search-keyword="searchKeyword"
       :tabs="tabs"
@@ -29,7 +32,7 @@
         :safe-area-inset-bottom="true"
         bg-color="transparent"
         :empty-view-fixed="true"
-        :empty-view-text="$t('ehs.hiddenDanger.listEmpty')"
+        :empty-view-text="$t('ehs.listEmpty')"
         :loading-more-default-text="
           $t('common.loadingMore')
         "
@@ -122,22 +125,49 @@ export default {
 
 <style lang="scss" scoped>
 .hd-page {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  background-color: $uni-bg-color-grey;
+  /* 整页淡蓝竖直渐变，与设备维修列表一致 */
+  background: linear-gradient(
+    180deg,
+    #e8f2ff 0%,
+    #eef4fb 38%,
+    #f4f7fb 72%,
+    #f7f9fc 100%
+  );
   box-sizing: border-box;
+}
+
+/* 顶部右侧柔光晕 */
+.hd-page-glow {
+  position: absolute;
+  top: -120rpx;
+  right: -100rpx;
+  width: 480rpx;
+  height: 480rpx;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(120, 168, 255, 0.32) 0%,
+    rgba(168, 148, 255, 0.14) 42%,
+    rgba(232, 242, 255, 0) 72%
+  );
 }
 
 .hd-body {
   flex: 1;
   min-height: 0;
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  margin-top: -150rpx;
   overflow: hidden;
+  background: transparent;
 }
 
 .hd-list-paging {
@@ -159,7 +189,8 @@ export default {
 
 :deep(.z-paging-content),
 :deep(.zp-scroll-view-super),
-:deep(.zp-scroll-view) {
+:deep(.zp-scroll-view),
+:deep(.zp-paging-container-content) {
   background: transparent !important;
 }
 </style>

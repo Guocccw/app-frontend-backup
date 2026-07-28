@@ -27,13 +27,17 @@ export const listPatrolByParams = async (data = {}) => {
 
 /** 设备待检任务（无计划维度） */
 export const listTopatrolByEqt = async (eqtId, query = {}) => {
-  const params = new URLSearchParams({
-    isNow: 'true',
-    isSort: 'true',
-    ...query,
+  // 不用 URLSearchParams：部分 App JS 引擎兼容性差，拼接查询串更稳
+  const parts = ['isNow=true', 'isSort=true'];
+  Object.keys(query || {}).forEach(key => {
+    const value = query[key];
+    if (value === undefined || value === null || value === '') return;
+    parts.push(
+      `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`
+    );
   });
   return GET(
-    `/imom-business-patrol/w/patrolTasks/${eqtId}/listTopatrolByEqt?${params.toString()}`
+    `/imom-business-patrol/w/patrolTasks/${eqtId}/listTopatrolByEqt?${parts.join('&')}`
   );
 };
 

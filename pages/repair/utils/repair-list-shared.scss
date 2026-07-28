@@ -21,21 +21,27 @@
 }
 
 .rp-filter-tags {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  column-gap: 20rpx;
-  row-gap: 20rpx;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
 }
 
 .rp-filter-tag {
-  width: 100%;
+  // 4 列等分；真机 WebView 常不支持 gap，用 margin 做间距
+  width: 22%;
   height: 64rpx;
+  margin-right: 4%;
+  margin-bottom: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12rpx;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
+
+  &:nth-child(4n) {
+    margin-right: 0;
+  }
 }
 
 .rp-filter-tag--active {
@@ -61,7 +67,6 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 24rpx;
   margin-top: 60rpx;
 }
 
@@ -77,6 +82,7 @@
 }
 
 .rp-filter-btn-reset {
+  margin-right: 24rpx;
   background-color: $uni-bg-color-grey;
 }
 
@@ -107,20 +113,10 @@
 .rp-header {
   flex-shrink: 0;
   position: relative;
-  padding-bottom: 150rpx;
+  z-index: 2;
   width: 100%;
-  background: linear-gradient(
-    188deg,
-    lighten($mainColor, 8%) -2.12%,
-    rgba($mainColor, 0.35) 43.58%,
-    transparent 83.03%
-  );
-  /* 渐变延伸区不拦截下方列表点击与滚动 */
-  pointer-events: none;
-
-  > * {
-    pointer-events: auto;
-  }
+  /* 顶部区域透出整页淡蓝背景，不再使用高饱和蓝条 */
+  background: transparent;
 
   &--filter-open {
     z-index: 90;
@@ -335,18 +331,21 @@
 }
 
 .rp-list-pad {
-  padding: 20rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
+  padding: 8rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
 .rp-card {
   position: relative;
-  background-color: $appLightBgColor;
   border-radius: 24rpx;
   padding: 28rpx 28rpx 24rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
+  margin-bottom: 24rpx;
   box-sizing: border-box;
+  overflow: hidden;
+  /* 淡蓝底上的毛玻璃白卡 + 右上角光泽饰面 */
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1rpx solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8rpx 28rpx rgba(0, 111, 255, 0.06);
   background-image: url(/static/image/todo/item_bg.png);
   background-repeat: no-repeat;
   background-size: 100% 100%;
@@ -395,8 +394,18 @@
   margin-bottom: 20rpx;
 }
 
-.rp-card-title {
+.rp-card-title-row {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12rpx;
+  overflow: hidden;
+}
+
+.rp-card-title {
+  flex-shrink: 1;
   min-width: 0;
   font-size: 30rpx;
   font-weight: 600;
@@ -436,7 +445,7 @@
 }
 
 .rp-tag--pending {
-  background-color: rgba($mainColor, 0.06);
+  background-color: rgba($mainColor, 0.08);
 
   .rp-tag-txt {
     color: $mainColor;
@@ -444,7 +453,7 @@
 }
 
 .rp-tag--executed {
-  background-color: rgba($mainColor, 0.06);
+  background-color: rgba($mainColor, 0.08);
 
   .rp-tag-txt {
     color: $mainColor;
@@ -452,72 +461,32 @@
 }
 
 .rp-tag--accepted {
-  background-color: $uni-bg-color-grey;
+  background-color: rgba(0, 0, 0, 0.04);
 
   .rp-tag-txt {
     color: $textLighterColor;
   }
 }
 
+.rp-card-rows {
+  display: flex;
+  flex-direction: column;
+}
+
 .rp-card-row {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  gap: 12rpx;
-  margin-bottom: 8rpx;
-}
+  margin-top: 12rpx;
 
-.rp-card-row:last-child {
-  margin-bottom: 0;
-}
-
-.rp-card-meta {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16rpx;
-}
-
-.rp-meta-item {
-  flex: 1;
-  min-width: 0;
-  font-size: 26rpx;
-  color: $selectColor;
-  line-height: 40rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rp-card-divider {
-  height: 1rpx;
-  background-color: $borderLightColor;
-  margin: 20rpx 0 16rpx;
-}
-
-.rp-card-foot {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.rp-time-wrap {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10rpx;
-}
-
-.rp-time-txt {
-  font-size: 24rpx;
-  color: $textLighterColor;
-  line-height: 36rpx;
+  &:first-child {
+    margin-top: 0;
+  }
 }
 
 .rp-row-label {
   flex-shrink: 0;
+  width: 128rpx;
   font-size: 26rpx;
   color: $selectColor;
   line-height: 40rpx;
@@ -529,6 +498,9 @@
   font-size: 26rpx;
   color: $textColor;
   line-height: 40rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .rp-empty {

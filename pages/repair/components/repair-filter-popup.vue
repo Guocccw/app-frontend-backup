@@ -146,16 +146,18 @@ defineEmits(['cancel', 'confirm', 'select-status']);
 }
 
 .rp-filter-tags {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  column-gap: 20rpx;
-  row-gap: 20rpx;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
 }
 
 .rp-filter-tag {
-  position: relative;
-  width: 100%;
+  // 3 列等分；真机 WebView 常不支持 gap，用 margin 做间距
+  width: 30%;
   height: 72rpx;
+  margin-right: 5%;
+  margin-bottom: 20rpx;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,6 +166,10 @@ defineEmits(['cancel', 'confirm', 'select-status']);
   border: 2rpx solid $borderLightColor;
   box-sizing: border-box;
   overflow: hidden;
+
+  &:nth-child(3n) {
+    margin-right: 0;
+  }
 }
 
 .rp-filter-tag--active {
@@ -203,11 +209,8 @@ defineEmits(['cancel', 'confirm', 'select-status']);
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 24rpx;
   padding: 0 32rpx;
   box-sizing: border-box;
-
-  // background: red;
 }
 
 .rp-filter-btn-cancel,
@@ -222,6 +225,7 @@ defineEmits(['cancel', 'confirm', 'select-status']);
 }
 
 .rp-filter-btn-cancel {
+  margin-right: 24rpx;
   background-color: $appLightBgColor;
   border: 2rpx solid $mainColor;
 }

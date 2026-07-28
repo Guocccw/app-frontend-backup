@@ -67,7 +67,7 @@
           class="id-item-input"
           :type="isNumberInput ? 'digit' : 'text'"
           :value="item.patrolValue || ''"
-          :placeholder="$t('inspectionTask.detail.inputPlaceholder')"
+          :placeholder="$t('inspectionTask.detailInputPlaceholder')"
           placeholder-class="id-item-input-placeholder"
           @input="onInput"
           @blur="onBlur"
@@ -80,7 +80,7 @@
         <view class="id-bug-title-wrap">
           <view class="id-bug-dot" />
           <text class="id-bug-title">{{
-            $t('inspectionTask.detail.hazardInfo')
+            $t('inspectionTask.detailHazardInfo')
           }}</text>
         </view>
         <view class="id-treated-check" @click="$emit('toggle-treated', item)">
@@ -91,7 +91,7 @@
             <text v-if="isTreatedOnSite" class="id-treated-mark">✓</text>
           </view>
           <text class="id-treated-label">{{
-            $t('inspectionTask.detail.treatedOnSite')
+            $t('inspectionTask.detailTreatedOnSite')
           }}</text>
         </view>
       </view>
@@ -99,7 +99,7 @@
       <textarea
         class="id-bug-textarea"
         :value="item.treatDesc || ''"
-        :placeholder="$t('inspectionTask.detail.completionPlaceholder')"
+        :placeholder="$t('inspectionTask.detailCompletionPlaceholder')"
         placeholder-class="id-bug-placeholder"
         maxlength="200"
         :show-confirm-bar="false"
@@ -112,7 +112,7 @@
       >
         <view v-if="localPhotos.length" class="id-hazard-row id-hazard-row--photos">
           <text class="id-hazard-row-label">{{
-            $t('inspectionTask.detail.hazardPhotos')
+            $t('inspectionTask.detailHazardPhotos')
           }}</text>
           <view class="id-photo-list">
             <view
@@ -174,7 +174,7 @@
             :color="INSPECTION_TASK_THEME.iconPrimary"
           />
           <text class="id-media-btn-txt">{{
-            $t('inspectionTask.detail.uploadPhoto')
+            $t('inspectionTask.detailUploadPhoto')
           }}</text>
         </view>
         <view
@@ -194,8 +194,8 @@
           <text class="id-media-btn-txt">
             {{
               isRecording && recordingItemId === item.id
-                ? $t('inspectionTask.detail.recording')
-                : $t('common.voiceInput.title')
+                ? $t('inspectionTask.detailRecording')
+                : $t('common.voiceInputTitle')
             }}
           </text>
         </view>
@@ -262,25 +262,25 @@ const showActionButton = computed(() => {
   );
 });
 const actionButtonText = computed(() => {
-  if (isOpcItem(props.item)) return t('inspectionTask.detail.refreshOpc');
+  if (isOpcItem(props.item)) return t('inspectionTask.detailRefreshOpc');
   if (isTemperatureItem(props.item) && props.isS60) {
-    return t('inspectionTask.detail.thermalAction');
+    return t('inspectionTask.detailThermalAction');
   }
-  if (isVibrationItem(props.item)) return t('inspectionTask.detail.moreAction');
-  return t('inspectionTask.detail.refreshOpc');
+  if (isVibrationItem(props.item)) return t('inspectionTask.detailMoreAction');
+  return t('inspectionTask.detailRefreshOpc');
 });
 const displayValue = computed(() => {
   if (hasValue(props.item.patrolValue)) return props.item.patrolValue;
   if (isSelectItem(props.item))
-    return t('inspectionTask.detail.selectPlaceholder');
-  if (isOpcItem(props.item)) return t('inspectionTask.detail.opcPlaceholder');
+    return t('inspectionTask.detailSelectPlaceholder');
+  if (isOpcItem(props.item)) return t('inspectionTask.detailOpcPlaceholder');
   if (isTemperatureItem(props.item)) {
-    return t('inspectionTask.detail.tempPlaceholder');
+    return t('inspectionTask.detailTempPlaceholder');
   }
   if (isVibrationItem(props.item)) {
-    return t('inspectionTask.detail.vibrationPlaceholder');
+    return t('inspectionTask.detailVibrationPlaceholder');
   }
-  return t('inspectionTask.detail.inputPlaceholder');
+  return t('inspectionTask.detailInputPlaceholder');
 });
 const showAbnormalPanel = computed(() => isAbnormalItem(props.item));
 const isTreatedOnSite = computed(() => props.item.submitStatus === 'TREATED');

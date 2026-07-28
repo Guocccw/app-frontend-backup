@@ -1,10 +1,12 @@
+@import './cockpit-tokens.scss';
+
 // 环保监测等指标小卡：左侧图标 + 右侧标签与数值
 .ck-env-metric-card {
   width: 100%;
   min-height: 116rpx;
   padding: 16rpx;
   border-radius: 12rpx;
-  background-color: #f7faff;
+  background-color: $cockpitSoftCardBg;
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
@@ -25,7 +27,7 @@
 
 .ck-env-metric-card__label {
   display: block;
-  font-size: 22rpx;
+  font-size: $app-font-size-sm;
   color: $selectColor;
   line-height: 32rpx;
 }
@@ -33,7 +35,7 @@
 .ck-env-metric-card__value {
   display: block;
   margin-top: 4rpx;
-  font-size: 30rpx;
+  font-size: $app-font-size-xl;
   font-weight: 700;
   color: $textColor;
   line-height: 40rpx;

@@ -82,7 +82,9 @@
               <view
                 v-if="field.audio"
                 class="hdi-audio"
-                @click="onAudioTap(field.audio.url)"
+                hover-class="hdi-audio--hover"
+                :hover-stay-time="80"
+                @tap.stop="onAudioTap(field.audio.url)"
               >
                 <image
                   class="hdi-audio-sound"

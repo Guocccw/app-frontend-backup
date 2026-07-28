@@ -10,7 +10,8 @@ export const TAB_PROCESS_TODO_MAP = {
   all: null,
 };
 
-export const HIDDEN_DANGER_LIST_PAGE_SIZE = 15;
+/** 列表默认每页条数：与产品要求一致，按发现时间倒序拉取 20 条 */
+export const HIDDEN_DANGER_LIST_PAGE_SIZE = 20;
 
 /** 隐患单状态码 -> 列表角标样式类 */
 export const BUG_REPORT_STATUS_TAG_CLASS = {
@@ -38,27 +39,27 @@ export function createDefaultHiddenDangerTabs() {
   return [
     {
       key: 'waitForMeNum',
-      label: t('ehs.hiddenDanger.listTabWaitForMe'),
+      label: $t('ehs.listTabWaitForMe'),
       badge: '',
     },
     {
       key: 'inewlyCreatedNum',
-      label: t('ehs.hiddenDanger.listTabInitiated'),
+      label: $t('ehs.listTabInitiated'),
       badge: '',
     },
     {
       key: 'ihaveDealtWithNum',
-      label: t('common.processed'),
+      label: $t('common.processed'),
       badge: '',
     },
     {
       key: 'makeACopyForMeNum',
-      label: t('ehs.hiddenDanger.listTabCopy'),
+      label: $t('ehs.listTabCopy'),
       badge: '',
     },
     {
       key: 'all',
-      label: t('ehs.hiddenDanger.listTabAll'),
+      label: $t('ehs.listTabAll'),
       badge: '',
     },
   ];
@@ -67,7 +68,7 @@ export function createDefaultHiddenDangerTabs() {
 export function createHiddenDangerStatusFilterOptions() {
   const hazardStatusLabel = getHazardStatusLabelMap();
   return [
-    { value: 'all', label: t('ehs.hiddenDanger.listTabAll') },
+    { value: 'all', label: $t('ehs.listTabAll') },
     { value: 'XINJIAN', label: hazardStatusLabel.XINJIAN },
     { value: 'TUIHUI', label: hazardStatusLabel.TUIHUI },
     { value: 'DAISHENHE', label: hazardStatusLabel.DAISHENHE },

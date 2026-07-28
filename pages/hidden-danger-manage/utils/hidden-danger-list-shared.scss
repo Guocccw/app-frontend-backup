@@ -21,21 +21,27 @@
 }
 
 .hd-filter-tags {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  column-gap: 20rpx;
-  row-gap: 20rpx;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
 }
 
 .hd-filter-tag {
-  width: 100%;
+  // 4 列等分；真机 WebView 常不支持 gap，用 margin 做间距
+  width: 22%;
   height: 64rpx;
+  margin-right: 4%;
+  margin-bottom: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12rpx;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
+
+  &:nth-child(4n) {
+    margin-right: 0;
+  }
 }
 
 .hd-filter-tag--active {
@@ -61,7 +67,6 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 24rpx;
   margin-top: 12rpx;
 }
 
@@ -77,6 +82,7 @@
 }
 
 .hd-filter-btn-reset {
+  margin-right: 24rpx;
   background-color: $uni-bg-color-grey;
 }
 
@@ -107,14 +113,10 @@
 .hd-header {
   flex-shrink: 0;
   position: relative;
-  padding-bottom: 150rpx;
+  z-index: 2;
   width: 100%;
-  background: linear-gradient(
-    188deg,
-    lighten($mainColor, 8%) -2.12%,
-    rgba($mainColor, 0.35) 43.58%,
-    transparent 83.03%
-  );
+  /* 顶部透出整页淡蓝背景，与设备维修列表一致 */
+  background: transparent;
 
   &--filter-open {
     z-index: 90;

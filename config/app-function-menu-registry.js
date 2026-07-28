@@ -78,6 +78,11 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureProductionShiftHandover',
     pagePath: '/pages/production/shift-handover',
   },
+  appQualityFactoryNotice: {
+    iconFile: 'feature-5',
+    i18nKey: 'quality.matchTaskTitle',
+    pagePath: '/pages/quality/quality-match-list',
+  },
   appDeviceMaintenance: {
     iconFile: 'feature-4',
     i18nKey: 'system.homeFeatureDeviceMaintenance',
@@ -101,12 +106,12 @@ export const APP_FUNCTION_MENU_REGISTRY = {
   appEquipmentCockpit: {
     iconFile: 'feature-1',
     i18nKey: 'system.homeFeatureDeviceCockpit',
-    pagePath: '/pages/device-ledger/equipment-cockpit',
+    pagePath: '/pages/cockpit/cockpit-equipment',
   },
   appSafetyCockpit: {
     iconFile: 'feature-2',
     i18nKey: 'system.homeFeatureSafetyCockpit',
-    pagePath: '/pages/safe-cockpit/safe-cockpit',
+    pagePath: '/pages/cockpit/cockpit-safe',
   },
   eqtInfo: {
     iconFile: 'feature-1',
@@ -270,4 +275,3 @@ export function enrichDeskMenuFeatureItem(item, t) {
     appNavigateUrl,
   };
 }
-

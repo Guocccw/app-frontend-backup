@@ -382,12 +382,12 @@ function resolvePatrolDetailStatus(item) {
   return tabStatusMap[activeTabKey.value] || 'PATROLED';
 }
 
+/** 对齐归档 eqtAnalysisPatrolDetail：按任务 id 进只读详情 */
 function onCardClick(item) {
-  const raw = item?.raw || {};
-  const eqtCode = raw?.equipment?.code || raw?.equipmentCode || '';
-  if (!eqtCode) {
+  const taskId = item?.id || item?.raw?.id;
+  if (!taskId) {
     uni.showToast({
-      title: t('inspectionTask.missingEquipmentCode'),
+      title: t('statAnalysis.inspectionMissingTaskId'),
       icon: 'none',
     });
     return;
@@ -395,8 +395,7 @@ function onCardClick(item) {
 
   const status = resolvePatrolDetailStatus(item);
   const query = [
-    `code=${encodeURIComponent(eqtCode)}`,
-    `planId=${encodeURIComponent(raw?.planId ?? '')}`,
+    `taskId=${encodeURIComponent(taskId)}`,
     `status=${status}`,
   ].join('&');
 
@@ -726,6 +725,7 @@ export default {
   }
 }
 
+/* 设计稿：漏检浅紫底 + 紫字 */
 .il-tag--missed {
   background-color: #f3efff;
 

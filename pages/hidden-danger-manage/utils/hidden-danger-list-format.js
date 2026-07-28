@@ -1,4 +1,3 @@
-import { $t } from '@/locale';
 import { getHazardStatusLabelMap } from './bug-report-enum.js';
 import {
   BUG_REPORT_STATUS_KEY,
@@ -75,6 +74,7 @@ export function parseBugReportRows(res) {
   return [];
 }
 
+/** 列表默认按发现时间倒序（与产品要求一致，非单据编号） */
 export function buildListOrders() {
-  return [{ property: 'code', direction: 'DESC' }];
+  return [{ property: 'findDate', direction: 'DESC' }];
 }

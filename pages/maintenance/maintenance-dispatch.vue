@@ -39,12 +39,8 @@
         <view class="form-row date-row">
           <text class="form-label required">{{ $t('device.maintDispatchPlanTime') }}</text>
           <view class="date-controls">
-            <picker mode="date" :value="planDate" @change="onPlanDateChange">
-              <view class="date-control">{{ planDate }}</view>
-            </picker>
-            <picker mode="time" :value="planTime" @change="onPlanTimeChange">
-              <view class="date-control">{{ planTime }}:00</view>
-            </picker>
+            <view class="date-control" @click="showPlanDatePicker = true">{{ planDate }}</view>
+            <view class="date-control" @click="showPlanTimePicker = true">{{ planTime }}:00</view>
           </view>
         </view>
 
@@ -123,6 +119,11 @@
     <!-- 新增物料弹窗 -->
     <MaintenanceMaterialCreatePopup v-model:show="showCreateMaterialPopup" :item-local-key="pendingMaterialItemKey"
       @success="handleCreatedMaterial" />
+
+    <app-date-time-picker v-model:show="showPlanDatePicker" v-model="planDate" mode="date"
+      value-type="string" format="YYYY-MM-DD" @confirm="onPlanDateConfirm" />
+    <app-date-time-picker v-model:show="showPlanTimePicker" v-model="planTime" mode="time"
+      value-type="string" format="HH:mm" :anchor-date="planDate" @confirm="onPlanTimeConfirm" />
   </view>
 </template>
 
@@ -130,6 +131,11 @@
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api/index.js';
+import {
+  AppDateTimePicker,
+  combineDateAndTime,
+  formatDateValue,
+} from '@/components/common/date-picker';
 import { getCurrentOrgId } from './composables/useOrgInfo.js';
 import { buildSubmitMaintTaskPayload, normalizeMaterialOption } from './utils/equipment-maint-item.js';
 import MaintenanceMaterialCreatePopup from './components/maintenance-material-create-popup.vue';
@@ -153,8 +159,8 @@ const submitting = ref(false);
 const pendingMaterialItemKey = ref('');
 
 const now = new Date();
-const planDate = ref(formatDate(now.getTime()));
-const planTime = ref(formatTime(now.getTime()));
+const planDate = ref(formatDateValue(now, 'YYYY-MM-DD'));
+const planTime = ref(formatDateValue(now, 'HH:mm'));
 const form = reactive({ remark: '' });
 
 // ===== 面板显示控制 =====
@@ -165,6 +171,8 @@ const showExecutorPopup = ref(false);
 const showItemSelectorPanel = ref(false);
 const showMaterialPanel = ref(false);
 const showCreateMaterialPopup = ref(false);
+const showPlanDatePicker = ref(false);
+const showPlanTimePicker = ref(false);
 
 
 // ===== 基础选项 =====
@@ -203,21 +211,8 @@ onShow(() => {
   consumeCreatedMaterial();
 });
 
-// ===== 日期工具 =====
-function formatDate(value) {
-  const date = new Date(value);
-  const pad = num => String(num).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-function formatTime(value) {
-  const date = new Date(value);
-  const pad = num => String(num).padStart(2, '0');
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function onPlanDateChange(event) { planDate.value = event.detail.value; }
-function onPlanTimeChange(event) { planTime.value = event.detail.value; }
+function onPlanDateConfirm(payload) { planDate.value = payload.text; }
+function onPlanTimeConfirm(payload) { planTime.value = payload.text; }
 
 // ===== 设备选择 =====
 function selectEquipment(item) {
@@ -372,7 +367,7 @@ async function handleDispatch() {
   submitting.value = true;
   try {
     const orgId = getCurrentOrgId();
-    const scheduleStartDate = new Date(`${planDate.value} ${planTime.value}:00`).getTime();
+    const scheduleStartDate = combineDateAndTime(planDate.value, planTime.value).getTime();
     const payload = buildSubmitMaintTaskPayload({
       orgId,
       equipment: selectedEquipment.value,

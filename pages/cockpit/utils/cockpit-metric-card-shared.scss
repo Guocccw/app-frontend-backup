@@ -1,10 +1,12 @@
+@import './cockpit-tokens.scss';
+
 // 驾驶舱通用指标小卡：标签 + 数值 + 右下角图标
 .ck-metric-card {
-  min-height: 152rpx;
-  padding: 16rpx 14rpx 14rpx;
+  min-height: 120rpx;
+  padding: 16rpx 16rpx 16rpx $cockpitPagePad;
   border-radius: 14rpx;
-  background: #ffffff;
-  box-shadow: 0 2rpx 12rpx rgba(22, 119, 255, 0.05);
+  background: $cockpitMetricTileBg;
+  box-shadow: 0 2rpx 12rpx rgba($mainColor, 0.05);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -13,10 +15,12 @@
 
 .ck-metric-card__label {
   display: block;
-  font-size: 22rpx;
-  color: #7a8799;
-  line-height: 30rpx;
+  font-size: $app-font-size-md;
   word-break: break-all;
+  color: $selectColor;
+  font-family: 'PingFang SC';
+  font-style: normal;
+  font-weight: 400;
 }
 
 .ck-metric-card__foot {
@@ -31,10 +35,12 @@
 .ck-metric-card__value {
   flex: 1;
   min-width: 0;
-  font-size: 38rpx;
+  font-size: $app-font-size-display-sm;
   font-weight: 700;
   color: $textColor;
   line-height: 48rpx;
+  font-family: 'DIN-Medium';
+  font-style: normal;
 }
 
 .ck-metric-card__icon {

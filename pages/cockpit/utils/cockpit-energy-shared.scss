@@ -1,3 +1,5 @@
+@import './cockpit-tokens.scss';
+
 // 生产能源驾驶舱样式
 .ck-energy-header {
   position: relative;
@@ -7,7 +9,7 @@
 .ck-energy-header__inner {
   position: relative;
   z-index: 1;
-  padding: 0 24rpx 16rpx;
+  padding: 0 $cockpitPagePad 16rpx;
   box-sizing: border-box;
 }
 
@@ -34,7 +36,7 @@
 }
 
 .ck-energy-header__title {
-  font-size: 34rpx;
+  font-size: $app-font-size-title;
   font-weight: 700;
   color: $textColor;
   line-height: 48rpx;
@@ -54,7 +56,7 @@
 }
 
 .ck-energy-header__line-txt {
-  font-size: 26rpx;
+  font-size: $app-font-size-base;
   font-weight: 500;
   color: $selectColor;
   line-height: 36rpx;
@@ -88,11 +90,11 @@
 
 .ck-energy-header__section-tab-txt {
   font-family: 'PingFang SC', sans-serif;
-  font-size: 28rpx;
+  font-size: $app-font-size-lg;
   font-style: normal;
   font-weight: 500;
   line-height: 44rpx;
-  color: #2f2f2f;
+  color: $textColor;
   opacity: 0.9;
 }
 
@@ -120,7 +122,7 @@
 
 .ck-energy-view__toolbar {
   flex-shrink: 0;
-  padding: 0 24rpx 16rpx;
+  padding: 0 $cockpitPagePad 16rpx;
   box-sizing: border-box;
 }
 
@@ -130,7 +132,7 @@
 }
 
 .ck-energy-panel {
-  padding: 8rpx 24rpx 32rpx;
+  padding: 8rpx $cockpitPagePad 32rpx;
   box-sizing: border-box;
 }
 
@@ -141,12 +143,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48rpx 24rpx;
+  padding: 48rpx $cockpitPagePad;
   box-sizing: border-box;
 }
 
 .ck-energy-empty__txt {
-  font-size: 28rpx;
+  font-size: $app-font-size-lg;
   color: $textLighterColor;
   line-height: 40rpx;
 }

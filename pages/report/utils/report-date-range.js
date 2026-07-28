@@ -86,8 +86,8 @@ export function isValidReportDateRange(startDate, endDate) {
 }
 
 /**
- * 快捷区间：今日 / 本周(周一~周日) / 本月 / 上月 / 近30天（含今天共 30 天）
- * @param {'today'|'week'|'month'|'lastMonth'|'last30'} preset
+ * 快捷 / 默认区间：今日 / 最近一周 / 本周(周一~周日) / 本月 / 上月 / 近30天
+ * @param {'today'|'pastWeek'|'week'|'month'|'lastMonth'|'last30'} preset
  * @param {Date} [base]
  * @returns {{ start: string, end: string }}
  */
@@ -97,6 +97,17 @@ export function buildReportPresetRange(preset, base = new Date()) {
   if (preset === 'today') {
     const text = formatReportDate(today.getTime());
     return { start: text, end: text };
+  }
+
+  // 最近一周：含今天共 7 天（滚动窗口，非日历本周）
+  if (preset === 'pastWeek') {
+    const end = today;
+    const start = new Date(today);
+    start.setDate(today.getDate() - 6);
+    return {
+      start: formatReportDate(start.getTime()),
+      end: formatReportDate(end.getTime()),
+    };
   }
 
   if (preset === 'week') {
@@ -130,7 +141,7 @@ export function buildReportPresetRange(preset, base = new Date()) {
     };
   }
 
-  // last30
+  // last30：含今天共 30 天
   const end = today;
   const start = new Date(today);
   start.setDate(today.getDate() - 29);
