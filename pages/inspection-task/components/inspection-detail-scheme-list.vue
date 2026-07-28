@@ -20,40 +20,28 @@
       </view>
 
       <view class="id-scheme-body">
+        <!-- 对齐归档：部位拼在项目名前，不单独做分组标题 -->
         <template v-if="editable">
-          <view
-            v-for="group in getPositionGroups(task)"
-            :key="`${task.id}-${group.position || 'default'}`"
-            class="id-position-group"
-          >
-            <view v-if="group.position" class="id-position-head">
-              <text class="id-position-title">{{ group.position }}</text>
-            </view>
-            <inspection-detail-item-editor
-              v-for="item in group.items"
-              :key="item.id"
-              :item="item"
-              :is-s60="isS60"
-              :is-recording="isRecording"
-              :recording-item-id="recordingItemId"
-              @open-select="$emit('open-select', $event)"
-              @fetch-opc="$emit('fetch-opc', $event)"
-              @measure-main="$emit('measure-main', $event)"
-              @measure-action="$emit('measure-action', $event)"
-              @input-change="(...args) => $emit('input-change', ...args)"
-              @input-blur="$emit('input-blur', $event)"
-              @toggle-treated="$emit('toggle-treated', $event)"
-              @choose-photo="$emit('choose-photo', $event)"
-              @remove-photo="(...args) => $emit('remove-photo', ...args)"
-              @remove-audio="$emit('remove-audio', $event)"
-              @preview-photos="(...args) => $emit('preview-photos', ...args)"
-              @play-audio="$emit('play-audio', $event)"
-              @audio-press-start="$emit('audio-press-start', $event)"
-              @audio-press-end="$emit('audio-press-end')"
-              @audio-press-cancel="$emit('audio-press-cancel')"
-              @switch-select="$emit('switch-select', $event)"
-            />
-          </view>
+          <inspection-detail-item-editor
+            v-for="item in getEditableItems(task)"
+            :key="item.id"
+            :item="item"
+            :is-s60="isS60"
+            @open-select="$emit('open-select', $event)"
+            @fetch-opc="$emit('fetch-opc', $event)"
+            @measure-main="$emit('measure-main', $event)"
+            @measure-action="$emit('measure-action', $event)"
+            @input-change="(...args) => $emit('input-change', ...args)"
+            @input-blur="$emit('input-blur', $event)"
+            @toggle-treated="$emit('toggle-treated', $event)"
+            @choose-photo="$emit('choose-photo', $event)"
+            @remove-photo="(...args) => $emit('remove-photo', ...args)"
+            @remove-audio="$emit('remove-audio', $event)"
+            @preview-photos="(...args) => $emit('preview-photos', ...args)"
+            @play-audio="$emit('play-audio', $event)"
+            @open-voice="$emit('open-voice', $event)"
+            @switch-select="$emit('switch-select', $event)"
+          />
         </template>
 
         <template v-else>
@@ -62,9 +50,15 @@
             :key="item.id"
             class="id-item-wrap"
           >
-            <view class="id-item" :class="{ 'id-item--simple': simpleList, 'id-item--readonly': readOnly && !editable && !simpleList }">
+            <view
+              class="id-item"
+              :class="{
+                'id-item--simple': simpleList,
+                'id-item--readonly': readOnly && !editable && !simpleList,
+              }"
+            >
               <text class="id-item-title">{{
-                simpleList || (readOnly && !editable) ? item.itemName : item.title
+                simpleList ? item.title || item.itemName : item.title
               }}</text>
               <view v-if="!simpleList" class="id-item-right">
                 <view
@@ -106,9 +100,13 @@
                 <view class="id-treated-check">
                   <view
                     class="id-treated-box"
-                    :class="{ 'id-treated-box--checked': item.isTreatedOnSite }"
+                    :class="{
+                      'id-treated-box--checked': item.isTreatedOnSite,
+                    }"
                   >
-                    <text v-if="item.isTreatedOnSite" class="id-treated-mark"
+                    <text
+                      v-if="item.isTreatedOnSite"
+                      class="id-treated-mark"
                       >✓</text
                     >
                   </view>
@@ -119,22 +117,33 @@
               </view>
 
               <template v-if="item.hasHazardContent">
-                <view v-if="item.photoUrls.length" class="id-hazard-row id-hazard-row--photos">
+                <view
+                  v-if="item.photoUrls.length"
+                  class="id-hazard-row id-hazard-row--photos"
+                >
                   <text class="id-hazard-row-label">
                     {{ $t('inspectionTask.detailHazardPhotos') }}
                   </text>
-                  <view class="id-photo-list">
-                    <image
-                      v-for="(photo, photoIndex) in item.photoUrls"
-                      :key="`${item.id}-photo-${photoIndex}`"
-                      class="id-photo"
-                      :src="photo"
-                      mode="aspectFill"
-                      @click="
-                        $emit('preview-photos', item.photoUrls, photoIndex)
-                      "
-                    />
-                  </view>
+                  <!-- 缩略图横滑，最多 3 张 -->
+                  <scroll-view
+                    scroll-x
+                    class="id-photo-scroll"
+                    :show-scrollbar="false"
+                    enable-flex
+                  >
+                    <view class="id-photo-list">
+                      <image
+                        v-for="(photo, photoIndex) in item.photoUrls"
+                        :key="`${item.id}-photo-${photoIndex}`"
+                        class="id-photo"
+                        :src="photo"
+                        mode="aspectFill"
+                        @click="
+                          $emit('preview-photos', item.photoUrls, photoIndex)
+                        "
+                      />
+                    </view>
+                  </scroll-view>
                 </view>
 
                 <view v-if="item.treatDesc" class="id-hazard-row">
@@ -147,9 +156,9 @@
                 <view v-if="item.audioList.length" class="id-audio-row">
                   <inspection-detail-audio-chip
                     v-for="audio in item.audioList"
-                    :key="audio.id"
+                    :key="audio.id || audio.url"
                     :audio="audio"
-                    @play="$emit('play-audio', audio)"
+                    @play-click="$emit('play-audio', audio)"
                   />
                 </view>
               </template>
@@ -189,7 +198,7 @@
 <script setup>
 import InspectionDetailAudioChip from './inspection-detail-audio-chip.vue';
 import InspectionDetailItemEditor from './inspection-detail-item-editor.vue';
-import { groupPatrolItemsByPosition } from '../utils/inspection-task-sort.js';
+import { sortPatrolTaskItems } from '../utils/inspection-task-sort.js';
 
 const props = defineProps({
   tasks: { type: Array, default: () => [] },
@@ -200,8 +209,6 @@ const props = defineProps({
   embedded: { type: Boolean, default: false },
   showLossEditor: { type: Boolean, default: false },
   isS60: { type: Boolean, default: false },
-  isRecording: { type: Boolean, default: false },
-  recordingItemId: { type: [String, Number], default: '' },
 });
 
 const emit = defineEmits([
@@ -218,9 +225,7 @@ const emit = defineEmits([
   'choose-photo',
   'remove-photo',
   'remove-audio',
-  'audio-press-start',
-  'audio-press-end',
-  'audio-press-cancel',
+  'open-voice',
   'switch-select',
   'loss-desc-change',
 ]);
@@ -230,8 +235,9 @@ function displayItems(task) {
   return normalized?.items || [];
 }
 
-function getPositionGroups(task) {
-  return groupPatrolItemsByPosition(task?.taskItemList || []);
+/** 可编辑列表：按 sortOrder/部位排序，部位展示在项目名内（对齐归档） */
+function getEditableItems(task) {
+  return sortPatrolTaskItems(task?.taskItemList || []);
 }
 
 function emitViewWaveform(item, task) {
@@ -301,21 +307,6 @@ function onLossDescInput(task, event) {
 
 .id-scheme-list--editable .id-item-editor + .id-item-editor {
   border-top: 1rpx solid $uni-bg-color-hover;
-}
-
-.id-position-group + .id-position-group {
-  margin-top: 8rpx;
-}
-
-.id-position-head {
-  padding: 16rpx 24rpx 8rpx;
-  background-color: $uni-bg-color-grey;
-}
-
-.id-position-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: $selectColor;
 }
 
 .id-scheme {
@@ -545,14 +536,20 @@ function onLossDescInput(task, event) {
   word-break: break-all;
 }
 
-.id-photo-list {
+.id-photo-scroll {
   flex: 1;
   min-width: 0;
-  display: flex;
+  white-space: nowrap;
+}
+
+.id-photo-list {
+  display: inline-flex;
   flex-direction: row;
   flex-wrap: nowrap;
   justify-content: flex-end;
   gap: 16rpx;
+  padding: 4rpx 0;
+  box-sizing: border-box;
 }
 
 .id-photo {

@@ -28,6 +28,11 @@ export function isSelectItem(item) {
   return getValueMethod(item) === 'SELECT';
 }
 
+/** 取值为 2 个选项的 SELECT：用开关控件（对齐归档 van-switch） */
+export function isBinarySelectItem(item) {
+  return isSelectItem(item) && getSelectOptions(item).length === 2;
+}
+
 export function isInputItem(item) {
   return getValueMethod(item) === 'INPUT';
 }
@@ -695,8 +700,9 @@ export function displayPatrolValue(item) {
 }
 
 export function getDecideText(decide) {
-  if (decide === 'NORMAL') return $t('common.normal');
-  if (decide === 'LIGHT' || decide === 'SERIVAL') return $t('common.abnormal');
+  const key = String(decide || '').toUpperCase();
+  if (key === 'NORMAL') return $t('common.normal');
+  if (key === 'LIGHT' || key === 'SERIVAL') return $t('common.abnormal');
   return '';
 }
 

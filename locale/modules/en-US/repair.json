@@ -75,7 +75,7 @@
   "repair.repairPendingExecDeleteVoiceFirst": "Please delete the existing recording first",
   "repair.repairPendingExecConfirmDeleteVoice": "Delete this recording?",
   "repair.repairPendingExecAttachmentUploadFail": "Attachment upload failed",
-  "repair.repairSearchPlaceholder": "Search",
+  "repair.repairSearchPlaceholder": "Enter equipment code or name",
   "repair.repairStatusDispatch": "Pending Dispatch",
   "repair.repairStatusExecuted": "Executed",
   "repair.repairStatusPendingExec": "Pending Execution",

@@ -345,7 +345,14 @@ const onReRecord = () => {
 };
 
 const onConfirm = () => {
-  stopActiveRecording();
+  // 录音中不可确认：须先点中央按钮结束（文案为「点击取消录音」）
+  if (isRecording.value) {
+    uni.showToast({
+      title: t('common.voiceInputConfirmWhileRecording'),
+      icon: 'none',
+    });
+    return;
+  }
   audioRecorder.stopPlayback();
   emit('confirm', {
     text: textValue.value,

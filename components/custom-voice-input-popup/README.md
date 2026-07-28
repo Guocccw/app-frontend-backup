@@ -78,7 +78,10 @@ function onVoiceConfirm({ text, audioItem }) {
 - 录音能力封装在 `@/utils/voice-input-recorder.js`，支持 App/小程序 `getRecorderManager` 与 H5 `MediaRecorder`。
 - 文案默认走 `common.voiceInput.*`；业务专属标题可通过 `title` prop 覆盖。
 - 关闭弹窗会停止录音与播放，未点「确定」的草稿不会回传。
+- 录音进行中点击「确认」会拦截并提示先「点击取消录音」，不会关闭弹窗或提交。
 
 ## 参考实现
 
 - `pages/hidden-danger-manage/components/add-hidden-danger-popups.vue`
+- `pages/inspection-task/inspection-task-detail.vue`
+- `pages/repair/components/repair-pending-exec-audit-popups.vue`

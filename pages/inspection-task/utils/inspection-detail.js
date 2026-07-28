@@ -267,7 +267,8 @@ function normalizePatrolItem(item, t) {
   const decideMeta = PATROL_DECIDE_META[decide] || null;
   const showAbnormalPanel =
     decide && decide !== 'NORMAL' && decideMeta !== null;
-  const photoUrls = pickAttachmentUrls(item?.patrolItemPic);
+  // 隐患照片最多 3 张，与归档 imageLimit=3 一致
+  const photoUrls = pickAttachmentUrls(item?.patrolItemPic).slice(0, 3);
   const audioList = normalizeAttachmentRows(item?.patrolItemAudio).map(
     audio => ({
       ...audio,
@@ -287,6 +288,8 @@ function normalizePatrolItem(item, t) {
 
   return {
     id: item?.id,
+    // 部位字段供详情页分组标题使用（如皮带机、主减速机）
+    position: String(item?.position || '').trim(),
     itemName: patrolItem?.name || '--',
     title: [item?.position, patrolItem?.name].filter(Boolean).join(' '),
     guide: item?.guide || patrolItem?.guide || '',

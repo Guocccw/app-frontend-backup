@@ -6,8 +6,24 @@
       </view>
 
       <view class="id-item-editor-right">
+        <!-- 2 选项 SELECT：开关 + 右侧正常/异常文案 -->
+        <view v-if="isBinarySelect" class="id-binary-wrap">
+          <text class="id-binary-status" :class="valueClass">{{
+            binaryStatusText
+          }}</text>
+          <u-switch
+            :model-value="isBinaryAbnormal"
+            :active-value="true"
+            :inactive-value="false"
+            size="20"
+            :active-color="INSPECTION_TASK_THEME.iconDanger"
+            inactive-color="#E2E2E2"
+            @change="onBinarySwitchChange"
+          />
+        </view>
+
         <view
-          v-if="isSelectItem"
+          v-else-if="isSelectItem"
           class="id-item-value-wrap"
           hover-class="id-item-value-wrap--hover"
           :hover-stay-time="100"
@@ -144,7 +160,7 @@
           <view class="id-audio-wrap">
             <inspection-detail-audio-chip
               :audio="localAudioView"
-              @play="$emit('play-audio', item.localAudio)"
+              @play-click="$emit('play-audio', item.localAudio)"
             />
             <view
               class="id-photo-remove"
@@ -182,22 +198,16 @@
           class="id-media-btn"
           hover-class="id-media-btn--hover"
           :hover-stay-time="100"
-          @touchstart.stop.prevent="$emit('audio-press-start', item)"
-          @touchend.stop.prevent="$emit('audio-press-end')"
-          @touchcancel.stop.prevent="$emit('audio-press-cancel')"
+          @click="$emit('open-voice', item)"
         >
           <u-icon
             name="mic"
             size="30rpx"
             :color="INSPECTION_TASK_THEME.iconPrimary"
           />
-          <text class="id-media-btn-txt">
-            {{
-              isRecording && recordingItemId === item.id
-                ? $t('inspectionTask.detailRecording')
-                : $t('common.voiceInputTitle')
-            }}
-          </text>
+          <text class="id-media-btn-txt">{{
+            $t('common.voiceInputTitle')
+          }}</text>
         </view>
       </view>
     </view>
@@ -210,9 +220,11 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import InspectionDetailAudioChip from './inspection-detail-audio-chip.vue';
 import {
+  getDecideText,
   getItemTitle,
   hasValue,
   isAbnormalItem,
+  isBinarySelectItem,
   isInputItem,
   isMeasureItem,
   isNumberInput,
@@ -227,8 +239,6 @@ const { t } = useI18n();
 const props = defineProps({
   item: { type: Object, required: true },
   isS60: { type: Boolean, default: false },
-  isRecording: { type: Boolean, default: false },
-  recordingItemId: { type: [String, Number], default: '' },
 });
 
 const emit = defineEmits([
@@ -244,16 +254,19 @@ const emit = defineEmits([
   'remove-audio',
   'preview-photos',
   'play-audio',
-  'audio-press-start',
-  'audio-press-end',
-  'audio-press-cancel',
+  'open-voice',
   'switch-select',
 ]);
 
-const itemTitle = computed(() =>
-  getItemTitle(props.item, { includePosition: false })
-);
+const itemTitle = computed(() => getItemTitle(props.item));
 const localPhotos = computed(() => props.item.localPhotos || []);
+const isBinarySelect = computed(() => isBinarySelectItem(props.item));
+// 开关打开 = 异常（对齐归档 active-color 红色）
+const isBinaryAbnormal = computed(() => isAbnormalItem(props.item));
+const binaryStatusText = computed(() => {
+  const decide = props.item.patrolDecide || 'NORMAL';
+  return getDecideText(decide) || t('common.normal');
+});
 const showActionButton = computed(() => {
   if (isOpcItem(props.item)) return true;
   return (
@@ -294,6 +307,11 @@ const valueClass = computed(() => ({
   'id-item-value--light': props.item.patrolDecide === 'LIGHT',
   'id-item-value--serival': props.item.patrolDecide === 'SERIVAL',
 }));
+
+function onBinarySwitchChange() {
+  // 由父级 switchBinarySelectItem 切换选项并重算 decide
+  emit('switch-select', props.item);
+}
 
 function handleReadonlyTap() {
   if (isMeasureItem(props.item)) {
@@ -424,7 +442,14 @@ function onTreatDescInput(event) {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8rpx;
+  gap: 12rpx;
+}
+
+.id-binary-status {
+  font-size: 26rpx;
+  line-height: 36rpx;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .id-readonly-wrap {

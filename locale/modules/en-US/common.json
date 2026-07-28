@@ -157,6 +157,7 @@
   "common.voiceInputTextPlaceholder": "Describe the situation",
   "common.voiceInputTapToRecord": "Tap to start recording",
   "common.voiceInputTapToCancel": "Tap to cancel recording",
+  "common.voiceInputConfirmWhileRecording": "Tap cancel recording before confirming",
   "common.voiceInputReRecord": "Re-record",
   "common.voiceInputRecordTooShort": "Recording is too short",
   "common.voiceInputRecordFailed": "Recording failed",
