@@ -45,11 +45,7 @@
               :hover-stay-time="100"
               @click="onDeleteItem"
             >
-              <u-icon
-                name="trash"
-                size="40rpx"
-                :color="REPAIR_THEME.iconDanger"
-              />
+              <u-icon name="trash" size="40rpx" color="#666666" />
             </view>
           </view>
         </view>
