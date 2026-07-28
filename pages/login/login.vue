@@ -220,11 +220,16 @@ const inputPrefixIconStyle = {
 
 // 显示提示
 const showToast = (msg, type) => {
-  uToastRef.value.show({
-    message: msg,
-    type: type || 'default',
-    duration: 2000,
-  });
+  const message = String(msg || t('system.loginFailed'));
+  if (uToastRef.value) {
+    uToastRef.value.show({
+      message,
+      type: type || 'default',
+      duration: 2000,
+    });
+    return;
+  }
+  uni.showToast({ title: message, icon: 'none', duration: 2000 });
 };
 
 const updateScreenClass = () => {
@@ -266,6 +271,12 @@ const persistSelectedServiceConfigItem = () => {
   );
   if (item) {
     uni.setStorageSync(SELECTED_SERVICE_ITEM_KEY, JSON.stringify(item));
+    // App 已启动时不会再次走 App.vue 的启动同步；登录前必须立即更新请求地址。
+    if (item.serverIp && item.serverPort) {
+      configStore.updateServerConfig(item.serverIp, item.serverPort);
+    } else if (item.ip) {
+      configStore.updateBaseUrl(item.ip);
+    }
   }
 };
 
@@ -435,7 +446,13 @@ const handleLogin = async () => {
     }
   } catch (err) {
     uni.hideLoading();
-    const errMsg = err.errors[0].errmsg || '';
+    const firstErr = err?.errors?.[0];
+    const errMsg =
+      firstErr?.errmsg ||
+      err?.errmsg ||
+      err?.message ||
+      err?.msg ||
+      '';
     showToast(errMsg || t('system.loginFailed'), 'error');
   }
 };
