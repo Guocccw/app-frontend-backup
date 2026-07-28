@@ -117,6 +117,7 @@ import { useI18n } from 'vue-i18n';
 import {
   deskMenuRowsToFeatures,
   appAuthorizedTreeToCategoryTabs,
+  buildLocalFallbackCategoryTabs,
   normalizeDeskMenusApiResult,
 } from '@/utils/function-menu.js';
 import { collectReportMenuNosFromAuthorizedTree } from '@/utils/desk-menu-split.js';
@@ -777,14 +778,23 @@ const loadInitialData = async () => {
         activeTab.value = '';
       }
     } else {
-      console.warn('getAuthorizedMenus4App failed', treeResult.reason);
+      console.warn('getAuthorizedMenus4App failed, fallback to local menus', treeResult.reason);
       uni.showToast({
         title: t('system.homeFunctionListAuthorizedLoadFail'),
         icon: 'none',
         duration: 3000,
       });
-      categoryTabs.value = [];
-      activeTab.value = '';
+      // 接口失败兜底：展示本地注册表中的全部菜单
+      categoryTabs.value = buildLocalFallbackCategoryTabs(t).map(tab => ({
+        ...tab,
+        features: tab.features.map(enrichFunctionListFeatureItem),
+      }));
+      if (categoryTabs.value.length > 0) {
+        activeTab.value = categoryTabs.value[0].key;
+        currentSwiperIndex.value = 0;
+      } else {
+        activeTab.value = '';
+      }
     }
   } finally {
     pageLoading.value = false;

@@ -153,6 +153,7 @@
   "system.homeFunctionListSecondScreenHint": "Only 10 items on the first screen; below is the second screen",
   "system.homeFunctionListDeskMenuNoMissing": "Some shortcuts are missing backend menu codes and cannot be saved",
   "system.homeFunctionListAuthorizedLoadFail": "Failed to load authorized menus",
+  "system.homeFunctionListLocalFallbackTab": "All Functions",
   "system.homeFunctionListAuthorizedEmpty": "No menus available",
   "system.homeFunctionListDeveloping": "{name} is under development",
   "system.homeFeatureSectionAdd": "Add",
