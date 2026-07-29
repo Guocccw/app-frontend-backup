@@ -9,7 +9,6 @@
 import * as login from './modules/login';
 import * as common from './modules/common';
 import * as home from './modules/home';
-import * as aiSearch from './modules/ai-search';
 import * as deviceCard from './modules/device-card';
 import * as todo from './modules/todo';
 import * as energy from './modules/energy';
@@ -36,7 +35,6 @@ export const API = {
   login,
   common,
   home,
-  aiSearch,
   deviceCard,
   todo,
   energy,

@@ -21,8 +21,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SCAN_DIRS = ['pages', 'components', 'config', 'stores', 'utils', 'api'];
 const SCAN_FILES = ['App.vue', 'main.js'];
 const EXCLUDE_DIR = new Set(['node_modules', 'dist', 'unpackage', 'uni_modules', 'locale', '.git']);
-// 整目录排除：mock 数据是「数据」不是 UI 文案；demo 是组件演示页
-const EXCLUDE_PATHS = [/^api[\\/]mock[\\/]/, /^pages[\\/]demo[\\/]/];
+// demo 是组件演示页，不属于业务 UI 文案扫描范围。
+const EXCLUDE_PATHS = [/^pages[\\/]demo[\\/]/];
 const EXTS = new Set(['.vue', '.js']);
 const HAN = /[一-鿿]/;
 const SKIP_MARK = 'i18n-skip';

@@ -242,18 +242,6 @@ export function favoriteEquipmentToRow(item, t) {
   };
 }
 
-
-// 我的收藏模拟数据
-// const FAVORITE_STATUS_PREVIEW_DTOS = [
-//   { id: 'mock-fav-normal', code: '演示01', name: 'healthStatus=NORMAL', healthStatus: 'NORMAL' },
-//   { id: 'mock-fav-warning', code: '演示02', name: 'healthStatus=WARNING', healthStatus: 'WARNING' },
-//   { id: 'mock-fav-alarm', code: '演示03', name: 'healthStatus=ALARM', healthStatus: 'ALARM' },
-//   { id: 'mock-fav-health-stop', code: '演示04', name: 'healthStatus=STOP', healthStatus: 'STOP' },
-//   { id: 'mock-fav-run', code: '演示05', name: 'runningStatusEnum=RUN', runningStatusEnum: 'RUN' },
-//   { id: 'mock-fav-running-stop', code: '演示06', name: 'runningStatusEnum=STOP', runningStatusEnum: 'STOP' },
-//   { id: 'mock-fav-unknown', code: '演示07', name: 'runningStatusEnum=UN_KNOW', runningStatusEnum: 'UN_KNOW' },
-// ];
-
 /**
  * 我的收藏列表请求（对齐管理端 childEquipmentsOfTreeNode + myCollection）
  */

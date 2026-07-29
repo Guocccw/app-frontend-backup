@@ -39,11 +39,6 @@ export const getEquipmentDetail = async id => {
  * @param {string} deviceId - 设备ID
  * @returns {Promise<{status: string, data: Array}>}
  */
-export const getRfidsByDevice = async deviceId => {
-  // TODO: 接入真实API
-  return { status: 'success', data: [] };
-};
-
 /**
  * 绑定RFID到设备
  * @param {string} deviceId - 设备ID
@@ -65,15 +60,5 @@ export const unbindRfid = async deviceId => {
   return GET(`/imom-business-equipment/w/equipments/${deviceId}/handleRfid`, {
     rfid: '',
   });
-};
-
-/**
- * 删除RFID绑定(旧接口,保留兼容)
- * @param {string} bindingId - 绑定记录ID
- * @returns {Promise<{status: string, data: null}>}
- */
-export const deleteRfidBinding = async bindingId => {
-  // TODO: 接入真实API
-  return { status: 'success', data: null };
 };
 
