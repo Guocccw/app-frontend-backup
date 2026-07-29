@@ -352,3 +352,58 @@
   line-height: 44rpx;
 }
 
+/* 右侧内容左对齐：与待验收/隐患详情一致（固定标签宽 + 值左对齐） */
+.ar-content--value-left {
+  $ar-label-width: 216rpx;
+
+  .ar-section-body {
+    .ar-field {
+      position: relative;
+      justify-content: flex-start;
+      border-top: none;
+    }
+
+    .ar-field:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1rpx;
+      background-color: $borderLightColor;
+    }
+  }
+
+  .ar-field-label {
+    width: $ar-label-width;
+    max-width: $ar-label-width;
+  }
+
+  .ar-field-right,
+  .ar-field-value-wrap {
+    justify-content: space-between;
+  }
+
+  .ar-field-select {
+    justify-content: flex-start;
+  }
+
+  .ar-field-placeholder {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    text-align: left;
+  }
+
+  .ar-input {
+    text-align: left;
+  }
+
+  .ar-field--block {
+    .ar-field-label {
+      width: auto;
+      max-width: none;
+    }
+  }
+}
+

@@ -1,6 +1,6 @@
 <template>
   <scroll-view class="ar-scroll" scroll-y :show-scrollbar="false">
-    <view class="ar-content">
+    <view class="ar-content ar-content--value-left">
       <!-- 隐患信息 -->
       <view class="ar-section">
         <view
