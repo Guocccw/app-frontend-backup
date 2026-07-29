@@ -7,6 +7,7 @@
         <view v-for="item in overviewCards" :key="item.label" class="summary-card">
           <text class="summary-label">{{ item.label }}</text>
           <text class="summary-value">{{ item.value }}</text>
+          <image class="summary-icon" :src="item.icon" mode="aspectFit" />
         </view>
       </view>
     </view>
@@ -19,7 +20,7 @@
           <text class="panel-title">{{ group.title }}</text>
           <view class="bar-list">
             <view v-for="row in group.rows" :key="row.name" class="bar-row">
-              <text class="bar-name">{{ row.name }}</text>
+              <text class="bar-name" :class="{ 'bar-name--average': row.isAverage }">{{ row.name }}</text>
               <view class="bar-track">
                 <view class="bar-fill" :style="{ width: `${row.percent}%` }"></view>
               </view>
@@ -44,14 +45,15 @@
             v-for="item in block.items"
             :key="item.name"
             class="stack-segment"
-            :style="{ width: `${item.percent || 0}%`, background: item.color }"
+            :class="`stack-segment--${item.colorIndex}`"
+            :style="{ width: `${item.percent || 0}%` }"
           >
             <text v-if="item.value">{{ item.value }}</text>
           </view>
         </view>
         <view class="legend-grid">
           <view v-for="item in block.items" :key="item.name" class="legend-item">
-            <view class="legend-dot" :style="{ background: item.color }"></view>
+            <view class="legend-dot" :class="`legend-dot--${item.colorIndex}`"></view>
             <text>{{ item.name }}：{{ item.value }}（{{ item.percent }}%）</text>
           </view>
         </view>
@@ -62,7 +64,7 @@
           <text class="panel-title">{{ group.title }}</text>
           <view class="bar-list">
             <view v-for="row in group.rows" :key="row.name" class="bar-row">
-              <text class="bar-name">{{ row.name }}</text>
+              <text class="bar-name" :class="{ 'bar-name--average': row.isAverage }">{{ row.name }}</text>
               <view class="bar-track">
                 <view class="bar-fill" :style="{ width: `${row.percent}%` }"></view>
               </view>
@@ -83,14 +85,15 @@
             v-for="item in block.items"
             :key="item.name"
             class="stack-segment"
-            :style="{ width: `${item.percent || 0}%`, background: item.color }"
+            :class="`stack-segment--${item.colorIndex}`"
+            :style="{ width: `${item.percent || 0}%` }"
           >
             <text v-if="item.value">{{ item.value }}</text>
           </view>
         </view>
         <view class="legend-grid">
           <view v-for="item in block.items" :key="item.name" class="legend-item">
-            <view class="legend-dot" :style="{ background: item.color }"></view>
+            <view class="legend-dot" :class="`legend-dot--${item.colorIndex}`"></view>
             <text>{{ item.name }}：{{ item.value }}（{{ item.percent }}%）</text>
           </view>
         </view>
@@ -107,14 +110,15 @@
             v-for="item in block.items"
             :key="item.name"
             class="stack-segment"
-            :style="{ width: `${item.percent || 0}%`, background: item.color }"
+            :class="`stack-segment--${item.colorIndex}`"
+            :style="{ width: `${item.percent || 0}%` }"
           >
             <text v-if="item.value">{{ item.value }}</text>
           </view>
         </view>
         <view class="legend-grid">
           <view v-for="item in block.items" :key="item.name" class="legend-item">
-            <view class="legend-dot" :style="{ background: item.color }"></view>
+            <view class="legend-dot" :class="`legend-dot--${item.colorIndex}`"></view>
             <text>{{ item.name }}：{{ item.value }}（{{ item.percent }}%）</text>
           </view>
         </view>
@@ -142,61 +146,73 @@ defineProps({
 .section-card {
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 24rpx;
-  padding: 24rpx;
-  border-radius: 16rpx;
-  background: #ffffff;
+  margin-bottom: $shiftHistorySpaceMd;
+  padding: $shiftHistorySpaceMd;
+  border-radius: $shiftHistorySectionRadius;
+  background: $shiftHistoryCardBg;
 }
 
 .section-title {
   display: block;
-  color: #2f2f2f;
-  font-size: 28rpx;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistorySectionTitleSize;
   font-weight: 600;
-  line-height: 44rpx;
+  line-height: $shiftHistorySectionTitleLineHeight;
 }
 
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16rpx;
-  margin-top: 18rpx;
+  gap: $shiftHistorySpaceSm;
+  margin-top: $shiftHistorySpaceMd;
 }
 
 .summary-card {
-  min-height: 124rpx;
-  padding: 20rpx 22rpx;
+  position: relative;
+  min-height: $shiftHistorySummaryHeight;
+  padding: $shiftHistorySpaceMd;
   box-sizing: border-box;
-  border: 1rpx solid rgba(20, 86, 240, 0.08);
-  border-radius: 10rpx;
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.08) 0%, rgba(255, 255, 255, 0.14) 100%);
+  overflow: hidden;
+  border-radius: $shiftHistoryPanelRadius;
+  background: $shiftHistorySummaryBg;
 }
 
 .summary-label {
   display: block;
-  color: #4f5661;
-  font-size: 26rpx;
-  line-height: 36rpx;
+  padding-right: calc(
+    #{$shiftHistoryOverviewIconSize} + #{$shiftHistorySpaceSm}
+  );
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistorySubTitleSize;
+  line-height: $shiftHistorySubTitleLineHeight;
 }
 
 .summary-value {
   display: block;
-  margin-top: 10rpx;
-  color: #2f2f2f;
-  font-size: 34rpx;
+  margin-top: $shiftHistorySpaceSm;
+  color: $shiftHistoryValueColor;
+  font-size: $shiftHistoryValueSize;
   font-weight: 600;
-  line-height: 42rpx;
+  line-height: $shiftHistorySectionTitleLineHeight;
+}
+
+.summary-icon {
+  position: absolute;
+  right: $shiftHistorySpaceMd;
+  bottom: $shiftHistorySpaceMd;
+  width: $shiftHistoryOverviewIconSize;
+  height: $shiftHistoryOverviewIconSize;
 }
 
 .indicator-list {
-  margin-top: 18rpx;
+  margin-top: $shiftHistorySpaceMd;
 }
 
 .indicator-panel {
-  margin-bottom: 24rpx;
-  padding: 24rpx;
-  border-radius: 12rpx;
-  background: #f4f7fb;
+  margin-bottom: $shiftHistorySpaceMd;
+  padding: $shiftHistorySpaceMd;
+  border-radius: $shiftHistoryPanelRadius;
+  background: $shiftHistoryPanelBg;
 }
 
 .indicator-panel:last-child {
@@ -205,21 +221,21 @@ defineProps({
 
 .panel-title {
   display: block;
-  color: #3d4757;
-  font-size: 28rpx;
-  line-height: 40rpx;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistorySubTitleSize;
+  line-height: $shiftHistorySubTitleLineHeight;
 }
 
 .bar-list {
-  margin-top: 18rpx;
+  margin-top: $shiftHistorySpaceSm;
 }
 
 .bar-row {
   display: grid;
-  grid-template-columns: minmax(0, 184rpx) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 240rpx) minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 14rpx;
-  min-height: 48rpx;
+  column-gap: $shiftHistorySpaceSm;
+  min-height: $shiftHistoryIndicatorRowHeight;
 }
 
 .bar-name {
@@ -229,50 +245,56 @@ defineProps({
   line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  color: #4f5661;
-  font-size: 24rpx;
-  line-height: 30rpx;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistoryBodySize;
+  line-height: $shiftHistoryBodyLineHeight;
+}
+
+.bar-name--average {
+  text-align: right;
 }
 
 .bar-track {
   position: relative;
-  height: 16rpx;
+  height: $shiftHistoryIndicatorBarHeight;
   overflow: hidden;
-  background: #d8e4f6;
+  border-radius: $shiftHistoryPillRadius;
+  background: $shiftHistoryTrackColor;
 }
 
 .bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #58b7ff 0%, #1778fd 100%);
+  border-radius: $shiftHistoryPillRadius;
+  background: $shiftHistoryBarGradient;
 }
 
 .bar-value {
-  min-width: 48rpx;
-  color: #747b87;
-  font-size: 24rpx;
-  line-height: 34rpx;
+  min-width: $shiftHistorySpaceXl;
+  color: $shiftHistorySecondaryTextColor;
+  font-size: $shiftHistoryBodySize;
+  line-height: $shiftHistoryBodyLineHeight;
 }
 
 .stat-block {
-  margin-top: 28rpx;
+  margin-top: $shiftHistorySpaceLg;
 }
 
 .stat-title {
   display: block;
-  color: #3d4757;
-  font-size: 28rpx;
-  font-weight: 600;
-  line-height: 40rpx;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistorySubTitleSize;
+  font-weight: 400;
+  line-height: $shiftHistorySubTitleLineHeight;
 }
 
 .stack-bar {
   display: flex;
   width: 100%;
-  height: 32rpx;
-  margin-top: 16rpx;
+  height: $shiftHistorySpaceLg;
+  margin-top: $shiftHistorySpaceSm;
   overflow: hidden;
-  border-radius: 10rpx;
-  background: #edf1f7;
+  border-radius: $shiftHistoryPillRadius;
+  background: $shiftHistoryEmptyTrackColor;
 }
 
 .stack-segment {
@@ -280,17 +302,42 @@ defineProps({
   align-items: center;
   justify-content: center;
   min-width: 0;
-  color: #ffffff;
-  font-size: 24rpx;
-  line-height: 32rpx;
+  color: $uni-text-color-inverse;
+  font-size: $shiftHistoryBodySize;
+  line-height: $shiftHistorySpaceLg;
+}
+
+.stack-segment--0,
+.legend-dot--0 {
+  background: $shiftHistoryLegendCyan;
+}
+
+.stack-segment--1,
+.legend-dot--1 {
+  background: $shiftHistoryLegendPurple;
+}
+
+.stack-segment--2,
+.legend-dot--2 {
+  background: $shiftHistoryLegendBlue;
+}
+
+.stack-segment--3,
+.legend-dot--3 {
+  background: $shiftHistoryLegendAmber;
+}
+
+.stack-segment--4,
+.legend-dot--4 {
+  background: $shiftHistoryLegendSky;
 }
 
 .legend-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12rpx 24rpx;
-  margin-top: 18rpx;
-  padding: 0 34rpx;
+  gap: $shiftHistorySpaceMd $shiftHistorySpaceLg;
+  margin-top: $shiftHistorySpaceMd;
+  padding: 0 $shiftHistoryLegendSidePadding;
   box-sizing: border-box;
 }
 
@@ -298,10 +345,10 @@ defineProps({
   display: flex;
   align-items: flex-start;
   min-width: 0;
-  gap: 10rpx;
-  color: #5f6673;
-  font-size: 22rpx;
-  line-height: 30rpx;
+  gap: $shiftHistorySpaceSm;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistoryBodySize;
+  line-height: $shiftHistoryBodyLineHeight;
 }
 
 .legend-item text {
@@ -312,9 +359,9 @@ defineProps({
 
 .legend-dot {
   flex: 0 0 auto;
-  width: 16rpx;
-  height: 16rpx;
-  margin-top: 7rpx;
+  width: $shiftHistoryLegendDotSize;
+  height: $shiftHistoryLegendDotSize;
+  margin-top: $shiftHistoryLegendDotOffset;
 }
 
 .empty-panel {
@@ -322,9 +369,9 @@ defineProps({
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 240rpx;
-  gap: 18rpx;
-  color: #8b95a5;
-  font-size: 26rpx;
+  min-height: $shiftHistoryEmptyHeight;
+  gap: $shiftHistorySpaceMd;
+  color: $shiftHistoryMutedTextColor;
+  font-size: $shiftHistoryBodySize;
 }
 </style>

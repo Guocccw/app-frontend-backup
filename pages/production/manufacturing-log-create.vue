@@ -4,15 +4,12 @@
 
     <view class="page-body">
       <view class="form-panel">
-        <view class="form-row selectable">
+        <view class="form-row selectable" @tap="openAreaSelector">
           <text class="form-label">{{ t('system.manufacturingLogFieldPath') }}</text>
-          <custom-scope-trigger
-            class="form-scope-trigger"
-            :text="selectedScopeText"
-            :placeholder="t('system.manufacturingLogChoosePath')"
-            variant="field"
-            @click="openAreaSelector"
-          />
+          <view class="form-value-wrap">
+            <text class="form-value path-value" :class="{ placeholder: !selectedScopeText }">{{ selectedScopeText || t('system.manufacturingLogChoosePath') }}</text>
+            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
+          </view>
         </view>
 
         <view class="form-row">
@@ -416,9 +413,14 @@ onLoad(async options => {
   @include record-form-value;
 }
 
-.form-scope-trigger {
-  flex: 1;
-  min-width: 0;
+.form-value.placeholder {
+  color: #b8b8b8;
+}
+
+.path-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .log-section {

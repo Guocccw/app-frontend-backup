@@ -1,13 +1,41 @@
 <template>
   <view class="history-page">
     <view class="history-header">
-      <custom-nav-bar bg-color="#ffffff" tint-color="#111111" :blur="false">
+      <custom-nav-bar
+        bg-color="#ffffff"
+        tint-color="#111111"
+        :blur="false"
+        title-align="left"
+        body-padding-left="18rpx"
+        body-padding-right="24rpx"
+      >
         <template #center>
-          <custom-scope-trigger
-            :text="currentLineLabel"
-            :placeholder="t('system.shiftHandoverDefaultLine')"
-            @click="openLineSelector"
-          />
+          <view
+            class="scope-breadcrumb"
+            :aria-label="currentLineLabel || t('system.shiftHandoverDefaultLine')"
+            @tap="openLineSelector"
+          >
+            <template v-if="currentBreadcrumb.length">
+              <view
+                v-for="(item, index) in currentBreadcrumb"
+                :key="`${item}-${index}`"
+                class="scope-breadcrumb__item"
+                :class="{ 'scope-breadcrumb__item--current': index === currentBreadcrumb.length - 1 }"
+              >
+                <uni-icons
+                  v-if="index > 0"
+                  class="scope-breadcrumb__separator"
+                  type="right"
+                  size="13"
+                  color="#59616d"
+                ></uni-icons>
+                <text class="scope-breadcrumb__text">{{ item }}</text>
+              </view>
+            </template>
+            <text v-else class="scope-breadcrumb__placeholder">
+              {{ t('system.shiftHandoverDefaultLine') }}
+            </text>
+          </view>
         </template>
       </custom-nav-bar>
 
@@ -125,6 +153,7 @@ const {
   tabs,
   activeTabLabel,
   currentLineLabel,
+  currentBreadcrumb,
   datePickerMaxDate,
   scopeOptions,
   overviewCards,
@@ -172,14 +201,12 @@ onShow(() => {
 
 <style lang="scss" scoped>
 .history-page {
-  --history-header-height: calc(var(--status-bar-height, 44px) + 176rpx);
-  --history-bottom-height: calc(112rpx + env(safe-area-inset-bottom));
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: #f5f5f5;
-  color: #2f2f2f;
-  font-family: "PingFang SC", sans-serif;
+  background: $shiftHistoryPageBg;
+  color: $shiftHistoryTextColor;
+  font-family: 'PingFang SC', sans-serif;
 }
 
 .history-header {
@@ -188,20 +215,72 @@ onShow(() => {
   right: 0;
   left: 0;
   z-index: 20;
-  height: var(--history-header-height);
-  background: #ffffff;
+  height: calc(
+    var(--status-bar-height, #{$shiftHistoryStatusBarFallback}) +
+      #{$shiftHistoryHeaderContentHeight}
+  );
+  background: $shiftHistoryCardBg;
+}
+
+.scope-breadcrumb {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: $shiftHistoryTabHeight;
+  overflow: hidden;
+  color: $shiftHistoryTextColor;
+}
+
+.scope-breadcrumb__item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 34%;
+  flex: 0 1 auto;
+}
+
+.scope-breadcrumb__item:nth-last-child(2) {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.scope-breadcrumb__item--current {
+  flex: 0 1 auto;
+  max-width: 34%;
+  font-weight: 600;
+}
+
+.scope-breadcrumb__separator {
+  flex: none;
+  margin: 0 $shiftHistorySpaceXs;
+}
+
+.scope-breadcrumb__text,
+.scope-breadcrumb__placeholder {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: $shiftHistorySubTitleSize;
+  line-height: $shiftHistorySubTitleLineHeight;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scope-breadcrumb__placeholder {
+  color: $shiftHistoryMutedTextColor;
 }
 
 .date-filter {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 28rpx;
-  height: 80rpx;
-  padding: 0 32rpx;
-  color: #4f5661;
-  font-size: 28rpx;
-  line-height: 40rpx;
+  column-gap: $shiftHistorySpaceSm;
+  height: $shiftHistoryDateHeight;
+  padding: 0 $shiftHistorySpaceLg;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistorySubTitleSize;
+  line-height: $shiftHistorySubTitleLineHeight;
   box-sizing: border-box;
 }
 
@@ -212,9 +291,12 @@ onShow(() => {
 
 .history-scroll {
   position: fixed;
-  top: var(--history-header-height);
+  top: calc(
+    var(--status-bar-height, #{$shiftHistoryStatusBarFallback}) +
+      #{$shiftHistoryHeaderContentHeight}
+  );
   right: 0;
-  bottom: var(--history-bottom-height);
+  bottom: calc(#{$shiftHistoryBottomHeight} + env(safe-area-inset-bottom));
   left: 0;
   height: auto;
   box-sizing: border-box;
@@ -223,15 +305,15 @@ onShow(() => {
 .history-content {
   min-height: 100%;
   box-sizing: border-box;
-  padding: 24rpx 24rpx 32rpx;
+  padding: $shiftHistorySpaceMd $shiftHistoryPageGap $shiftHistorySpaceLg;
 }
 
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  column-gap: 20rpx;
-  margin-bottom: 24rpx;
+  column-gap: $shiftHistorySpaceSm;
+  margin-bottom: $shiftHistorySpaceMd;
 }
 
 .tab-item {
@@ -239,11 +321,11 @@ onShow(() => {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 56rpx;
-  border-radius: 999rpx;
-  color: #4a4f57;
-  font-size: 24rpx;
-  line-height: 34rpx;
+  height: $shiftHistoryTabHeight;
+  border-radius: $shiftHistoryPillRadius;
+  color: $shiftHistoryTextColor;
+  font-size: $shiftHistoryBodySize;
+  line-height: $shiftHistoryBodyLineHeight;
 }
 
 .tab-item text {
@@ -253,12 +335,13 @@ onShow(() => {
 }
 
 .tab-item.active {
-  background: #e5f1ff;
-  color: #1778fd;
+  background: $shiftHistoryActiveBg;
+  color: $shiftHistoryActiveColor;
+  font-weight: 600;
 }
 
 .record-section {
-  min-height: 720rpx;
+  min-height: calc(100vh - #{$shiftHistoryHeaderContentHeight});
 }
 
 .bottom-bar {
@@ -270,11 +353,12 @@ onShow(() => {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 122rpx;
-  height: var(--history-bottom-height);
-  padding: 0 48rpx env(safe-area-inset-bottom);
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 -1rpx 12rpx rgba(31, 45, 61, 0.08);
+  min-height: calc(#{$shiftHistoryBottomHeight} + env(safe-area-inset-bottom));
+  height: calc(#{$shiftHistoryBottomHeight} + env(safe-area-inset-bottom));
+  padding: 0 $shiftHistorySpaceXl env(safe-area-inset-bottom);
+  background: $shiftHistoryCardBg;
+  box-shadow: $shiftHistoryBottomShadow;
+  box-sizing: border-box;
 }
 
 .bottom-item {
@@ -282,31 +366,30 @@ onShow(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #5f6673;
-  font-size: 22rpx;
-  line-height: 32rpx;
+  color: $shiftHistorySecondaryTextColor;
+  font-size: $shiftHistorySmallSize;
+  line-height: $shiftHistoryBodyLineHeight;
 }
 
 .bottom-item.active {
-  color: #1778fd;
+  color: $shiftHistoryActiveColor;
 }
 
 .bottom-icon {
-  width: 24px;
-  height: 24px;
-  margin-bottom: 8rpx;
+  width: $shiftHistorySpaceXl;
+  height: $shiftHistorySpaceXl;
+  margin-bottom: $shiftHistorySpaceXs;
 }
 
 .bottom-add {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 96rpx;
-  height: 96rpx;
+  width: $shiftHistoryAddButtonSize;
+  height: $shiftHistoryAddButtonSize;
   justify-self: center;
-  border-radius: 50%;
-  background: #1778fd;
-  box-shadow: 0 8rpx 18rpx rgba(23, 120, 253, 0.34);
+  border-radius: $uni-border-radius-circle;
+  background: $shiftHistoryActiveColor;
+  box-shadow: $shiftHistoryAddShadow;
 }
-
 </style>

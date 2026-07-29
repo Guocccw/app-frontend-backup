@@ -9,6 +9,8 @@ import { showConfirmModal } from '@/utils/modal.js';
 import { normalizeProductionScopeOptions } from '../utils/production-scope-selector.js';
 
 const DEFAULT_DATE_RANGE_DAYS = 5;
+const STAT_COLOR_COUNT = 5;
+const RAW_MATERIAL_NAME_ALIASES = new Set(['raw mate', 'raw material preparation']);
 
 // ─── 日期工具（纯函数，无 i18n 依赖） ───
 
@@ -142,15 +144,46 @@ export const useShiftHandoverHistoryData = () => {
   // ─── 派生状态 ───
 
   const activeTabLabel = computed(() => tabs.find(item => item.key === activeTab.value)?.label || '');
-  const currentLineLabel = computed(() => selectedPath.value.join(' / '));
+  const normalizeScopeDisplayName = name => {
+    const displayName = String(name || '').trim();
+    const normalizedName = displayName.toLowerCase().replace(/[.\s]+$/g, '');
+    return RAW_MATERIAL_NAME_ALIASES.has(normalizedName)
+      ? t('system.shiftHandoverDefaultLine')
+      : displayName;
+  };
+  const currentBreadcrumb = computed(() => {
+    const rootName = shiftTree.value?.name || shiftTree.value?.data?.name || '';
+    const pathNames = selectedPath.value.filter(Boolean);
+    const fullPath = rootName && rootName !== pathNames[0]
+      ? [rootName, ...pathNames]
+      : pathNames;
+    return fullPath.map(normalizeScopeDisplayName);
+  });
+  const currentLineLabel = computed(() => currentBreadcrumb.value.join(' > '));
   const datePickerMaxDate = computed(() => formatDateOnly(new Date()));
   const scopeOptions = computed(() => normalizeProductionScopeOptions(shiftTree.value));
 
   const overviewCards = computed(() => [
-    { label: t('system.shiftHandoverShiftTab'), value: countSummary.value.manuNum || 0 },
-    { label: t('system.shiftHandoverStopCountShort'), value: countSummary.value.stopNum || 0 },
-    { label: t('system.shiftHandoverDefectCount'), value: countSummary.value.defectNum || 0 },
-    { label: t('system.shiftHandoverSceneIssueCount'), value: countSummary.value.sceneNum || 0 },
+    {
+      label: t('system.shiftHandoverShiftTab'),
+      value: countSummary.value.manuNum || 0,
+      icon: '/static/image/production/shift-handover/summary-production-note.png',
+    },
+    {
+      label: t('system.shiftHandoverStopCountShort'),
+      value: countSummary.value.stopNum || 0,
+      icon: '/static/image/production/shift-handover/summary-stop-count.png',
+    },
+    {
+      label: t('system.shiftHandoverDefectCount'),
+      value: countSummary.value.defectNum || 0,
+      icon: '/static/image/production/shift-handover/summary-defect-count.png',
+    },
+    {
+      label: t('system.shiftHandoverSceneIssueCount'),
+      value: countSummary.value.sceneNum || 0,
+      icon: '/static/image/production/shift-handover/summary-scene-issue.png',
+    },
   ]);
 
   const currentRecords = computed(() => {
@@ -327,8 +360,6 @@ export const useShiftHandoverHistoryData = () => {
 
   // ─── 统计计算 ───
 
-  const statColors = ['#ff7d2a', '#6c68e8', '#5a86f8', '#33b786', '#f2b84b'];
-
   const normalizeBarRows = rows => {
     const maxValue = Math.max(...rows.map(item => item.value), 1);
     const filledRows = rows.length ? rows : [];
@@ -353,7 +384,7 @@ export const useShiftHandoverHistoryData = () => {
         name,
         value: numericValue,
         percent: total ? Math.round((numericValue / total) * 100) : 0,
-        color: statColors[index % statColors.length],
+        colorIndex: index % STAT_COLOR_COUNT,
       };
     });
   };
@@ -427,7 +458,7 @@ export const useShiftHandoverHistoryData = () => {
       return Array.from(groupsMap.entries()).slice(0, 2).map(([title, rows]) => {
         const avg = getNumericValue(table.find(item => (item?.shiftDisplayKpiName || item?.kpiName || item?.name) === title)?.avg);
         const displayRows = avg
-          ? [...rows.slice(0, 3), { name: t('system.shiftHandoverAverage'), value: avg, unit: rows[0]?.unit || '' }]
+          ? [...rows.slice(0, 3), { name: t('system.shiftHandoverAverage'), value: avg, unit: rows[0]?.unit || '', isAverage: true }]
           : rows.slice(0, 4);
         return { title, rows: normalizeBarRows(displayRows) };
       });
@@ -905,6 +936,7 @@ export const useShiftHandoverHistoryData = () => {
     // 派生状态
     activeTabLabel,
     currentLineLabel,
+    currentBreadcrumb,
     datePickerMaxDate,
     scopeOptions,
     overviewCards,
