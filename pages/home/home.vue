@@ -247,6 +247,8 @@ const loadDeskMenus = async () => {
       const treeRoots = Array.isArray(treeResult.value?.data)
         ? treeResult.value.data
         : [];
+      // AI 搜索只消费本地缓存，首页拿到完整授权树后在此落盘，避免搜索页重复请求接口。
+      uni.setStorageSync('aiSearchAuthorizedMenus', JSON.stringify(treeRoots));
       reportNoSet = collectReportMenuNosFromAuthorizedTree(treeRoots);
     } else {
       console.warn('getAuthorizedMenus4App failed (home desk split)', treeResult.reason);

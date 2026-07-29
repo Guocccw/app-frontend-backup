@@ -1,442 +1,588 @@
 <template>
-  <view class="ai-page" :class="{ 'qa-mode': activeTab === 'qa' }">
-    <custom-nav-bar :title="$t('system.aiSearchTitle')" :show-back="true" bg-color="transparent" tint-color="#171b22"
-      :blur="false" @back="onNavBack" />
+  <view class="ai-search-page">
+    <custom-nav-bar
+      :title="$t('system.aiSearchTitle')"
+      :show-back="true"
+      bg-color="transparent"
+      :blur="false"
+      @back="onNavBack"
+    />
 
-    <view class="search-shell">
-      <view class="search-panel">
-        <input v-model="keyword" class="search-input" :placeholder="$t('system.aiSearchInputPlaceholder')"
-          placeholder-class="search-input-placeholder" confirm-type="search" @confirm="onSearch" />
-        <view class="search-toolbar">
-          <view class="deep-tag">
-            <text>{{ $t('system.aiSearchDeepAnalysis') }}</text>
-            <image class="deep-icon" src="/static/image/ai-search/deep-analysis.png" mode="aspectFit"></image>
-          </view>
-          <view class="search-btn" @click="onSearch">
-            <text class="search-btn-txt">{{ $t('common.search') }}</text>
-          </view>
+    <view class="ai-search-content">
+      <view class="search-box">
+        <image
+          class="search-icon"
+          src="/static/image/topbar/search.svg"
+          mode="aspectFit"
+        />
+        <input
+          v-model="keyword"
+          class="search-input"
+          :placeholder="$t('system.aiSearchInputPlaceholder')"
+          placeholder-class="search-placeholder"
+          confirm-type="search"
+          @input="onKeywordInput"
+          @confirm="focusSearch"
+        />
+        <view v-if="keyword" class="clear-button" @click="clearKeyword">
+          <text class="clear-icon">×</text>
         </view>
       </view>
-    </view>
 
-    <view class="tabs">
-      <view class="tab-item" :class="{ active: activeTab === 'menu' }" @click="setActiveTab('menu')">
-        <text>{{ $t('system.aiSearchTabMenu') }}</text>
-      </view>
-      <view class="tab-item qa-tab" :class="{ active: activeTab === 'qa' }" @click="setActiveTab('qa')">
-        <text>{{ $t('system.aiSearchTabQa') }}</text>
-        <image class="qa-tab-icon" src="/static/image/ai-search/qa-tab.png" mode="aspectFit"></image>
-      </view>
-    </view>
-
-    <scroll-view class="result-scroll" scroll-y>
-      <view v-if="loading" class="state-wrap">
-        <up-loading-icon mode="circle"></up-loading-icon>
-      </view>
-
-      <view v-else-if="activeTab === 'menu'" class="menu-card">
-        <view v-if="menuList.length === 0" class="empty-text">
-          {{ $t('system.aiSearchEmptyMenu') }}
+      <scroll-view class="result-scroll" scroll-y>
+        <view v-if="isLoading" class="state-wrap">
+          <up-loading-icon mode="circle"></up-loading-icon>
         </view>
-        <view v-for="item in menuList" v-else :key="item.id" class="menu-item" @click="onMenuItemClick(item)">
-          <view class="menu-left">
-            <view class="menu-icon-wrap">
-              <image class="menu-icon" src="/static/image/ai-search/menu-sparkle.png" mode="aspectFit"></image>
+
+        <template v-else>
+          <view v-if="menuApplications.length" class="result-card menu-card">
+            <text class="card-title">{{
+              $t('system.aiSearchMenuApplications')
+            }}</text>
+            <view
+              v-for="item in visibleMenuApplications"
+              :key="item.key"
+              class="menu-row"
+              @click="openMenu(item)"
+            >
+              <image class="menu-icon" :src="item.icon" mode="aspectFit" />
+              <view class="menu-info">
+                <text class="menu-name"
+                  ><text class="matched-text">{{ item.matchedPrefix }}</text
+                  >{{ item.matchedSuffix }}</text
+                >
+                <text v-if="item.description" class="menu-description">{{
+                  item.description
+                }}</text>
+              </view>
             </view>
-            <text class="menu-name">{{ item.name }}</text>
+            <view
+              v-if="hasMoreMenuApplications"
+              class="more-action"
+              @click="showAllMenus = !showAllMenus"
+            >
+              <text>{{
+                showAllMenus
+                  ? $t('system.aiSearchCollapse')
+                  : $t('system.aiSearchMore')
+              }}</text>
+              <text
+                class="more-arrow"
+                :class="{ 'more-arrow--up': showAllMenus }"
+                >⌄</text
+              >
+            </view>
           </view>
-          <view class="menu-arrow-wrap">
-            <text class="menu-arrow">›</text>
-          </view>
-        </view>
-      </view>
 
-      <view v-else class="qa-list">
-        <view v-if="errorText" class="error-text">{{ errorText }}</view>
-        <view v-else-if="qaList.length === 0" class="empty-text">
-          {{ $t('system.aiSearchEmptyQa') }}
-        </view>
-        <view v-for="item in qaList" v-else :key="item.id" class="qa-card">
-          <view class="qa-title-row">
-            <image class="qa-icon" src="/static/image/ai-search/qa-question.png" mode="aspectFit"></image>
-            <text class="qa-title">{{ item.title }}</text>
+          <view
+            v-if="searchKeyword"
+            class="result-card ai-question-card"
+            @click="onAiQuestionClick"
+          >
+            <image
+              class="assistant-icon"
+              src="/static/image/ai-search/assistant.png"
+              mode="aspectFit"
+            />
+            <view class="question-info">
+              <view class="question-title">
+                <text>{{ $t('system.aiSearchAskPrefix') }}</text>
+                <text class="matched-text">{{ searchKeyword }}</text>
+              </view>
+              <text class="question-description">{{
+                $t('system.aiSearchAskDescription')
+              }}</text>
+            </view>
           </view>
-          <text class="qa-content">{{ item.content }}</text>
-        </view>
-      </view>
-    </scroll-view>
+
+          <view
+            v-if="reportApplications.length"
+            class="result-card report-card"
+          >
+            <text class="card-title">{{
+              $t('system.aiSearchReportApplications')
+            }}</text>
+            <view
+              v-for="item in visibleReportApplications"
+              :key="item.key"
+              class="menu-row"
+              @click="openMenu(item)"
+            >
+              <image class="menu-icon" :src="item.icon" mode="aspectFit" />
+              <view class="menu-info">
+                <text class="menu-name"
+                  ><text class="matched-text">{{ item.matchedPrefix }}</text
+                  >{{ item.matchedSuffix }}</text
+                >
+                <text v-if="item.description" class="menu-description">{{
+                  item.description
+                }}</text>
+              </view>
+            </view>
+            <view
+              v-if="hasMoreReportApplications"
+              class="more-action"
+              @click="showAllReports = !showAllReports"
+            >
+              <text>{{
+                showAllReports
+                  ? $t('system.aiSearchCollapse')
+                  : $t('system.aiSearchMoreReports')
+              }}</text>
+              <text
+                class="more-arrow"
+                :class="{ 'more-arrow--up': showAllReports }"
+                >⌄</text
+              >
+            </view>
+          </view>
+
+          <view
+            v-if="!menuApplications.length && !reportApplications.length"
+            class="empty-state"
+          >
+            <text>{{ $t('system.aiSearchEmptyMenu') }}</text>
+          </view>
+        </template>
+      </scroll-view>
+    </view>
   </view>
 </template>
 
 <script setup>
-const { t } = useI18n();
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-const activeTab = ref('menu');
-const keyword = ref('看板');
-const menuList = ref([]);
-const qaList = ref([]);
-const loading = ref(false);
-const errorText = ref('');
+import {
+  APP_FUNCTION_MENU_REGISTRY,
+  navigateAppFeaturePage,
+} from '@/config/app-function-menu-registry.js';
+import {
+  isReportCenterDeskMenu,
+  isReportLikeDeskMenu,
+} from '@/utils/desk-menu-split.js';
+import { resolveMenuI18nName } from '@/utils/function-menu.js';
+import { userInfoStore } from '@/stores/user';
 
-/** Tab 根页无栈时 switchTab 回首页，避免 custom-nav-bar 默认 reLaunch */
+const { t, te } = useI18n();
+const userStore = userInfoStore();
+const keyword = ref('');
+const searchKeyword = ref('');
+const isLoading = ref(true);
+const cachedMenus = ref([]);
+const showAllMenus = ref(false);
+const showAllReports = ref(false);
+let searchTimer = null;
+
+const normalizeText = value =>
+  String(value || '')
+    .trim()
+    .toLowerCase();
+
+const AI_MENU_ICON_PATHS = {
+  dashboard: '/static/image/ai-search/menu-dashboard.png',
+  monitor: '/static/image/ai-search/menu-monitor.png',
+  reportAlarm: '/static/image/ai-search/report-alarm.png',
+  report: '/static/image/ai-search/report-document.png',
+};
+
+/** 将权限树拍平；只保留叶子节点，目录不会被错误地当作可跳转的功能。 */
+const collectCachedMenuLeaves = (nodes, result = []) => {
+  if (!Array.isArray(nodes)) {
+    return result;
+  }
+
+  nodes.forEach(node => {
+    const data = node?.data && typeof node.data === 'object' ? node.data : node;
+    const children = node?.children || data?.children || [];
+    if (Array.isArray(children) && children.length) {
+      collectCachedMenuLeaves(children, result);
+      return;
+    }
+    if (
+      data?.isValid !== false &&
+      (data?.menuName || data?.shortName || data?.menuNo)
+    ) {
+      result.push(data);
+    }
+  });
+  return result;
+};
+
+/** 仅读取登录时已落地的权限缓存，不在搜索页额外请求菜单接口。 */
+const readCachedMenus = () => {
+  try {
+    const aiSearchCache = uni.getStorageSync('aiSearchAuthorizedMenus');
+    const storageValue = uni.getStorageSync('menuPermissions');
+    const source =
+      Array.isArray(userStore.menuPermissions) &&
+      userStore.menuPermissions.length
+        ? userStore.menuPermissions
+        : typeof aiSearchCache === 'string'
+          ? JSON.parse(aiSearchCache)
+          : typeof storageValue === 'string'
+            ? JSON.parse(storageValue)
+            : aiSearchCache || storageValue;
+    const seenMenuNos = new Set();
+    const cachedLeaves = collectCachedMenuLeaves(source).filter(item => {
+      const menuNo = String(item.menuNo || item.id || '').trim();
+      if (!menuNo || seenMenuNos.has(menuNo)) {
+        return false;
+      }
+      seenMenuNos.add(menuNo);
+      return true;
+    });
+    // 首次未进入首页时还没有授权树缓存，退回已登记的本地移动端菜单，保证能源等已落地页面可搜索。
+    cachedMenus.value = cachedLeaves.length
+      ? cachedLeaves
+      : Object.entries(APP_FUNCTION_MENU_REGISTRY).map(([menuNo, entry]) => ({
+          menuNo,
+          menuName: entry.i18nKey ? t(entry.i18nKey) : menuNo,
+        }));
+  } catch (error) {
+    console.warn('[ai-search] 读取菜单缓存失败', error);
+    cachedMenus.value = [];
+  } finally {
+    isLoading.value = false;
+  }
+};
+
+/** 设计稿中的图标按菜单语义分配；后端图标仍不参与，避免包外资源失效或风格不一致。 */
+const resolveAiMenuIcon = (item, name, isReport) => {
+  const text = `${name || ''}${item?.menuName || ''}${item?.menuNo || ''}`;
+  if (isReport) {
+    return /报警|alarm/i.test(text)
+      ? AI_MENU_ICON_PATHS.reportAlarm
+      : AI_MENU_ICON_PATHS.report;
+  }
+  return /看板|dashboard/i.test(text)
+    ? AI_MENU_ICON_PATHS.dashboard
+    : AI_MENU_ICON_PATHS.monitor;
+};
+
+const matchedMenus = computed(() => {
+  const query = normalizeText(searchKeyword.value);
+  return cachedMenus.value
+    .map(item => {
+      const menuNo = String(item.menuNo || item.id || '').trim();
+      const registryItem = APP_FUNCTION_MENU_REGISTRY[menuNo];
+      const name = registryItem?.i18nKey
+        ? t(registryItem.i18nKey)
+        : resolveMenuI18nName(item, t, te);
+      const searchableText = normalizeText(
+        [
+          name,
+          item.menuName,
+          item.shortName,
+          item.menuNo,
+          item.menuDescription,
+          item.description,
+        ].join(' ')
+      );
+      if (query && !searchableText.includes(query)) {
+        return null;
+      }
+      const index = query ? name.toLowerCase().indexOf(query) : -1;
+      const matchedPrefix =
+        index >= 0 ? name.slice(0, index + query.length) : '';
+      const isReport =
+        isReportCenterDeskMenu(item) || isReportLikeDeskMenu(item);
+      return {
+        key: String(item.id || item.uuid || menuNo),
+        name,
+        matchedPrefix,
+        matchedSuffix: index >= 0 ? name.slice(index + query.length) : name,
+        description: String(
+          item.menuDescription || item.description || item.remark || ''
+        ).trim(),
+        icon: resolveAiMenuIcon(item, name, isReport),
+        appNavigateUrl: registryItem?.pagePath || '',
+        isReport,
+      };
+    })
+    .filter(Boolean);
+});
+
+const menuApplications = computed(() =>
+  matchedMenus.value.filter(item => !item.isReport)
+);
+const reportApplications = computed(() =>
+  matchedMenus.value.filter(item => item.isReport)
+);
+const visibleMenuApplications = computed(() =>
+  showAllMenus.value
+    ? menuApplications.value
+    : menuApplications.value.slice(0, 3)
+);
+const visibleReportApplications = computed(() =>
+  showAllReports.value
+    ? reportApplications.value
+    : reportApplications.value.slice(0, 4)
+);
+const hasMoreMenuApplications = computed(
+  () => menuApplications.value.length > 3
+);
+const hasMoreReportApplications = computed(
+  () => reportApplications.value.length > 4
+);
+
+const onKeywordInput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchKeyword.value = String(keyword.value || '').trim();
+    showAllMenus.value = false;
+    showAllReports.value = false;
+  }, 180);
+};
+
+const clearKeyword = () => {
+  keyword.value = '';
+  searchKeyword.value = '';
+  showAllMenus.value = false;
+  showAllReports.value = false;
+};
+
+const focusSearch = () => {
+  searchKeyword.value = String(keyword.value || '').trim();
+};
+
+const openMenu = item => {
+  if (!item?.appNavigateUrl) {
+    uni.showToast({
+      title: t('system.aiSearchDeveloping'),
+      icon: 'none',
+      duration: 2000,
+    });
+    return;
+  }
+  navigateAppFeaturePage(item.appNavigateUrl, () => {
+    uni.showToast({
+      title: t('system.aiSearchOpenFail'),
+      icon: 'none',
+      duration: 2000,
+    });
+  });
+};
+
+const onAiQuestionClick = () => {
+  uni.showToast({
+    title: t('system.aiSearchAskPending'),
+    icon: 'none',
+    duration: 2000,
+  });
+};
+
 const onNavBack = () => {
-  const pages = getCurrentPages();
-  if (pages.length > 1) {
+  if (getCurrentPages().length > 1) {
     uni.navigateBack();
     return;
   }
   uni.switchTab({ url: '/pages/home/home' });
 };
 
-const setActiveTab = tab => {
-  activeTab.value = tab;
-};
-
-const loadAiMenus = async () => {
-  loading.value = true;
-  try {
-    const res = await uni.$API.aiSearch.getAiMenuDemo();
-    menuList.value = Array.isArray(res?.data) ? res.data : [];
-  } catch (e) {
-    menuList.value = [];
-    uni.showToast({ title: e?.message || t('system.aiSearchMenuLoadFail'), icon: 'none', duration: 3000 });
-  } finally {
-    loading.value = false;
-  }
-};
-
-const onMenuItemClick = item => {
-  keyword.value = item?.name || '';
-  onSearch();
-};
-
-const onSearch = async () => {
-  const value = String(keyword.value || '').trim();
-  if (!value) {
-    uni.showToast({ title: t('system.aiSearchKeywordRequired'), icon: 'none', duration: 3000 });
-    return;
-  }
-
-  loading.value = true;
-  errorText.value = '';
-  activeTab.value = 'qa';
-  try {
-    const res = await uni.$API.aiSearch.searchAiQaDemo({ keyword: value });
-    qaList.value = Array.isArray(res?.data) ? res.data : [];
-  } catch (e) {
-    qaList.value = [];
-    errorText.value = e?.message || t('system.aiSearchSearchFail');
-    uni.showToast({ title: errorText.value, icon: 'none', duration: 3000 });
-  } finally {
-    loading.value = false;
-  }
-};
-
-// AI 菜单属于页面首屏数据，放在页面生命周期中触发。
-onLoad(() => {
-  loadAiMenus();
-});
+onLoad(readCachedMenus);
+onShow(readCachedMenus);
+onUnload(() => clearTimeout(searchTimer));
 </script>
 
 <style lang="scss" scoped>
-.ai-page {
+.ai-search-page {
   width: 100%;
   height: 100vh;
   min-height: 0;
-  padding: 0 32rpx calc(156rpx + env(safe-area-inset-bottom));
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 8% -2%, rgba(171, 211, 255, 0.9) 0, rgba(171, 211, 255, 0) 338rpx),
-    radial-gradient(circle at 88% 2%, rgba(223, 214, 255, 0.75) 0, rgba(223, 214, 255, 0) 366rpx),
-    linear-gradient(180deg, #f7fbff 0%, #f7f8fb 42%, #f5f6f8 100%);
-}
-
-.ai-page.qa-mode {
-  background:
-    radial-gradient(circle at 10% -2%, rgba(181, 215, 255, 0.92) 0, rgba(181, 215, 255, 0) 440rpx),
-    radial-gradient(circle at 90% 8%, rgba(245, 222, 239, 0.72) 0, rgba(245, 222, 239, 0) 380rpx),
-    linear-gradient(180deg, #f6fbff 0%, #ebf5ff 42%, #e9f3ff 100%);
+  background: $aiSearchPageBg;
 }
 
 :deep(.nav-wrapper) {
   flex: 0 0 auto;
 }
 
-.search-shell {
-  margin-top: 28rpx;
-  border-radius: 30rpx;
-  flex: 0 0 auto;
-  background:
-    radial-gradient(circle at 0% 0%, rgba(30, 170, 255, 0.34), rgba(30, 170, 255, 0) 42%),
-    radial-gradient(circle at 100% 100%, rgba(236, 91, 255, 0.26), rgba(236, 91, 255, 0) 38%);
-  box-shadow: 0 22rpx 48rpx rgba(23, 88, 175, 0.12);
-}
-
-.search-panel {
-  min-height: 200rpx;
-  border: 2rpx solid transparent;
-  border-radius: 30rpx;
-  padding: 24rpx 20rpx 18rpx 24rpx;
-  box-sizing: border-box;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.9) 100%) padding-box,
-    linear-gradient(112deg, #14aaff 0%, #2d84ff 35%, #ed61ff 100%) border-box;
-  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.9);
-}
-
-.search-input {
-  width: 100%;
-  height: 64rpx;
-  color: #242a33;
-  font-size: 31rpx;
-  line-height: 64rpx;
-  font-weight: 500;
-}
-
-.search-input-placeholder {
-  color: #9aa1ad;
-}
-
-.search-toolbar {
-  margin-top: 32rpx;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.deep-tag {
-  height: 54rpx;
-  padding: 0 22rpx 0 24rpx;
-  border-radius: 30rpx;
-  background: #eef1f9;
-  color: #303743;
-  font-size: 26rpx;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.8);
-}
-
-.deep-icon {
-  width: 32rpx;
-  height: 32rpx;
-  flex: 0 0 auto;
-}
-
-.search-btn {
-  width: 126rpx;
-  height: 58rpx;
-  border-radius: 32rpx;
-  background: linear-gradient(112deg, #21b7ff 0%, #1e66ff 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 14rpx 28rpx rgba(29, 103, 255, 0.3);
-}
-
-.search-btn-txt {
-  color: #fff;
-  font-size: 26rpx;
-  font-weight: 600;
-  line-height: 26rpx;
-}
-
-.tabs {
-  margin-top: 32rpx;
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  flex: 0 0 auto;
-}
-
-.tab-item {
-  height: 60rpx;
-  min-width: 128rpx;
-  padding: 0 20rpx;
-  border-radius: 30rpx;
-  color: #6f7d96;
-  font-size: 30rpx;
-  font-weight: 700;
-  line-height: 60rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tab-item.active {
-  background: rgba(231, 234, 240, 0.78);
-  color: #1764ff;
-}
-
-.qa-tab {
-  gap: 8rpx;
-}
-
-.qa-tab.active {
-  color: #263a5f;
-}
-
-.qa-tab-icon {
-  width: 36rpx;
-  height: 36rpx;
-  transform: translateY(-1rpx);
-}
-
-.result-scroll {
-  margin-top: 26rpx;
+.ai-search-content {
   height: 0;
   min-height: 0;
   flex: 1 1 auto;
+  padding: $aiSearchPageGap $left-right-gap
+    calc($aiSearchBottomGap + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
-.state-wrap {
-  padding-top: 120rpx;
+.search-box {
+  flex: 0 0 auto;
+  min-height: $aiSearchInputHeight;
+  padding: 0 $aiSearchInputPadding;
+  border: $aiSearchBorderWidth solid transparent;
+  border-radius: $aiSearchCardRadius;
+  box-sizing: border-box;
   display: flex;
+  align-items: center;
+  background:
+    linear-gradient($appLightBgColor, $appLightBgColor) padding-box,
+    $aiSearchBorderGradient border-box;
+  box-shadow: $aiSearchInputShadow;
+}
+
+.search-icon {
+  width: $aiSearchIconSize;
+  height: $aiSearchIconSize;
+  margin-right: $aiSearchIconGap;
+}
+
+.search-input {
+  min-width: 0;
+  flex: 1;
+  color: $textColor;
+  font-size: $aiSearchInputFontSize;
+}
+
+.search-placeholder {
+  color: $textLighterColor;
+}
+
+.clear-button {
+  width: $aiSearchClearSize;
+  height: $aiSearchClearSize;
+  border-radius: $uni-border-radius-circle;
+  display: flex;
+  align-items: center;
   justify-content: center;
+  background: $aiSearchClearBg;
+}
+
+.clear-icon {
+  color: $textLighterColor;
+  font-size: $aiSearchClearFontSize;
+  line-height: 1;
+}
+
+.result-scroll {
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin-top: $aiSearchSectionGap;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.result-card {
+  padding: $aiSearchCardPadding;
+  border: $aiSearchCardBorderWidth solid $appLightBgColor;
+  border-radius: $aiSearchCardRadius;
+  box-sizing: border-box;
+  background: $aiSearchCardBg;
 }
 
 .menu-card {
-  overflow: hidden;
-  border: 1rpx solid rgba(255, 255, 255, 0.82);
-  border-radius: 18rpx;
-  background: rgba(239, 245, 252, 0.86);
-  box-shadow: 0 16rpx 36rpx rgba(45, 75, 112, 0.08);
-}
-
-.menu-item {
-  height: 82rpx;
-  padding: 0 24rpx 0 22rpx;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: relative;
+  flex-direction: column;
+  gap: $aiSearchMenuGap;
 }
 
-.menu-item+.menu-item::before {
-  content: '';
-  position: absolute;
-  left: 72rpx;
-  right: 24rpx;
-  top: 0;
-  height: 1rpx;
-  background: rgba(138, 153, 176, 0.12);
+.card-title {
+  color: $textColor;
+  font-size: $aiSearchTitleFontSize;
+  font-weight: $aiSearchTitleWeight;
 }
 
-.menu-left {
+.menu-row {
   min-width: 0;
   display: flex;
   align-items: center;
 }
 
-.menu-icon-wrap {
-  width: 42rpx;
-  height: 42rpx;
-  margin-right: 10rpx;
-  border-radius: 14rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.menu-icon {
+  width: $aiSearchMenuIconSize;
+  height: $aiSearchMenuIconSize;
+  margin-right: $aiSearchIconGap;
+  padding: $aiSearchMenuIconPadding;
+  border-radius: $aiSearchMenuIconRadius;
+  box-sizing: border-box;
+  background: $aiSearchMenuIconBg;
   flex: 0 0 auto;
 }
 
-.menu-icon {
-  width: 32rpx;
-  height: 32rpx;
+.menu-info,
+.question-info {
+  min-width: 0;
+  flex: 1;
 }
 
-.menu-name {
-  color: #121d36;
-  font-size: 30rpx;
-  font-weight: 500;
-  line-height: 40rpx;
+.menu-name,
+.menu-description,
+.question-description {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.menu-arrow-wrap {
-  width: 40rpx;
-  height: 40rpx;
-  border-radius: 20rpx;
+.menu-name,
+.question-title {
+  color: $textColor;
+  font-size: $aiSearchMenuNameFontSize;
+}
+
+.matched-text,
+.more-action {
+  color: $mainColor;
+}
+
+.menu-description,
+.question-description {
+  margin-top: $aiSearchDescriptionGap;
+  color: $textLighterColor;
+  font-size: $aiSearchDescriptionFontSize;
+}
+
+.more-action {
+  align-self: center;
   display: flex;
   align-items: center;
-  justify-content: center;
+  font-size: $aiSearchMoreFontSize;
 }
 
-.menu-arrow {
-  color: #9aa5b2;
-  font-size: 42rpx;
+.more-arrow {
+  margin-left: $aiSearchArrowGap;
+  font-size: $aiSearchArrowFontSize;
   line-height: 1;
 }
 
-.qa-list {
-  display: flex;
-  flex-direction: column;
-  gap: 26rpx;
+.more-arrow--up {
+  transform: rotate(180deg);
 }
 
-.qa-card {
-  overflow: hidden;
-  border: 1rpx solid rgba(255, 255, 255, 0.86);
-  border-radius: 28rpx;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 252, 255, 0.88) 100%);
-  padding: 36rpx 32rpx 38rpx;
-  box-sizing: border-box;
-  box-shadow: 0 16rpx 42rpx rgba(46, 87, 139, 0.08);
-  position: relative;
-}
-
-// .qa-card::before {
-//   content: '';
-//   position: absolute;
-//   left: 0;
-//   right: 0;
-//   top: 0;
-//   height: 2rpx;
-//   background: linear-gradient(90deg,
-//       rgba(31, 174, 255, 0) 0%,
-//       rgba(31, 174, 255, 0.64) 18%,
-//       rgba(134, 126, 255, 0.48) 56%,
-//       rgba(237, 97, 255, 0) 100%);
-// }
-
-.qa-title-row {
-  margin-bottom: 24rpx;
+.ai-question-card {
+  margin-top: $aiSearchSectionGap;
   display: flex;
   align-items: center;
+  gap: $aiSearchQuestionGap;
 }
 
-.qa-icon {
-  width: 34rpx;
-  height: 34rpx;
-  margin-right: 12rpx;
+.assistant-icon {
+  width: $aiSearchAssistantSize;
+  height: $aiSearchAssistantSize;
+  flex: 0 0 auto;
 }
 
-.qa-title {
-  color: #1768ff;
-  font-size: 28rpx;
-  font-weight: 700;
-  line-height: 36rpx;
+.report-card {
+  margin-top: $aiSearchSectionGap;
+  display: flex;
+  flex-direction: column;
+  gap: $aiSearchReportGap;
 }
 
-.qa-content {
-  color: #12213d;
-  font-size: 29rpx;
-  line-height: 50rpx;
-}
-
-.empty-text,
-.error-text {
-  color: #7e889f;
-  text-align: center;
-  font-size: 28rpx;
-  padding: 72rpx 0;
-}
-
-.error-text {
-  color: #d95757;
+.empty-state,
+.state-wrap {
+  min-height: $aiSearchEmptyHeight;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $textLighterColor;
+  font-size: $uni-font-size-base;
 }
 </style>

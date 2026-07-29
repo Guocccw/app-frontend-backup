@@ -145,6 +145,7 @@ function clearInvalidSession() {
     uni.removeStorageSync('token')
     uni.removeStorageSync('userInfo')
     uni.removeStorageSync('menuPermissions')
+    uni.removeStorageSync('aiSearchAuthorizedMenus')
   }
   uni.removeStorageSync('tanentId')
   uni.removeStorageSync('solutionId')

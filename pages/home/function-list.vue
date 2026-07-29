@@ -762,6 +762,8 @@ const loadInitialData = async () => {
       const roots = Array.isArray(treeResult.value?.data)
         ? treeResult.value.data
         : [];
+      // 更多功能页同样更新授权菜单缓存，确保 AI 搜索能覆盖能源等非桌面常用菜单。
+      uni.setStorageSync('aiSearchAuthorizedMenus', JSON.stringify(roots));
       categoryTabs.value = appAuthorizedTreeToCategoryTabs(
         roots,
         reportNoSet,

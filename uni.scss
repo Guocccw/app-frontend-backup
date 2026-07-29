@@ -98,6 +98,44 @@ $statusTagProcessingBg: #f9f0ff;
 $statusTagProcessingText: #722ed1;
 $left-right-gap: 32rpx;
 
+/* AI 搜索：页面与卡片复用的语义化视觉 token。 */
+$aiSearchPageBg: $appBgColor;
+$aiSearchPageGap: 24rpx;
+$aiSearchBottomGap: 32rpx;
+$aiSearchInputHeight: 84rpx;
+$aiSearchInputPadding: 24rpx;
+$aiSearchInputFontSize: 32rpx;
+$aiSearchInputShadow: 0 8rpx 8rpx rgba(0, 111, 255, 0.05);
+$aiSearchBorderGradient: linear-gradient(90deg, #14a9ff, #df5cff);
+$aiSearchBorderWidth: 2rpx;
+$aiSearchCardBorderWidth: 1rpx;
+$aiSearchCardRadius: 16rpx;
+$aiSearchCardBg: rgba(255, 255, 255, 0.9);
+$aiSearchCardPadding: 24rpx;
+$aiSearchSectionGap: 24rpx;
+$aiSearchIconSize: 40rpx;
+$aiSearchIconGap: 16rpx;
+$aiSearchClearSize: 40rpx;
+$aiSearchClearFontSize: 40rpx;
+$aiSearchClearBg: #efefef;
+$aiSearchTitleFontSize: 32rpx;
+$aiSearchTitleWeight: 600;
+$aiSearchMenuGap: 24rpx;
+$aiSearchReportGap: 32rpx;
+$aiSearchMenuIconSize: 68rpx;
+$aiSearchMenuIconPadding: 10rpx;
+$aiSearchMenuIconRadius: 12rpx;
+$aiSearchMenuIconBg: #f0f5ff;
+$aiSearchMenuNameFontSize: 30rpx;
+$aiSearchDescriptionGap: 6rpx;
+$aiSearchDescriptionFontSize: 26rpx;
+$aiSearchMoreFontSize: 28rpx;
+$aiSearchArrowGap: 8rpx;
+$aiSearchArrowFontSize: 32rpx;
+$aiSearchQuestionGap: 16rpx;
+$aiSearchAssistantSize: 72rpx;
+$aiSearchEmptyHeight: 240rpx;
+
 /* 登录页：以 375×812 UI 稿为基准集中维护尺寸，避免页面内散落重复字面量。 */
 $loginBrandColor: #1456f0;
 $loginHeadingColor: #333333;

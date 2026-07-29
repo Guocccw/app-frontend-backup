@@ -28,7 +28,9 @@
     },
     {
       "path": "pages/ai/ai",
-      "style": {}
+      "style": {
+        "disableScroll": true
+      }
     },
     {
       "path": "pages/cockpit/cockpit",
