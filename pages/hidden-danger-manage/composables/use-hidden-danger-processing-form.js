@@ -1,10 +1,6 @@
 import { computed, onUnmounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import {
-  AUDITOR_CANDIDATE_POOL,
-  DEFAULT_FLOW_AUDITORS,
-  createProcessMethodTips,
-} from '../utils/hidden-danger-processing-constants.js';
+import { createProcessMethodTips } from '../utils/hidden-danger-processing-constants.js';
 import { createBugReportAudioRecorder } from '../utils/bug-report-audio.js';
 import {
   buildInfoPlainRows,
@@ -52,7 +48,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
 
   const flowAuditPopupShow = ref(false);
   const flowAuditCommitted = ref({
-    auditors: cloneAuditorList(DEFAULT_FLOW_AUDITORS),
+    auditors: [],
     comment: '',
   });
   const flowAuditDraft = reactive({
@@ -148,20 +144,9 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
   };
 
   const onAddFlowAuditor = () => {
-    const existsIds = flowAuditDraft.auditors.map(item => item.id);
-    const candidate = AUDITOR_CANDIDATE_POOL.find(
-      item => !existsIds.includes(item.id)
-    );
-    if (!candidate) {
-      uni.showToast({
-        title: t('ehs.processingNoAuditorAvailable'),
-        icon: 'none',
-      });
-      return;
-    }
-    flowAuditDraft.auditors.push({
-      ...candidate,
-      selected: true,
+    uni.showToast({
+      title: t('ehs.processingNoAuditorAvailable'),
+      icon: 'none',
     });
   };
 

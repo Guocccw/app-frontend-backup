@@ -219,7 +219,7 @@ function normalizeMaintItems(data) {
       id: String(row.id || row.itemId || row.equipmentMaintItemId || `maint-${index}`),
       raw: row,
       title: [pickFirst(maintItem, ['name', 'code']) || row.maintItemName || row.name || t('mine.maintenanceFallback'), row.lubriTypeName || row.lubriTypeText || row.lubriType].filter(Boolean).join(' '),
-      part: row.lubriPosition || row.part || row.position || 'XXXXXXXXXX',
+      part: row.lubriPosition || row.part || row.position || '',
       material: formatMaterial(materials[0]),
       materials: normalizeMaterials(materials),
     };
