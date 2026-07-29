@@ -96,7 +96,11 @@ export function useRepairPendingExecPage() {
     setTimeout(() => uni.navigateBack(), 800);
   };
 
-  const persistTaskBeforeWorkflow = async () => {
+  /**
+   * 对齐归档 afterUpload：仅上传附件并合并进本地详情，不调用 update
+   * 完工数据经 actButton variables.inspectWork 提交，由流程侧落库改状态
+   */
+  const prepareAttachmentsBeforeWorkflow = async () => {
     try {
       await formApi.uploadFormAttachments(
         API.repair.uploadRepairTaskAttachments
@@ -111,21 +115,13 @@ export function useRepairPendingExecPage() {
       );
     }
     const payload = formApi.buildSubmitPayload();
-    const res = await API.repair.updateRepairTask(taskId.value, payload);
-    if (res?.status !== 'success') {
-      throw new Error(
-        resolveRepairApiErrorMessage(
-          res,
-          t('repair.repairPendingExecSubmitPending')
-        )
-      );
-    }
     taskDetail.value = { ...taskDetail.value, ...payload };
     return payload;
   };
 
   const submitRepairWorkflow = async ({ button, comment, handlers }) => {
-    const task = formApi.buildSubmitPayload();
+    // 深拷贝去掉 Vue 响应式代理，避免工作流反序列化异常（归档 this.data 为普通对象）
+    const task = JSON.parse(JSON.stringify(formApi.buildSubmitPayload()));
     const res = await actRepairWorkflowButton({
       button,
       workFlowDef: workFlowDef.value,
@@ -157,7 +153,8 @@ export function useRepairPendingExecPage() {
     isSubmitting.value = true;
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
-      await persistTaskBeforeWorkflow();
+      // 归档完工：uploadAtt → handleWorkFlowEqt，不先 PUT update
+      await prepareAttachmentsBeforeWorkflow();
       await submitRepairWorkflow({ button });
 
       finishWorkflowSuccess(

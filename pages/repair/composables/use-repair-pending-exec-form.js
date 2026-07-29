@@ -211,6 +211,13 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     row.materialId = picked.id || '';
     row.materialCode = picked.code || '';
     row.materialName = selection.label || picked.name || picked.code || '';
+    // 与归档 collapse 一致：物料以嵌套 material 对象提交
+    row.material = {
+      ...(picked || {}),
+      id: row.materialId,
+      code: row.materialCode,
+      name: row.materialName,
+    };
   };
 
   /** 从选择物料页回传：弹窗打开时交给 popup，否则更新列表内联行 */

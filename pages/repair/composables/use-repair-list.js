@@ -149,7 +149,7 @@ export function useRepairList(orgId, batchCtx) {
     try {
       const params = {
         page: {
-          orders: buildListOrders(activeTabKey.value),
+          orders: buildListOrders(),
           page: pageNo - 1,
           size: pageSizeParam || pageSize,
         },

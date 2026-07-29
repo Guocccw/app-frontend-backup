@@ -94,7 +94,11 @@ export function mapDetailToPendingExecState(data) {
   }
   form.specialtyLabel = getMajorLabel(data.major);
 
-  form.maintLeaderLabel = data.leadingAccount?.personName || '';
+  // 与旧版 disLeaderName 一致：优先 leaderAccount，兼容 leadingAccount
+  form.maintLeaderLabel =
+    data.leaderAccount?.personName ||
+    data.leadingAccount?.personName ||
+    '';
   const accountNames = (data.accountList || [])
     .map(row => row.personName)
     .filter(Boolean);
@@ -102,7 +106,8 @@ export function mapDetailToPendingExecState(data) {
 
   form.safetyLeaderLabel = data.headOfSecurityAccount?.personName || '';
   form.safetyLeaderId = data.headOfSecurityAccount?.id || '';
-  form.cooperateStaff = data.cooperateWithStaff || data.accountNames || '';
+  // 归档仅展示 cooperateWithStaff；accountNames 是维修人姓名串，不能回退到配合人员
+  form.cooperateStaff = data.cooperateWithStaff || '';
   form.delayDescription = data.delayDescription || '';
   form.planStartTime = formatDisplayDatetime(data.scheduleStartDate);
   form.planEndTime = formatDisplayDatetime(data.scheduleEndDate);
@@ -149,33 +154,50 @@ export function mapDetailToPendingExecState(data) {
         : '1',
     workHour:
       row.workHour != null && row.workHour !== '' ? String(row.workHour) : '',
-    taskMaterialList: (row.taskMaterialList || []).map((mat, matIndex) => ({
-      localKey: mat.id || `mat-${index}-${matIndex}`,
-      materialId: mat.materialId || mat.material?.id || '',
-      materialCode: mat.materialCode || mat.material?.code || mat.code || '',
-      materialName:
-        mat.materialName || mat.name || mat.material?.name || '',
-      realUsage:
-        mat.realUsage != null && mat.realUsage !== ''
-          ? String(mat.realUsage)
-          : '0',
-    })),
+    taskMaterialList: (row.taskMaterialList || []).map((mat, matIndex) => {
+      const materialId = mat.materialId || mat.material?.id || '';
+      const materialCode =
+        mat.materialCode || mat.material?.code || mat.code || '';
+      const materialName =
+        mat.materialName || mat.name || mat.material?.name || '';
+      return {
+        ...mat,
+        localKey: mat.id || `mat-${index}-${matIndex}`,
+        materialId,
+        materialCode,
+        materialName,
+        realUsage:
+          mat.realUsage != null && mat.realUsage !== ''
+            ? String(mat.realUsage)
+            : '0',
+        // 归档 collapse 使用 material.name / material.id，提交时必须保留嵌套对象
+        material: mat.material ||
+          (materialId
+            ? { id: materialId, code: materialCode, name: materialName }
+            : null),
+      };
+    }),
   }));
 
   const rawManHours = data.manHourList || [];
   let manHourList = [];
   if (rawManHours.length) {
     manHourList = rawManHours.map((row, index) => ({
+      ...row,
       localKey: row.id || `mh-${index}`,
       manHour:
         row.manHour != null && row.manHour !== '' ? String(row.manHour) : '',
       personName: row.repair?.personName || row.personName || '',
     }));
   } else {
+    // 对齐归档 getDetail：无工时则按维修人生成 manHourList
     manHourList = (data.accountList || []).map((account, index) => ({
       localKey: account.id || `mh-${index}`,
-      manHour: '',
+      manHour: '0',
       personName: account.personName || '',
+      sortOrder: index + 1,
+      repair: account,
+      task: { id: data.id, code: data.code },
     }));
   }
 
@@ -195,15 +217,8 @@ export function mapDetailToPendingExecState(data) {
   };
 }
 
-/** 提交审核前校验：完工说明、实际时间与项目名称必填 */
+/** 提交审核前校验：对齐旧版 filterTaskItemList（不强制完工说明） */
 export function validatePendingExecForm(form, maintItems) {
-  if (!String(form.completeDesc || '').trim()) {
-    uni.showToast({
-      title: $t('repair.repairPendingExecValidateCompleteDesc'),
-      icon: 'none',
-    });
-    return false;
-  }
   if (!form.actualStartTime) {
     uni.showToast({
       title: $t('repair.repairBatchValidateActualStart'),
@@ -227,20 +242,157 @@ export function validatePendingExecForm(form, maintItems) {
     });
     return false;
   }
+
+  // 旧版：项目可无物料；有物料时须选物料且数量 > 0
   for (let i = 0; i < maintItems.length; i += 1) {
     const item = maintItems[i];
     if (!String(item.itemName || '').trim()) {
       uni.showToast({
-        title: `${$t('repair.repairTaskMaintItemName')}: ${$t('repair.repairTaskMaintItemValidateName')}`,
+        title: $t('repair.repairTaskMaintItemValidateName'),
         icon: 'none',
       });
       return false;
+    }
+    const materials = item.taskMaterialList || [];
+    for (let j = 0; j < materials.length; j += 1) {
+      const mat = materials[j];
+      const materialName = String(
+        mat.materialName || mat.material?.name || ''
+      ).trim();
+      const materialId = mat.materialId || mat.material?.id || '';
+      if (!materialName && !materialId) {
+        uni.showToast({
+          title: $t('repair.repairPendingExecValidateMaterialInfo'),
+          icon: 'none',
+        });
+        return false;
+      }
+      const usage = Number(mat.realUsage);
+      if (
+        mat.realUsage == null ||
+        mat.realUsage === '' ||
+        Number.isNaN(usage) ||
+        usage === 0
+      ) {
+        uni.showToast({
+          title: $t('repair.repairPendingExecValidateMaterialQty'),
+          icon: 'none',
+        });
+        return false;
+      }
     }
   }
   return true;
 }
 
-/** 合并待执行表单到详情实体，提交完工（status=YIZHIXING） */
+/**
+ * 是否为前端临时 localKey（非后端实体 id）
+ */
+function isTempLocalKey(key) {
+  const value = String(key || '');
+  return (
+    value.startsWith('mat-') ||
+    value.startsWith('detail-') ||
+    value.startsWith('mh-')
+  );
+}
+
+function toNullableNumber(value, fallback = null) {
+  if (value === '' || value == null) {
+    return fallback;
+  }
+  const num = Number(value);
+  return Number.isNaN(num) ? fallback : num;
+}
+
+/**
+ * 对齐归档 filterTaskItemList / collapse：嵌套 material、sortOrder、数值用量
+ */
+function normalizeTaskItemListForSubmit(maintItems) {
+  return (maintItems || []).map((item, index) => {
+    const itemId = item.id && !isTempLocalKey(item.id) ? item.id : null;
+    const materials = (item.taskMaterialList || []).map((mat, matIndex) => {
+      const materialId = mat.materialId || mat.material?.id || null;
+      const materialCode =
+        mat.materialCode || mat.material?.code || mat.code || '';
+      const materialName =
+        mat.materialName || mat.material?.name || mat.name || '';
+      const matId =
+        mat.id && !isTempLocalKey(mat.id)
+          ? mat.id
+          : mat.localKey && !isTempLocalKey(mat.localKey)
+            ? mat.localKey
+            : null;
+      return {
+        id: matId,
+        sortOrder: matIndex + 1,
+        realUsage: toNullableNumber(mat.realUsage, 0),
+        standardUsage:
+          mat.standardUsage != null
+            ? toNullableNumber(mat.standardUsage, null)
+            : toNullableNumber(mat.realUsage, null),
+        material: materialId
+          ? {
+              ...(mat.material && typeof mat.material === 'object'
+                ? mat.material
+                : {}),
+              id: materialId,
+              code: materialCode,
+              name: materialName,
+            }
+          : null,
+      };
+    });
+
+    return {
+      id: itemId,
+      itemName: String(item.itemName || '').trim(),
+      qaStandard: item.qaStandard || '',
+      workerCount: toNullableNumber(item.workerCount, 1),
+      workHour: toNullableNumber(item.workHour, null),
+      sortOrder: index + 1,
+      taskMaterialList: materials,
+    };
+  });
+}
+
+/**
+ * 对齐归档 getDetail 工时结构：保留 repair / task，仅回填 manHour
+ */
+function normalizeManHourListForSubmit(manHourList, taskDetail) {
+  const formRows = manHourList || [];
+  const original = taskDetail?.manHourList || [];
+  if (original.length) {
+    return original.map((row, index) => {
+      const formRow = formRows[index];
+      const hour =
+        formRow && formRow.manHour !== undefined
+          ? formRow.manHour
+          : row.manHour;
+      return {
+        ...row,
+        manHour: toNullableNumber(hour, 0),
+      };
+    });
+  }
+  return (taskDetail?.accountList || []).map((account, index) => {
+    const formRow = formRows[index];
+    return {
+      sortOrder: index + 1,
+      manHour: toNullableNumber(formRow?.manHour, 0),
+      repair: account,
+      task: {
+        id: taskDetail?.id,
+        code: taskDetail?.code,
+      },
+    };
+  });
+}
+
+/**
+ * 合并待执行表单到详情实体，作为工作流 variables.inspectWork
+ * 对齐归档：完工不先 update、不在前端改 status，由流程监听改状态
+ */
 export function buildPendingExecSubmitPayload({
   taskDetail,
   taskId,
@@ -251,7 +403,6 @@ export function buildPendingExecSubmitPayload({
   attachmentPackage,
 }) {
   const base = taskDetail ? { ...taskDetail } : { id: taskId };
-  base.status = 'YIZHIXING';
   base.completeDesc = String(form.completeDesc || '').trim();
   base.cooperateWithStaff = form.cooperateStaff;
   base.headOfSecurityAccount = form.safetyLeaderId
@@ -261,12 +412,9 @@ export function buildPendingExecSubmitPayload({
         personName: form.safetyLeaderLabel,
       }
     : base.headOfSecurityAccount;
-  base.taskItemList = maintItems;
+  base.taskItemList = normalizeTaskItemListForSubmit(maintItems);
   base.riskList = riskList;
-  base.manHourList = manHourList.map(row => ({
-    ...row,
-    manHour: row.manHour === '' ? null : Number(row.manHour),
-  }));
+  base.manHourList = normalizeManHourListForSubmit(manHourList, taskDetail);
 
   const scheduleStart = parseDisplayDatetime(form.planStartTime);
   const scheduleEnd = parseDisplayDatetime(form.planEndTime);

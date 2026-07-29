@@ -1,13 +1,11 @@
 import { TAB_PROCESS_TODO_MAP } from './repair-list-constants.js';
 
-export const buildListOrders = activeTabKey => {
-  if (activeTabKey === 'ihaveDealtWithNum') {
-    return [{ property: 'maintTaskEndDate', direction: 'DESC' }];
-  }
-  if (['waitForMeNum', 'inewlyCreatedNum'].includes(activeTabKey)) {
-    return [{ property: 'scheduleStartDate', direction: 'ASC' }];
-  }
-  return [{ property: 'createdDate', direction: 'DESC' }];
+/**
+ * 列表排序：与旧版 eqtrepairmain 一致
+ * data 默认 time=code、direction=DESC；tabChanged 内按 Tab 改排序的代码已注释，全 Tab 统一 code DESC
+ */
+export const buildListOrders = () => {
+  return [{ property: 'code', direction: 'DESC' }];
 };
 
 /** 批量模式下按操作类型过滤状态：派工=XINJIAN，完工/延期=DAIZHIXING */

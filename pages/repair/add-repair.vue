@@ -479,12 +479,19 @@ import {
   consumeRiskControlSelection,
   openRiskControlEdit,
 } from './utils/risk-control-nav.js';
+import { REPAIR_LIST_REFRESH_KEY } from './utils/repair-list-constants.js';
+import {
+  actRepairWorkflowButton,
+  fetchRepairTaskWorkflow,
+  getWorkflowButtons,
+  isDispatchWorkflowButton,
+} from './utils/repair-workflow.js';
 
 const { t } = useI18n();
 
 // 与 select-equitment 页写入的 key 一致，复用设备选择能力
 const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
-// 与 select-bug-report 页写入的 key 一致，回传隐患单号选择结果
+// 与 select-bug-repair 页写入的 key 一致，回传隐患单号选择结果
 const BUG_REPORT_SELECTION_KEY = 'repairTaskBugReportSelection';
 
 const userStore = userInfoStore();
@@ -914,7 +921,10 @@ const buildCreatePayload = () => {
     entrustType: form.inOutValue,
     major: form.specialtyValue || null,
     cooperateWithStaff: form.cooperateStaff || '',
-    accountNames: form.cooperateStaff || '',
+    accountNames: maintainerList.value
+      .map(row => row.personName || row.name || '')
+      .filter(Boolean)
+      .join(','),
     scheduleStartDate: scheduleStart,
     scheduleEndDate: scheduleEnd,
     taskItemList: maintItems.value,
@@ -964,6 +974,59 @@ const buildCreatePayload = () => {
   return payload;
 };
 
+/**
+ * 对齐旧版 eqtrepairdetail：保存(create) 后 autoNextClick
+ * → getDetail → getMenuWorkFlow → 若仅 1 个 faqi/tongyi 按钮则自动派工
+ * 派工成功后状态由 XINJIAN(待派工) 变为 DAIZHIXING(待执行)
+ */
+const autoDispatchAfterCreate = async created => {
+  const id = created?.id;
+  if (!id || !orgId.value) {
+    return created;
+  }
+  try {
+    const detailRes = await API.repair.getRepairTaskDetail(id);
+    const task = detailRes?.data ?? detailRes;
+    if (!task?.id || task.status !== 'XINJIAN') {
+      return task || created;
+    }
+    const workFlowDef = await fetchRepairTaskWorkflow({
+      task,
+      orgId: orgId.value,
+    });
+    const buttons = getWorkflowButtons(workFlowDef);
+    // 旧版 afterWorkflow：仅一个按钮且为 faqi/tongyi 时自动提交
+    if (buttons.length !== 1) {
+      return task;
+    }
+    const button = buttons[0];
+    const operateVal = String(button.operateVal || '');
+    if (operateVal !== 'faqi' && operateVal !== 'tongyi') {
+      return task;
+    }
+    // tongyi + 派工：先 update 再提交流程（对齐 editRepairTask）
+    if (isDispatchWorkflowButton(button)) {
+      const updateRes = await API.repair.updateRepairTask(id, task);
+      if (updateRes?.status !== 'success') {
+        throw new Error(updateRes?.message || 'dispatch update failed');
+      }
+    }
+    const actRes = await actRepairWorkflowButton({
+      button,
+      workFlowDef,
+      task,
+    });
+    if (actRes?.status !== 'success') {
+      throw new Error(actRes?.message || 'dispatch workflow failed');
+    }
+    return task;
+  } catch (error) {
+    // 创建已成功；自动派工失败时保留待派工，不阻断返回列表
+    console.error('[新建维修单] 自动派工失败:', error);
+    return created;
+  }
+};
+
 const onSave = async () => {
   if (isSubmitting.value) {
     return;
@@ -976,15 +1039,17 @@ const onSave = async () => {
   try {
     const payload = buildCreatePayload();
     const res = await API.repair.createRepairTask(payload);
-    if (res?.status === 'success') {
-      uni.showToast({
-        title: t('common.saveSuccess'),
-        icon: 'success',
-      });
-      setTimeout(() => uni.navigateBack(), 800);
-      return;
+    if (res?.status !== 'success') {
+      throw new Error(res?.message || 'create failed');
     }
-    throw new Error(res?.message || 'create failed');
+    const created = res?.data ?? res;
+    await autoDispatchAfterCreate(created);
+    uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
+    uni.showToast({
+      title: t('common.saveSuccess'),
+      icon: 'success',
+    });
+    setTimeout(() => uni.navigateBack(), 800);
   } catch (error) {
     console.error('[新建维修单] 保存失败:', error);
     uni.showToast({

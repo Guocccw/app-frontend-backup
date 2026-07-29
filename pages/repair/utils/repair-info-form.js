@@ -106,7 +106,8 @@ export function mapDetailToRepairInfoState(data) {
 
   form.safetyLeaderLabel = data.headOfSecurityAccount?.personName || '';
   form.safetyLeaderId = data.headOfSecurityAccount?.id || '';
-  form.cooperateStaff = data.accountNames || '';
+  // 配合人员字段为 cooperateWithStaff；accountNames 属于维修人展示串
+  form.cooperateStaff = data.cooperateWithStaff || '';
   form.planStartTime = formatDisplayDatetime(data.scheduleStartDate);
   form.planEndTime = formatDisplayDatetime(data.scheduleEndDate);
 
@@ -196,7 +197,11 @@ export function buildRepairInfoSavePayload({
   base.maintDesc = String(form.maintDesc || '').trim();
   base.entrustType = form.inOutValue;
   base.major = form.specialtyValue || null;
-  base.accountNames = form.cooperateStaff;
+  base.cooperateWithStaff = form.cooperateStaff || '';
+  base.accountNames = maintainerList
+    .map(row => row.personName || row.name || '')
+    .filter(Boolean)
+    .join(',');
   base.taskItemList = maintItems;
   base.riskList = riskList;
 

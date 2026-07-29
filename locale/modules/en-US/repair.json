@@ -70,6 +70,8 @@
   "repair.repairPendingExecUploadPending": "Upload photo (Failed)",
   "repair.repairPendingExecUploadPhoto": "Upload Photo",
   "repair.repairPendingExecValidateCompleteDesc": "Please enter completion description",
+  "repair.repairPendingExecValidateMaterialInfo": "Please complete material information",
+  "repair.repairPendingExecValidateMaterialQty": "Please complete material quantity",
   "repair.repairPendingExecVoicePending": "Voice input (Failed)",
   "repair.repairPendingExecVoicePopupTitle": "Voice completion description",
   "repair.repairPendingExecDeleteVoiceFirst": "Please delete the existing recording first",

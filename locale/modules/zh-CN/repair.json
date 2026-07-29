@@ -70,6 +70,8 @@
   "repair.repairPendingExecUploadPending": "上传照片（待接入）",
   "repair.repairPendingExecUploadPhoto": "上传照片",
   "repair.repairPendingExecValidateCompleteDesc": "请填写完工说明",
+  "repair.repairPendingExecValidateMaterialInfo": "请完善物料信息",
+  "repair.repairPendingExecValidateMaterialQty": "请完善物料数量信息",
   "repair.repairPendingExecVoicePending": "语音录入（待接入）",
   "repair.repairPendingExecVoicePopupTitle": "语音录入完工说明",
   "repair.repairPendingExecDeleteVoiceFirst": "请先删除已有录音",
