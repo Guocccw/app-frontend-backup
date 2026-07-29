@@ -235,7 +235,7 @@ async function loadPendingCount() {
     const rows = extractRows(response);
     pendingCount.value = extractTotal(response, rows);
   } catch (error) {
-    console.warn('[出厂通知单] 加载待接收数量失败:', error);
+    console.warn('[配比通知] 加载待接收数量失败:', error);
     pendingCount.value = 0;
   }
 }
@@ -251,7 +251,7 @@ async function queryList(pageNo, pageSize) {
     hasLoaded.value = true;
     pagingRef.value?.completeByTotal(rows, total);
   } catch (error) {
-    console.error('[出厂通知单] 加载列表失败:', error);
+    console.error('[配比通知] 加载列表失败:', error);
     uni.showToast({ title: error?.message || error?.msg || t('quality.matchTaskLoadFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }

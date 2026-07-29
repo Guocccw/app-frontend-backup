@@ -30,7 +30,7 @@
   "quality.matchNoticeMissingReceiver": "未获取到当前用户信息",
   "quality.matchNoticeEmpty": "暂无配比通知数据",
   "quality.matchNoticeListEmpty": "暂无明细",
-  "quality.matchTaskTitle": "出厂通知单",
+  "quality.matchTaskTitle": "配比通知",
   "quality.matchTaskSearchPlaceholder": "请输入通知单号或生产设备",
   "quality.matchTaskAll": "全部",
   "quality.matchTaskPending": "未接收",
@@ -38,6 +38,6 @@
   "quality.matchTaskNoticeCode": "单号",
   "quality.matchTaskEquipment": "生产设备",
   "quality.matchTaskWarehouse": "库别",
-  "quality.matchTaskEmpty": "暂无出厂通知单",
-  "quality.matchTaskLoadFail": "出厂通知单加载失败"
+  "quality.matchTaskEmpty": "暂无配比通知",
+  "quality.matchTaskLoadFail": "配比通知加载失败"
 }
