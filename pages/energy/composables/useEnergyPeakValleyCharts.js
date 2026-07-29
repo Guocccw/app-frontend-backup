@@ -24,16 +24,18 @@ export const useEnergyPeakValleyCharts = ({
         type: 'pie',
         radius: ['70%', '92%'],
         center: ['50%', '50%'],
+        startAngle: 90,
+        clockwise: true,
         avoidLabelOverlap: false,
         // 扇区轻微圆角 + 白色描边，弱化分段生硬感
         itemStyle: { borderRadius: 4, borderColor: '#FFF', borderWidth: 2 },
         label: { show: false },
         labelLine: { show: false },
         data: [
-          { value: 0, name: periodNames.peak },
-          { value: 0, name: periodNames.valley },
-          { value: 0, name: periodNames.flat },
           { value: 0, name: periodNames.tip },
+          { value: 0, name: periodNames.flat },
+          { value: 0, name: periodNames.valley },
+          { value: 0, name: periodNames.peak },
         ],
       },
     ],
@@ -47,15 +49,17 @@ export const useEnergyPeakValleyCharts = ({
         type: 'pie',
         radius: ['70%', '92%'],
         center: ['50%', '50%'],
+        startAngle: 90,
+        clockwise: true,
         avoidLabelOverlap: false,
         itemStyle: { borderRadius: 4, borderColor: '#FFF', borderWidth: 2 },
         label: { show: false },
         labelLine: { show: false },
         data: [
-          { value: 0, name: periodNames.peak },
-          { value: 0, name: periodNames.valley },
-          { value: 0, name: periodNames.flat },
           { value: 0, name: periodNames.tip },
+          { value: 0, name: periodNames.flat },
+          { value: 0, name: periodNames.valley },
+          { value: 0, name: periodNames.peak },
         ],
       },
     ],
@@ -197,18 +201,19 @@ export const useEnergyPeakValleyCharts = ({
   });
 
   const updatePieCharts = () => {
+    // 从 12 点顺时针按“尖、平、谷、峰”排布，保持两张环图与 UI 稿一致。
     kwhPieOption.series[0].data = [
-      { value: electCostData.ftotalKwh, name: periodNames.peak },
-      { value: electCostData.gtotalKwh, name: periodNames.valley },
-      { value: electCostData.ptotalKwh, name: periodNames.flat },
       { value: electCostData.jtotalKwh, name: periodNames.tip },
+      { value: electCostData.ptotalKwh, name: periodNames.flat },
+      { value: electCostData.gtotalKwh, name: periodNames.valley },
+      { value: electCostData.ftotalKwh, name: periodNames.peak },
     ];
 
     costPieOption.series[0].data = [
-      { value: electCostData.ftotalExpense, name: periodNames.peak },
-      { value: electCostData.gtotalExpense, name: periodNames.valley },
-      { value: electCostData.ptotalExpense, name: periodNames.flat },
       { value: electCostData.jtotalExpense, name: periodNames.tip },
+      { value: electCostData.ptotalExpense, name: periodNames.flat },
+      { value: electCostData.gtotalExpense, name: periodNames.valley },
+      { value: electCostData.ftotalExpense, name: periodNames.peak },
     ];
 
     summaryCardRef.value?.initCharts(null, kwhPieOption, costPieOption);

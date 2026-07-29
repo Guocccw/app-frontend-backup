@@ -22,7 +22,11 @@
         @click="onDateClick"
       >
         <text>{{ dateText }}</text>
-        <text class="energy-filter-bar__date-arrow">▼</text>
+        <u-icon
+          class="energy-filter-bar__date-arrow"
+          name="arrow-down-fill"
+          size="18rpx"
+        />
       </view>
 
       <view v-if="tabs.length" class="energy-filter-bar__tabs">
@@ -138,8 +142,10 @@ const onTabClick = index => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12rpx 16rpx;
+  min-height: 80rpx;
+  padding: 8rpx 16rpx;
   border-radius: 16rpx;
+  box-sizing: border-box;
 }
 
 .energy-filter-bar__time--gradient {
@@ -155,7 +161,7 @@ const onTabClick = index => {
   display: flex;
   align-items: center;
   gap: 8rpx;
-  font-size: 28rpx;
+  font-size: 30rpx;
   color: #666;
   padding-left: 12rpx;
 }
@@ -166,29 +172,35 @@ const onTabClick = index => {
 }
 
 .energy-filter-bar__date-arrow {
-  font-size: 20rpx;
+  color: #777;
 }
 
 .energy-filter-bar__tabs {
   display: flex;
   align-items: center;
+  width: 204rpx;
   padding: 4rpx;
-  background: #F8F8F8;
-  border-radius: 30rpx;
+  background: #EFF5FF;
+  border-radius: 36rpx;
+  box-sizing: border-box;
 }
 
 .energy-filter-bar__tab {
-  padding: 8rpx 24rpx;
-  border-radius: 40rpx;
+  flex: 1;
+  min-width: 0;
+  padding: 8rpx 0;
+  border-radius: 32rpx;
   font-size: 28rpx;
-  color: #999999;
+  color: #7BAAFF;
+  line-height: 40rpx;
+  text-align: center;
   transition: all 0.3s;
 }
 
 .energy-filter-bar__tab--active {
-  background: var(--app-energy-tab-active-bg, #e8f3ff);
+  background: #FFF;
   color: #1677FF;
   font-weight: 500;
-  box-shadow: none;
+  box-shadow: 0 2rpx 8rpx rgba(22, 119, 255, 0.06);
 }
 </style>

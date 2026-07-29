@@ -6,11 +6,12 @@
         class="price-comparison"
         :class="`price-comparison--${priceTrendDirection}`"
       >
-        <image
-          v-if="priceTrendIcon"
+        <u-icon
+          v-if="priceTrendIconName"
           class="price-comparison__icon"
-          :src="priceTrendIcon"
-          mode="aspectFit"
+          :name="priceTrendIconName"
+          :color="priceTrendIconColor"
+          size="22rpx"
         />
         <text class="price-comparison__actual">{{ actualPriceText }}</text>
         <text class="price-comparison__separator">/</text>
@@ -71,15 +72,19 @@ const priceTrendDirection = computed(() => {
   return 'flat';
 });
 
-const priceTrendIcon = computed(() => {
+const priceTrendIconName = computed(() => {
   if (priceTrendDirection.value === 'up') {
-    return '/static/image/home-energy/energy-trend-up.svg';
+    return 'arrow-up-fill';
   }
   if (priceTrendDirection.value === 'down') {
-    return '/static/image/home-energy/energy-trend-down.svg';
+    return 'arrow-down-fill';
   }
   return '';
 });
+
+const priceTrendIconColor = computed(() =>
+  priceTrendDirection.value === 'down' ? '#0ABF73' : '#EB5344'
+);
 
 const actualPriceText = computed(() => props.formatNumber(actualPrice.value));
 const targetPriceText = computed(() => props.formatNumber(targetPrice.value));
@@ -125,23 +130,26 @@ defineExpose({
   display: flex;
   align-items: center;
   color: $textColor;
-  font-size: $uni-font-size-base;
-  font-weight: 500;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 40rpx;
 }
 
 .price-comparison__icon {
   flex-shrink: 0;
-  width: $uni-img-size-sm;
-  height: $uni-img-size-sm;
-  margin-right: $uni-spacing-row-sm;
+  margin-right: 6rpx;
 }
 
 .price-comparison--down .price-comparison__actual {
-  color: $trendPositiveColor;
+  color: #0ABF73;
 }
 
 .price-comparison--up .price-comparison__actual {
   color: $trendNegativeColor;
+}
+
+.price-comparison__separator {
+  margin: 0 8rpx;
 }
 
 .price-comparison__separator,

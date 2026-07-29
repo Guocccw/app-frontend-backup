@@ -26,7 +26,13 @@
       <view class="stats-card__inner">
         <view class="stat-item" v-for="(item, index) in statsList" :key="index">
           <view class="stat-item__label">
-            <image v-if="item.icon" class="stat-item__icon" :src="item.icon" mode="aspectFit" />
+            <image
+              v-if="item.icon"
+              class="stat-item__icon"
+              :class="item.iconClass"
+              :src="item.icon"
+              mode="aspectFit"
+            />
             <view v-else class="stat-item__icon stat-item__icon--empty" :style="{ background: item.color }">!</view>
             <text>{{ item.level }}{{ $t('energy.compareLevelSuffix') }}</text>
           </view>
@@ -146,9 +152,15 @@ const activePeriod = ref(1) // 默认今日
 
 // 统计数据
 const statsList = ref([
-  { value: 0, level: 3, color: '#10B981', icon: '/static/image/energy-compare/level-3.png' },
-  { value: 0, level: 2, color: '#FFAA33' },
-  { value: 0, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-1.png' }
+  { value: 0, level: 3, color: '#1677FF', icon: '/static/image/energy-compare/level-1.png' },
+  {
+    value: 0,
+    level: 2,
+    color: '#FFAD54',
+    icon: '/static/image/energy-compare/level-3.png',
+    iconClass: 'stat-item__icon--orange',
+  },
+  { value: 0, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-3.png' }
 ])
 
 // KPI数据列表
@@ -240,9 +252,15 @@ const processKpiData = () => {
   if (!rawKpiData.value || rawKpiData.value.length === 0) {
     kpiDataList.value = []
     statsList.value = [
-      { value: 0, level: 3, color: '#10B981', icon: '/static/image/energy-compare/level-3.png' },
-      { value: 0, level: 2, color: '#FFAA33' },
-      { value: 0, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-1.png' }
+      { value: 0, level: 3, color: '#1677FF', icon: '/static/image/energy-compare/level-1.png' },
+      {
+        value: 0,
+        level: 2,
+        color: '#FFAD54',
+        icon: '/static/image/energy-compare/level-3.png',
+        iconClass: 'stat-item__icon--orange',
+      },
+      { value: 0, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-3.png' }
     ]
     return
   }
@@ -356,9 +374,15 @@ const processKpiData = () => {
   // 计算等级统计（不随tab切换改变）
   const levelStats = disGood()
   statsList.value = [
-    { value: levelStats.companyLevelGood, level: 3, color: '#10B981', icon: '/static/image/energy-compare/level-3.png' },
-    { value: levelStats.nationLevelGood, level: 2, color: '#FFAA33' },
-    { value: levelStats.worldLevelGood, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-1.png' }
+    { value: levelStats.companyLevelGood, level: 3, color: '#1677FF', icon: '/static/image/energy-compare/level-1.png' },
+    {
+      value: levelStats.nationLevelGood,
+      level: 2,
+      color: '#FFAD54',
+      icon: '/static/image/energy-compare/level-3.png',
+      iconClass: 'stat-item__icon--orange',
+    },
+    { value: levelStats.worldLevelGood, level: 1, color: '#FC584E', icon: '/static/image/energy-compare/level-3.png' }
   ]
 
   // 处理当前tab的KPI数据展示
@@ -480,10 +504,10 @@ onLoad(async () => {
 .template-trigger {
   display: flex;
   align-items: center;
-  gap: 10rpx;
   height: 64rpx;
   color: #2F2F2F;
-  font-size: 30rpx;
+  font-size: 34rpx;
+  line-height: 1.2;
 }
 
 .template-trigger__text {
@@ -494,6 +518,7 @@ onLoad(async () => {
 }
 
 .template-trigger__arrow {
+  margin-left: 10rpx;
   width: 28rpx;
   height: 28rpx;
 }
@@ -513,9 +538,12 @@ onLoad(async () => {
 .date-switch__btn {
   display: flex;
   align-items: center;
-  gap: 8rpx;
   color: #9B9B9B;
   font-size: 28rpx;
+}
+
+.date-switch__btn > text + text {
+  margin-left: 8rpx;
 }
 
 .date-switch__chevron {
@@ -531,7 +559,9 @@ onLoad(async () => {
 
 .stats-card {
   margin: -20rpx 22rpx 20rpx;
+  height: 186rpx;
   padding: 18rpx;
+  box-sizing: border-box;
   border-radius: 16rpx;
   background: #FFF;
   position: relative;
@@ -542,7 +572,7 @@ onLoad(async () => {
   display: flex;
   justify-content: space-evenly;
   align-items: center;
-  min-height: 118rpx;
+  height: 100%;
   border-radius: 10rpx;
   background: linear-gradient(180deg, #F3F8FF 0%, #F8FBFF 100%);
 }
@@ -551,22 +581,28 @@ onLoad(async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14rpx;
   flex: 1;
 }
 
 .stat-item__label {
   display: flex;
   align-items: center;
-  gap: 12rpx;
   color: #666;
   font-size: 28rpx;
-  min-height: 80rpx;
+  line-height: 40rpx;
+}
+
+.stat-item__label > text {
+  margin-left: 12rpx;
 }
 
 .stat-item__icon {
   width: 32rpx;
   height: 32rpx;
+}
+
+.stat-item__icon--orange {
+  filter: hue-rotate(27deg) saturate(1.1) brightness(0.98);
 }
 
 .stat-item__icon--empty {
@@ -580,6 +616,7 @@ onLoad(async () => {
 }
 
 .stat-item__value {
+  margin-top: 14rpx;
   color: #07305F;
   font-size: 48rpx;
   font-weight: 600;
@@ -588,13 +625,17 @@ onLoad(async () => {
 
 .compare-card {
   margin: 0 22rpx 24rpx;
-  padding: 34rpx 18rpx 28rpx;
+  padding: 34rpx 18rpx 48rpx;
 }
 
 .tabs {
   display: flex;
-  width: 100%;
-  gap: 24rpx;
+  width: calc(100% - 32rpx);
+  margin: 0 16rpx;
+}
+
+.tab-item + .tab-item {
+  margin-left: 24rpx;
 }
 
 .tab-item {
@@ -614,29 +655,61 @@ onLoad(async () => {
   color: #FFF;
 }
 
-.line-selector {
-  width: 100%;
-  margin-top: 34rpx;
-  margin-bottom: 30rpx;
+.line-selector.scope-trigger--field {
+  width: calc(100% - 32rpx);
+  min-height: 44rpx;
+  margin: 34rpx 16rpx 30rpx;
+  padding: 0;
+  justify-content: flex-start;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #2F2F2F;
+}
+
+.line-selector :deep(.scope-trigger__text) {
+  flex: 0 1 auto;
+  max-width: calc(100% - 38rpx);
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 44rpx;
+}
+
+.line-selector :deep(.scope-trigger__arrow) {
+  margin-left: 10rpx;
+  color: #8A8A8A;
 }
 
 .data-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 24rpx;
-  row-gap: 24rpx;
+  display: flex;
+  flex-wrap: wrap;
   width: 100%;
+  min-width: 0;
 }
 
 .data-item {
   position: relative;
-  width: 100%;
-  min-height: 146rpx;
+  width: calc(50% - 12rpx);
+  min-width: 0;
+  height: 148rpx;
   padding: 28rpx 24rpx 22rpx;
   box-sizing: border-box;
   border-radius: 10rpx;
   background: linear-gradient(180deg, #F6FAFF 0%, #F3F7FA 100%);
   overflow: hidden;
+}
+
+.data-item:nth-child(odd) {
+  margin-right: 12rpx;
+}
+
+.data-item:nth-child(even) {
+  margin-left: 12rpx;
+}
+
+.data-item:nth-child(n + 3) {
+  margin-top: 24rpx;
 }
 
 .data-item:active {
@@ -647,12 +720,14 @@ onLoad(async () => {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 8rpx;
+  width: 100%;
+  min-width: 0;
   min-height: 42rpx;
 }
 
 .item-title {
   flex: 1;
+  min-width: 0;
   color: #8A8A8A;
   font-size: 25rpx;
   line-height: 36rpx;
@@ -662,6 +737,8 @@ onLoad(async () => {
 }
 
 .arrow-right {
+  flex: none;
+  margin-left: 8rpx;
   color: #777;
   font-size: 42rpx;
   line-height: 32rpx;

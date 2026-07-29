@@ -42,7 +42,10 @@
     </template>
 
     <energy-card :title="$t('energy.electricityTrend')" card-class="trend-card">
-      <view class="chart-box trend-chart">
+      <view
+        class="chart-box trend-chart"
+        :class="{ 'trend-chart--dual': hasDualTrendAxes }"
+      >
         <app-echart :option="trendChartOption"></app-echart>
       </view>
 
@@ -53,6 +56,7 @@
             <text class="stats-value">{{ item.value }}</text>
             <text v-if="item.unit" class="stats-unit">{{ item.unit }}</text>
           </view>
+          <image class="stats-icon" :src="item.icon" mode="aspectFit" />
         </view>
       </view>
     </energy-card>
@@ -159,6 +163,9 @@ const drillingData = reactive({
 
 const rangeLabel = computed(() => periodOptions.find(item => item.value === periodKey.value)?.label || t('energy.electricityCustom'));
 const granLabel = computed(() => granOptions.find(item => item.value === gran.value)?.label || gran.value);
+const hasDualTrendAxes = computed(() =>
+  analysisData.electricityChange.length > 0 && analysisData.powerRateChange.length > 0
+);
 
 const scopeText = computed(() => {
   const node = currentNode.value;
@@ -223,10 +230,30 @@ const statsCards = computed(() => {
     : toFiniteNumber(trendSummary.minKwh, drillingMinKwh);
 
   return [
-    { label: t('energy.electricityTotalPower'), value: formatNumber(totalKwh), unit: 'kWh' },
-    { label: t('energy.electricityAvgPower'), value: formatNumber(avgKwh, 1), unit: 'kWh' },
-    { label: t('energy.electricityMaxPower'), value: formatNumber(maxKwh), unit: 'kWh' },
-    { label: t('energy.electricityMinPower'), value: formatNumber(minKwh), unit: 'kWh' }
+    {
+      label: t('energy.electricityTotalPower'),
+      value: formatNumber(totalKwh),
+      unit: 'kWh',
+      icon: '/static/image/energy-electricity-analysis/summary-total.png'
+    },
+    {
+      label: t('energy.electricityAvgPower'),
+      value: formatNumber(avgKwh, 1),
+      unit: 'kWh',
+      icon: '/static/image/energy-electricity-analysis/summary-average.png'
+    },
+    {
+      label: t('energy.electricityMaxPower'),
+      value: formatNumber(maxKwh),
+      unit: 'kWh',
+      icon: '/static/image/energy-electricity-analysis/summary-maximum.png'
+    },
+    {
+      label: t('energy.electricityMinPower'),
+      value: formatNumber(minKwh),
+      unit: 'kWh',
+      icon: '/static/image/energy-electricity-analysis/summary-minimum.png'
+    }
   ];
 });
 
@@ -414,6 +441,11 @@ onShow(() => {
   padding-bottom: 178rpx;
 }
 
+:deep(.electricity-header .main-title) {
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
 .filter-panel {
   position: relative;
   z-index: 2;
@@ -466,19 +498,25 @@ onShow(() => {
   height: 360rpx;
 }
 
+.trend-chart--dual {
+  height: 500rpx;
+}
+
 .stats-grid {
-  margin-top: 20rpx;
+  margin-top: 24rpx;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16rpx;
+  gap: 24rpx;
 }
 
 .stats-card {
-  min-height: 96rpx;
-  padding: 18rpx 16rpx;
-  border: 1rpx solid rgba(22, 119, 255, 0.12);
-  border-radius: 12rpx;
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  position: relative;
+  min-width: 0;
+  height: 150rpx;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, #f6faff 0%, #f3f7fa 100%);
+  overflow: hidden;
   box-sizing: border-box;
 }
 
@@ -490,7 +528,10 @@ onShow(() => {
 }
 
 .stats-value-row {
-  margin-top: 8rpx;
+  position: relative;
+  z-index: 1;
+  max-width: calc(100% - 42rpx);
+  margin-top: 12rpx;
   display: flex;
   align-items: baseline;
   gap: 6rpx;
@@ -508,29 +549,40 @@ onShow(() => {
   font-size: 20rpx;
 }
 
+.stats-icon {
+  position: absolute;
+  right: 24rpx;
+  bottom: 24rpx;
+  width: 52rpx;
+  height: 52rpx;
+}
+
 .donut-wrap {
-  height: 310rpx;
+  height: 360rpx;
 }
 
 .donut-chart {
-  height: 310rpx;
+  height: 360rpx;
 }
 
 .rank-list {
   display: flex;
   flex-direction: column;
-  gap: 18rpx;
+  gap: 20rpx;
 }
 
 .rank-item {
-  height: 82rpx;
-  padding: 0 24rpx;
+  height: 108rpx;
+  padding: 0 30rpx;
   display: flex;
   align-items: center;
-  gap: 28rpx;
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(22, 119, 255, 0.12);
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  gap: 32rpx;
+  border-radius: 16rpx;
+  background-color: #ffffff;
+  background-image: url('/static/image/energy-class/list-bg-2.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
   box-sizing: border-box;
 }
 

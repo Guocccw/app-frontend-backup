@@ -12,7 +12,6 @@
           <text class="pie-value">{{
             formatNumber(electCostData.totalKwh)
           }}</text>
-          <text class="pie-unit">kWh</text>
         </view>
       </view>
       <view class="pie-wrapper">
@@ -26,7 +25,6 @@
           <text class="pie-value">{{
             formatNumber(electCostData.totalExpense)
           }}</text>
-          <text class="pie-unit">{{ $t('energy.unitYuan') }}</text>
         </view>
       </view>
     </view>
@@ -117,13 +115,6 @@ defineExpose({
   font-weight: 700;
   line-height: 34rpx;
   color: #2F2F2F;
-}
-
-.pie-unit {
-  font-size: 18rpx;
-  color: #B0B5BF;
-  line-height: 24rpx;
-  margin-top: 2rpx;
 }
 
 .stats-grid {
