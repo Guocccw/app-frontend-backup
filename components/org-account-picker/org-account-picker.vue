@@ -35,7 +35,7 @@
 
       <view class="oap-body">
         <scroll-view
-          v-if="!isSearchMode"
+          v-if="!isSearchMode && !isDeptFiltered"
           class="oap-dept"
           scroll-y
           :show-scrollbar="false"
@@ -165,6 +165,19 @@ const props = defineProps({
     type: [Object, Array],
     default: null,
   },
+  /**
+   * 部门 UUID（对齐归档 listMulti depUuid）
+   * 有值时仅展示/搜索该部门下人员；空则展示组织全员
+   */
+  depUuid: {
+    type: String,
+    default: '',
+  },
+  /** 部门 ID：无 uuid 时回退按部门树节点加载 */
+  depId: {
+    type: [String, Number],
+    default: '',
+  },
 });
 
 const emit = defineEmits(['close', 'confirm']);
@@ -175,6 +188,10 @@ const userStore = userInfoStore();
 const isMultiple = computed(() => props.multiple);
 const displayTitle = computed(
   () => props.title || t('repair.orgAccountPickerTitle')
+);
+/** 是否按指定部门过滤（内部派工选了服务部门） */
+const isDeptFiltered = computed(
+  () => Boolean(String(props.depUuid || '').trim()) || Boolean(props.depId)
 );
 const searchValue = ref('');
 const isSearchMode = ref(false);
@@ -315,6 +332,17 @@ const buildSearchCondition = keyword => {
     children.unshift({
       property: 'orgId',
       value: [orgId.value],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
+  // 对齐归档 eqtRepairDetail：有 depUuid 时按部门过滤
+  const depUuid = String(props.depUuid || '').trim();
+  if (depUuid) {
+    children.push({
+      property: 'depUuid',
+      value: [depUuid],
       operator: 'EQ',
       connect: 'SINGLE',
       children: null,
@@ -498,6 +526,71 @@ const loadTopDepartments = async () => {
   }
 };
 
+/**
+ * 按部门过滤加载人员（对齐归档 listMulti + depUuid）
+ * 优先 depUuid 走账号查询；无 uuid 时用 depId 拉部门下人员
+ */
+const loadFilteredDeptAccounts = async () => {
+  const depUuid = String(props.depUuid || '').trim();
+  if (depUuid) {
+    const token = ++loadToken;
+    isLoading.value = true;
+    try {
+      const children = [...buildAccountCondition().children];
+      children.push({
+        property: 'depUuid',
+        value: [depUuid],
+        operator: 'EQ',
+        connect: 'SINGLE',
+        children: null,
+      });
+      const payload = {
+        addition: {
+          orgUuid: orgUuid.value,
+        },
+        page: {
+          orders: [{ property: 'id', direction: 'ASC' }],
+          page: 0,
+          size: 299,
+        },
+        condition: {
+          property: null,
+          value: null,
+          type: null,
+          operator: null,
+          connect: 'AND',
+          children,
+        },
+      };
+      const res = await API.common.getChildAccountsByMainAccIdOrOrgUuid(payload);
+      if (token !== loadToken) {
+        return;
+      }
+      const list = parseAccountRows(res).map(normalizeAccount);
+      displaySections.value = list.length
+        ? [{ key: 'dept', label: '#', users: list }]
+        : [];
+      indexList.value = [];
+    } catch (error) {
+      console.warn('[org-account-picker] loadFilteredDeptAccounts failed:', error);
+      displaySections.value = [];
+      indexList.value = [];
+      uni.showToast({
+        title: t('repair.orgAccountPickerLoadFail'),
+        icon: 'none',
+      });
+    } finally {
+      if (token === loadToken) {
+        isLoading.value = false;
+      }
+    }
+    return;
+  }
+  if (props.depId) {
+    await loadDepUsers(props.depId);
+  }
+};
+
 const searchAccounts = async () => {
   const keyword = searchValue.value.trim();
   if (!keyword) {
@@ -553,6 +646,10 @@ const onDepChange = index => {
   if (isSearchMode.value) {
     return;
   }
+  if (isDeptFiltered.value) {
+    loadFilteredDeptAccounts();
+    return;
+  }
   if (index === 0) {
     loadWithoutDeptUsers();
     return;
@@ -594,6 +691,11 @@ const onUserScroll = () => {
 const initPanel = async () => {
   resetPanelState();
   syncDefaultSelection();
+  // 指定部门：不展示组织侧栏，直接加载该部门人员
+  if (isDeptFiltered.value) {
+    await loadFilteredDeptAccounts();
+    return;
+  }
   await loadTopDepartments();
   onDepChange(0);
 };

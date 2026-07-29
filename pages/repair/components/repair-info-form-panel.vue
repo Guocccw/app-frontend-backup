@@ -160,9 +160,14 @@
             :hover-stay-time="100"
             @click="onSelectDepartment"
           >
-            <text class="ar-field-label">{{
-              $t('repair.repairTaskServiceDept')
-            }}</text>
+            <view class="ar-field-label-row">
+              <text v-if="form.inOutValue === 'WAIBU'" class="ar-required"
+                >*</text
+              >
+              <text class="ar-field-label">{{
+                $t('repair.repairTaskServiceDept')
+              }}</text>
+            </view>
             <view class="ar-field-right">
               <text
                 class="ar-field-placeholder"
@@ -209,7 +214,9 @@
             @click="onSelectMaintainer"
           >
             <view class="ar-field-label-row">
-              <text class="ar-required">*</text>
+              <text v-if="form.inOutValue === 'NEIBU'" class="ar-required"
+                >*</text
+              >
               <text class="ar-field-label">{{
                 $t('repair.repairTaskMaintainer')
               }}</text>
@@ -386,13 +393,10 @@
     @confirm="onDatetimeConfirm"
   />
 
-  <u-picker
+  <repair-inout-picker-popup
     :show="inOutPickerShow"
-    :columns="inOutPickerColumns"
-    key-name="label"
-    @confirm="onInOutConfirm"
-    @cancel="inOutPickerShow = false"
     @close="inOutPickerShow = false"
+    @select="onInOutConfirm"
   />
 
   <u-picker
@@ -425,6 +429,8 @@
     :title="$t('repair.repairTaskMaintainer')"
     multiple
     :default-user="maintainerDefaultUsers"
+    :dep-uuid="maintainerFilterDepUuid"
+    :dep-id="maintainerFilterDepId"
     @close="maintainerPickerShow = false"
     @confirm="onMaintainerConfirm"
   />
@@ -443,6 +449,7 @@ import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { inject } from 'vue';
 import { AppDateTimePicker } from '@/components/common/date-picker';
 import RepairTaskItemPopup from './repair-task-item-popup.vue';
+import RepairInoutPickerPopup from './repair-inout-picker-popup.vue';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './service-dept-picker-popup.vue';
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
@@ -464,7 +471,8 @@ const {
   maintainerPickerShow,
   serviceDeptPickerShow,
   serviceDeptPickerMode,
-  inOutPickerColumns,
+  maintainerFilterDepUuid,
+  maintainerFilterDepId,
   specialtyPickerColumns,
   safetyLeaderDefaultUser,
   maintainerDefaultUsers,

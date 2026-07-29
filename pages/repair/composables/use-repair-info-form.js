@@ -2,7 +2,6 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import {
-  IN_OUT_OPTIONS,
   SPECIALTY_OPTIONS,
 } from '../utils/repair-info-constants.js';
 import {
@@ -56,7 +55,14 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'
   );
 
-  const inOutPickerColumns = [IN_OUT_OPTIONS];
+  /** 内部且已选部门时按部门过滤维修人；未选则全员 */
+  const maintainerFilterDepUuid = computed(() =>
+    form.inOutValue === 'NEIBU' ? form.serviceDeptUuid || '' : ''
+  );
+  const maintainerFilterDepId = computed(() =>
+    form.inOutValue === 'NEIBU' ? form.serviceDeptId || '' : ''
+  );
+
   const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 
   const safetyLeaderDefaultUser = computed(() => {
@@ -196,16 +202,21 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     inOutPickerShow.value = true;
   };
 
-  const onInOutConfirm = e => {
-    const item = e?.value?.[0];
-    if (item && typeof item === 'object') {
-      const prevInOut = form.inOutValue;
-      form.inOutLabel = item.label;
-      form.inOutValue = item.value;
-      if (prevInOut !== item.value) {
-        form.serviceDeptLabel = '';
-        form.serviceDeptId = '';
-      }
+  const onInOutConfirm = item => {
+    if (!item || typeof item !== 'object') {
+      inOutPickerShow.value = false;
+      return;
+    }
+    const prevInOut = form.inOutValue;
+    form.inOutLabel = item.label;
+    form.inOutValue = item.value;
+    if (prevInOut !== item.value) {
+      form.serviceDeptLabel = '';
+      form.serviceDeptId = '';
+      form.serviceDeptUuid = '';
+      // 对齐归档 setDictionary：切换内外部时清空维修人
+      maintainerList.value = [];
+      syncMaintainerLabel();
     }
     inOutPickerShow.value = false;
   };
@@ -227,8 +238,14 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   const onServiceDeptConfirm = dept => {
     if (dept) {
-      form.serviceDeptId = dept.id || '';
+      const nextId = dept.id || '';
+      if (String(nextId) !== String(form.serviceDeptId)) {
+        maintainerList.value = [];
+        syncMaintainerLabel();
+      }
+      form.serviceDeptId = nextId;
       form.serviceDeptLabel = dept.name || '';
+      form.serviceDeptUuid = dept.uuid || '';
     }
     serviceDeptPickerShow.value = false;
   };
@@ -364,7 +381,8 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     maintainerPickerShow,
     serviceDeptPickerShow,
     serviceDeptPickerMode,
-    inOutPickerColumns,
+    maintainerFilterDepUuid,
+    maintainerFilterDepId,
     specialtyPickerColumns,
     safetyLeaderDefaultUser,
     maintainerDefaultUsers,

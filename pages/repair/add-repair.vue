@@ -170,9 +170,14 @@
               :hover-stay-time="100"
               @click="onSelectDepartment"
             >
-              <text class="ar-field-label">{{
-                $t('repair.repairTaskServiceDept')
-              }}</text>
+              <view class="ar-field-label-row">
+                <text v-if="form.inOutValue === 'WAIBU'" class="ar-required"
+                  >*</text
+                >
+                <text class="ar-field-label">{{
+                  $t('repair.repairTaskServiceDept')
+                }}</text>
+              </view>
               <view class="ar-field-right">
                 <text
                   class="ar-field-placeholder"
@@ -219,7 +224,9 @@
               @click="onSelectMaintainer"
             >
               <view class="ar-field-label-row">
-                <text class="ar-required">*</text>
+                <text v-if="form.inOutValue === 'NEIBU'" class="ar-required"
+                  >*</text
+                >
                 <text class="ar-field-label">{{
                   $t('repair.repairTaskMaintainer')
                 }}</text>
@@ -446,6 +453,8 @@
       :title="$t('repair.repairTaskMaintainer')"
       multiple
       :default-user="maintainerDefaultUsers"
+      :dep-uuid="maintainerFilterDepUuid"
+      :dep-id="maintainerFilterDepId"
       @close="maintainerPickerShow = false"
       @confirm="onMaintainerConfirm"
     />
@@ -525,6 +534,7 @@ const form = reactive({
   inOutValue: '',
   serviceDeptLabel: '',
   serviceDeptId: '',
+  serviceDeptUuid: '',
   specialtyLabel: '',
   specialtyValue: null,
   maintainerLabel: '',
@@ -569,6 +579,14 @@ const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 /** 内部走部门树，外部走供应商列表（与旧版 repairinfo 一致） */
 const serviceDeptPickerMode = computed(() =>
   form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'
+);
+
+/** 内部且已选部门时，维修人按部门过滤；未选部门则展示全员 */
+const maintainerFilterDepUuid = computed(() =>
+  form.inOutValue === 'NEIBU' ? form.serviceDeptUuid || '' : ''
+);
+const maintainerFilterDepId = computed(() =>
+  form.inOutValue === 'NEIBU' ? form.serviceDeptId || '' : ''
 );
 
 const safetyLeaderDefaultUser = computed(() => {
@@ -734,6 +752,10 @@ const onInOutConfirm = e => {
     if (prevInOut !== item.value) {
       form.serviceDeptLabel = '';
       form.serviceDeptId = '';
+      form.serviceDeptUuid = '';
+      // 对齐归档 setDictionary：切换内外部时清空维修人
+      maintainerList.value = [];
+      syncMaintainerLabel();
     }
   }
   inOutPickerShow.value = false;
@@ -756,8 +778,15 @@ const onSelectDepartment = () => {
 
 const onServiceDeptConfirm = dept => {
   if (dept) {
-    form.serviceDeptId = dept.id || '';
+    const nextId = dept.id || '';
+    // 对齐归档 selDepartment：换部门后清空已选维修人
+    if (String(nextId) !== String(form.serviceDeptId)) {
+      maintainerList.value = [];
+      syncMaintainerLabel();
+    }
+    form.serviceDeptId = nextId;
     form.serviceDeptLabel = dept.name || '';
+    form.serviceDeptUuid = dept.uuid || '';
   }
   serviceDeptPickerShow.value = false;
 };
@@ -886,7 +915,15 @@ const validateForm = () => {
     });
     return false;
   }
-  if (!maintainerList.value.length) {
+  // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
+  if (form.inOutValue === 'WAIBU' && !form.serviceDeptId) {
+    uni.showToast({
+      title: t('repair.repairTaskValidateSupplier'),
+      icon: 'none',
+    });
+    return false;
+  }
+  if (form.inOutValue === 'NEIBU' && !maintainerList.value.length) {
     uni.showToast({
       title: t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
@@ -966,6 +1003,7 @@ const buildCreatePayload = () => {
     payload.department = {
       id: form.serviceDeptId,
       name: form.serviceDeptLabel,
+      uuid: form.serviceDeptUuid || null,
     };
   } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
     payload.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };

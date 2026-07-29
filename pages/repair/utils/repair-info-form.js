@@ -33,6 +33,7 @@ export function createEmptyRepairInfoForm() {
     inOutValue: '',
     serviceDeptLabel: '',
     serviceDeptId: '',
+    serviceDeptUuid: '',
     specialtyLabel: '',
     specialtyValue: null,
     maintainerLabel: '',
@@ -83,9 +84,11 @@ export function mapDetailToRepairInfoState(data) {
   if (data.department?.name) {
     form.serviceDeptLabel = data.department.name;
     form.serviceDeptId = data.department.id || '';
+    form.serviceDeptUuid = data.department.uuid || '';
   } else if (data.supplier?.name) {
     form.serviceDeptLabel = data.supplier.name;
     form.serviceDeptId = data.supplier.id || '';
+    form.serviceDeptUuid = '';
   }
 
   form.specialtyValue = data.major || null;
@@ -164,7 +167,15 @@ export function validateRepairInfoForm(form, maintainerList) {
     });
     return false;
   }
-  if (!maintainerList.length) {
+  // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
+  if (form.inOutValue === 'WAIBU' && !form.serviceDeptId) {
+    uni.showToast({
+      title: $t('repair.repairTaskValidateSupplier'),
+      icon: 'none',
+    });
+    return false;
+  }
+  if (form.inOutValue === 'NEIBU' && !maintainerList.length) {
     uni.showToast({
       title: $t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
@@ -242,7 +253,11 @@ export function buildRepairInfoSavePayload({
   }));
 
   if (form.inOutValue === 'NEIBU' && form.serviceDeptId) {
-    base.department = { id: form.serviceDeptId, name: form.serviceDeptLabel };
+    base.department = {
+      id: form.serviceDeptId,
+      name: form.serviceDeptLabel,
+      uuid: form.serviceDeptUuid || null,
+    };
     base.supplier = null;
   } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
     base.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };

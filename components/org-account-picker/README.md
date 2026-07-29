@@ -78,6 +78,8 @@ function onMaintainerConfirm(users) {
 | title | 标题；为空时使用 `repair.orgAccountPickerTitle`（选择人员） | `String` | `''` |
 | multiple | 是否多选；`false` 时点击人员为单选覆盖 | `Boolean` | `false` |
 | defaultUser | 回显已选：单选传对象，多选传数组 | `Object \| Array` | `null` |
+| depUuid | 部门 UUID；有值时仅展示/搜索该部门人员（对齐归档 listMulti `depUuid`）；空则组织全员 | `String` | `''` |
+| depId | 部门 ID；无 `depUuid` 时回退按部门节点加载人员 | `String \| Number` | `''` |
 
 ## Events
 
@@ -100,6 +102,7 @@ function onMaintainerConfirm(users) {
 - 打开时自动读取当前登录用户 `orgId`，无组织 ID 时 toast 并关闭。
 - 左侧第一项为当前组织名称，其余为顶级部门；切换部门调用 `getChildDepartmentAndAccount`。
 - 组织根节点加载无部门归属账号（`getAccountsWithoutDept`）。
+- 传入 `depUuid`/`depId` 时隐藏左侧部门栏，仅加载该部门人员；搜索同步带 `depUuid` 条件。
 - 搜索框 300ms 防抖，走 `getChildAccountsByMainAccIdOrOrgUuid`，`personName LIKE` 模糊匹配。
 - **不改变**各业务页的校验规则：例如维修人必选、单选负责人取 `users[0]` 等仍在父页面处理。
 

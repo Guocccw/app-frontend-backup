@@ -77,6 +77,9 @@ function loadData(payload) {
 
 `AppDateRangePicker` 的 `v-model` 固定为 `{ start, end }`。组件内校验开始时间不得晚于结束时间，自然日范围统一为日初至日末。
 
+- `layout`：`default`（顶栏取消/确认 + 快捷项网格）或 `sidebar`（标题+关闭、左侧快捷项、右侧自定义起止、底栏取消/确认）。
+- `startLabel` / `endLabel`：可选，覆盖起止文案（默认 `common.startDate` / `common.endDate`）。
+
 ```vue
 <app-date-range-picker
   v-model:show="showRangePicker"
@@ -85,6 +88,21 @@ function loadData(payload) {
   :shortcuts="rangeShortcuts"
   clearable
   @confirm="onRangeConfirm"
+/>
+```
+
+侧栏布局示例（巡检已检/漏检筛选）：
+
+```vue
+<app-date-range-picker
+  v-model:show="filterPopupShow"
+  layout="sidebar"
+  format="YYYY/MM/DD"
+  :title="$t('inspectionTask.selectPatrolTime')"
+  :start-label="$t('inspectionTask.startTime')"
+  :end-label="$t('inspectionTask.endTime')"
+  :shortcuts="inspectionRangeShortcuts"
+  @confirm="handleRangeConfirm"
 />
 ```
 
