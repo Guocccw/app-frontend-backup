@@ -325,6 +325,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
 
   return {
     form,
+    riskList,
     audioBarHeights,
     isCompletionAudioPlaying,
     isAcceptAudioPlaying,

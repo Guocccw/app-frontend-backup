@@ -20,7 +20,10 @@
               <text class="rpaa-field-label">{{
                 $t('repair.repairTaskMaintDesc')
               }}</text>
-              <repair-risk-control-entry @click="onRiskControl" />
+              <repair-risk-control-entry
+                :added="riskList.length > 0"
+                @click="onRiskControl"
+              />
             </view>
             <text class="rpaa-field-value rpaa-field-value--multiline">{{
               form.maintDesc || '—'
@@ -430,6 +433,7 @@ const resolveAcceptImageUrl = resolvePendingExecImageUrl;
 
 const {
   form,
+  riskList,
   audioBarHeights,
   isCompletionAudioPlaying,
   isAcceptAudioPlaying,

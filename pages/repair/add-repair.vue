@@ -103,7 +103,10 @@
                     $t('repair.repairTaskMaintDesc')
                   }}</text>
                 </view>
-                <repair-risk-control-entry @click="onRiskControl" />
+                <repair-risk-control-entry
+                  :added="riskList.length > 0"
+                  @click="onRiskControl"
+                />
               </view>
               <textarea
                 v-model="form.maintDesc"

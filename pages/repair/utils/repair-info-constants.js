@@ -18,3 +18,11 @@ export const SPECIALTY_OPTIONS = [
   { value: 'DIANQI', label: $t('repair.repairTaskSpecialtyElectrical') },
   { value: 'OTHER', label: $t('repair.hazardStatOther') },
 ];
+
+/** 待派工详情 Tab：维修任务 / 流程记录 */
+export function createRepairInfoPageTabs() {
+  return [
+    { key: 'task', label: $t('repair.repairInfoTabTask') },
+    { key: 'flow', label: $t('repair.repairPendingExecTabFlow') },
+  ];
+}

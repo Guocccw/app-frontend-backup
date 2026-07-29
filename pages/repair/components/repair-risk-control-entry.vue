@@ -1,22 +1,35 @@
 <template>
   <view
     class="repair-risk-entry"
+    :class="{ 'repair-risk-entry--added': added }"
     hover-class="repair-risk-entry--hover"
     :hover-stay-time="100"
     @click.stop="emit('click')"
   >
-    <!-- <view class="repair-risk-entry__icon" /> -->
-    <text class="repair-risk-entry__txt">{{
-      $t('repair.repairTaskRiskControl')
-    }}</text>
+    <text class="repair-risk-entry__txt">{{ entryText }}</text>
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+
+const props = defineProps({
+  /** 已有风险控制数据时展示「已添加」态 */
+  added: {
+    type: Boolean,
+    default: false,
+  },
+});
 
 const { t } = useI18n();
 const emit = defineEmits(['click']);
+
+const entryText = computed(() =>
+  props.added
+    ? t('repair.repairTaskRiskControlAdded')
+    : t('repair.repairTaskRiskControl')
+);
 </script>
 
 <style lang="scss" scoped>
@@ -33,26 +46,23 @@ const emit = defineEmits(['click']);
   opacity: 0.88;
 }
 
-// .repair-risk-entry__icon {
-//   width: 36rpx;
-//   height: 36rpx;
-//   flex-shrink: 0;
-//   background-repeat: no-repeat;
-//   background-position: center;
-//   background-size: contain;
-//   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill='%23ffa502' d='M9 1 3 3.2v4.8c0 3.4 2.6 6.4 6 7.8 3.4-1.4 6-4.4 6-7.8V3.2L9 1zm-.6 10.2 2.8-4.8H10.2l-.6-1.6-.6 1.6H7.4l.9 1.6-.9 3.2z'/%3E%3C/svg%3E");
-// }
-
 .repair-risk-entry__txt {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 128rpx;
+  min-width: 128rpx;
   height: 48rpx;
+  padding: 0 16rpx;
   font-size: 24rpx;
   color: $uni-color-warning;
   line-height: 34rpx;
   border-radius: 4rpx;
   background: rgba($uni-color-warning, 0.12);
+  box-sizing: border-box;
+}
+
+.repair-risk-entry--added .repair-risk-entry__txt {
+  color: $mainColor;
+  background: rgba($mainColor, 0.12);
 }
 </style>

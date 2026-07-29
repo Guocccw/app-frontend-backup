@@ -33,10 +33,38 @@ export function useRepairInfoPage() {
   const taskDetail = ref(null);
   const pageLoading = ref(true);
   const isSubmitting = ref(false);
+  const activeTabKey = ref('task');
 
-  const formApi = useRepairInfoForm(taskDetail, taskId, orgId);
+  /** 派工：选维修人弹窗（选中人作为下一节点处理人） */
+  const dispatchPickerShow = ref(false);
+  const pendingDispatchButton = ref(null);
+
+  const openFlowTab = () => {
+    activeTabKey.value = 'flow';
+  };
+
+  const formApi = useRepairInfoForm(taskDetail, taskId, orgId, {
+    openFlowTab,
+  });
 
   const workflowButtons = computed(() => getWorkflowButtons(workFlowDef.value));
+
+  const pageTitle = computed(() => {
+    const status = taskDetail.value?.status;
+    if (status === 'XINJIAN') {
+      return t('repair.repairInfoTitleDispatch');
+    }
+    if (status === 'DAIZHIXING') {
+      return t('repair.repairInfoTitlePendingExec');
+    }
+    if (status === 'YIZHIXING') {
+      return t('repair.repairInfoTitlePendingAccept');
+    }
+    if (status === 'YIYANSHOU') {
+      return t('repair.repairInfoTitleAccepted');
+    }
+    return t('repair.repairTaskAddTitle');
+  });
 
   const showLegacySave = computed(() => {
     if (noBtnFromRoute.value) return false;
@@ -96,12 +124,17 @@ export function useRepairInfoPage() {
     listTabKey.value = options?.tab ? decodeURIComponent(options.tab) : '';
     needWfFromRoute.value = options?.needWf === '1';
     noBtnFromRoute.value = options?.nobtn === '1';
+    activeTabKey.value = 'task';
     fetchDetail();
   }
 
   function refreshRepairInfoPage() {
     formApi.refreshFormSelections();
   }
+
+  const onTabChange = key => {
+    activeTabKey.value = key;
+  };
 
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
@@ -113,7 +146,6 @@ export function useRepairInfoPage() {
   };
 
   const persistTask = async () => {
-    // debugger;
     const payload = formApi.buildSavePayload();
     const res = await API.repair.updateRepairTask(taskId.value, payload);
     if (res?.status !== 'success') {
@@ -137,6 +169,37 @@ export function useRepairInfoPage() {
     return res;
   };
 
+  /** 派工确认：更新维修人 → update → 工作流（handlers=下一节点处理人） */
+  const runDispatchSubmit = async (button, users) => {
+    if (isSubmitting.value || !button || !workFlowDef.value) {
+      return;
+    }
+    formApi.applyMaintainerList(users);
+    isSubmitting.value = true;
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+    try {
+      await persistTask();
+      const userIds = (users || []).map(u => u.id).filter(Boolean);
+      await submitRepairWorkflow({
+        button,
+        handlers: userIds.length ? [{ userIds }] : undefined,
+      });
+      finishWorkflowSuccess(
+        button.operateName || t('repair.repairDispatchSuccess')
+      );
+    } catch (error) {
+      console.error('[维修任务详情] 派工失败:', error);
+      uni.showToast({
+        title:
+          error?.message || error?.msg || t('repair.repairTaskSavePending'),
+        icon: 'none',
+      });
+    } finally {
+      uni.hideLoading();
+      isSubmitting.value = false;
+    }
+  };
+
   const onWorkflowApprove = async button => {
     if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
@@ -144,16 +207,24 @@ export function useRepairInfoPage() {
     if (getWorkflowActionKind(button.operateVal) !== 'approve') {
       return;
     }
+
+    // 派工：先校验基础项，再弹出选择维修人（作为下一节点处理人）
+    if (isDispatchWorkflowButton(button)) {
+      if (!formApi.validateForm({ requireMaintainer: false })) {
+        return;
+      }
+      pendingDispatchButton.value = button;
+      dispatchPickerShow.value = true;
+      return;
+    }
+
     if (!formApi.validateForm()) {
       return;
     }
     isSubmitting.value = true;
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
-      if (
-        isDispatchWorkflowButton(button) ||
-        taskDetail.value?.status !== 'XINJIAN'
-      ) {
+      if (taskDetail.value?.status !== 'XINJIAN') {
         await persistTask();
       }
       await submitRepairWorkflow({ button });
@@ -171,6 +242,29 @@ export function useRepairInfoPage() {
       uni.hideLoading();
       isSubmitting.value = false;
     }
+  };
+
+  const onDispatchPickerClose = () => {
+    dispatchPickerShow.value = false;
+    pendingDispatchButton.value = null;
+  };
+
+  const onDispatchMaintainerConfirm = async users => {
+    const list = (users || []).filter(u => u && u.id);
+    if (!list.length) {
+      uni.showToast({
+        title: t('repair.repairTaskValidateMaintainer'),
+        icon: 'none',
+      });
+      return;
+    }
+    const button = pendingDispatchButton.value;
+    dispatchPickerShow.value = false;
+    pendingDispatchButton.value = null;
+    if (!button) {
+      return;
+    }
+    await runDispatchSubmit(button, list);
   };
 
   const onWorkflowRejectConfirm = async ({ button, comment }) => {
@@ -248,13 +342,20 @@ export function useRepairInfoPage() {
   return {
     formApi,
     pageLoading,
+    pageTitle,
+    activeTabKey,
+    taskId,
     showFooter,
     showWorkflowFooter,
     showLegacySave,
     workflowButtons,
+    dispatchPickerShow,
     initRepairInfoPage,
     refreshRepairInfoPage,
+    onTabChange,
     onWorkflowApprove,
+    onDispatchPickerClose,
+    onDispatchMaintainerConfirm,
     onWorkflowRejectConfirm,
     onWorkflowTransferConfirm,
     onSave,

@@ -14,7 +14,10 @@
         <text class="rpea-field-label">{{
           $t('repair.repairTaskMaintDesc')
         }}</text>
-        <repair-risk-control-entry @click="onRiskControl" />
+        <repair-risk-control-entry
+          :added="riskList.length > 0"
+          @click="onRiskControl"
+        />
       </view>
       <text class="rpea-field-value rpea-field-value--multiline">{{
         form.maintDesc || '—'
@@ -27,7 +30,7 @@
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
 import { usePendingExecFormInject } from '../composables/use-pending-exec-form-inject.js';
 
-const { form, onRiskControl } = usePendingExecFormInject();
+const { form, riskList, onRiskControl } = usePendingExecFormInject();
 </script>
 
 <style lang="scss" scoped>

@@ -23,7 +23,9 @@
         </view>
 
         <view v-if="hazardSectionExpanded" class="ar-section-body">
+          <!-- 未关联隐患单号时不展示该字段（对齐归档 disBugCode && data.id） -->
           <view
+            v-if="form.bugReportLabel"
             class="ar-field ar-field--select"
             hover-class="ar-field--hover"
             :hover-stay-time="100"
@@ -34,13 +36,33 @@
             }}</text>
             <view class="ar-field-right">
               <text
-                class="ar-field-placeholder"
-                :class="{
-                  'ar-field-value--filled': form.bugReportLabel,
-                  'ar-field-value--link': form.bugReportLabel,
-                }"
+                class="ar-field-placeholder ar-field-value--filled ar-field-value--link"
               >
-                {{ form.bugReportLabel || $t('common.pleaseSelect') }}
+                {{ form.bugReportLabel }}
+              </text>
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
+            </view>
+          </view>
+
+          <view
+            v-if="form.relatedPlanLabel"
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="onRelatedPlan"
+          >
+            <text class="ar-field-label">{{
+              $t('repair.repairTaskRelatedPlan')
+            }}</text>
+            <view class="ar-field-right">
+              <text
+                class="ar-field-placeholder ar-field-value--filled ar-field-value--link"
+              >
+                {{ form.relatedPlanLabel }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -60,7 +82,7 @@
             <view class="ar-field-value-wrap">
               <view
                 class="ar-field-select"
-                hover-class="ar-field--hover"
+                :hover-class="isLinkedRelatedData ? '' : 'ar-field--hover'"
                 :hover-stay-time="100"
                 @click="onSelectEquipment"
               >
@@ -75,6 +97,7 @@
                 </text>
               </view>
               <view
+                v-if="!isLinkedRelatedData"
                 class="ar-scan-btn"
                 hover-class="ar-scan-btn--hover"
                 :hover-stay-time="100"
@@ -93,7 +116,10 @@
                   $t('repair.repairTaskMaintDesc')
                 }}</text>
               </view>
-              <repair-risk-control-entry @click="onRiskControl" />
+              <repair-risk-control-entry
+                :added="riskList.length > 0"
+                @click="onRiskControl"
+              />
             </view>
             <textarea
               v-model="form.maintDesc"
@@ -456,6 +482,7 @@ import RepairRiskControlEntry from './repair-risk-control-entry.vue';
 
 const {
   form,
+  riskList,
   hazardSectionExpanded,
   repairSectionExpanded,
   maintItems,
@@ -476,9 +503,11 @@ const {
   specialtyPickerColumns,
   safetyLeaderDefaultUser,
   maintainerDefaultUsers,
+  isLinkedRelatedData,
   toggleHazardSection,
   toggleRepairSection,
   onSelectBugReport,
+  onRelatedPlan,
   onSelectEquipment,
   onScanEquipment,
   onRiskControl,

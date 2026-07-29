@@ -471,6 +471,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   return {
     form,
+    riskList,
     repairSectionExpanded,
     completionSectionExpanded,
     maintItems,
