@@ -421,8 +421,8 @@ export function useProductionPanelDetail() {
       setTimeout(() => {
         chartCards.value.forEach(card => {
           const chartRef = chartRefs.get(card.key);
-          if (!chartRef) return;
-          chartRef.init(echarts, chart => {
+          if (!chartRef || typeof chartRef.initChart !== 'function') return;
+          chartRef.initChart(echarts, chart => {
             chart.setOption(buildChartOption(card), true);
           });
         });
