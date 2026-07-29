@@ -35,15 +35,15 @@
 
         <view class="detail-grid">
           <view class="grid-item" v-for="(item, index) in peakValleyList" :key="index">
+            <text :class="['type-label', `type-label--${item.key}`]">{{ $t(item.labelKey) }}</text>
             <view class="metric-row">
               <text class="val-num">{{ formatNumber(item.kwh) }}</text>
               <text class="unit">kWh</text>
             </view>
             <view class="metric-row">
               <text class="val-num">{{ formatNumber(item.expense) }}</text>
-              <text class="unit">元</text>
+              <text class="unit">{{ $t('energy.unitYuan') }}</text>
             </view>
-            <image class="type-icon" :src="item.icon" mode="aspectFit" />
           </view>
         </view>
       </view>
@@ -66,7 +66,7 @@
               <text class="date-label">{{ item.date }}</text>
             </view>
             <view class="list-right">
-              <text class="amount-val">{{ formatNumber(item.amount) }}元</text>
+              <text class="amount-val">{{ formatNumber(item.amount) }}{{ $t('energy.unitYuan') }}</text>
               <text :class="['percent-tag', item.trend >= 0 ? 'up' : 'down']">
                 {{ item.trend >= 0 ? '+' : '' }}{{ formatTrendNumber(item.trend) }}
               </text>
@@ -107,10 +107,10 @@ const summaryData = reactive({
 })
 
 const peakValleyList = ref([
-  { label: t('energy.periodPeak'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/peak.svg' },
-  { label: t('energy.periodTip'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/tip.svg' },
-  { label: t('energy.periodValley'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/valley.svg' },
-  { label: t('energy.periodFlat'), kwh: 0, expense: 0, icon: '/static/image/energy-bill/flat.svg' }
+  { key: 'peak', labelKey: 'energy.periodPeak', kwh: 0, expense: 0 },
+  { key: 'tip', labelKey: 'energy.periodTip', kwh: 0, expense: 0 },
+  { key: 'valley', labelKey: 'energy.periodValley', kwh: 0, expense: 0 },
+  { key: 'flat', labelKey: 'energy.periodFlat', kwh: 0, expense: 0 }
 ])
 
 const dailyList = ref([])
@@ -147,10 +147,10 @@ const loadData = async () => {
       summaryData.totalExpense = data.totalExpense || 0
 
       peakValleyList.value = [
-        { label: t('energy.periodPeak'), kwh: data.ftotalKwh || 0, expense: data.ftotalExpense || 0, icon: '/static/image/energy-bill/peak.svg' },
-        { label: t('energy.periodTip'), kwh: data.jtotalKwh || 0, expense: data.jtotalExpense || 0, icon: '/static/image/energy-bill/tip.svg' },
-        { label: t('energy.periodValley'), kwh: data.gtotalKwh || 0, expense: data.gtotalExpense || 0, icon: '/static/image/energy-bill/valley.svg' },
-        { label: t('energy.periodFlat'), kwh: data.ptotalKwh || 0, expense: data.ptotalExpense || 0, icon: '/static/image/energy-bill/flat.svg' }
+        { key: 'peak', labelKey: 'energy.periodPeak', kwh: data.ftotalKwh || 0, expense: data.ftotalExpense || 0 },
+        { key: 'tip', labelKey: 'energy.periodTip', kwh: data.jtotalKwh || 0, expense: data.jtotalExpense || 0 },
+        { key: 'valley', labelKey: 'energy.periodValley', kwh: data.gtotalKwh || 0, expense: data.gtotalExpense || 0 },
+        { key: 'flat', labelKey: 'energy.periodFlat', kwh: data.ptotalKwh || 0, expense: data.ptotalExpense || 0 }
       ]
     }
 
@@ -196,28 +196,40 @@ const initChart = () => {
   const dates = rows.map(item => item.date)
 
   trendChartOption.value = {
-    grid: { top: 22, left: 0, right: 0, bottom: 10, containLabel: false },
+    legend: {
+      top: 0,
+      right: 0,
+      icon: 'circle',
+      itemWidth: 8,
+      itemHeight: 8,
+      textStyle: { color: '#666666', fontSize: 10 }
+    },
+    grid: { top: 34, left: 6, right: 12, bottom: 28, containLabel: true },
     xAxis: {
       type: 'category',
       data: dates,
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { show: false }
+      axisLabel: { show: true, color: '#8A8F99', fontSize: 10 }
     },
     yAxis: {
       type: 'value',
+      name: t('energy.unitYuan'),
+      nameTextStyle: { color: '#8A8F99', fontSize: 10, padding: [0, 0, 0, 6] },
       splitLine: { lineStyle: { type: 'dashed', color: '#E8E8E8' } },
-      axisLabel: { show: false }
+      axisLabel: { show: true, color: '#8A8F99', fontSize: 10 }
     },
     series: [
-      buildLineSeries(rows.map(item => item.peakExpense), '#287DFF', 'rgba(40, 125, 255, 0.14)'),
-      buildLineSeries(rows.map(item => item.tipExpense), '#FF7A21', 'rgba(255, 122, 33, 0.12)'),
-      buildLineSeries(rows.map(item => item.flatExpense), '#18C7C7', 'rgba(24, 199, 199, 0.12)')
+      buildLineSeries(t('energy.periodPeak'), rows.map(item => item.peakExpense), '#287DFF', 'rgba(40, 125, 255, 0.14)'),
+      buildLineSeries(t('energy.periodTip'), rows.map(item => item.tipExpense), '#FF7A21', 'rgba(255, 122, 33, 0.12)'),
+      buildLineSeries(t('energy.periodValley'), rows.map(item => item.valleyExpense), '#6C6CEA', 'rgba(108, 108, 234, 0.12)'),
+      buildLineSeries(t('energy.periodFlat'), rows.map(item => item.flatExpense), '#18C7C7', 'rgba(24, 199, 199, 0.12)')
     ]
   }
 }
 
-const buildLineSeries = (data, color, areaColor) => ({
+const buildLineSeries = (name, data, color, areaColor) => ({
+  name,
   data,
   type: 'line',
   smooth: true,
@@ -423,12 +435,35 @@ onLoad((options = {}) => {
   box-sizing: border-box;
 }
 
-.type-icon {
+.type-label {
   position: absolute;
-  top: 16rpx;
+  top: 14rpx;
   right: 16rpx;
-  width: 36rpx;
-  height: 36rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  line-height: 32rpx;
+
+  &--peak {
+    color: #F26666;
+    background: #FBD4D4;
+  }
+
+  &--tip {
+    color: #FF862C;
+    background: #FFE1CB;
+  }
+
+  &--valley {
+    color: #6C6CEA;
+    background: #D6D6F9;
+  }
+
+  &--flat {
+    color: #598BFC;
+    background: #D1E0FF;
+  }
 }
 
 .metric-row {

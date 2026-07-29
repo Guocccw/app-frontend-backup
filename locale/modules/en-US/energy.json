@@ -40,7 +40,7 @@
   "energy.compareDetailYoy": "YoY",
   "energy.compareDetailDayTrend": "Daily Benchmarking Trend",
   "energy.compareDetailMonthTrend": "Monthly Benchmarking Trend",
-  "energy.compareTitle": "Energy Benchmarking",
+  "energy.compareTitle": "Energy Efficiency Benchmarking",
   "energy.compareIndicatorNotFound": "Indicator ID not found",
   "energy.compareInvalidDate": "Invalid date selection",
   "energy.compareSelectTemplate": "Please select template",

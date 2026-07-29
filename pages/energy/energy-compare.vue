@@ -612,7 +612,6 @@ onLoad(async () => {
 .tab-item.active {
   background: #1677FF;
   color: #FFF;
-  font-weight: 600;
 }
 
 .line-selector {
