@@ -2,18 +2,34 @@ import { $t } from '@/locale';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { mapRiskListFromDetail } from './risk-control-nav.js';
 import {
-  formatEquipmentLabel,
-  getInOutLabel,
-  getMajorLabel,
-} from './repair-pending-exec-form.js';
+  ENTRUST_TYPE_LABEL,
+  MAJOR_LABEL,
+} from './repair-pending-exec-constants.js';
 import { formatDisplayDatetime } from './repair-list-format.js';
 
-export {
-  formatEquipmentLabel,
-  getInOutLabel,
-  getMajorLabel,
-  formatDisplayDatetime,
+/** 避免与 repair-pending-exec-form 循环依赖，本地实现标签映射 */
+export const formatEquipmentLabel = equipment => {
+  if (!equipment) {
+    return '';
+  }
+  const code = equipment.code || '';
+  const name = equipment.name || '';
+  if (code && name) {
+    return `【${code}】${name}`;
+  }
+  return code || name || '';
 };
+
+export const getInOutLabel = value => ENTRUST_TYPE_LABEL[value] || '';
+
+export const getMajorLabel = value => {
+  if (!value) {
+    return $t('repair.repairTaskSpecialtyAny');
+  }
+  return MAJOR_LABEL[value] || value;
+};
+
+export { formatDisplayDatetime };
 
 export function createEmptyAcceptForm() {
   return {
@@ -31,6 +47,8 @@ export function createEmptyAcceptForm() {
     planEndTime: '',
     completeDesc: '',
     acceptDesc: '',
+    /** 验收结论：QUALIFIED / UNQUALIFIED，弹框选择后写入 */
+    checkConclusion: 'QUALIFIED',
     acceptImages: [],
     audioPath: '',
     audioDuration: '',
@@ -152,7 +170,8 @@ export function mapDetailToAcceptState(data) {
   form.planEndTime = times.end;
 
   form.completeDesc = data.completeDesc || '';
-  form.acceptDesc = data.checkSuggestion || '';
+  form.acceptDesc = '';
+  form.checkConclusion = 'QUALIFIED';
   form.acceptImages = [];
 
   const completionAtt = parseCompletionAttachments(data.attachmentPackage);
@@ -212,6 +231,7 @@ export function validateAcceptForm(form) {
 export function buildAcceptSubmitPayload(taskDetail, form, attachmentPackage) {
   const base = taskDetail ? { ...taskDetail } : {};
   base.checkSuggestion = String(form.acceptDesc || '').trim();
+  base.checkConclusion = form.checkConclusion || 'QUALIFIED';
   base.acceptanceAttachmentPackage = attachmentPackage || {
     id: base.acceptanceAttachmentPackage?.id ?? null,
     orgId: base.orgId || null,

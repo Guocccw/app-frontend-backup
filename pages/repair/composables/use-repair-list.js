@@ -292,6 +292,13 @@ export function useRepairList(orgId, batchCtx) {
       });
       return;
     }
+    // 已验收：与归档一致，走验收详情只读（展示验收记录，无验收按钮）
+    if (status === 'YIYANSHOU') {
+      uni.navigateTo({
+        url: `/pages/repair/repair-pending-acceptance?${query}`,
+      });
+      return;
+    }
     uni.navigateTo({
       url: `/pages/repair/repair-info?${query}`,
       fail: () => {

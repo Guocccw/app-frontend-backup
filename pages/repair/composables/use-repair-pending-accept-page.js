@@ -9,9 +9,9 @@ import {
   getWorkflowActionKind,
   getWorkflowButtons,
   loadRepairTaskWorkflowDef,
-  shouldShowRepairWorkflowFooter,
 } from '../utils/repair-workflow.js';
-
+import { canShowRepairAcceptAction } from '../utils/repair-accept-auth.js';
+import { getCurrentAccountId } from '../utils/repair-task-transfer.js';
 import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
 
 /** 待验收页：详情加载、工作流与验收提交 */
@@ -31,13 +31,57 @@ export function useRepairPendingAcceptPage() {
   const workFlowDef = ref(null);
   const pageLoading = ref(true);
   const isSubmitting = ref(false);
+  const acceptCheckPopupShow = ref(false);
+  const pendingAcceptButton = ref(null);
 
   const formApi = useRepairPendingAcceptForm(taskDetail, orgId);
 
-  const workflowButtons = computed(() => getWorkflowButtons(workFlowDef.value));
+  /** 已验收：只读详情，隐藏验收操作 */
+  const isAcceptedReadonly = computed(
+    () => taskDetail.value?.status === 'YIYANSHOU'
+  );
 
-  const showWorkflowFooter = computed(() =>
-    shouldShowRepairWorkflowFooter(workFlowDef.value)
+  const pageTitle = computed(() => {
+    if (isAcceptedReadonly.value) {
+      return t('repair.repairInfoTitleAccepted');
+    }
+    return t('repair.repairPendingAcceptTitle');
+  });
+
+  const currentAccountId = computed(() =>
+    getCurrentAccountId(userStore.userInfo || {})
+  );
+
+  /** 是否可展示「验收完成」（含验收权限校验，对齐归档 showCheckBtn） */
+  const canShowAcceptAction = computed(() =>
+    canShowRepairAcceptAction(taskDetail.value, currentAccountId.value)
+  );
+
+  /** 原始工作流按钮 */
+  const rawWorkflowButtons = computed(() =>
+    getWorkflowButtons(workFlowDef.value)
+  );
+
+  /**
+   * 底部按钮：已验收全部隐藏；
+   * 无验收权限 / 结论已合格时隐藏同意类（验收完成）
+   */
+  const workflowButtons = computed(() => {
+    if (isAcceptedReadonly.value) {
+      return [];
+    }
+    const buttons = rawWorkflowButtons.value || [];
+    if (canShowAcceptAction.value) {
+      return buttons;
+    }
+    return buttons.filter(
+      btn => getWorkflowActionKind(btn?.operateVal) !== 'approve'
+    );
+  });
+
+  const showWorkflowFooter = computed(
+    () =>
+      !isAcceptedReadonly.value && (workflowButtons.value || []).length > 0
   );
 
   const fetchDetail = async () => {
@@ -95,12 +139,13 @@ export function useRepairPendingAcceptPage() {
   /** 提交验收记录（与旧版 submitCheck 一致），再驱动工作流 */
   const submitAcceptanceRecord = async payload => {
     const userInfo = userStore.userInfo || {};
+    const accountId = getCurrentAccountId(userInfo);
     const checkData = {
       orgId: orgId.value || payload.orgId,
       orgUuid: userInfo.orgUuid || userInfo.orgUnit?.uuid || '',
-      checkAccount: { id: userInfo.userId || userInfo.id },
+      checkAccount: { id: accountId },
       checkSuggestion: payload.checkSuggestion || '',
-      checkConclusion: 'QUALIFIED',
+      checkConclusion: payload.checkConclusion || 'QUALIFIED',
       attachmentPackage: payload.acceptanceAttachmentPackage || {
         id: null,
         orgId: orgId.value,
@@ -129,6 +174,7 @@ export function useRepairPendingAcceptPage() {
     return res;
   };
 
+  /** 点击验收完成：先弹出验收结论弹框（对齐归档/用例） */
   const onWorkflowApprove = async button => {
     if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
@@ -136,8 +182,32 @@ export function useRepairPendingAcceptPage() {
     if (getWorkflowActionKind(button.operateVal) !== 'approve') {
       return;
     }
-    const payload = formApi.handleSubmitAudit();
-    if (payload === false || payload == null) {
+    if (!canShowAcceptAction.value) {
+      uni.showToast({
+        title: t('repair.repairAcceptCheckNotAllowed'),
+        icon: 'none',
+      });
+      return;
+    }
+    pendingAcceptButton.value = button;
+    formApi.resetAcceptDraft();
+    acceptCheckPopupShow.value = true;
+  };
+
+  const onCloseAcceptCheckPopup = () => {
+    acceptCheckPopupShow.value = false;
+    pendingAcceptButton.value = null;
+  };
+
+  /** 弹框确定：上传附件 → create taskCheck → 提交流程 */
+  const onConfirmAcceptCheck = async ({ checkConclusion, checkSuggestion }) => {
+    const button = pendingAcceptButton.value;
+    if (!button || isSubmitting.value) {
+      return;
+    }
+    formApi.form.acceptDesc = checkSuggestion;
+    formApi.form.checkConclusion = checkConclusion || 'QUALIFIED';
+    if (!formApi.validateBeforeSubmit()) {
       return;
     }
     isSubmitting.value = true;
@@ -159,6 +229,7 @@ export function useRepairPendingAcceptPage() {
       const submitPayload = formApi.buildSubmitPayload();
       await submitAcceptanceRecord(submitPayload);
       await submitRepairWorkflow({ button, task: submitPayload });
+      onCloseAcceptCheckPopup();
       finishWorkflowSuccess(
         button.operateName || t('repair.repairPendingAcceptSuccess')
       );
@@ -228,10 +299,16 @@ export function useRepairPendingAcceptPage() {
   return {
     formApi,
     pageLoading,
+    pageTitle,
+    isAcceptedReadonly,
+    canShowAcceptAction,
     showWorkflowFooter,
     workflowButtons,
+    acceptCheckPopupShow,
     initRepairPendingAcceptancePage,
     onWorkflowApprove,
+    onCloseAcceptCheckPopup,
+    onConfirmAcceptCheck,
     onWorkflowRejectConfirm,
     onWorkflowTransferConfirm,
   };

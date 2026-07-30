@@ -1,7 +1,7 @@
 <template>
   <view class="rpa-page" :class="{ 'rpa-page--footer': showWorkflowFooter }">
     <custom-nav-bar
-      :title="$t('repair.repairPendingAcceptTitle')"
+      :title="pageTitle"
       :show-back="true"
       :bg-color="REPAIR_THEME.navBg"
       :blur="false"
@@ -14,8 +14,8 @@
     <repair-pending-accept-audit-panel v-else />
 
     <repair-workflow-footer
-      v-if="!pageLoading"
-      :workflow-buttons="workflowButtons"
+      v-if="!pageLoading && showWorkflowFooter"
+      :workflow-buttons="workflowButtons || []"
       @workflow-click="onWorkflowApprove"
       @reject-confirm="onWorkflowRejectConfirm"
       @transfer-confirm="onWorkflowTransferConfirm"
@@ -31,10 +31,19 @@ import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import { useRepairPendingAcceptPage } from './composables/use-repair-pending-accept-page.js';
 
 const pageApi = useRepairPendingAcceptPage();
+// 弹框状态挂在 form 上下文上，供 audit-popups inject
+Object.assign(pageApi.formApi, {
+  acceptCheckPopupShow: pageApi.acceptCheckPopupShow,
+  onCloseAcceptCheckPopup: pageApi.onCloseAcceptCheckPopup,
+  onConfirmAcceptCheck: pageApi.onConfirmAcceptCheck,
+  isAcceptedReadonly: pageApi.isAcceptedReadonly,
+  canShowAcceptAction: pageApi.canShowAcceptAction,
+});
 provide('pendingAcceptForm', pageApi.formApi);
 
 const {
   pageLoading,
+  pageTitle,
   showWorkflowFooter,
   workflowButtons,
   initRepairPendingAcceptancePage,

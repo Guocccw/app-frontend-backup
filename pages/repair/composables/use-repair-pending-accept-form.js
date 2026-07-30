@@ -13,6 +13,7 @@ import {
   buildAcceptSubmitPayload,
   formatWorkHour,
 } from '../utils/repair-pending-accept-form.js';
+import { mapTaskCheckListForDisplay } from '../utils/repair-check-record.js';
 import {
   buildAttachmentPackage,
   uploadBugReportMedia,
@@ -49,8 +50,15 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
 
   const form = reactive(createEmptyAcceptForm());
 
+  /** 已有验收记录（对齐归档 taskCheckList → eqtrepaircheckdetail） */
+  const checkRecordList = computed(() =>
+    mapTaskCheckListForDisplay(taskDetail.value?.taskCheckList)
+  );
+
   const maintItemCountText = computed(() =>
-    t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
+    t('repair.repairTaskMaintItemAdded', {
+      count: (maintItems.value || []).length,
+    })
   );
 
   const syncFormAudio = item => {
@@ -65,20 +73,45 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
     form.audioDuration = '';
   };
 
+  /** 打开验收弹框前清空草稿，避免沿用上次内容 */
+  const resetAcceptDraft = () => {
+    form.acceptDesc = '';
+    form.checkConclusion = 'QUALIFIED';
+    form.acceptImages = [];
+    clearFormAudio();
+    isAcceptAudioPlaying.value = false;
+  };
+
   const getFormAudioAttachment = () => audioItem.value?.attachment || null;
 
   const applyDetailToForm = data => {
-    const state = mapDetailToAcceptState(data);
-    Object.assign(form, state.form);
-    maintItems.value = state.maintItems;
-    manHourList.value = state.manHourList;
-    riskList.value = state.riskList;
-    completionImages.value = state.completionImages;
-    completionAudioUrl.value = state.completionAudioUrl;
-    completionAudioDuration.value = state.completionAudioDuration;
-    acceptanceAttachmentPackageId.value =
-      data?.acceptanceAttachmentPackage?.id ?? null;
-    clearFormAudio();
+    try {
+      const state = mapDetailToAcceptState(data);
+      Object.assign(form, state.form);
+      // 接口偶发 null，统一兜底数组，避免模板 .length 读错
+      maintItems.value = state.maintItems || [];
+      manHourList.value = state.manHourList || [];
+      riskList.value = state.riskList || [];
+      completionImages.value = state.completionImages || [];
+      completionAudioUrl.value = state.completionAudioUrl || '';
+      completionAudioDuration.value = state.completionAudioDuration || '';
+      acceptanceAttachmentPackageId.value =
+        data?.acceptanceAttachmentPackage?.id ?? null;
+      if (!Array.isArray(form.acceptImages)) {
+        form.acceptImages = [];
+      }
+      clearFormAudio();
+    } catch (error) {
+      console.error('[维修任务待验收] 详情映射失败:', error);
+      maintItems.value = [];
+      manHourList.value = [];
+      riskList.value = [];
+      completionImages.value = [];
+      completionAudioUrl.value = '';
+      completionAudioDuration.value = '';
+      form.acceptImages = [];
+      clearFormAudio();
+    }
   };
 
   watch(
@@ -326,6 +359,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
   return {
     form,
     riskList,
+    checkRecordList,
     audioBarHeights,
     isCompletionAudioPlaying,
     isAcceptAudioPlaying,
@@ -357,6 +391,8 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
     onPreviewAcceptImage,
     uploadFormAttachments,
     buildSubmitPayload,
+    validateBeforeSubmit,
     handleSubmitAudit,
+    resetAcceptDraft,
   };
 }
