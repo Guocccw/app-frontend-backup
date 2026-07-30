@@ -205,8 +205,28 @@ const navigateBugReport = (bizData, activeTab) => {
   openUrl(`/pages/hidden-danger-manage/hidden-danger-information?id=${id}&status=${status}${extra}`);
 };
 
-const navigateHiddenDangerMgt = async () => {
-  uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' });
+const navigateHiddenDangerMgt = async (bizData, activeTab) => {
+  const id = bizData?.id || '';
+  const status = String(bizData?.status || '').toUpperCase();
+  const isWaitForMe = activeTab === 'waitForMeNum';
+
+  if (status === 'ESTABLISH' || status === 'GOBACK') {
+    openUrl(`/pages/hidden-danger-manage/add-hidden-danger?id=${id}`);
+    return;
+  }
+
+  if (isWaitForMe) {
+    if (status === 'PREAUDIT' || status === 'AUDIT') {
+      openUrl(`/pages/hidden-danger-manage/hidden-danger-review?id=${id}&needWf=1`);
+      return;
+    }
+    if (status === 'REVIEWED' || status === 'COMPLETE') {
+      openUrl(`/pages/hidden-danger-manage/hidden-danger-processing?id=${id}&needWf=1`);
+      return;
+    }
+  }
+
+  openUrl(`/pages/hidden-danger-manage/hidden-danger-information?id=${id}`);
 };
 
 const navigateByBusiness = async (bizData, activeTab) => {
@@ -219,7 +239,7 @@ const navigateByBusiness = async (bizData, activeTab) => {
     return;
   }
   if (bizData?.businessKey === 'hiddenDangerMgt') {
-    await navigateHiddenDangerMgt(bizData);
+    await navigateHiddenDangerMgt(bizData, activeTab);
     return;
   }
   uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' });
@@ -281,6 +301,11 @@ const handleCardClick = async (item) => {
       bizData = {
         ...getResponseData(await API.todo.getBugDetail(wfData.id)),
         businessKey: 'bugReport',
+      };
+    } else if (wfData.businessKey === 'hiddenDangerMgt') {
+      bizData = {
+        ...getResponseData(await API.todo.getHiDangerDetail(wfData.id)),
+        businessKey: 'hiddenDangerMgt',
       };
     }
     await navigateByBusiness(bizData, tabs.value[currentTab.value]?.wfKey);
