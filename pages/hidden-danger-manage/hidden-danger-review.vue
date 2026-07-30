@@ -14,11 +14,17 @@
       @change="onTabChange"
     />
 
-    <hidden-danger-review-form-panel v-if="activeTabKey === 'detail'" />
+    <!-- 主滚动区外包一层，避免低版本安卓上自定义组件/flex 子项高度坍缩导致大片空白 -->
+    <view class="hdr-main">
+      <hidden-danger-review-form-panel
+        v-if="activeTabKey === 'detail'"
+        class="hdr-main-panel"
+      />
 
-    <scroll-view v-else class="hdr-scroll" scroll-y :show-scrollbar="false">
-      <hidden-danger-progress :record-id="recordId" />
-    </scroll-view>
+      <scroll-view v-else class="hdr-scroll" scroll-y :show-scrollbar="false">
+        <hidden-danger-progress :record-id="recordId" />
+      </scroll-view>
+    </view>
 
     <hidden-danger-review-footer
       v-if="showFooter"
@@ -151,14 +157,43 @@ export default {
 .hdr-page {
   display: flex;
   flex-direction: column;
+  /* 定高才能让子项 flex:1 + height:0 正确占满剩余区；仅 min-height 在低版本安卓易算错 */
+  height: 100vh;
   min-height: 100vh;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .hdr-page--footer {
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
+/* 主内容区：包住表单/进度，避免自定义组件根节点在旧 WebView 上不吃 flex */
+.hdr-main {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hdr-main-panel {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  width: 100%;
+}
+
 @import './utils/hidden-danger-processing-shared.scss';
+
+/* 与 repair.vue 同因：u-popup 默认 flex:1，在页面 flex 列中会挤占列表剩余高度（低版本安卓更明显） */
+:deep(.u-popup),
+:deep(.u-datetime-picker),
+:deep(.u-picker) {
+  flex: none !important;
+  height: 0;
+  overflow: visible;
+}
 </style>

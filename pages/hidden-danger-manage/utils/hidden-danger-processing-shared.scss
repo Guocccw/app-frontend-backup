@@ -44,8 +44,10 @@
 
 .hdr-scroll {
   flex: 1;
-  height: 0;
+  /* 低版本安卓 WebView：相对父级定高比单独 height:0 更稳 */
+  height: 100%;
   min-height: 0;
+  width: 100%;
   box-sizing: border-box;
 }
 

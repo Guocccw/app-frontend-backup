@@ -20,11 +20,16 @@
       @change="activeTabKey = $event"
     />
 
-    <hidden-danger-info-detail-panel v-if="activeTabKey === 'detail'" />
+    <view class="hdi-main">
+      <hidden-danger-info-detail-panel
+        v-if="activeTabKey === 'detail'"
+        class="hdi-main-panel"
+      />
 
-    <scroll-view v-else class="hdi-scroll" scroll-y :show-scrollbar="false">
-      <hidden-danger-progress :record-id="recordId" />
-    </scroll-view>
+      <scroll-view v-else class="hdi-scroll" scroll-y :show-scrollbar="false">
+        <hidden-danger-progress :record-id="recordId" />
+      </scroll-view>
+    </view>
 
     <hidden-danger-info-footer
       v-if="showFooter"
@@ -113,13 +118,31 @@ export default {
 .hdi-page {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   min-height: 100vh;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .hdi-page--footer {
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+
+.hdi-main {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.hdi-main-panel {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  width: 100%;
 }
 
 /* 待审核/已验收：右侧内容左对齐，与设计稿一致 */
@@ -152,5 +175,14 @@ export default {
 }
 
 @import './utils/hidden-danger-info-shared.scss';
+
+/* 低版本安卓：u-popup 默认 flex:1 会挤占主内容区 */
+:deep(.u-popup),
+:deep(.u-datetime-picker),
+:deep(.u-picker) {
+  flex: none !important;
+  height: 0;
+  overflow: visible;
+}
 </style>
 
