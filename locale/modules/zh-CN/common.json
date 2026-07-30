@@ -176,5 +176,11 @@
   "common.normal": "正常",
   "common.abnormal": "异常",
   "common.unknown": "未知",
-  "common.cockpitEquipment": "设备管理驾驶舱"
+  "common.cockpitEquipment": "设备管理驾驶舱",
+  "common.attachmentOpenFail": "无法打开附件",
+  "common.attachmentVideoOpenFail": "无法打开视频",
+  "common.attachmentPreviewUnsupported": "暂不支持预览",
+  "common.attachmentDownloading": "下载中...",
+  "common.attachmentDownloadSuccess": "下载成功",
+  "common.attachmentDownloadFail": "下载失败"
 }

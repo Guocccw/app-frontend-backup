@@ -17,8 +17,8 @@ export const NATIVE_COCKPIT_ROUTES = {
   [NATIVE_COCKPIT_IDS.composite]: NATIVE_COCKPIT_TAB_ROUTE,
   [NATIVE_COCKPIT_IDS.energy]: '/pages/cockpit/cockpit-energy',
   [NATIVE_COCKPIT_IDS.environmental]: '/pages/cockpit/cockpit-environmental',
-  [NATIVE_COCKPIT_IDS.equipment]: '/pages/device-ledger/equipment-cockpit',
-  [NATIVE_COCKPIT_IDS.safety]: '/pages/safe-cockpit/safe-cockpit',
+  [NATIVE_COCKPIT_IDS.equipment]: '/pages/cockpit/cockpit-equipment',
+  [NATIVE_COCKPIT_IDS.safety]: '/pages/cockpit/cockpit-safe',
   [NATIVE_COCKPIT_IDS.quality]: NATIVE_COCKPIT_TAB_ROUTE,
 };
 

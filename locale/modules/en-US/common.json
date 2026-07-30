@@ -176,5 +176,11 @@
   "common.normal": "Normal",
   "common.abnormal": "Abnormal",
   "common.unknown": "Unknown",
-  "common.cockpitEquipment": "Equipment Management Cockpit"
+  "common.cockpitEquipment": "Equipment Management Cockpit",
+  "common.attachmentOpenFail": "Unable to open attachment",
+  "common.attachmentVideoOpenFail": "Unable to open video",
+  "common.attachmentPreviewUnsupported": "Preview not supported",
+  "common.attachmentDownloading": "Downloading...",
+  "common.attachmentDownloadSuccess": "Downloaded",
+  "common.attachmentDownloadFail": "Download failed"
 }

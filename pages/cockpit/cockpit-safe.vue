@@ -6,7 +6,7 @@
 import {
   NATIVE_COCKPIT_IDS,
   redirectToCockpitTab,
-} from '@/pages/cockpit/utils/cockpit-native-routes.js';
+} from './utils/cockpit-native-routes.js';
 
 onLoad(() => {
   redirectToCockpitTab(NATIVE_COCKPIT_IDS.safety);

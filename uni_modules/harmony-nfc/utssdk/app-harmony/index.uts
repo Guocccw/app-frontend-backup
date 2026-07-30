@@ -1,0 +1,183 @@
+/**
+ * 鸿蒙 NFC 前台读卡：对齐 Android App.vue 中 NfcAdapter.enableForegroundDispatch + EXTRA_ID。
+ * 使用 tag.on('readerMode')：App 在前台时优先收卡，避免系统弹「选择应用」。
+ * 仅读 TagInfo.uid → 大写 HEX，与安卓 __bytesToHex 一致，供 RFID 绑定。
+ * 权限：ohos.permission.NFC_TAG（本插件 module.json5；主工程 harmony-configs 亦需合并）。
+ */
+import { tag, nfcController } from '@kit.ConnectivityKit'
+import { common, Want, bundleManager } from '@kit.AbilityKit'
+import { BusinessError } from '@kit.BasicServicesKit'
+
+const LOG_PREFIX = '[harmony-nfc]'
+const HEX_CHARS = '0123456789ABCDEF'
+
+let __readerRegistered = false
+let __elementName: bundleManager.ElementName | null = null
+let __jsCallback: ((tagId: string) => void) | null = null
+
+/**
+ * 对齐安卓 __bytesToHex：每字节两位大写十六进制、无分隔符
+ */
+function uidToHex(uid: number[]): string {
+	let out = ''
+	for (let i = 0; i < uid.length; i++) {
+		const v = uid[i] & 0xff
+		const hi = (v >>> 4) & 0x0f
+		const lo = v & 0x0f
+		out += HEX_CHARS.substring(hi, hi + 1)
+		out += HEX_CHARS.substring(lo, lo + 1)
+	}
+	return out
+}
+
+function resolveElementName(): bundleManager.ElementName | null {
+	try {
+		const ctx = getContext() as common.UIAbilityContext
+		const abilityName =
+			ctx.abilityInfo.name != null && ctx.abilityInfo.name.length > 0
+				? ctx.abilityInfo.name
+				: 'EntryAbility'
+		const element: bundleManager.ElementName = {
+			bundleName: ctx.abilityInfo.bundleName,
+			abilityName: abilityName,
+			moduleName: ctx.abilityInfo.moduleName
+		}
+		return element
+	} catch (e) {
+		console.warn(LOG_PREFIX, 'resolveElementName fail', e)
+		return null
+	}
+}
+
+function onReaderMode(err: BusinessError, tagInfo: tag.TagInfo): void {
+	if (err != null) {
+		console.warn(LOG_PREFIX, 'readerMode err', err.code, err.message)
+		return
+	}
+	if (tagInfo == null || tagInfo.uid == null || tagInfo.uid.length <= 0) {
+		console.warn(LOG_PREFIX, 'readerMode empty uid')
+		return
+	}
+	const tagId = uidToHex(tagInfo.uid)
+	console.info(LOG_PREFIX, 'tag uid', tagId)
+	if (__jsCallback != null) {
+		__jsCallback(tagId)
+	}
+}
+
+/**
+ * 查询设备是否支持 NFC、系统开关是否打开（对齐安卓 NfcAdapter.getDefaultAdapter + isEnabled）
+ * supported：优先 canIUse(NFC.Core / NFC.Tag)；isNfcAvailable 自 API9 起已废弃，仅作兜底
+ */
+export function getNfcStatus(): UTSJSONObject {
+	const result: UTSJSONObject = {
+		supported: false,
+		enabled: false
+	}
+	try {
+		let supported = false
+		try {
+			supported =
+				canIUse('SystemCapability.Communication.NFC.Core') ||
+				canIUse('SystemCapability.Communication.NFC.Tag')
+		} catch (eCap) {
+			supported = false
+		}
+		// 旧机或 canIUse 不可用时，回退 isNfcAvailable（已废弃但仍常见）
+		if (!supported) {
+			try {
+				supported = nfcController.isNfcAvailable()
+			} catch (eAvail) {
+				supported = false
+			}
+		}
+		result['supported'] = supported
+		if (supported) {
+			result['enabled'] = nfcController.isNfcOpen()
+		}
+	} catch (e) {
+		console.warn(LOG_PREFIX, 'getNfcStatus fail', e)
+		result['supported'] = false
+		result['enabled'] = false
+	}
+	return result
+}
+
+/**
+ * 引导用户打开系统 NFC 设置（三方应用无 MANAGE_SECURE_SETTINGS，不可直接 enableNfc）
+ * 官方社区写法：华为设置 MainAbility + uri nfc_settings
+ */
+export function openNfcSettings(): void {
+	try {
+		const ctx = getContext() as common.UIAbilityContext
+		const want: Want = {
+			bundleName: 'com.huawei.hmos.settings',
+			abilityName: 'com.huawei.hmos.settings.MainAbility',
+			uri: 'nfc_settings'
+		}
+		ctx.startAbility(want)
+	} catch (err) {
+		const e = err as BusinessError
+		console.warn(LOG_PREFIX, 'openNfcSettings fail', e.code, e.message)
+		try {
+			const ctx = getContext() as common.UIAbilityContext
+			const fallback: Want = {
+				action: 'ohos.want.action.viewData',
+				uri: 'settings://nfc'
+			}
+			ctx.startAbility(fallback)
+		} catch (e2) {
+			console.warn(LOG_PREFIX, 'openNfcSettings fallback fail', e2)
+		}
+	}
+}
+
+/**
+ * App 进入前台时启用读卡（对齐 enableForegroundDispatch）
+ * @param callback 贴卡成功后回传 HEX UID；业务侧再 uni.$emit('nfc-tag')
+ */
+export function startNfcForegroundRead(callback: (tagId: string) => void): void {
+	__jsCallback = callback
+	if (__readerRegistered) {
+		return
+	}
+	const element = resolveElementName()
+	if (element == null) {
+		console.warn(LOG_PREFIX, 'startNfcForegroundRead: no ElementName')
+		return
+	}
+	__elementName = element
+	// 与安卓 tech list 覆盖面接近：A/B/F/V
+	const discTech: number[] = [tag.NFC_A, tag.NFC_B, tag.NFC_F, tag.NFC_V]
+	try {
+		tag.on('readerMode', element, discTech, onReaderMode)
+		__readerRegistered = true
+		console.info(LOG_PREFIX, 'readerMode on')
+	} catch (err) {
+		const e = err as BusinessError
+		console.error(LOG_PREFIX, 'tag.on readerMode fail', e.code, e.message)
+		__readerRegistered = false
+		__elementName = null
+	}
+}
+
+/**
+ * App 退到后台时关闭读卡（对齐 disableForegroundDispatch）
+ */
+export function stopNfcForegroundRead(): void {
+	__jsCallback = null
+	if (!__readerRegistered || __elementName == null) {
+		__readerRegistered = false
+		__elementName = null
+		return
+	}
+	try {
+		tag.off('readerMode', __elementName, onReaderMode)
+		console.info(LOG_PREFIX, 'readerMode off')
+	} catch (err) {
+		const e = err as BusinessError
+		console.warn(LOG_PREFIX, 'tag.off readerMode fail', e.code, e.message)
+	}
+	__readerRegistered = false
+	__elementName = null
+}

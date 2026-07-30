@@ -608,11 +608,5 @@
   "device.detail.opRepairType": "维护类型",
   "device.detail.opRepairExecutor": "执行人",
   "device.detail.opRepairEndTime": "执行时间",
-  "device.detail.opRepairDesc": "维修说明",
-  "device.detail.docOpenFail": "无法打开文档",
-  "device.detail.videoOpenFail": "无法打开视频",
-  "device.detail.docPreviewUnsupported": "暂不支持预览",
-  "device.detail.docDownloading": "下载中...",
-  "device.detail.docDownloadSuccess": "下载成功",
-  "device.detail.docDownloadFail": "下载失败"
+  "device.detail.opRepairDesc": "维修说明"
 }

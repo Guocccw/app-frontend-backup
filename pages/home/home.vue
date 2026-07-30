@@ -104,6 +104,48 @@ const FIXED_HOME_REPORT_LIST = [
     icon: '/static/image/home-report/report-5.png',
     url: '',
   },
+  {
+    key: 'plant-electricity-report',
+    labelKey: 'system.plantElectricityReportTitle',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/plant-electricity-report',
+  },
+  {
+    key: 'peak-valley-electricity-report',
+    labelKey: 'system.peakValleyElectricityReportTitle',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/peak-valley-electricity-report',
+  },
+  {
+    key: 'incoming-quality-report',
+    labelKey: 'system.incomingQualityReportTitle',
+    icon: '/static/image/home-report/report-4.png',
+    nativePath: '/pages/report/incoming-quality-report',
+  },
+  {
+    key: 'production-quality-report',
+    labelKey: 'system.productionQualityReportTitle',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/production-quality-report',
+  },
+  {
+    key: 'outgoing-quality-report',
+    labelKey: 'system.outgoingQualityReportTitle',
+    icon: '/static/image/home-report/report-4.png',
+    nativePath: '/pages/report/outgoing-quality-report',
+  },
+  {
+    key: 'factory-daily-report',
+    labelKey: 'system.homeReportFactoryDaily',
+    icon: '/static/image/home-report/report-5.png', // 临时复用，后面可换
+    nativePath: '/pages/report/factory-daily-report',
+  },
+   {
+    key: 'raw-material-report',
+    labelKey: 'system.homeReportRawMaterial',
+    icon: '/static/image/home-report/report-5.png', // 先复用，有图再换
+    nativePath: '/pages/report/raw-material-report',
+  },
 ];
 
 const mapHomeReportItems = () =>
@@ -260,6 +302,12 @@ const onFeatureItemClick = item => {
 };
 
 const onReportItemClick = item => {
+  if (item?.nativePath) {
+    uni.navigateTo({
+      url: item.nativePath,
+    });
+    return;
+  }
   if (item?.rootMenuNo) {
     uni.navigateTo({
       url: `/pages/report/report-menu?key=${encodeURIComponent(item.key || '')}&title=${encodeURIComponent(item.reportTitle || item.label || t('system.reportMenuFallbackTitle'))}&rootMenuNo=${encodeURIComponent(item.rootMenuNo)}`,

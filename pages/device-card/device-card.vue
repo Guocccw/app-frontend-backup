@@ -124,6 +124,7 @@
 const { t } = useI18n();
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { userInfoStore } from '@/stores/user.js';
 // 数据状态
 const loading = ref(false);
 const breadcrumbs = ref([]);
@@ -141,6 +142,8 @@ const showFilterPopup = ref(false);
 const fullTreeData = ref(null);
 const treeNodeMap = ref(new Map()); // 节点ID -> 节点数据的映射
 
+const userStore = userInfoStore();
+
 // 防抖定时器
 let searchTimer = null;
 
@@ -149,13 +152,14 @@ onLoad(() => {
   initPage();
 });
 
+const orgId = computed(
+  () => userStore.userInfo?.currentOrgId || userStore.userInfo?.orgUnit?.id || userStore.userInfo?.orgId || ''
+);
+
 // 初始化页面数据
 const initPage = () => {
   // 从用户信息中获取当前组织ID
-  const userInfo = uni.getStorageSync('userInfo');
-  const orgData = userInfo?.orgUnit || userInfo?.org;
-  const rootOrgId = orgData?.id || userInfo?.orgId || '604034056782368769';
-
+  const rootOrgId = orgId.value
   currentOrgId.value = rootOrgId;
   currentNodeType.value = 'ORG';
   loadAreaAndEquipmentTree(rootOrgId);

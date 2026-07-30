@@ -12,6 +12,7 @@ import './style/index.scss';
 // 侧链引入空 index.js，避免摇树删掉 UTS 插件包
 import '@/uni_modules/harmony-runtime/index.js'; // 版本更新能力
 import '@/uni_modules/harmony-orientation/index.js'; // 屏幕锁定能力
+import '@/uni_modules/harmony-nfc/index.js'; // NFC 读卡（RFID）
 import { ensureHarmonyScanEmbed } from '@/uni_modules/harmony-scan'; // 自定义扫码 embed（须具名 import 才编入原生）
 ensureHarmonyScanEmbed();
 // #endif

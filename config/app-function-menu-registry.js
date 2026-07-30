@@ -106,12 +106,12 @@ export const APP_FUNCTION_MENU_REGISTRY = {
   appEquipmentCockpit: {
     iconFile: 'feature-1',
     i18nKey: 'system.homeFeatureDeviceCockpit',
-    pagePath: '/pages/device-ledger/equipment-cockpit',
+    pagePath: '/pages/cockpit/cockpit-equipment',
   },
   appSafetyCockpit: {
     iconFile: 'feature-2',
     i18nKey: 'system.homeFeatureSafetyCockpit',
-    pagePath: '/pages/safe-cockpit/safe-cockpit',
+    pagePath: '/pages/cockpit/cockpit-safe',
   },
   eqtInfo: {
     iconFile: 'feature-1',

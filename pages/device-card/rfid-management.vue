@@ -75,6 +75,9 @@ const { t } = useI18n();
 import { computed, ref } from 'vue';
 import { showConfirmModal } from '@/utils/modal.js';
 import { useI18n } from 'vue-i18n';
+// #ifdef APP-HARMONY
+import { getHarmonyNfcStatus, openHarmonyNfcSettings } from '@/utils/harmony-api.js';
+// #endif
 
 // 页面参数
 const deviceId = ref('');
@@ -378,7 +381,44 @@ const checkNFCAvailable = () => {
   }
   // #endif
 
-  // #ifndef APP-PLUS
+  // #ifdef APP-HARMONY
+  // 鸿蒙走 harmony-api（UTS ReaderMode），勿直引 uni_modules
+  try {
+    const status = getHarmonyNfcStatus();
+    log('鸿蒙 NFC 状态:', status);
+    if (!status.supported) {
+      uni.showToast({
+        title: t('device.nfcNotSupported'),
+        icon: 'none',
+      });
+      return false;
+    }
+    if (!status.enabled) {
+      uni.showModal({
+        title: t('device.nfcDisabledTitle'),
+        content: t('device.nfcDisabledContent'),
+        confirmText: t('device.nfcGoSettings'),
+        cancelText: t('common.cancel'),
+        success: (res) => {
+          if (res.confirm) {
+            openHarmonyNfcSettings();
+          }
+        },
+      });
+      return false;
+    }
+    return true;
+  } catch (e) {
+    log('鸿蒙 NFC 检查异常:', e);
+    uni.showToast({
+      title: t('device.nfcNotSupported'),
+      icon: 'none',
+    });
+    return false;
+  }
+  // #endif
+
+  // #ifndef APP-PLUS || APP-HARMONY
   log('非APP环境，NFC不可用');
   uni.showToast({
     title: t('device.nfcNotSupported'),
@@ -393,7 +433,7 @@ const checkNFCAvailable = () => {
  */
 const startNFCRead = async () => {
   log('=== 启动NFC读取 ===');
-  // #ifdef APP-PLUS
+  // #ifdef APP-PLUS || APP-HARMONY
   if (!checkNFCAvailable()) {
     log('NFC不可用，直接返回');
     return;
