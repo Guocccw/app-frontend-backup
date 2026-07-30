@@ -29,12 +29,14 @@
         <view class="filter-row" @click="showRangePanel = true">
           <text class="filter-label">{{ $t('energy.electricityRange') }}</text>
           <text class="filter-value">{{ currentRangeLabel }}</text>
-          <text class="filter-arrow">›</text>
+          <u-icon class="filter-arrow" name="arrow-right" size="36rpx" />
         </view>
         <view class="filter-row" @click="showRangePanel = true">
-          <text class="filter-label">{{ $t('energy.electricityPlanDate') }}</text>
+          <text class="filter-label">{{
+            $t('energy.electricityPlanDate')
+          }}</text>
           <text class="filter-value">{{ planDateText }}</text>
-          <text class="filter-arrow">›</text>
+          <u-icon class="filter-arrow" name="arrow-right" size="36rpx" />
         </view>
       </view>
 
@@ -90,7 +92,10 @@ import { buildGaugeOption } from './composables/useEnergyRunningReportCharts.js'
 import { normalizeEnergyTreeOptions } from './utils/energy-scope-selector.js';
 import {
   formatDateDisplay,
-  getFirstValue, formatPercent, formatPower, formatDuration
+  getFirstValue,
+  formatPercent,
+  formatPower,
+  formatDuration,
 } from './utils/energy-running-report.js';
 
 const { t } = useI18n();
@@ -116,16 +121,33 @@ let reportFetchSeq = 0;
 
 const rangeOptions = [
   { key: 'today', label: t('energy.electricityToday'), preset: 'today' },
-  { key: 'yesterday', label: t('energy.electricityYesterday'), preset: 'yesterday' },
-  { key: 'last7', label: t('energy.rangeLast7Spaced'), preset: 'naturalDays', days: 7 },
-  { key: 'last30', label: t('energy.rangeLast30Spaced'), preset: 'naturalDays', days: 30 },
+  {
+    key: 'yesterday',
+    label: t('energy.electricityYesterday'),
+    preset: 'yesterday',
+  },
+  {
+    key: 'last7',
+    label: t('energy.rangeLast7Spaced'),
+    preset: 'naturalDays',
+    days: 7,
+  },
+  {
+    key: 'last30',
+    label: t('energy.rangeLast30Spaced'),
+    preset: 'naturalDays',
+    days: 30,
+  },
   { key: 'month', label: t('energy.compareDetailThisMonth'), preset: 'month' },
   { key: 'lastMonth', label: t('energy.classLastMonth'), preset: 'lastMonth' },
-  { key: 'custom', label: t('energy.electricityCustom'), preset: 'custom' }
+  { key: 'custom', label: t('energy.electricityCustom'), preset: 'custom' },
 ];
 
 const currentRangeLabel = computed(() => {
-  return rangeOptions.find(item => item.key === currentRangeKey.value)?.label || t('energy.compareDetailThisMonth');
+  return (
+    rangeOptions.find(item => item.key === currentRangeKey.value)?.label ||
+    t('energy.compareDetailThisMonth')
+  );
 });
 
 const scopeOptions = computed(() =>
@@ -137,38 +159,61 @@ const scopeOptions = computed(() =>
 );
 
 const planDateText = computed(() => {
-  return `${formatDateDisplay(currentDateRange.value.start)} -${formatDateDisplay(currentDateRange.value.end)}`;
+  return `${formatDateDisplay(currentDateRange.value.start)} – ${formatDateDisplay(currentDateRange.value.end)}`;
 });
 
 const reportCards = computed(() => {
   const rows = reportList.value || [];
   return rows.map(row => {
     const equipment = row.eqtOrAreaDTO?.equipmentDTO || {};
-    const name = row.eqtOrAreaDTO?.name || equipment.name || t('energy.peakAvoidDeviceName');
+    const name =
+      row.eqtOrAreaDTO?.name ||
+      equipment.name ||
+      t('energy.peakAvoidDeviceName');
     const stopReport = row.stopReport || {};
     const statusRows = [
       {
         label: t('energy.runReportDetailSystemStop'),
         duration: getFirstValue(stopReport, ['sysStopDuration']),
         rate: getFirstValue(stopReport, ['sysStopRate']),
-        color: '#ff5a45'
+        tone: 'system-stop',
       },
       {
         label: t('energy.runReportEffective'),
-        duration: getFirstValue(stopReport, ['effetcRunDuration', 'effectRunDuration', 'effectiveRunDuration']),
-        rate: getFirstValue(stopReport, ['effetcRunRate', 'effectRunRate', 'effectiveRunRate']),
-        color: '#35c99a'
+        duration: getFirstValue(stopReport, [
+          'effetcRunDuration',
+          'effectRunDuration',
+          'effectiveRunDuration',
+        ]),
+        rate: getFirstValue(stopReport, [
+          'effetcRunRate',
+          'effectRunRate',
+          'effectiveRunRate',
+        ]),
+        tone: 'effective',
       },
       {
         label: t('energy.runReportDetailInvalid'),
-        duration: getFirstValue(stopReport, ['ineffetcRunDuration', 'ineffectRunDuration', 'ineffectiveRunDuration']),
-        rate: getFirstValue(stopReport, ['ineffetcRunRate', 'ineffectRunRate', 'ineffectiveRunRate']),
-        color: '#f5a400'
-      }
+        duration: getFirstValue(stopReport, [
+          'ineffetcRunDuration',
+          'ineffectRunDuration',
+          'ineffectiveRunDuration',
+        ]),
+        rate: getFirstValue(stopReport, [
+          'ineffetcRunRate',
+          'ineffectRunRate',
+          'ineffectiveRunRate',
+        ]),
+        tone: 'invalid',
+      },
     ];
     const card = {
       id: row.eqtOrAreaDTO?.id || equipment.id || name,
-      type: (row.stopCount || {}).type || row.eqtOrAreaDTO?.type || row.type || 'EQT',
+      type:
+        (row.stopCount || {}).type ||
+        row.eqtOrAreaDTO?.type ||
+        row.type ||
+        'EQT',
       code: equipment.code || t('energy.peakAvoidDetailDeviceCode'),
       name,
       raw: row,
@@ -176,17 +221,19 @@ const reportCards = computed(() => {
       stopCount: row.stopCount || {},
       gaugeLabel: t('energy.peakAvoidDetailRunRate'),
       runRateText: formatPercent(getFirstValue(stopReport, ['runRate'])),
-      idlePower: formatPower(getFirstValue(stopReport, ['ineffectiveElectricConsumption'])),
+      idlePower: formatPower(
+        getFirstValue(stopReport, ['ineffectiveElectricConsumption'])
+      ),
       statusRows: statusRows.map(item => ({
         ...item,
         durationText: formatDuration(item.duration, t),
         rateText: formatPercent(item.rate),
-        valueText: `${formatDuration(item.duration, t)}${formatPercent(item.rate)}`
-      }))
+        valueText: `${formatDuration(item.duration, t)} ${formatPercent(item.rate)}`,
+      })),
     };
     return {
       ...card,
-      chartOption: buildGaugeOption(card)
+      chartOption: buildGaugeOption(card),
     };
   });
 });
@@ -197,12 +244,14 @@ const buildReportParams = pageNo => ({
   nodeDataId: currentNodeDataId.value,
   nodeType: currentNodeType.value || 'ORG',
   pageNo,
-  pageSize: REPORT_PAGE_SIZE
+  pageSize: REPORT_PAGE_SIZE,
 });
 
 const pickFirst = (source, keys) => {
   for (const key of keys) {
-    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
+    const value = key
+      .split('.')
+      .reduce((acc, part) => (acc ? acc[part] : undefined), source);
     if (value !== undefined && value !== null && value !== '') return value;
   }
   return '';
@@ -211,9 +260,19 @@ const pickFirst = (source, keys) => {
 const getDefaultOrgNode = () => {
   const info = userStore.userInfo || {};
   return {
-    id: pickFirst(info, ['currentOrgId', 'orgId', 'orgUnit.id', 'orgUnit.orgId']),
-    name: pickFirst(info, ['currentOrgName', 'orgName', 'orgUnit.orgName', 'orgUnit.name']),
-    type: 'ORG'
+    id: pickFirst(info, [
+      'currentOrgId',
+      'orgId',
+      'orgUnit.id',
+      'orgUnit.orgId',
+    ]),
+    name: pickFirst(info, [
+      'currentOrgName',
+      'orgName',
+      'orgUnit.orgName',
+      'orgUnit.name',
+    ]),
+    type: 'ORG',
   };
 };
 
@@ -274,7 +333,7 @@ const onScopeConfirm = ({ node }) => {
   reloadReportList();
 };
 
-const openReportDetail = (item) => {
+const openReportDetail = item => {
   if (!item?.id) {
     uni.showToast({ title: t('energy.runReportMissingDevice'), icon: 'none' });
     return;
@@ -282,11 +341,11 @@ const openReportDetail = (item) => {
   const payload = {
     ...item,
     startDate: currentDateRange.value.start.getTime(),
-    endDate: currentDateRange.value.end.getTime()
+    endDate: currentDateRange.value.end.getTime(),
   };
   uni.setStorageSync(RUNNING_REPORT_DETAIL_KEY, payload);
   uni.navigateTo({
-    url: `/pages/energy/energy-running-report-detail?id=${encodeURIComponent(item.id)}&type=${encodeURIComponent(item.type || 'EQT')}&code=${encodeURIComponent(item.code || '')}&name=${encodeURIComponent(item.name || '')}&startDate=${payload.startDate}&endDate=${payload.endDate}`
+    url: `/pages/energy/energy-running-report-detail?id=${encodeURIComponent(item.id)}&type=${encodeURIComponent(item.type || 'EQT')}&code=${encodeURIComponent(item.code || '')}&name=${encodeURIComponent(item.name || '')}&startDate=${payload.startDate}&endDate=${payload.endDate}`,
   });
 };
 
@@ -304,7 +363,11 @@ const reloadReportList = () => {
 
 const normalizeReportResponse = res => {
   if (typeof res === 'string') {
-    try { return JSON.parse(res); } catch (error) { return null; }
+    try {
+      return JSON.parse(res);
+    } catch (error) {
+      return null;
+    }
   }
   return res;
 };
@@ -356,7 +419,6 @@ onReady(() => {
   ensureDefaultNode();
   reloadReportList();
 });
-
 </script>
 
 <style scoped lang="scss">
@@ -365,59 +427,66 @@ onReady(() => {
 }
 
 :deep(.running-report-page__header) {
-  padding-bottom: 86rpx;
+  padding-bottom: $runningReportHeaderBottomSpace;
 }
 
 .report-scroll {
-  height: calc(100vh - 252rpx);
-  margin-top: -54rpx;
+  height: calc(100vh - #{$runningReportScrollReservedSpace});
+  margin-top: $runningReportScrollOverlap;
   box-sizing: border-box;
 }
 
 .filter-card {
-  margin: 0 22rpx 20rpx;
-  padding: 16rpx 0;
-  border-radius: 16rpx;
-  background: #ffffff;
+  margin: 0 $runningReportPageGap $runningReportSectionGap;
+  padding: $runningReportFilterPaddingY 0;
+  border-radius: $runningReportFilterRadius;
+  background: $runningReportFilterBg;
 }
 
 .filter-row {
-  min-height: 80rpx;
-  padding: 0 52rpx 0 48rpx;
+  min-height: $runningReportFilterRowHeight;
+  padding: 0 $runningReportFilterPaddingRight 0 $runningReportFilterPaddingLeft;
   display: grid;
-  grid-template-columns: 180rpx 1fr 28rpx;
+  grid-template-columns: $runningReportFilterLabelColumn 1fr $runningReportFilterArrowSize;
   align-items: center;
 }
 
 .filter-label {
-  font-size: 26rpx;
-  color: #666666;
+  color: $runningReportSecondaryTextColor;
+  font-size: $runningReportFilterTextSize;
+  line-height: $runningReportFilterLineHeight;
 }
 
 .filter-value {
-  font-size: 26rpx;
-  color: #333333;
+  min-width: 0;
+  color: $runningReportTextColor;
+  font-size: $runningReportFilterValueSize;
+  line-height: $runningReportFilterLineHeight;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .filter-arrow {
-  font-size: 58rpx;
-  line-height: 1;
-  color: #999999;
-  font-weight: 200;
+  justify-self: end;
+  color: $runningReportMutedTextColor;
 }
 
 .report-tip {
-  margin: -12rpx 24rpx 20rpx;
-  padding: 16rpx 24rpx;
-  border-radius: 10rpx;
-  background: #fff7e6;
-  color: #d48806;
-  font-size: 24rpx;
-  line-height: 34rpx;
+  margin: $runningReportTipTopOffset $runningReportPageGap
+    $runningReportSectionGap;
+  padding: $runningReportTipPaddingY $runningReportTipPaddingX;
+  border-radius: $runningReportTipRadius;
+  background: $runningReportWarningBg;
+  color: $runningReportWarningTextColor;
+  font-size: $runningReportTipTextSize;
+  line-height: $runningReportTipLineHeight;
 }
 
 .safe-area-bottom {
-  height: calc(24rpx + constant(safe-area-inset-bottom));
-  height: calc(24rpx + env(safe-area-inset-bottom));
+  height: calc(
+    #{$runningReportSafeBottomSpace} + constant(safe-area-inset-bottom)
+  );
+  height: calc(#{$runningReportSafeBottomSpace} + env(safe-area-inset-bottom));
 }
 </style>

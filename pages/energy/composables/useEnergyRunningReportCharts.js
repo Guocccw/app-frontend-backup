@@ -1,5 +1,13 @@
 import { normalizeRateNumber } from '../utils/energy-running-report.js';
 
+const GAUGE_COLORS = {
+  systemStop: '#ff5651',
+  effective: '#0969f5',
+  invalid: '#34ccd0',
+  tick: '#d3e9ff',
+  split: '#b8d7ff',
+};
+
 /**
  * 构建单张报告卡片的半环仪表盘 option
  * @param {object} card - reportCards 中的单项
@@ -9,9 +17,12 @@ export function buildGaugeOption(card) {
   const effectRunRate = normalizeRateNumber(card.statusRows[1]?.rate);
   const ineffectiveRunRate = normalizeRateNumber(card.statusRows[2]?.rate);
   const totalRate = sysStopRate + effectRunRate + ineffectiveRunRate;
-  const sysStopValue = totalRate > 0 ? sysStopRate / totalRate * 100 : 100;
-  const effectRunValue = totalRate > 0 ? effectRunRate / totalRate * 100 : 0;
-  const ineffectiveRunValue = totalRate > 0 ? ineffectiveRunRate / totalRate * 100 : 0;
+  const effectRunValue = totalRate > 0 ? (effectRunRate / totalRate) * 100 : 0;
+  const ineffectiveRunValue =
+    totalRate > 0 ? (ineffectiveRunRate / totalRate) * 100 : 0;
+  // 色段从左到右按无效运行、有效运行、系统停止排列，既保留接口比例，也与 UI 的青蓝红半环一致。
+  const ineffectiveEnd = ineffectiveRunValue / 100;
+  const effectiveEnd = (ineffectiveRunValue + effectRunValue) / 100;
 
   return {
     animation: false,
@@ -20,7 +31,7 @@ export function buildGaugeOption(card) {
       {
         type: 'gauge',
         radius: '118%',
-        center: ['50%', '90%'],
+        center: ['50%', '82%'],
         startAngle: 180,
         endAngle: 0,
         min: 0,
@@ -37,35 +48,48 @@ export function buildGaugeOption(card) {
           splitNumber: 4,
           length: 7,
           distance: -18,
-          lineStyle: { color: '#c6d0dc', width: 1 }
+          lineStyle: { color: GAUGE_COLORS.tick, width: 1 },
         },
         splitLine: {
           show: true,
           length: 12,
           distance: -18,
-          lineStyle: { color: '#9aa8b5', width: 2 }
+          lineStyle: { color: GAUGE_COLORS.split, width: 2 },
         },
         title: { show: false },
         detail: { show: false },
-        data: [{ value: 0 }]
+        data: [{ value: 0 }],
       },
       {
-        type: 'pie',
-        radius: ['135%', '155%'],
-        center: ['50%', '90%'],
+        type: 'gauge',
+        radius: '144%',
+        center: ['50%', '82%'],
         startAngle: 180,
-        clockwise: true,
+        endAngle: 0,
+        min: 0,
+        max: 100,
         silent: true,
-        avoidLabelOverlap: false,
-        label: { show: false },
-        labelLine: { show: false },
-        data: [
-          { value: sysStopValue, itemStyle: { color: '#ff6464' } },
-          { value: effectRunValue, itemStyle: { color: '#2da3ff' } },
-          { value: ineffectiveRunValue, itemStyle: { color: '#ffc12b' } },
-          { value: 100, itemStyle: { color: 'transparent' } }
-        ]
-      }
-    ]
+        axisLine: {
+          roundCap: true,
+          lineStyle: {
+            width: 13,
+            color: [
+              [ineffectiveEnd, GAUGE_COLORS.invalid],
+              [effectiveEnd, GAUGE_COLORS.effective],
+              [1, GAUGE_COLORS.systemStop],
+            ],
+          },
+        },
+        progress: { show: false },
+        pointer: { show: false },
+        anchor: { show: false },
+        axisLabel: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        title: { show: false },
+        detail: { show: false },
+        data: [{ value: 0 }],
+      },
+    ],
   };
 }

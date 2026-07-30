@@ -4,20 +4,38 @@
       <text>【{{ item.code }}】</text>
       <text>{{ item.name }}</text>
     </view>
+    <image
+      class="report-decoration"
+      src="/static/image/energy-running-report/card-decoration.png"
+      mode="aspectFit"
+    />
 
     <view class="gauge">
       <app-echart class="gauge-chart" :option="item.chartOption"></app-echart>
       <view class="gauge-text">
         <text class="gauge-text__label">{{ item.gaugeLabel }}</text>
         <text class="gauge-text__value">{{ item.runRateText }}</text>
-        <text class="gauge-text__sub">{{ $t('energy.noLoadPower') }}  {{ item.idlePower }} kWh</text>
       </view>
     </view>
 
-    <view class="status-list">
-      <view v-for="row in item.statusRows" :key="row.label + row.color" class="status-row">
-        <text class="status-label" :style="{ color: row.color }">{{ row.label }}</text>
-        <text class="status-value">{{ row.valueText }}</text>
+    <view class="metric-grid">
+      <view class="metric-tile">
+        <view class="metric-value">
+          <view class="metric-dot metric-dot--idle"></view>
+          <text class="metric-value__text">{{ item.idlePower }} kWh</text>
+        </view>
+        <text class="metric-label">{{ $t('energy.noLoadPower') }}</text>
+      </view>
+      <view
+        v-for="row in item.statusRows"
+        :key="row.label + row.tone"
+        class="metric-tile"
+      >
+        <view class="metric-value">
+          <view class="metric-dot" :class="`metric-dot--${row.tone}`"></view>
+          <text class="metric-value__text">{{ row.valueText }}</text>
+        </view>
+        <text class="metric-label">{{ row.label }}</text>
       </view>
     </view>
   </view>
@@ -27,7 +45,7 @@
 import AppEchart from '@/components/app-echart/app-echart.vue';
 
 defineProps({
-  item: { type: Object, required: true }
+  item: { type: Object, required: true },
 });
 
 defineEmits(['click']);
@@ -35,41 +53,75 @@ defineEmits(['click']);
 
 <style scoped lang="scss">
 .report-card {
-  margin: 0 22rpx 20rpx;
-  padding: 26rpx 32rpx 24rpx;
-  border-radius: 16rpx;
-  background: #ffffff;
+  position: relative;
+  min-height: $runningReportCardMinHeight;
+  margin: 0 $runningReportPageGap $runningReportSectionGap;
+  padding: $runningReportCardPaddingTop $runningReportCardPaddingX
+    $runningReportCardPaddingBottom;
+  border-radius: $runningReportCardRadius;
+  background: $runningReportCardBg;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .report-title {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  font-size: 26rpx;
-  line-height: 40rpx;
-  font-weight: 600;
-  color: #333333;
+  gap: $runningReportTitleGap;
+  max-width: calc(100% - #{$runningReportTitleReserve});
+  color: $runningReportTextColor;
+  font-size: $runningReportTitleSize;
+  line-height: $runningReportTitleLineHeight;
+  font-weight: $runningReportTitleWeight;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.report-title text:first-child {
+  flex: none;
+}
+
+.report-title text:last-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.report-decoration {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: $runningReportDecorationWidth;
+  height: $runningReportDecorationHeight;
+  pointer-events: none;
 }
 
 .gauge {
   position: relative;
+  z-index: 2;
   width: 100%;
-  height: 300rpx;
-  margin: 22rpx auto 4rpx;
+  height: $runningReportGaugeHeight;
+  margin: $runningReportGaugeTopGap auto 0;
   overflow: hidden;
 }
 
 .gauge-chart {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .gauge-text {
   position: absolute;
   left: 0;
   right: 0;
-  top: 116rpx;
-  z-index: 2;
+  top: $runningReportGaugeTextTop;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -77,61 +129,85 @@ defineEmits(['click']);
 }
 
 .gauge-text__label {
-  font-size: 26rpx;
-  line-height: 36rpx;
-  color: #666666;
+  color: $runningReportSecondaryTextColor;
+  font-size: $runningReportGaugeLabelSize;
+  line-height: $runningReportGaugeLabelLineHeight;
 }
 
 .gauge-text__value {
-  margin-top: 8rpx;
-  font-size: 44rpx;
-  line-height: 56rpx;
-  font-weight: 600;
-  color: #333333;
+  margin-top: $runningReportGaugeValueTopGap;
+  color: $runningReportTextColor;
+  font-size: $runningReportGaugeValueSize;
+  line-height: $runningReportGaugeValueLineHeight;
+  font-weight: $runningReportGaugeValueWeight;
 }
 
-.gauge-text__sub {
-  margin-top: 26rpx;
-  font-size: 26rpx;
-  line-height: 36rpx;
-  color: #777777;
+.metric-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: $runningReportMetricColumnGap;
+  row-gap: $runningReportMetricRowGap;
 }
 
-.status-list {
-  width: 520rpx;
-  margin: 0 auto;
+.metric-tile {
+  height: $runningReportMetricHeight;
+  padding: 0 $runningReportMetricPaddingX;
+  border-radius: $runningReportMetricRadius;
+  background: $runningReportMetricBg;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
-}
-
-.status-row {
-  min-height: 66rpx;
-  padding: 14rpx 28rpx;
-  border: 1rpx solid rgba(22, 119, 255, 0.12);
-  border-radius: 12rpx;
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24rpx;
+  justify-content: center;
   box-sizing: border-box;
 }
 
-.status-label {
-  flex: 0 0 auto;
-  font-size: 24rpx;
-  line-height: 36rpx;
+.metric-value {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $runningReportMetricValueGap;
 }
 
-.status-value {
-  flex: 1;
+.metric-dot {
+  flex: none;
+  width: $runningReportMetricDotSize;
+  height: $runningReportMetricDotSize;
+  border-radius: 50%;
+}
+
+.metric-dot--idle {
+  background: $runningReportIdleColor;
+}
+
+.metric-dot--system-stop {
+  background: $runningReportSystemStopColor;
+}
+
+.metric-dot--effective {
+  background: $runningReportEffectiveColor;
+}
+
+.metric-dot--invalid {
+  background: $runningReportInvalidColor;
+}
+
+.metric-value__text {
   min-width: 0;
-  text-align: right;
-  font-size: 24rpx;
-  line-height: 36rpx;
-  color: #777777;
-  overflow-wrap: anywhere;
-  word-break: break-all;
+  color: $runningReportTextColor;
+  font-size: $runningReportMetricValueSize;
+  line-height: $runningReportMetricValueLineHeight;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metric-label {
+  margin-top: $runningReportMetricLabelTopGap;
+  color: $runningReportSecondaryTextColor;
+  font-size: $runningReportMetricLabelSize;
+  line-height: $runningReportMetricLabelLineHeight;
 }
 </style>
