@@ -703,6 +703,7 @@
     {
       "path": "pages/hidden-danger-manage/hidden-danger-review",
       "style": {
+        "navigationStyle": "custom",
         "navigationBarTitleText": ""
       }
     },
@@ -732,6 +733,12 @@
     },
     {
       "path": "pages/repair/select-material",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/repair/add-material",
       "style": {
         "navigationBarTitleText": ""
       }

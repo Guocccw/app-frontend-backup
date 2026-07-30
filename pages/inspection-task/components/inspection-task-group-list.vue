@@ -1,6 +1,10 @@
 <template>
   <view class="it-card-list">
     <template v-for="group in groups" :key="`${group.planId}`">
+      <!-- 与归档一致：先按计划分组展示计划名称，再列设备卡片 -->
+      <view v-if="group.planName" class="it-plan-title">
+        <text class="it-plan-title-txt">{{ group.planName }}</text>
+      </view>
       <view
         v-for="(item, index) in group.eqtList"
         :key="`${group.planId}-${item.eqtId}-${index}`"
@@ -118,3 +122,4 @@ function toggleItemChecked(item) {
 <style lang="scss" scoped>
 @import '../utils/inspection-task-list-shared.scss';
 </style>
+

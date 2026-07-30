@@ -7,6 +7,8 @@ export const PENDING_EXEC_MAX_IMAGE_COUNT = 9;
 
 export const ENTRUST_TYPE_LABEL = {
   NEIBU: $t('repair.repairInOutInternal'),
+  // 后端/归档正式值为 WEIWAI；WAIBU 仅作历史误写兼容展示
+  WEIWAI: $t('repair.repairInOutExternal'),
   WAIBU: $t('repair.repairInOutExternal'),
 };
 

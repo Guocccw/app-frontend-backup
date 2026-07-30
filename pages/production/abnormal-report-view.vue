@@ -242,8 +242,8 @@ const handleDelete = async () => {
   const res = await showConfirmModal({
     title: t('system.abnormalReportConfirmDelete'),
     content: t('system.abnormalReportDeleteConfirmMsg'),
-    cancelText: '取消',
-    confirmText: '删除',
+    cancelText: t('common.cancel'),
+    confirmText: t('common.delete'),
     confirmColor: '#e5484d',
   });
   if (!res.confirm) return;

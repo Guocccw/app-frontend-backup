@@ -22,10 +22,12 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 // #ifdef APP-HARMONY
 import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
 // #endif
-const pageTitle = ref('监控画面');
+const { t } = useI18n();
+const pageTitle = ref(t('system.productionMonitorFallbackTitle'));
 const frameUrl = ref('');
 const showBall = ref(false);
 const isLandscape = ref(true);
@@ -64,7 +66,7 @@ const toggleOrientation = () => {
 };
 
 onLoad(options => {
-  pageTitle.value = safeDecode(options?.title) || '监控画面';
+  pageTitle.value = safeDecode(options?.title) || t('system.productionMonitorFallbackTitle');
   frameUrl.value = safeDecode(options?.url);
   showBall.value = String(options?.showBall ?? 'true') !== 'false';
   lockOrientation(true);

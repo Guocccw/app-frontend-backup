@@ -12,6 +12,7 @@ import {
 import {
   EQUIPMENT_SELECTION_KEY,
   BUG_REPORT_SELECTION_KEY,
+  isRepairExternalEntrust,
 } from './repair-info-constants.js';
 
 export {
@@ -26,6 +27,8 @@ export function createEmptyRepairInfoForm() {
   return {
     bugReportLabel: '',
     bugReportId: '',
+    relatedPlanLabel: '',
+    relatedPlanId: '',
     equipmentLabel: '',
     equipmentId: '',
     maintDesc: '',
@@ -33,6 +36,7 @@ export function createEmptyRepairInfoForm() {
     inOutValue: '',
     serviceDeptLabel: '',
     serviceDeptId: '',
+    serviceDeptUuid: '',
     specialtyLabel: '',
     specialtyValue: null,
     maintainerLabel: '',
@@ -69,6 +73,9 @@ export function mapDetailToRepairInfoState(data) {
   form.bugReportId = data.bugReport?.id || '';
   form.bugReportLabel =
     data.bugReport?.code || data.bugReport?.exceptionFaultCode || '';
+  // 关联检修计划：有则展示编号，点击切到流程记录（无独立计划详情页）
+  form.relatedPlanId = data.inspectPlan?.id || '';
+  form.relatedPlanLabel = data.inspectPlan?.code || data.inspectPlan?.name || '';
 
   const equipment = data.equipment || null;
   form.equipmentId = equipment?.id || '';
@@ -83,9 +90,11 @@ export function mapDetailToRepairInfoState(data) {
   if (data.department?.name) {
     form.serviceDeptLabel = data.department.name;
     form.serviceDeptId = data.department.id || '';
+    form.serviceDeptUuid = data.department.uuid || '';
   } else if (data.supplier?.name) {
     form.serviceDeptLabel = data.supplier.name;
     form.serviceDeptId = data.supplier.id || '';
+    form.serviceDeptUuid = '';
   }
 
   form.specialtyValue = data.major || null;
@@ -106,9 +115,22 @@ export function mapDetailToRepairInfoState(data) {
 
   form.safetyLeaderLabel = data.headOfSecurityAccount?.personName || '';
   form.safetyLeaderId = data.headOfSecurityAccount?.id || '';
-  form.cooperateStaff = data.accountNames || '';
-  form.planStartTime = formatDisplayDatetime(data.scheduleStartDate);
-  form.planEndTime = formatDisplayDatetime(data.scheduleEndDate);
+  // 配合人员字段为 cooperateWithStaff；accountNames 属于维修人展示串
+  form.cooperateStaff = data.cooperateWithStaff || '';
+
+  // 对齐归档 getDetail：待派工默认计划开始=今天、结束=明天
+  let scheduleStart = data.scheduleStartDate;
+  let scheduleEnd = data.scheduleEndDate;
+  if (data.status === 'XINJIAN') {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    scheduleStart = today.getTime();
+    scheduleEnd = tomorrow.getTime();
+  }
+  form.planStartTime = formatDisplayDatetime(scheduleStart);
+  form.planEndTime = formatDisplayDatetime(scheduleEnd);
 
   const maintItems = (data.taskItemList || []).map((row, index) => ({
     ...row,
@@ -141,7 +163,11 @@ export function mapDetailToRepairInfoState(data) {
   };
 }
 
-export function validateRepairInfoForm(form, maintainerList) {
+export function validateRepairInfoForm(
+  form,
+  maintainerList,
+  { requireMaintainer = true } = {}
+) {
   if (!form.equipmentId && !form.equipmentLabel) {
     uni.showToast({
       title: $t('repair.repairTaskValidateEquipment'),
@@ -163,7 +189,19 @@ export function validateRepairInfoForm(form, maintainerList) {
     });
     return false;
   }
-  if (!maintainerList.length) {
+  // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
+  if (isRepairExternalEntrust(form.inOutValue) && !form.serviceDeptId) {
+    uni.showToast({
+      title: $t('repair.repairTaskValidateSupplier'),
+      icon: 'none',
+    });
+    return false;
+  }
+  if (
+    requireMaintainer &&
+    form.inOutValue === 'NEIBU' &&
+    !maintainerList.length
+  ) {
     uni.showToast({
       title: $t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
@@ -174,7 +212,7 @@ export function validateRepairInfoForm(form, maintainerList) {
   const scheduleEnd = parseDisplayDatetime(form.planEndTime);
   if (scheduleStart != null && scheduleEnd != null && scheduleStart >= scheduleEnd) {
     uni.showToast({
-      title: t('common.endTimeAfterStartTime'),
+      title: $t('common.endTimeAfterStartTime'),
       icon: 'none',
     });
     return false;
@@ -196,7 +234,11 @@ export function buildRepairInfoSavePayload({
   base.maintDesc = String(form.maintDesc || '').trim();
   base.entrustType = form.inOutValue;
   base.major = form.specialtyValue || null;
-  base.accountNames = form.cooperateStaff;
+  base.cooperateWithStaff = form.cooperateStaff || '';
+  base.accountNames = maintainerList
+    .map(row => row.personName || row.name || '')
+    .filter(Boolean)
+    .join(',');
   base.taskItemList = maintItems;
   base.riskList = riskList;
 
@@ -237,9 +279,13 @@ export function buildRepairInfoSavePayload({
   }));
 
   if (form.inOutValue === 'NEIBU' && form.serviceDeptId) {
-    base.department = { id: form.serviceDeptId, name: form.serviceDeptLabel };
+    base.department = {
+      id: form.serviceDeptId,
+      name: form.serviceDeptLabel,
+      uuid: form.serviceDeptUuid || null,
+    };
     base.supplier = null;
-  } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
+  } else if (isRepairExternalEntrust(form.inOutValue) && form.serviceDeptId) {
     base.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };
     base.department = null;
   }

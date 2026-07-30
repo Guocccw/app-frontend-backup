@@ -109,7 +109,7 @@ const nodeOptions = ref([])
 
 const dateText = computed(() => {
   const type = dateType.value === 'YEAR' ? 'year' : 'month'
-  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? 'YYYY年' : '')
+  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? t('energy.dateFmtYear') : '')
 })
 const pickerType = computed(() => dateType.value === 'YEAR' ? 'year' : 'month')
 

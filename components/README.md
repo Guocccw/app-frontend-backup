@@ -29,7 +29,7 @@
 | custom-nav-bar | [custom-nav-bar/README.md](./custom-nav-bar/README.md) | 自定义顶栏（状态栏/胶囊/返回/插槽） | 全项目主力导航 |
 | custom-page-wrapper | [custom-page-wrapper/README.md](./custom-page-wrapper/README.md) | 全功能页面包裹（滚动/刷新/空态等） | 暂无业务引用 |
 | custom-bottom-popup | [custom-bottom-popup/README.md](./custom-bottom-popup/README.md) | 底部弹出层（基于 u-popup） | 告警、保养、能源等 |
-| custom-voice-input-popup | [custom-voice-input-popup/README.md](./custom-voice-input-popup/README.md) | 语音录入弹窗（文字 + 录音 + 试听） | 隐患登记 |
+| custom-voice-input-popup | [custom-voice-input-popup/README.md](./custom-voice-input-popup/README.md) | 语音录入弹窗（文字 + 录音 + 试听） | 隐患登记、巡检任务、维修 |
 | custom-selector-popup | [custom-selector-popup/README.md](./custom-selector-popup/README.md) | 列表选择弹层（可搜索、触底） | 生产、保养等 |
 | custom-scope-trigger | [custom-scope-trigger/README.md](./custom-scope-trigger/README.md) | 产线与生产范围统一入口 | 驾驶舱、能源、生产 |
 | custom-scope-picker | [custom-scope-picker/README.md](./custom-scope-picker/README.md) | 平铺与树形生产范围选择 | 驾驶舱、能源、生产 |

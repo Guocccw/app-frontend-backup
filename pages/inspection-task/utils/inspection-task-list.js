@@ -2,6 +2,9 @@ import { $t } from '@/locale';
 
 const DAY_MS = 86400000;
 
+/** 详情提交成功后，列表页 onShow 据此刷新（对齐归档 callback refresh） */
+export const INSPECTION_TASK_LIST_REFRESH_KEY = 'inspectionTaskListNeedRefresh';
+
 export const INSPECTION_TASK_TAB_STATUS = {
   pending: 'TOPATROL',
   done: 'PATROLED',
@@ -103,18 +106,21 @@ export function buildOpexPatrolListRequest({
   };
 
   if (tabKey === 'done') {
-    const range = filters.dateRange || getLastDayRange();
-    request.actualEndTimeStart = range.start;
-    request.actualEndTimeEnd = range.end;
+    // 对齐归档：未显式筛选时不传 actualEndTime*（后端/列表可出历史已检）
+    if (filters.dateRange) {
+      request.actualEndTimeStart = filters.dateRange.start;
+      request.actualEndTimeEnd = filters.dateRange.end;
+    }
     if (filters.accountIds?.length) {
       request.actualAccountIds = filters.accountIds;
     }
   }
 
   if (tabKey === 'missed') {
-    const range = filters.dateRange || getLastDayRange();
-    request.scheduleEndTimeStart = range.start;
-    request.scheduleEndTimeEnd = range.end;
+    if (filters.dateRange) {
+      request.scheduleEndTimeStart = filters.dateRange.start;
+      request.scheduleEndTimeEnd = filters.dateRange.end;
+    }
     if (filters.accountIds?.length) {
       request.lossAccountIds = filters.accountIds;
     }
@@ -188,10 +194,7 @@ export function mergeGroupsWithinPage(
   return merged;
 }
 
-function normalizePlanGroup(
-  group,
-  noPlanLabel = $t('inspectionTask.noPlan')
-) {
+function normalizePlanGroup(group, noPlanLabel = $t('inspectionTask.noPlan')) {
   const planId = group?.planId;
   const planName = planId === -1 ? noPlanLabel : group?.planName || noPlanLabel;
 
@@ -199,39 +202,109 @@ function normalizePlanGroup(
     planId,
     planName,
     // 设备项常不带 planId，回填分组 planId，详情页跳转才能带上计划维度
-    eqtList: (group?.eqtList || []).map(item =>
-      normalizeEqtItem(item, planId)
-    ),
+    eqtList: (group?.eqtList || []).map(item => normalizeEqtItem(item, planId)),
   };
 }
 
 function normalizeEqtItem(item, groupPlanId) {
   const eqtCode =
-    item?.eqtCode || item?.code || item?.equipmentCode || item?.equipment?.code || '';
+    item?.eqtCode ||
+    item?.code ||
+    item?.equipmentCode ||
+    item?.equipment?.code ||
+    '';
   const eqtName = item?.eqtName || item?.name || item?.equipment?.name || '';
   const equipmentTitle = eqtCode ? `[${eqtCode}] ${eqtName}` : eqtName || '--';
   const startTime = Number(item?.startTime) || 0;
-  const endTime = Number(item?.endTime) || 0;
+  // 已检列表接口可能返回 actualEndTime，与 endTime 等价为实际完成时间
+  const endTime =
+    Number(item?.actualEndTime) || Number(item?.endTime) || 0;
   const planId =
     item?.planId !== undefined && item?.planId !== null && item?.planId !== ''
       ? item.planId
       : groupPlanId;
+  const levelCode =
+    item?.levelCode ||
+    item?.equipment?.levelCode ||
+    item?.eqtLevelCode ||
+    '';
 
   return {
     eqtId: item?.eqtId,
     eqtCode,
     eqtName,
     planId,
+    levelCode,
     equipmentTitle,
     taskNum: Number(item?.taskNum) || 0,
     taskIds: item?.taskIds || '',
     checked: false,
     startTime,
     endTime,
-    showEstimatedTime: startTime > 0 || endTime > 0,
+    // 与归档 showTaskTime 一致：有预计开始才展示起止区间，否则只展示结束/完成时间
+    showEstimatedTime: startTime > 0,
     startTimeText: formatPatrolDateTime(startTime),
     endTimeText: formatPatrolDateTime(endTime),
   };
+}
+
+/** 已检 Tab：卡片只展示实际完成时间，不展示预计起止 */
+export function applyDoneListPresentation(groups = []) {
+  return groups.map(group => ({
+    ...group,
+    eqtList: (group.eqtList || []).map(item => ({
+      ...item,
+      showEstimatedTime: false,
+    })),
+  }));
+}
+
+function isNoPlanGroup(group) {
+  return group?.planId === -1 || String(group?.planId) === '-1';
+}
+
+function compareLevelCode(left, right) {
+  return String(left || '').localeCompare(String(right || ''), 'zh-CN', {
+    numeric: true,
+    sensitivity: 'base',
+  });
+}
+
+/** 已检设备：实际完成时间倒序，同时间按 levelCode */
+export function sortDoneEqtList(eqtList = []) {
+  return [...(Array.isArray(eqtList) ? eqtList : [])].sort((left, right) => {
+    const endDiff = (Number(right?.endTime) || 0) - (Number(left?.endTime) || 0);
+    if (endDiff !== 0) return endDiff;
+    return compareLevelCode(left?.levelCode, right?.levelCode);
+  });
+}
+
+/**
+ * 已检列表排序：组内按完成时间倒序+levelCode；
+ * 组间无计划置后，有计划按组内最新完成时间倒序
+ */
+export function sortDonePatrolGroups(groups = []) {
+  const next = (Array.isArray(groups) ? groups : []).map(group => ({
+    ...group,
+    eqtList: sortDoneEqtList(group.eqtList || []),
+  }));
+
+  return next.sort((left, right) => {
+    const leftNoPlan = isNoPlanGroup(left);
+    const rightNoPlan = isNoPlanGroup(right);
+    if (leftNoPlan !== rightNoPlan) {
+      return leftNoPlan ? 1 : -1;
+    }
+    const leftMax = Math.max(
+      0,
+      ...(left.eqtList || []).map(item => Number(item?.endTime) || 0)
+    );
+    const rightMax = Math.max(
+      0,
+      ...(right.eqtList || []).map(item => Number(item?.endTime) || 0)
+    );
+    return rightMax - leftMax;
+  });
 }
 
 export function collectSelectedTaskIds(groups = []) {
@@ -272,3 +345,4 @@ export function mergeBoundaryGroups(existingGroups, incomingGroups) {
   last.eqtList = last.eqtList.concat(first.eqtList);
   return incomingGroups.slice(1);
 }
+

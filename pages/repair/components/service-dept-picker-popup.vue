@@ -370,6 +370,7 @@ const onSelectItem = item => {
     name: item.name,
     code: item.code,
     type: item.type,
+    uuid: item.uuid || '',
   });
 };
 

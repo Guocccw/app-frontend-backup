@@ -20,7 +20,7 @@ export const searchAiQaDemo = async (params = {}) => {
   await sleep(240);
   const keyword = String(params.keyword || '').trim();
   if (!keyword) {
-    throw new Error('keyword不能为空');
+    throw new Error('keyword不能为空'); // i18n-skip 参数校验，面向开发者
   }
 
   const rows = AI_QA_DEMO.map(item => ({

@@ -21,7 +21,7 @@
             <text class="metric-label">{{ $t('energy.runReportDetailTotal') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ invalidCount }}</text>
-              <text class="metric-unit">次</text>
+              <text class="metric-unit">{{ $t('energy.unitTimes') }}</text>
             </view>
           </view>
           <view class="metric-box">
@@ -30,7 +30,7 @@
               <text class="metric-number">{{ invalidTotal.hours }}</text>
               <text class="metric-unit">{{ $t('energy.runReportDetailHour') }}</text>
               <text class="metric-number metric-number--minute">{{ invalidTotal.minutes }}</text>
-              <text class="metric-unit">分</text>
+              <text class="metric-unit">{{ $t('energy.unitMinuteShort') }}</text>
             </view>
           </view>
         </view>
@@ -47,7 +47,7 @@
             <text class="metric-label">{{ $t('energy.runReportDetailTotal') }}</text>
             <view class="metric-value">
               <text class="metric-number">{{ stopReasonCount }}</text>
-              <text class="metric-unit">次</text>
+              <text class="metric-unit">{{ $t('energy.unitTimes') }}</text>
             </view>
           </view>
           <view class="metric-box">
@@ -56,7 +56,7 @@
               <text class="metric-number">{{ stopReasonTotal.hours }}</text>
               <text class="metric-unit">{{ $t('energy.runReportDetailHour') }}</text>
               <text class="metric-number metric-number--minute">{{ stopReasonTotal.minutes }}</text>
-              <text class="metric-unit">分</text>
+              <text class="metric-unit">{{ $t('energy.unitMinuteShort') }}</text>
             </view>
           </view>
         </view>
@@ -136,25 +136,25 @@ const invalidTotal = computed(() => {
 
 const stopReasonItems = computed(() => [
   {
-    name: '工艺停机',
+    name: t('energy.stopProcess'),
     count: toFiniteNumber(pickFirst(stopCount.value, ['technology'])) || 0,
     time: toFiniteNumber(pickFirst(stopCount.value, ['technologyTime'])) || 0,
     color: '#2f62f3'
   },
   {
-    name: '机械停机',
+    name: t('energy.stopMechanical'),
     count: toFiniteNumber(pickFirst(stopCount.value, ['mechanics'])) || 0,
     time: toFiniteNumber(pickFirst(stopCount.value, ['mechanicsTime'])) || 0,
     color: '#35cfe8'
   },
   {
-    name: '电气停机',
+    name: t('energy.stopElectrical'),
     count: toFiniteNumber(pickFirst(stopCount.value, ['electrical'])) || 0,
     time: toFiniteNumber(pickFirst(stopCount.value, ['electricalTime'])) || 0,
     color: '#8a6bd9'
   },
   {
-    name: '其他异常停机',
+    name: t('energy.stopOtherAbnormal'),
     count: toFiniteNumber(pickFirst(stopCount.value, ['otherStop', 'other', 'notLabel'])) || 0,
     time: toFiniteNumber(pickFirst(stopCount.value, ['otherStopTime', 'otherTime', 'notLabelTime'])) || 0,
     color: '#7adf61'
@@ -220,7 +220,7 @@ const formatDurationMs = value => {
   const numberValue = toFiniteNumber(value)
   if (numberValue === null) return t('energy.runReportDetailHourMin')
   const time = splitMinutes(numberValue / 60000)
-  return `${time.hours} 小时 ${time.minutes} 分`
+  return t('energy.durationHourMinSpaced', { hours: time.hours, minutes: time.minutes })
 }
 
 const formatAxisDate = timestamp => {
@@ -291,7 +291,7 @@ const buildInvalidChartOption = () => {
     ],
     series: [
       {
-        name: '无效运行时长',
+        name: t('energy.runReportDetailInvalidDuration'),
         type: 'bar',
         barWidth: 12,
         itemStyle: {
@@ -301,7 +301,7 @@ const buildInvalidChartOption = () => {
         data: durationHours
       },
       {
-        name: '空载耗电',
+        name: t('energy.noLoadPower'),
         type: 'line',
         yAxisIndex: 1,
         smooth: true,

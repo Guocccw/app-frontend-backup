@@ -17,7 +17,7 @@
           :hover-stay-time="100"
           @click="onClose"
         >
-          <u-icon name="close" size="36rpx" :color="REPAIR_THEME.iconSub" />
+          <u-icon name="close" size="36rpx" color="#666666" />
         </view>
       </view>
 
@@ -45,11 +45,7 @@
               :hover-stay-time="100"
               @click="onDeleteItem"
             >
-              <u-icon
-                name="trash"
-                size="40rpx"
-                :color="REPAIR_THEME.iconDanger"
-              />
+              <u-icon name="trash" size="40rpx" color="#666666" />
             </view>
           </view>
         </view>
@@ -166,9 +162,7 @@
           :hover-stay-time="100"
           @click="onSave"
         >
-          <text class="rtip-save-btn-txt">{{
-            $t('common.save')
-          }}</text>
+          <text class="rtip-save-btn-txt">{{ $t('common.save') }}</text>
         </view>
       </view>
     </view>

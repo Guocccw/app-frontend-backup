@@ -42,9 +42,12 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 // #ifdef APP-HARMONY
 import { deviceVibrate } from '@/utils/harmony-api.js'
 // #endif
+
+const { t } = useI18n()
 
 // 扫码原生区域布局：与 custom-nav-bar、底部 footer + bottom-nav 对齐
 // 核心计算：避开顶部导航栏 (状态栏 + 44)；底部留出 150px 给 Vue 显示文字和按钮
@@ -112,7 +115,7 @@ function onHarmonyScanResult(e) {
 
 /** 鸿蒙 embed 初始化失败：能力缺失、权限拒绝等 */
 function onHarmonyScanError(e) {
-  const message = e?.detail?.message || '扫码不可用'
+  const message = e?.detail?.message || t('mine.scanUnavailable')
   uni.showToast({ title: message, icon: 'none' })
   setTimeout(() => {
     uni.navigateBack()
@@ -166,7 +169,7 @@ const handleScanResult = (result) => {
   deviceVibrate(15)
   // #endif
   if (/signature/i.test(code)) {
-    uni.showToast({ title: '签名流程暂未接入', icon: 'none' })
+    uni.showToast({ title: t('mine.signaturePending'), icon: 'none' })
     return
   }
   // #ifdef APP-PLUS

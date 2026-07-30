@@ -10,7 +10,7 @@
       <view class="gauge-text">
         <text class="gauge-text__label">{{ item.gaugeLabel }}</text>
         <text class="gauge-text__value">{{ item.runRateText }}</text>
-        <text class="gauge-text__sub">空载耗电  {{ item.idlePower }} kWh</text>
+        <text class="gauge-text__sub">{{ $t('energy.noLoadPower') }}  {{ item.idlePower }} kWh</text>
       </view>
     </view>
 

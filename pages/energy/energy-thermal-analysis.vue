@@ -104,19 +104,18 @@ const { t } = useI18n();
 const defaultConfigId = '709429079757049857'
 const userStore = userInfoStore()
 const configList = ref([
-  { id: defaultConfigId, name: '回转窑', detailDTOS: [] }
+  { id: defaultConfigId, name: t('energy.rotaryKiln'), detailDTOS: [] }
 ])
 const currentConfigId = ref(defaultConfigId)
-const currentConfigName = ref('回转窑')
+const currentConfigName = ref(t('energy.rotaryKiln'))
 const currentDatetime = ref(Date.now())
 const activeTab = ref(1)
-const timeTabs = ['日', '月']
+const timeTabs = computed(() => [t('energy.granDayShort'), t('energy.granMonthShort')])
 const showConfigPicker = ref(false)
 const showDatePicker = ref(false)
 const loading = ref(false)
 const analyseData = ref({})
 const trendChartOption = ref({})
-const MAX_X_AXIS_LABEL_COUNT = 6
 
 const statRows = [
   { key: 'Max', label: t('energy.thermalMax') },
@@ -153,7 +152,7 @@ const currentDate = computed(() =>
   formatDatePickerDisplay(
     currentDatetime.value,
     pickerType.value,
-    pickerType.value === 'year' ? 'YYYY年' : ''
+    pickerType.value === 'year' ? t('energy.dateFmtYear') : ''
   )
 )
 
@@ -204,6 +203,15 @@ const formatValue = value => {
   return Math.abs(num) >= 1000 ? num.toFixed(2) : String(Number(num.toFixed(2)))
 }
 
+const formatYAxisLabel = value => {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return ''
+  const abs = Math.abs(num)
+  if (abs >= 1000) return `${(num / 1000).toFixed(1)}k`
+  if (abs >= 100) return String(Math.round(num))
+  return num.toFixed(1)
+}
+
 const toNumber = value => {
   const num = Number(value)
   return Number.isFinite(num) ? num : null
@@ -251,12 +259,6 @@ const formatAxisLabel = value => {
   }
 
   return rawValue
-}
-
-const getAxisLabelInterval = dataLength => {
-  if (dataLength <= MAX_X_AXIS_LABEL_COUNT) return 0
-  const step = Math.ceil((dataLength - 1) / (MAX_X_AXIS_LABEL_COUNT - 1))
-  return step - 1
 }
 
 const getRowAxisLabel = (row, index) => {
@@ -348,13 +350,14 @@ const getAxisArrayValue = source => {
   return Array.isArray(axises) ? axises.map(formatAxisLabel) : null
 }
 
-const CLINKER_VALUE_KEYS = [
+// 以下为后端返回字段名的兼容匹配键，属于数据协议而非界面文案
+const CLINKER_VALUE_KEYS = [ // i18n-skip
   'clinker',
   'clinkerTime',
   'clinker_time',
   'shuliao',
   'shuliaotaishi',
-  '熟料台时',
+  '熟料台时', // i18n-skip
   'value',
   'val',
   'v',
@@ -362,15 +365,15 @@ const CLINKER_VALUE_KEYS = [
   'y'
 ]
 
-const HEAT_VALUE_KEYS = [
+const HEAT_VALUE_KEYS = [ // i18n-skip
   'sanre_ton',
   'sanre_all',
   'sanre',
   'heat',
   'heatValue',
-  '散热量',
-  '吨熟料散热',
-  '吨熟料散热量',
+  '散热量', // i18n-skip
+  '吨熟料散热', // i18n-skip
+  '吨熟料散热量', // i18n-skip
   'value',
   'val',
   'v',
@@ -396,14 +399,14 @@ const renderTrendChart = () => {
     getAxisArrayValue(analyseData.value?.chart) ||
     getAxisArrayValue(analyseData.value?.clinkerChart) ||
     axisSourceRows.map(getRowAxisLabel)
-  const heatArrayData = getSeriesArrayValue(analyseData.value?.chart, ['散热', 'sanre'])
+  const heatArrayData = getSeriesArrayValue(analyseData.value?.chart, ['散热', 'sanre']) // i18n-skip
   const heatData = heatArrayData || pickMetricData(
     chartRows,
     detailRows.value,
     HEAT_VALUE_KEYS
   )
   const clinkerSource = analyseData.value?.clinkerChart
-  const clinkerArrayData = getSeriesArrayValue(clinkerSource, ['熟料', 'clinker', '台时'])
+  const clinkerArrayData = getSeriesArrayValue(clinkerSource, ['熟料', 'clinker', '台时']) // i18n-skip
   const clinkerData = clinkerArrayData || pickMetricData(
     Array.isArray(clinkerSource) ? clinkerSource : [],
     detailRows.value,
@@ -412,14 +415,23 @@ const renderTrendChart = () => {
 
   trendChartOption.value = {
           grid: {
-            left: 24,
-            right: 24,
-            top: '10%',
-            bottom: '18%',
+            // containLabel 会在 left/right 基础上再叠加标签宽度，故此处只留少量内边距，避免两侧空档过大
+            left: 8,
+            right: 8,
+            top: '16%',
+            bottom: '20%',
             containLabel: true
           },
           tooltip: { trigger: 'axis' },
-          legend: { show: false },
+          legend: {
+            show: true,
+            top: 0,
+            left: 'center',
+            itemWidth: 14,
+            itemHeight: 4,
+            itemGap: 16,
+            textStyle: { color: '#9AA4B2', fontSize: 10 }
+          },
           xAxis: {
             type: 'category',
             boundaryGap: false,
@@ -430,28 +442,54 @@ const renderTrendChart = () => {
               color: '#9AA4B2',
               fontSize: 10,
               margin: 10,
-              interval: getAxisLabelInterval(xData.length),
+              // 月粒度等点数较多时自动隐藏重叠标签，避免横坐标相互遮挡
+              interval: 'auto',
               hideOverlap: true,
               showMinLabel: true,
               showMaxLabel: true
             }
           },
           // 两项指标单位与量级不同，日/月趋势都使用独立纵轴，避免共用刻度压平曲线。
+          // 产品要求纵轴展示刻度与单位：左轴为熟料台时(t/h)，右轴为吨熟料散热(KJ/kg)。
           yAxis: [
             {
               type: 'value',
-              axisLabel: { show: false },
+              position: 'left',
+              name: 't/h',
+              nameLocation: 'end',
+              nameTextStyle: { color: '#2F79FF', fontSize: 10 },
+              nameGap: 6,
+              axisLine: { show: true, lineStyle: { color: '#2F79FF' } },
+              axisTick: { show: true, lineStyle: { color: '#2F79FF' } },
+              axisLabel: {
+                show: true,
+                color: '#2F79FF',
+                fontSize: 10,
+                formatter: formatYAxisLabel
+              },
               splitLine: { lineStyle: { type: 'dashed', color: '#DADFE8' } }
             },
             {
               type: 'value',
-              axisLabel: { show: false },
+              position: 'right',
+              name: 'KJ/kg',
+              nameLocation: 'end',
+              nameTextStyle: { color: '#FF9B45', fontSize: 10 },
+              nameGap: 6,
+              axisLine: { show: true, lineStyle: { color: '#FF9B45' } },
+              axisTick: { show: true, lineStyle: { color: '#FF9B45' } },
+              axisLabel: {
+                show: true,
+                color: '#FF9B45',
+                fontSize: 10,
+                formatter: formatYAxisLabel
+              },
               splitLine: { show: false }
             }
           ],
           series: [
             {
-              name: '熟料台时',
+              name: t('energy.thermalCapacityLabel'),
               type: 'line',
               smooth: false,
               symbol: 'none',
@@ -460,7 +498,7 @@ const renderTrendChart = () => {
               lineStyle: { color: '#2F79FF', width: 2 }
             },
             {
-              name: '吨熟料散热',
+              name: t('energy.thermalClinkerHeat'),
               type: 'line',
               smooth: false,
               symbol: 'none',

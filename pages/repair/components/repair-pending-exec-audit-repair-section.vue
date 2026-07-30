@@ -14,8 +14,8 @@
       </view>
       <u-icon
         :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
-        size="28rpx"
-        :color="REPAIR_THEME.iconMuted"
+        size="32rpx"
+        color="#000000"
       />
     </view>
 
@@ -42,11 +42,32 @@
         }}</text>
         <text class="rpea-field-value">{{ form.maintLeaderLabel || '—' }}</text>
       </view>
-      <view class="rpea-field">
+      <view
+        class="rpea-field"
+        :class="{ 'rpea-field--select': canChangeMaintainer }"
+        :hover-class="canChangeMaintainer ? 'rpea-field--hover' : ''"
+        :hover-stay-time="100"
+        @click="onSelectMaintainer"
+      >
         <text class="rpea-field-label">{{
           $t('repair.repairTaskMaintainer')
         }}</text>
-        <text class="rpea-field-value">{{ form.maintainerLabel || '—' }}</text>
+        <view v-if="canChangeMaintainer" class="rpea-field-right">
+          <text
+            class="rpea-field-placeholder"
+            :class="{ 'rpea-field-value--filled': form.maintainerLabel }"
+          >
+            {{ form.maintainerLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
+        </view>
+        <text v-else class="rpea-field-value">{{
+          form.maintainerLabel || '—'
+        }}</text>
       </view>
       <view
         class="rpea-field rpea-field--select"
@@ -64,7 +85,11 @@
           >
             {{ form.safetyLeaderLabel || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
       <view class="rpea-field">
@@ -107,7 +132,11 @@
           >
             {{ form.planStartTime || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
       <view
@@ -116,7 +145,9 @@
         :hover-stay-time="100"
         @click="openDatetimePicker('planEndTime')"
       >
-        <text class="rpea-field-label">{{ $t('repair.repairTaskPlanEnd') }}</text>
+        <text class="rpea-field-label">{{
+          $t('repair.repairTaskPlanEnd')
+        }}</text>
         <view class="rpea-field-right">
           <text
             class="rpea-field-placeholder"
@@ -124,7 +155,11 @@
           >
             {{ form.planEndTime || $t('common.pleaseSelect') }}
           </text>
-          <u-icon name="arrow-right" size="28rpx" :color="REPAIR_THEME.iconMuted" />
+          <u-icon
+            name="arrow-right"
+            size="28rpx"
+            :color="REPAIR_THEME.iconMuted"
+          />
         </view>
       </view>
     </view>
@@ -138,8 +173,10 @@ import { usePendingExecFormInject } from '../composables/use-pending-exec-form-i
 const {
   form,
   repairSectionExpanded,
+  canChangeMaintainer,
   toggleRepairSection,
   onSelectSafetyLeader,
+  onSelectMaintainer,
   openDatetimePicker,
 } = usePendingExecFormInject();
 </script>

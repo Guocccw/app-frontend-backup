@@ -18,8 +18,8 @@
           </view>
           <u-icon
             :name="section.expanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="HIDDEN_DANGER_THEME.iconMuted"
+            :size="HIDDEN_DANGER_THEME.sectionChevronSize"
+            :color="HIDDEN_DANGER_THEME.sectionChevronColor"
           />
         </view>
 
@@ -63,7 +63,11 @@
                 :hover-stay-time="100"
                 @click.stop="onFieldTip(field)"
               >
-                <u-icon name="question-circle" size="28rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
+                <u-icon
+                  name="question-circle"
+                  size="28rpx"
+                  :color="HIDDEN_DANGER_THEME.iconMuted"
+                />
               </view>
             </view>
 

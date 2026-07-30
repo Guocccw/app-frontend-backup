@@ -40,53 +40,16 @@ export const isRejectWorkflowButton = btn =>
 export const isTransferWorkflowButton = btn =>
   getWorkflowActionKind(btn?.operateVal) === 'transfer';
 
-/** 后端 operateName 常见英文值 → i18n 键 */
-const WORKFLOW_NAME_I18N_KEY = {
-  completion: 'repair.repairPendingExecSubmitAudit',
-  complete: 'repair.repairPendingExecSubmitAudit',
-  submit: 'repair.repairPendingExecSubmitAudit',
-  submitaudit: 'repair.repairPendingExecSubmitAudit',
-  agree: 'repair.repairWorkflowBtnApprove',
-  approval: 'repair.repairWorkflowBtnApprove',
-  approve: 'repair.repairWorkflowBtnApprove',
-  reject: 'repair.repairWorkflowBtnReject',
-  transfer: 'repair.repairPendingExecTransfer',
-  dispatch: 'repair.repairWorkflowBtnDispatch',
-  save: 'common.save',
-};
-
-/** operateVal → i18n 键（operateName 无中文时的兜底） */
-const WORKFLOW_VAL_I18N_KEY = {
-  tongyi: 'repair.repairWorkflowBtnApprove',
-  faqi: 'repair.repairPendingExecSubmitAudit',
-  tuihui: 'repair.repairWorkflowBtnReject',
-  repeal: 'repair.repairWorkflowBtnRevoke',
-  weipai: 'repair.repairPendingExecTransfer',
-};
-
 /**
- * 工作流按钮展示文案：优先保留后端中文名，英文 operateName 映射为 i18n
+ * 工作流按钮展示文案
+ * 对齐归档 eqtrepairdetail：直接展示后端 operateName（如 completion）
  */
 export const resolveWorkflowButtonLabel = (button, t) => {
   const name = String(button?.operateName || '').trim();
-  const val = String(button?.operateVal || '').trim().toLowerCase();
-
-  if (/[\u4e00-\u9fff]/.test(name)) {
+  if (name) {
     return name;
   }
-
-  const normalizedName = name.toLowerCase().replace(/\s+/g, '');
-  const nameKey = WORKFLOW_NAME_I18N_KEY[normalizedName];
-  if (nameKey && typeof t === 'function') {
-    return t(nameKey);
-  }
-
-  const valKey = WORKFLOW_VAL_I18N_KEY[val];
-  if (valKey && typeof t === 'function') {
-    return t(valKey);
-  }
-
-  return name || (typeof t === 'function' ? t('common.ok') : '');
+  return typeof t === 'function' ? t('common.ok') : '';
 };
 
 /** 派工类同意按钮：先 update 再提交流程 */
@@ -245,7 +208,7 @@ export const buildWorkflowVariables = (task, extra = {}) => ({
   inspectWork: task,
 });
 
-/** 提交工作流按钮 */
+/** 提交工作流按钮（body 字段对齐旧版 workflowdao.doFlowwork） */
 export const actRepairWorkflowButton = async ({
   button,
   workFlowDef,

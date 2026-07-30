@@ -1,6 +1,7 @@
 /**
  * 能源概况 — 工具函数
  */
+import { $t } from '@/locale';
 
 const ENERGY_TREND_ICON_MAP = {
   'up-success': '/static/image/home-energy/energy-overview-trend-up-success.svg',
@@ -94,9 +95,9 @@ export function formatAxisLabel(date, spanCode) {
       return `${date.getHours()}:00`;
     case 'WEEK':
     case 'MONTH':
-      return `${date.getDate()}日`;
+      return $t('energy.axisDayLabel', { day: date.getDate() });
     case 'YEAR':
-      return `${date.getMonth() + 1}月`;
+      return $t('energy.axisMonthLabel', { month: date.getMonth() + 1 });
     default:
       return '';
   }
@@ -117,13 +118,13 @@ export function generateXAxisData(spanCode, baseDatetime = Date.now()) {
       return Array.from({ length: 7 }, (_, index) => {
         const date = new Date(weekStart);
         date.setDate(weekStart.getDate() + index);
-        return `${date.getDate()}日`;
+        return $t('energy.axisDayLabel', { day: date.getDate() });
       });
     }
     case 'MONTH':
-      return Array.from({ length: 30 }, (_, i) => `${i + 1}日`);
+      return Array.from({ length: 30 }, (_, i) => $t('energy.axisDayLabel', { day: i + 1 }));
     case 'YEAR':
-      return ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+      return Array.from({ length: 12 }, (_, i) => $t('energy.axisMonthLabel', { month: i + 1 }));
     default:
       return [];
   }
@@ -146,11 +147,12 @@ const mediumIconMap = {
 };
 
 export function resolveMediumIconType(medium = {}) {
+  // i18n-skip 以下中文用于匹配后端返回的介质名称，属于数据解析而非界面文案
   const mediumName = String(medium.name || '').trim();
-  if (mediumName.includes('水')) return 'water';
-  if (mediumName.includes('火') || mediumName.includes('热') || mediumName.includes('气')) return 'fire';
-  if (mediumName.includes('电')) return 'electric';
-  if (mediumName.includes('工艺')) return 'technology';
+  if (mediumName.includes('水')) return 'water'; // i18n-skip
+  if (mediumName.includes('火') || mediumName.includes('热') || mediumName.includes('气')) return 'fire'; // i18n-skip
+  if (mediumName.includes('电')) return 'electric'; // i18n-skip
+  if (mediumName.includes('工艺')) return 'technology'; // i18n-skip
 
   const candidates = [medium.icon, medium.code, medium.type, medium.name]
     .filter(Boolean)
@@ -160,17 +162,17 @@ export function resolveMediumIconType(medium = {}) {
   if (matchedKey) return mediumIconMap[matchedKey];
 
   const matchedText = candidates.find(item => (
-    item.includes('电') ||
-    item.includes('水') ||
-    item.includes('火') ||
-    item.includes('热') ||
-    item.includes('气') ||
-    item.includes('工艺')
+    item.includes('电') || // i18n-skip
+    item.includes('水') || // i18n-skip
+    item.includes('火') || // i18n-skip
+    item.includes('热') || // i18n-skip
+    item.includes('气') || // i18n-skip
+    item.includes('工艺') // i18n-skip
   ));
 
-  if (matchedText?.includes('水')) return 'water';
-  if (matchedText?.includes('火') || matchedText?.includes('热') || matchedText?.includes('气')) return 'fire';
-  if (matchedText?.includes('电')) return 'electric';
+  if (matchedText?.includes('水')) return 'water'; // i18n-skip
+  if (matchedText?.includes('火') || matchedText?.includes('热') || matchedText?.includes('气')) return 'fire'; // i18n-skip
+  if (matchedText?.includes('电')) return 'electric'; // i18n-skip
   return 'technology';
 }
 

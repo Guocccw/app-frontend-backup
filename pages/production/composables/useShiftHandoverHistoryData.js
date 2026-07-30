@@ -470,10 +470,10 @@ export const useShiftHandoverHistoryData = () => {
 
   // ─── 统计 computed ───
 
-  const shiftTeamStats = computed(() => buildStatsFromQuota(planQuota.value.tableKeep, '正常记录'));
-  const shiftTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tablekeepType, '正常类型'));
-  const abnormalTeamStats = computed(() => buildStatsFromQuota(planQuota.value.tableAnomaly, '异常记录'));
-  const abnormalTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tableAnomalyType, '异常类型'));
+  const shiftTeamStats = computed(() => buildStatsFromQuota(planQuota.value.tableKeep, t('system.shiftHandoverStatNormalRecord')));
+  const shiftTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tablekeepType, t('system.shiftHandoverStatNormalType')));
+  const abnormalTeamStats = computed(() => buildStatsFromQuota(planQuota.value.tableAnomaly, t('system.shiftHandoverStatAbnormalRecord')));
+  const abnormalTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tableAnomalyType, t('system.shiftHandoverStatAbnormalType')));
   const stopReasonStats = computed(() => buildStopReasonStats(stopCountData.value));
   const stopTopGroups = computed(() => buildStopTopGroups(stopTopData.value));
 
@@ -816,7 +816,7 @@ export const useShiftHandoverHistoryData = () => {
       goShiftViewPage(record);
       return;
     }
-    uni.showToast({ title: `${action}功能待接入`, icon: 'none' });
+    uni.showToast({ title: t('system.shiftHandoverActionPending', { action }), icon: 'none' });
   };
 
   const createRecord = () => {

@@ -4,7 +4,9 @@ import {
   MAJOR_CODES,
   PROCESS_MODE_CODES,
   getMajorLabelMap,
+  getProcessModeCodeByLabel,
   getProcessModeLabelMap,
+  isDealedProcessMode,
 } from '../utils/bug-report-enum.js';
 import { createBugReportAudioRecorder } from '../utils/bug-report-audio.js';
 import { createProcessMethodTips } from '../utils/hidden-danger-processing-constants.js';
@@ -49,14 +51,19 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     repairType: 'WEIXIU',
     specialty: 'JIXIE',
     faultInfo: '',
+    relatedPlan: '',
     maintLeader: '',
     techAdvice: '',
   });
 
   const leadingAccount = ref(null);
   const faultList = ref([]);
+  const inspectPlan = ref(null);
+  /** 设备区域，供关联计划列表 areaFilter */
+  const equipmentAreaId = ref('');
   const faultPickerShow = ref(false);
   const maintLeaderPickerShow = ref(false);
+  const inspectPlanPickerShow = ref(false);
 
   const repairTypeOptions = createReviewRepairTypeOptions();
   const processMethodColumns = [
@@ -72,6 +79,46 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
   const infoPlainRows = computed(() => buildReviewInfoPlainRows(detailData.value));
   const majorLabelMapRef = getReviewMajorLabelMap();
 
+  /** 忽略 / 现场已处理：无需维修类型与负责人 */
+  const currentProcessModeCode = computed(() =>
+    getProcessModeCodeByLabel(auditForm.processMethod)
+  );
+  const isDealedMode = computed(() =>
+    isDealedProcessMode(currentProcessModeCode.value)
+  );
+  /** 列入计划：展示关联计划字段（旧版 processMode==LIERUJIHUA） */
+  const isPlanMode = computed(
+    () => currentProcessModeCode.value === 'LIERUJIHUA'
+  );
+
+  /** 意见区文案：忽略填原因，现场已处理填情况，其余为技术建议 */
+  const adviceFieldLabel = computed(() => {
+    const code = currentProcessModeCode.value;
+    if (code === 'HULVE') {
+      return t('ehs.reviewIgnoreReason');
+    }
+    if (code === 'XIANCHANGYICHULI') {
+      return t('ehs.reviewOnSiteSituation');
+    }
+    return t('ehs.infoTechAdvice');
+  });
+
+  const adviceFieldPlaceholder = computed(() => {
+    const code = currentProcessModeCode.value;
+    if (code === 'HULVE') {
+      return t('ehs.reviewIgnoreReasonPh');
+    }
+    if (code === 'XIANCHANGYICHULI') {
+      return t('ehs.reviewOnSiteSituationPh');
+    }
+    return t('ehs.processingInputPlaceholder');
+  });
+
+  const clearInspectPlan = () => {
+    inspectPlan.value = null;
+    auditForm.relatedPlan = '';
+  };
+
   const applyPageData = raw => {
     const state = mapReviewPageState(raw);
     detailData.value = state.detailData;
@@ -79,6 +126,8 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     Object.assign(auditForm, state.auditForm);
     faultList.value = state.faultList;
     leadingAccount.value = state.leadingAccount;
+    inspectPlan.value = state.inspectPlan;
+    equipmentAreaId.value = state.equipmentAreaId || '';
   };
 
   const onProcessMethodTip = () => {
@@ -100,6 +149,21 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     const index = e?.indexs?.[0] ?? 0;
     const code = PROCESS_MODE_CODES[index];
     auditForm.processMethod = processModeLabelMap[code] || '';
+    // 非列入计划：清空关联计划（对齐旧版 setDictionary）
+    if (code !== 'LIERUJIHUA') {
+      clearInspectPlan();
+    }
+    if (isDealedProcessMode(code)) {
+      // 忽略/现场已处理：清空维修相关字段，提交时也不传
+      leadingAccount.value = null;
+      auditForm.maintLeader = '';
+      auditForm.repairType = '';
+    } else if (
+      (code === 'LIJICHULI' || code === 'LIERUJIHUA') &&
+      !auditForm.repairType
+    ) {
+      auditForm.repairType = 'WEIXIU';
+    }
     processMethodPickerShow.value = false;
   };
 
@@ -137,6 +201,23 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
       .map(item => item.name)
       .filter(Boolean)
       .join(',');
+  };
+
+  const onSelectRelatedPlan = () => {
+    if (!isAuditEditable.value) {
+      return;
+    }
+    inspectPlanPickerShow.value = true;
+  };
+
+  const onRelatedPlanConfirm = plan => {
+    inspectPlanPickerShow.value = false;
+    if (!plan?.id) {
+      return;
+    }
+    inspectPlan.value = plan;
+    // 展示计划编号，与旧版 disPlan 一致
+    auditForm.relatedPlan = plan.code || '';
   };
 
   const onSelectMaintLeader = () => {
@@ -185,6 +266,10 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     isAudioPlaying,
     audioBarHeights,
     isAuditEditable,
+    isDealedMode,
+    isPlanMode,
+    adviceFieldLabel,
+    adviceFieldPlaceholder,
     majorLabelMap: majorLabelMapRef,
     repairTypeOptions,
     processMethodColumns,
@@ -195,8 +280,11 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     auditSpecialtyPickerShow,
     leadingAccount,
     faultList,
+    inspectPlan,
+    equipmentAreaId,
     faultPickerShow,
     maintLeaderPickerShow,
+    inspectPlanPickerShow,
     applyPageData,
     onProcessMethodTip,
     onCloseProcessMethodTip,
@@ -207,6 +295,8 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
     onRepairTypeSelect,
     onSelectFaultInfo,
     onFaultInfoConfirm,
+    onSelectRelatedPlan,
+    onRelatedPlanConfirm,
     onSelectMaintLeader,
     onMaintLeaderConfirm,
     onAudioTap,

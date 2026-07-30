@@ -165,9 +165,9 @@ const onSwiperChange = e => {
 /* 对齐设计稿：右上角大水印约占卡片右上象限，左侧/下方渐隐融入白底 */
 .ck-quality-rate-card__deco-wrap {
   position: absolute;
-  top: -16rpx;
-  right: -18rpx;
-  width: 280rpx;
+  top: -10rpx;
+  right: -16rpx;
+  width: 340rpx;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
@@ -217,12 +217,13 @@ const onSwiperChange = e => {
   z-index: 1;
 }
 
+/* 对齐图一比例：略加高，避免半宽卡视觉过扁 */
 .ck-quality-rate-card__swiper--large {
-  height: 280rpx;
+  height: 320rpx;
 }
 
 .ck-quality-rate-card__swiper--small {
-  height: 300rpx;
+  height: 340rpx;
 }
 
 .ck-quality-rate-card__slide {
@@ -232,7 +233,7 @@ const onSwiperChange = e => {
 
 .ck-quality-rate-card__body {
   height: 100%;
-  padding: 22rpx 20rpx 36rpx;
+  padding: 24rpx 20rpx 40rpx;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -242,7 +243,7 @@ const onSwiperChange = e => {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  margin-bottom: 8rpx;
+  margin-bottom: 12rpx;
 }
 
 .ck-quality-rate-card__title {
@@ -261,22 +262,16 @@ const onSwiperChange = e => {
 }
 
 .ck-quality-rate-card__value {
-  // font-size: 52rpx;
-  // line-height: 64rpx;
-  // font-weight: 700;
-  // color: $textColor;
-  // margin-top: 4rpx;
-
   color: #2f2f2f;
   font-family: 'DIN';
-  font-size: 36rpx;
+  font-size: 44rpx;
   font-style: normal;
   font-weight: 500;
-  // line-height: 22px;
+  line-height: 52rpx;
 }
 
 .ck-quality-rate-card--small .ck-quality-rate-card__value {
-  font-size: 40rpx;
+  font-size: 44rpx;
   line-height: 52rpx;
 }
 
@@ -284,7 +279,7 @@ const onSwiperChange = e => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-top: 6rpx;
+  margin-top: 8rpx;
   gap: 4rpx;
 }
 
@@ -331,25 +326,34 @@ const onSwiperChange = e => {
 
 .ck-quality-rate-card__tag {
   align-self: flex-start;
-  margin-top: 12rpx;
+  margin-top: 16rpx;
+  display: flex;
   padding: 2rpx 12rpx;
-  border-radius: 999rpx;
-  background: $qualityStatusNormalBg;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20rpx;
+  background: #1778fd1a;
 }
 
 .ck-quality-rate-card__tag-txt {
-  font-size: $app-font-size-xs;
-  line-height: 28rpx;
-  color: $mainColor;
+  // font-size: $app-font-size-xs;
+  // line-height: 28rpx;
+  // color: $mainColor;
+
+  color: #1778fd;
+  text-align: center;
+  font-family: 'PingFang SC';
+  font-size: 22rpx;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 36rpx;
 }
 
 .ck-quality-rate-card__weakness {
+  /* 短板沉底，中间留白对齐图一呼吸感；底部留给指示点 */
   margin-top: auto;
-  padding-top: 12rpx;
-  // font-size: $app-font-size-sm;
-  // line-height: 30rpx;
-  // color: $qualityWeaknessColor;
-
+  padding-top: 16rpx;
+  padding-bottom: 20rpx;
   color: #2f2f2f;
   font-family: 'PingFang SC';
   font-size: 24rpx;
@@ -385,3 +389,4 @@ const onSwiperChange = e => {
   background: $mainColor;
 }
 </style>
+

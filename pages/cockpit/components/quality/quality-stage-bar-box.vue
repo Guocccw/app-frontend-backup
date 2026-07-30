@@ -67,7 +67,9 @@ const isAbnormal = computed(
 );
 
 /** 异常数量行：与设计稿「N项」两行摘要对齐 */
-const anomalyCountText = computed(() => `${props.tab?.anomalyCount ?? 0}项`);
+const anomalyCountText = computed(() =>
+  t('cockpit.qualityAnomalyCount', { count: props.tab?.anomalyCount ?? 0 })
+);
 
 const statusLabel = status => {
   const key = getQualityStatusI18nKey(status);

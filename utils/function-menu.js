@@ -5,6 +5,7 @@ import {
   isReportLikeDeskMenu,
   splitDeskMenuRowsForHome,
 } from '@/utils/desk-menu-split.js';
+import { APP_FUNCTION_MENU_REGISTRY } from '@/config/app-function-menu-registry.js';
 
 /**
  * 解析 getDeskMenus（或其它列表接口）返回值，统一得到 SysMenuDTO[]。
@@ -250,6 +251,52 @@ function firstLevelTreeNodeToTab(node, reportMenuNoSet, t, te) {
     .filter(Boolean);
 
   return { key, label, features };
+}
+
+/**
+ * 授权接口失败时的本地兜底：将 APP_FUNCTION_MENU_REGISTRY 全部条目构建为单个 Tab，
+ * 按 pagePath 去重（同一页面仅保留首个 menuNo），保证离线/接口异常时仍可展示所有本地菜单。
+ * @param {(key: string) => string} t i18n 翻译函数
+ * @returns {{ key: string, label: string, features: object[] }[]}
+ */
+export function buildLocalFallbackCategoryTabs(t) {
+  const seenPaths = new Set();
+  const features = [];
+
+  for (const [menuNo, entry] of Object.entries(APP_FUNCTION_MENU_REGISTRY)) {
+    const pagePath = String(entry.pagePath || '').trim();
+    if (!pagePath || seenPaths.has(pagePath)) {
+      continue;
+    }
+    seenPaths.add(pagePath);
+    features.push({
+      key: menuNo,
+      label:
+        entry.i18nKey && typeof t === 'function'
+          ? t(entry.i18nKey)
+          : menuNo,
+      icon: resolveMenuIconPath(entry.iconFile),
+      menuNo,
+      id: menuNo,
+      uuid: '',
+      menuHref: '',
+      internationalKey: entry.i18nKey || '',
+    });
+  }
+
+  if (features.length === 0) {
+    return [];
+  }
+
+  return [
+    {
+      key: 'local-all',
+      label: typeof t === 'function'
+        ? t('system.homeFunctionListLocalFallbackTab')
+        : '全部功能',
+      features,
+    },
+  ];
 }
 
 /**

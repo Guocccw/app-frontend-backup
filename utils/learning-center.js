@@ -324,7 +324,7 @@ export function readUiAnswer(ans, uiType, options) {
     const id = ans.answerId;
     const opt = options.find(o => o.id === id);
     if (uiType === 'judge') {
-      if (opt?.text?.includes('错') || opt?.key === 'B') return 'F';
+      if (opt?.text?.includes('错') || opt?.key === 'B') return 'F'; // i18n-skip 匹配后端选项文案，非界面文案
       if (opt) return 'T';
     }
     return opt?.key ?? null;

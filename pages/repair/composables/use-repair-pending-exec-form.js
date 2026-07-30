@@ -1,5 +1,7 @@
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
 import { PENDING_EXEC_MAX_IMAGE_COUNT } from '../utils/repair-pending-exec-constants.js';
 import { COMPLETION_AUDIO_BAR_HEIGHTS } from '../utils/repair-pending-accept-constants.js';
 import {
@@ -20,6 +22,11 @@ import {
   parseDisplayDatetime,
 } from '../utils/repair-list-format.js';
 import { openRiskControlShow } from '../utils/risk-control-nav.js';
+import {
+  canChangeRepairPersons,
+  hasRepairAccountListChanged,
+  mapAccountListToPickerUsers,
+} from '../utils/repair-task-transfer.js';
 import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 
@@ -31,6 +38,7 @@ import { buildOssDownloadUrl } from '@/utils/attachment.js';
  */
 export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const { t } = useI18n();
+  const userStore = userInfoStore();
   const audioRecorder = createVoiceInputRecorder();
 
   const repairSectionExpanded = ref(true);
@@ -53,6 +61,9 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const datetimePickerValue = ref(Date.now());
   const datetimePickerField = ref('');
   const safetyLeaderPickerShow = ref(false);
+  /** 变更维修人弹窗（对齐归档 clickChange） */
+  const maintainerPickerShow = ref(false);
+  const isChangingMaintainer = ref(false);
 
   const maintItemCountText = computed(() =>
     t('repair.repairTaskMaintItemAdded', { count: maintItems.value.length })
@@ -68,6 +79,23 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       name: form.safetyLeaderLabel,
     };
   });
+
+  /** 内部 + 待执行 + 负责人和/或维修人可改 */
+  const canChangeMaintainer = computed(() =>
+    canChangeRepairPersons(taskDetail.value, userStore.userInfo)
+  );
+
+  const maintainerDefaultUsers = computed(() =>
+    mapAccountListToPickerUsers(taskDetail.value?.accountList)
+  );
+
+  const maintainerFilterDepUuid = computed(
+    () => taskDetail.value?.department?.uuid || ''
+  );
+
+  const maintainerFilterDepId = computed(
+    () => taskDetail.value?.department?.id || ''
+  );
 
   const syncFormAudio = item => {
     audioItem.value = item;
@@ -130,6 +158,75 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       form.safetyLeaderLabel = user.personName || user.name || '';
     }
     safetyLeaderPickerShow.value = false;
+  };
+
+  /** 点击维修人：弹出多选，确认后调 changeTaskRepairList（对齐归档 clickChange） */
+  const onSelectMaintainer = () => {
+    if (!canChangeMaintainer.value) {
+      return;
+    }
+    if (!orgId.value) {
+      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      return;
+    }
+    maintainerPickerShow.value = true;
+  };
+
+  const reloadTaskDetail = async () => {
+    const res = await API.repair.getRepairTaskDetail(taskId.value);
+    const data = res?.data ?? res;
+    if (!data?.id) {
+      throw new Error('empty detail');
+    }
+    taskDetail.value = data;
+  };
+
+  const onMaintainerConfirm = async users => {
+    const nextList = (users || []).filter(user => user && user.id);
+    if (!nextList.length) {
+      uni.showToast({
+        title: t('repair.repairTaskValidateMaintainer'),
+        icon: 'none',
+      });
+      return;
+    }
+    const prevList = taskDetail.value?.accountList || [];
+    if (!hasRepairAccountListChanged(prevList, nextList)) {
+      maintainerPickerShow.value = false;
+      return;
+    }
+    if (isChangingMaintainer.value || !taskId.value) {
+      return;
+    }
+    isChangingMaintainer.value = true;
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+    try {
+      const res = await API.repair.changeRepairTaskPersons({
+        id: taskId.value,
+        employeeIds: nextList.map(user => user.id),
+      });
+      if (res?.status !== 'success') {
+        throw new Error(res?.message || res?.msg || 'change failed');
+      }
+      maintainerPickerShow.value = false;
+      await reloadTaskDetail();
+      uni.showToast({
+        title: t('repair.repairChangeMaintainerSuccess'),
+        icon: 'success',
+      });
+    } catch (error) {
+      console.error('[维修任务待执行] 变更维修人失败:', error);
+      uni.showToast({
+        title:
+          error?.message ||
+          error?.msg ||
+          t('repair.repairChangeMaintainerFail'),
+        icon: 'none',
+      });
+    } finally {
+      uni.hideLoading();
+      isChangingMaintainer.value = false;
+    }
   };
 
   const openDatetimePicker = field => {
@@ -211,6 +308,13 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     row.materialId = picked.id || '';
     row.materialCode = picked.code || '';
     row.materialName = selection.label || picked.name || picked.code || '';
+    // 与归档 collapse 一致：物料以嵌套 material 对象提交
+    row.material = {
+      ...(picked || {}),
+      id: row.materialId,
+      code: row.materialCode,
+      name: row.materialName,
+    };
   };
 
   /** 从选择物料页回传：弹窗打开时交给 popup，否则更新列表内联行 */
@@ -464,6 +568,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   return {
     form,
+    riskList,
     repairSectionExpanded,
     completionSectionExpanded,
     maintItems,
@@ -474,6 +579,11 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     datetimePickerField,
     safetyLeaderPickerShow,
     safetyLeaderDefaultUser,
+    maintainerPickerShow,
+    canChangeMaintainer,
+    maintainerDefaultUsers,
+    maintainerFilterDepUuid,
+    maintainerFilterDepId,
     voicePopupShow,
     isAudioPlaying,
     audioBarHeights,
@@ -483,6 +593,8 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     onRiskControl,
     onSelectSafetyLeader,
     onSafetyLeaderConfirm,
+    onSelectMaintainer,
+    onMaintainerConfirm,
     openDatetimePicker,
     onDatetimeConfirm,
     onAddMaintItem,

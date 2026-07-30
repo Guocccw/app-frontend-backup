@@ -26,8 +26,8 @@
             </view>
             <u-icon
               :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'"
-              size="28rpx"
-              :color="REPAIR_THEME.iconMuted"
+              size="32rpx"
+              color="#000000"
             />
           </view>
 
@@ -103,7 +103,10 @@
                     $t('repair.repairTaskMaintDesc')
                   }}</text>
                 </view>
-                <repair-risk-control-entry @click="onRiskControl" />
+                <repair-risk-control-entry
+                  :added="riskList.length > 0"
+                  @click="onRiskControl"
+                />
               </view>
               <textarea
                 v-model="form.maintDesc"
@@ -134,8 +137,8 @@
             </view>
             <u-icon
               :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
-              size="28rpx"
-              :color="REPAIR_THEME.iconMuted"
+              size="32rpx"
+              color="#000000"
             />
           </view>
 
@@ -170,17 +173,22 @@
               :hover-stay-time="100"
               @click="onSelectDepartment"
             >
-              <text class="ar-field-label">{{
-                $t('repair.repairTaskServiceDept')
-              }}</text>
+              <view class="ar-field-label-row">
+              <text
+                v-if="isRepairExternalEntrust(form.inOutValue)"
+                class="ar-required"
+                >*</text
+              >
+                <text class="ar-field-label">{{
+                  $t('repair.repairTaskServiceDept')
+                }}</text>
+              </view>
               <view class="ar-field-right">
                 <text
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.serviceDeptLabel }"
                 >
-                  {{
-                    form.serviceDeptLabel || $t('common.pleaseSelect')
-                  }}
+                  {{ form.serviceDeptLabel || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -204,9 +212,7 @@
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.specialtyLabel }"
                 >
-                  {{
-                    form.specialtyLabel || $t('common.pleaseSelect')
-                  }}
+                  {{ form.specialtyLabel || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -223,7 +229,9 @@
               @click="onSelectMaintainer"
             >
               <view class="ar-field-label-row">
-                <text class="ar-required">*</text>
+                <text v-if="form.inOutValue === 'NEIBU'" class="ar-required"
+                  >*</text
+                >
                 <text class="ar-field-label">{{
                   $t('repair.repairTaskMaintainer')
                 }}</text>
@@ -233,9 +241,7 @@
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.maintainerLabel }"
                 >
-                  {{
-                    form.maintainerLabel || $t('common.pleaseSelect')
-                  }}
+                  {{ form.maintainerLabel || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -259,10 +265,7 @@
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }"
                 >
-                  {{
-                    form.safetyLeaderLabel ||
-                    $t('common.pleaseSelect')
-                  }}
+                  {{ form.safetyLeaderLabel || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -300,9 +303,7 @@
                   class="ar-field-placeholder"
                   :class="{ 'ar-field-value--filled': form.planStartTime }"
                 >
-                  {{
-                    form.planStartTime || $t('common.pleaseSelect')
-                  }}
+                  {{ form.planStartTime || $t('common.pleaseSelect') }}
                 </text>
                 <u-icon
                   name="arrow-right"
@@ -457,6 +458,8 @@
       :title="$t('repair.repairTaskMaintainer')"
       multiple
       :default-user="maintainerDefaultUsers"
+      :dep-uuid="maintainerFilterDepUuid"
+      :dep-id="maintainerFilterDepId"
       @close="maintainerPickerShow = false"
       @confirm="onMaintainerConfirm"
     />
@@ -490,12 +493,24 @@ import {
   consumeRiskControlSelection,
   openRiskControlEdit,
 } from './utils/risk-control-nav.js';
+import { REPAIR_LIST_REFRESH_KEY } from './utils/repair-list-constants.js';
+import {
+  REPAIR_ENTRUST_EXTERNAL,
+  isRepairExternalEntrust,
+} from './utils/repair-info-constants.js';
+import { getCurrentAccountId } from './utils/repair-task-transfer.js';
+import {
+  actRepairWorkflowButton,
+  fetchRepairTaskWorkflow,
+  getWorkflowButtons,
+  isDispatchWorkflowButton,
+} from './utils/repair-workflow.js';
 
 const { t } = useI18n();
 
 // 与 select-equitment 页写入的 key 一致，复用设备选择能力
 const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
-// 与 select-bug-report 页写入的 key 一致，回传隐患单号选择结果
+// 与 select-bug-repair 页写入的 key 一致，回传隐患单号选择结果
 const BUG_REPORT_SELECTION_KEY = 'repairTaskBugReportSelection';
 
 const userStore = userInfoStore();
@@ -529,6 +544,7 @@ const form = reactive({
   inOutValue: '',
   serviceDeptLabel: '',
   serviceDeptId: '',
+  serviceDeptUuid: '',
   specialtyLabel: '',
   specialtyValue: null,
   maintainerLabel: '',
@@ -556,7 +572,7 @@ const serviceDeptPickerShow = ref(false);
 
 const IN_OUT_OPTIONS = [
   { value: 'NEIBU', label: t('repair.repairInOutInternal') },
-  { value: 'WAIBU', label: t('repair.repairInOutExternal') },
+  { value: REPAIR_ENTRUST_EXTERNAL, label: t('repair.repairInOutExternal') },
 ];
 const inOutPickerColumns = [IN_OUT_OPTIONS];
 
@@ -572,7 +588,15 @@ const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 /** 安全负责人弹框回显：有 id 时传对象供选择器勾选 */
 /** 内部走部门树，外部走供应商列表（与旧版 repairinfo 一致） */
 const serviceDeptPickerMode = computed(() =>
-  form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'
+  isRepairExternalEntrust(form.inOutValue) ? 'supplier' : 'dept'
+);
+
+/** 内部且已选部门时，维修人按部门过滤；未选部门则展示全员 */
+const maintainerFilterDepUuid = computed(() =>
+  form.inOutValue === 'NEIBU' ? form.serviceDeptUuid || '' : ''
+);
+const maintainerFilterDepId = computed(() =>
+  form.inOutValue === 'NEIBU' ? form.serviceDeptId || '' : ''
 );
 
 const safetyLeaderDefaultUser = computed(() => {
@@ -738,6 +762,10 @@ const onInOutConfirm = e => {
     if (prevInOut !== item.value) {
       form.serviceDeptLabel = '';
       form.serviceDeptId = '';
+      form.serviceDeptUuid = '';
+      // 对齐归档 setDictionary：切换内外部时清空维修人
+      maintainerList.value = [];
+      syncMaintainerLabel();
     }
   }
   inOutPickerShow.value = false;
@@ -760,8 +788,15 @@ const onSelectDepartment = () => {
 
 const onServiceDeptConfirm = dept => {
   if (dept) {
-    form.serviceDeptId = dept.id || '';
+    const nextId = dept.id || '';
+    // 对齐归档 selDepartment：换部门后清空已选维修人
+    if (String(nextId) !== String(form.serviceDeptId)) {
+      maintainerList.value = [];
+      syncMaintainerLabel();
+    }
+    form.serviceDeptId = nextId;
     form.serviceDeptLabel = dept.name || '';
+    form.serviceDeptUuid = dept.uuid || '';
   }
   serviceDeptPickerShow.value = false;
 };
@@ -890,7 +925,15 @@ const validateForm = () => {
     });
     return false;
   }
-  if (!maintainerList.value.length) {
+  // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
+  if (isRepairExternalEntrust(form.inOutValue) && !form.serviceDeptId) {
+    uni.showToast({
+      title: t('repair.repairTaskValidateSupplier'),
+      icon: 'none',
+    });
+    return false;
+  }
+  if (form.inOutValue === 'NEIBU' && !maintainerList.value.length) {
     uni.showToast({
       title: t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
@@ -899,7 +942,11 @@ const validateForm = () => {
   }
   const scheduleStart = parseDisplayDatetime(form.planStartTime);
   const scheduleEnd = parseDisplayDatetime(form.planEndTime);
-  if (scheduleStart != null && scheduleEnd != null && scheduleStart >= scheduleEnd) {
+  if (
+    scheduleStart != null &&
+    scheduleEnd != null &&
+    scheduleStart >= scheduleEnd
+  ) {
     uni.showToast({
       title: t('common.endTimeAfterStartTime'),
       icon: 'none',
@@ -921,7 +968,10 @@ const buildCreatePayload = () => {
     entrustType: form.inOutValue,
     major: form.specialtyValue || null,
     cooperateWithStaff: form.cooperateStaff || '',
-    accountNames: form.cooperateStaff || '',
+    accountNames: maintainerList.value
+      .map(row => row.personName || row.name || '')
+      .filter(Boolean)
+      .join(','),
     scheduleStartDate: scheduleStart,
     scheduleEndDate: scheduleEnd,
     taskItemList: maintItems.value,
@@ -930,10 +980,15 @@ const buildCreatePayload = () => {
       id: row.id,
       personName: row.personName || row.name || '',
     })),
+    // 登录态主键为 accountId（与归档 Util.getCurUser().userId 对应），勿只用 userId/id
     leaderAccount: {
-      id: userInfo?.userId || userInfo?.id,
+      id: getCurrentAccountId(userInfo),
       personName:
-        userInfo?.userName || userInfo?.name || userInfo?.personName || '',
+        userInfo?.accountName ||
+        userInfo?.userName ||
+        userInfo?.name ||
+        userInfo?.personName ||
+        '',
     },
     attachmentPackage: {
       id: null,
@@ -963,12 +1018,66 @@ const buildCreatePayload = () => {
     payload.department = {
       id: form.serviceDeptId,
       name: form.serviceDeptLabel,
+      uuid: form.serviceDeptUuid || null,
     };
-  } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
+  } else if (isRepairExternalEntrust(form.inOutValue) && form.serviceDeptId) {
     payload.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };
   }
 
   return payload;
+};
+
+/**
+ * 对齐旧版 eqtrepairdetail：保存(create) 后 autoNextClick
+ * → getDetail → getMenuWorkFlow → 若仅 1 个 faqi/tongyi 按钮则自动派工
+ * 派工成功后状态由 XINJIAN(待派工) 变为 DAIZHIXING(待执行)
+ */
+const autoDispatchAfterCreate = async created => {
+  const id = created?.id;
+  if (!id || !orgId.value) {
+    return created;
+  }
+  try {
+    const detailRes = await API.repair.getRepairTaskDetail(id);
+    const task = detailRes?.data ?? detailRes;
+    if (!task?.id || task.status !== 'XINJIAN') {
+      return task || created;
+    }
+    const workFlowDef = await fetchRepairTaskWorkflow({
+      task,
+      orgId: orgId.value,
+    });
+    const buttons = getWorkflowButtons(workFlowDef);
+    // 旧版 afterWorkflow：仅一个按钮且为 faqi/tongyi 时自动提交
+    if (buttons.length !== 1) {
+      return task;
+    }
+    const button = buttons[0];
+    const operateVal = String(button.operateVal || '');
+    if (operateVal !== 'faqi' && operateVal !== 'tongyi') {
+      return task;
+    }
+    // tongyi + 派工：先 update 再提交流程（对齐 editRepairTask）
+    if (isDispatchWorkflowButton(button)) {
+      const updateRes = await API.repair.updateRepairTask(id, task);
+      if (updateRes?.status !== 'success') {
+        throw new Error(updateRes?.message || 'dispatch update failed');
+      }
+    }
+    const actRes = await actRepairWorkflowButton({
+      button,
+      workFlowDef,
+      task,
+    });
+    if (actRes?.status !== 'success') {
+      throw new Error(actRes?.message || 'dispatch workflow failed');
+    }
+    return task;
+  } catch (error) {
+    // 创建已成功；自动派工失败时保留待派工，不阻断返回列表
+    console.error('[新建维修单] 自动派工失败:', error);
+    return created;
+  }
 };
 
 const onSave = async () => {
@@ -983,15 +1092,17 @@ const onSave = async () => {
   try {
     const payload = buildCreatePayload();
     const res = await API.repair.createRepairTask(payload);
-    if (res?.status === 'success') {
-      uni.showToast({
-        title: t('common.saveSuccess'),
-        icon: 'success',
-      });
-      setTimeout(() => uni.navigateBack(), 800);
-      return;
+    if (res?.status !== 'success') {
+      throw new Error(res?.message || 'create failed');
     }
-    throw new Error(res?.message || 'create failed');
+    const created = res?.data ?? res;
+    await autoDispatchAfterCreate(created);
+    uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
+    uni.showToast({
+      title: t('common.saveSuccess'),
+      icon: 'success',
+    });
+    setTimeout(() => uni.navigateBack(), 800);
   } catch (error) {
     console.error('[新建维修单] 保存失败:', error);
     uni.showToast({
@@ -1045,60 +1156,5 @@ export default {
 
 .ar-page--footer {
   padding-bottom: calc(136rpx + env(safe-area-inset-bottom));
-}
-
-/* 新增维修：右侧内容左对齐，与隐患详情/处理页一致 */
-.ar-content--value-left {
-  $ar-label-width: 216rpx;
-
-  .ar-section-body {
-    .ar-field {
-      position: relative;
-      justify-content: flex-start;
-      border-top: none;
-    }
-
-    .ar-field:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1rpx;
-      background-color: $borderLightColor;
-    }
-  }
-
-  .ar-field-label {
-    width: $ar-label-width;
-    max-width: $ar-label-width;
-  }
-
-  .ar-field-right,
-  .ar-field-value-wrap {
-    justify-content: space-between;
-  }
-
-  .ar-field-select {
-    justify-content: flex-start;
-  }
-
-  .ar-field-placeholder {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-    text-align: left;
-  }
-
-  .ar-input {
-    text-align: left;
-  }
-
-  .ar-field--block {
-    .ar-field-label {
-      width: auto;
-      max-width: none;
-    }
-  }
 }
 </style>

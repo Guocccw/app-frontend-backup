@@ -94,7 +94,7 @@ defineOptions({
 })
 
 const showDatePicker = ref(false)
-const currentMonthText = ref('2025年5月')
+const currentMonthText = ref('')
 const trendChartOption = ref({})
 const currentDatetime = ref(Date.now())
 
@@ -159,7 +159,7 @@ const loadData = async () => {
 
       dailyList.value = detailList.map((item, index) => {
         const time = new Date(item.time)
-        const dateStr = `${time.getMonth() + 1}月${time.getDate()}日`
+        const dateStr = t('energy.dateTextMonthDay', { month: time.getMonth() + 1, day: time.getDate() })
 
         let trend = 0
         if (index < detailList.length - 1) {
@@ -238,7 +238,7 @@ const buildLineSeries = (data, color, areaColor) => ({
   }
 })
 
-const formatMonthText = date => `${date.getFullYear()}年${date.getMonth() + 1}月`
+const formatMonthText = date => t('energy.dateTextYearMonth', { year: date.getFullYear(), month: date.getMonth() + 1 })
 
 const onDateConfirm = ({ date: selectedDate, startTimestamp, endTimestamp }) => {
   showDatePicker.value = false
@@ -276,11 +276,7 @@ const goBack = () => {
   uni.navigateBack()
 }
 
-onLoad(() => {
-  const pages = getCurrentPages()
-  const currentPage = pages[pages.length - 1]
-  const options = currentPage.options || {}
-
+onLoad((options = {}) => {
   if (options.nodeId) {
     currentNodeId.value = options.nodeId
   }

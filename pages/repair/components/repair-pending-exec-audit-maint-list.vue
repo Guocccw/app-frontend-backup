@@ -47,11 +47,7 @@
               :hover-stay-time="100"
               @click="onRemoveMaintItem(itemIdx)"
             >
-              <u-icon
-                name="trash"
-                size="40rpx"
-                :color="REPAIR_THEME.iconDanger"
-              />
+              <u-icon name="trash" size="40rpx" color="#666666" />
             </view>
           </view>
         </view>
@@ -105,11 +101,7 @@
             :hover-stay-time="100"
             @click="onRemoveMaterial(itemIdx, matIdx)"
           >
-            <u-icon
-              name="close-circle"
-              size="36rpx"
-              :color="REPAIR_THEME.iconDanger"
-            />
+            <u-icon name="close-circle" size="36rpx" color="#999999" />
           </view>
           <view
             class="rpea-material-name"
@@ -124,7 +116,10 @@
               class="rpea-material-name-txt"
               :class="{ 'rpea-material-name-txt--filled': mat.materialName }"
             >
-              {{ mat.materialName || $t('repair.repairTaskMaintItemSelectMaterial') }}
+              {{
+                mat.materialName ||
+                $t('repair.repairTaskMaintItemSelectMaterial')
+              }}
             </text>
           </view>
           <input

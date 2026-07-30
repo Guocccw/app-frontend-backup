@@ -2,136 +2,143 @@
   <scroll-view class="rpaa-scroll" scroll-y :show-scrollbar="false">
     <view class="rpaa-content">
       <view class="rpaa-content--value-left">
-      <!-- 设备摘要 -->
-      <view class="rpaa-summary">
-        <view class="rpaa-field rpaa-field--summary">
-          <view class="rpaa-field-label-row">
-            <text class="rpaa-required">*</text>
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskEquipment')
+        <!-- 设备摘要 -->
+        <view class="rpaa-summary">
+          <view class="rpaa-field rpaa-field--summary">
+            <view class="rpaa-field-label-row">
+              <text class="rpaa-required">*</text>
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskEquipment')
+              }}</text>
+            </view>
+            <text class="rpaa-field-value">{{
+              form.equipmentLabel || '—'
             }}</text>
           </view>
-          <text class="rpaa-field-value">{{ form.equipmentLabel || '—' }}</text>
-        </view>
-        <view class="rpaa-field rpaa-field--summary rpaa-field--block">
-          <view class="rpaa-field-block-head">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskMaintDesc')
-            }}</text>
-            <repair-risk-control-entry @click="onRiskControl" />
-          </view>
-          <text class="rpaa-field-value rpaa-field-value--multiline">{{
-            form.maintDesc || '—'
-          }}</text>
-        </view>
-      </view>
-
-      <!-- 缁翠慨淇℃伅锛堝彧璇伙級 -->
-      <view class="rpaa-section rpaa-section--gap">
-        <view
-          class="rpaa-section-head"
-          hover-class="rpaa-section-head--hover"
-          :hover-stay-time="100"
-          @click="toggleRepairSection"
-        >
-          <view class="rpaa-section-title-wrap">
-            <view class="rpaa-section-bar" />
-            <text class="rpaa-section-title">{{
-              $t('repair.repairTaskRepairSection')
+          <view class="rpaa-field rpaa-field--summary rpaa-field--block">
+            <view class="rpaa-field-block-head">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskMaintDesc')
+              }}</text>
+              <repair-risk-control-entry
+                :added="riskList.length > 0"
+                @click="onRiskControl"
+              />
+            </view>
+            <text class="rpaa-field-value rpaa-field-value--multiline">{{
+              form.maintDesc || '—'
             }}</text>
           </view>
-          <u-icon
-            :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
-          />
         </view>
 
-        <view v-if="repairSectionExpanded" class="rpaa-section-body">
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskInOut')
-            }}</text>
-            <text class="rpaa-field-value">{{ form.inOutLabel || '—' }}</text>
+        <!-- 缁翠慨淇℃伅锛堝彧璇伙級 -->
+        <view class="rpaa-section rpaa-section--gap">
+          <view
+            class="rpaa-section-head"
+            hover-class="rpaa-section-head--hover"
+            :hover-stay-time="100"
+            @click="toggleRepairSection"
+          >
+            <view class="rpaa-section-title-wrap">
+              <view class="rpaa-section-bar" />
+              <text class="rpaa-section-title">{{
+                $t('repair.repairTaskRepairSection')
+              }}</text>
+            </view>
+            <u-icon
+              :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
+              size="32rpx"
+              color="#000000"
+            />
           </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskServiceDept')
-            }}</text>
-            <text class="rpaa-field-value">{{
-              form.serviceDeptLabel || '—'
-            }}</text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskSpecialty')
-            }}</text>
-            <text class="rpaa-field-value">{{
-              form.specialtyLabel || '—'
-            }}</text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairPendingExecMaintLeader')
-            }}</text>
-            <text class="rpaa-field-value">{{
-              form.maintLeaderLabel || '—'
-            }}</text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskMaintainer')
-            }}</text>
-            <text class="rpaa-field-value">{{
-              form.maintainerLabel || '—'
-            }}</text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskSafetyLeader')
-            }}</text>
-            <text class="rpaa-field-value">{{
-              form.safetyLeaderLabel || '—'
-            }}</text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskCooperateStaff')
-            }}</text>
-            <text
-              class="rpaa-field-value"
-              :class="{ 'rpaa-field-value--empty': !form.cooperateStaff }"
-            >
-              {{ form.cooperateStaff || '—' }}
-            </text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairPendingExecDelayDesc')
-            }}</text>
-            <text
-              class="rpaa-field-value"
-              :class="{ 'rpaa-field-value--empty': !form.delayDescription }"
-            >
-              {{ form.delayDescription || '—' }}
-            </text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskPlanStart')
-            }}</text>
-            <text class="rpaa-field-value">{{
-              form.planStartTime || '—'
-            }}</text>
-          </view>
-          <view class="rpaa-field">
-            <text class="rpaa-field-label">{{
-              $t('repair.repairTaskPlanEnd')
-            }}</text>
-            <text class="rpaa-field-value">{{ form.planEndTime || '—' }}</text>
+
+          <view v-if="repairSectionExpanded" class="rpaa-section-body">
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskInOut')
+              }}</text>
+              <text class="rpaa-field-value">{{ form.inOutLabel || '—' }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskServiceDept')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.serviceDeptLabel || '—'
+              }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskSpecialty')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.specialtyLabel || '—'
+              }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairPendingExecMaintLeader')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.maintLeaderLabel || '—'
+              }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskMaintainer')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.maintainerLabel || '—'
+              }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskSafetyLeader')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.safetyLeaderLabel || '—'
+              }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskCooperateStaff')
+              }}</text>
+              <text
+                class="rpaa-field-value"
+                :class="{ 'rpaa-field-value--empty': !form.cooperateStaff }"
+              >
+                {{ form.cooperateStaff || '—' }}
+              </text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairPendingExecDelayDesc')
+              }}</text>
+              <text
+                class="rpaa-field-value"
+                :class="{ 'rpaa-field-value--empty': !form.delayDescription }"
+              >
+                {{ form.delayDescription || '—' }}
+              </text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskPlanStart')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.planStartTime || '—'
+              }}</text>
+            </view>
+            <view class="rpaa-field">
+              <text class="rpaa-field-label">{{
+                $t('repair.repairTaskPlanEnd')
+              }}</text>
+              <text class="rpaa-field-value">{{
+                form.planEndTime || '—'
+              }}</text>
+            </view>
           </view>
         </view>
-      </view>
       </view>
 
       <!-- 完工信息 -->
@@ -150,8 +157,8 @@
           </view>
           <u-icon
             :name="completionSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
+            size="32rpx"
+            color="#000000"
           />
         </view>
 
@@ -296,8 +303,8 @@
           </view>
           <u-icon
             :name="acceptSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
+            size="32rpx"
+            color="#000000"
           />
         </view>
 
@@ -341,7 +348,11 @@
               </view>
             </view>
 
-            <view v-if="form.audioPath" class="rpaa-audio" @click="onAcceptAudioTap">
+            <view
+              v-if="form.audioPath"
+              class="rpaa-audio"
+              @click="onAcceptAudioTap"
+            >
               <view class="rpaa-audio-wave">
                 <view
                   v-for="n in 5"
@@ -422,6 +433,7 @@ const resolveAcceptImageUrl = resolvePendingExecImageUrl;
 
 const {
   form,
+  riskList,
   audioBarHeights,
   isCompletionAudioPlaying,
   isAcceptAudioPlaying,
@@ -955,7 +967,9 @@ const {
     }
   }
 
-  .rpaa-section-body:not(.rpaa-section-body--completion):not(.rpaa-section-body--accept) {
+  .rpaa-section-body:not(.rpaa-section-body--completion):not(
+      .rpaa-section-body--accept
+    ) {
     .rpaa-field {
       position: relative;
       justify-content: flex-start;

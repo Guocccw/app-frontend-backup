@@ -1,3 +1,4 @@
+import { $t } from '@/locale';
 import { getHazardStatusLabelMap } from './bug-report-enum.js';
 import {
   BUG_REPORT_STATUS_KEY,
@@ -10,7 +11,11 @@ export function normalizeStatusCode(status) {
   return status ? String(status).toUpperCase() : '';
 }
 
-export function getStatusLabel(status) {
+export function getStatusLabel(status, processMode) {
+  // 忽略类处理方式：列表优先展示「已忽略」（与用例终态文案对齐）
+  if (String(processMode || '').toUpperCase() === 'HULVE') {
+    return $t('ehs.listStatusIgnored');
+  }
   const code = normalizeStatusCode(status);
   return HAZARD_STATUS_LABEL[code] || status || '';
 }
@@ -39,7 +44,7 @@ export function normalizeBugReportItem(item) {
     nodeName,
     showArrow: true,
     tagClass: getStatusTagClass(item?.status),
-    statusLabel: getStatusLabel(item?.status),
+    statusLabel: getStatusLabel(item?.status, item?.processMode),
     statusKey: BUG_REPORT_STATUS_KEY[code] || '',
   };
 }

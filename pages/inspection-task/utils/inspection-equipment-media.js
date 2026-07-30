@@ -10,8 +10,20 @@ function resolveAttachmentUrl(attachment = {}) {
 }
 
 function normalizeMediaType(attachment = {}) {
-  const type = String(attachment.type || attachment.objectType || '').toLowerCase();
+  const type = String(
+    attachment.type || attachment.objectType || attachment.fileType || ''
+  ).toLowerCase();
   if (type.includes('video')) return 'video';
+  // 无明确 type 时按扩展名识别视频，避免视频被当成图片渲染
+  const name = String(
+    attachment.name ||
+      attachment.fileName ||
+      attachment.url ||
+      attachment.path ||
+      attachment.no ||
+      ''
+  ).toLowerCase();
+  if (/\.(mp4|mov|avi|m4v|webm|3gp)(\?|$)/i.test(name)) return 'video';
   return 'image';
 }
 

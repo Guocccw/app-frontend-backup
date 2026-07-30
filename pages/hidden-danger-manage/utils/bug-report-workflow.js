@@ -118,6 +118,8 @@ export const createDefaultAuditForm = raw => {
         .join(',') ||
       raw?.faultName ||
       '',
+    // 关联计划展示编号，与旧版 disPlan 一致
+    relatedPlan: raw?.inspectPlan?.code || '',
     maintLeader: personName(raw?.leadingAccount),
     techAdvice: raw?.suggestion || '',
   };
@@ -128,7 +130,8 @@ export const applyAuditFormToReport = (
   raw,
   auditForm,
   leadingAccount,
-  faultList = null
+  faultList = null,
+  inspectPlan = null
 ) => {
   const processMode =
     getProcessModeCodeByLabel(auditForm.processMethod) ||
@@ -154,6 +157,11 @@ export const applyAuditFormToReport = (
     auditForm.faultInfo ||
     raw.faultName ||
     '';
+  // 仅「列入计划」保留关联检修计划，切换其他方式时清空（对齐旧版 setDictionary）
+  const resolvedInspectPlan =
+    processMode === 'LIERUJIHUA'
+      ? inspectPlan || raw.inspectPlan || null
+      : null;
 
   return {
     ...raw,
@@ -166,6 +174,7 @@ export const applyAuditFormToReport = (
       : leadingAccount || raw.leadingAccount || null,
     faultList: resolvedFaultList,
     faultName,
+    inspectPlan: resolvedInspectPlan,
   };
 };
 
@@ -180,11 +189,20 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
       ),
     };
   }
-  if (
-    !isDealedProcessMode(processMode) &&
-    !leadingAccount?.id &&
-    !auditForm.maintLeader
-  ) {
+  // 忽略 / 现场已处理：须填写原因或处理情况，无需维修类型与负责人
+  if (isDealedProcessMode(processMode)) {
+    if (!String(auditForm.techAdvice || '').trim()) {
+      return {
+        ok: false,
+        message:
+          processMode === 'HULVE'
+            ? $t('ehs.reviewIgnoreReasonRequired')
+            : $t('ehs.reviewOnSiteSituationRequired'),
+      };
+    }
+    return { ok: true };
+  }
+  if (!leadingAccount?.id && !auditForm.maintLeader) {
     return {
       ok: false,
       message: $t(
@@ -192,7 +210,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
       ),
     };
   }
-  if (!isDealedProcessMode(processMode) && !auditForm.repairType) {
+  if (!auditForm.repairType) {
     return {
       ok: false,
       message: $t(
@@ -225,6 +243,29 @@ export const getCurrentAccountId = userInfo => {
     userInfo.accountUuid ||
     ''
   );
+};
+
+/**
+ * 立即处理 + 同意：当前用户即维修负责人时，询问是否跳转派工
+ * （与旧版 bugverify.afterWfSuccess 一致；维修单由后端审核通过后生成）
+ */
+export const shouldOfferImmediateDispatchAfterAudit = ({
+  operateVal,
+  report,
+  userInfo,
+}) => {
+  if (String(operateVal || '') !== 'tongyi') {
+    return false;
+  }
+  if (String(report?.processMode || '').toUpperCase() !== 'LIJICHULI') {
+    return false;
+  }
+  const leaderId = report?.leadingAccount?.id;
+  const currentId = getCurrentAccountId(userInfo);
+  if (!leaderId || !currentId) {
+    return false;
+  }
+  return String(leaderId) === String(currentId);
 };
 
 /** 隐患单创建人账号 ID（兼容 creator / submitAccount / createdBy） */
@@ -366,19 +407,13 @@ export const getSubmitReportWorkflowButton = workFlowDef => {
   );
 };
 
-/** 登记页底部主按钮文案：发起节点后端可能返回英文 Initiate，前端统一展示「保存」 */
+/**
+ * 登记页保存草稿后的主按钮文案：统一「提交上报」
+ * （发起节点后端可能返回 Initiate/发起，勿再映射为「保存」，避免与草稿保存混淆）
+ */
 export const getSubmitReportButtonLabel = btn => {
   if (!btn) {
     return '';
-  }
-  const operateVal = String(btn.operateVal || '');
-  const operateName = String(btn.operateName || '');
-  if (
-    operateVal === 'faqi' ||
-    /^initiate$/i.test(operateName) ||
-    operateName.includes('发起')
-  ) {
-    return $t('common.save');
   }
   return $t('ehs.addSubmitReport');
 };
@@ -388,7 +423,47 @@ export const shouldShowBugReportSave = workFlowDef => {
   return !getSubmitReportWorkflowButton(workFlowDef);
 };
 
-/** 登记页是否展示「提交上报」：以工作流发起按钮为准 */
+/** 登记页是否展示「删除 + 提交上报」：已保存且存在发起类工作流按钮 */
 export const shouldShowBugReportSubmit = (workFlowDef, recordId) => {
   return !!recordId && !!getSubmitReportWorkflowButton(workFlowDef);
+};
+
+/**
+ * 是否为请求层断网/超时类失败（api/service fail 已 toast 网络文案）
+ * 业务 catch 应跳过二次提示，避免覆盖「网络异常，请检查网络连接」
+ */
+export const isNetworkRequestError = err => {
+  const msg = String(
+    err?.errMsg || err?.message || err?.errmsg || err || ''
+  ).toLowerCase();
+  if (!msg) {
+    return false;
+  }
+  return (
+    msg.includes('request:fail') ||
+    msg.includes('upload:fail') ||
+    msg.includes('timeout') ||
+    msg.includes('network') ||
+    msg.includes('net::') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror')
+  );
+};
+
+/**
+ * 提交类操作失败提示：断网时依赖底层已提示，表单数据保留可重试
+ */
+export const toastBugReportRequestError = (err, fallbackMessage) => {
+  if (isNetworkRequestError(err)) {
+    return;
+  }
+  const title =
+    err?.message || err?.errmsg || err?.errMsg || fallbackMessage || '';
+  if (!title) {
+    return;
+  }
+  uni.showToast({
+    title: String(title),
+    icon: 'none',
+  });
 };

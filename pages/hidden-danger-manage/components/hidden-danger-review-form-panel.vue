@@ -16,8 +16,8 @@
           </view>
           <u-icon
             :name="sectionExpanded.info ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="HIDDEN_DANGER_THEME.iconMuted"
+            :size="HIDDEN_DANGER_THEME.sectionChevronSize"
+            :color="HIDDEN_DANGER_THEME.sectionChevronColor"
           />
         </view>
 
@@ -127,8 +127,8 @@
           </view>
           <u-icon
             :name="sectionExpanded.audit ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="HIDDEN_DANGER_THEME.iconMuted"
+            :size="HIDDEN_DANGER_THEME.sectionChevronSize"
+            :color="HIDDEN_DANGER_THEME.sectionChevronColor"
           />
         </view>
 
@@ -178,7 +178,7 @@
             </view>
           </view>
 
-          <view class="hdr-field hdr-field--repair">
+          <view v-if="!isDealedMode" class="hdr-field hdr-field--repair">
             <view class="hdr-field-label-row">
               <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
@@ -200,6 +200,38 @@
               >
                 <text class="hdr-repair-pill-txt">{{ opt.label }}</text>
               </view>
+            </view>
+          </view>
+
+          <view
+            v-if="isPlanMode"
+            class="hdr-field hdr-field--select"
+            :class="{ 'hdr-field--disabled': !isAuditEditable }"
+            hover-class="hdr-field--hover"
+            :hover-stay-time="100"
+            @click="onSelectRelatedPlan"
+          >
+            <view class="hdr-field-label-row">
+              <text class="hdr-field-label">{{
+                $t('ehs.infoRelatedPlan')
+              }}</text>
+            </view>
+            <view class="hdr-field-value-row">
+              <text
+                class="hdr-field-placeholder"
+                :class="{
+                  'hdr-field-value--filled': auditForm.relatedPlan,
+                }"
+              >
+                {{
+                  auditForm.relatedPlan || $t('common.pleaseSelect')
+                }}
+              </text>
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="HIDDEN_DANGER_THEME.iconMuted"
+              />
             </view>
           </view>
 
@@ -263,12 +295,14 @@
           </view>
 
           <view
+            v-if="!isDealedMode"
             class="hdr-field hdr-field--select"
             hover-class="hdr-field--hover"
             :hover-stay-time="100"
             @click="onSelectMaintLeader"
           >
             <view class="hdr-field-label-row">
+              <text class="hdr-required">*</text>
               <text class="hdr-field-label">{{
                 $t('ehs.infoMaintLeader')
               }}</text>
@@ -292,13 +326,14 @@
           </view>
 
           <view class="hdr-field hdr-field--block">
-            <text class="hdr-field-label">{{
-              $t('ehs.infoTechAdvice')
-            }}</text>
+            <view class="hdr-field-label-row">
+              <text v-if="isDealedMode" class="hdr-required">*</text>
+              <text class="hdr-field-label">{{ adviceFieldLabel }}</text>
+            </view>
             <textarea
               v-model="auditForm.techAdvice"
               class="hdr-textarea"
-              :placeholder="$t('ehs.processingInputPlaceholder')"
+              :placeholder="adviceFieldPlaceholder"
               placeholder-class="hdr-textarea-ph"
               maxlength="500"
               :show-confirm-bar="false"
@@ -327,6 +362,10 @@ const {
   isAudioPlaying,
   audioBarHeights,
   isAuditEditable,
+  isDealedMode,
+  isPlanMode,
+  adviceFieldLabel,
+  adviceFieldPlaceholder,
   majorLabelMap,
   repairTypeOptions,
   onProcessMethodTip,
@@ -334,6 +373,7 @@ const {
   openAuditSpecialtyPicker,
   onRepairTypeSelect,
   onSelectFaultInfo,
+  onSelectRelatedPlan,
   onSelectMaintLeader,
   onAudioTap,
   onPreviewImage,

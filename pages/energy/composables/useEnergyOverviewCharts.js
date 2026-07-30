@@ -1,6 +1,7 @@
 /**
  * 能源概况 — 图表配置
  */
+import { $t } from '@/locale';
 
 export const ENERGY_STRUCTURE_COLORS = ['#255CF4', '#21CCFF', '#86DF6C', '#249EFF', '#846BCE'];
 export const ENERGY_TREND_BAR_COLOR = '#3A8DFE';
@@ -27,7 +28,7 @@ export function createTrendOption() {
     },
     series: [
       {
-        name: '本期',
+        name: $t('energy.currentPeriod'),
         type: 'bar',
         barWidth: 8,
         itemStyle: { color: ENERGY_TREND_BAR_COLOR, borderRadius: [4, 4, 0, 0] },
@@ -48,7 +49,7 @@ export function createTrendOption() {
         data: []
       },
       {
-        name: '上期',
+        name: $t('energy.previousPeriod'),
         type: 'line',
         smooth: false,
         symbol: 'circle',

@@ -75,7 +75,7 @@ export function useProductionPanelDetail() {
 
   const granOptions = [
     { value: 'HOUR', label: t('system.productionPanelGranHour') },
-    { value: 'SHIFT', label: t('system.productionPanelGranShift') },
+    { value: 'BAN', label: t('system.productionPanelGranShift') },
     { value: 'DAY', label: t('system.productionPanelGranDay') },
     { value: 'WEEK', label: t('system.productionPanelGranWeek') },
     { value: 'MONTH', label: t('system.productionPanelGranMonth') },

@@ -2,8 +2,10 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import {
-  IN_OUT_OPTIONS,
   SPECIALTY_OPTIONS,
+  EQUIPMENT_SELECTION_KEY,
+  BUG_REPORT_SELECTION_KEY,
+  isRepairExternalEntrust,
 } from '../utils/repair-info-constants.js';
 import {
   createEmptyRepairInfoForm,
@@ -23,9 +25,14 @@ import {
 
 /**
  * 维修任务详情（待派工）表单状态与页内交互
+ * @param {import('vue').Ref} taskDetail
+ * @param {import('vue').Ref} taskId
+ * @param {import('vue').ComputedRef|import('vue').Ref} orgId
+ * @param {{ openFlowTab?: () => void }} [options]
  */
-export function useRepairInfoForm(taskDetail, taskId, orgId) {
+export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
   const { t } = useI18n();
+  const openFlowTab = options.openFlowTab;
 
   const hazardSectionExpanded = ref(true);
   const repairSectionExpanded = ref(true);
@@ -53,10 +60,17 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   );
 
   const serviceDeptPickerMode = computed(() =>
-    form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'
+    isRepairExternalEntrust(form.inOutValue) ? 'supplier' : 'dept'
   );
 
-  const inOutPickerColumns = [IN_OUT_OPTIONS];
+  /** 内部且已选部门时按部门过滤维修人；未选则全员 */
+  const maintainerFilterDepUuid = computed(() =>
+    form.inOutValue === 'NEIBU' ? form.serviceDeptUuid || '' : ''
+  );
+  const maintainerFilterDepId = computed(() =>
+    form.inOutValue === 'NEIBU' ? form.serviceDeptId || '' : ''
+  );
+
   const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 
   const safetyLeaderDefaultUser = computed(() => {
@@ -71,6 +85,13 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   });
 
   const maintainerDefaultUsers = computed(() => maintainerList.value.slice());
+
+  /**
+   * 关联了检修计划或缺陷时，设备/隐患只读（对齐用例「关联数据不可修改」）
+   */
+  const isLinkedRelatedData = computed(
+    () => Boolean(form.bugReportId || form.relatedPlanId)
+  );
 
   const syncMaintainerLabel = () => {
     form.maintainerLabel = maintainerList.value
@@ -105,13 +126,29 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   };
 
   const onSelectBugReport = () => {
+    // 已有隐患：仅查看详情，不可改绑（对齐归档 openBugDetail）
+    if (form.bugReportId) {
+      uni.navigateTo({
+        url: `/pages/hidden-danger-manage/hidden-danger-information?id=${form.bugReportId}`,
+        fail: () => {
+          uni.showToast({
+            title: t('repair.repairTaskOpenBugDetailFail'),
+            icon: 'none',
+          });
+        },
+      });
+      return;
+    }
+    // 关联计划后不允许再选隐患
+    if (isLinkedRelatedData.value) {
+      return;
+    }
     if (!orgId.value) {
       uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
-    const selectedId = form.bugReportId || '';
     uni.navigateTo({
-      url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=${selectedId}`,
+      url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=`,
       fail: () => {
         uni.showToast({
           title: t('repair.repairTaskOpenBugNoFail'),
@@ -121,7 +158,21 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     });
   };
 
+  /** 关联计划：无独立详情页时切到流程记录查看 INSPECTPLAN */
+  const onRelatedPlan = () => {
+    if (!form.relatedPlanId && !form.relatedPlanLabel) {
+      return;
+    }
+    if (typeof openFlowTab === 'function') {
+      openFlowTab();
+    }
+  };
+
   const onSelectEquipment = () => {
+    // 关联计划或缺陷时设备不可改
+    if (isLinkedRelatedData.value) {
+      return;
+    }
     const selectedId = selectedEquipment.value?.id || form.equipmentId || '';
     uni.navigateTo({
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
@@ -135,25 +186,31 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   };
 
   const refreshFormSelections = () => {
-    const equipmentSel = consumeEquipmentSelection();
-    if (equipmentSel) {
-      selectedEquipment.value = equipmentSel.equipment;
-      form.equipmentLabel = equipmentSel.equipmentLabel;
-      form.equipmentId = equipmentSel.equipmentId;
-    }
+    // 关联数据只读时忽略回传的设备/隐患改绑
+    if (!isLinkedRelatedData.value) {
+      const equipmentSel = consumeEquipmentSelection();
+      if (equipmentSel) {
+        selectedEquipment.value = equipmentSel.equipment;
+        form.equipmentLabel = equipmentSel.equipmentLabel;
+        form.equipmentId = equipmentSel.equipmentId;
+      }
 
-    const bugSel = consumeBugReportSelection();
-    if (bugSel) {
-      form.bugReportId = bugSel.bugReportId;
-      form.bugReportLabel = bugSel.bugReportLabel;
-      if (bugSel.equipment) {
-        selectedEquipment.value = bugSel.equipment;
-        form.equipmentId = bugSel.equipmentId;
-        form.equipmentLabel = bugSel.equipmentLabel || form.equipmentLabel;
+      const bugSel = consumeBugReportSelection();
+      if (bugSel) {
+        form.bugReportId = bugSel.bugReportId;
+        form.bugReportLabel = bugSel.bugReportLabel;
+        if (bugSel.equipment) {
+          selectedEquipment.value = bugSel.equipment;
+          form.equipmentId = bugSel.equipmentId;
+          form.equipmentLabel = bugSel.equipmentLabel || form.equipmentLabel;
+        }
+        if (bugSel.maintDesc && !form.maintDesc.trim()) {
+          form.maintDesc = bugSel.maintDesc;
+        }
       }
-      if (bugSel.maintDesc && !form.maintDesc.trim()) {
-        form.maintDesc = bugSel.maintDesc;
-      }
+    } else {
+      uni.removeStorageSync(EQUIPMENT_SELECTION_KEY);
+      uni.removeStorageSync(BUG_REPORT_SELECTION_KEY);
     }
 
     const riskSelection = consumeRiskControlSelection();
@@ -166,6 +223,9 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
   };
 
   const onScanEquipment = () => {
+    if (isLinkedRelatedData.value) {
+      return;
+    }
     uni.scanCode({
       scanType: ['qrCode'],
       success: async res => {
@@ -196,16 +256,21 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     inOutPickerShow.value = true;
   };
 
-  const onInOutConfirm = e => {
-    const item = e?.value?.[0];
-    if (item && typeof item === 'object') {
-      const prevInOut = form.inOutValue;
-      form.inOutLabel = item.label;
-      form.inOutValue = item.value;
-      if (prevInOut !== item.value) {
-        form.serviceDeptLabel = '';
-        form.serviceDeptId = '';
-      }
+  const onInOutConfirm = item => {
+    if (!item || typeof item !== 'object') {
+      inOutPickerShow.value = false;
+      return;
+    }
+    const prevInOut = form.inOutValue;
+    form.inOutLabel = item.label;
+    form.inOutValue = item.value;
+    if (prevInOut !== item.value) {
+      form.serviceDeptLabel = '';
+      form.serviceDeptId = '';
+      form.serviceDeptUuid = '';
+      // 对齐归档 setDictionary：切换内外部时清空维修人
+      maintainerList.value = [];
+      syncMaintainerLabel();
     }
     inOutPickerShow.value = false;
   };
@@ -227,8 +292,14 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   const onServiceDeptConfirm = dept => {
     if (dept) {
-      form.serviceDeptId = dept.id || '';
+      const nextId = dept.id || '';
+      if (String(nextId) !== String(form.serviceDeptId)) {
+        maintainerList.value = [];
+        syncMaintainerLabel();
+      }
+      form.serviceDeptId = nextId;
       form.serviceDeptLabel = dept.name || '';
+      form.serviceDeptUuid = dept.uuid || '';
     }
     serviceDeptPickerShow.value = false;
   };
@@ -265,6 +336,23 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     syncMaintainerLabel();
     maintainerPickerShow.value = false;
   };
+
+  /** 派工弹窗确认后回写维修人（作为下一节点处理人） */
+  const applyMaintainerList = users => {
+    maintainerList.value = (users || [])
+      .filter(user => user && user.id)
+      .map(user => ({
+        id: user.id,
+        personName: user.personName || user.name || '',
+        name: user.personName || user.name || '',
+      }));
+    syncMaintainerLabel();
+  };
+
+  const getMaintainerList = () => maintainerList.value.slice();
+
+  const validateForm = (opts = {}) =>
+    validateRepairInfoForm(form, maintainerList.value, opts);
 
   const onSelectSafetyLeader = () => {
     if (!orgId.value) {
@@ -333,9 +421,6 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     onCloseMaintItemPopup();
   };
 
-  const validateForm = () =>
-    validateRepairInfoForm(form, maintainerList.value);
-
   const buildSavePayload = () =>
     buildRepairInfoSavePayload({
       taskDetail: taskDetail.value,
@@ -349,6 +434,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
 
   return {
     form,
+    riskList,
     hazardSectionExpanded,
     repairSectionExpanded,
     maintItems,
@@ -364,13 +450,16 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     maintainerPickerShow,
     serviceDeptPickerShow,
     serviceDeptPickerMode,
-    inOutPickerColumns,
+    maintainerFilterDepUuid,
+    maintainerFilterDepId,
     specialtyPickerColumns,
     safetyLeaderDefaultUser,
     maintainerDefaultUsers,
+    isLinkedRelatedData,
     toggleHazardSection,
     toggleRepairSection,
     onSelectBugReport,
+    onRelatedPlan,
     onSelectEquipment,
     onScanEquipment,
     onRiskControl,
@@ -382,6 +471,8 @@ export function useRepairInfoForm(taskDetail, taskId, orgId) {
     onSpecialtyConfirm,
     onSelectMaintainer,
     onMaintainerConfirm,
+    applyMaintainerList,
+    getMaintainerList,
     onSelectSafetyLeader,
     onSafetyLeaderConfirm,
     openDatetimePicker,

@@ -118,11 +118,11 @@ const LEVEL_META_MAP = {
   },
 };
 
-const PROCESS_COLOR_MAP = {
-  '异常': '#ff4d4f',
-  '误报': '#707070',
-  '正常': '#16a058',
-  '待处理': '#ff8a30',
+const PROCESS_COLOR_MAP = { // i18n-skip 键名为后端返回的枚举文案，属数据协议
+  '异常': '#ff4d4f', // i18n-skip
+  '误报': '#707070', // i18n-skip
+  '正常': '#16a058', // i18n-skip
+  '待处理': '#ff8a30', // i18n-skip
 };
 
 const DETAIL_LIST_KEYS = [
@@ -230,10 +230,10 @@ function resolveProcessResult(item, raw) {
   const text = String(value || '').trim();
   const upperText = text.toUpperCase();
   if (!text) return item.processResult || t('common.abnormal');
-  if (text.includes('误报') || upperText.includes('FALSE')) return t('device.alarmProcessFalseAlarm');
-  if (text.includes('正常') || upperText.includes('NORMAL')) return t('common.normal');
-  if (text.includes('待处理') || upperText.includes('PENDING')) return t('device.alarmDetailPending');
-  if (text.includes('异常') || text.includes('故障') || upperText.includes('FAULT') || upperText.includes('ABNORMAL')) {
+  if (text.includes('误报') || upperText.includes('FALSE')) return t('device.alarmProcessFalseAlarm'); // i18n-skip
+  if (text.includes('正常') || upperText.includes('NORMAL')) return t('common.normal'); // i18n-skip
+  if (text.includes('待处理') || upperText.includes('PENDING')) return t('device.alarmDetailPending'); // i18n-skip
+  if (text.includes('异常') || text.includes('故障') || upperText.includes('FAULT') || upperText.includes('ABNORMAL')) { // i18n-skip
     return t('common.abnormal');
   }
   return text;
@@ -353,10 +353,10 @@ function normalizeAlarmLevelCode(levelValue) {
   }
   const text = String(normalized || '').trim().toUpperCase();
   if (LEVEL_META_MAP[text]) return text;
-  if (text === '1' || text.includes('LEVEL1') || text.includes('一级')) return 'LEVEL1';
-  if (text === '2' || text.includes('LEVEL2') || text.includes('二级')) return 'LEVEL2';
-  if (text === '3' || text.includes('LEVEL3') || text.includes('三级')) return 'LEVEL3';
-  if (text === '4' || text.includes('LEVEL4') || text.includes('四级')) return 'LEVEL4';
+  if (text === '1' || text.includes('LEVEL1') || text.includes('一级')) return 'LEVEL1'; // i18n-skip
+  if (text === '2' || text.includes('LEVEL2') || text.includes('二级')) return 'LEVEL2'; // i18n-skip
+  if (text === '3' || text.includes('LEVEL3') || text.includes('三级')) return 'LEVEL3'; // i18n-skip
+  if (text === '4' || text.includes('LEVEL4') || text.includes('四级')) return 'LEVEL4'; // i18n-skip
   return 'LEVEL2';
 }
 

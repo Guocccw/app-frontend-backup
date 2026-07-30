@@ -10,8 +10,8 @@ const modalState = ref({
   type: 'confirm', // 'confirm' | 'info'
   title: '',
   content: '',
-  cancelText: '取消',
-  confirmText: '确定',
+  cancelText: $t('common.cancel'),
+  confirmText: $t('common.ok'),
   confirmColor: '',
   resolve: null,
   success: null,
@@ -47,7 +47,7 @@ export function showInfoModal(options = {}) {
     // 不要替换整个对象，而是更新属性，保持响应式引用
     modalState.value.visible = true;
     modalState.value.type = 'info';
-    modalState.value.title = options.title || '提示';
+    modalState.value.title = options.title || $t('common.tip');
     modalState.value.content = options.content || '';
     modalState.value.confirmText = options.confirmText || $t('common.ok');
     modalState.value.resolve = resolve;

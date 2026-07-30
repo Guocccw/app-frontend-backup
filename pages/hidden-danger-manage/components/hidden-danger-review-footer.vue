@@ -1,16 +1,19 @@
 <template>
   <view class="hdr-footer">
+    <!-- 审核页底部顺序与用例一致：转交 → 退回 → 提交审核 -->
     <view
-      v-if="showWithdrawBtn"
-      class="hdr-footer-btn hdr-footer-btn--primary"
+      v-for="btn in transferButtons"
+      :key="btn.id || btn.operateVal"
+      class="hdr-footer-btn hdr-footer-btn--ghost"
       hover-class="hdr-footer-btn--active"
       :hover-stay-time="100"
-      @click="$emit('withdraw')"
+      @click="$emit('workflow-action', btn)"
     >
-      <text class="hdr-footer-btn-txt">{{
-        $t('ehs.infoRevoke')
+      <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">{{
+        getWorkflowButtonLabel(btn)
       }}</text>
     </view>
+
     <view
       v-if="showGoBackBtn"
       class="hdr-footer-btn hdr-footer-btn--ghost"
@@ -23,37 +26,67 @@
       }}</text>
     </view>
     <view
-      v-for="btn in workflowButtons"
+      v-for="btn in rejectButtons"
       :key="btn.id || btn.operateVal"
-      class="hdr-footer-btn"
-      :class="
-        isPrimaryWorkflowButton(btn)
-          ? 'hdr-footer-btn--primary'
-          : 'hdr-footer-btn--ghost'
-      "
+      class="hdr-footer-btn hdr-footer-btn--ghost"
       hover-class="hdr-footer-btn--active"
       :hover-stay-time="100"
       @click="$emit('workflow-action', btn)"
     >
-      <text
-        class="hdr-footer-btn-txt"
-        :class="{
-          'hdr-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn),
-        }"
-      >
-        {{ getWorkflowButtonLabel(btn) }}
-      </text>
+      <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">{{
+        getWorkflowButtonLabel(btn)
+      }}</text>
+    </view>
+
+    <view
+      v-for="btn in approveButtons"
+      :key="btn.id || btn.operateVal"
+      class="hdr-footer-btn hdr-footer-btn--primary"
+      hover-class="hdr-footer-btn--active"
+      :hover-stay-time="100"
+      @click="$emit('workflow-action', btn)"
+    >
+      <text class="hdr-footer-btn-txt">{{
+        $t('ehs.workflowBtnSubmitAudit')
+      }}</text>
+    </view>
+
+    <view
+      v-for="btn in otherButtons"
+      :key="btn.id || btn.operateVal"
+      class="hdr-footer-btn hdr-footer-btn--ghost"
+      hover-class="hdr-footer-btn--active"
+      :hover-stay-time="100"
+      @click="$emit('workflow-action', btn)"
+    >
+      <text class="hdr-footer-btn-txt hdr-footer-btn-txt--ghost">{{
+        getWorkflowButtonLabel(btn)
+      }}</text>
+    </view>
+
+    <view
+      v-if="showWithdrawBtn"
+      class="hdr-footer-btn hdr-footer-btn--primary"
+      hover-class="hdr-footer-btn--active"
+      :hover-stay-time="100"
+      @click="$emit('withdraw')"
+    >
+      <text class="hdr-footer-btn-txt">{{
+        $t('ehs.infoRevoke')
+      }}</text>
     </view>
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
-  isPrimaryWorkflowButton,
+  getWorkflowActionKind,
   resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
-defineProps({
+
+const props = defineProps({
   showWithdrawBtn: { type: Boolean, default: false },
   showGoBackBtn: { type: Boolean, default: false },
   workflowButtons: { type: Array, default: () => [] },
@@ -63,6 +96,35 @@ defineEmits(['withdraw', 'go-back', 'workflow-action']);
 
 const { t } = useI18n();
 const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, t);
+
+const transferButtons = computed(() =>
+  props.workflowButtons.filter(
+    btn => getWorkflowActionKind(btn?.operateVal) === 'transfer'
+  )
+);
+
+/** 独立退回按钮已展示时，不再重复渲染工作流退回 */
+const rejectButtons = computed(() => {
+  if (props.showGoBackBtn) {
+    return [];
+  }
+  return props.workflowButtons.filter(
+    btn => getWorkflowActionKind(btn?.operateVal) === 'reject'
+  );
+});
+
+const approveButtons = computed(() =>
+  props.workflowButtons.filter(
+    btn => getWorkflowActionKind(btn?.operateVal) === 'approve'
+  )
+);
+
+const otherButtons = computed(() =>
+  props.workflowButtons.filter(btn => {
+    const kind = getWorkflowActionKind(btn?.operateVal);
+    return kind !== 'transfer' && kind !== 'reject' && kind !== 'approve';
+  })
+);
 </script>
 
 <style lang="scss" scoped>

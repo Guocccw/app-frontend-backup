@@ -44,6 +44,30 @@ export const canTransferRepairTask = (taskDetail, userInfo) => {
   return String(leaderId) === String(currentId);
 };
 
+/**
+ * 是否可变更维修人（待执行）
+ * 对齐旧版 disChangeBtn：内部 + 待执行；用例允许维修负责人或维修人本人
+ */
+export const canChangeRepairPersons = (taskDetail, userInfo) => {
+  if (!taskDetail?.id || taskDetail.status !== 'DAIZHIXING') {
+    return false;
+  }
+  if (taskDetail.entrustType !== 'NEIBU') {
+    return false;
+  }
+  const currentId = getCurrentAccountId(userInfo);
+  if (!currentId) {
+    return false;
+  }
+  const leaderId = getRepairLeaderAccountId(taskDetail);
+  if (leaderId && String(leaderId) === String(currentId)) {
+    return true;
+  }
+  return (taskDetail.accountList || []).some(
+    item => item?.id && String(item.id) === String(currentId)
+  );
+};
+
 /** 将 accountList 转为人员选择器 defaultUser */
 export const mapAccountListToPickerUsers = accountList =>
   (accountList || [])

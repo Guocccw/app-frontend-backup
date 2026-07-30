@@ -11,7 +11,7 @@
             <text class="rank-name">{{ item.name }}</text>
             <view class="rank-value-row">
               <text class="rank-value">{{ formatNumber(item.price) }}</text>
-              <text class="rank-unit">元</text>
+              <text class="rank-unit">{{ $t('energy.unitYuan') }}</text>
             </view>
           </view>
           <view class="rank-progress">

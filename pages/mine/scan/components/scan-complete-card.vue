@@ -9,11 +9,11 @@
     </view>
 
     <view class="desc-block">
-      <text class="field-title">{{ title }}</text>
+      <text class="field-title">{{ title || $t('mine.completeDesc') }}</text>
       <textarea
         :value="modelValue"
         class="desc-textarea"
-        :placeholder="placeholder"
+        :placeholder="placeholder || $t('mine.hazardDescPlaceholder')"
         placeholder-class="desc-placeholder"
         :maxlength="maxlength"
         :show-confirm-bar="false"
@@ -38,11 +38,11 @@ defineProps({
   },
   title: {
     type: String,
-    default: '完工说明',
+    default: '',
   },
   placeholder: {
     type: String,
-    default: '请描述隐患情况，如：设备异响、料斗卡料，支持文字、图片、录音上报',
+    default: '',
   },
   maxlength: {
     type: Number,

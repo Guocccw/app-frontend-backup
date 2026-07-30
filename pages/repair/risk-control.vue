@@ -78,6 +78,17 @@
         </view>
       </view>
     </scroll-view>
+
+    <view class="rc-footer">
+      <view
+        class="rc-footer-btn"
+        hover-class="rc-footer-btn--active"
+        :hover-stay-time="100"
+        @click="onConfirm"
+      >
+        <text class="rc-footer-btn-txt">{{ $t('common.ok') }}</text>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -178,6 +189,11 @@ const onGoBack = () => {
   uni.navigateBack();
 };
 
+/** 底部确定：与返回一致，校验后回写并返回上一页 */
+const onConfirm = () => {
+  onGoBack();
+};
+
 const onAddItem = () => {
   riskList.value.push(createRiskItem());
 };
@@ -233,6 +249,7 @@ export default {
   min-height: 100vh;
   background-color: $appLightBgColor;
   box-sizing: border-box;
+  padding-bottom: calc(136rpx + env(safe-area-inset-bottom));
 }
 
 .rc-scroll {
@@ -240,6 +257,40 @@ export default {
   height: 0;
   min-height: 0;
   box-sizing: border-box;
+}
+
+.rc-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
+  background-color: $appLightBgColor;
+  box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+.rc-footer-btn {
+  width: 100%;
+  height: 88rpx;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $mainColor;
+  box-sizing: border-box;
+}
+
+.rc-footer-btn--active {
+  opacity: 0.92;
+}
+
+.rc-footer-btn-txt {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: $appLightBgColor;
+  line-height: 44rpx;
 }
 
 .rc-toolbar {

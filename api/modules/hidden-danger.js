@@ -2,48 +2,6 @@ import { DELETE, GET, POST, PUT, UPLOAD } from '../service.js';
 
 // 统计工作流各状态数量
 export const getBugReportWorkFlowCountStateNum = async (params = {}) => {
-  // const {
-  //   page = {
-  //     orders: [{ property: 'code', direction: 'DESC' }],
-  //     page: 0,
-  //     size: 15,
-  //   },
-  //   condition = {
-  //     property: null,
-  //     value: null,
-  //     type: null,
-  //     operator: null,
-  //     connect: 'AND',
-  //     children: [
-  //       {
-  //         property: 'orgId',
-  //         value: [orgId],
-  //         operator: 'EQ',
-  //         connect: 'SINGLE',
-  //         children: null,
-  //       },
-  //       {
-  //         property: 'isDelete',
-  //         value: [false],
-  //         operator: 'EQ',
-  //         connect: 'SINGLE',
-  //         children: null,
-  //       },
-  //       {
-  //         property: 'processTodo',
-  //         value: ['0'],
-  //         operator: 'IN',
-  //         connect: 'SINGLE',
-  //       },
-  //     ],
-  //   },
-  //   addition = {},
-  // } = params;
-  // const requestData = {
-  //   page,
-  //   condition,
-  //   addition,
-  // };
   return await POST(
     '/imom-business-equipment/w/bugReportWorkFlow/countStateNum',
     params
@@ -151,3 +109,9 @@ export const uploadBugReportAttachments = async (params = {}) =>
 export const getFaults = async (params = {}) => {
   return await POST('/imom-business-equipment/w/faults', params);
 };
+
+/** 检修计划列表（单选关联计划，与旧版 listSingle bizCode=plan 一致） */
+export const getInspectPlans = async (params = {}) => {
+  return await POST('/imom-business-equipment/w/inspectPlans', params);
+};
+

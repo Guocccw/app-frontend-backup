@@ -34,11 +34,12 @@ export function normalizeStatusCode(status) {
   return status ? String(status).toUpperCase() : '';
 }
 
+/** 设备展示：与用例/旧版一致为「[设备编号] 设备名称」 */
 export function formatEquipmentLabel(eq) {
   const code = eq?.code || '';
   const name = eq?.name || '';
   if (code && name) {
-    return `【${code}】${name}`;
+    return `[${code}] ${name}`;
   }
   return code || name || '';
 }
@@ -64,8 +65,13 @@ export function createSpecialtyOptions() {
 
 export function resolveMajorDisplay(major, specialtyOptions) {
   const code = resolveMajorCode(major).toUpperCase();
+  // 无专业时默认展示「不限」（与登记页初始化一致）
   if (!code) {
-    return { major: null, specialty: '' };
+    const unlimited = specialtyOptions.find(o => o.value === '');
+    return {
+      major: null,
+      specialty: unlimited?.label || $t('ehs.addMajorUnlimited'),
+    };
   }
   const opt = specialtyOptions.find(o => o.value === code);
   return { major: code, specialty: opt?.label || code };
@@ -78,7 +84,8 @@ export function createEmptyAddHiddenDangerForm() {
     faultPosition: '',
     findDate: getNowDatetimeText(),
     findAreaName: '',
-    specialty: '',
+    // 专业默认「不限」，提交时 major 仍为 null
+    specialty: $t('ehs.addMajorUnlimited'),
     major: null,
     expectDate: getDefaultExpectDatetimeText(),
     description: '',
@@ -131,7 +138,7 @@ export function mapDetailToAddHiddenDangerState(raw, specialtyOptions) {
 export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   if (!hasEquipmentSelected) {
     uni.showToast({
-      title: $t('ehs.addSelectEquipmentFirst'),
+      title: $t('ehs.addEquipmentRequired'),
       icon: 'none',
     });
     return false;
@@ -147,9 +154,28 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
       return false;
     }
   }
-  if (!String(form.description || '').trim()) {
+  // 期望处理时间不能早于当前时间
+  if (form.expectDate) {
+    const expectTs = parseDatetimeToTimestamp(form.expectDate);
+    if (expectTs != null && expectTs < Date.now()) {
+      uni.showToast({
+        title: $t('ehs.addExpectedTimeNotBeforeNow'),
+        icon: 'none',
+      });
+      return false;
+    }
+  }
+  const description = String(form.description || '').trim();
+  if (!description) {
     uni.showToast({
       title: $t('ehs.addSymptomRequired'),
+      icon: 'none',
+    });
+    return false;
+  }
+  if (description.length > 500) {
+    uni.showToast({
+      title: $t('ehs.addSymptomTooLong'),
       icon: 'none',
     });
     return false;

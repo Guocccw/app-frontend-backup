@@ -1,5 +1,5 @@
 <template>
-  <scan-action-shell title="快速保养" :loading="deviceLoading || pageLoading">
+  <scan-action-shell :title="$t('mine.quickMaintenance')" :loading="deviceLoading || pageLoading">
     <template #device>
       <scan-device-card
         :title="deviceTitle"
@@ -10,9 +10,9 @@
       />
     </template>
 
-    <scan-section-head title="保养项目" />
+    <scan-section-head :title="$t('mine.maintenanceItems')" />
 
-    <view v-if="!maintItems.length" class="empty-card">没有可执行的保养项目！</view>
+    <view v-if="!maintItems.length" class="empty-card">{{ $t('mine.noExecutableMaintenanceItem') }}</view>
 
     <view v-for="(item, index) in maintItems" :key="item.id" class="maint-card">
       <view class="item-head">
@@ -25,11 +25,11 @@
         </view>
       </view>
       <view class="detail-row">
-        <text class="detail-label">保养部位</text>
+        <text class="detail-label">{{ $t('mine.maintenancePart') }}</text>
         <text class="detail-value">{{ item.part }}</text>
       </view>
       <view class="detail-row detail-row--link" hover-class="detail-row--hover" :hover-stay-time="100" @tap="showMaterialPicker(index)">
-        <text class="detail-label">保养物料</text>
+        <text class="detail-label">{{ $t('mine.maintenanceMaterial') }}</text>
         <view class="detail-right">
           <text class="detail-value">{{ item.material }}</text>
           <u-icon name="arrow-right" size="28rpx" color="#b5b5b5" />
@@ -40,7 +40,7 @@
     <scan-complete-card
       v-model="completeDesc"
       :photos="photos"
-      time-label="完工时间"
+      :time-label="$t('mine.completeTime')"
       :time-value="finishTime"
       @time-tap="openFinishTimePicker"
       @preview-photo="previewPhoto"
@@ -62,13 +62,14 @@
     </template>
 
     <template #footer>
-      <scan-submit-bar :text="submitting ? '提交中...' : '提交'" :disabled="submitting" @submit="submitMaint" />
+      <scan-submit-bar :text="submitting ? $t('mine.scanSubmitting') : $t('common.submit')" :disabled="submitting" @submit="submitMaint" />
     </template>
   </scan-action-shell>
 </template>
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import { AppDateTimePicker, parseDateValue } from '@/components/common/date-picker';
 import ScanActionShell from './components/scan-action-shell.vue';
@@ -86,6 +87,8 @@ import {
   useScanPhotos,
   useScanDevice,
 } from './utils/scan-device.js';
+
+const { t } = useI18n();
 
 const MATERIAL_SELECTION_KEY = 'maintenanceTaskMaterialSelection';
 const SCAN_RESULT_MAINTENANCE_REFRESH_KEY = 'scanResultMaintenanceNeedRefresh';
@@ -129,10 +132,10 @@ async function loadMaintItems() {
     const res = await API.maintenance.getEquipmentMaintItemsByEqtId(device.id);
     maintItems.value = normalizeMaintItems(unwrapData(res));
     if (!maintItems.value.length) {
-      toastAndBack('没有可执行的保养项目！');
+      toastAndBack(t('mine.noExecutableMaintenanceItem'));
     }
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || '保养项目加载失败', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('mine.maintenanceLoadFailed'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -151,7 +154,7 @@ function showMaterialPicker(index) {
   uni.navigateTo({
     url: `/pages/maintenance/select-material?orgId=${encodeURIComponent(String(orgId))}&matIndex=${index}&selectedId=${encodeURIComponent(String(selectedId))}`,
     fail() {
-      uni.showToast({ title: '打开物料选择失败', icon: 'none' });
+      uni.showToast({ title: t('mine.materialPickerOpenFailed'), icon: 'none' });
     },
   });
 }
@@ -163,11 +166,11 @@ function openFinishTimePicker() {
 async function submitMaint() {
   if (submitting.value) return;
   if (!device.id) {
-    uni.showToast({ title: '设备信息缺失', icon: 'none' });
+    uni.showToast({ title: t('mine.deviceInfoMissing'), icon: 'none' });
     return;
   }
   if (!maintItems.value.length) {
-    uni.showToast({ title: '没有可提交的保养项目', icon: 'none' });
+    uni.showToast({ title: t('mine.noSubmittableMaintenanceItem'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -186,10 +189,10 @@ async function submitMaint() {
       },
     });
     markScanResultMaintenanceNeedRefresh();
-    uni.showToast({ title: '提交成功', icon: 'success' });
+    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || '提交失败', icon: 'none' });
+    uni.showToast({ title: error?.message || error?.msg || t('common.submitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -215,7 +218,7 @@ function normalizeMaintItems(data) {
     return {
       id: String(row.id || row.itemId || row.equipmentMaintItemId || `maint-${index}`),
       raw: row,
-      title: [pickFirst(maintItem, ['name', 'code']) || row.maintItemName || row.name || '保养', row.lubriTypeName || row.lubriTypeText || row.lubriType].filter(Boolean).join(' '),
+      title: [pickFirst(maintItem, ['name', 'code']) || row.maintItemName || row.name || t('mine.maintenanceFallback'), row.lubriTypeName || row.lubriTypeText || row.lubriType].filter(Boolean).join(' '),
       part: row.lubriPosition || row.part || row.position || 'XXXXXXXXXX',
       material: formatMaterial(materials[0]),
       materials: normalizeMaterials(materials),
@@ -225,7 +228,7 @@ function normalizeMaintItems(data) {
 
 function formatMaterial(row = {}) {
   const material = row.material || row.materialDTO || row;
-  const name = pickFirst(material, ['name', 'code']) || row.materialName || '油脂';
+  const name = pickFirst(material, ['name', 'code']) || row.materialName || t('mine.greaseFallback');
   const amount = row.realUsage || row.standardUsage || row.amount || row.quantity || 1;
   const unit = row.unitName || row.unit || row.dosageUnit || material.unit?.name || 'g';
   return [`${amount}${unit}`, name].filter(Boolean).join(' ');

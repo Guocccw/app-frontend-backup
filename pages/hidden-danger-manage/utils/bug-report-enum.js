@@ -39,6 +39,8 @@ export const getHazardStatusLabelMap = () => ({
   YICHULI: $t('common.processed'),
   YIYANSHOU: $t('ehs.statusCompleted'),
   YISHENHE: $t('common.processing'),
+  // 忽略等终态：后端可能返回已结束
+  YIJIESHU: $t('ehs.listStatusEnded'),
 });
 
 const resolveCodeByLabel = (label, getMap) => {

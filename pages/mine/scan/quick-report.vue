@@ -220,8 +220,8 @@ const uploadPhoto = async () => {
     filePath: photo.value.filePath,
     name: 'form-data0',
     formData: {
-      name: '附件包',
-      filename: '附件包',
+      name: t('mine.attachmentPack'),
+      filename: t('mine.attachmentPack'),
       'form-data1': 'null',
     },
   })

@@ -6,7 +6,13 @@ export function resolveRepairApiErrorMessage(payload, fallback = '') {
   if (typeof payload === 'string') {
     return payload;
   }
-  const errmsg = payload?.errors?.[0]?.errmsg;
+  if (payload instanceof Error && payload.message) {
+    return payload.message;
+  }
+  const errmsg =
+    payload?.errors?.[0]?.errmsg ||
+    payload?.data?.errors?.[0]?.errmsg ||
+    payload?.response?.data?.errors?.[0]?.errmsg;
   if (errmsg) {
     return errmsg;
   }

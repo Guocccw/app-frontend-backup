@@ -4,9 +4,9 @@
     <view class="device-main">
       <view class="device-title-row">
         <text class="device-title">{{ title || '--' }}</text>
-        <text class="status-tag" :class="statusClassName">{{ statusText || '运行' }}</text>
+        <text class="status-tag" :class="statusClassName">{{ statusText || $t('mine.statusRunning') }}</text>
       </view>
-      <text class="device-model">设备型号：{{ model || '--' }}</text>
+      <text class="device-model">{{ $t('mine.deviceModelLabel') }}{{ model || '--' }}</text>
     </view>
     <image v-if="imagePlacement !== 'left'" class="device-image" :src="imageUrl || fallbackImage" mode="aspectFill" />
   </view>
@@ -30,7 +30,7 @@ const props = defineProps({
   },
   statusText: {
     type: String,
-    default: '运行',
+    default: '',
   },
   statusClass: {
     type: String,

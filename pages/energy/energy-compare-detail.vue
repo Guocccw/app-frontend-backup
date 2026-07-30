@@ -34,16 +34,16 @@
           <view class="data-row">
             <text class="label">{{ $t('energy.compareDetailMom') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.qoq, tableData.calcType)">
-              <image v-if="getTrendIcon(tableData.qoq)" class="trend-icon" :src="getTrendIcon(tableData.qoq)"
-                mode="aspectFit" />
+              <view v-if="getTrendIcon(tableData.qoq)" class="trend-icon"
+                :class="getTrendIcon(tableData.qoq)"></view>
               <text>{{ formatPercent(tableData.qoq) }}</text>
             </view>
           </view>
           <view class="data-row">
             <text class="label">{{ $t('energy.compareDetailYoy') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.yoy, tableData.calcType)">
-              <image v-if="getTrendIcon(tableData.yoy)" class="trend-icon" :src="getTrendIcon(tableData.yoy)"
-                mode="aspectFit" />
+              <view v-if="getTrendIcon(tableData.yoy)" class="trend-icon"
+                :class="getTrendIcon(tableData.yoy)"></view>
               <text>{{ formatPercent(tableData.yoy) }}</text>
             </view>
           </view>
@@ -79,9 +79,9 @@ const { t } = useI18n();
 // 页面参数
 const kpiId = ref('')
 const queryTime = ref('')
-const kpiName = ref('原料破碎电耗') // 默认或由上个页面传入
-const unit = ref('单位')
-const pageContext = ref('1#生产线 / 2025年6月')
+const kpiName = ref(t('energy.compareDefaultKpi')) // 默认或由上个页面传入
+const unit = ref(t('energy.unit'))
+const pageContext = ref(t('energy.compareDefaultContext'))
 // 数据存储
 const tableData = ref({
   thisMonth: null,
@@ -125,26 +125,28 @@ const formatPercent = (val) => {
   return isNaN(num) ? '-' : `${(num > 0 ? '+' : '')}${num.toFixed(2)}%`
 }
 
-// 获取趋势颜色类名
+// 获取趋势颜色/符号类名（与 web 端保持一致）：
+// 值为 0 / null / undefined -> 无（默认色）
+// FORWARD 且值 > 0（上升） -> rate-up          绿色 #3dc99c
+// FORWARD 且值 < 0（下降） -> rate-down        红色 #fa5454
+// BACKWARD 且值 > 0（上升） -> rate-up-reverse 红色 #fa5454
+// BACKWARD 且值 < 0（下降） -> rate-down-reverse 绿色 #3dc99c
 const getTrendClass = (val, calcType) => {
   if (val === null || val === undefined || parseFloat(val) === 0) return ''
   const num = parseFloat(val)
-  // BACKWARD (反向指标，越小越好，例如电耗): 增加为红(警告)，减少为绿(良好)
-  // FORWARD (正向指标，越大越好，例如产量): 增加为绿(良好)，减少为红(警告)
   if (calcType === 'BACKWARD') {
-    return num > 0 ? 'is-danger' : 'is-success'
-  } else {
-    return num > 0 ? 'is-success' : 'is-danger'
+    return num > 0 ? 'rate-up-reverse' : 'rate-down-reverse'
   }
+  return num > 0 ? 'rate-up' : 'rate-down'
 }
 
+// 符号方向：始终跟随数值本身的升/降（上升为 up，下降为 down），
+// 颜色由 calcType 决定（见 getTrendClass）。与 web 端一致。
 const getTrendIcon = (val) => {
   if (val === null || val === undefined) return ''
   const num = parseFloat(val)
   if (isNaN(num) || num === 0) return ''
-  return num > 0
-    ? '/static/image/home-energy/energy-trend-up.svg'
-    : '/static/image/home-energy/energy-trend-down.svg'
+  return num > 0 ? 'trend-up' : 'trend-down'
 }
 
 // 格式化时间戳为图表 X 轴 (日用 dd, 月用 MM)
@@ -167,13 +169,19 @@ const loadData = async () => {
 
     if (res.data) {
       // 1. 处理表格数据
-      if (res.data.table && res.data.table.length > 0) {
-        tableData.value = res.data.table[0]
-        // 更新单位信息
-        if (tableData.value.unit) {
-          unit.value = tableData.value.unit
-        }
+    if (res.data.table && res.data.table.length > 0) {
+      const row = res.data.table[0]
+      // calcType 来自接口每行数据 t.calcType，用于区分 FORWARD/BACKWARD；
+      // 兼容部分接口以 calcTypeEnum 命名的情况
+      tableData.value = {
+        ...row,
+        calcType: row.calcType ?? row.calcTypeEnum ?? 'BACKWARD'
       }
+      // 更新单位信息
+      if (tableData.value.unit) {
+        unit.value = tableData.value.unit
+      }
+    }
 
       // 2. 渲染日趋势图
       if (res.data.day) {
@@ -402,14 +410,39 @@ background-color: #F5F5F5;
       width: 28rpx;
       height: 28rpx;
       flex: 0 0 28rpx;
+      background-color: currentColor;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+
+      &.trend-up {
+        -webkit-mask-image: url('/static/image/home-energy/energy-trend-up.svg');
+        mask-image: url('/static/image/home-energy/energy-trend-up.svg');
+      }
+
+      &.trend-down {
+        -webkit-mask-image: url('/static/image/home-energy/energy-trend-down.svg');
+        mask-image: url('/static/image/home-energy/energy-trend-down.svg');
+      }
     }
 
-    &.is-danger {
-      color: #FC584E;
+    &.rate-up {
+      color: #3dc99c;
     }
 
-    &.is-success {
-      color: #10B981;
+    &.rate-down {
+      color: #fa5454;
+    }
+
+    &.rate-up-reverse {
+      color: #fa5454;
+    }
+
+    &.rate-down-reverse {
+      color: #3dc99c;
     }
   }
 }

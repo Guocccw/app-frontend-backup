@@ -1,17 +1,25 @@
 <template>
   <view class="ar-page" :class="{ 'ar-page--footer': showFooter }">
     <custom-nav-bar
-      :title="$t('repair.repairTaskAddTitle')"
+      :title="pageTitle"
       :show-back="true"
       :bg-color="REPAIR_THEME.navBg"
       :blur="false"
+    />
+
+    <repair-pending-exec-tabs
+      :tabs="pageTabs"
+      :active-tab-key="activeTabKey"
+      @change="onTabChange"
     />
 
     <view v-if="pageLoading" class="ri-loading">
       <u-loading-icon mode="circle" size="40" />
     </view>
 
-    <repair-info-form-panel v-else />
+    <repair-info-form-panel v-else-if="activeTabKey === 'task'" />
+
+    <repair-pending-exec-flow-panel v-else :task-id="taskId" />
 
     <repair-workflow-footer
       v-if="!pageLoading && showWorkflowFooter"
@@ -24,33 +32,65 @@
       v-else-if="!pageLoading && showLegacySave"
       @save="onSave"
     />
+
+    <!-- 派工：选择维修人（作为下一节点处理人） -->
+    <org-account-picker-popup
+      :show="dispatchPickerShow"
+      :title="$t('repair.repairDispatchSelectMaintainer')"
+      :multiple="true"
+      :default-user="maintainerDefaultUsers"
+      :dep-uuid="maintainerFilterDepUuid"
+      :dep-id="maintainerFilterDepId"
+      @close="onDispatchPickerClose"
+      @confirm="onDispatchMaintainerConfirm"
+    />
   </view>
 </template>
 
 <script setup>
 import { REPAIR_THEME } from './utils/repair-theme.js';
-import { provide } from 'vue';
+import { computed, provide } from 'vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import RepairInfoFormPanel from './components/repair-info-form-panel.vue';
 import RepairInfoLegacySaveBar from './components/repair-info-legacy-save-bar.vue';
+import RepairPendingExecTabs from './components/repair-pending-exec-tabs.vue';
+import RepairPendingExecFlowPanel from './components/repair-pending-exec-flow-panel.vue';
+import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
+import { createRepairInfoPageTabs } from './utils/repair-info-constants.js';
 import { useRepairInfoPage } from './composables/use-repair-info-page.js';
+
+const pageTabs = computed(() => createRepairInfoPageTabs());
 
 const pageApi = useRepairInfoPage();
 provide('repairInfoForm', pageApi.formApi);
 
 const {
+  formApi,
   pageLoading,
+  pageTitle,
+  activeTabKey,
+  taskId,
   showFooter,
   showWorkflowFooter,
   showLegacySave,
   workflowButtons,
+  dispatchPickerShow,
   initRepairInfoPage,
   refreshRepairInfoPage,
+  onTabChange,
   onWorkflowApprove,
+  onDispatchPickerClose,
+  onDispatchMaintainerConfirm,
   onWorkflowRejectConfirm,
   onWorkflowTransferConfirm,
   onSave,
 } = pageApi;
+
+const {
+  maintainerDefaultUsers,
+  maintainerFilterDepUuid,
+  maintainerFilterDepId,
+} = formApi;
 
 repairInfoPageApi.initRepairInfoPage = initRepairInfoPage;
 repairInfoPageApi.refreshRepairInfoPage = refreshRepairInfoPage;

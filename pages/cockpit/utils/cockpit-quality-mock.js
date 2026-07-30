@@ -396,10 +396,10 @@ export const QUALITY_RAW_MEAL_BY_MILL = {
     },
     fineness: {
       categories: RAW_MEAL_DAY_CATEGORIES,
-      um80: buildWaveSeries(12.5, 3.2, 0.4),
-      um200: buildWaveSeries(8.2, 2.4, 1.6),
-      yMin: 0,
-      yMax: 20,
+      um80: buildWaveSeries(1.28, 0.22, 0.4),
+      um200: buildWaveSeries(1.12, 0.18, 1.6),
+      yMin: 0.8,
+      yMax: 1.8,
     },
     spc: {
       metricKey: 'KH',
@@ -411,8 +411,8 @@ export const QUALITY_RAW_MEAL_BY_MILL = {
       series: buildWaveSeries(1.235, 0.32, 0.8),
       uclValue: 1.86,
       lclValue: 0.609,
-      yMin: 0.4,
-      yMax: 2.0,
+      yMin: 0.8,
+      yMax: 1.8,
     },
   },
   mill2: {
@@ -501,10 +501,10 @@ export const QUALITY_RAW_MEAL_BY_MILL = {
     },
     fineness: {
       categories: RAW_MEAL_DAY_CATEGORIES,
-      um80: buildWaveSeries(11.8, 2.8, 0.9),
-      um200: buildWaveSeries(7.6, 2.1, 1.9),
-      yMin: 0,
-      yMax: 20,
+      um80: buildWaveSeries(1.22, 0.2, 0.9),
+      um200: buildWaveSeries(1.05, 0.16, 1.9),
+      yMin: 0.8,
+      yMax: 1.8,
     },
     spc: {
       metricKey: 'KH',
@@ -516,8 +516,8 @@ export const QUALITY_RAW_MEAL_BY_MILL = {
       series: buildWaveSeries(1.198, 0.28, 1.2),
       uclValue: 1.78,
       lclValue: 0.62,
-      yMin: 0.4,
-      yMax: 2.0,
+      yMin: 0.8,
+      yMax: 1.8,
     },
   },
 };

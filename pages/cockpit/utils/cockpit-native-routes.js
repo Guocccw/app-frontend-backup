@@ -1,4 +1,6 @@
 /** 驾驶舱内置页路由与 ID，用于抽屉切换 */
+import { $t } from '@/locale';
+
 export const NATIVE_COCKPIT_IDS = {
   composite: '__native_composite__',
   energy: '__native_energy__',
@@ -31,9 +33,8 @@ export function isNativeCockpitId(id) {
  * 同义驾驶舱名称归一：质量驾驶舱 ≡ 质量管理驾驶舱，避免抽屉出现两项
  * 规范名取 UI 稿标题（短名）
  */
-const COCKPIT_NAME_ALIAS_GROUPS = [
-  ['质量驾驶舱', '质量管理驾驶舱'],
-  ['Quality Cockpit', 'Quality Management Cockpit'],
+const getCockpitNameAliasGroups = () => [
+  [$t('cockpit.qualityShortName'), $t('cockpit.qualityName')],
 ];
 
 export function normalizeCockpitDisplayName(name) {
@@ -41,7 +42,7 @@ export function normalizeCockpitDisplayName(name) {
   if (!trimmed) {
     return '';
   }
-  for (const group of COCKPIT_NAME_ALIAS_GROUPS) {
+  for (const group of getCockpitNameAliasGroups()) {
     if (group.includes(trimmed)) {
       return group[0];
     }

@@ -182,7 +182,8 @@ function goBack() {
 }
 
 inspectionTaskPageApi.initInspectionTaskPage = pageApi.initInspectionTaskPage;
-inspectionTaskPageApi.refreshTabCounts = pageApi.refreshTabCounts;
+inspectionTaskPageApi.refreshInspectionTaskListIfNeeded =
+  pageApi.refreshInspectionTaskListIfNeeded;
 </script>
 
 <script>
@@ -194,7 +195,8 @@ export default {
     inspectionTaskPageApi.initInspectionTaskPage?.(options);
   },
   onShow() {
-    inspectionTaskPageApi.refreshTabCounts?.();
+    // 详情提交成功返回时刷新列表与角标
+    inspectionTaskPageApi.refreshInspectionTaskListIfNeeded?.();
   },
 };
 </script>

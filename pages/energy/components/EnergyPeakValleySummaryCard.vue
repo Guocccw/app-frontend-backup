@@ -26,7 +26,7 @@
           <text class="pie-value">{{
             formatNumber(electCostData.totalExpense)
           }}</text>
-          <text class="pie-unit">元</text>
+          <text class="pie-unit">{{ $t('energy.unitYuan') }}</text>
         </view>
       </view>
     </view>

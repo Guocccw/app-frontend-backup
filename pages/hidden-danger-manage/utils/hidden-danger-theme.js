@@ -13,4 +13,7 @@ export const HIDDEN_DANGER_THEME = {
   iconArrow: '#97a09c',
   iconDark: '#2F2F2F',
   iconStepPending: '#c8c9cc',
+  /** 区块折叠箭头：与标题同色、小号细箭头 */
+  sectionChevronSize: '32rpx',
+  sectionChevronColor: 'black',
 };

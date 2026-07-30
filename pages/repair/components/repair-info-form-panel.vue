@@ -1,6 +1,6 @@
 <template>
   <scroll-view class="ar-scroll" scroll-y :show-scrollbar="false">
-    <view class="ar-content">
+    <view class="ar-content ar-content--value-left">
       <!-- 隐患信息 -->
       <view class="ar-section">
         <view
@@ -17,13 +17,15 @@
           </view>
           <u-icon
             :name="hazardSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
+            size="32rpx"
+            color="#000000"
           />
         </view>
 
         <view v-if="hazardSectionExpanded" class="ar-section-body">
+          <!-- 未关联隐患单号时不展示该字段（对齐归档 disBugCode && data.id） -->
           <view
+            v-if="form.bugReportLabel"
             class="ar-field ar-field--select"
             hover-class="ar-field--hover"
             :hover-stay-time="100"
@@ -34,13 +36,33 @@
             }}</text>
             <view class="ar-field-right">
               <text
-                class="ar-field-placeholder"
-                :class="{
-                  'ar-field-value--filled': form.bugReportLabel,
-                  'ar-field-value--link': form.bugReportLabel,
-                }"
+                class="ar-field-placeholder ar-field-value--filled ar-field-value--link"
               >
-                {{ form.bugReportLabel || $t('common.pleaseSelect') }}
+                {{ form.bugReportLabel }}
+              </text>
+              <u-icon
+                name="arrow-right"
+                size="28rpx"
+                :color="REPAIR_THEME.iconMuted"
+              />
+            </view>
+          </view>
+
+          <view
+            v-if="form.relatedPlanLabel"
+            class="ar-field ar-field--select"
+            hover-class="ar-field--hover"
+            :hover-stay-time="100"
+            @click="onRelatedPlan"
+          >
+            <text class="ar-field-label">{{
+              $t('repair.repairTaskRelatedPlan')
+            }}</text>
+            <view class="ar-field-right">
+              <text
+                class="ar-field-placeholder ar-field-value--filled ar-field-value--link"
+              >
+                {{ form.relatedPlanLabel }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -60,7 +82,7 @@
             <view class="ar-field-value-wrap">
               <view
                 class="ar-field-select"
-                hover-class="ar-field--hover"
+                :hover-class="isLinkedRelatedData ? '' : 'ar-field--hover'"
                 :hover-stay-time="100"
                 @click="onSelectEquipment"
               >
@@ -75,6 +97,7 @@
                 </text>
               </view>
               <view
+                v-if="!isLinkedRelatedData"
                 class="ar-scan-btn"
                 hover-class="ar-scan-btn--hover"
                 :hover-stay-time="100"
@@ -93,7 +116,10 @@
                   $t('repair.repairTaskMaintDesc')
                 }}</text>
               </view>
-              <repair-risk-control-entry @click="onRiskControl" />
+              <repair-risk-control-entry
+                :added="riskList.length > 0"
+                @click="onRiskControl"
+              />
             </view>
             <textarea
               v-model="form.maintDesc"
@@ -124,8 +150,8 @@
           </view>
           <u-icon
             :name="repairSectionExpanded ? 'arrow-up' : 'arrow-down'"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
+            size="32rpx"
+            color="#000000"
           />
         </view>
 
@@ -160,17 +186,22 @@
             :hover-stay-time="100"
             @click="onSelectDepartment"
           >
-            <text class="ar-field-label">{{
-              $t('repair.repairTaskServiceDept')
-            }}</text>
+            <view class="ar-field-label-row">
+              <text
+                v-if="isRepairExternalEntrust(form.inOutValue)"
+                class="ar-required"
+                >*</text
+              >
+              <text class="ar-field-label">{{
+                $t('repair.repairTaskServiceDept')
+              }}</text>
+            </view>
             <view class="ar-field-right">
               <text
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.serviceDeptLabel }"
               >
-                {{
-                  form.serviceDeptLabel || $t('common.pleaseSelect')
-                }}
+                {{ form.serviceDeptLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -211,7 +242,9 @@
             @click="onSelectMaintainer"
           >
             <view class="ar-field-label-row">
-              <text class="ar-required">*</text>
+              <text v-if="form.inOutValue === 'NEIBU'" class="ar-required"
+                >*</text
+              >
               <text class="ar-field-label">{{
                 $t('repair.repairTaskMaintainer')
               }}</text>
@@ -221,9 +254,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.maintainerLabel }"
               >
-                {{
-                  form.maintainerLabel || $t('common.pleaseSelect')
-                }}
+                {{ form.maintainerLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -247,9 +278,7 @@
                 class="ar-field-placeholder"
                 :class="{ 'ar-field-value--filled': form.safetyLeaderLabel }"
               >
-                {{
-                  form.safetyLeaderLabel || $t('common.pleaseSelect')
-                }}
+                {{ form.safetyLeaderLabel || $t('common.pleaseSelect') }}
               </text>
               <u-icon
                 name="arrow-right"
@@ -392,13 +421,10 @@
     @confirm="onDatetimeConfirm"
   />
 
-  <u-picker
+  <repair-inout-picker-popup
     :show="inOutPickerShow"
-    :columns="inOutPickerColumns"
-    key-name="label"
-    @confirm="onInOutConfirm"
-    @cancel="inOutPickerShow = false"
     @close="inOutPickerShow = false"
+    @select="onInOutConfirm"
   />
 
   <u-picker
@@ -431,6 +457,8 @@
     :title="$t('repair.repairTaskMaintainer')"
     multiple
     :default-user="maintainerDefaultUsers"
+    :dep-uuid="maintainerFilterDepUuid"
+    :dep-id="maintainerFilterDepId"
     @close="maintainerPickerShow = false"
     @confirm="onMaintainerConfirm"
   />
@@ -449,12 +477,15 @@ import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { inject } from 'vue';
 import { AppDateTimePicker } from '@/components/common/date-picker';
 import RepairTaskItemPopup from './repair-task-item-popup.vue';
+import RepairInoutPickerPopup from './repair-inout-picker-popup.vue';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './service-dept-picker-popup.vue';
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
+import { isRepairExternalEntrust } from '../utils/repair-info-constants.js';
 
 const {
   form,
+  riskList,
   hazardSectionExpanded,
   repairSectionExpanded,
   maintItems,
@@ -470,13 +501,16 @@ const {
   maintainerPickerShow,
   serviceDeptPickerShow,
   serviceDeptPickerMode,
-  inOutPickerColumns,
+  maintainerFilterDepUuid,
+  maintainerFilterDepId,
   specialtyPickerColumns,
   safetyLeaderDefaultUser,
   maintainerDefaultUsers,
+  isLinkedRelatedData,
   toggleHazardSection,
   toggleRepairSection,
   onSelectBugReport,
+  onRelatedPlan,
   onSelectEquipment,
   onScanEquipment,
   onRiskControl,

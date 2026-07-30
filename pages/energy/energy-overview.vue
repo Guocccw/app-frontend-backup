@@ -352,6 +352,9 @@ const updateListAndPie = (parts) => {
 };
 
 const refreshTrendChart = () => {
+  // 每次刷新重取一次翻译，保证切换语言后 tooltip 的 本期/上期 同步更新
+  trendOption.series[0].name = t('energy.currentPeriod');
+  trendOption.series[1].name = t('energy.previousPeriod');
   trendChartOption.value = JSON.parse(JSON.stringify(trendOption));
 };
 
@@ -361,7 +364,7 @@ const setDefaultDate = () => {
   currentDate.value = formatDatePickerDisplay(
     now,
     pickerTypeMap[activeTab.value],
-    pickerTypeMap[activeTab.value] === 'year' ? 'YYYY年' : ''
+    pickerTypeMap[activeTab.value] === 'year' ? t('energy.dateFmtYear') : ''
   );
 };
 
@@ -378,7 +381,7 @@ const updateDateDisplay = () => {
   currentDate.value = formatDatePickerDisplay(
     currentDatetime.value,
     pickerTypeMap[activeTab.value],
-    pickerTypeMap[activeTab.value] === 'year' ? 'YYYY年' : ''
+    pickerTypeMap[activeTab.value] === 'year' ? t('energy.dateFmtYear') : ''
   );
 };
 

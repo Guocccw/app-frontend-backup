@@ -23,7 +23,8 @@
           <view class="summary-row">
             <text class="summary-label">{{ $t('energy.compareDetailMom') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.qoq, tableData.calcType)">
-              <view v-if="getTrendDirection(tableData.qoq)" class="trend-arrow" :class="getTrendDirection(tableData.qoq)"></view>
+              <view v-if="getTrendIcon(tableData.qoq)" class="trend-icon"
+                :class="getTrendIcon(tableData.qoq)"></view>
               <text>{{ formatPercent(tableData.qoq) }}</text>
             </view>
           </view>
@@ -41,7 +42,8 @@
           <view class="summary-row">
             <text class="summary-label">{{ $t('energy.compareDetailYoy') }}</text>
             <view class="trend-value" :class="getTrendClass(tableData.yoy, tableData.calcType)">
-              <view v-if="getTrendDirection(tableData.yoy)" class="trend-arrow" :class="getTrendDirection(tableData.yoy)"></view>
+              <view v-if="getTrendIcon(tableData.yoy)" class="trend-icon"
+                :class="getTrendIcon(tableData.yoy)"></view>
               <text>{{ formatPercent(tableData.yoy) }}</text>
             </view>
           </view>
@@ -129,20 +131,28 @@ const formatPercent = val => {
   return isNaN(num) ? '-' : `${Math.abs(num).toFixed(2)}%`;
 };
 
-const getTrendDirection = val => {
+// 符号方向：始终跟随数值本身的升/降（上升为 up，下降为 down），
+// 颜色由 calcType 决定（见 getTrendClass）。与 web 端一致。
+const getTrendIcon = (val) => {
   if (val === null || val === undefined) return '';
   const num = parseFloat(val);
   if (isNaN(num) || num === 0) return '';
-  return num > 0 ? 'up' : 'down';
+  return num > 0 ? 'trend-up' : 'trend-down';
 };
 
+// 与 web 端保持一致：
+// 值为 0 / null / undefined -> 无（默认色）
+// FORWARD 且值 > 0（上升） -> rate-up          绿色 #3dc99c
+// FORWARD 且值 < 0（下降） -> rate-down        红色 #fa5454
+// BACKWARD 且值 > 0（上升） -> rate-up-reverse 红色 #fa5454
+// BACKWARD 且值 < 0（下降） -> rate-down-reverse 绿色 #3dc99c
 const getTrendClass = (val, calcType) => {
   if (val === null || val === undefined || parseFloat(val) === 0) return '';
   const num = parseFloat(val);
   if (calcType === 'BACKWARD') {
-    return num > 0 ? 'is-danger' : 'is-success';
+    return num > 0 ? 'rate-up-reverse' : 'rate-down-reverse';
   }
-  return num > 0 ? 'is-success' : 'is-danger';
+  return num > 0 ? 'rate-up' : 'rate-down';
 };
 
 const formatAxisTime = (timestamp, type = 'day') => {
@@ -223,7 +233,13 @@ const loadData = async () => {
       time: props.time || new Date().getTime(),
     });
     if (res.data?.table?.length) {
-      tableData.value = res.data.table[0];
+      const row = res.data.table[0];
+      // calcType 来自接口每行数据 t.calcType，用于区分 FORWARD/BACKWARD；
+      // 兼容部分接口以 calcTypeEnum 命名的情况
+      tableData.value = {
+        ...row,
+        calcType: row.calcType ?? row.calcTypeEnum ?? 'BACKWARD'
+      };
       currentUnit.value = tableData.value.unit || '';
     }
     chartData.value = {
@@ -302,29 +318,45 @@ watch(
   color: #3D3D3D;
   font-size: 28rpx;
   font-weight: 600;
-}
 
-.trend-value.is-danger {
-  color: #FC584E;
-}
+  .trend-icon {
+    width: 28rpx;
+    height: 28rpx;
+    flex: 0 0 28rpx;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
 
-.trend-value.is-success {
-  color: #10B981;
-}
+      &.trend-up {
+        -webkit-mask-image: url('/static/image/home-energy/energy-trend-up.svg');
+        mask-image: url('/static/image/home-energy/energy-trend-up.svg');
+      }
 
-.trend-arrow {
-  width: 0;
-  height: 0;
-  border-left: 10rpx solid transparent;
-  border-right: 10rpx solid transparent;
-}
+      &.trend-down {
+        -webkit-mask-image: url('/static/image/home-energy/energy-trend-down.svg');
+        mask-image: url('/static/image/home-energy/energy-trend-down.svg');
+      }
+    }
 
-.trend-arrow.up {
-  border-bottom: 18rpx solid currentColor;
-}
+  &.rate-up {
+    color: #3dc99c;
+  }
 
-.trend-arrow.down {
-  border-top: 18rpx solid currentColor;
+  &.rate-down {
+    color: #fa5454;
+  }
+
+  &.rate-up-reverse {
+    color: #fa5454;
+  }
+
+  &.rate-down-reverse {
+    color: #3dc99c;
+  }
 }
 
 .chart-head {

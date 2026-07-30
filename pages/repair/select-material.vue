@@ -38,9 +38,21 @@
       @query="queryList"
     >
       <template #empty>
-        <view class="sm-empty">{{
-          $t('repair.repairTaskSelectMaterialEmpty')
-        }}</view>
+        <view class="sm-empty">
+          <text class="sm-empty-txt">{{
+            $t('repair.repairTaskSelectMaterialEmpty')
+          }}</text>
+          <view
+            class="sm-empty-add"
+            hover-class="sm-empty-add--hover"
+            :hover-stay-time="100"
+            @click="onAddMaterial"
+          >
+            <text class="sm-empty-add-txt">{{
+              $t('repair.repairTaskMaterialAddTitle')
+            }}</text>
+          </view>
+        </view>
       </template>
 
       <view class="sm-list-pad">
@@ -72,6 +84,16 @@
         </view>
       </view>
     </z-paging>
+
+    <!-- 与旧版 listsearch materialAdd 悬浮球一致：始终可新增 -->
+    <view
+      class="sm-fab"
+      hover-class="sm-fab--hover"
+      :hover-stay-time="100"
+      @click="onAddMaterial"
+    >
+      <u-icon name="plus" size="44rpx" :color="REPAIR_THEME.iconInverse" />
+    </view>
   </view>
 </template>
 
@@ -81,11 +103,13 @@ import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
+import {
+  formatMaterialLabel,
+  MATERIAL_CREATED_KEY,
+  MATERIAL_SELECTION_KEY,
+} from './utils/repair-material-nav.js';
 
 const { t } = useI18n();
-
-/** 与维修项目弹框约定：选择结果写入本地缓存后 navigateBack */
-const MATERIAL_SELECTION_KEY = 'repairTaskMaterialSelection';
 
 const userStore = userInfoStore();
 const pageSize = 15;
@@ -101,6 +125,7 @@ const matIndex = ref('');
 const itemIndex = ref('');
 
 let searchTimer = null;
+let lastCreatedTime = 0;
 
 const resolveOrgId = () => {
   const info = userStore.userInfo || {};
@@ -249,20 +274,12 @@ const onSearchInput = () => {
   }, 300);
 };
 
-const formatMaterialLabel = item => {
-  const code = item?.code || '';
-  const name = item?.name || '';
-  if (code && name) {
-    return `【${code}】${name}`;
-  }
-  return code || name || '';
-};
-
 const onSelectItem = item => {
-  if (!item?.id) {
+  // 新建物料接口偶发无 id，仍允许用 code/name 回填项目行
+  if (!item || (!item.id && !item.code && !item.name)) {
     return;
   }
-  selectedId.value = item.id;
+  selectedId.value = item.id || '';
   uni.setStorageSync(MATERIAL_SELECTION_KEY, {
     matIndex: matIndex.value,
     itemIndex: itemIndex.value,
@@ -273,15 +290,55 @@ const onSelectItem = item => {
   uni.navigateBack();
 };
 
+/** 新增成功后：自动选中并回填到当前维修项目物料行 */
+const consumeCreatedMaterial = () => {
+  const payload = uni.getStorageSync(MATERIAL_CREATED_KEY);
+  if (!payload?.item || payload.time === lastCreatedTime) {
+    return;
+  }
+  lastCreatedTime = payload.time;
+  uni.removeStorageSync(MATERIAL_CREATED_KEY);
+  if (payload.matIndex !== undefined && payload.matIndex !== '') {
+    matIndex.value = payload.matIndex;
+  }
+  if (payload.itemIndex !== undefined && payload.itemIndex !== '') {
+    itemIndex.value = payload.itemIndex;
+  }
+  // 与旧版 listsearch.refresh 一致：稍延迟再回填并返回，避免栈动画冲突
+  setTimeout(() => {
+    onSelectItem(payload.item);
+  }, 150);
+};
+
+const onAddMaterial = () => {
+  uni.navigateTo({
+    url: `/pages/repair/add-material?matIndex=${matIndex.value}&itemIndex=${itemIndex.value}`,
+    fail: () => {
+      uni.showToast({
+        title: t('repair.repairTaskMaterialAddOpenFail'),
+        icon: 'none',
+      });
+    },
+  });
+};
+
 function initSelectMaterialPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   matIndex.value = options?.matIndex ?? '';
   itemIndex.value = options?.itemIndex ?? '';
+  // 进入选择页清掉历史残留；从新增页返回时不会再次 onLoad，不影响回填
+  uni.removeStorageSync(MATERIAL_CREATED_KEY);
+  lastCreatedTime = 0;
   listReady.value = true;
 }
 
+function onSelectMaterialShow() {
+  consumeCreatedMaterial();
+}
+
 selectMaterialPageApi.initSelectMaterialPage = initSelectMaterialPage;
+selectMaterialPageApi.onSelectMaterialShow = onSelectMaterialShow;
 </script>
 
 <script>
@@ -291,6 +348,9 @@ const selectMaterialPageApi = {};
 export default {
   onLoad(options) {
     selectMaterialPageApi.initSelectMaterialPage?.(options);
+  },
+  onShow() {
+    selectMaterialPageApi.onSelectMaterialShow?.();
   },
 };
 </script>
@@ -345,16 +405,66 @@ export default {
 }
 
 .sm-list-pad {
-  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom) + 120rpx);
   box-sizing: border-box;
 }
 
 .sm-empty {
   padding: 120rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32rpx;
+  box-sizing: border-box;
+}
+
+.sm-empty-txt {
   text-align: center;
   font-size: 28rpx;
   color: $textLighterColor;
   line-height: 40rpx;
+}
+
+.sm-empty-add {
+  min-width: 240rpx;
+  height: 72rpx;
+  padding: 0 32rpx;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $mainColor;
+  box-sizing: border-box;
+}
+
+.sm-empty-add--hover {
+  opacity: 0.92;
+}
+
+.sm-empty-add-txt {
+  font-size: 28rpx;
+  color: $appLightBgColor;
+  line-height: 40rpx;
+}
+
+.sm-fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: calc(48rpx + env(safe-area-inset-bottom));
+  z-index: 20;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $mainColor;
+  box-shadow: 0 8rpx 24rpx rgba(0, 111, 255, 0.28);
+  box-sizing: border-box;
+}
+
+.sm-fab--hover {
+  opacity: 0.9;
 }
 
 .sm-card {
@@ -405,5 +515,4 @@ export default {
   color: $textLighterColor;
   line-height: 34rpx;
 }
-
 </style>

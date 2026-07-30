@@ -205,7 +205,7 @@ export function fetch(options) {
     const acceptLanguage =
       requestHeader['Accept-Language'] ||
       requestHeader['accept-language'] ||
-      '未设置';
+      '未设置'; // i18n-skip 调试日志占位
     console.log('[Request] Accept-Language:', acceptLanguage, options.url);
 
     uni.request({

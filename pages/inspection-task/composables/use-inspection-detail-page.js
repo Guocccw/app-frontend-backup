@@ -1,7 +1,7 @@
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
-import { createBugReportAudioRecorder } from '@/pages/hidden-danger-manage/utils/bug-report-audio.js';
+import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
 import {
   buildPatrolDetailQueryParams,
   buildWarningMessage,
@@ -42,6 +42,7 @@ import {
   detectThermalDevice,
 } from '../utils/inspection-measure.js';
 import { sortPatrolTasks } from '../utils/inspection-task-sort.js';
+import { INSPECTION_TASK_LIST_REFRESH_KEY } from '../utils/inspection-task-list.js';
 import {
   buildWaveformNavigateUrl,
   hasChartData,
@@ -63,10 +64,13 @@ export function useInspectionDetailPage() {
   /** 统计分析等：按 taskId 进入的单任务只读结果（对齐归档 eqtAnalysisPatrolDetail） */
   const isTaskIdEntry = ref(false);
   const isS60 = ref(false);
-  const isRecording = ref(false);
-  const recordingItemId = ref('');
+  const voicePopupShow = ref(false);
+  const voicePopupInitialText = ref('');
+  /** 当前打开语音弹窗对应的巡检项 */
+  let voiceTargetItem = null;
   let allowSaveDraft = true;
-  let recordingItem = null;
+  /** 扫码/RFID 校验进行中，避免连刷重复解锁 */
+  let verifyingPatrolIdentity = false;
 
   const taskList = computed(() =>
     normalizePatrolTaskList(rawTaskList.value, t)
@@ -113,26 +117,8 @@ export function useInspectionDetailPage() {
   /** 加载失败自动返回定时器：卸载时清掉，避免回退与渲染竞态 */
   let navigateBackTimer = null;
 
-  const audioRecorder = createBugReportAudioRecorder({
-    onStarted: () => {
-      isRecording.value = true;
-      recordingItemId.value = recordingItem?.id || '';
-    },
-    onStopped: res => {
-      isRecording.value = false;
-      recordingItemId.value = '';
-      if (recordingItem) {
-        recordingItem.localAudio = audioRecorder.buildLocalAudioItem(res);
-        persistDraft();
-      }
-      recordingItem = null;
-    },
-    onError: () => {
-      isRecording.value = false;
-      recordingItemId.value = '';
-      recordingItem = null;
-    },
-  });
+  // 仅用于详情内已落盘录音的试听；录入走公共 custom-voice-input-popup
+  const audioRecorder = createVoiceInputRecorder();
 
   function detectThermalDeviceByEquipment(equipment) {
     isS60.value = detectThermalDevice(buildThermalModelText(equipment));
@@ -189,6 +175,12 @@ export function useInspectionDetailPage() {
       equipmentId,
       planId: hasPlanId ? planId : undefined,
       status: options.status,
+      actualEndTimeStart: options.actualEndTimeStart,
+      actualEndTimeEnd: options.actualEndTimeEnd,
+      actualAccountIds: options.actualAccountIds,
+      scheduleEndTimeStart: options.scheduleEndTimeStart,
+      scheduleEndTimeEnd: options.scheduleEndTimeEnd,
+      lossAccountIds: options.lossAccountIds,
     });
 
     const res = await API.inspectionTask.listPatrolByParams(params);
@@ -326,6 +318,13 @@ export function useInspectionDetailPage() {
         loadPatrolTasks(equipment.id, {
           planId: options.planId,
           status: routeStatus.value,
+          // 列表筛选透传；深链无时间参数时不强制近 24h（对齐归档）
+          actualEndTimeStart: options.actualEndTimeStart,
+          actualEndTimeEnd: options.actualEndTimeEnd,
+          actualAccountIds: options.actualAccountIds,
+          scheduleEndTimeStart: options.scheduleEndTimeStart,
+          scheduleEndTimeEnd: options.scheduleEndTimeEnd,
+          lossAccountIds: options.lossAccountIds,
         }),
       ]);
 
@@ -385,17 +384,28 @@ export function useInspectionDetailPage() {
   let audioContext = null;
 
   function playAudio(audio) {
-    const url = audio?.url || audio?.filePath;
-    if (!url) return;
+    if (!audio) return;
+    const url = audio.url || audio.filePath || audio.rawFilePath;
+    if (!url) {
+      uni.showToast({
+        title: t('inspectionTask.detailAudioPlayFailed'),
+        icon: 'none',
+      });
+      return;
+    }
 
     try {
-      // 本地录音统一走录音器播放器（含 App 路径归一化与 onCanplay 重试）
+      // 本地录音 / blob / 非 http：走录音器播放器；须带 rawFilePath 做真机路径回退
       if (
-        audio?.filePath ||
-        audio?.blob ||
+        audio.filePath ||
+        audio.rawFilePath ||
+        audio.blob ||
         !/^https?:\/\//i.test(String(url))
       ) {
-        audioRecorder.play(audio.filePath || audio.url);
+        audioRecorder.play(
+          audio.filePath || audio.url || audio.rawFilePath,
+          audio.rawFilePath || ''
+        );
         return;
       }
 
@@ -443,7 +453,10 @@ export function useInspectionDetailPage() {
     return text;
   }
 
+  /** 扫码/RFID 成功后进入可填写提交态（对齐归档 canSubmit=true） */
   function enablePatrolAfterScan() {
+    if (canSubmit.value) return;
+    unbindPatrolNfcListener();
     canSubmit.value = true;
     prefetchOpcValues(rawTaskList.value);
     uni.showToast({
@@ -452,22 +465,63 @@ export function useInspectionDetailPage() {
     });
   }
 
-  function onScanPatrol() {
+  function showScanMismatch() {
+    uni.showToast({
+      title: t('inspectionTask.detailScanMismatch'),
+      icon: 'none',
+    });
+  }
+
+  /**
+   * 校验扫码/RFID 是否对应当前设备：
+   * 1) 直接比对设备编号；2) 走 queryEquipmentByCodeOrRfid（RFID 卡号可解析为设备）
+   */
+  async function isCurrentEquipmentToken(rawToken) {
+    const token = normalizeScanResult(rawToken);
+    if (!token) return false;
+
     const expectedCode = equipmentView.value?.code;
-    if (!expectedCode) return;
+    const expectedId = equipmentView.value?.id;
+    if (expectedCode && token === expectedCode) return true;
+
+    try {
+      const equipment = await loadEquipmentByCode(token);
+      if (expectedId && String(equipment.id) === String(expectedId)) {
+        return true;
+      }
+      if (expectedCode && equipment.code === expectedCode) {
+        return true;
+      }
+    } catch (error) {
+      console.warn('[巡检详情] 扫码/RFID 设备校验失败:', error);
+    }
+    return false;
+  }
+
+  async function handlePatrolIdentityToken(rawToken) {
+    // 仅待检且尚未解锁提交时受理扫码/RFID；防止连续刷卡重复提交态切换
+    if (!showScanFooter.value || verifyingPatrolIdentity) return;
+    verifyingPatrolIdentity = true;
+    try {
+      const matched = await isCurrentEquipmentToken(rawToken);
+      if (matched) {
+        enablePatrolAfterScan();
+        return;
+      }
+      showScanMismatch();
+    } finally {
+      verifyingPatrolIdentity = false;
+    }
+  }
+
+  function onScanPatrol() {
+    if (!equipmentView.value?.code && !equipmentView.value?.id) return;
+    if (verifyingPatrolIdentity) return;
 
     uni.scanCode({
       scanType: ['qrCode', 'barCode'],
       success: res => {
-        const scannedCode = normalizeScanResult(res?.result);
-        if (scannedCode === expectedCode) {
-          enablePatrolAfterScan();
-          return;
-        }
-        uni.showToast({
-          title: t('inspectionTask.detailScanMismatch'),
-          icon: 'none',
-        });
+        handlePatrolIdentityToken(res?.result);
       },
       fail: error => {
         if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
@@ -479,6 +533,33 @@ export function useInspectionDetailPage() {
       },
     });
   }
+
+  /** App.vue 前台 NFC 分发后广播 nfc-tag，待检页监听以支持 RFID 刷卡 */
+  function onPatrolNfcTag(tagId) {
+    handlePatrolIdentityToken(tagId);
+  }
+
+  function bindPatrolNfcListener() {
+    unbindPatrolNfcListener();
+    uni.$on('nfc-tag', onPatrolNfcTag);
+  }
+
+  function unbindPatrolNfcListener() {
+    uni.$off('nfc-tag', onPatrolNfcTag);
+  }
+
+  // 底部扫码区可见时开启 RFID 监听；进入提交态或离开页面后关闭
+  watch(
+    showScanFooter,
+    show => {
+      if (show) {
+        bindPatrolNfcListener();
+      } else {
+        unbindPatrolNfcListener();
+      }
+    },
+    { immediate: true }
+  );
 
   async function openWaveform(payload = {}) {
     const item = payload?.item || payload;
@@ -619,18 +700,41 @@ export function useInspectionDetailPage() {
     });
   }
 
-  function onAudioPressStart(item) {
-    if (isRecording.value || item.localAudio?.url) return;
-    recordingItem = item;
-    audioRecorder.onPressStart();
+  /** 对齐隐患登记：点击「语音录入」打开公共语音弹窗（文字 + 录音） */
+  function openVoicePopup(item) {
+    if (!item || item.localAudio?.url) {
+      if (item?.localAudio?.url) {
+        uni.showToast({
+          title: t('inspectionTask.detailDeleteVoiceFirst'),
+          icon: 'none',
+        });
+      }
+      return;
+    }
+    voiceTargetItem = item;
+    voicePopupInitialText.value = String(item.treatDesc || '');
+    voicePopupShow.value = true;
   }
 
-  function onAudioPressEnd() {
-    audioRecorder.onPressEnd();
+  function closeVoicePopup() {
+    voicePopupShow.value = false;
+    voiceTargetItem = null;
+    voicePopupInitialText.value = '';
   }
 
-  function onAudioPressCancel() {
-    audioRecorder.onPressCancel();
+  function onVoicePopupConfirm({ text, audioItem }) {
+    if (!voiceTargetItem) {
+      closeVoicePopup();
+      return;
+    }
+    if (typeof text === 'string') {
+      voiceTargetItem.treatDesc = text;
+    }
+    if (audioItem) {
+      voiceTargetItem.localAudio = audioItem;
+    }
+    persistDraft();
+    closeVoicePopup();
   }
 
   const MEASURE_CONTEXT_KEY = 'inspectionMeasureContext';
@@ -726,38 +830,47 @@ export function useInspectionDetailPage() {
     if (submitting.value || !equipmentView.value?.id) return;
     submitting.value = true;
     const submittedKeys = getTaskDraftKeys(rawTaskList.value);
+    uni.showLoading({ title: t('common.submitting'), mask: true });
     try {
-      const { okNum, failedTasks, errorMessages } = await submitPatrolTaskList(
+      const { okNum, failedTasks } = await submitPatrolTaskList(
         rawTaskList.value,
         equipmentView.value.id,
         (key, params) => interpolateI18nMessage(t, key, params)
       );
 
+      // 部分失败：页面仅保留未提交任务；成功任务清本地缓存，失败任务重新落盘可再次提交
       if (failedTasks.length) {
+        const failedKeys = getTaskDraftKeys(failedTasks);
+        const successKeys = new Set(
+          [...submittedKeys].filter(key => !failedKeys.has(key))
+        );
+        if (successKeys.size) {
+          clearLocalTasks(successKeys);
+        }
         rawTaskList.value = failedTasks;
         try {
           persistDraft();
         } catch (draftError) {
           console.warn('[巡检详情] 草稿保存失败:', draftError);
         }
-        const specificError = errorMessages.find(
-          message => message && message !== 'Error'
-        );
+        if (okNum > 0) {
+          markInspectionTaskListNeedRefresh();
+        }
         uni.showToast({
-          title:
-            specificError ||
-            formatInspectionSubmitToast(t, {
-              okNum,
-              failNum: failedTasks.length,
-            }),
+          title: formatInspectionSubmitToast(t, {
+            okNum,
+            failNum: failedTasks.length,
+          }),
           icon: 'none',
-          duration: specificError ? 5000 : 3000,
+          duration: 3000,
         });
         return;
       }
 
+      // 全量成功：清本地草稿、提示成功，并通知列表刷新后返回
       allowSaveDraft = false;
       clearLocalTasks(submittedKeys);
+      markInspectionTaskListNeedRefresh();
       uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
       setTimeout(() => uni.navigateBack(), 500);
     } catch (error) {
@@ -768,6 +881,7 @@ export function useInspectionDetailPage() {
         duration: 5000,
       });
     } finally {
+      uni.hideLoading();
       submitting.value = false;
     }
   }
@@ -788,8 +902,10 @@ export function useInspectionDetailPage() {
     }
 
     submitting.value = true;
+    uni.showLoading({ title: t('common.submitting'), mask: true });
     try {
       await API.inspectionTask.submitPatrolLoss(params);
+      markInspectionTaskListNeedRefresh();
       uni.showToast({
         title: t('inspectionTask.batchLossSuccess'),
         icon: 'none',
@@ -802,7 +918,17 @@ export function useInspectionDetailPage() {
         icon: 'none',
       });
     } finally {
+      uni.hideLoading();
       submitting.value = false;
+    }
+  }
+
+  /** 标记列表页返回后需刷新，避免待检列表仍显示已提交任务 */
+  function markInspectionTaskListNeedRefresh() {
+    try {
+      uni.setStorageSync(INSPECTION_TASK_LIST_REFRESH_KEY, '1');
+    } catch (error) {
+      console.warn('[巡检详情] 标记列表刷新失败:', error);
     }
   }
 
@@ -819,6 +945,7 @@ export function useInspectionDetailPage() {
   }
 
   function destroyInspectionDetailPage() {
+    unbindPatrolNfcListener();
     clearNavigateBackTimer();
     audioRecorder.destroy();
     if (allowSaveDraft) {
@@ -849,8 +976,8 @@ export function useInspectionDetailPage() {
     warnPopupShow,
     warnPopupData,
     isS60,
-    isRecording,
-    recordingItemId,
+    voicePopupShow,
+    voicePopupInitialText,
     initInspectionDetailPage,
     destroyInspectionDetailPage,
     openWarningPopup,
@@ -867,9 +994,9 @@ export function useInspectionDetailPage() {
     chooseItemPhoto,
     removeItemPhoto,
     removeItemAudio,
-    onAudioPressStart,
-    onAudioPressEnd,
-    onAudioPressCancel,
+    openVoicePopup,
+    closeVoicePopup,
+    onVoicePopupConfirm,
     onMeasureMain,
     onMeasureAction,
     onSubmit,

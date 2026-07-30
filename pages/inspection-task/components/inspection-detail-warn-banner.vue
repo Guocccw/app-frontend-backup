@@ -40,16 +40,25 @@ defineEmits(['click']);
   flex-direction: row;
   align-items: center;
   padding: 20rpx 32rpx;
-  background-color: #fff0f0;
   box-sizing: border-box;
 }
 
+/* 在途：浅红底 + 红色文案，对齐归档 INTRANSIT */
 .id-warn--transit {
-  background-color: #fff0f0;
+  background-color: rgba(236, 91, 86, 0.15);
 }
 
+.id-warn--transit .id-warn-text {
+  color: $errorColor;
+}
+
+/* 近期隐患：浅黄底，对齐归档 RECENTTYPE2 */
 .id-warn--recent {
-  background-color: #fff0f0;
+  background-color: rgba(239, 175, 65, 0.2);
+}
+
+.id-warn--recent .id-warn-text {
+  color: #b36b00;
 }
 
 .id-warn-icon {
@@ -58,20 +67,11 @@ defineEmits(['click']);
   flex-shrink: 0;
 }
 
-.id-warn--transit .id-warn-text {
-  color: $errorColor;
-}
-
-.id-warn--recent .id-warn-text {
-  color: $errorColor;
-}
-
 .id-warn-text {
   flex: 1;
   min-width: 0;
   margin: 0 12rpx;
   font-size: 26rpx;
-  color: $errorColor;
   line-height: 36rpx;
 }
 
