@@ -126,12 +126,51 @@ export const RAW_MATERIAL_COLUMNS = [
 ];
 
 
+/** 熟料工序报表：name 与 mock / 接口字段名一致，联调后按后端改 name */
 export const CLINKER_COLUMNS = [
-  {name: 'time', title: '时间', width: 100, align: 'center'},
-  {name: 'output', title: '产量', width: 90, align: 'center'},
-  
-
+  { name: 'time', title: '时间', width: 100, align: 'center' },
+  { name: 'output', title: '产量', width: 90, align: 'center' },
+  { name: 'hourlyOutput', title: '台时', width: 90, align: 'center' },
+  { name: 'processPower', title: '工序电耗', width: 100, align: 'center' },
+  { name: 'standardCoal', title: '标准煤耗', width: 100, align: 'center' },
+  { name: 'powerPerTon', title: '吨熟料发电量', width: 110, align: 'center' },
+  {
+    title: '窑系统',
+    align: 'center',
+    children: [
+      { name: 'kiln_mainPower', title: '窑主机电耗', width: 100 },
+      { name: 'kiln_fan1Power', title: '1#高温风机电耗', width: 110 },
+      { name: 'kiln_fan2Power', title: '2#高温风机电耗', width: 110 },
+      { name: 'kiln_headFanPower', title: '窑头排风机电耗', width: 110 },
+      { name: 'kiln_coolerPower', title: '篦冷机本体电耗', width: 110 },
+      { name: 'kiln_rate', title: '有效运转率', width: 100, type: 'rate' },
+    ],
+  },
+  {
+    title: '1#煤磨',
+    align: 'center',
+    children: [
+      { name: 'mill1_output', title: '产量', width: 90 },
+      { name: 'mill1_hourlyOutput', title: '台时', width: 90 },
+      { name: 'mill1_mainPower', title: '主机电耗', width: 90 },
+      { name: 'mill1_fanPower', title: '排风机电耗', width: 100 },
+    ],
+  },
+  {
+    title: '2#煤磨',
+    align: 'center',
+    children: [
+      { name: 'mill2_output', title: '产量', width: 90 },
+      { name: 'mill2_hourlyOutput', title: '台时', width: 90 },
+      { name: 'mill2_mainPower', title: '主机电耗', width: 90 },
+      { name: 'mill2_fanPower', title: '排风机电耗', width: 100 },
+    ],
+  },
 ];
+
+
+
+
 /** 进厂品质：左侧固定列（样品号等 merge 字段挂父节点） */
 export const INCOMING_QUALITY_FIXED_COLUMNS = [
   { name: 'inspectStatus', title: '检验状态', width: 90, align: 'left', merge: true },
@@ -318,3 +357,23 @@ export const PLANT_ELECTRICITY_COLUMNS = [
   { name: 'auxPowerKwh', title: '辅助用电量(kWh)', width: 130 },
 ];
 
+/** 水泥工序生产报表：name 与 mock / 接口字段名一致，联调后按后端改 name */
+export const CEMENT_REPORT_COLUMNS = [
+  { name: 'time', title: '时间', width: 100, align: 'center' },
+  { name: 'output', title: '产量', width: 90, align: 'center' },
+  { name: 'hourlyOutput', title: '台时', width: 90, align: 'center' },
+  { name: 'processPower', title: '工序电耗', width: 100, align: 'center' },
+  {
+    title: '1#水泥磨',
+    align: 'center',
+    children: [
+      { name: 'mill1_output', title: '产量', width: 90 },
+      { name: 'mill1_hourlyOutput', title: '台时', width: 90 },
+      { name: 'mill1_mainPower', title: '磨主机电耗', width: 100 },
+      { name: 'mill1_elevatorPower', title: '斗提电耗', width: 90 },
+      { name: 'mill1_fanPower', title: '排风机电耗', width: 100 },
+      { name: 'mill1_classifierPower', title: '选粉机电耗', width: 100 },
+      { name: 'mill1_rate', title: '有效运转率', width: 100, type: 'rate' },
+    ],
+  },
+];

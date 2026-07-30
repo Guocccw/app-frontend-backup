@@ -23,6 +23,10 @@
     → 第二层日期滚轮 u-datetime-picker 再次从底部滑出，盖在抽屉上面
     -->
     <!-- 第 2 层：u-popup 整个筛选抽屉面板（带灰色遮罩） -->
+     <!--  1）组件层级（两层弹窗嵌套）
+        第一层：u-popup 底部大抽屉（筛选主面板，包含粒度、快捷日期按钮、单行日期选择行）
+        第二层：u-datetime-picker 二级日期滚轮弹窗（只负责选年月日，必须脱离 scroll-view 防止被裁剪）
+     -->
     <u-popup
       :show="filterVisible"
       mode="bottom"
@@ -140,6 +144,7 @@ import { buildStateFromConfig } from '../utils/search-config.js';
 
 /** 筛选配置：有对应块才展示；业务字段走 #fields */
 // props 是语法关键字（
+//props.config是父组件传过来的数据，子组件不能直接修改，所以用 ref 包装一下，防止修改原始数据，并赋值给draftQuery
 const props = defineProps({
   /**
    * {
@@ -184,6 +189,8 @@ const filterVisible = ref(false);
 
 /** 当前筛选条件；确认后保留，取消靠快照还原 */
 // props.config是父组件传过来的数据，子组件不能直接修改，所以用 ref 包装一下，防止修改原始数据，并赋值给draftQuery
+//props.config是子组件接收到的
+//传参数给buildStateFromConfig 改成后端能看懂的形式，ref包装一下给draftQuery
 const draftQuery = ref(buildStateFromConfig(props.config));
 /** 打开弹窗时的快照，取消时还原 */
 // 刚打开看到的样子，靠这个复原
@@ -196,13 +203,6 @@ const sidePickerShow = ref(false);
 const sidePickerValue = ref(Date.now());
 /** 滚轮目标：'datePicker' | 'rangeStart' | 'rangeEnd' */
 const sidePickerTarget = ref('');
-
-/** u-datetime-picker 的 mode：区间固定 date；单日 day→date，否则 year-month */
-const sidePickerMode = computed(() => {
-  if (sidePickerTarget.value !== 'datePicker') return 'date';
-  const mode = props.config.datePicker?.mode || 'day';
-  return mode === 'day' ? 'date' : 'year-month';
-});
 
 /** 读 draft 某字段，缺省空串 */
 const readDraft = key => draftQuery.value[key] ?? '';

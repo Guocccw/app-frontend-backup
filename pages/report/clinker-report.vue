@@ -5,21 +5,16 @@
     :data-source="dataSource" 
     :row-key="'id'">
 
-    <template #name> 
-      <view class="clinker-report-name">熟料工序生产报表</view>
-    </template>
+      <template #name> 
+        <view class="clinker-report-name">熟料工序生产报表</view>
+      </template>
 
-    <template #search>
-      <report-search :config="searchConfig" @change="onSearchChange">
-      </report-search>
-    </template>
+      <template #search>
+        <report-search :config="searchConfig" @change="onSearchChange">
+        </report-search>
+      </template>
 
-  </report-table>
-
-
-
-
-
+    </report-table>
 
 
 
