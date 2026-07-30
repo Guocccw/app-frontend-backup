@@ -65,6 +65,8 @@
   "repair.repairAcceptCheckOpinionPh": "Enter acceptance comments",
   "repair.repairAcceptCheckHint": "Tap Accept Complete at the bottom to enter conclusion and comments",
   "repair.repairAcceptCheckNotAllowed": "Acceptance is not available",
+  "repair.repairAcceptRejectBtnMissing": "No reject action in workflow; cannot submit unqualified acceptance",
+  "repair.repairAcceptUnqualifiedSuccess": "Acceptance rejected; status rolled back to pending execution",
   "repair.repairCheckRecordSection": "Acceptance",
   "repair.repairPendingAcceptSection": "Acceptance Description",
   "repair.repairPendingAcceptSuccess": "Acceptance submitted",

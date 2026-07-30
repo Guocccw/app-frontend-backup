@@ -230,10 +230,12 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   };
 
   const openDatetimePicker = field => {
+    // 待执行仅允许改实际开始/结束；计划时间只读（字段权限）
+    if (field !== 'actualStartTime' && field !== 'actualEndTime') {
+      return;
+    }
     datetimePickerField.value = field;
     const fieldMap = {
-      planStartTime: form.planStartTime,
-      planEndTime: form.planEndTime,
       actualStartTime: form.actualStartTime,
       actualEndTime: form.actualEndTime,
     };
@@ -246,9 +248,8 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     const ts = e?.value ?? datetimePickerValue.value;
     const text = formatDisplayDatetime(ts);
     if (
-      ['planStartTime', 'planEndTime', 'actualStartTime', 'actualEndTime'].includes(
-        datetimePickerField.value
-      )
+      datetimePickerField.value === 'actualStartTime' ||
+      datetimePickerField.value === 'actualEndTime'
     ) {
       form[datetimePickerField.value] = text;
     }

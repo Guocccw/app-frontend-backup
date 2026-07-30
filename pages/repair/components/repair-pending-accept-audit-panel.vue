@@ -123,7 +123,7 @@
             </view>
             <view class="rpaa-field">
               <text class="rpaa-field-label">{{
-                $t('repair.repairTaskPlanStart')
+                $t('repair.repairBatchActualStart')
               }}</text>
               <text class="rpaa-field-value">{{
                 form.planStartTime || '—'
@@ -131,7 +131,7 @@
             </view>
             <view class="rpaa-field">
               <text class="rpaa-field-label">{{
-                $t('repair.repairTaskPlanEnd')
+                $t('repair.repairBatchActualEnd')
               }}</text>
               <text class="rpaa-field-value">{{
                 form.planEndTime || '—'

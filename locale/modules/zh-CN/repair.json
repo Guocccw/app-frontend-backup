@@ -65,6 +65,8 @@
   "repair.repairAcceptCheckOpinionPh": "填写验收意见",
   "repair.repairAcceptCheckHint": "请点击底部「验收完成」填写验收结论与意见",
   "repair.repairAcceptCheckNotAllowed": "当前不可验收",
+  "repair.repairAcceptRejectBtnMissing": "当前流程无退回按钮，无法提交不合格验收",
+  "repair.repairAcceptUnqualifiedSuccess": "验收已退回，状态回退为待执行",
   "repair.repairCheckRecordSection": "验收",
   "repair.repairPendingAcceptSection": "验收说明",
   "repair.repairPendingAcceptSuccess": "验收提交成功",

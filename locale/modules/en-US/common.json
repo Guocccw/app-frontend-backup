@@ -47,6 +47,7 @@
   "common.edit": "Edit",
   "common.delete": "Delete",
   "common.selectAll": "Select All",
+  "common.selectedCount": "Selected {count}",
   "common.confirmDelete": "Confirm delete",
   "common.deleting": "Deleting",
   "common.deleteSuccess": "Deleted successfully",

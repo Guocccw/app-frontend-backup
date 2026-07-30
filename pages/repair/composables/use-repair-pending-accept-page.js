@@ -6,6 +6,7 @@ import { useRepairPendingAcceptForm } from './use-repair-pending-accept-form.js'
 import { REPAIR_LIST_REFRESH_KEY } from '../utils/repair-list-constants.js';
 import {
   actRepairWorkflowButton,
+  findRejectWorkflowButton,
   getWorkflowActionKind,
   getWorkflowButtons,
   loadRepairTaskWorkflowDef,
@@ -199,17 +200,34 @@ export function useRepairPendingAcceptPage() {
     pendingAcceptButton.value = null;
   };
 
-  /** 弹框确定：上传附件 → create taskCheck → 提交流程 */
+  /** 弹框确定：上传附件 → create taskCheck → 按结论驱动同意/退回 */
   const onConfirmAcceptCheck = async ({ checkConclusion, checkSuggestion }) => {
-    const button = pendingAcceptButton.value;
-    if (!button || isSubmitting.value) {
+    const approveButton = pendingAcceptButton.value;
+    if (!approveButton || isSubmitting.value) {
       return;
     }
+    const conclusion = checkConclusion || 'QUALIFIED';
+    const isUnqualified = conclusion === 'UNQUALIFIED';
     formApi.form.acceptDesc = checkSuggestion;
-    formApi.form.checkConclusion = checkConclusion || 'QUALIFIED';
+    formApi.form.checkConclusion = conclusion;
     if (!formApi.validateBeforeSubmit()) {
       return;
     }
+
+    // 不合格必须走退回按钮，才能回退到待执行（节点2）
+    let workflowButton = approveButton;
+    if (isUnqualified) {
+      const rejectBtn = findRejectWorkflowButton(workFlowDef.value);
+      if (!rejectBtn) {
+        uni.showToast({
+          title: t('repair.repairAcceptRejectBtnMissing'),
+          icon: 'none',
+        });
+        return;
+      }
+      workflowButton = rejectBtn;
+    }
+
     isSubmitting.value = true;
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
@@ -228,10 +246,19 @@ export function useRepairPendingAcceptPage() {
       }
       const submitPayload = formApi.buildSubmitPayload();
       await submitAcceptanceRecord(submitPayload);
-      await submitRepairWorkflow({ button, task: submitPayload });
+      await submitRepairWorkflow({
+        button: workflowButton,
+        // 退回意见与验收说明一致，便于流程记录追溯
+        comment: isUnqualified
+          ? String(checkSuggestion || '').trim()
+          : undefined,
+        task: submitPayload,
+      });
       onCloseAcceptCheckPopup();
       finishWorkflowSuccess(
-        button.operateName || t('repair.repairPendingAcceptSuccess')
+        isUnqualified
+          ? t('repair.repairAcceptUnqualifiedSuccess')
+          : approveButton.operateName || t('repair.repairPendingAcceptSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 提交失败:', error);
@@ -246,6 +273,10 @@ export function useRepairPendingAcceptPage() {
     }
   };
 
+  /**
+   * 底部「退回」：补写不合格验收记录后提交流程退回
+   * 对齐用例「拒绝/不合格 → 回退待执行」
+   */
   const onWorkflowRejectConfirm = async ({ button, comment }) => {
     if (isSubmitting.value || !button) {
       return;
@@ -253,9 +284,28 @@ export function useRepairPendingAcceptPage() {
     isSubmitting.value = true;
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
-      await submitRepairWorkflow({ button, comment, task: taskDetail.value });
+      const suggestion = String(comment || '').trim();
+      const submitPayload = {
+        ...(taskDetail.value || {}),
+        checkSuggestion: suggestion,
+        checkConclusion: 'UNQUALIFIED',
+        acceptanceAttachmentPackage: {
+          id: null,
+          orgId: orgId.value || taskDetail.value?.orgId || null,
+          attachments: [],
+        },
+      };
+      // 有验收权限时写入不合格记录，便于详情与列表展示结论
+      if (canShowAcceptAction.value) {
+        await submitAcceptanceRecord(submitPayload);
+      }
+      await submitRepairWorkflow({
+        button,
+        comment: suggestion,
+        task: submitPayload,
+      });
       finishWorkflowSuccess(
-        button.operateName || t('common.saveSuccess')
+        t('repair.repairAcceptUnqualifiedSuccess')
       );
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);

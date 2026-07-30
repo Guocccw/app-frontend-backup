@@ -198,6 +198,12 @@ export const getWorkflowButtons = workFlowDef => {
   );
 };
 
+/** 查找退回类工作流按钮（验收不合格回退节点用） */
+export const findRejectWorkflowButton = workFlowDef =>
+  (getWorkflowButtons(workFlowDef) || []).find(
+    btn => getWorkflowActionKind(btn?.operateVal) === 'reject'
+  );
+
 /** 是否展示工作流底栏（不含「保存」模式） */
 export const shouldShowRepairWorkflowFooter = workFlowDef =>
   getWorkflowButtons(workFlowDef).length > 0;

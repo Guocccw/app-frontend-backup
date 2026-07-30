@@ -188,8 +188,7 @@ export function mapDetailToAcceptState(data) {
       row.workHour != null && row.workHour !== '' ? String(row.workHour) : '',
     taskMaterialList: (row.taskMaterialList || []).map((mat, matIndex) => ({
       localKey: mat.id || `mat-${index}-${matIndex}`,
-      materialName:
-        mat.materialName || mat.name || mat.material?.name || '',
+      materialName: mat.materialName || mat.name || mat.material?.name || '',
       realUsage:
         mat.realUsage != null && mat.realUsage !== ''
           ? String(mat.realUsage)
@@ -239,3 +238,4 @@ export function buildAcceptSubmitPayload(taskDetail, form, attachmentPackage) {
   };
   return base;
 }
+

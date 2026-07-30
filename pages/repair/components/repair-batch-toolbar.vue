@@ -1,17 +1,27 @@
 <template>
   <view class="rp-batch-bar">
-    <view
-      v-if="batchFlag"
-      class="rp-batch-check-all"
-      hover-class="rp-batch-action--hover"
-      :hover-stay-time="100"
-      @click="$emit('check-all')"
-    >
-      <view class="rp-check-box" :class="{ 'rp-check-box--on': checkAll }">
-        <u-icon v-if="checkAll" name="checkmark" size="24rpx" :color="REPAIR_THEME.iconInverse" />
+    <view v-if="batchFlag" class="rp-batch-left">
+      <view
+        class="rp-batch-check-all"
+        hover-class="rp-batch-action--hover"
+        :hover-stay-time="100"
+        @click="$emit('check-all')"
+      >
+        <view class="rp-check-box" :class="{ 'rp-check-box--on': checkAll }">
+          <u-icon
+            v-if="checkAll"
+            name="checkmark"
+            size="24rpx"
+            :color="REPAIR_THEME.iconInverse"
+          />
+        </view>
+        <text class="rp-batch-check-all-txt">{{
+          $t('common.selectAll')
+        }}</text>
       </view>
-      <text class="rp-batch-check-all-txt">{{
-        $t('common.selectAll')
+      <!-- 多选模式下展示已选数量，全选后应等于当前列表条数 -->
+      <text class="rp-batch-selected-count">{{
+        $t('common.selectedCount', { count: selectedCount })
       }}</text>
     </view>
     <view v-else class="rp-batch-spacer" />
@@ -62,6 +72,7 @@ import { REPAIR_THEME } from '../utils/repair-theme.js';
 defineProps({
   batchFlag: { type: Boolean, default: false },
   checkAll: { type: Boolean, default: false },
+  selectedCount: { type: Number, default: 0 },
 });
 
 defineEmits(['check-all', 'enter', 'confirm', 'cancel']);
@@ -86,17 +97,34 @@ defineEmits(['check-all', 'enter', 'confirm', 'cancel']);
   min-width: 0;
 }
 
+.rp-batch-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24rpx;
+}
+
 .rp-batch-check-all {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 12rpx;
+  flex-shrink: 0;
 }
 
 .rp-batch-check-all-txt {
   font-size: 28rpx;
   color: $textColor;
   line-height: 40rpx;
+}
+
+.rp-batch-selected-count {
+  font-size: 26rpx;
+  color: $textLighterColor;
+  line-height: 40rpx;
+  white-space: nowrap;
 }
 
 .rp-batch-actions {

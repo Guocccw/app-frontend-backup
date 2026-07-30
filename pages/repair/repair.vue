@@ -23,6 +23,7 @@
       v-if="showBatchToolbar"
       :batch-flag="batchFlag"
       :check-all="checkAll"
+      :selected-count="selectedCount"
       @check-all="onBatchCheckAll"
       @enter="onBatchEnter"
       @confirm="onBatchOpenDialog"
@@ -174,6 +175,7 @@ const {
   batchFlag,
   batchType,
   checkAll,
+  selectedCount,
   batchDialogShow,
   batchData,
   batchMaintainerPickerShow,

@@ -67,6 +67,9 @@ export function useRepairBatch(orgId) {
     formatDisplayDatetime(batchData.value.maintTaskEndDate)
   );
 
+  /** 已选条数，供批量底栏展示（对齐用例：全选后显示全部记录数量） */
+  const selectedCount = computed(() => selectedIds.value.filter(Boolean).length);
+
   const resetBatchState = () => {
     batchFlag.value = false;
     batchType.value = '';
@@ -345,6 +348,7 @@ export function useRepairBatch(orgId) {
     batchFlag,
     batchType,
     selectedIds,
+    selectedCount,
     checkAll,
     batchDialogShow,
     batchData,

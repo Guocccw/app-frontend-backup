@@ -116,51 +116,20 @@
           {{ form.delayDescription || '—' }}
         </text>
       </view>
-      <view
-        class="rpea-field rpea-field--select"
-        hover-class="rpea-field--hover"
-        :hover-stay-time="100"
-        @click="openDatetimePicker('planStartTime')"
-      >
+      <!-- 待执行：计划时间只读；实际时间在完工区编辑（对齐归档/用例字段权限） -->
+      <view class="rpea-field">
         <text class="rpea-field-label">{{
           $t('repair.repairTaskPlanStart')
         }}</text>
-        <view class="rpea-field-right">
-          <text
-            class="rpea-field-placeholder"
-            :class="{ 'rpea-field-value--filled': form.planStartTime }"
-          >
-            {{ form.planStartTime || $t('common.pleaseSelect') }}
-          </text>
-          <u-icon
-            name="arrow-right"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
-          />
-        </view>
+        <text class="rpea-field-value">{{
+          form.planStartTime || '—'
+        }}</text>
       </view>
-      <view
-        class="rpea-field rpea-field--select"
-        hover-class="rpea-field--hover"
-        :hover-stay-time="100"
-        @click="openDatetimePicker('planEndTime')"
-      >
+      <view class="rpea-field">
         <text class="rpea-field-label">{{
           $t('repair.repairTaskPlanEnd')
         }}</text>
-        <view class="rpea-field-right">
-          <text
-            class="rpea-field-placeholder"
-            :class="{ 'rpea-field-value--filled': form.planEndTime }"
-          >
-            {{ form.planEndTime || $t('common.pleaseSelect') }}
-          </text>
-          <u-icon
-            name="arrow-right"
-            size="28rpx"
-            :color="REPAIR_THEME.iconMuted"
-          />
-        </view>
+        <text class="rpea-field-value">{{ form.planEndTime || '—' }}</text>
       </view>
     </view>
   </view>
@@ -177,7 +146,6 @@ const {
   toggleRepairSection,
   onSelectSafetyLeader,
   onSelectMaintainer,
-  openDatetimePicker,
 } = usePendingExecFormInject();
 </script>
 

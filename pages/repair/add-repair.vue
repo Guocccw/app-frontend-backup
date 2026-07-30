@@ -1,7 +1,7 @@
 <template>
   <view class="ar-page ar-page--footer">
     <custom-nav-bar
-      :title="$t('repair.repairTaskAddTitle')"
+      :title="pageTitle"
       :show-back="true"
       :bg-color="REPAIR_THEME.navBg"
       :tint-color="REPAIR_THEME.navTint"
@@ -400,7 +400,14 @@
       </view>
     </scroll-view>
 
-    <view class="ar-footer">
+    <repair-workflow-footer
+      v-if="showWorkflowFooter"
+      :workflow-buttons="workflowButtons"
+      @workflow-click="onWorkflowApprove"
+      @reject-confirm="onWorkflowRejectConfirm"
+      @transfer-confirm="onWorkflowTransferConfirm"
+    />
+    <view v-else class="ar-footer">
       <view
         class="ar-footer-btn"
         hover-class="ar-footer-btn--active"
@@ -454,6 +461,17 @@
     />
 
     <org-account-picker-popup
+      :show="dispatchPickerShow"
+      :title="$t('repair.repairDispatchSelectMaintainer')"
+      multiple
+      :default-user="maintainerDefaultUsers"
+      :dep-uuid="maintainerFilterDepUuid"
+      :dep-id="maintainerFilterDepId"
+      @close="onDispatchPickerClose"
+      @confirm="onDispatchMaintainerConfirm"
+    />
+
+    <org-account-picker-popup
       :show="maintainerPickerShow"
       :title="$t('repair.repairTaskMaintainer')"
       multiple
@@ -489,6 +507,7 @@ import RepairTaskItemPopup from './components/repair-task-item-popup.vue';
 import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './components/service-dept-picker-popup.vue';
 import RepairRiskControlEntry from './components/repair-risk-control-entry.vue';
+import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import {
   consumeRiskControlSelection,
   openRiskControlEdit,
@@ -502,9 +521,11 @@ import { getCurrentAccountId } from './utils/repair-task-transfer.js';
 import {
   actRepairWorkflowButton,
   fetchRepairTaskWorkflow,
+  getWorkflowActionKind,
   getWorkflowButtons,
   isDispatchWorkflowButton,
 } from './utils/repair-workflow.js';
+import { resolveRepairApiErrorMessage } from './utils/repair-api-error.js';
 
 const { t } = useI18n();
 
@@ -522,6 +543,12 @@ const orgId = computed(
 const hazardSectionExpanded = ref(true);
 const repairSectionExpanded = ref(true);
 const isSubmitting = ref(false);
+/** 保存成功后进入编辑态，底栏切换为工作流按钮（对齐归档 from: add → edit） */
+const createdTaskId = ref('');
+const taskDetail = ref(null);
+const workFlowDef = ref(null);
+const pendingDispatchButton = ref(null);
+const dispatchPickerShow = ref(false);
 /** 维修项目列表，与后端 taskItemList 字段对齐 */
 const maintItems = ref([]);
 const maintItemPopupShow = ref(false);
@@ -560,6 +587,20 @@ const maintItemCountText = computed(() => {
     count: maintItems.value.length,
   });
 });
+
+/** 保存前：新建标题；保存后：待派工标题（对齐归档 disTitle） */
+const pageTitle = computed(() =>
+  createdTaskId.value
+    ? t('repair.repairInfoTitleDispatch')
+    : t('repair.repairTaskAddTitle')
+);
+
+const workflowButtons = computed(() => getWorkflowButtons(workFlowDef.value));
+
+/** 保存成功且已拉到节点按钮后，底栏切换为派工等工作流按钮 */
+const showWorkflowFooter = computed(
+  () => !!createdTaskId.value && (workflowButtons.value || []).length > 0
+);
 
 const datetimePickerShow = ref(false);
 const datetimePickerValue = ref(Date.now());
@@ -1028,60 +1069,226 @@ const buildCreatePayload = () => {
 };
 
 /**
- * 对齐旧版 eqtrepairdetail：保存(create) 后 autoNextClick
- * → getDetail → getMenuWorkFlow → 若仅 1 个 faqi/tongyi 按钮则自动派工
- * 派工成功后状态由 XINJIAN(待派工) 变为 DAIZHIXING(待执行)
+ * 保存成功后：拉取详情与工作流，底栏切换为节点1按钮（通常为派工）
+ * 对齐归档 submitXinjian → from=edit → getDetail → getMenuWorkFlow
+ * 本用例要求「按钮切换」可见，故不自动 click 派工
  */
-const autoDispatchAfterCreate = async created => {
+const enterEditModeAfterCreate = async created => {
   const id = created?.id;
   if (!id || !orgId.value) {
-    return created;
+    return;
   }
+  createdTaskId.value = String(id);
   try {
     const detailRes = await API.repair.getRepairTaskDetail(id);
     const task = detailRes?.data ?? detailRes;
-    if (!task?.id || task.status !== 'XINJIAN') {
-      return task || created;
+    if (!task?.id) {
+      return;
     }
-    const workFlowDef = await fetchRepairTaskWorkflow({
+    taskDetail.value = task;
+    workFlowDef.value = await fetchRepairTaskWorkflow({
       task,
       orgId: orgId.value,
     });
-    const buttons = getWorkflowButtons(workFlowDef);
-    // 旧版 afterWorkflow：仅一个按钮且为 faqi/tongyi 时自动提交
-    if (buttons.length !== 1) {
-      return task;
-    }
-    const button = buttons[0];
-    const operateVal = String(button.operateVal || '');
-    if (operateVal !== 'faqi' && operateVal !== 'tongyi') {
-      return task;
-    }
-    // tongyi + 派工：先 update 再提交流程（对齐 editRepairTask）
-    if (isDispatchWorkflowButton(button)) {
-      const updateRes = await API.repair.updateRepairTask(id, task);
-      if (updateRes?.status !== 'success') {
-        throw new Error(updateRes?.message || 'dispatch update failed');
-      }
-    }
-    const actRes = await actRepairWorkflowButton({
-      button,
-      workFlowDef,
-      task,
-    });
-    if (actRes?.status !== 'success') {
-      throw new Error(actRes?.message || 'dispatch workflow failed');
-    }
-    return task;
   } catch (error) {
-    // 创建已成功；自动派工失败时保留待派工，不阻断返回列表
-    console.error('[新建维修单] 自动派工失败:', error);
-    return created;
+    console.error('[新建维修单] 加载工作流失败:', error);
+    workFlowDef.value = null;
+    uni.showToast({
+      title: resolveRepairApiErrorMessage(
+        error,
+        t('repair.repairTaskLoadDetailFail')
+      ),
+      icon: 'none',
+    });
+  }
+};
+
+const finishAfterWorkflow = message => {
+  uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
+  uni.showToast({
+    title: message || t('common.saveSuccess'),
+    icon: 'success',
+  });
+  setTimeout(() => uni.navigateBack(), 800);
+};
+
+const submitRepairWorkflow = async ({ button, comment, handlers, task }) => {
+  const res = await actRepairWorkflowButton({
+    button,
+    workFlowDef: workFlowDef.value,
+    task: task || taskDetail.value || buildCreatePayload(),
+    comment,
+    handlers,
+  });
+  if (res?.status !== 'success') {
+    throw new Error(res?.message || 'workflow failed');
+  }
+  return res;
+};
+
+/** 派工前把当前表单 update 到已创建单据 */
+const persistCreatedTask = async () => {
+  const id = createdTaskId.value;
+  if (!id) {
+    return;
+  }
+  const payload = Object.assign({}, taskDetail.value || {}, buildCreatePayload(), {
+    id,
+  });
+  const updateRes = await API.repair.updateRepairTask(id, payload);
+  if (updateRes?.status !== 'success') {
+    throw new Error(updateRes?.message || 'update failed');
+  }
+  taskDetail.value = updateRes?.data ?? payload;
+};
+
+const runDispatchSubmit = async (button, users) => {
+  if (isSubmitting.value || !button || !workFlowDef.value) {
+    return;
+  }
+  maintainerList.value = (users || []).filter(u => u && u.id);
+  form.maintainerLabel = maintainerList.value
+    .map(row => row.personName || row.name || '')
+    .filter(Boolean)
+    .join(',');
+  isSubmitting.value = true;
+  uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+  try {
+    await persistCreatedTask();
+    const userIds = maintainerList.value.map(u => u.id).filter(Boolean);
+    await submitRepairWorkflow({
+      button,
+      handlers: userIds.length ? [{ userIds }] : undefined,
+      task: taskDetail.value,
+    });
+    finishAfterWorkflow(
+      button.operateName || t('repair.repairDispatchSuccess')
+    );
+  } catch (error) {
+    console.error('[新建维修单] 派工失败:', error);
+    uni.showToast({
+      title: resolveRepairApiErrorMessage(
+        error,
+        t('repair.repairTaskSavePending')
+      ),
+      icon: 'none',
+    });
+  } finally {
+    uni.hideLoading();
+    isSubmitting.value = false;
+  }
+};
+
+const onWorkflowApprove = async button => {
+  if (isSubmitting.value || !button || !workFlowDef.value) {
+    return;
+  }
+  if (getWorkflowActionKind(button.operateVal) !== 'approve') {
+    return;
+  }
+  if (isDispatchWorkflowButton(button)) {
+    if (!validateForm()) {
+      return;
+    }
+    pendingDispatchButton.value = button;
+    dispatchPickerShow.value = true;
+    return;
+  }
+  if (!validateForm()) {
+    return;
+  }
+  isSubmitting.value = true;
+  uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+  try {
+    await persistCreatedTask();
+    await submitRepairWorkflow({ button, task: taskDetail.value });
+    finishAfterWorkflow(button.operateName || t('common.saveSuccess'));
+  } catch (error) {
+    console.error('[新建维修单] 工作流提交失败:', error);
+    uni.showToast({
+      title: resolveRepairApiErrorMessage(
+        error,
+        t('repair.repairTaskSavePending')
+      ),
+      icon: 'none',
+    });
+  } finally {
+    uni.hideLoading();
+    isSubmitting.value = false;
+  }
+};
+
+const onDispatchPickerClose = () => {
+  dispatchPickerShow.value = false;
+  pendingDispatchButton.value = null;
+};
+
+const onDispatchMaintainerConfirm = async users => {
+  const list = (users || []).filter(u => u && u.id);
+  if (!list.length) {
+    uni.showToast({
+      title: t('repair.repairTaskValidateMaintainer'),
+      icon: 'none',
+    });
+    return;
+  }
+  const button = pendingDispatchButton.value;
+  onDispatchPickerClose();
+  await runDispatchSubmit(button, list);
+};
+
+const onWorkflowRejectConfirm = async ({ button, comment }) => {
+  if (isSubmitting.value || !button) {
+    return;
+  }
+  isSubmitting.value = true;
+  uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+  try {
+    await submitRepairWorkflow({
+      button,
+      comment,
+      task: taskDetail.value,
+    });
+    finishAfterWorkflow(button.operateName || t('common.saveSuccess'));
+  } catch (error) {
+    console.error('[新建维修单] 退回失败:', error);
+    uni.showToast({
+      title: error?.message || t('common.submitFail'),
+      icon: 'none',
+    });
+  } finally {
+    uni.hideLoading();
+    isSubmitting.value = false;
+  }
+};
+
+const onWorkflowTransferConfirm = async ({ button, user }) => {
+  if (isSubmitting.value || !button || !user?.id) {
+    return;
+  }
+  isSubmitting.value = true;
+  uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+  try {
+    await submitRepairWorkflow({
+      button,
+      handlers: [{ userIds: [user.id] }],
+      task: taskDetail.value,
+    });
+    finishAfterWorkflow(button.operateName || t('common.saveSuccess'));
+  } catch (error) {
+    console.error('[新建维修单] 转交失败:', error);
+    uni.showToast({
+      title: error?.message || t('common.submitFail'),
+      icon: 'none',
+    });
+  } finally {
+    uni.hideLoading();
+    isSubmitting.value = false;
   }
 };
 
 const onSave = async () => {
-  if (isSubmitting.value) {
+  if (isSubmitting.value || createdTaskId.value) {
     return;
   }
   if (!validateForm()) {
@@ -1096,13 +1303,16 @@ const onSave = async () => {
       throw new Error(res?.message || 'create failed');
     }
     const created = res?.data ?? res;
-    await autoDispatchAfterCreate(created);
+    await enterEditModeAfterCreate(created);
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
     uni.showToast({
       title: t('common.saveSuccess'),
       icon: 'success',
     });
-    setTimeout(() => uni.navigateBack(), 800);
+    // 未拉到节点按钮时无法切换底栏，回列表（避免卡在无按钮页）
+    if (!(workflowButtons.value || []).length) {
+      setTimeout(() => uni.navigateBack(), 800);
+    }
   } catch (error) {
     console.error('[新建维修单] 保存失败:', error);
     uni.showToast({
