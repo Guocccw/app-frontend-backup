@@ -525,7 +525,7 @@ export const useShiftHandoverHistoryData = () => {
   const buildBaseParams = () => ({
     nodeId: selectedNodeId.value,
     nodeType: selectedNodeType.value || 'AREA',
-    isTwoShift: true,
+    isTwoShift: false,
     startDate: String(getDateTimestamp(dateRange.value.start)),
     endDate: String(getDateTimestamp(dateRange.value.end, true)),
   });
@@ -584,23 +584,18 @@ export const useShiftHandoverHistoryData = () => {
     }
   };
 
-  const loadData = async () => {
+  // 加载统计概览数据（countNum, planThingsQuota, stopCount, stopTop）
+  const loadStatsAndCounts = async () => {
     if (!selectedNodeId.value) return;
     loading.value = true;
     try {
       const statParams = buildStatParams();
-      const [stopRes, shiftRes, abnormalRes, countRes, quotaRes, stopCountRes, stopTopRes] = await Promise.all([
-        uni.$API.shiftHandover.getStopList({ ...buildBaseParams(), isPaged: false }),
-        uni.$API.shiftHandover.getShiftList({ ...buildBaseParams(), logType: '1', isPaged: true, pageNumber: 1, pageSize: 50 }),
-        uni.$API.shiftHandover.getShiftList({ ...buildBaseParams(), logType: '3', isPaged: true, pageNumber: 1, pageSize: 50 }),
+      const [countRes, quotaRes, stopCountRes, stopTopRes] = await Promise.all([
         uni.$API.shiftHandover.getHandoverCountNum(statParams),
         uni.$API.shiftHandover.getPlanThingsQuota(statParams),
         uni.$API.shiftHandover.getStopCount(statParams),
         uni.$API.shiftHandover.getStopTop(statParams),
       ]);
-      stopRecords.value = Array.isArray(stopRes?.data) ? stopRes.data.map(mapStopRecord) : [];
-      shiftRecords.value = Array.isArray(shiftRes?.data) ? shiftRes.data.map(mapShiftRecord) : [];
-      abnormalRecords.value = Array.isArray(abnormalRes?.data) ? abnormalRes.data.map(mapAbnormalRecord) : [];
       countSummary.value = {
         defectNum: getNumericValue(countRes?.data?.defectNum),
         manuNum: getNumericValue(countRes?.data?.manuNum),
@@ -619,6 +614,30 @@ export const useShiftHandoverHistoryData = () => {
     }
   };
 
+  // 按 tab 懒加载记录列表（匹配 webui shiftshistoryrecord 参考：各 tab 独立查询）
+  const loadRecordsForTab = async tabKey => {
+    if (!selectedNodeId.value) return;
+    if (tabKey === 'stats') return;
+    loading.value = true;
+    try {
+      if (tabKey === 'stop') {
+        const res = await uni.$API.shiftHandover.getStopList({ ...buildBaseParams(), isPaged: false });
+        stopRecords.value = Array.isArray(res?.data) ? res.data.map(mapStopRecord) : [];
+      } else if (tabKey === 'abnormal') {
+        const res = await uni.$API.shiftHandover.getShiftList({ ...buildBaseParams(), logType: '3', isPaged: true, pageNumber: 1, pageSize: 50 });
+        abnormalRecords.value = Array.isArray(res?.data) ? res.data.map(mapAbnormalRecord) : [];
+      } else if (tabKey === 'shift') {
+        const res = await uni.$API.shiftHandover.getShiftList({ ...buildBaseParams(), logType: '1', isPaged: true, pageNumber: 1, pageSize: 50 });
+        shiftRecords.value = Array.isArray(res?.data) ? res.data.map(mapShiftRecord) : [];
+      }
+    } catch (error) {
+      console.error(`[统计与历史] 加载${tabKey}记录失败:`, error);
+      uni.showToast({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
+    } finally {
+      loading.value = false;
+    }
+  };
+
   // ─── 节点选择 ───
 
   const selectPickerPath = async (path, shouldLoad = true) => {
@@ -629,7 +648,12 @@ export const useShiftHandoverHistoryData = () => {
     selectedAreaNode.value = leaf;
     selectedPath.value = path.map(item => item.name);
     showLinePicker.value = false;
-    if (shouldLoad) await loadData();
+    if (shouldLoad) {
+      await loadStatsAndCounts();
+      if (activeTab.value !== 'stats') {
+        await loadRecordsForTab(activeTab.value);
+      }
+    }
   };
 
   const openLineSelector = () => {
@@ -646,6 +670,10 @@ export const useShiftHandoverHistoryData = () => {
   const setActiveTab = key => {
     activeTab.value = key;
     scrollTop.value = scrollTop.value === 0 ? 1 : 0;
+    // webui 参考：切换 tab 时对未加载的记录 tab 触发独立查询
+    if (key !== 'stats') {
+      loadRecordsForTab(key);
+    }
   };
 
   const changeDateRange = () => {
@@ -654,7 +682,10 @@ export const useShiftHandoverHistoryData = () => {
 
   const confirmDateRange = async range => {
     dateRange.value = { start: range.start, end: range.end };
-    await loadData();
+    await loadStatsAndCounts();
+    if (activeTab.value !== 'stats') {
+      await loadRecordsForTab(activeTab.value);
+    }
   };
 
   // ─── 记录操作与导航 ───
@@ -687,7 +718,10 @@ export const useShiftHandoverHistoryData = () => {
       await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
       uni.hideLoading();
       uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
-      await loadData();
+      await loadStatsAndCounts();
+      if (activeTab.value !== 'stats') {
+        await loadRecordsForTab(activeTab.value);
+      }
     } catch (error) {
       console.error(`[统计与历史] 删除${recordName}失败:`, error);
       uni.hideLoading();
@@ -899,7 +933,10 @@ export const useShiftHandoverHistoryData = () => {
     if (Array.isArray(path)) selectedPath.value = path;
 
     await loadTree();
-    await loadData();
+    await loadStatsAndCounts();
+    if (activeTab.value !== 'stats') {
+      await loadRecordsForTab(activeTab.value);
+    }
   };
 
   const onPageShow = () => {
@@ -912,7 +949,10 @@ export const useShiftHandoverHistoryData = () => {
       uni.removeStorageSync('manufacturingLogCreated');
     }
     if (selectedNodeId.value && !loading.value) {
-      loadData();
+      loadStatsAndCounts();
+      if (activeTab.value !== 'stats') {
+        loadRecordsForTab(activeTab.value);
+      }
     }
   };
 
@@ -953,6 +993,8 @@ export const useShiftHandoverHistoryData = () => {
     openLineSelector,
     confirmScope,
     loadTree,
+    loadStatsAndCounts,
+    loadRecordsForTab,
     handleRecordAction,
     createRecord,
     goWorkbench,
