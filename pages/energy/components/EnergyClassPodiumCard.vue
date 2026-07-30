@@ -1,29 +1,34 @@
 <template>
-  <energy-card card-class="podium-card">
-    <view v-if="rankingData.length === 0" class="empty-state small">
+  <view class="podium-section">
+    <view v-if="rankingData.length === 0" class="podium-empty-state">
       <text class="empty-text">{{ $t('energy.classNoRankData') }}</text>
     </view>
 
     <view v-else class="podium-wrapper">
-      <view v-for="item in podiumItems" :key="item.rank" :class="['podium-item', `podium-item--${item.type}`]">
+      <view
+        v-for="item in podiumItems"
+        :key="item.rank"
+        :class="['podium-item', `podium-item--${item.type}`]"
+      >
         <view class="podium-visual">
           <image class="rank-medal" :src="item.medal" mode="aspectFit" />
-          <view class="team-icon-shell">
-            <image class="team-icon" src="/static/image/energy-class/team-icon.png" mode="aspectFit" />
-          </view>
+          <image
+            class="team-icon"
+            src="/static/image/energy-class/team-avatar.png"
+            mode="aspectFit"
+          />
         </view>
         <text class="name">{{ item.name }}</text>
       </view>
     </view>
-  </energy-card>
+  </view>
 </template>
 
 <script setup>
 import { computed } from 'vue';
-import EnergyCard from './EnergyCard.vue';
 
 const props = defineProps({
-  rankingData: { type: Array, default: () => [] }
+  rankingData: { type: Array, default: () => [] },
 });
 
 const podiumItems = computed(() => [
@@ -31,114 +36,97 @@ const podiumItems = computed(() => [
     rank: 2,
     type: 'silver',
     name: props.rankingData[1]?.name || '-',
-    medal: '/static/image/energy-class/medal-silver.png'
+    medal: '/static/image/energy-class/rank-medal-silver.png',
   },
   {
     rank: 1,
     type: 'gold',
     name: props.rankingData[0]?.name || '-',
-    medal: '/static/image/energy-class/medal-gold.png'
+    medal: '/static/image/energy-class/medal-gold.png',
   },
   {
     rank: 3,
     type: 'bronze',
     name: props.rankingData[2]?.name || '-',
-    medal: '/static/image/energy-class/medal-bronze.png'
-  }
+    medal: '/static/image/energy-class/rank-medal-bronze.png',
+  },
 ]);
 </script>
 
 <style scoped lang="scss">
-.podium-card {
-  margin-bottom: 20rpx;
-  padding: 0 36rpx 20rpx;
-  box-shadow: none;
+.podium-section {
+  margin-top: 32rpx;
 }
 
-.empty-state.small {
+.podium-empty-state {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60rpx 0;
-  min-height: 200rpx;
+  height: 256rpx;
 
   .empty-text {
-    font-size: 26rpx;
-    color: #999;
+    color: #999999;
+    font-size: 24rpx;
+    line-height: 36rpx;
     text-align: center;
   }
 }
 
 .podium-wrapper {
   display: flex;
-  justify-content: center;
   align-items: flex-end;
-  gap: clamp(18px, 5vw, 24px);
-  min-height: clamp(140px, 34vw, 170px);
-  padding: 6px 0 0;
+  justify-content: space-between;
+  height: 256rpx;
+  padding: 0 40rpx;
+  box-sizing: border-box;
 }
 
 .podium-item {
-  --podium-width: clamp(92px, 22vw, 116px);
-  --podium-icon-size: clamp(72px, 58%, 72px);
-  --podium-medal-size: clamp(34px, 43%, 48px);
-
-  width: var(--podium-width);
-  aspect-ratio: 79 / 120;
-  border-radius: 8px 8px 0 0;
-  background: linear-gradient(180deg, #E4EDFF 0%, rgba(255, 255, 255, 0) 100%);
+  width: 158rpx;
+  height: 224rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: calc(var(--podium-width) * 0.215);
+  background-image: url('/static/image/energy-class/podium-short.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   box-sizing: border-box;
 
   &--gold {
-    margin-bottom: calc(var(--podium-width) * 0.24);
+    height: 256rpx;
+    background-image: url('/static/image/energy-class/podium-tall.png');
   }
 
   .podium-visual {
     position: relative;
-    width: var(--podium-icon-size);
-    height: var(--podium-icon-size);
-  }
-
-  .team-icon-shell {
-    width: var(--podium-icon-size);
-    height: var(--podium-icon-size);
-    border-radius: 50%;
-    border: 0.5px solid rgba(255, 255, 255, 0.62);
-    background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.5) 0%, rgba(186, 218, 255, 0.5) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    box-sizing: border-box;
+    width: 94rpx;
+    height: 94rpx;
+    margin-top: 28rpx;
   }
 
   .team-icon {
-    width: var(--podium-icon-size);
-    height: var(--podium-icon-size);
+    width: 94rpx;
+    height: 94rpx;
   }
 
   .rank-medal {
     position: absolute;
-    top: calc(var(--podium-medal-size) * -0.38);
-    left: calc(var(--podium-medal-size) * -0.29);
-    width: var(--podium-medal-size);
-    height: var(--podium-medal-size);
+    top: -14rpx;
+    left: -22rpx;
+    width: 68rpx;
+    height: 68rpx;
     z-index: 2;
   }
 
   .name {
-    margin-top: calc(var(--podium-width) * 0.177);
-    max-width: calc(var(--podium-width) - 13px);
-    font-size: 26rpx;
-    line-height: 1.4;
+    max-width: 132rpx;
+    margin-top: 14rpx;
     color: #333333;
+    font-size: 28rpx;
+    font-weight: 500;
+    line-height: 40rpx;
     text-align: center;
-    font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

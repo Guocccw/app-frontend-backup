@@ -1,41 +1,58 @@
 <template>
-  <energy-card card-class="table-card">
-    <view v-if="tableData.length === 0" class="empty-state small">
+  <view class="table-section">
+    <view v-if="tableData.length === 0" class="table-empty-state">
       <text class="empty-text">{{ $t('energy.classNoTableData') }}</text>
     </view>
 
-    <view v-else>
-      <view class="table-header">
-        <view class="th flex-2">{{ $t('energy.classProject') }}</view>
-        <view v-for="(header, index) in tableHeaders" :key="index" class="th">{{ header }}</view>
-      </view>
-
-      <view class="table-body">
-        <view class="table-row" v-for="(item, index) in tableData" :key="index">
-          <view class="td flex-2">{{ item.project || $t('energy.classAssessProject') }}</view>
+    <scroll-view v-else class="table-scroll" scroll-x>
+      <view class="table-content">
+        <view class="table-header">
+          <view class="th">{{ $t('energy.classProject') }}</view>
           <view
-            v-for="(header, hIndex) in tableHeaders"
-            :key="hIndex"
-            class="td"
-            :class="{ 'status-text': item[header] === noDataLabel || item[header] === null || item[header] === '' }"
+            v-for="(header, index) in tableHeaders"
+            :key="index"
+            class="th"
+            >{{ header }}</view
           >
-            {{ item[header] || '-' }}
+        </view>
+
+        <view class="table-body">
+          <view
+            class="table-row"
+            v-for="(item, index) in tableData"
+            :key="index"
+          >
+            <view class="td">{{
+              item.project || $t('energy.classAssessProject')
+            }}</view>
+            <view
+              v-for="(header, hIndex) in tableHeaders"
+              :key="hIndex"
+              class="td"
+              :class="{
+                'status-text':
+                  item[header] === noDataLabel ||
+                  item[header] === null ||
+                  item[header] === '',
+              }"
+            >
+              {{ formatCellValue(item[header]) }}
+            </view>
           </view>
         </view>
       </view>
-    </view>
-  </energy-card>
+    </scroll-view>
+  </view>
 </template>
 
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import EnergyCard from './EnergyCard.vue';
 
 const { t } = useI18n();
 
 const props = defineProps({
-  tableData: { type: Array, default: () => [] }
+  tableData: { type: Array, default: () => [] },
 });
 
 const noDataLabel = computed(() => t('energy.classNotStarted'));
@@ -46,64 +63,96 @@ const tableHeaders = computed(() => {
   }
   return [];
 });
+
+const formatCellValue = value => {
+  if (value === null || value === undefined || value === '') return '-';
+  return value;
+};
 </script>
 
 <style scoped lang="scss">
-.table-card {
-  margin-top: 0;
-  padding: 0;
-  border-radius: 16rpx;
-  overflow: hidden;
+.table-section {
+  margin-top: 14rpx;
 }
 
-.empty-state.small {
+.table-empty-state {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60rpx 0;
-  min-height: 200rpx;
+  height: 440rpx;
 
   .empty-text {
-    font-size: 26rpx;
-    color: #999;
+    color: #999999;
+    font-size: 24rpx;
+    line-height: 36rpx;
     text-align: center;
   }
 }
 
+.table-scroll {
+  width: 100%;
+  border: 1rpx solid #dfe5ee;
+  border-radius: 12rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.table-content {
+  min-width: 100%;
+  width: max-content;
+}
+
 .table-header {
   display: flex;
-  background: #F8FAFF;
-  padding: 20rpx 0;
+  height: 86rpx;
+  background: #edf4fd;
+  box-sizing: border-box;
 
   .th {
-    flex: 1;
+    display: flex;
+    flex: 1 0 130rpx;
+    align-items: center;
+    justify-content: center;
+    min-width: 130rpx;
+    padding: 0 12rpx;
+    box-sizing: border-box;
+    color: #0b3a63;
+    font-size: 28rpx;
+    font-weight: 600;
+    line-height: 40rpx;
     text-align: center;
-    font-size: 24rpx;
-    color: #999;
+    white-space: nowrap;
   }
 }
 
 .table-row {
   display: flex;
-  padding: 22rpx 0;
-  border-bottom: 1px solid #F0F0F0;
+  min-height: 88rpx;
+  border-top: 1rpx solid #e4e8ef;
+  background: #ffffff;
+  box-sizing: border-box;
+
+  &:nth-child(even) {
+    background: #f5f8fd;
+  }
 
   .td {
-    flex: 1;
+    display: flex;
+    flex: 1 0 130rpx;
+    align-items: center;
+    justify-content: center;
+    min-width: 130rpx;
+    padding: 16rpx 12rpx;
+    box-sizing: border-box;
+    color: #333333;
+    font-size: 28rpx;
+    line-height: 40rpx;
     text-align: center;
-    font-size: 24rpx;
-    color: #333;
+    word-break: break-word;
   }
 }
 
-.flex-2 {
-  flex: 2 !important;
-  text-align: left !important;
-  padding-left: 30rpx;
-}
-
 .status-text {
-  color: #BBB;
+  color: #999999 !important;
 }
 </style>
