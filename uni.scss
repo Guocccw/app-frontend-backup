@@ -98,6 +98,104 @@ $statusTagProcessingBg: #f9f0ff;
 $statusTagProcessingText: #722ed1;
 $left-right-gap: 32rpx;
 
+/* 能源概览：企业能耗趋势 KPI 卡片按 375px 移动端视觉稿集中维护。 */
+$energyOverviewKpiTextColor: $textColor;
+$energyOverviewKpiSuccessColor: #3dc99c;
+$energyOverviewKpiDangerColor: #fa5454;
+$energyOverviewKpiNeutralColor: #3a9bff;
+$energyOverviewKpiBorderColor: rgba(20, 86, 240, 0.08);
+$energyOverviewKpiBg: linear-gradient(
+  180deg,
+  rgba(22, 119, 255, 0.07) 0%,
+  rgba(255, 255, 255, 0.14) 100%
+);
+$energyOverviewKpiGap: 16rpx;
+$energyOverviewKpiBottomGap: 40rpx;
+$energyOverviewKpiHeight: 124rpx;
+$energyOverviewKpiPaddingX: 16rpx;
+$energyOverviewKpiPaddingY: 18rpx;
+$energyOverviewKpiContentGap: 12rpx;
+$energyOverviewKpiIconGap: 8rpx;
+$energyOverviewKpiValueGap: 8rpx;
+$energyOverviewKpiBorderWidth: 1rpx;
+$energyOverviewKpiRadius: 12rpx;
+$energyOverviewKpiIconSize: 28rpx;
+$energyOverviewKpiLabelSize: 28rpx;
+$energyOverviewKpiValueSize: 36rpx;
+$energyOverviewKpiRateSize: 28rpx;
+$energyOverviewKpiLabelLineHeight: 32rpx;
+$energyOverviewKpiValueLineHeight: 40rpx;
+$energyOverviewKpiValueWeight: 500;
+
+/* 运行报告：按 375px 移动端视觉稿集中维护筛选卡、设备卡与仪表盘尺寸。 */
+$runningReportTextColor: $textColor;
+$runningReportSecondaryTextColor: $selectColor;
+$runningReportMutedTextColor: $textLighterColor;
+$runningReportFilterBg: $appLightBgColor;
+$runningReportCardBg: #f5f8ff;
+$runningReportMetricBg: rgba(255, 255, 255, 0.9);
+$runningReportIdleColor: #d9d9d9;
+$runningReportSystemStopColor: #38df36;
+$runningReportEffectiveColor: #0969f5;
+$runningReportInvalidColor: #ff5651;
+$runningReportWarningBg: #fff7e6;
+$runningReportWarningTextColor: #d48806;
+$runningReportHeaderBottomSpace: 40rpx;
+$runningReportScrollOverlap: -38rpx;
+$runningReportScrollReservedSpace: 252rpx;
+$runningReportPageGap: 24rpx;
+$runningReportSectionGap: 32rpx;
+$runningReportFilterPaddingY: 16rpx;
+$runningReportFilterRowHeight: 80rpx;
+$runningReportFilterPaddingLeft: 48rpx;
+$runningReportFilterPaddingRight: 32rpx;
+$runningReportFilterLabelColumn: 216rpx;
+$runningReportFilterArrowSize: 36rpx;
+$runningReportFilterRadius: 16rpx;
+$runningReportFilterTextSize: 30rpx;
+$runningReportFilterValueSize: 32rpx;
+$runningReportFilterLineHeight: 44rpx;
+$runningReportTipTopOffset: -12rpx;
+$runningReportTipPaddingY: 16rpx;
+$runningReportTipPaddingX: 24rpx;
+$runningReportTipRadius: 10rpx;
+$runningReportTipTextSize: 24rpx;
+$runningReportTipLineHeight: 34rpx;
+$runningReportSafeBottomSpace: 24rpx;
+$runningReportCardMinHeight: 680rpx;
+$runningReportCardRadius: 16rpx;
+$runningReportCardPaddingTop: 28rpx;
+$runningReportCardPaddingX: 30rpx;
+$runningReportCardPaddingBottom: 24rpx;
+$runningReportTitleGap: 12rpx;
+$runningReportTitleReserve: 200rpx;
+$runningReportTitleSize: 32rpx;
+$runningReportTitleLineHeight: 44rpx;
+$runningReportTitleWeight: 600;
+$runningReportDecorationWidth: 230rpx;
+$runningReportDecorationHeight: 176rpx;
+$runningReportGaugeTopGap: 4rpx;
+$runningReportGaugeHeight: 260rpx;
+$runningReportGaugeTextTop: 116rpx;
+$runningReportGaugeLabelSize: 28rpx;
+$runningReportGaugeLabelLineHeight: 40rpx;
+$runningReportGaugeValueTopGap: 8rpx;
+$runningReportGaugeValueSize: 50rpx;
+$runningReportGaugeValueLineHeight: 60rpx;
+$runningReportGaugeValueWeight: 600;
+$runningReportMetricColumnGap: 16rpx;
+$runningReportMetricRowGap: 32rpx;
+$runningReportMetricHeight: 144rpx;
+$runningReportMetricPaddingX: 12rpx;
+$runningReportMetricRadius: 16rpx;
+$runningReportMetricDotSize: 16rpx;
+$runningReportMetricValueGap: 16rpx;
+$runningReportMetricValueSize: 28rpx;
+$runningReportMetricValueLineHeight: 42rpx;
+$runningReportMetricLabelTopGap: 12rpx;
+$runningReportMetricLabelSize: 28rpx;
+$runningReportMetricLabelLineHeight: 40rpx;
+
 /* AI 搜索：页面与卡片复用的语义化视觉 token。 */
 $aiSearchPageBg: $appBgColor;
 $aiSearchPageGap: 24rpx;
