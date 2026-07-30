@@ -1,9 +1,9 @@
 <!--
   生产品质报表
-  - 品种接口：仅下拉选项（含「全部」，默认全部）
+  - 样品类型接口：仅下拉选项（含「全部」，默认全部）
+  - 筛选：样品类型 → 审核状态
   - 列表接口：dynamicColumns + rows + footerStats
   - 表头：本地固定列 + 列表返回的 dynamicColumns
-  - 表尾：本地 buildProductionQualityFooterRows（空白 rowspan + 标签 + 动态值）
 -->
 <template>
   <view class="production-quality-page">
@@ -20,10 +20,16 @@
         <report-search :config="searchConfig" @change="onSearchChange">
           <template #fields="{ draft, update }">
             <report-filter-select
-              :label="t('system.productionQualityProductType')"
+              :label="t('system.productionQualitySampleType')"
               :model-value="draft.productType || DEFAULT_PRODUCT_TYPE"
-              :options="productOptions"
+              :options="sampleOptions"
               @update:model-value="v => update('productType', v)"
+            />
+            <report-filter-select
+              :label="t('system.reportSearchAuditStatus')"
+              :model-value="draft.auditStatus ?? ''"
+              :options="auditStatusOptions"
+              @update:model-value="v => update('auditStatus', v)"
             />
           </template>
         </report-search>
@@ -48,44 +54,71 @@ import {
 
 const { t } = useI18n();
 
-/** 默认查全部品种 */
-const DEFAULT_PRODUCT_TYPE = 'all';
-
+// 搜索条件配置
 const searchConfig = PRODUCTION_QUALITY_SEARCH_CONFIG;
-
-const productOptions = ref([{ label: '全部', value: 'all' }]);
+// 全部样品下拉框数据
+const sampleOptions = ref([
+  { label: '全部', value: 'all' },
+]);
+// 默认查全部样品
+const DEFAULT_PRODUCT_TYPE = 'all';
 const productType = ref(DEFAULT_PRODUCT_TYPE);
-/** 列表接口返回的动态列树 */
-const dynamicColumns = ref([]);
-const tableData = ref([]);
-const footerStats = ref([]);
 
-/** 表头：固定列本地写死 + 列表接口 dynamicColumns */
+// 审核状态：全部（空串）/ 已审核 / 未审核
+const auditStatusOptions = [
+  { label: t('common.all'), value: '' },
+  { label: t('system.incomingQualityAuditApproved'), value: 'approved' },
+  { label: t('system.incomingQualityAuditUnaudited'), value: 'unaudited' },
+];
+
+// 表格相关数据
+const dynamicColumns = ref([]); // 列表接口返回的动态列树
+const tableData = ref([]); // 表身数据源
+const footerStats = ref([]); // 表尾数据
+
+// 表头列：计算属性 => 固定列本地写死 + 列表接口 dynamicColumns
 const columns = computed(() => [
   ...PRODUCTION_QUALITY_FIXED_COLUMNS,
   ...(dynamicColumns.value || []),
 ]);
 
+// 表尾：根据后端接口 footerStats 计算表尾
 const footerRows = computed(() =>
   buildProductionQualityFooterRows(footerStats.value, columns.value)
 );
 
-/** 拉取列表：dynamicColumns / rows / footerStats */
+// 初始化页面，根据默认条件查数据，以及查询样品类型数据
+initPage();
+async function initPage() {
+  await loadSampleTypes();
+  await loadReport({
+    productType: DEFAULT_PRODUCT_TYPE,
+    auditStatus: '',
+    ...buildStateFromConfig(searchConfig),
+  });
+}
+
+// 拉取列表：dynamicColumns / rows / footerStats
 async function loadReport(query = {}) {
+  // 请求参数处理
   const type = query.productType || productType.value || DEFAULT_PRODUCT_TYPE;
   const startDate = query.startDate || '';
   const endDate = query.endDate || '';
-
+  const auditStatus = query.auditStatus ?? '';
   try {
     const res = await API.report.getProductionQualityReport({
       productType: type,
       startDate,
       endDate,
+      auditStatus,
     });
     const data = res?.data || {};
     productType.value = data.productType || type;
+    // 重新生成动态列 => columns 改变
     dynamicColumns.value = Array.isArray(data.dynamicColumns) ? data.dynamicColumns : [];
+    // 重新生成数据源
     tableData.value = data.rows || [];
+    // 重新生成表尾
     footerStats.value = data.footerStats || [];
   } catch (e) {
     console.error('[production-quality] report failed', e);
@@ -96,35 +129,28 @@ async function loadReport(query = {}) {
   }
 }
 
-async function loadProductTypes() {
-  try {
-    const res = await API.report.getProductionQualityProductTypes();
-    const list = res?.data;
-    if (Array.isArray(list) && list.length) {
-      productOptions.value = list;
-    }
-  } catch (e) {
-    console.error('[production-quality] product-types failed', e);
-  }
-}
-
+// 筛选条件改变 => 重新查询报表接口
 const onSearchChange = nextQuery => {
   loadReport({
     productType: nextQuery.productType || productType.value || DEFAULT_PRODUCT_TYPE,
     startDate: nextQuery.startDate,
     endDate: nextQuery.endDate,
+    auditStatus: nextQuery.auditStatus ?? '',
   });
 };
 
-async function initPage() {
-  await loadProductTypes();
-  await loadReport({
-    productType: DEFAULT_PRODUCT_TYPE,
-    ...buildStateFromConfig(searchConfig),
-  });
+// 查询样品类型
+async function loadSampleTypes() {
+  try {
+    const res = await API.report.getProductionQualityProductTypes();
+    const list = res?.data;
+    if (Array.isArray(list) && list.length) {
+      sampleOptions.value = list;
+    }
+  } catch (e) {
+    console.error('[production-quality] sample-types failed', e);
+  }
 }
-
-initPage();
 </script>
 
 <style lang="scss" scoped>

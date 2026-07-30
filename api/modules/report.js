@@ -63,6 +63,9 @@ export const getIncomingQualitySampleTypes = async () => {
  * @param {string} [params.sampleType]
  * @param {string} [params.startDate]
  * @param {string} [params.endDate]
+ * @param {string} [params.supplierName]
+ * @param {string} [params.inspectStatus]
+ * @param {string} [params.auditStatus]
  */
 export const getIncomingQualityReport = async (params = {}) => {
   return await mockRequest({
@@ -71,7 +74,7 @@ export const getIncomingQualityReport = async (params = {}) => {
   });
 };
 
-/** 生产品质：品种下拉 */
+/** 生产品质：样品类型下拉 */
 export const getProductionQualityProductTypes = async () => {
   return await mockRequest({
     url: '/api/production-quality/product-types',
@@ -81,13 +84,36 @@ export const getProductionQualityProductTypes = async () => {
 /**
  * 生产品质查询
  * @param {Object} params
- * @param {string} [params.productType]
+ * @param {string} [params.productType] 样品类型
  * @param {string} [params.startDate]
  * @param {string} [params.endDate]
+ * @param {string} [params.auditStatus]
  */
 export const getProductionQualityReport = async (params = {}) => {
   return await mockRequest({
     url: '/api/production-quality/report',
+    data: params,
+  });
+};
+
+/** 出场品质：样品类型下拉 */
+export const getOutgoingQualitySampleTypes = async () => {
+  return await mockRequest({
+    url: '/api/outgoing-quality/sample-types',
+  });
+};
+
+/**
+ * 出场品质查询
+ * @param {Object} params
+ * @param {string} [params.sampleType]
+ * @param {string} [params.startDate]
+ * @param {string} [params.endDate]
+ * @param {string} [params.auditStatus]
+ */
+export const getOutgoingQualityReport = async (params = {}) => {
+  return await mockRequest({
+    url: '/api/outgoing-quality/report',
     data: params,
   });
 };
@@ -101,6 +127,19 @@ export const getProductionQualityReport = async (params = {}) => {
 export const getPlantElectricityReport = async (params = {}) => {
   return await mockRequest({
     url: '/api/plant-electricity/report',
+    data: params,
+  });
+};
+
+/**
+ * 峰尖谷平用电统计查询
+ * @param {Object} params
+ * @param {string} [params.startDate]
+ * @param {string} [params.endDate]
+ */
+export const getPeakValleyElectricityReport = async (params = {}) => {
+  return await mockRequest({
+    url: '/api/peak-valley-electricity/report',
     data: params,
   });
 };

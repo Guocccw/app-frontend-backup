@@ -1,9 +1,8 @@
 <!--
-  全厂综合用电统计报表（原原生报表 Demo）
+  全厂综合用电统计报表
   - 筛选：仅查询时间区间
+  - 列表接口：rows + footerStats
   - 表头：本地固定 7 列（无动态列）
-  - 表体：单位分组 merge；组内「合计」为表体行
-  - 表尾：总计占单位 1 列 + 中间四列「/」+ 两列电量（后端算好）
 -->
 <template>
   <view class="plant-electricity-page">
@@ -38,25 +37,41 @@ import {
 
 const { t } = useI18n();
 
-const columns = PLANT_ELECTRICITY_COLUMNS;
+// 搜索条件配置
 const searchConfig = PLANT_ELECTRICITY_SEARCH_CONFIG;
 
-const tableData = ref([]);
-const footerStats = ref([]);
+// 表格相关数据
+const tableData = ref([]); // 表身数据源
+const footerStats = ref([]); // 表尾数据
 
+// 表头列：本地固定列（无动态列）
+const columns = PLANT_ELECTRICITY_COLUMNS;
+
+// 表尾：根据后端接口 footerStats 计算表尾
 const footerRows = computed(() => buildPlantElectricityFooterRows(footerStats.value));
 
+// 初始化页面，根据默认条件查数据
+initPage();
+async function initPage() {
+  await loadReport({
+    ...buildStateFromConfig(searchConfig),
+  });
+}
+
+// 拉取列表：rows / footerStats
 async function loadReport(query = {}) {
+  // 请求参数处理
   const startDate = query.startDate || '';
   const endDate = query.endDate || '';
-
   try {
     const res = await API.report.getPlantElectricityReport({
       startDate,
       endDate,
     });
     const data = res?.data || {};
+    // 重新生成数据源
     tableData.value = data.rows || [];
+    // 重新生成表尾
     footerStats.value = data.footerStats || [];
   } catch (e) {
     console.error('[plant-electricity] report failed', e);
@@ -67,15 +82,13 @@ async function loadReport(query = {}) {
   }
 }
 
-// // 正式页用 nextQuery 请求列表；Demo 仅刷新 mock
+// 筛选条件改变 => 重新查询报表接口
 const onSearchChange = nextQuery => {
   loadReport({
     startDate: nextQuery.startDate,
     endDate: nextQuery.endDate,
   });
 };
-
-loadReport(buildStateFromConfig(searchConfig));
 </script>
 
 <style lang="scss" scoped>

@@ -49,8 +49,17 @@ export const INCOMING_QUALITY_SEARCH_CONFIG = {
   },
 };
 
-/** 生产品质：检验日期区间（品种走 #fields） */
+/** 生产品质：样品类型走 #fields */
 export const PRODUCTION_QUALITY_SEARCH_CONFIG = {
+  dateRange: {
+    startKey: 'startDate',
+    endKey: 'endDate',
+    default: 'pastWeek',
+  },
+};
+
+/** 出场品质：样品类型走 #fields（与生产品质默认一致） */
+export const OUTGOING_QUALITY_SEARCH_CONFIG = {
   dateRange: {
     startKey: 'startDate',
     endKey: 'endDate',
@@ -67,6 +76,14 @@ export const PLANT_ELECTRICITY_SEARCH_CONFIG = {
   },
 };
 
+/** 峰尖谷平用电：仅时间区间，暂不设默认值 */
+export const PEAK_VALLEY_ELECTRICITY_SEARCH_CONFIG = {
+  dateRange: {
+    startKey: 'startDate',
+    endKey: 'endDate',
+  },
+};
+
 /**
  * 根据 searchConfig 生成初始查询对象（包括默认值）
  * @param {object} config
@@ -76,7 +93,6 @@ export const PLANT_ELECTRICITY_SEARCH_CONFIG = {
 // 自动打包工具 输入父组件的config配置规则，输出一个干净的初始筛选条件对象，直接给草稿本draftQuery用。
 // buildStateFromConfig 把说明书转成实际查询对象：
 export function buildStateFromConfig(config = {}) {
-  console.log('config',config)
   const state = {};
 
   if (config.datePicker?.key) {

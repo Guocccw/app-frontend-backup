@@ -105,10 +105,16 @@ const FIXED_HOME_REPORT_LIST = [
     url: '',
   },
   {
-    key: 'native-report-demo',
-    labelKey: 'system.homeReportNativeDemo',
+    key: 'plant-electricity-report',
+    labelKey: 'system.plantElectricityReportTitle',
     icon: '/static/image/home-report/report-5.png',
-    nativePath: '/pages/report/production-report-demo',
+    nativePath: '/pages/report/plant-electricity-report',
+  },
+  {
+    key: 'peak-valley-electricity-report',
+    labelKey: 'system.peakValleyElectricityReportTitle',
+    icon: '/static/image/home-report/report-5.png',
+    nativePath: '/pages/report/peak-valley-electricity-report',
   },
   {
     key: 'incoming-quality-report',
@@ -121,6 +127,12 @@ const FIXED_HOME_REPORT_LIST = [
     labelKey: 'system.productionQualityReportTitle',
     icon: '/static/image/home-report/report-5.png',
     nativePath: '/pages/report/production-quality-report',
+  },
+  {
+    key: 'outgoing-quality-report',
+    labelKey: 'system.outgoingQualityReportTitle',
+    icon: '/static/image/home-report/report-4.png',
+    nativePath: '/pages/report/outgoing-quality-report',
   },
   {
     key: 'factory-daily-report',

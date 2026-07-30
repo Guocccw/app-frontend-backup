@@ -411,7 +411,7 @@
       }
     },
     {
-      "path": "pages/report/production-report-demo",
+      "path": "pages/report/plant-electricity-report",
       "style": {
         "navigationBarTitleText": "全厂综合用电统计报表",
         "navigationStyle": "default"
@@ -428,6 +428,20 @@
       "path": "pages/report/production-quality-report",
       "style": {
         "navigationBarTitleText": "生产品质报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/report/outgoing-quality-report",
+      "style": {
+        "navigationBarTitleText": "出场品质报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/report/peak-valley-electricity-report",
+      "style": {
+        "navigationBarTitleText": "峰尖谷平用电统计报表",
         "navigationStyle": "default"
       }
     },

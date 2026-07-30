@@ -24,6 +24,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
   label: {
@@ -47,6 +48,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
+const { t } = useI18n();
 const pickerShow = ref(false);
 
 const pickerColumns = computed(() => [props.options.map(item => item.label)]);
@@ -61,7 +63,7 @@ const defaultIndex = computed(() => [selectedIndex.value]);
 const displayText = computed(() => {
   const hit = props.options.find(item => String(item.value) === String(props.modelValue));
   if (hit) return hit.label;
-  return props.placeholder || '--';
+  return props.placeholder || t('common.pleaseSelect');
 });
 
 const openPicker = () => {

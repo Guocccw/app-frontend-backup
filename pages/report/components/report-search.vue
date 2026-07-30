@@ -66,7 +66,7 @@
             <view v-if="config.datePicker" class="report-search-row" @click="openDateSidePicker">
               <text class="report-search-row-label">{{ t('system.reportDatePickerTitle') }}</text>
               <view class="report-search-row-value">
-                <text class="report-search-row-text">{{ readDraft(config.datePicker.key) || '--' }}</text>
+                <text class="report-search-row-text">{{ readDraft(config.datePicker.key) || t('common.pleaseSelect') }}</text>
                 <u-icon name="arrow-right" size="28rpx" color="#999999" />
               </view>
             </view>
@@ -77,14 +77,14 @@
               <view class="report-search-row" @click="openRangeSidePicker(0)">
                 <text class="report-search-row-label">{{ t('system.reportDateRangeStart') }}</text>
                 <view class="report-search-row-value">
-                  <text class="report-search-row-text">{{ readDraft(config.dateRange.startKey) || '--' }}</text>
+                  <text class="report-search-row-text">{{ readDraft(config.dateRange.startKey) || t('common.pleaseSelect') }}</text>
                   <u-icon name="arrow-right" size="28rpx" color="#999999" />
                 </view>
               </view>
               <view class="report-search-row" @click="openRangeSidePicker(1)">
                 <text class="report-search-row-label">{{ t('system.reportDateRangeEnd') }}</text>
                 <view class="report-search-row-value">
-                  <text class="report-search-row-text">{{ readDraft(config.dateRange.endKey) || '--' }}</text>
+                  <text class="report-search-row-text">{{ readDraft(config.dateRange.endKey) || t('common.pleaseSelect') }}</text>
                   <u-icon name="arrow-right" size="28rpx" color="#999999" />
                 </view>
               </view>

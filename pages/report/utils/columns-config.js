@@ -307,6 +307,16 @@ export function buildProductionQualityColumns(productType) {
   return [...PRODUCTION_QUALITY_FIXED_COLUMNS, ...dynamic];
 }
 
+/** 出场品质：左侧 6 叶（表尾空白 5 + 标签 1）+ 右侧动态项目 */
+export const OUTGOING_QUALITY_FIXED_COLUMNS = [
+  { name: 'outDate', title: '出厂日期', width: 110 },
+  { name: 'sampleNo', title: '样品编号', width: 90, align: 'left' },
+  { name: 'prodDate', title: '生产日期', width: 110 },
+  { name: 'inspectTime', title: '检验时间', width: 120 },
+  { name: 'inspector', title: '检验人', width: 80, align: 'left' },
+  { name: 'warehouseType', title: '库别', width: 80, align: 'left' },
+];
+
 /** 全厂综合用电统计：固定 7 列，无动态列；单位列 merge */
 export const PLANT_ELECTRICITY_COLUMNS = [
   { name: 'unitName', title: '单位', width: 100, align: 'center', merge: true },
@@ -316,5 +326,47 @@ export const PLANT_ELECTRICITY_COLUMNS = [
   { name: 'unitHour', title: '台时', width: 80 },
   { name: 'powerKwh', title: '用电量(kWh)', width: 110 },
   { name: 'auxPowerKwh', title: '辅助用电量(kWh)', width: 130 },
+];
+
+/** 峰尖谷平子列：title 可重复，叶子 name 按指标前缀保证唯一 */
+function buildTouChildren(prefix) {
+  return [
+    { name: `${prefix}Jian`, title: '尖', width: 70 },
+    { name: `${prefix}Feng`, title: '峰', width: 70 },
+    { name: `${prefix}Gu`, title: '谷', width: 70 },
+    { name: `${prefix}Ping`, title: '平', width: 70 },
+    { name: `${prefix}Total`, title: '合计', width: 80 },
+  ];
+}
+
+/** 峰尖谷平用电统计：本地固定列（无动态列）；单位列 merge */
+export const PEAK_VALLEY_ELECTRICITY_COLUMNS = [
+  { name: 'unitName', title: '单位', width: 100, align: 'center', merge: true },
+  { name: 'itemName', title: '项目名称', width: 100, align: 'center' },
+  {
+    title: '产量',
+    align: 'center',
+    children: buildTouChildren('output'),
+  },
+  {
+    title: '运转时间',
+    align: 'center',
+    children: buildTouChildren('run'),
+  },
+  {
+    title: '运转率(%)',
+    align: 'center',
+    children: buildTouChildren('rate'),
+  },
+  {
+    title: '用电量(kWh)',
+    align: 'center',
+    children: buildTouChildren('power'),
+  },
+  {
+    title: '用电占比(%)',
+    align: 'center',
+    children: buildTouChildren('ratio'),
+  },
 ];
 
