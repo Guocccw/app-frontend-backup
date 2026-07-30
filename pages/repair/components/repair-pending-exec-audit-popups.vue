@@ -16,6 +16,17 @@
     @confirm="onSafetyLeaderConfirm"
   />
 
+  <org-account-picker-popup
+    :show="maintainerPickerShow"
+    :title="$t('repair.repairChangeMaintainerTitle')"
+    :multiple="true"
+    :default-user="maintainerDefaultUsers"
+    :dep-uuid="maintainerFilterDepUuid"
+    :dep-id="maintainerFilterDepId"
+    @close="maintainerPickerShow = false"
+    @confirm="onMaintainerConfirm"
+  />
+
   <custom-voice-input-popup
     :show="voicePopupShow"
     :title="$t('repair.repairPendingExecVoicePopupTitle')"
@@ -49,11 +60,16 @@ const {
   datetimePickerField,
   safetyLeaderPickerShow,
   safetyLeaderDefaultUser,
+  maintainerPickerShow,
+  maintainerDefaultUsers,
+  maintainerFilterDepUuid,
+  maintainerFilterDepId,
   voicePopupShow,
   maintItemPopupShow,
   editingMaintItem,
   materialSelectTick,
   onSafetyLeaderConfirm,
+  onMaintainerConfirm,
   onDatetimeConfirm,
   closeVoicePopup,
   onVoicePopupConfirm,
