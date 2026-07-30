@@ -5,6 +5,7 @@ import {
   SPECIALTY_OPTIONS,
   EQUIPMENT_SELECTION_KEY,
   BUG_REPORT_SELECTION_KEY,
+  isRepairExternalEntrust,
 } from '../utils/repair-info-constants.js';
 import {
   createEmptyRepairInfoForm,
@@ -59,7 +60,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
   );
 
   const serviceDeptPickerMode = computed(() =>
-    form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'
+    isRepairExternalEntrust(form.inOutValue) ? 'supplier' : 'dept'
   );
 
   /** 内部且已选部门时按部门过滤维修人；未选则全员 */

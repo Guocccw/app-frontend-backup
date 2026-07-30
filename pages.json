@@ -695,6 +695,12 @@
       }
     },
     {
+      "path": "pages/repair/add-material",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
       "path": "pages/repair/repair-info",
       "style": {
         "navigationBarTitleText": ""

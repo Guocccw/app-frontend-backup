@@ -6,9 +6,15 @@ export { REPAIR_LIST_REFRESH_KEY };
 export const EQUIPMENT_SELECTION_KEY = 'hiddenDangerEquipmentSelection';
 export const BUG_REPORT_SELECTION_KEY = 'repairTaskBugReportSelection';
 
+/** 委外枚举：对齐归档 Constance.部门分类.委外 / 后端 EntrustTypeEnum = WEIWAI（非 WAIBU） */
+export const REPAIR_ENTRUST_EXTERNAL = 'WEIWAI';
+
+export const isRepairExternalEntrust = value =>
+  value === REPAIR_ENTRUST_EXTERNAL || value === 'WAIBU';
+
 export const IN_OUT_OPTIONS = [
   { value: 'NEIBU', label: $t('repair.repairInOutInternal') },
-  { value: 'WAIBU', label: $t('repair.repairInOutExternal') },
+  { value: REPAIR_ENTRUST_EXTERNAL, label: $t('repair.repairInOutExternal') },
 ];
 
 export const SPECIALTY_OPTIONS = [

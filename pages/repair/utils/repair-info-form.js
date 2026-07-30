@@ -12,6 +12,7 @@ import {
 import {
   EQUIPMENT_SELECTION_KEY,
   BUG_REPORT_SELECTION_KEY,
+  isRepairExternalEntrust,
 } from './repair-info-constants.js';
 
 export {
@@ -189,7 +190,7 @@ export function validateRepairInfoForm(
     return false;
   }
   // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
-  if (form.inOutValue === 'WAIBU' && !form.serviceDeptId) {
+  if (isRepairExternalEntrust(form.inOutValue) && !form.serviceDeptId) {
     uni.showToast({
       title: $t('repair.repairTaskValidateSupplier'),
       icon: 'none',
@@ -284,7 +285,7 @@ export function buildRepairInfoSavePayload({
       uuid: form.serviceDeptUuid || null,
     };
     base.supplier = null;
-  } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
+  } else if (isRepairExternalEntrust(form.inOutValue) && form.serviceDeptId) {
     base.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };
     base.department = null;
   }

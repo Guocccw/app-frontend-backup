@@ -187,7 +187,9 @@
             @click="onSelectDepartment"
           >
             <view class="ar-field-label-row">
-              <text v-if="form.inOutValue === 'WAIBU'" class="ar-required"
+              <text
+                v-if="isRepairExternalEntrust(form.inOutValue)"
+                class="ar-required"
                 >*</text
               >
               <text class="ar-field-label">{{
@@ -479,6 +481,7 @@ import RepairInoutPickerPopup from './repair-inout-picker-popup.vue';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
 import ServiceDeptPickerPopup from './service-dept-picker-popup.vue';
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
+import { isRepairExternalEntrust } from '../utils/repair-info-constants.js';
 
 const {
   form,

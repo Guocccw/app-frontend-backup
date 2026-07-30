@@ -174,9 +174,11 @@
               @click="onSelectDepartment"
             >
               <view class="ar-field-label-row">
-                <text v-if="form.inOutValue === 'WAIBU'" class="ar-required"
-                  >*</text
-                >
+              <text
+                v-if="isRepairExternalEntrust(form.inOutValue)"
+                class="ar-required"
+                >*</text
+              >
                 <text class="ar-field-label">{{
                   $t('repair.repairTaskServiceDept')
                 }}</text>
@@ -493,6 +495,11 @@ import {
 } from './utils/risk-control-nav.js';
 import { REPAIR_LIST_REFRESH_KEY } from './utils/repair-list-constants.js';
 import {
+  REPAIR_ENTRUST_EXTERNAL,
+  isRepairExternalEntrust,
+} from './utils/repair-info-constants.js';
+import { getCurrentAccountId } from './utils/repair-task-transfer.js';
+import {
   actRepairWorkflowButton,
   fetchRepairTaskWorkflow,
   getWorkflowButtons,
@@ -565,7 +572,7 @@ const serviceDeptPickerShow = ref(false);
 
 const IN_OUT_OPTIONS = [
   { value: 'NEIBU', label: t('repair.repairInOutInternal') },
-  { value: 'WAIBU', label: t('repair.repairInOutExternal') },
+  { value: REPAIR_ENTRUST_EXTERNAL, label: t('repair.repairInOutExternal') },
 ];
 const inOutPickerColumns = [IN_OUT_OPTIONS];
 
@@ -581,7 +588,7 @@ const specialtyPickerColumns = [SPECIALTY_OPTIONS];
 /** 安全负责人弹框回显：有 id 时传对象供选择器勾选 */
 /** 内部走部门树，外部走供应商列表（与旧版 repairinfo 一致） */
 const serviceDeptPickerMode = computed(() =>
-  form.inOutValue === 'WAIBU' ? 'supplier' : 'dept'
+  isRepairExternalEntrust(form.inOutValue) ? 'supplier' : 'dept'
 );
 
 /** 内部且已选部门时，维修人按部门过滤；未选部门则展示全员 */
@@ -919,7 +926,7 @@ const validateForm = () => {
     return false;
   }
   // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
-  if (form.inOutValue === 'WAIBU' && !form.serviceDeptId) {
+  if (isRepairExternalEntrust(form.inOutValue) && !form.serviceDeptId) {
     uni.showToast({
       title: t('repair.repairTaskValidateSupplier'),
       icon: 'none',
@@ -973,10 +980,15 @@ const buildCreatePayload = () => {
       id: row.id,
       personName: row.personName || row.name || '',
     })),
+    // 登录态主键为 accountId（与归档 Util.getCurUser().userId 对应），勿只用 userId/id
     leaderAccount: {
-      id: userInfo?.userId || userInfo?.id,
+      id: getCurrentAccountId(userInfo),
       personName:
-        userInfo?.userName || userInfo?.name || userInfo?.personName || '',
+        userInfo?.accountName ||
+        userInfo?.userName ||
+        userInfo?.name ||
+        userInfo?.personName ||
+        '',
     },
     attachmentPackage: {
       id: null,
@@ -1008,7 +1020,7 @@ const buildCreatePayload = () => {
       name: form.serviceDeptLabel,
       uuid: form.serviceDeptUuid || null,
     };
-  } else if (form.inOutValue === 'WAIBU' && form.serviceDeptId) {
+  } else if (isRepairExternalEntrust(form.inOutValue) && form.serviceDeptId) {
     payload.supplier = { id: form.serviceDeptId, name: form.serviceDeptLabel };
   }
 
