@@ -437,7 +437,7 @@
   "system.shiftHandoverStatAbnormalType": "异常填报",
   "system.homeWorkTabUrgent": "优先工作",
   "system.homeWorkTabTodo": "我的待办",
-  "system.homeWorkTabAlarm": "消息告警",
+  "system.homeWorkTabAlarm": "消息中心",
   "system.homeMessageFilterTodo": "待办",
   "system.homeMessageFilterAlarm": "报警",
   "system.homeMessageFilterNotice": "通知",

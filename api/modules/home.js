@@ -117,7 +117,7 @@ export const getHomeTodoTaskList = async (params = {}) => {
 };
 
 /**
- * 首页「消息告警」消息列表。
+ * 首页「消息中心」消息列表。
  * msgLevel: TODO-待办，ALARM-报警，NOTICE-通知。
  */
 export const getHomeMessageList = async (params = {}) => {

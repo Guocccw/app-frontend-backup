@@ -90,8 +90,9 @@ defineEmits(['go-indicator']);
 
 .summary-label {
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   color: #666666;
   font-family: "PingFang SC", sans-serif;
   font-size: 24rpx;
