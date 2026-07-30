@@ -24,6 +24,7 @@
 // Mose 开发
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useDictStore } from '@/stores/dict.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 const { t } = useI18n();
@@ -39,13 +40,7 @@ const record = ref({});
 const selectedPath = ref([]);
 const deleting = ref(false);
 
-// 字典映射
-const stopReasonTypeMap = {
-  MECHANICS: t('system.abnormalReportReasonMechanics'),
-  ELECTRICAL: t('system.abnormalReportReasonElectrical'),
-  SAFETYEP: t('system.abnormalReportReasonSafety'),
-  TECHNOLOGY: t('system.abnormalReportReasonTechnology'),
-};
+const dictStore = useDictStore();
 
 // 工具函数
 const valueOrFallback = (...values) => {
@@ -174,9 +169,11 @@ const stopTimeLabel = computed(() => {
 
 const stopReasonLabel = computed(() => {
   const type = pickFirst(record.value, ['stopReasonType']) || pickFirst(lastBoundManuLog.value, ['stopReasonType']);
+  const stopType = pickFirst(record.value, ['stopType']) || pickFirst(lastBoundManuLog.value, ['stopType']) || 'exception';
   const remark = pickFirst(record.value, ['stopRemark', 'stopReason.stopRemark', 'stopReason.name', 'reason.name']) ||
     pickFirst(lastBoundManuLog.value, ['stopRemark']);
-  return valueOrFallback(remark, stopReasonTypeMap[type], type);
+  const dictLabel = stopType ? dictStore.getLabel(stopType === 'normal' ? 'StopReason' : 'ExceptionStopReason', type) : '';
+  return valueOrFallback(remark, dictLabel, type);
 });
 
 const descriptionLabel = computed(() => valueOrFallback(

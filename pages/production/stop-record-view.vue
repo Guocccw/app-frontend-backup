@@ -22,6 +22,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useDictStore } from '@/stores/dict.js';
 const { t } = useI18n();
 
 // Mose 开发
@@ -29,17 +30,10 @@ const { t } = useI18n();
 // 存储与上下文常量
 const STOP_VIEW_STORAGE_PREFIX = 'stopRecordView:';
 
-// 停机分类与原因类型映射键，展示层通过 t() 渲染
+// 停机分类映射键，展示层通过 t() 渲染
 const STOP_TYPE_LABEL_KEYS = {
   exception: 'system.shiftHandoverStopTypeException',
   normal: 'system.shiftHandoverStopTypeNormal',
-};
-
-const STOP_REASON_TYPE_LABEL_KEYS = {
-  MECHANICS: 'system.shiftHandoverReasonMechanics',
-  ELECTRICAL: 'system.shiftHandoverReasonElectrical',
-  SAFETYEP: 'system.shiftHandoverReasonSafetyep',
-  TECHNOLOGY: 'system.shiftHandoverReasonTechnology',
 };
 
 // 页面状态
@@ -50,6 +44,8 @@ const nodeType = ref('AREA');
 const stopRecord = ref({});
 const areaNode = ref({});
 const selectedPath = ref([]);
+
+const dictStore = useDictStore();
 
 // 工具函数
 const valueOrFallback = (...values) => {
@@ -136,7 +132,8 @@ const stopTypeLabel = computed(() => {
 });
 
 const stopReasonLabel = computed(() => {
-  const value = pickFirst(stopLog.value, [
+  const stopType = pickFirst(stopLog.value, ['stopType']) || 'exception';
+  const stopReasonType = pickFirst(stopLog.value, [
     'stopReasonName',
     'stopReason',
     'reasonName',
@@ -144,8 +141,9 @@ const stopReasonLabel = computed(() => {
     'stopReasonTypeName',
     'stopReasonType',
   ]);
-  const labelKey = STOP_REASON_TYPE_LABEL_KEYS[value];
-  return labelKey ? t(labelKey) : valueOrFallback(value);
+  if (!stopReasonType) return valueOrFallback('');
+  const category = stopType === 'normal' ? 'StopReason' : 'ExceptionStopReason';
+  return dictStore.getLabel(category, stopReasonType) || valueOrFallback(stopReasonType);
 });
 
 const operatorLabel = computed(() => valueOrFallback(

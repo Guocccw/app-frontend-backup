@@ -3,6 +3,8 @@
  * 所有函数均需外部传入 t（vue-i18n 翻译函数），避免模块级副作用。
  */
 
+import { useDictStore } from '@/stores/dict.js';
+
 // ─── 格式化工具 ───
 
 export const formatDateTime = (value, t) => {
@@ -134,19 +136,30 @@ export const RECORD_ACTION_KEYS = {
   edit: 'edit',
 };
 
-// ─── 字典映射构造（依赖 t，需运行时调用） ───
+// ─── 字典映射构造 ───
 
-export const buildStopTypeMap = t => ({
-  exception: t('system.shiftHandoverStopTypeException'),
-  normal: t('system.shiftHandoverStopTypeNormal'),
-});
+/**
+ * 停机类型展示名：normal → 正常停机，exception → 异常停机。
+ */
+const getStopTypeLabel = (stopType, t) =>
+  stopType === 'normal' ? t('system.shiftHandoverStopTypeNormal') : t('system.shiftHandoverStopTypeException');
 
-export const buildStopReasonTypeMap = t => ({
-  MECHANICS: t('system.shiftHandoverReasonMechanics'),
-  ELECTRICAL: t('system.shiftHandoverReasonElectrical'),
-  SAFETYEP: t('system.shiftHandoverReasonSafetyep'),
-  TECHNOLOGY: t('system.shiftHandoverReasonTechnology'),
-});
+/**
+ * 根据停机类型获取停机原因的字典分类 key。
+ * 与 webui 保持一致：normal → StopReason，exception → ExceptionStopReason。
+ */
+const getStopReasonDictCategory = stopType =>
+  stopType === 'normal' ? 'StopReason' : 'ExceptionStopReason';
+
+/**
+ * 从后端字典动态获取停机原因中文名，fallback 到原始 stopReasonType。
+ */
+const getStopReasonLabel = (stopType, stopReasonType) => {
+  if (!stopReasonType) return '';
+  const dictStore = useDictStore();
+  const category = getStopReasonDictCategory(stopType);
+  return dictStore.getLabel(category, stopReasonType) || stopReasonType;
+};
 
 // ─── 设备名称格式化 ───
 
@@ -173,12 +186,12 @@ const formatBracketEquipmentName = (equipment, t) => {
 // ─── 记录映射器 ───
 
 export const mapStopRecord = (item, t) => {
-  const stopTypeMap = buildStopTypeMap(t);
-  const stopReasonTypeMap = buildStopReasonTypeMap(t);
   const equipment = item.equipmentDTO || {};
   const log = item.lastBoundManuLog || {};
   const sortTime = Number(item.start || item.createTime || item.updateTime || 0);
   const stopType = log.stopType === 'normal' ? 'normal' : 'exception';
+  const operationTime = pickTime(item, ['createTime', 'insertTime', 'createdDate', 'updateTime']) || item.start;
+  const stopReasonLabel = getStopReasonLabel(stopType, log.stopReasonType);
   return {
     id: `stop-${item.id || sortTime}`,
     rawId: item.id || '',
@@ -192,15 +205,15 @@ export const mapStopRecord = (item, t) => {
       { label: t('system.shiftHandoverFieldStopPosition'), value: valueOrFallback(t, formatEquipmentName(equipment, t), item.tagCode) },
       { label: t('system.shiftHandoverFieldStartTime'), value: formatDateTime(item.start, t) },
       { label: t('system.shiftHandoverFieldDuration'), value: formatDuration(item.duration, t) },
-      { label: t('system.shiftHandoverFieldStopType'), value: stopTypeMap[log.stopType] || valueOrFallback(t, log.stopType) },
-      { label: t('system.shiftHandoverFieldStopReason'), value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(t, log.stopReasonType) },
+      { label: t('system.shiftHandoverFieldStopType'), value: getStopTypeLabel(stopType, t) },
+      { label: t('system.shiftHandoverFieldStopReason'), value: stopReasonLabel || valueOrFallback(t, log.stopReasonType) },
       { label: t('system.shiftHandoverFieldStopRemark'), value: valueOrFallback(t, log.stopRemark) },
       { label: t('system.shiftHandoverFieldOperator'), value: valueOrFallback(t, log.insertMan?.personName, log.insertMan?.name) },
-      { label: t('system.shiftHandoverFieldTime'), value: formatDateTime(sortTime || item.start, t) },
+      { label: t('system.shiftHandoverFieldTime'), value: formatDateTime(operationTime, t) },
     ],
     tags: [
-      stopTypeMap[log.stopType] || t('system.shiftHandoverStop'),
-      stopReasonTypeMap[log.stopReasonType] || t('system.shiftHandoverReasonPending'),
+      getStopTypeLabel(stopType, t) || t('system.shiftHandoverStop'),
+      stopReasonLabel || t('system.shiftHandoverReasonPending'),
     ].filter(Boolean),
     actions: [
       { key: RECORD_ACTION_KEYS.split, label: t('system.shiftHandoverSplit') },
@@ -211,12 +224,12 @@ export const mapStopRecord = (item, t) => {
 };
 
 export const mapAbnormalRecord = (item, t) => {
-  const stopReasonTypeMap = buildStopReasonTypeMap(t);
   const equipment = item.exceptionPositionEqtDTO || item.equipmentDTO || {};
   const duration = item.dwhStatDurationDTO || {};
   const log = duration.lastBoundManuLog || item.lastBoundManuLog || {};
   const stopReasonType = item.stopReasonType || log.stopReasonType;
   const stopRemark = item.stopRemark || log.stopRemark;
+  const stopType = item.stopType || log.stopType || 'exception';
   const abnormalTime = pickTime(item, ['insertTime', 'createdDate', 'lastModifiedDate', 'createdTime', 'reportTime']) ||
     pickTime(log, ['createdDate', 'lastModifiedDate', 'insertTime']);
   const stopTime = pickTime(duration, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']) ||
@@ -241,11 +254,11 @@ export const mapAbnormalRecord = (item, t) => {
       label: t('system.shiftHandoverFieldStopReason'),
       value: valueOrFallback(
         t,
+        getStopReasonLabel(stopType, stopReasonType),
         stopRemark,
         item.stopReason,
         item.reason,
         item.stopCause,
-        stopReasonTypeMap[stopReasonType],
         stopReasonType
       ),
     });

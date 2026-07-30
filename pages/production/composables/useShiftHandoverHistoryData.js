@@ -5,6 +5,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
+import { useDictStore } from '@/stores/dict.js';
 import { showConfirmModal } from '@/utils/modal.js';
 import { normalizeProductionScopeOptions } from '../utils/production-scope-selector.js';
 
@@ -262,14 +263,13 @@ export const useShiftHandoverHistoryData = () => {
     normal: t('system.shiftHandoverStopTypeNormal'),
   };
 
-  const stopReasonTypeMap = {
-    MECHANICS: t('system.shiftHandoverReasonMechanics'),
-    ELECTRICAL: t('system.shiftHandoverReasonElectrical'),
-    SAFETYEP: t('system.shiftHandoverReasonSafetyep'),
-    TECHNOLOGY: t('system.shiftHandoverReasonTechnology'),
-  };
+  const dictStore = useDictStore();
 
-  const reasonTypeMap = { ...stopReasonTypeMap };
+  const getStopReasonLabel = (stopType, stopReasonType) => {
+    if (!stopReasonType) return '';
+    const category = stopType === 'normal' ? 'StopReason' : 'ExceptionStopReason';
+    return dictStore.getLabel(category, stopReasonType) || stopReasonType;
+  };
 
   // ─── 记录映射 ───
 
@@ -294,7 +294,7 @@ export const useShiftHandoverHistoryData = () => {
         { label: t('system.shiftHandoverFieldStartTime'), value: formatDateTime(item.start || time) },
         { label: t('system.shiftHandoverFieldDuration'), value: formatDuration(item.duration) },
         { label: t('system.shiftHandoverFieldStopType'), value: valueOrFallback(stopType) },
-        { label: t('system.shiftHandoverFieldStopReason'), value: stopReasonTypeMap[log.stopReasonType] || valueOrFallback(log.stopReasonType) },
+        { label: t('system.shiftHandoverFieldStopReason'), value: getStopReasonLabel(log.stopType, log.stopReasonType) || valueOrFallback(log.stopReasonType) },
         { label: t('system.shiftHandoverFieldStopRemark'), value: valueOrFallback(log.stopRemark) },
         { label: t('system.shiftHandoverFieldOperator'), value: valueOrFallback(log.insertMan?.personName, log.insertMan?.name, item.operatorName) },
       ],
@@ -410,10 +410,10 @@ export const useShiftHandoverHistoryData = () => {
   const buildStopReasonStats = data => {
     const entries = [];
     Object.entries(data?.exception || {}).forEach(([key, value]) => {
-      entries.push([`${t('system.shiftHandoverAbnormalPrefix')}${reasonTypeMap[key] || key}`, value]);
+      entries.push([`${t('system.shiftHandoverAbnormalPrefix')}${dictStore.getLabel('ExceptionStopReason', key) || key}`, value]);
     });
     Object.entries(data?.normal || {}).forEach(([key, value]) => {
-      entries.push([`${t('system.shiftHandoverNormalPrefix')}${reasonTypeMap[key] || key}`, value]);
+      entries.push([`${t('system.shiftHandoverNormalPrefix')}${dictStore.getLabel('StopReason', key) || key}`, value]);
     });
     return buildStatsFromEntries(entries);
   };
