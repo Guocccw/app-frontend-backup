@@ -64,9 +64,13 @@
       </view>
     </scroll-view>
 
-    <!-- 横屏预览：整层旋转 90°，在竖屏持握下模拟横向手机排版 -->
+    <!-- App 端锁定原生横屏；H5/小程序保留竖屏视口内的旋转预览 -->
     <view v-if="showPreview" class="chart-preview-mask" @tap="closePreview">
-      <view class="chart-preview-landscape" @tap.stop>
+      <view
+        class="chart-preview-landscape"
+        :class="{ 'chart-preview-landscape--native': isNativeLandscapePreview }"
+        @tap.stop
+      >
         <view class="chart-preview-header">
           <text class="chart-preview-title">{{ previewCard?.title || t('system.shiftProductionIndicatorDetail') }}</text>
           <view class="chart-preview-close" @tap="closePreview">
@@ -91,7 +95,11 @@
 <script setup>
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { onBackPress } from '@dcloudio/uni-app';
 import * as echarts from 'echarts';
+// #ifdef APP-HARMONY
+import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
+// #endif
 const { t } = useI18n();
 
 // Mose 开发
@@ -106,6 +114,12 @@ const showPreview = ref(false);
 const previewSection = ref(null);
 const previewCard = ref(null);
 const previewChartRef = ref(null);
+let previewRenderTimer = null;
+let portraitResizeTimer = null;
+let isNativeLandscapePreview = false;
+// #ifdef APP-PLUS || APP-HARMONY
+isNativeLandscapePreview = true;
+// #endif
 
 // 工具函数
 const normalizeMetricValue = value => {
@@ -298,6 +312,52 @@ const setPreviewChartRef = el => {
   previewChartRef.value = el;
 };
 
+const clearPreviewTimers = () => {
+  if (previewRenderTimer) {
+    clearTimeout(previewRenderTimer);
+    previewRenderTimer = null;
+  }
+  if (portraitResizeTimer) {
+    clearTimeout(portraitResizeTimer);
+    portraitResizeTimer = null;
+  }
+};
+
+const lockPreviewLandscape = () => {
+  // #ifdef APP-PLUS
+  try {
+    plus.screen.lockOrientation('landscape-primary');
+  } catch (error) {
+    console.warn('[近两班生产指标] 横屏锁定失败:', error);
+  }
+  // #endif
+  // #ifdef APP-HARMONY
+  lockAppScreenOrientation('landscape-primary');
+  // #endif
+};
+
+const restorePortraitOrientation = () => {
+  // #ifdef APP-PLUS
+  try {
+    plus.screen.unlockOrientation();
+    plus.screen.lockOrientation('portrait-primary');
+  } catch (error) {
+    console.warn('[近两班生产指标] 竖屏恢复失败:', error);
+  }
+  // #endif
+  // #ifdef APP-HARMONY
+  lockAppScreenOrientation('portrait-primary');
+  // #endif
+};
+
+const resizePortraitCharts = () => {
+  Object.values(chartRefs).forEach(chartRef => {
+    if (typeof chartRef?.resize === 'function') {
+      chartRef.resize();
+    }
+  });
+};
+
 const renderCharts = async () => {
   if (!pageReady.value || loading.value || !sections.value.length) return;
 
@@ -320,24 +380,29 @@ const renderPreviewChart = async () => {
   if (!pageReady.value || !showPreview.value || !previewCard.value) return;
 
   await nextTick();
-  // 横屏层旋转后需等待布局稳定再 init，否则画布尺寸易偏小
-  setTimeout(() => {
-    if (!previewChartRef.value || typeof previewChartRef.value.init !== 'function') return;
+  if (previewRenderTimer) clearTimeout(previewRenderTimer);
+  // 真机原生横屏切换有重排过程，待横屏尺寸稳定后再初始化画布。
+  const layoutDelay = isNativeLandscapePreview ? 380 : 120;
+  previewRenderTimer = setTimeout(() => {
+    previewRenderTimer = null;
+    const chartRef = previewChartRef.value;
+    const card = previewCard.value;
+    if (!showPreview.value || !card || typeof chartRef?.init !== 'function') return;
 
     const xAxisLabels = previewSection.value?.xAxisLabels || [];
-    const option = createTrendOption(previewCard.value.trend, xAxisLabels, true);
+    const option = createTrendOption(card.trend, xAxisLabels, true);
 
-    previewChartRef.value.init(echarts, chart => {
+    chartRef.init(echarts, chart => {
       chart.setOption(option, true);
       setTimeout(() => {
-        if (typeof previewChartRef.value?.resize === 'function') {
-          previewChartRef.value.resize();
+        if (typeof chartRef.resize === 'function') {
+          chartRef.resize();
         } else if (typeof chart.resize === 'function') {
           chart.resize();
         }
       }, 80);
     });
-  }, 120);
+  }, layoutDelay);
 };
 
 const loadIndicators = async () => {
@@ -367,18 +432,26 @@ const openPreview = (section, card) => {
   previewSection.value = section || null;
   previewCard.value = card || null;
   showPreview.value = true;
+  lockPreviewLandscape();
   renderPreviewChart();
 };
 
 const closePreview = () => {
+  clearPreviewTimers();
   showPreview.value = false;
   previewSection.value = null;
   previewCard.value = null;
   previewChartRef.value = null;
+  restorePortraitOrientation();
+  portraitResizeTimer = setTimeout(() => {
+    portraitResizeTimer = null;
+    resizePortraitCharts();
+  }, 380);
 };
 
 // 生命周期
 onLoad(options => {
+  restorePortraitOrientation();
   pageQuery.value = options || {};
   loadIndicators();
 });
@@ -387,6 +460,17 @@ onReady(() => {
   pageReady.value = true;
   renderCharts();
   renderPreviewChart();
+});
+
+onBackPress(() => {
+  if (!showPreview.value) return false;
+  closePreview();
+  return true;
+});
+
+onUnload(() => {
+  clearPreviewTimers();
+  restorePortraitOrientation();
 });
 </script>
 
@@ -530,8 +614,11 @@ onReady(() => {
 
 .chart-preview-mask {
   position: fixed;
-  inset: 0;
-  z-index: 60;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
   background: #f5f5f5;
 }
 
@@ -547,6 +634,19 @@ onReady(() => {
   box-sizing: border-box;
   background: #ffffff;
   transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.chart-preview-landscape--native {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding:
+    calc(24rpx + env(safe-area-inset-top))
+    calc(32rpx + env(safe-area-inset-right))
+    calc(24rpx + env(safe-area-inset-bottom))
+    calc(32rpx + env(safe-area-inset-left));
+  transform: none;
 }
 
 .chart-preview-header {
