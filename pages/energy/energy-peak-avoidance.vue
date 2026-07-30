@@ -4,12 +4,13 @@
     page-class="app-energy-page peak-avoidance-page"
     header-class="app-energy-page__header peak-avoidance-page__header"
     nav-tint-color="#2F2F2F"
+    nav-title-align="left"
     @back="goBack"
   >
     <template #nav-right>
       <custom-scope-trigger
         :text="currentNode.name"
-        :placeholder="$t('common.selectProductionLine')"
+        :placeholder="$t('energy.electricityWholePlant')"
         @click="showNodePicker = true"
       />
     </template>
@@ -17,11 +18,11 @@
     <view class="filter-bar">
       <view class="month-select" @click="showDatePicker = true">
         <text>{{ dateText }}</text>
-        <text class="month-select__arrow">⌄</text>
+        <u-icon class="month-select__arrow" name="arrow-down" size="20rpx" />
       </view>
       <view class="unit-switch">
+        <view class="unit-switch__item" :class="{ active: dateType === 'DAY' }" @click="changeDateType('DAY')">{{ $t('energy.granDayShort') }}</view>
         <view class="unit-switch__item" :class="{ active: dateType === 'MONTH' }" @click="changeDateType('MONTH')">{{ $t('energy.granMonthShort') }}</view>
-        <view class="unit-switch__item" :class="{ active: dateType === 'YEAR' }" @click="changeDateType('YEAR')">{{ $t('energy.granYearShort') }}</view>
       </view>
     </view>
 
@@ -33,8 +34,11 @@
 
       <view v-for="item in cards" :key="item.nodeKey" class="avoidance-card" @click="openDeviceDetail(item)">
         <view class="card-title">
-          <text>【{{ item.code || $t('energy.peakAvoidDetailDeviceCode') }}】</text>
-          <text>{{ item.name || $t('energy.peakAvoidDeviceName') }}</text>
+          <view class="card-title__icon" aria-hidden="true"></view>
+          <view class="card-title__text">
+            <text>【{{ item.code || $t('energy.peakAvoidDetailDeviceCode') }}】</text>
+            <text>{{ item.name || $t('energy.peakAvoidDeviceName') }}</text>
+          </view>
         </view>
         <view class="duration-row">
           <text>{{ $t('energy.runningDuration', { duration: formatDuration(item.rate.runningTime) }) }}</text>
@@ -51,8 +55,8 @@
 
         <view class="period-grid">
           <view v-for="part in item.parts" :key="part.key + '-cell'" class="period-cell">
-            <text class="period-tag" :style="{ color: part.color, backgroundColor: part.bg }">{{ part.label }}</text>
             <text class="period-text">{{ formatDuration(part.value) }}({{ part.displayRatio }}%)</text>
+            <text class="period-tag" :style="{ color: part.color, backgroundColor: part.bg }">{{ part.label }}</text>
           </view>
         </view>
       </view>
@@ -102,16 +106,16 @@ const showNodePicker = ref(false)
 const nodeLoading = ref(false)
 const nodeErrorText = ref('')
 const selectedDate = ref(new Date())
-const dateType = ref('MONTH')
+const dateType = ref('DAY')
 const currentNode = ref({ id: '', name: '', type: 'AREA' })
 const treeData = ref([])
 const nodeOptions = ref([])
 
 const dateText = computed(() => {
-  const type = dateType.value === 'YEAR' ? 'year' : 'month'
-  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? t('energy.dateFmtYear') : '')
+  const type = dateType.value === 'MONTH' ? 'month' : 'day'
+  return formatDatePickerDisplay(selectedDate.value, type)
 })
-const pickerType = computed(() => dateType.value === 'YEAR' ? 'year' : 'month')
+const pickerType = computed(() => dateType.value === 'MONTH' ? 'month' : 'day')
 
 const cards = computed(() => {
   const all = []
@@ -131,12 +135,17 @@ const cards = computed(() => {
 function normalizeCard(node) {
   const rate = node.data?.peakAvoidanceRate || {}
   const obj = node.data?.obj || {}
-  const total = Number(rate.runningTime) > 0 ? Number(rate.runningTime) : 0
+  const periodTotal = [
+    rate.peakRunningTime,
+    rate.tipRunningTime,
+    rate.valleyRunningTime,
+    rate.levelRunningTime,
+  ].reduce((sum, value) => sum + (Number(value) || 0), 0)
   const parts = [
-    makePart('peak', t('energy.periodPeak'), rate.peakRunningTime, total, '#FA5C5C', '#ffdada'),
-    makePart('tip', t('energy.periodTip'), rate.tipRunningTime, total, '#FF9F43', '#ffe5cc'),
-    makePart('valley', t('energy.periodValley'), rate.valleyRunningTime, total, '#6E63E6', '#ece9ff'),
-    makePart('level', t('energy.periodFlat'), rate.levelRunningTime, total, '#5A86F7', '#e4edff'),
+    makePart('peak', t('energy.periodPeak'), rate.peakRunningTime, periodTotal, '#FF6266', '#FFD9DB'),
+    makePart('tip', t('energy.periodTip'), rate.tipRunningTime, periodTotal, '#FF8F33', '#FFE2CC'),
+    makePart('valley', t('energy.periodValley'), rate.valleyRunningTime, periodTotal, '#1677FF', '#D9E8FF'),
+    makePart('level', t('energy.periodFlat'), rate.levelRunningTime, periodTotal, '#16C6C3', '#D0F2F1'),
   ]
   return {
     id: String(node.id || obj.id || ''),
@@ -150,9 +159,9 @@ function normalizeCard(node) {
   }
 }
 
-function makePart(key, label, value, total, color, bg) {
+function makePart(key, label, value, periodTotal, color, bg) {
   const num = Number(value) || 0
-  const ratio = total > 0 ? num / total * 100 : 0
+  const ratio = periodTotal > 0 ? num / periodTotal * 100 : 0
   return {
     key,
     label,
@@ -212,7 +221,7 @@ function getOrgId() {
 function buildParams() {
   const range = getPeriodRange(
     selectedDate.value,
-    dateType.value === 'YEAR' ? 'year' : 'month'
+    dateType.value === 'MONTH' ? 'month' : 'day'
   )
   return {
     nodeType: currentNode.value.type || 'AREA',
@@ -225,7 +234,7 @@ function buildParams() {
 function getQueryDate() {
   return getPeriodRange(
     selectedDate.value,
-    dateType.value === 'YEAR' ? 'year' : 'month'
+    dateType.value === 'MONTH' ? 'month' : 'day'
   ).startTimestamp
 }
 
@@ -234,9 +243,10 @@ function buildDetailPayload(item) {
     ...item,
     date: getQueryDate(),
     gran: dateType.value,
-    dateText: dateType.value === 'YEAR'
-      ? t('energy.dateTextYear', { year: selectedDate.value.getFullYear() })
-      : t('energy.dateTextYearMonth', { year: selectedDate.value.getFullYear(), month: selectedDate.value.getMonth() + 1 }),
+    dateText: formatDatePickerDisplay(
+      selectedDate.value,
+      dateType.value === 'MONTH' ? 'month' : 'day'
+    ),
   }
 }
 
@@ -331,17 +341,23 @@ onReady(async () => {
 
 <style scoped lang="scss">
 :deep(.peak-avoidance-page) {
+  --app-energy-page-fallback: #e8f1fc;
   padding-bottom: 0;
 }
 
 :deep(.peak-avoidance-page__header) {
-  padding-bottom: 86rpx;
+  padding-bottom: 60rpx;
+}
+
+:deep(.peak-avoidance-page__header .icon-circle) {
+  width: 48rpx;
+  height: 64rpx;
 }
 
 .filter-bar {
-  height: 78rpx;
-  margin: -54rpx 22rpx 20rpx;
-  padding: 0 12rpx 0 64rpx;
+  height: 80rpx;
+  margin: -54rpx 24rpx 32rpx;
+  padding: 0 8rpx 0 32rpx;
   border-radius: 16rpx;
   background: #ffffff;
   display: flex;
@@ -355,22 +371,21 @@ onReady(async () => {
 .month-select {
   display: flex;
   align-items: center;
-  gap: 32rpx;
+  gap: 82rpx;
   color: #666666;
-  font-size: 26rpx;
+  font-size: 28rpx;
 }
 
 .month-select__arrow {
   color: #7d8796;
-  transform: translateY(-4rpx);
 }
 
 .unit-switch {
-  width: 174rpx;
-  height: 56rpx;
+  width: 204rpx;
+  height: 64rpx;
   padding: 4rpx;
   border-radius: 32rpx;
-  background: #f4f4f4;
+  background: #edf4ff;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   box-sizing: border-box;
@@ -378,8 +393,8 @@ onReady(async () => {
 
 .unit-switch__item {
   border-radius: 28rpx;
-  color: #9aa3af;
-  font-size: 26rpx;
+  color: #75aaff;
+  font-size: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -388,7 +403,7 @@ onReady(async () => {
 .unit-switch__item.active {
   background: #ffffff;
   color: #1677ff;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .avoidance-scroll {
@@ -396,8 +411,8 @@ onReady(async () => {
 }
 
 .avoidance-card {
-  margin: 0 22rpx 20rpx;
-  padding: 24rpx;
+  margin: 0 24rpx 32rpx;
+  padding: 28rpx 24rpx 24rpx;
   border-radius: 16rpx;
   background: #ffffff;
   box-sizing: border-box;
@@ -406,11 +421,25 @@ onReady(async () => {
 .card-title {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 6rpx;
   color: #333333;
-  font-size: 26rpx;
+  font-size: 32rpx;
   line-height: 40rpx;
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.card-title__icon {
+  flex: none;
+  width: 32rpx;
+  height: 32rpx;
+  background: url('/static/image/energy-peak-avoidance/device.png') center / contain no-repeat;
+}
+
+.card-title__text {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
 
 .duration-row {
@@ -419,8 +448,9 @@ onReady(async () => {
   align-items: center;
   justify-content: space-between;
   gap: 20rpx;
-  color: #666666;
-  font-size: 26rpx;
+  color: #888888;
+  font-size: 28rpx;
+  line-height: 48rpx;
 }
 
 .rate-badge {
@@ -430,17 +460,23 @@ onReady(async () => {
   padding: 0 16rpx;
   border: 1rpx solid #d7e4f5;
   background: #f6fbff;
-  color: #586270;
+  color: #a4aab2;
+  font-size: 26rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
 }
 
+.rate-badge text:last-child {
+  color: #333333;
+  font-weight: 600;
+}
+
 .stack-bar {
-  height: 44rpx;
-  margin-top: 18rpx;
-  border-radius: 8rpx;
+  height: 12rpx;
+  margin-top: 10rpx;
+  border-radius: 12rpx;
   overflow: hidden;
   display: flex;
   background: #edf2f7;
@@ -458,24 +494,25 @@ onReady(async () => {
 }
 
 .period-cell {
-  height: 64rpx;
+  height: 72rpx;
   padding: 0 14rpx;
   border: 1rpx solid #e4edf8;
   border-radius: 8rpx;
   background: linear-gradient(180deg, #f9fcff 0%, #ffffff 100%);
   display: flex;
   align-items: center;
-  gap: 22rpx;
+  justify-content: space-between;
+  gap: 8rpx;
   box-sizing: border-box;
 }
 
 .period-tag {
   flex: none;
-  width: 38rpx;
-  height: 38rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: 8rpx;
-  font-size: 22rpx;
-  line-height: 38rpx;
+  font-size: 24rpx;
+  line-height: 40rpx;
   text-align: center;
   font-weight: 600;
 }
@@ -483,7 +520,8 @@ onReady(async () => {
 .period-text {
   min-width: 0;
   color: #333333;
-  font-size: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
   white-space: nowrap;
 }
 

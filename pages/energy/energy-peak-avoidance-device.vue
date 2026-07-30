@@ -64,7 +64,7 @@
     </scroll-view>
 
     <app-date-single-picker v-model:show="showDatePicker" :type="pickerType"
-      :allowed-types="['month', 'year']" :model-value="selectedDate"
+      :allowed-types="['day', 'month']" :model-value="selectedDate"
       @confirm="onPeriodConfirm" />
   </app-page-shell>
 </template>
@@ -88,7 +88,7 @@ const DETAIL_KEY = 'energyPeakAvoidanceDetail'
 const baseDetail = ref({})
 const drillingData = ref({})
 const selectedDate = ref(new Date())
-const gran = ref('MONTH')
+const gran = ref('DAY')
 const loadError = ref(false)
 const showDatePicker = ref(false)
 const hasReady = ref(false)
@@ -97,11 +97,11 @@ const performanceChartOption = ref({})
 
 const pageTitle = computed(() => `【${baseDetail.value.code || t('energy.peakAvoidDetailDeviceCode')}】 ${baseDetail.value.name || t('energy.peakAvoidDetailName')}`)
 const dateText = computed(() => {
-  const type = gran.value === 'YEAR' ? 'year' : 'month'
-  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? t('energy.dateFmtYear') : '')
+  const type = gran.value === 'MONTH' ? 'month' : 'day'
+  return formatDatePickerDisplay(selectedDate.value, type)
 })
-const pickerType = computed(() => gran.value === 'YEAR' ? 'year' : 'month')
-const compareLabel = computed(() => gran.value === 'YEAR' ? t('energy.vsLastYear') : t('energy.vsLastMonth'))
+const pickerType = computed(() => gran.value === 'MONTH' ? 'month' : 'day')
+const compareLabel = computed(() => gran.value === 'MONTH' ? t('energy.vsLastMonth') : t('common.yesterday'))
 const current = computed(() => drillingData.value.current || baseDetail.value.rate || {})
 const qoq = computed(() => drillingData.value.qoq || {})
 const trendList = computed(() => Array.isArray(drillingData.value.list) ? drillingData.value.list : [])
@@ -187,7 +187,7 @@ function formatDuration(value) {
 function getQueryDate() {
   return getPeriodRange(
     selectedDate.value,
-    gran.value === 'YEAR' ? 'year' : 'month'
+    gran.value === 'MONTH' ? 'month' : 'day'
   ).startTimestamp
 }
 
@@ -204,7 +204,7 @@ function axisLabels() {
   return trendTimes.value.map(time => {
     const date = new Date(Number(time))
     if (Number.isNaN(date.getTime())) return ''
-    if (gran.value === 'YEAR') return t('energy.axisMonthLabel', { month: date.getMonth() + 1 })
+    if (gran.value === 'DAY') return `${String(date.getHours()).padStart(2, '0')}:00`
     return `${date.getMonth() + 1}-${String(date.getDate()).padStart(2, '0')}`
   })
 }
@@ -300,11 +300,11 @@ async function loadData() {
 }
 
 function onPeriodConfirm({ type, date }) {
-  const nextGran = type === 'year' ? 'YEAR' : 'MONTH'
+  const nextGran = type === 'month' ? 'MONTH' : 'DAY'
   gran.value = nextGran
-  selectedDate.value = nextGran === 'YEAR'
-    ? new Date(date.getFullYear(), 0, 1)
-    : new Date(date.getFullYear(), date.getMonth(), 1)
+  selectedDate.value = nextGran === 'MONTH'
+    ? new Date(date.getFullYear(), date.getMonth(), 1)
+    : new Date(date.getFullYear(), date.getMonth(), date.getDate())
   loadData()
 }
 
@@ -314,9 +314,10 @@ function openAvoidanceDetail() {
     rate: current.value,
     date: getQueryDate(),
     gran: gran.value,
-    dateText: gran.value === 'YEAR'
-      ? t('energy.dateTextYear', { year: selectedDate.value.getFullYear() })
-      : t('energy.dateTextYearMonth', { year: selectedDate.value.getFullYear(), month: selectedDate.value.getMonth() + 1 }),
+    dateText: formatDatePickerDisplay(
+      selectedDate.value,
+      gran.value === 'MONTH' ? 'month' : 'day'
+    ),
   }
   uni.setStorageSync(DETAIL_KEY, payload)
   uni.navigateTo({
@@ -331,7 +332,7 @@ function goBack() {
 onLoad(() => {
   const snapshot = uni.getStorageSync(DEVICE_DETAIL_KEY) || {}
   baseDetail.value = snapshot
-  gran.value = snapshot.gran || 'MONTH'
+  gran.value = snapshot.gran || 'DAY'
   if (snapshot.date) {
     const date = new Date(Number(snapshot.date))
     if (!Number.isNaN(date.getTime())) {

@@ -38,7 +38,7 @@
     </scroll-view>
 
     <app-date-single-picker v-model:show="showDatePicker" :type="pickerType"
-      :allowed-types="['month', 'year']" :model-value="selectedDate"
+      :allowed-types="['day', 'month']" :model-value="selectedDate"
       @confirm="onPeriodConfirm" />
   </app-page-shell>
 </template>
@@ -58,16 +58,16 @@ const { t } = useI18n();
 const DETAIL_KEY = 'energyPeakAvoidanceDetail'
 const detail = ref({})
 const selectedDate = ref(new Date())
-const gran = ref('MONTH')
+const gran = ref('DAY')
 const showDatePicker = ref(false)
 const drillingRate = ref(null)
 
 const rate = computed(() => drillingRate.value || detail.value.rate || {})
 const dateText = computed(() => {
-  const type = gran.value === 'YEAR' ? 'year' : 'month'
-  return formatDatePickerDisplay(selectedDate.value, type, type === 'year' ? t('energy.dateFmtYear') : '')
+  const type = gran.value === 'MONTH' ? 'month' : 'day'
+  return formatDatePickerDisplay(selectedDate.value, type)
 })
-const pickerType = computed(() => gran.value === 'YEAR' ? 'year' : 'month')
+const pickerType = computed(() => gran.value === 'MONTH' ? 'month' : 'day')
 
 const summaryRows = computed(() => [
   { label: t('energy.peakAvoidDetailCalDuration'), value: formatDuration(rate.value.calendarDuration) },
@@ -141,7 +141,7 @@ function normalizeResponse(res) {
 function getQueryDate() {
   return getPeriodRange(
     selectedDate.value,
-    gran.value === 'YEAR' ? 'year' : 'month'
+    gran.value === 'MONTH' ? 'month' : 'day'
   ).startTimestamp
 }
 
@@ -165,11 +165,11 @@ async function loadDrillingRate() {
 }
 
 function onPeriodConfirm({ type, date }) {
-  const nextGran = type === 'year' ? 'YEAR' : 'MONTH'
+  const nextGran = type === 'month' ? 'MONTH' : 'DAY'
   gran.value = nextGran
-  selectedDate.value = nextGran === 'YEAR'
-    ? new Date(date.getFullYear(), 0, 1)
-    : new Date(date.getFullYear(), date.getMonth(), 1)
+  selectedDate.value = nextGran === 'MONTH'
+    ? new Date(date.getFullYear(), date.getMonth(), 1)
+    : new Date(date.getFullYear(), date.getMonth(), date.getDate())
   loadDrillingRate()
 }
 
@@ -179,13 +179,13 @@ function goBack() {
 
 onLoad(() => {
   detail.value = uni.getStorageSync(DETAIL_KEY) || {}
-  gran.value = detail.value.gran || 'MONTH'
+  gran.value = detail.value.gran || 'DAY'
   if (detail.value.date) {
     const date = new Date(Number(detail.value.date))
     if (!Number.isNaN(date.getTime())) {
-      selectedDate.value = gran.value === 'YEAR'
-        ? new Date(date.getFullYear(), 0, 1)
-        : new Date(date.getFullYear(), date.getMonth(), 1)
+      selectedDate.value = gran.value === 'MONTH'
+        ? new Date(date.getFullYear(), date.getMonth(), 1)
+        : new Date(date.getFullYear(), date.getMonth(), date.getDate())
     }
   }
 })
