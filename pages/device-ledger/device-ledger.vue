@@ -137,7 +137,7 @@ const orgId = computed(
 
 const searchKeyword = ref('');
 const searchByExactCode = ref(false);
-const activeTabKey = ref('all');
+const activeTabKey = ref('favorite');
 
 const loading = ref(false);
 const loadMoreLoading = ref(false);
@@ -464,7 +464,8 @@ function onScrollToLower() {
 }
 
 onLoad(() => {
-  initAllList();
+  // 默认进「我的收藏」
+  refreshCurrentTab(true);
 });
 </script>
 

@@ -22,5 +22,13 @@
       "abilities": ["EntryAbility"],
       "when": "inuse"
     }
+  },
+  {
+    "name": "ohos.permission.NFC_TAG",
+    "reason": "$string:permission_nfc_tag_reason",
+    "usedScene": {
+      "abilities": ["EntryAbility"],
+      "when": "inuse"
+    }
   }
 ]

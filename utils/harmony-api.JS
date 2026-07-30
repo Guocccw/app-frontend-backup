@@ -11,6 +11,12 @@ import {
   restartApp as harmonyRestartApp,
 } from '@/uni_modules/harmony-runtime';
 import { deviceVibrate as harmonyDeviceVibrate } from '@/uni_modules/harmony-device';
+import {
+  getNfcStatus as harmonyGetNfcStatus,
+  openNfcSettings as harmonyOpenNfcSettings,
+  startNfcForegroundRead,
+  stopNfcForegroundRead,
+} from '@/uni_modules/harmony-nfc';
 // #endif
 
 /** 华为应用市场本应用详情页（后台未配 editionUrl 时兜底） */
@@ -106,6 +112,67 @@ export function deviceVibrate(durationMs = 15) {
     harmonyDeviceVibrate(ms);
   } catch (e) {
     console.warn('[harmony-api] deviceVibrate', e);
+  }
+  // #endif
+}
+
+/**
+ * 查询鸿蒙 NFC 是否支持/已开启（对齐安卓 NfcAdapter）
+ * @returns {{ supported: boolean, enabled: boolean }}
+ */
+export function getHarmonyNfcStatus() {
+  // #ifdef APP-HARMONY
+  try {
+    const status = harmonyGetNfcStatus();
+    return {
+      supported: !!status?.supported,
+      enabled: !!status?.enabled,
+    };
+  } catch (e) {
+    console.warn('[harmony-api] getHarmonyNfcStatus', e);
+  }
+  // #endif
+  return { supported: false, enabled: false };
+}
+
+/**
+ * 打开系统 NFC 设置页（三方应用不能直接打开 NFC 开关）
+ */
+export function openHarmonyNfcSettings() {
+  // #ifdef APP-HARMONY
+  try {
+    harmonyOpenNfcSettings();
+  } catch (e) {
+    console.warn('[harmony-api] openHarmonyNfcSettings', e);
+  }
+  // #endif
+}
+
+/**
+ * App 前台启用 NFC 读卡，贴卡后 uni.$emit('nfc-tag', tagId)（对齐安卓前台分发）
+ */
+export function ensureHarmonyNfcForeground() {
+  // #ifdef APP-HARMONY
+  try {
+    startNfcForegroundRead(tagId => {
+      if (tagId == null || tagId === '') return;
+      uni.$emit('nfc-tag', String(tagId));
+    });
+  } catch (e) {
+    console.warn('[harmony-api] ensureHarmonyNfcForeground', e);
+  }
+  // #endif
+}
+
+/**
+ * App 退到后台时关闭 NFC 前台读卡
+ */
+export function disableHarmonyNfcForeground() {
+  // #ifdef APP-HARMONY
+  try {
+    stopNfcForegroundRead();
+  } catch (e) {
+    console.warn('[harmony-api] disableHarmonyNfcForeground', e);
   }
   // #endif
 }
