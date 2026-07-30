@@ -580,5 +580,7 @@
   "system.todoPageNotReady": "Page not available yet",
   "system.todoParamMissing": "Todo parameters missing",
   "system.todoLoading": "Loading",
-  "system.todoOpenFailed": "Failed to open"
+  "system.todoOpenFailed": "Failed to open",
+  "system.manufacturingLogPickType": "Select production note type",
+  "system.manufacturingLogNoTypes": "No note types available"
 }

@@ -102,6 +102,17 @@ export const createManufacturingLog = async params => {
 };
 
 /**
+ * 获取生产记事类型列表（按区域查询）
+ * @param {string|number} areaId - 区域ID
+ * @returns {Promise}
+ */
+export const getShiftRecordTypes = async areaId => {
+  return await GET(
+    `/leapower-business-manufacturing/w/shiftRecordTypes/getByAreaIdAndType?areaType=AREA&areaId=${encodeURIComponent(areaId)}`
+  );
+};
+
+/**
  * 保存停机记录
  * @param {Object} params - 停机记录保存参数
  * @returns {Promise}

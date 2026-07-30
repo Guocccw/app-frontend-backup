@@ -12,10 +12,11 @@
           </view>
         </view>
 
-        <view class="form-row">
+        <view class="form-row selectable" @tap="openTypeSelector">
           <text class="form-label">{{ t('system.manufacturingLogFieldType') }}</text>
           <view class="form-value-wrap">
-            <text class="form-value">{{ t('system.manufacturingLogRecordTypeShift') }}</text>
+            <text class="form-value" :class="{ placeholder: !shiftRecordTypeDTO?.name }">{{ shiftRecordTypeDTO?.name || t('system.manufacturingLogPickType') }}</text>
+            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
           </view>
         </view>
 
@@ -88,17 +89,10 @@ const showAreaPicker = ref(false);
 const treeLoading = ref(false);
 const treeErrorText = ref('');
 
-// 默认生产记事类型
-const SHIFT_RECORD_TYPE = {
-  id: '1205442033448144897',
-  createdBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
-  createdDate: 1765329377000,
-  lastModifiedBy: 'd17a1c61-c54c-4db4-bbb2-06e28520a447',
-  lastModifiedDate: 1765329377000,
-  orgId: '604034056782368769',
-  shiftRecordSetId: '1205442033209069568',
-  name: t('system.manufacturingLogRecordTypeNote'),
-};
+
+// 动态获取的生产记事类型数据
+const recordTypes = ref([]);
+const shiftRecordTypeDTO = ref(null);
 
 // 派生状态
 const isEditMode = computed(() => pageMode.value === 'edit');
@@ -252,10 +246,44 @@ const openAreaSelector = async () => {
 const selectScope = ({ node, path }) => {
   areaNode.value = node.raw || node;
   selectedPath.value = path.map(item => item.name);
+  shiftRecordTypeDTO.value = null;
+  fetchRecordTypes();
 };
 
 const handleCancel = () => {
   uni.navigateBack();
+};
+
+const fetchRecordTypes = async () => {
+  if (!areaNode.value?.id) return;
+  try {
+    const res = await uni.$API.shiftHandover.getShiftRecordTypes(areaNode.value.id);
+    if (res?.status === 'success' && Array.isArray(res.data) && res.data.length) {
+      recordTypes.value = res.data;
+      if (!shiftRecordTypeDTO.value?.name) {
+        shiftRecordTypeDTO.value = res.data[0];
+      }
+    }
+  } catch (error) {
+    console.error('[生产记事] 获取记录类型失败:', error);
+  }
+};
+
+const openTypeSelector = () => {
+  if (!recordTypes.value.length) {
+    uni.showToast({ title: t('system.manufacturingLogNoTypes'), icon: 'none' });
+    return;
+  }
+  const itemList = recordTypes.value.map(item => item.name);
+  uni.showActionSheet({
+    itemList,
+    success: res => {
+      const selected = recordTypes.value[res.tapIndex];
+      if (selected) {
+        shiftRecordTypeDTO.value = selected;
+      }
+    },
+  });
 };
 
 const handleAiSummary = () => {
@@ -288,6 +316,9 @@ const hydrateEditRecord = record => {
   editRecordId.value = record.id || editRecordId.value;
   form.log = pickFirst(record, ['log', 'remark', 'shiftRemark', 'content', 'description']) || '';
   areaNode.value = record.areaDTO || record.area || areaNode.value;
+  if (record.shiftRecordTypeDTO) {
+    shiftRecordTypeDTO.value = JSON.parse(JSON.stringify(record.shiftRecordTypeDTO));
+  }
 };
 
 const buildPayload = () => {
@@ -301,10 +332,7 @@ const buildPayload = () => {
     insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
     shiftRecordTypeDTO: isEditMode.value && editRecord.value?.shiftRecordTypeDTO
       ? JSON.parse(JSON.stringify(editRecord.value.shiftRecordTypeDTO))
-      : {
-        ...SHIFT_RECORD_TYPE,
-        orgId: orgId.value,
-      },
+      : (shiftRecordTypeDTO.value || {}),
     logType: '1',
     log: form.log.trim(),
     dwhStatDurationDTO: null,
@@ -366,6 +394,9 @@ onLoad(async options => {
     if (Array.isArray(editPath) && editPath.length) selectedPath.value = editPath;
   }
   await loadShiftTree();
+  if (areaNode.value?.id) {
+    await fetchRecordTypes();
+  }
 });
 </script>
 

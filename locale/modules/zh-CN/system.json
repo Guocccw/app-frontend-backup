@@ -580,5 +580,7 @@
   "system.todoPageNotReady": "页面暂未接入",
   "system.todoParamMissing": "待办参数缺失",
   "system.todoLoading": "加载中",
-  "system.todoOpenFailed": "打开失败"
+  "system.todoOpenFailed": "打开失败",
+  "system.manufacturingLogPickType": "请选择生产记事类型",
+  "system.manufacturingLogNoTypes": "暂无可选记事类型"
 }
