@@ -29,7 +29,11 @@
         />
       </view>
 
-      <view v-if="tabs.length" class="energy-filter-bar__tabs">
+      <view
+        v-if="tabs.length"
+        class="energy-filter-bar__tabs"
+        :class="{ 'energy-filter-bar__tabs--single-character': singleCharacterTabs }"
+      >
         <view
           v-for="(tab, index) in tabs"
           :key="index"
@@ -45,7 +49,9 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
   selectorText: {
     type: String,
     default: '',
@@ -91,6 +97,12 @@ defineProps({
     default: false,
   },
 });
+
+const singleCharacterTabs = computed(
+  () =>
+    props.tabs.length > 2 &&
+    props.tabs.every(tab => Array.from(String(tab)).length === 1)
+);
 
 const emit = defineEmits(['selectorClick', 'dateClick', 'tabChange']);
 
@@ -185,6 +197,10 @@ const onTabClick = index => {
   box-sizing: border-box;
 }
 
+.energy-filter-bar__tabs--single-character {
+  width: auto;
+}
+
 .energy-filter-bar__tab {
   flex: 1;
   min-width: 0;
@@ -195,6 +211,13 @@ const onTabClick = index => {
   line-height: 40rpx;
   text-align: center;
   transition: all 0.3s;
+}
+
+.energy-filter-bar__tabs--single-character .energy-filter-bar__tab {
+  flex: 0 0 1em;
+  width: 1em;
+  padding-right: 16rpx;
+  padding-left: 16rpx;
 }
 
 .energy-filter-bar__tab--active {
