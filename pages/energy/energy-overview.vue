@@ -18,12 +18,26 @@
     <!-- 模块一：企业能耗趋势 -->
     <energy-card :title="$t('energy.enterpriseEnergyTrend')" class="trend-card">
       <view class="kpi-row">
-        <view class="kpi-box kpi-box-current">
-          <text class="kpi-label">{{ $t('energy.currentPeriod') }}</text>
-          <text class="kpi-val kpi-val-current">{{ kpiData.current || '-' }}</text>
+        <view class="kpi-box">
+          <view class="kpi-heading">
+            <image
+              class="kpi-icon"
+              src="/static/image/energy-class/energy-unit.png"
+              mode="aspectFit"
+            />
+            <text class="kpi-label">{{ $t('energy.currentPeriod') }}</text>
+          </view>
+          <text class="kpi-val">{{ kpiData.current || '-' }}</text>
         </view>
-        <view class="kpi-box kpi-box-current">
-          <text class="kpi-label">{{ $t('energy.previousPeriod') }}</text>
+        <view class="kpi-box">
+          <view class="kpi-heading">
+            <image
+              class="kpi-icon"
+              src="/static/image/energy-class/energy-unit.png"
+              mode="aspectFit"
+            />
+            <text class="kpi-label">{{ $t('energy.previousPeriod') }}</text>
+          </view>
           <view class="val-group">
             <text class="kpi-val">{{ kpiData.previous || '-' }}</text>
             <text :class="['kpi-rate', `is-${previousTrend.tone}`]">
@@ -31,8 +45,15 @@
             </text>
           </view>
         </view>
-        <view class="kpi-box kpi-box-current">
-          <text class="kpi-label">{{ $t('energy.samePeriodLastYear') }}</text>
+        <view class="kpi-box">
+          <view class="kpi-heading">
+            <image
+              class="kpi-icon"
+              src="/static/image/energy-class/energy-unit.png"
+              mode="aspectFit"
+            />
+            <text class="kpi-label">{{ $t('energy.samePeriodLastYear') }}</text>
+          </view>
           <view class="val-group">
             <text class="kpi-val">{{ kpiData.yearOneYear || '-' }}</text>
             <text :class="['kpi-rate', `is-${yearTrend.tone}`]">
@@ -428,68 +449,80 @@ onReady(() => {
 }
 
 .kpi-row {
-  display: flex;
-  gap: 16rpx;
-  margin-bottom: 40rpx;
+  display: grid;
+  grid-template-columns: 3fr 5fr 5fr;
+  gap: $energyOverviewKpiGap;
+  margin-bottom: $energyOverviewKpiBottomGap;
 }
 
 .kpi-box {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 16rpx;
-  gap: 8rpx;
-  border-radius: 12rpx;
-  border: 1rpx solid rgba(20, 86, 240, 0.05);
-  background: var(--app-card-soft-gradient, linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%));
-}
-
-.kpi-box-current {
-  flex: 0.8;
-  padding: 20rpx 16rpx;
+  min-width: 0;
+  min-height: $energyOverviewKpiHeight;
   justify-content: center;
+  padding: $energyOverviewKpiPaddingY $energyOverviewKpiPaddingX;
+  gap: $energyOverviewKpiContentGap;
+  border: $energyOverviewKpiBorderWidth solid $energyOverviewKpiBorderColor;
+  border-radius: $energyOverviewKpiRadius;
+  background: $energyOverviewKpiBg;
+}
+
+.kpi-heading {
+  display: flex;
   align-items: center;
+  min-width: 0;
+  gap: $energyOverviewKpiIconGap;
 }
 
-.kpi-box-compare {
-  flex: 1.1;
-}
-
-.kpi-val-current {
-  font-size: 40rpx;
-  font-weight: 600;
-  color: #1677FF;
+.kpi-icon {
+  flex: 0 0 auto;
+  width: $energyOverviewKpiIconSize;
+  height: $energyOverviewKpiIconSize;
 }
 
 .kpi-label {
-  font-size: 24rpx;
-  color: #2F2F2F;
+  min-width: 0;
+  overflow: hidden;
+  color: $selectColor;
+  font-size: $energyOverviewKpiLabelSize;
+  line-height: $energyOverviewKpiLabelLineHeight;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .kpi-val {
-  font-size: 32rpx;
-  font-weight: 500;
-  color: #2F2F2F;
+  flex: 0 0 auto;
+  color: $energyOverviewKpiTextColor;
+  font-size: $energyOverviewKpiValueSize;
+  font-weight: $energyOverviewKpiValueWeight;
+  line-height: $energyOverviewKpiValueLineHeight;
 }
 
 .val-group {
   display: flex;
   align-items: baseline;
-  gap: 8rpx;
+  min-width: 0;
+  gap: $energyOverviewKpiValueGap;
 }
 
 .kpi-rate {
-  font-size: 24rpx;
+  min-width: 0;
+  font-size: $energyOverviewKpiRateSize;
+  line-height: $energyOverviewKpiValueLineHeight;
+  white-space: nowrap;
 
   &.is-success {
-    color: #3DC99C;
+    color: $energyOverviewKpiSuccessColor;
   }
 
   &.is-danger {
-    color: #FA5454;
+    color: $energyOverviewKpiDangerColor;
   }
 
   &.is-neutral {
-    color: #3A9BFF;
+    color: $energyOverviewKpiNeutralColor;
   }
 }
 
