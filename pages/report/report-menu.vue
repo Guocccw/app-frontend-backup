@@ -197,15 +197,17 @@ const loadMenus = async () => {
     const moduleConf = REPORT_NATIVE_MENU_MODULES[pageKey.value];
     const staticChildren = moduleConf?.children || [];
 
-    let authIndex = { menuNoSet: new Set(), nameSet: new Set() };
-    try {
-      const res = await uni.$API.report.getAuthorizedMenus();
-      authIndex = buildAuthorizedMenuIndex(flattenMenus(res));
-    } catch (e) {
-      console.warn('[report-menu] getAuthorizedMenus failed, show static menu', e);
-    }
+    // TODO: 业务联调后再打开授权过滤
+    // let authIndex = { menuNoSet: new Set(), nameSet: new Set() };
+    // try {
+    //   const res = await uni.$API.report.getAuthorizedMenus();
+    //   authIndex = buildAuthorizedMenuIndex(flattenMenus(res));
+    // } catch (e) {
+    //   console.warn('[report-menu] getAuthorizedMenus failed, show static menu', e);
+    // }
+    // const visible = filterReportNativeChildren(staticChildren, authIndex);
 
-    const visible = filterReportNativeChildren(staticChildren, authIndex);
+    const visible = staticChildren;
     const rows = mapNativeChildrenToRows(visible);
     originalList.value = rows;
     list.value = rows;

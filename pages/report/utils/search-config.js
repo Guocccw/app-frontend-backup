@@ -19,13 +19,13 @@ import { buildReportPresetRange } from './report-date-range.js';
  * @param {object} config
  * @returns {Record<string, string>}
  */
-//buildStateFromConfig 函数里面写死判断这三个字段
+// buildStateFromConfig 函数里面写死判断这三个字段
 // 自动打包工具 输入父组件的config配置规则，输出一个干净的初始筛选条件对象，直接给草稿本draftQuery用。
 // 这个其实就是读取下面的规则配置，自动组装成后端能直接接收的查询对象，在report-search内部调用了
 // 输入：前端自定义 UI 配置规则
 // 输出：前后端约定好 key 名的查询参数
+// buildStateFromConfig 把说明书转成实际查询对象：
 export function buildStateFromConfig(config = {}) {
-  console.log('config',config)
   const state = {};
 
   // 处理 datePicker（单日日期）
@@ -37,7 +37,7 @@ export function buildStateFromConfig(config = {}) {
       : '';
   }
 
-  //处理 dateRange（起止时间区间，最重要）
+  // 处理 dateRange（起止时间区间，最重要）
   if (config.dateRange) {
     const { startKey, endKey, default: preset } = config.dateRange;
     if (preset) {
@@ -50,13 +50,13 @@ export function buildStateFromConfig(config = {}) {
     }
   }
 
-  //处理 grain 时间粒度（小时 / 天）
+  // 处理 grain 时间粒度（小时 / 天）
   if (config.grain?.key) {
     state[config.grain.key] = config.grain.default ?? 'day';
   }
 
   // 仅 chip 初始高亮，不改写起止；点快捷仍走 selectPreset
-  //处理 presets 快捷标记
+  // 处理 presets 快捷标记
   if (config.presets?.key) {
     state[config.presets.key] = config.presets.default ?? '';
   }
@@ -64,14 +64,13 @@ export function buildStateFromConfig(config = {}) {
   return state;
 }
 
-//经过 buildStateFromConfig 翻译后（直接丢给后端接口）
+// 经过 buildStateFromConfig 翻译后（直接丢给后端接口）示意：
 // {
 //   startDate: "2026-07-29",
 //   endDate: "2026-07-29",
 //   timeGrain: "hour",
 //   datePreset: ""
 // }
-
 
 /** Demo：粒度 + 区间 + 快捷预设（正式页按需裁剪） */
 export const INSPECTION_REPORT_SEARCH_CONFIG = {
@@ -90,12 +89,12 @@ export const INSPECTION_REPORT_SEARCH_CONFIG = {
     default: 'pastWeek',
   },
   presets: {
-    key: 'datePreset', //预设
+    key: 'datePreset', // 预设
     default: '',
   },
 };
 
-/** 进厂品质：默认当天；样品类型走 #fields */
+/** 进厂品质：默认区间 pastWeek；样品类型走 #fields */
 export const INCOMING_QUALITY_SEARCH_CONFIG = {
   dateRange: {
     startKey: 'startDate',
@@ -143,42 +142,30 @@ export const PEAK_VALLEY_ELECTRICITY_SEARCH_CONFIG = {
   },
 };
 
-/**
- * 根据 searchConfig 生成初始查询对象（包括默认值）
- * @param {object} config
- * @returns {Record<string, string>}
- */
-//buildStateFromConfig 函数里面写死判断这三个字段
-// 自动打包工具 输入父组件的config配置规则，输出一个干净的初始筛选条件对象，直接给草稿本draftQuery用。
-// buildStateFromConfig 把说明书转成实际查询对象：
-export function buildStateFromConfig(config = {}) {
-  const state = {};
-
-
+/** 生料工序：粒度 + 区间 */
 export const RAW_MATERIAL_SEARCH_CONFIG = {
-  // 粒度：字段名grain前端自己约定的固定KEY不是后端给的，默认hour按小时
+  // 粒度：字段名 grain 前端自己约定的固定 KEY，不是后端给的；默认 hour 按小时
   grain: {
     // 后端接收参数名：timeGrain
-    key: 'timeGrain', 
+    key: 'timeGrain',
     default: 'hour', // 默认值：hour（后端枚举值 hour=按小时 day=按天）
-  }, 
-  // dateRange是前端的字段，不是后端给的
+  },
+  // dateRange 是前端的字段，不是后端给的
   dateRange: {
     // 后端入参：startDate
-    startKey: 'startDate', 
-     // 后端入参：endDate
-    endKey: 'endDate', 
-    defaultStart: '2026-06-22',
-    defaultEnd: '2026-06-22',
+    startKey: 'startDate',
+    // 后端入参：endDate
+    endKey: 'endDate',
+    // 用 preset：today / week / pastWeek 等（勿再写死 defaultStart/defaultEnd）
+    default: 'today',
   },
   presets: {
-    key: 'datePreset', //// 快捷区间标记字段
+    key: 'datePreset', // 快捷区间标记字段
     default: '',
   },
 };
 
-
-//经过函数转换后产出
+// 经过函数转换后产出示意：
 // {
 //   timeGrain: "hour",
 //   startDate: "2026-06-22",
@@ -186,26 +173,26 @@ export const RAW_MATERIAL_SEARCH_CONFIG = {
 //   datePreset: ""
 // }
 
+/** 熟料工序：粒度 + 区间 */
 export const CLINKER_SEARCH_CONFIG = {
   grain: { key: 'timeGrain', default: 'hour' },
   dateRange: {
     startKey: 'startDate',
     endKey: 'endDate',
-    defaultStart: '2026-06-22',
-    defaultEnd: '2026-06-22',
+    default: 'today',
   },
   presets: { key: 'datePreset', default: '' },
-  
 };
 
-//这个用来传输给report-search，report-search :config=CEMENT_SEARCH_CONFIG接收
-//这个属于前端配置规则，所以需要上面的buildStateFromConfig这个说明书把他翻译成后端借口约定好格式的请求参数对象
+// 这个用来传输给 report-search，report-search :config="CEMENT_SEARCH_CONFIG" 接收
+// 这个属于前端配置规则，所以需要上面的 buildStateFromConfig 这个说明书把它翻译成后端接口约定好格式的请求参数对象
+/** 水泥工序：粒度 + 区间 */
 export const CEMENT_SEARCH_CONFIG = {
   grain: { key: 'timeGrain', default: 'hour' },
   dateRange: {
     startKey: 'startDate',
     endKey: 'endDate',
-    default: 'today',   // ✅ 用 preset：today / week / pastWeek 等
+    default: 'today', // 用 preset：today / week / pastWeek 等
   },
   presets: { key: 'datePreset', default: '' },
 };

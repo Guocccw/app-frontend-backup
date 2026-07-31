@@ -28,10 +28,12 @@ export const REPORT_NATIVE_MENU_MODULES = {
       {
         menuNo: 'clinkerProcessReport',
         name: '熟料工序生产报表',
+        nativePath: '/pages/report/clinker-report',
       },
       {
         menuNo: 'cementProcessReport',
         name: '水泥工序生产报表',
+        nativePath: '/pages/report/cement-report',
       },
     ],
   },

@@ -40,6 +40,7 @@ export const getAuthorizedMenus = async (params = {}) =>
   await GET(
     '/leapower-user/w/authorizations/getAuthorizedMenus',
     { asWeb: true, ...params },
+    // {...params },
     {
       hideLoading: true,
       header: {
