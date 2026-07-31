@@ -45,10 +45,13 @@
               <text class="summary-title__text">{{ item.title }}</text>
               <text class="summary-title__unit">{{ item.unit }}</text>
             </view>
-            <view v-if="item.key === 'sanre_ton'" class="summary-chevron">>></view>
+          </view>
+          <view v-if="item.key === 'sanre_ton'" class="summary-chevron">
+            <u-icon name="arrow-right" color="#2F79FF" size="26rpx" />
+            <u-icon name="arrow-right" color="#2F79FF" size="26rpx" />
           </view>
           <view class="summary-card__body">
-            <view class="summary-card__stats">
+            <view v-if="item.key === 'clinker'" class="summary-card__stats">
               <view
                 v-for="stat in statRows"
                 :key="`${item.key}-${stat.key}`"
@@ -84,7 +87,9 @@
             <view class="table-cell time-cell">{{ row.time }}</view>
             <view class="table-cell metric-cell">{{ formatValue(row.clinker) }}</view>
             <view class="table-cell metric-cell heat-value">{{ formatValue(row.sanre_ton) }}</view>
-            <view class="table-cell action-cell">›</view>
+            <view class="table-cell action-cell">
+              <u-icon name="arrow-right" color="#999999" size="28rpx" />
+            </view>
           </view>
         </view>
       </scroll-view>
@@ -439,74 +444,44 @@ const renderTrendChart = () => {
 
   trendChartOption.value = {
           grid: {
-            // containLabel 会在 left/right 基础上再叠加标签宽度，故此处只留少量内边距，避免两侧空档过大
-            left: 8,
-            right: 8,
-            top: '16%',
-            bottom: '20%',
-            containLabel: true
+            left: 0,
+            right: 0,
+            top: 12,
+            bottom: 0,
+            containLabel: false
           },
           tooltip: { trigger: 'axis' },
           legend: {
-            show: true,
-            top: 0,
-            left: 'center',
-            itemWidth: 14,
-            itemHeight: 4,
-            itemGap: 16,
-            textStyle: { color: '#9AA4B2', fontSize: 10 }
+            show: false
           },
           xAxis: {
             type: 'category',
             boundaryGap: false,
             data: xData,
-            axisLine: { lineStyle: { color: '#E8E8E8' } },
+            axisLine: { lineStyle: { color: '#9EBAFF', width: 1.5 } },
             axisTick: { show: false },
             axisLabel: {
-              color: '#9AA4B2',
-              fontSize: 10,
-              margin: 10,
-              // 月粒度等点数较多时自动隐藏重叠标签，避免横坐标相互遮挡
-              interval: 'auto',
-              hideOverlap: true,
-              showMinLabel: true,
-              showMaxLabel: true
+              show: false
             }
           },
-          // 两项指标单位与量级不同，日/月趋势都使用独立纵轴，避免共用刻度压平曲线。
-          // 产品要求纵轴展示刻度与单位：左轴为熟料台时(t/h)，右轴为吨熟料散热(KJ/kg)。
           yAxis: [
             {
               type: 'value',
               position: 'left',
-              name: 't/h',
-              nameLocation: 'end',
-              nameTextStyle: { color: '#2F79FF', fontSize: 10 },
-              nameGap: 6,
-              axisLine: { show: true, lineStyle: { color: '#2F79FF' } },
-              axisTick: { show: true, lineStyle: { color: '#2F79FF' } },
+              axisLine: { show: false },
+              axisTick: { show: false },
               axisLabel: {
-                show: true,
-                color: '#2F79FF',
-                fontSize: 10,
-                formatter: formatYAxisLabel
+                show: false
               },
-              splitLine: { lineStyle: { type: 'dashed', color: '#DADFE8' } }
+              splitLine: { lineStyle: { type: 'dashed', color: '#97B9FF', width: 1 } }
             },
             {
               type: 'value',
               position: 'right',
-              name: 'KJ/kg',
-              nameLocation: 'end',
-              nameTextStyle: { color: '#FF9B45', fontSize: 10 },
-              nameGap: 6,
-              axisLine: { show: true, lineStyle: { color: '#FF9B45' } },
-              axisTick: { show: true, lineStyle: { color: '#FF9B45' } },
+              axisLine: { show: false },
+              axisTick: { show: false },
               axisLabel: {
-                show: true,
-                color: '#FF9B45',
-                fontSize: 10,
-                formatter: formatYAxisLabel
+                show: false
               },
               splitLine: { show: false }
             }
@@ -515,20 +490,20 @@ const renderTrendChart = () => {
             {
               name: t('energy.thermalCapacityLabel'),
               type: 'line',
-              smooth: false,
+              smooth: true,
               symbol: 'none',
               yAxisIndex: 0,
               data: clinkerData,
-              lineStyle: { color: '#2F79FF', width: 2 }
+              lineStyle: { color: '#1478F9', width: 2.5 }
             },
             {
               name: t('energy.thermalClinkerHeat'),
               type: 'line',
-              smooth: false,
+              smooth: true,
               symbol: 'none',
               yAxisIndex: 1,
               data: heatData,
-              lineStyle: { color: '#FF9B45', width: 2 }
+              lineStyle: { color: '#FF5D57', width: 2.5 }
             }
           ]
         }
@@ -674,67 +649,94 @@ onLoad(() => {
   margin-top: -54rpx;
   position: relative;
   z-index: 2;
+  padding: 28rpx 24rpx 24rpx;
+  background: rgba(248, 250, 255, 0.9);
+  border: 1rpx solid rgba(215, 224, 241, 0.92);
+  border-radius: 24rpx;
 }
 
 .chart-box {
-  height: 300rpx;
+  height: 278rpx;
 }
 
 .summary-section-card {
-  padding: 24rpx;
+  padding: 0;
+  background: transparent;
 }
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16rpx;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  gap: 24rpx;
 }
 
 .summary-card {
   min-width: 0;
-  padding: 24rpx 20rpx;
-  border: 1rpx solid rgba(22, 119, 255, 0.08);
-  border-radius: 16rpx;
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.05) 0%, rgba(255, 255, 255, 0.1) 100%);
+  min-height: 350rpx;
+  padding: 34rpx 30rpx 22rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, rgba(245, 248, 255, 0.9) 0%, rgba(255, 255, 255, 0.98) 100%);
   box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
 }
 
 .summary-card__header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 20rpx;
+  padding-bottom: 22rpx;
+  margin-bottom: 18rpx;
+  position: relative;
+}
+
+.summary-card__header::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  background: #000;
+  content: '';
 }
 
 .summary-title {
   display: flex;
-  flex-direction: column;
-  gap: 4rpx;
+  align-items: baseline;
+  gap: 14rpx;
+  min-width: 0;
 }
 
 .summary-title__text {
-  color: #2F2F2F;
-  font-size: 24rpx;
-  font-weight: 600;
+  color: #30333a;
+  font-size: 28rpx;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .summary-title__unit {
-  color: #9AA4B2;
-  font-size: 20rpx;
+  color: #30333a;
+  font-size: 26rpx;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .summary-chevron {
-  color: #B8C4D4;
-  font-size: 28rpx;
-  font-weight: 600;
-  letter-spacing: -2rpx;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  margin-top: 6rpx;
+}
+
+.summary-chevron :deep(.u-icon + .u-icon) {
+  margin-left: -12rpx;
 }
 
 .summary-card__body {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
+  height: 218rpx;
 }
 
 .summary-card__stats {
@@ -745,29 +747,79 @@ onLoad(() => {
 .summary-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 44rpx;
-  color: #4E5969;
-  font-size: 24rpx;
+  min-height: 52rpx;
+  color: #3d4048;
+  font-size: 25rpx;
+}
+
+.summary-row__label {
+  flex: 0 0 88rpx;
 }
 
 .summary-row__value {
-  color: #9AA4B2;
+  margin-left: 56rpx;
+  color: #123e75;
+  font-weight: 600;
 }
 
 .summary-card__icon {
-  flex: none;
-  margin-left: 12rpx;
+  position: absolute;
+  right: 18rpx;
+  bottom: 12rpx;
+  pointer-events: none;
 }
 
 .summary-icon {
-  width: 80rpx;
-  height: 80rpx;
+  width: 138rpx;
+  height: 108rpx;
+}
+
+.summary-card--sanre_ton {
+  padding-right: 18rpx;
+  padding-left: 30rpx;
+  background: linear-gradient(160deg, rgba(205, 224, 255, 0.92) 0%, rgba(255, 255, 255, 0.98) 74%);
+}
+
+.summary-card--sanre_ton .summary-card__header {
+  align-items: flex-start;
+  padding-bottom: 4rpx;
+  margin-bottom: 0;
+}
+
+.summary-card--sanre_ton .summary-card__header::after {
+  display: none;
+}
+
+.summary-card--sanre_ton .summary-title {
+  display: block;
+  padding-top: 4rpx;
+}
+
+.summary-card--sanre_ton .summary-title__text {
+  display: block;
+  white-space: normal;
+  line-height: 40rpx;
+}
+
+.summary-card--sanre_ton .summary-title__unit {
+  display: none;
+}
+
+.summary-card--sanre_ton .summary-card__icon {
+  right: 10rpx;
+  bottom: 14rpx;
+}
+
+.summary-card--sanre_ton .summary-icon {
+  width: 146rpx;
+  height: 112rpx;
 }
 
 .table-card {
   padding: 0;
   overflow: hidden;
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
+  border-radius: 24rpx;
 }
 
 .table-scroll {
@@ -775,48 +827,53 @@ onLoad(() => {
 }
 
 .thermal-table {
-  min-width: 680rpx;
+  min-width: 700rpx;
 }
 
 .table-row {
   display: flex;
   align-items: center;
   min-height: 88rpx;
-  border-bottom: 1rpx solid #EEEEEE;
+  border-bottom: 1rpx solid #e2e7f0;
   background: #FFF;
 }
 
+.table-row:nth-child(odd) {
+  background: #f5f8ff;
+}
+
 .table-head {
-  min-height: 80rpx;
-  background: #F8FAFF;
-  color: #333333;
-  font-size: 24rpx;
+  min-height: 86rpx;
+  background: #f2f7ff;
+  color: #123e75;
+  font-size: 26rpx;
+  font-weight: 700;
 }
 
 .table-cell {
   box-sizing: border-box;
-  padding: 0 20rpx;
-  color: #9AA4B2;
-  font-size: 24rpx;
+  padding: 0 22rpx;
+  color: #30333a;
+  font-size: 26rpx;
+  font-weight: 500;
 }
 
 .time-cell {
-  width: 160rpx;
+  width: 152rpx;
 }
 
 .metric-cell {
-  width: 220rpx;
+  width: 260rpx;
 }
 
 .action-cell {
-  width: 80rpx;
-  color: #B8B8B8;
-  font-size: 40rpx;
+  width: 28rpx;
+  padding: 0 14rpx 0 0;
   text-align: right;
 }
 
 .heat-value {
-  color: #F05A4A;
+  color: #ff5d57;
 }
 
 .empty-state {
