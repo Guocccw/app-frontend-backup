@@ -76,6 +76,7 @@ const closePicker = () => {
 };
 
 const onConfirm = event => {
+  // console.log('确定',event)
   const index = Number(event?.indexs?.[0] ?? selectedIndex.value);
   const option = props.options[index];
   if (option) {

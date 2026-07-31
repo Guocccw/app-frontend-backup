@@ -67,84 +67,39 @@ const { t, te, locale } = useI18n();
 
 const FIXED_HOME_REPORT_LIST = [
   {
-    key: 'production-record-report',
-    labelKey: 'system.homeReportProductionRecord',
+    key: 'production-report',
+    labelKey: 'system.reportModuleProduction',
     icon: '/static/image/home-report/report-1.png',
-    reportTitleKey: 'system.reportMenuProductionRecord',
-    rootMenuNo: 'productionRecordReport',
-    url: '',
+    reportTitleKey: 'system.reportModuleProduction',
+    rootMenuNo: 'productionReport',
   },
   {
-    key: 'electricity-report',
-    labelKey: 'system.reportMenuElectricity',
+    key: 'env-report',
+    labelKey: 'system.reportModuleEnv',
     icon: '/static/image/home-report/report-2.png',
-    reportTitleKey: 'system.reportMenuElectricity',
-    rootMenuNo: 'electricityReport',
-    url: '',
+    reportTitleKey: 'system.reportModuleEnv',
+    rootMenuNo: 'envReport',
   },
   {
-    key: 'patrol-report',
-    labelKey: 'system.reportMenuPatrol',
+    key: 'equipment-report',
+    labelKey: 'system.reportModuleEquipment',
     icon: '/static/image/home-report/report-3.png',
-    reportTitleKey: 'system.reportMenuPatrol',
-    rootMenuNo: 'patrolReport',
-    url: '',
+    reportTitleKey: 'system.reportModuleEquipment',
+    rootMenuNo: 'equipmentReport',
+  },
+  {
+    key: 'energy-report',
+    labelKey: 'system.reportModuleEnergy',
+    icon: '/static/image/home-report/report-2.png',
+    reportTitleKey: 'system.reportModuleEnergy',
+    rootMenuNo: 'energyReport',
   },
   {
     key: 'quality-report',
-    labelKey: 'system.reportMenuQuality',
+    labelKey: 'system.reportModuleQuality',
     icon: '/static/image/home-report/report-4.png',
-    reportTitleKey: 'system.reportMenuQuality',
+    reportTitleKey: 'system.reportModuleQuality',
     rootMenuNo: 'qualityReport',
-    url: '',
-  },
-  {
-    key: 'report-query',
-    labelKey: 'system.homeReportQuery',
-    icon: '/static/image/home-report/report-5.png',
-    url: '',
-  },
-  {
-    key: 'plant-electricity-report',
-    labelKey: 'system.plantElectricityReportTitle',
-    icon: '/static/image/home-report/report-5.png',
-    nativePath: '/pages/report/plant-electricity-report',
-  },
-  {
-    key: 'peak-valley-electricity-report',
-    labelKey: 'system.peakValleyElectricityReportTitle',
-    icon: '/static/image/home-report/report-5.png',
-    nativePath: '/pages/report/peak-valley-electricity-report',
-  },
-  {
-    key: 'incoming-quality-report',
-    labelKey: 'system.incomingQualityReportTitle',
-    icon: '/static/image/home-report/report-4.png',
-    nativePath: '/pages/report/incoming-quality-report',
-  },
-  {
-    key: 'production-quality-report',
-    labelKey: 'system.productionQualityReportTitle',
-    icon: '/static/image/home-report/report-5.png',
-    nativePath: '/pages/report/production-quality-report',
-  },
-  {
-    key: 'outgoing-quality-report',
-    labelKey: 'system.outgoingQualityReportTitle',
-    icon: '/static/image/home-report/report-4.png',
-    nativePath: '/pages/report/outgoing-quality-report',
-  },
-  {
-    key: 'factory-daily-report',
-    labelKey: 'system.homeReportFactoryDaily',
-    icon: '/static/image/home-report/report-5.png', // 临时复用，后面可换
-    nativePath: '/pages/report/factory-daily-report',
-  },
-   {
-    key: 'raw-material-report',
-    labelKey: 'system.homeReportRawMaterial',
-    icon: '/static/image/home-report/report-5.png', // 先复用，有图再换
-    nativePath: '/pages/report/raw-material-report',
   },
 ];
 
@@ -338,7 +293,7 @@ const onHomeSearchClick = () => {
     },
   });
 };
-/** 报表中心：产品固定 5 个前端入口，不再由后端授权树动态生成。 */
+/** 报表中心：固定 5 大类入口，二级为静态菜单 ∩ 授权。 */
 const reportList = ref(mapHomeReportItems());
 const workTabs = ref([
   {
