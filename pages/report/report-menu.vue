@@ -47,15 +47,29 @@
 
     <scroll-view v-else scroll-y class="report-scroll" :class="{ 'report-scroll--breadcrumb': navList.length > 0 }">
       <view class="report-list">
-        <view v-for="item in list" :key="item.key" class="report-row" hover-class="report-row--hover"
-          @click="clickNext(item)">
+        <view
+          v-for="item in list"
+          :key="item.key"
+          class="report-row"
+          hover-class="report-row--hover"
+          @click="clickNext(item)"
+        >
           <view class="report-row-icon" :class="{ 'report-row-icon--leaf': !hasChildren(item) }">
-            <u-icon :name="hasChildren(item) ? 'folder' : 'file-text'"
-              :color="hasChildren(item) ? '#1677ff' : '#00a37a'" size="22"></u-icon>
+            <u-icon
+              :name="hasChildren(item) ? 'folder' : 'file-text'"
+              :color="hasChildren(item) ? '#1677ff' : '#00a37a'"
+              size="22"
+            ></u-icon>
           </view>
           <view class="report-row-body">
             <text class="report-row-title">{{ item.name }}</text>
-            <text class="report-row-subtitle">{{ hasChildren(item) ? t('system.reportMenuChildrenCount', { count: item.children.length }) : t('system.reportMenuOpenReport') }}</text>
+            <text class="report-row-subtitle">
+              {{
+                hasChildren(item)
+                  ? t('system.reportMenuChildrenCount', { count: item.children.length })
+                  : t('system.reportMenuOpenReport')
+              }}
+            </text>
           </view>
           <u-icon name="arrow-right" color="#9aa8c7" size="18"></u-icon>
         </view>
@@ -67,40 +81,24 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useConfigStore } from '@/stores/config';
 import { userInfoStore } from '@/stores/user';
+import {
+  REPORT_NATIVE_MENU_MODULES,
+  buildAuthorizedMenuIndex,
+  filterReportNativeChildren,
+  mapNativeChildrenToRows,
+} from './utils/report-native-menu.js';
 
-const { t, te } = useI18n();
-const configStore = useConfigStore();
+const { t } = useI18n();
 const userStore = userInfoStore();
-
-const REPORT_MENU_CONFIG = {
-  productionRecordReport: {
-    titleKey: 'system.reportMenuProductionRecord',
-    rootMenuNoList: ['生产记录报表'],
-  },
-  electricityReport: {
-    titleKey: 'system.reportMenuElectricity',
-    rootMenuNoList: ['electricityReport'],
-  },
-  patrolReport: {
-    titleKey: 'system.reportMenuPatrol',
-    rootMenuNoList: ['patrolReport'],
-  },
-  qualityReport: {
-    titleKey: 'system.reportMenuQuality',
-    rootMenuNoList: ['qualityReport'],
-  },
-};
 
 const originalList = ref([]);
 const list = ref([]);
 const navList = ref([]);
 const loading = ref(false);
-const pageKey = ref('productionRecordReport');
-const pageTitleKey = ref(REPORT_MENU_CONFIG.productionRecordReport.titleKey);
+const pageKey = ref('productionReport');
+const pageTitleKey = ref(REPORT_NATIVE_MENU_MODULES.productionReport.titleKey);
 const pageTitleText = ref('');
-const rootMenuNoList = ref([...REPORT_MENU_CONFIG.productionRecordReport.rootMenuNoList]);
 
 const userInfo = computed(() => userStore.userInfo || {});
 const pageTitle = computed(() => pageTitleText.value || t(pageTitleKey.value));
@@ -122,12 +120,6 @@ const pickFirst = (source, paths) => {
   }
   return '';
 };
-
-const resolveOrgId = () =>
-  pickFirst(userInfo.value, ['currentOrgId', 'orgId', 'orgUnit.id', 'orgUnit.orgId']);
-
-const resolveUserId = () =>
-  pickFirst(userInfo.value, ['accountId', 'id', 'userId', 'accountMainId', 'mainAccountId']);
 
 const normalizeApiRows = result => {
   if (Array.isArray(result)) return result;
@@ -165,68 +157,6 @@ const flattenMenus = rows => {
   return result;
 };
 
-const normalizeMenuName = item => {
-  const key = String(item?.internationalKey || '').trim();
-  if (key && te(key)) {
-    const translated = t(key);
-    if (translated && translated !== key) return translated;
-  }
-  const menuNo = String(item?.menuNo || '').trim();
-  if (menuNo) {
-    const fallbackKey = `menu.${menuNo}`;
-    if (te(fallbackKey)) {
-      const translated = t(fallbackKey);
-      if (translated && translated !== fallbackKey) return translated;
-    }
-  }
-  return String(item?.menuName || item?.shortName || item?.menuNo || '').trim();
-};
-
-const isVisibleMenu = item => {
-  const menuNo = String(item?.menuNo || '').trim();
-  const menuType = String(item?.menuType || '').trim();
-  return menuNo && item?.isValid !== false && menuType !== 'ANNIU';
-};
-
-const sortAuthorizedMenus = rows => {
-  const source = flattenMenus(rows)
-    .filter(isVisibleMenu)
-    .map(item => ({ ...item }));
-  source.sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-  return source;
-};
-
-const findDataByParent = (rows, parentNo) =>
-  rows
-    .filter(item => String(item?.parentNo || '') === parentNo)
-    .map(item => {
-      const children = findDataByParent(rows, String(item.menuNo || ''));
-      return {
-        ...item,
-        key: String(item.id ?? item.menuNo),
-        name: normalizeMenuName(item),
-        children,
-      };
-    });
-
-const findMatchedRoot = rows =>
-  rows.find(item => {
-    const menuNo = String(item?.menuNo || '');
-    const menuName = String(item?.menuName || '');
-    return rootMenuNoList.value.some(rootMenuNo => menuNo === rootMenuNo || menuName === rootMenuNo);
-  });
-
-const buildReportTree = rows => {
-  const sortedRows = sortAuthorizedMenus(rows);
-  for (const rootMenuNo of rootMenuNoList.value) {
-    const directChildren = findDataByParent(sortedRows, rootMenuNo);
-    if (directChildren.length > 0) return directChildren;
-  }
-
-  const root = findMatchedRoot(sortedRows);
-  return root ? findDataByParent(sortedRows, String(root.menuNo || '')) : [];
-};
-
 const hasChildren = item => Array.isArray(item?.children) && item.children.length > 0;
 
 const backToRoot = () => {
@@ -241,41 +171,14 @@ const onBreadcrumbClick = index => {
   list.value = nextNav[index]?.children || originalList.value;
 };
 
-const appendUrlParams = (url, params) => {
-  const query = Object.entries(params)
-    .filter(([, value]) => value !== null && value !== undefined && value !== '')
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-    .join('&');
-  if (!query) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}${query}`;
-};
-
-const getApiBase = () => {
-  const base = configStore.getRequestBaseUrl?.() || configStore.fullBaseUrl || '';
-  return String(base || '').replace(/\/$/, '');
-};
-
-const buildReportUrl = item => {
-  const href = String(item?.menuHref || '').trim();
-  if (!href) return '';
-  const url = /^https?:\/\//i.test(href)
-    ? href
-    : `${getApiBase()}${href.startsWith('/') ? '' : '/'}${href}`;
-  return appendUrlParams(url, {
-    oid: resolveOrgId(),
-    aid: resolveUserId(),
-  });
-};
-
-const openReportFrame = item => {
-  const url = buildReportUrl(item);
-  if (!url) {
-    uni.showToast({ title: t('system.reportMenuNoUrl'), icon: 'none' });
+/** 叶子：有 nativePath 进原生页，否则提示开发中（文案不国际化） */
+const openNativeReport = item => {
+  const path = String(item?.nativePath || '').trim();
+  if (path) {
+    uni.navigateTo({ url: path });
     return;
   }
-  uni.navigateTo({
-    url: `/pages/common/landscapeIframePage?title=${encodeURIComponent(item.name || t('system.reportMenuFallbackTitle'))}&url=${encodeURIComponent(url)}&showBall=false`,
-  });
+  uni.showToast({ title: '页面开发中', icon: 'none' });
 };
 
 const clickNext = item => {
@@ -284,17 +187,28 @@ const clickNext = item => {
     list.value = item.children;
     return;
   }
-  openReportFrame(item);
+  openNativeReport(item);
 };
 
 const loadMenus = async () => {
   if (loading.value) return;
   loading.value = true;
   try {
-    const res = await uni.$API.report.getAuthorizedMenus();
-    const tree = buildReportTree(res);
-    originalList.value = tree;
-    list.value = tree;
+    const moduleConf = REPORT_NATIVE_MENU_MODULES[pageKey.value];
+    const staticChildren = moduleConf?.children || [];
+
+    let authIndex = { menuNoSet: new Set(), nameSet: new Set() };
+    try {
+      const res = await uni.$API.report.getAuthorizedMenus();
+      authIndex = buildAuthorizedMenuIndex(flattenMenus(res));
+    } catch (e) {
+      console.warn('[report-menu] getAuthorizedMenus failed, show static menu', e);
+    }
+
+    const visible = filterReportNativeChildren(staticChildren, authIndex);
+    const rows = mapNativeChildrenToRows(visible);
+    originalList.value = rows;
+    list.value = rows;
     navList.value = [];
   } catch (e) {
     console.warn('load reports failed', e);
@@ -318,14 +232,14 @@ const goBack = () => {
 const initPageOptions = options => {
   const key = decodeURIComponent(options?.key || '').trim();
   const rootMenuNo = decodeURIComponent(options?.rootMenuNo || '').trim();
-  const config = REPORT_MENU_CONFIG[rootMenuNo] || REPORT_MENU_CONFIG[key] || null;
+  const moduleKey = rootMenuNo || key;
+  const config = REPORT_NATIVE_MENU_MODULES[moduleKey] || null;
 
-  pageKey.value = key || rootMenuNo || pageKey.value;
+  pageKey.value = moduleKey || pageKey.value;
   pageTitleText.value = decodeURIComponent(options?.title || '').trim();
-  pageTitleKey.value = config?.titleKey || pageTitleKey.value;
-  rootMenuNoList.value = config?.rootMenuNoList
-    ? [...config.rootMenuNoList]
-    : [rootMenuNo || pageKey.value].filter(Boolean);
+  if (config?.titleKey) {
+    pageTitleKey.value = config.titleKey;
+  }
 };
 
 onLoad(options => {
