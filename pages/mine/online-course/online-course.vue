@@ -305,19 +305,32 @@ onMounted(() => {
 });
 
 const toggleFavorite = async (item) => {
-  const { accountId } = userStore.userInfo || {};
-  if (!accountId) return;
+  // 与 start-learn / 归档 userId 对齐，避免仅有 id 时静默失败
+  const accountId =
+    userStore.userInfo?.accountId ||
+    userStore.userInfo?.userId ||
+    userStore.userInfo?.id ||
+    '';
+  if (!accountId) {
+    uni.showToast({ title: t('onlineCourse.operationFail'), icon: 'none' });
+    return;
+  }
   try {
     if (item.isFavor) {
-      const res = await API.onlineCourse.deleteTrainCourseFavors({ courseId: item.id, accountId });
-      if (res.status === 'success') item.isFavor = false;
+      const res = await API.onlineCourse.deleteTrainCourseFavors({
+        courseId: item.id,
+        accountId,
+      });
+      if (res.status !== 'success') throw new Error('deFavor failed');
+      item.isFavor = false;
     } else {
       const res = await API.onlineCourse.createTrainCourseFavors({
         courseId: item.id,
-        orgId: item.orgId,
+        orgId: item.orgId || orgId.value,
         accountId,
       });
-      if (res.status === 'success') item.isFavor = true;
+      if (res.status !== 'success') throw new Error('create favor failed');
+      item.isFavor = true;
     }
   } catch {
     uni.showToast({ title: t('onlineCourse.operationFail'), icon: 'none' });

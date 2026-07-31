@@ -235,6 +235,20 @@ function openKkfilePreview(kkUrl, title) {
   window.open(kkUrl, '_blank');
   // #endif
   // #ifndef H5
+  openKkfilePreviewInApp(kkUrl, title);
+  // #endif
+}
+
+/** 应用内打开 kkfile（H5 iframe / App web-view），用于学习页等需返回后继续业务的场景 */
+export function openKkfilePreviewInApp(kkUrl, title) {
+  if (!kkUrl) {
+    const failMsg = resolveAttachmentMessage(
+      'common.attachmentOpenFail',
+      '无法打开附件'
+    );
+    uni.showToast({ title: failMsg, icon: 'none' });
+    return;
+  }
   uni.setStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY, {
     title: title || '',
     url: kkUrl,
@@ -250,7 +264,38 @@ function openKkfilePreview(kkUrl, title) {
       uni.showToast({ title: failMsg, icon: 'none' });
     },
   });
-  // #endif
+}
+
+/**
+ * 文档类附件应用内预览（对齐归档 filepreview → kkfile/onlinePreview）
+ * @param {{ no: string, name?: string, title?: string }} options
+ */
+export function previewOssDocumentInApp({ no, name, title }) {
+  const failMsg = resolveAttachmentMessage(
+    'common.attachmentOpenFail',
+    '无法打开附件'
+  );
+  const unsupportedMsg = resolveAttachmentMessage(
+    'common.attachmentPreviewUnsupported',
+    '暂不支持预览'
+  );
+  if (!no) {
+    uni.showToast({ title: failMsg, icon: 'none' });
+    return false;
+  }
+  const fileName = name || '';
+  if (!canPreviewOssFile(fileName)) {
+    uni.showToast({ title: unsupportedMsg, icon: 'none' });
+    return false;
+  }
+  const kkUrl = buildKkfileDocumentPreviewUrl(no, fileName);
+  if (!kkUrl) {
+    // 常见于未配置绝对 fullBaseUrl：kkfile 拉文件需要 http(s) 源地址
+    uni.showToast({ title: failMsg, icon: 'none' });
+    return false;
+  }
+  openKkfilePreviewInApp(kkUrl, title || fileName);
+  return true;
 }
 
 /** 旧版 HorbigVideo：独立视频页，src 为 previewAtt(no) */

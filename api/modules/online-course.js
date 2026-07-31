@@ -48,8 +48,11 @@ export const timingUpdateStudy = async (payload) =>
 // 收藏
 export const createTrainCourseFavors = async (params) => await POST(`${FAVOR}/create`, params);
 
-// 取消收藏
-export const deleteTrainCourseFavors = async (params) => await POST(`${FAVOR}/deFavor`, params);
+// 取消收藏（对齐归档 / 文档：GET + query courseId、accountId）
+export const deleteTrainCourseFavors = async (params = {}) => {
+  const { courseId, accountId } = params;
+  return await GET(`${FAVOR}/deFavor`, { courseId, accountId });
+};
 
 // 线上课程学习签名
 export const updateSignatureForCourse = async (traineeRelId, signatureAtt) =>

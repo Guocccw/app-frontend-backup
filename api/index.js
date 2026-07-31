@@ -24,6 +24,8 @@ import * as productionMonitor from './modules/production-monitor';
 import * as report from './modules/report';
 import * as maintenance from './modules/maintenance';
 import * as hiddenDanger from './modules/hidden-danger';
+import * as illegalRegistration from './modules/illegal-registration';
+import * as hazardGovernance from './modules/hazard-governance';
 import * as repair from './modules/repair';
 import * as deviceAlarm from './modules/device-alarm';
 import * as deviceLedger from './modules/device-ledger';
@@ -51,6 +53,8 @@ export const API = {
   report,
   maintenance,
   hiddenDanger,
+  illegalRegistration,
+  hazardGovernance,
   repair,
   deviceAlarm,
   deviceLedger,

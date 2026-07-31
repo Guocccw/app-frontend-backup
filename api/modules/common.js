@@ -60,3 +60,7 @@ export const getNewDeptTree = async (orgId) =>
 /** 委外供应商列表（外部服务单位选择） */
 export const getSuppliers = async (payload) =>
   await POST('/leapower-user/w/suppliers', payload);
+
+/** 组织区域树（发生区域，与旧版 areaTreeByOrg 一致） */
+export const getAreaTreeByOrg = async (orgId) =>
+  await GET(`/leapower-user/w/area/${orgId}/areaTreeByOrg`);

@@ -60,6 +60,7 @@
   "cockpit.qualityProcessOutgoing": "出厂",
   "cockpit.qualityStatusAttention": "关注",
   "cockpit.qualityAnomalyRawMaterial": "原料异常",
+  "cockpit.qualityAnomalyCount": "{count}项",
   "cockpit.qualityAnomalySummary": "{label} {count}项",
   "cockpit.qualityRateIncoming": "进厂合格率",
   "cockpit.qualityRateOutgoing": "出厂合格率",
