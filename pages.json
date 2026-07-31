@@ -66,7 +66,6 @@
         "navigationBarTitleText": "更换密码"
       }
     },
-
     {
       "path": "pages/login/server-config",
       "style": {
@@ -212,7 +211,6 @@
         "disableScroll": true
       }
     },
-
     {
       "path": "pages/energy/energy-overview",
       "style": {}
@@ -456,6 +454,20 @@
       "path": "pages/report/raw-material-report",
       "style": {
         "navigationBarTitleText": "生料工序生产报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/report/clinker-report",
+      "style": {
+        "navigationBarTitleText": "熟料工序生产报表",
+        "navigationStyle": "default"
+      }
+    },
+    {
+      "path": "pages/report/cement-report",
+      "style": {
+        "navigationBarTitleText": "水泥工序生产报表",
         "navigationStyle": "default"
       }
     },

@@ -101,6 +101,18 @@ const FIXED_HOME_REPORT_LIST = [
     reportTitleKey: 'system.reportModuleQuality',
     rootMenuNo: 'qualityReport',
   },
+  {
+  key: 'clinker-report',
+  labelKey: 'system.homeReportClinker',
+  icon: '/static/image/home-report/report-5.png',  // 先复用，有图再换
+  nativePath: '/pages/report/clinker-report',
+},
+{
+  key: 'cement-report',
+  labelKey: 'system.homeReportCement',
+  icon: '/static/image/home-report/report-5.png',
+  nativePath: '/pages/report/cement-report',
+},
 ];
 
 const mapHomeReportItems = () =>

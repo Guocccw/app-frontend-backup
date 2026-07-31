@@ -14,6 +14,65 @@
 
 import { buildReportPresetRange } from './report-date-range.js';
 
+/**
+ * 根据 searchConfig 生成初始查询对象（包括默认值）
+ * @param {object} config
+ * @returns {Record<string, string>}
+ */
+//buildStateFromConfig 函数里面写死判断这三个字段
+// 自动打包工具 输入父组件的config配置规则，输出一个干净的初始筛选条件对象，直接给草稿本draftQuery用。
+// 这个其实就是读取下面的规则配置，自动组装成后端能直接接收的查询对象，在report-search内部调用了
+// 输入：前端自定义 UI 配置规则
+// 输出：前后端约定好 key 名的查询参数
+export function buildStateFromConfig(config = {}) {
+  console.log('config',config)
+  const state = {};
+
+  // 处理 datePicker（单日日期）
+  if (config.datePicker?.key) {
+    const preset = config.datePicker.default;
+    // 单日：preset 展开后起止相同，取 start
+    state[config.datePicker.key] = preset
+      ? buildReportPresetRange(preset).start
+      : '';
+  }
+
+  //处理 dateRange（起止时间区间，最重要）
+  if (config.dateRange) {
+    const { startKey, endKey, default: preset } = config.dateRange;
+    if (preset) {
+      const range = buildReportPresetRange(preset);
+      state[startKey] = range.start;
+      state[endKey] = range.end;
+    } else {
+      state[startKey] = '';
+      state[endKey] = '';
+    }
+  }
+
+  //处理 grain 时间粒度（小时 / 天）
+  if (config.grain?.key) {
+    state[config.grain.key] = config.grain.default ?? 'day';
+  }
+
+  // 仅 chip 初始高亮，不改写起止；点快捷仍走 selectPreset
+  //处理 presets 快捷标记
+  if (config.presets?.key) {
+    state[config.presets.key] = config.presets.default ?? '';
+  }
+
+  return state;
+}
+
+//经过 buildStateFromConfig 翻译后（直接丢给后端接口）
+// {
+//   startDate: "2026-07-29",
+//   endDate: "2026-07-29",
+//   timeGrain: "hour",
+//   datePreset: ""
+// }
+
+
 /** Demo：粒度 + 区间 + 快捷预设（正式页按需裁剪） */
 export const INSPECTION_REPORT_SEARCH_CONFIG = {
   // datePicker: {
@@ -95,37 +154,6 @@ export const PEAK_VALLEY_ELECTRICITY_SEARCH_CONFIG = {
 export function buildStateFromConfig(config = {}) {
   const state = {};
 
-  if (config.datePicker?.key) {
-    const preset = config.datePicker.default;
-    // 单日：preset 展开后起止相同，取 start
-    state[config.datePicker.key] = preset
-      ? buildReportPresetRange(preset).start
-      : '';
-  }
-
-  if (config.dateRange) {
-    const { startKey, endKey, default: preset } = config.dateRange;
-    if (preset) {
-      const range = buildReportPresetRange(preset);
-      state[startKey] = range.start;
-      state[endKey] = range.end;
-    } else {
-      state[startKey] = '';
-      state[endKey] = '';
-    }
-  }
-
-  if (config.grain?.key) {
-    state[config.grain.key] = config.grain.default ?? 'day';
-  }
-
-  // 仅 chip 初始高亮，不改写起止；点快捷仍走 selectPreset
-  if (config.presets?.key) {
-    state[config.presets.key] = config.presets.default ?? '';
-  }
-
-  return state;
-}
 
 export const RAW_MATERIAL_SEARCH_CONFIG = {
   // 粒度：字段名grain前端自己约定的固定KEY不是后端给的，默认hour按小时
@@ -168,4 +196,16 @@ export const CLINKER_SEARCH_CONFIG = {
   },
   presets: { key: 'datePreset', default: '' },
   
+};
+
+//这个用来传输给report-search，report-search :config=CEMENT_SEARCH_CONFIG接收
+//这个属于前端配置规则，所以需要上面的buildStateFromConfig这个说明书把他翻译成后端借口约定好格式的请求参数对象
+export const CEMENT_SEARCH_CONFIG = {
+  grain: { key: 'timeGrain', default: 'hour' },
+  dateRange: {
+    startKey: 'startDate',
+    endKey: 'endDate',
+    default: 'today',   // ✅ 用 preset：today / week / pastWeek 等
+  },
+  presets: { key: 'datePreset', default: '' },
 };
