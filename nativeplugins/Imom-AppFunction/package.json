@@ -1,0 +1,29 @@
+{
+  "name": "Imom-AppFunction",
+  "id": "Imom-AppFunction",
+  "version": "1.0.0",
+  "description": "巡检测温/测振/热成像 getAppFunction 桥接",
+  "_dp_type": "nativeplugin",
+  "_dp_nativeplugin": {
+    "android": {
+      "plugins": [
+        {
+          "type": "module",
+          "name": "Imom-AppFunction",
+          "class": "com.imom.appfunction.ImomAppFunctionModule"
+        }
+      ],
+      "integrateType": "aar",
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
+      "abis": [
+        "armeabi-v7a",
+        "arm64-v8a"
+      ]
+    }
+  }
+}

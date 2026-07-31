@@ -1,48 +1,104 @@
 <template>
-  <view class="device-alarm-page" :class="{ 'device-alarm-page--batch': isEditMode }">
+  <view
+    class="device-alarm-page"
+    :class="{ 'device-alarm-page--batch': isEditMode }"
+  >
     <view class="alarm-header" />
-    <custom-nav-bar :title="$t('device.alarmTitle')" :show-back="true" bg-color="transparent"
-      tint-color="#111111" :blur="false" title-align="left" body-padding-left="24rpx" body-padding-right="24rpx">
+    <custom-nav-bar
+      :title="$t('device.alarmTitle')"
+      :show-back="true"
+      bg-color="transparent"
+      tint-color="#111111"
+      :blur="false"
+      title-align="left"
+      body-padding-left="24rpx"
+      body-padding-right="24rpx"
+    >
       <template #center>
         <text class="alarm-nav-title">{{ $t('device.alarmTitle') }}</text>
       </template>
       <template #right>
-        <view class="alarm-nav-select" :class="{ 'alarm-nav-select--disabled': isEditMode }"
-          hover-class="alarm-nav-select--hover" :hover-stay-time="100" @click="openObjectSelector">
-          <image class="alarm-nav-select__icon" src="/static/image/device-alarm/search.png" mode="aspectFit" />
+        <view
+          class="alarm-nav-select"
+          :class="{ 'alarm-nav-select--disabled': isEditMode }"
+          hover-class="alarm-nav-select--hover"
+          :hover-stay-time="100"
+          @click="openObjectSelector"
+        >
+          <image
+            class="alarm-nav-select__icon"
+            src="/static/image/device-alarm/search.png"
+            mode="aspectFit"
+          />
           <text class="alarm-nav-select__text">
             {{ query.search_value || $t('common.selectObject') }}
           </text>
         </view>
       </template>
     </custom-nav-bar>
-    <DeviceAlarmStatsCard :stats="stats" @status-click="openHealthStatusDetail" />
+    <DeviceAlarmStatsCard
+      :stats="stats"
+      @status-click="openHealthStatusDetail"
+    />
 
     <view class="alarm-content">
-      <DeviceAlarmFilterPanel :date-text="dateSelectionText" :level-text="levelText"
-        :include-children="query.includeChildren" :status-text="statusText" :is-edit-mode="isEditMode"
-        @select-date="openDateRangePicker" @select-level="openLevelPicker" @select-status="openStatusPicker"
-        @toggle-children="toggleIncludeChildren" />
+      <DeviceAlarmFilterPanel
+        :date-text="dateSelectionText"
+        :level-text="levelText"
+        :include-children="query.includeChildren"
+        :status-text="statusText"
+        :is-edit-mode="isEditMode"
+        @select-date="openDateRangePicker"
+        @select-level="openLevelPicker"
+        @select-status="openStatusPicker"
+        @toggle-children="toggleIncludeChildren"
+      />
 
       <view class="alarm-content__body">
-        <z-paging ref="pagingRef" v-model="rawAlarmList" class="alarm-content__scroll" :fixed="false" :auto="false"
-          :default-page-size="PAGE_SIZE" :refresher-enabled="!isEditMode"
-          :empty-view-text="$t('device.alarmEmpty')" @query="queryList">
-          <view v-if="listLoadError && !displayRows.length" class="alarm-content__empty">
-            <text class="alarm-content__error-text">{{ listErrorMessage ||
-              $t('device.alarmLoadFail')
-              }}</text>
-            <text class="alarm-content__retry" @click="reloadList">{{ $t('device.alarmRetry')
-              }}</text>
+        <z-paging
+          ref="pagingRef"
+          v-model="rawAlarmList"
+          class="alarm-content__scroll"
+          :fixed="false"
+          :auto="false"
+          :default-page-size="PAGE_SIZE"
+          :refresher-enabled="!isEditMode"
+          :empty-view-text="$t('device.alarmEmpty')"
+          @query="queryList"
+        >
+          <view
+            v-if="listLoadError && !displayRows.length"
+            class="alarm-content__empty"
+          >
+            <text class="alarm-content__error-text">{{
+              listErrorMessage || $t('device.alarmLoadFail')
+            }}</text>
+            <text class="alarm-content__retry" @click="reloadList">{{
+              $t('device.alarmRetry')
+            }}</text>
           </view>
 
-          <view v-for="item in visibleDisplayRows" :key="item.id" class="alarm-content__group">
-            <view v-if="item.showObjectTitle" class="alarm-content__object-title"
-              hover-class="alarm-content__object-title--hover" :hover-stay-time="100"
-              @click="toggleObjectCollapse(item.objectId)">
-              <text class="alarm-content__object-name">{{ item.objectTitle }}</text>
-              <view class="alarm-content__object-toggle"
-                :class="{ 'alarm-content__object-toggle--collapsed': item.collapsed }">
+          <view
+            v-for="item in visibleDisplayRows"
+            :key="item.id"
+            class="alarm-content__group"
+          >
+            <view
+              v-if="item.showObjectTitle"
+              class="alarm-content__object-title"
+              hover-class="alarm-content__object-title--hover"
+              :hover-stay-time="100"
+              @click="toggleObjectCollapse(item.objectId)"
+            >
+              <text class="alarm-content__object-name">{{
+                item.objectTitle
+              }}</text>
+              <view
+                class="alarm-content__object-toggle"
+                :class="{
+                  'alarm-content__object-toggle--collapsed': item.collapsed,
+                }"
+              >
                 <image
                   class="alarm-content__object-toggle-icon"
                   src="/static/image/device-alarm/down-circle.png"
@@ -50,30 +106,64 @@
                 />
               </view>
             </view>
-            <view v-if="!item.collapsed" class="alarm-content__row alarm-content__row--editable">
-              <view class="alarm-content__selector" hover-class="alarm-content__selector--hover" :hover-stay-time="100"
-                @click.stop="toggleAlarmSelection(item)">
-                <view class="alarm-content__checkbox-round"
-                  :class="{ 'alarm-content__checkbox-round--on': isSelected(item.id) }">
-                  <u-icon v-if="isSelected(item.id)" name="checkmark" size="20rpx" color="#ffffff" />
+            <view
+              v-if="!item.collapsed"
+              class="alarm-content__row alarm-content__row--editable"
+            >
+              <view
+                class="alarm-content__selector"
+                hover-class="alarm-content__selector--hover"
+                :hover-stay-time="100"
+                @click.stop="toggleAlarmSelection(item)"
+              >
+                <view
+                  class="alarm-content__checkbox-round"
+                  :class="{
+                    'alarm-content__checkbox-round--on': isSelected(item.id),
+                  }"
+                >
+                  <u-icon
+                    v-if="isSelected(item.id)"
+                    name="checkmark"
+                    size="20rpx"
+                    color="#ffffff"
+                  />
                 </view>
               </view>
-              <DeviceAlarmListCard class="alarm-content__card" :item="item" :is-edit-mode="isEditMode"
-                :selected="isSelected(item.id)" :processable="canProcessAlarm(item)" @card-click="handleAlarmItemClick"
-                @process="processAlarm" />
+              <DeviceAlarmListCard
+                class="alarm-content__card"
+                :item="item"
+                :is-edit-mode="isEditMode"
+                :selected="isSelected(item.id)"
+                :processable="canProcessAlarm(item)"
+                @card-click="handleAlarmItemClick"
+                @process="processAlarm"
+              />
             </view>
           </view>
         </z-paging>
       </view>
     </view>
 
-    <DeviceAlarmBatchFooter :selected-count="selectedCount" :all-selected="allProcessableSelected"
-      @select-all="toggleSelectAll" @confirm="batchProcess" />
+    <DeviceAlarmBatchFooter
+      :selected-count="selectedCount"
+      :all-selected="allProcessableSelected"
+      @select-all="toggleSelectAll"
+      @confirm="batchProcess"
+    />
 
-    <app-date-single-picker v-model:show="showDatePicker" :title="$t('device.alarmSelectDate')"
-      :type="dateSelection.type" :allowed-types="['year', 'month', 'day']"
-      :model-value="dateSelection.date" value-type="string" format="YYYY-MM-DD"
-      min-date="2020-01-01" :max-date="datePickerMaxDate" @confirm="confirmDateSelection" />
+    <app-date-single-picker
+      v-model:show="showDatePicker"
+      :title="$t('device.alarmSelectDate')"
+      :type="dateSelection.type"
+      :allowed-types="['year', 'month', 'day']"
+      :model-value="dateSelection.date"
+      value-type="string"
+      format="YYYY-MM-DD"
+      min-date="2020-01-01"
+      :max-date="datePickerMaxDate"
+      @confirm="confirmDateSelection"
+    />
   </view>
 </template>
 
@@ -92,7 +182,10 @@ import DeviceAlarmBatchFooter from './components/DeviceAlarmBatchFooter.vue';
 import DeviceAlarmFilterPanel from './components/DeviceAlarmFilterPanel.vue';
 import DeviceAlarmListCard from './components/DeviceAlarmListCard.vue';
 import DeviceAlarmStatsCard from './components/DeviceAlarmStatsCard.vue';
-import { resolveAlarmSourceLabel, normalizeAlarmSourceCode } from './utils/alarmSource.js';
+import {
+  resolveAlarmSourceLabel,
+  normalizeAlarmSourceCode,
+} from './utils/alarmSource.js';
 import { STAT_ALARM_LIST_CONTEXT_KEY } from '@/pages/stat-analysis/composables/use-stat-query.js';
 const { t } = useI18n();
 
@@ -189,36 +282,85 @@ const query = reactive({
 
 const createDefaultDateSelection = (baseDate = new Date()) => ({
   type: 'month',
-  date: formatDateValue(new Date(baseDate.getFullYear(), baseDate.getMonth(), 1), 'YYYY-MM-DD'),
+  date: formatDateValue(
+    new Date(baseDate.getFullYear(), baseDate.getMonth(), 1),
+    'YYYY-MM-DD'
+  ),
 });
 const dateSelection = ref(createDefaultDateSelection());
 
-const dateSelectionText = computed(() => formatDateByType(dateSelection.value.date, dateSelection.value.type));
-const datePickerMaxDate = computed(() => formatDateValue(new Date(), 'YYYY-MM-DD'));
-const levelText = computed(() => levelOptions.find(item => item.key === query.level)?.label || t('device.alarmLevel'));
+const dateSelectionText = computed(() =>
+  formatDateByType(dateSelection.value.date, dateSelection.value.type)
+);
+const datePickerMaxDate = computed(() =>
+  formatDateValue(new Date(), 'YYYY-MM-DD')
+);
+const levelText = computed(
+  () =>
+    levelOptions.find(item => item.key === query.level)?.label ||
+    t('device.alarmLevel')
+);
 const statusText = computed(() => {
-  if (query.status === 'ALL') return t('device.alarm.deviceAlarmDeviceAlarm.statusFilter');
-  return statusTabs.find(item => item.key === query.status)?.label || t('common.normal');
+  if (query.status === 'ALL')
+    return t('device.alarm.deviceAlarmDeviceAlarm.statusFilter');
+  return (
+    statusTabs.find(item => item.key === query.status)?.label ||
+    t('common.normal')
+  );
 });
-const selectedCount = computed(() => Object.keys(selectedAlarmMap.value).length);
-const processableRows = computed(() => displayRows.value.filter(canProcessAlarm));
-const allProcessableSelected = computed(() => processableRows.value.length > 0 && processableRows.value.every(item => isSelected(item.id)));
+const selectedCount = computed(
+  () => Object.keys(selectedAlarmMap.value).length
+);
+const processableRows = computed(() =>
+  displayRows.value.filter(canProcessAlarm)
+);
+const allProcessableSelected = computed(
+  () =>
+    processableRows.value.length > 0 &&
+    processableRows.value.every(item => isSelected(item.id))
+);
 
 const stats = computed(() => {
   const summary = healthStats.value;
   return {
     monitorCount: summary.total,
     items: [
-      { key: 'alarm', label: t('device.taskStatTabAlarm'), value: summary.alarm, color: '#ff5555', status: 'ALARM' },
-      { key: 'warning', label: t('device.alarmWarning'), value: summary.warning, color: '#ff7a1a', status: 'WARNING' },
-      { key: 'normal', label: t('common.normal'), value: summary.normal, color: '#333333', status: 'NORMAL' },
-      { key: 'stop', label: t('device.alarmShutdown'), value: summary.stop, color: '#333333', status: 'STOP' },
+      {
+        key: 'alarm',
+        label: t('device.taskStatTabAlarm'),
+        value: summary.alarm,
+        color: '#ff5555',
+        status: 'ALARM',
+      },
+      {
+        key: 'warning',
+        label: t('device.alarmWarning'),
+        value: summary.warning,
+        color: '#ff7a1a',
+        status: 'WARNING',
+      },
+      {
+        key: 'normal',
+        label: t('common.normal'),
+        value: summary.normal,
+        color: '#333333',
+        status: 'NORMAL',
+      },
+      {
+        key: 'stop',
+        label: t('device.alarmShutdown'),
+        value: summary.stop,
+        color: '#333333',
+        status: 'STOP',
+      },
     ],
   };
 });
 
 const displayRows = computed(() => {
-  const rows = rawAlarmList.value.filter(item => query.level === 'all' || item.levelKey === query.level);
+  const rows = rawAlarmList.value.filter(
+    item => query.level === 'all' || item.levelKey === query.level
+  );
   return rows.map((item, index) => {
     const prevItem = rows[index - 1];
     return {
@@ -228,7 +370,9 @@ const displayRows = computed(() => {
     };
   });
 });
-const visibleDisplayRows = computed(() => displayRows.value.filter(item => item.showObjectTitle || !item.collapsed));
+const visibleDisplayRows = computed(() =>
+  displayRows.value.filter(item => item.showObjectTitle || !item.collapsed)
+);
 
 let requestSeq = 0;
 
@@ -266,7 +410,9 @@ function openHealthStatusDetail(item) {
     nodeName: query.search_obj.name || '',
   };
   const queryString = Object.entries(params)
-    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .filter(
+      ([, value]) => value !== undefined && value !== null && value !== ''
+    )
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&');
   uni.navigateTo({
@@ -311,7 +457,9 @@ function consumeObjectSelection() {
 }
 
 function normalizeObjectNodeType(value) {
-  const text = String(value || '').trim().toUpperCase();
+  const text = String(value || '')
+    .trim()
+    .toUpperCase();
   return ['ORG', 'AREA', 'EQT'].includes(text) ? text : DEFAULT_NODE_TYPE;
 }
 
@@ -393,8 +541,10 @@ function normalizeBatchKey(value) {
 }
 
 function isSameBatchScope(first, item) {
-  return resolveBatchSourceKey(first) === resolveBatchSourceKey(item)
-    && resolveBatchObjectKey(first) === resolveBatchObjectKey(item);
+  return (
+    resolveBatchSourceKey(first) === resolveBatchSourceKey(item) &&
+    resolveBatchObjectKey(first) === resolveBatchObjectKey(item)
+  );
 }
 
 function resolveBatchSourceKey(item) {
@@ -413,11 +563,17 @@ function toggleAlarmSelection(item) {
     return;
   }
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
+    uni.showToast({
+      title: t('device.alarmClosedCannotProcess'),
+      icon: 'none',
+    });
     return;
   }
   if (!canSelectForBatch(item)) {
-    uni.showToast({ title: t('device.alarmBatchSourceMismatch'), icon: 'none' });
+    uni.showToast({
+      title: t('device.alarmBatchSourceMismatch'),
+      icon: 'none',
+    });
     return;
   }
   selectedAlarmMap.value = {
@@ -469,7 +625,10 @@ function openAlarmDetail(item) {
 
 function processAlarm(item) {
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
+    uni.showToast({
+      title: t('device.alarmClosedCannotProcess'),
+      icon: 'none',
+    });
     return;
   }
   openAlarmProcess([item]);
@@ -480,9 +639,14 @@ function batchProcess() {
     uni.showToast({ title: t('device.alarmSelectFirst'), icon: 'none' });
     return;
   }
-  const processableItems = Object.values(selectedAlarmMap.value).filter(canProcessAlarm);
+  const processableItems = Object.values(selectedAlarmMap.value).filter(
+    canProcessAlarm
+  );
   if (!processableItems.length) {
-    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
+    uni.showToast({
+      title: t('device.alarmClosedCannotProcess'),
+      icon: 'none',
+    });
     return;
   }
   openAlarmProcess(processableItems);
@@ -495,7 +659,10 @@ function canProcessAlarm(item) {
 function openAlarmProcess(items = []) {
   const validItems = items.filter(item => item?.id);
   if (!validItems.length) {
-    uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
+    uni.showToast({
+      title: t('device.alarmProcessMissingEvent'),
+      icon: 'none',
+    });
     return;
   }
   uni.setStorageSync(PROCESS_STORAGE_KEY, {
@@ -534,7 +701,10 @@ async function queryList(pageNo, pageSize) {
 
   const reset = pageNo === 1;
   const targetPageNo = pageNo - 1;
-  const range = getPeriodRange(dateSelection.value.date, dateSelection.value.type);
+  const range = getPeriodRange(
+    dateSelection.value.date,
+    dateSelection.value.type
+  );
   const startDate = range.startTimestamp;
   const endDate = range.endTimestamp;
   const params = {
@@ -559,7 +729,10 @@ async function queryList(pageNo, pageSize) {
   try {
     const res = await API.deviceAlarm.getAlarmEventList(params);
     if (currentSeq !== requestSeq) return;
-    const pageRows = normalizeAlarmRows(extractAlarmRows(res), targetPageNo * pageSize);
+    const pageRows = normalizeAlarmRows(
+      extractAlarmRows(res),
+      targetPageNo * pageSize
+    );
     if (reset) {
       await loadHealthStatusStats(orgId);
     }
@@ -609,7 +782,8 @@ async function loadHealthStatusStats(orgId) {
 
 function normalizeHealthStatusStats(res) {
   const payload = parseJsonObject(res?.data ?? res);
-  const source = payload && typeof payload === 'object' ? payload.data || payload : {};
+  const source =
+    payload && typeof payload === 'object' ? payload.data || payload : {};
   return {
     total: toCountNumber(source.total),
     normal: toCountNumber(source.normal),
@@ -642,15 +816,23 @@ function normalizeAlarmRow(row, index) {
       'levelCode',
     ])
   );
-  const statusKey = normalizeStatusKey(pickFirst(row, ['status', 'processStatus', 'alarmStatus']));
-  const alarmSource = normalizeAlarmSourceCode(pickFirst(row, ['alarmSource', 'source', 'eventSource']));
+  const statusKey = normalizeStatusKey(
+    pickFirst(row, ['status', 'processStatus', 'alarmStatus'])
+  );
+  const alarmSource = normalizeAlarmSourceCode(
+    pickFirst(row, ['alarmSource', 'source', 'eventSource'])
+  );
   return {
     id: String(idSeed || `${objectMeta.id || 'alarm'}-${index}`),
     objectId: String(objectMeta.id || `unknown-object-${index}`),
-    batchObjectKey: String(objectMeta.batchId || objectMeta.id || `unknown-object-${index}`),
+    batchObjectKey: String(
+      objectMeta.batchId || objectMeta.id || `unknown-object-${index}`
+    ),
     objectCode: objectMeta.code,
     objectName: objectMeta.name,
-    objectTitle: objectMeta.code ? `${objectMeta.code} ${objectMeta.name || objectMeta.code}` : objectMeta.name,
+    objectTitle: objectMeta.code
+      ? `${objectMeta.code} ${objectMeta.name || objectMeta.code}`
+      : objectMeta.name,
     alarmSource,
     alarmSourceLabel: resolveAlarmSourceLabel(alarmSource, t),
     batchSourceKey: alarmSource,
@@ -659,10 +841,25 @@ function normalizeAlarmRow(row, index) {
     levelClass: levelMeta.className,
     levelIcon: levelMeta.icon,
     levelColor: levelMeta.color,
-    time: formatDateTime(pickFirst(row, ['alarmTime', 'eventTime', 'createdDate', 'insertTime'])),
-    duration: formatDuration(pickFirst(row, ['duration', 'alarmDuration', 'continueDuration', 'durationMs'])),
+    time: formatDateTime(
+      pickFirst(row, ['alarmTime', 'eventTime', 'createdDate', 'insertTime'])
+    ),
+    duration: formatDuration(
+      pickFirst(row, [
+        'duration',
+        'alarmDuration',
+        'continueDuration',
+        'durationMs',
+      ])
+    ),
     description: String(
-      pickFirst(row, ['description', 'alarmDesc', 'alarmContent', 'alarmReason', 'remark']) || '--'
+      pickFirst(row, [
+        'description',
+        'alarmDesc',
+        'alarmContent',
+        'alarmReason',
+        'remark',
+      ]) || '--'
     ),
     statusKey,
     statusLabel: STATUS_LABEL_MAP[statusKey] || STATUS_LABEL_MAP.PENDING,
@@ -728,25 +925,37 @@ function normalizeAlarmLevelCode(levelValue) {
   if (normalized && typeof normalized === 'object') {
     normalized = pickFirst(normalized, ['code', 'level', 'value', 'name']);
   }
-  const text = String(normalized || '').trim().toUpperCase();
+  const text = String(normalized || '')
+    .trim()
+    .toUpperCase();
   if (LEVEL_META_MAP[text]) return text;
-  if (text === '1' || text.includes('LEVEL1') || text.includes('一级')) return 'LEVEL1';
-  if (text === '2' || text.includes('LEVEL2') || text.includes('二级')) return 'LEVEL2';
-  if (text === '3' || text.includes('LEVEL3') || text.includes('三级')) return 'LEVEL3';
-  if (text === '4' || text.includes('LEVEL4') || text.includes('四级')) return 'LEVEL4';
+  if (text === '1' || text.includes('LEVEL1') || text.includes('一级'))
+    return 'LEVEL1';
+  if (text === '2' || text.includes('LEVEL2') || text.includes('二级'))
+    return 'LEVEL2';
+  if (text === '3' || text.includes('LEVEL3') || text.includes('三级'))
+    return 'LEVEL3';
+  if (text === '4' || text.includes('LEVEL4') || text.includes('四级'))
+    return 'LEVEL4';
   return 'LEVEL2';
 }
 
 function normalizeStatusKey(statusValue) {
   const value = String(statusValue || '').toUpperCase();
   if (value.includes('PROCESS')) return 'PROCESSING';
-  if (value.includes('COMPLETE') || value.includes('CLOSE') || value.includes('DONE')) return 'COMPLETED';
+  if (
+    value.includes('COMPLETE') ||
+    value.includes('CLOSE') ||
+    value.includes('DONE')
+  )
+    return 'COMPLETED';
   return 'PENDING';
 }
 
 function extractAlarmRows(res) {
   const payload = parseJsonObject(res?.data ?? res);
-  const source = payload?.data && typeof payload.data === 'object' ? payload.data : payload;
+  const source =
+    payload?.data && typeof payload.data === 'object' ? payload.data : payload;
   if (Array.isArray(source)) return source;
   if (!source || typeof source !== 'object') return [];
   if (Array.isArray(source.records)) return source.records;
@@ -760,18 +969,26 @@ function extractAlarmRows(res) {
 
 function hasNextPage(res, pageNo, pageSize, currentLength) {
   const payload = parseJsonObject(res?.data ?? res);
-  const source = payload?.data && typeof payload.data === 'object' ? payload.data : payload;
+  const source =
+    payload?.data && typeof payload.data === 'object' ? payload.data : payload;
   if (source && typeof source === 'object') {
     const totalPages = toFiniteNumber(
-      source.totalPages ?? source.pages ?? source.pageCount ?? source.pageable?.totalPages
+      source.totalPages ??
+        source.pages ??
+        source.pageCount ??
+        source.pageable?.totalPages
     );
     if (totalPages !== null) return pageNo < totalPages - 1;
     const total = toFiniteNumber(
-      source.total ?? source.totalElements ?? source.totalCount ?? source.pageable?.totalElements
+      source.total ??
+        source.totalElements ??
+        source.totalCount ??
+        source.pageable?.totalElements
     );
     if (total !== null) return (pageNo + 1) * pageSize < total;
     if (typeof source.last === 'boolean') return !source.last;
-    if (typeof source.pageable?.last === 'boolean') return !source.pageable.last;
+    if (typeof source.pageable?.last === 'boolean')
+      return !source.pageable.last;
   }
   return currentLength >= pageSize;
 }
@@ -779,8 +996,12 @@ function hasNextPage(res, pageNo, pageSize, currentLength) {
 function resolveOrgNode() {
   const userInfo = readStorageObject('userInfo');
   const orgUnit = userInfo?.orgUnit || userInfo?.org || {};
-  const orgId = pickFirst(userInfo, ['currentOrgId', 'orgId']) || pickFirst(orgUnit, ['id', 'orgId']);
-  const orgName = pickFirst(userInfo, ['currentOrgName', 'orgName']) || pickFirst(orgUnit, ['name', 'orgName']);
+  const orgId =
+    pickFirst(userInfo, ['currentOrgId', 'orgId']) ||
+    pickFirst(orgUnit, ['id', 'orgId']);
+  const orgName =
+    pickFirst(userInfo, ['currentOrgName', 'orgName']) ||
+    pickFirst(orgUnit, ['name', 'orgName']);
   return {
     id: String(orgId || '').trim(),
     name: String(orgName || '').trim(),
@@ -825,7 +1046,11 @@ function readByPath(source, path) {
   const segments = String(path).split('.');
   let current = source;
   for (let i = 0; i < segments.length; i += 1) {
-    if (current === null || current === undefined || typeof current !== 'object') {
+    if (
+      current === null ||
+      current === undefined ||
+      typeof current !== 'object'
+    ) {
       return undefined;
     }
     current = current[segments[i]];
@@ -855,7 +1080,10 @@ function formatDuration(value) {
   const numberValue = toFiniteNumber(value);
   if (numberValue === null) return String(value);
   if (numberValue <= 0) return '--';
-  const totalSeconds = numberValue > 100000 ? Math.floor(numberValue / 1000) : Math.floor(numberValue);
+  const totalSeconds =
+    numberValue > 100000
+      ? Math.floor(numberValue / 1000)
+      : Math.floor(numberValue);
   const days = Math.floor(totalSeconds / (24 * 3600));
   const hours = Math.floor((totalSeconds % (24 * 3600)) / 3600);
   if (days > 0) return `${days}天${hours}小时`;
@@ -869,7 +1097,7 @@ onShow(() => {
   consumeObjectSelection();
 });
 
-/** 对齐归档 eqtAlarmList(type=stats)：消费统计分析下钻上下文 */
+/** 对齐 eqtAlarmList(type=stats)：消费统计分析下钻上下文 */
 function applyStatAlarmListContext() {
   const cached = uni.getStorageSync(STAT_ALARM_LIST_CONTEXT_KEY);
   if (!cached || typeof cached !== 'object' || !cached.time) return false;
@@ -890,7 +1118,7 @@ function applyStatAlarmListContext() {
     query.includeChildren = cached.hasChild;
   }
 
-  // 归档统计下钻默认停留在「待处理」
+  // 统计下钻默认停留在「待处理」
   query.status = 'PENDING';
 
   const spanId = String(cached.curSpan?.id || 'MONTH').toUpperCase();
@@ -918,14 +1146,19 @@ onLoad(async () => {
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
-  font-family: "PingFang SC", sans-serif;
+  font-family: 'PingFang SC', sans-serif;
   box-sizing: border-box;
 
   .alarm-header {
     width: 100%;
     height: calc(var(--status-bar-height) + 430rpx);
     flex-shrink: 0;
-    background: linear-gradient(180deg, #34a4ff 0%, #82ceff 43%, #ffffff00 100%);
+    background: linear-gradient(
+      180deg,
+      #34a4ff 0%,
+      #82ceff 43%,
+      #ffffff00 100%
+    );
     box-sizing: border-box;
     position: absolute;
     z-index: 1;
@@ -1048,7 +1281,7 @@ onLoad(async () => {
       text-overflow: ellipsis;
       white-space: nowrap;
       color: #2f2f2f;
-      font-family: "PingFang SC", sans-serif;
+      font-family: 'PingFang SC', sans-serif;
       font-size: 30rpx;
       font-style: normal;
       font-weight: 600;

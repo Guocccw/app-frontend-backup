@@ -1,5 +1,5 @@
 <template>
-  <view class="ira-page ira-page--footer">
+  <view class="ira-page">
     <custom-nav-bar
       :title="$t('ehs.illegalAddTitle')"
       :show-back="true"
@@ -8,107 +8,100 @@
       :blur="false"
     />
 
-    <scroll-view class="ira-scroll" scroll-y :show-scrollbar="false">
-      <view class="ira-content">
-        <view
-          class="ira-field"
-          hover-class="ira-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectParty"
-        >
-          <view class="ira-label-wrap">
-            <text class="ira-required">*</text>
-            <text class="ira-label">{{ $t('ehs.illegalDetailParty') }}</text>
-          </view>
-          <view class="ira-field-right">
-            <text class="ira-value">{{ partyLabel }}</text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
+    <!-- 页面原生滚动，避免 scroll-view 裁切后续字段 -->
+    <view class="ira-body">
+      <view
+        class="ira-field"
+        hover-class="ira-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectParty"
+      >
+        <view class="ira-label-wrap">
+          <text class="ira-required">*</text>
+          <text class="ira-label">{{ $t('ehs.illegalDetailParty') }}</text>
         </view>
-
-        <view
-          class="ira-field"
-          hover-class="ira-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectDepartment"
-        >
-          <view class="ira-label-wrap">
-            <text class="ira-required">*</text>
-            <text class="ira-label">{{ $t('ehs.illegalDetailDept') }}</text>
-          </view>
-          <view class="ira-field-right">
-            <text
-              :class="departmentLabel ? 'ira-value' : 'ira-placeholder'"
-            >
-              {{
-                departmentLabel || $t('ehs.illegalAddDeptPlaceholder')
-              }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
+        <view class="ira-field-right">
+          <text class="ira-value">{{ partyLabel }}</text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
         </view>
+      </view>
 
-        <view
-          class="ira-field"
-          hover-class="ira-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectDefaulter"
-        >
-          <view class="ira-label-wrap">
-            <text class="ira-label">{{ $t('ehs.illegalDetailDefaulter') }}</text>
-          </view>
-          <view class="ira-field-right">
-            <text
-              :class="defaultersLabel ? 'ira-value' : 'ira-placeholder'"
-            >
-              {{
-                defaultersLabel || $t('common.pleaseSelect')
-              }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
+      <view
+        class="ira-field"
+        hover-class="ira-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectDepartment"
+      >
+        <view class="ira-label-wrap">
+          <text class="ira-required">*</text>
+          <text class="ira-label">{{ $t('ehs.illegalDetailDept') }}</text>
         </view>
-
-        <view
-          class="ira-field"
-          hover-class="ira-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectTime"
-        >
-          <view class="ira-label-wrap">
-            <text class="ira-required">*</text>
-            <text class="ira-label">{{ $t('ehs.illegalDetailTime') }}</text>
-          </view>
-          <view class="ira-field-right">
-            <text :class="timeLabel ? 'ira-value' : 'ira-placeholder'">
-              {{ timeLabel || $t('common.pleaseSelect') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
+        <view class="ira-field-right">
+          <text :class="departmentLabel ? 'ira-value' : 'ira-placeholder'">
+            {{ departmentLabel || $t('ehs.illegalAddDeptPlaceholder') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
         </view>
+      </view>
 
-        <view
-          class="ira-field"
-          hover-class="ira-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectRegion"
-        >
-          <view class="ira-label-wrap">
-            <text class="ira-label">{{ $t('ehs.illegalAddRegion') }}</text>
-          </view>
-          <view class="ira-field-right">
-            <text :class="regionLabel ? 'ira-value' : 'ira-placeholder'">
-              {{ regionLabel || $t('ehs.illegalAddRegionPlaceholder') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
+      <view
+        class="ira-field"
+        hover-class="ira-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectDefaulter"
+      >
+        <view class="ira-label-wrap">
+          <text class="ira-label">{{ $t('ehs.illegalDetailDefaulter') }}</text>
         </view>
+        <view class="ira-field-right">
+          <text :class="defaultersLabel ? 'ira-value' : 'ira-placeholder'">
+            {{ defaultersLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
 
-        <view class="ira-field">
-          <view class="ira-label-wrap">
-            <text class="ira-required">*</text>
-            <text class="ira-label">{{ $t('ehs.illegalDetailAddress') }}</text>
-          </view>
+      <view
+        class="ira-field"
+        hover-class="ira-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectTime"
+      >
+        <view class="ira-label-wrap">
+          <text class="ira-required">*</text>
+          <text class="ira-label">{{ $t('ehs.illegalDetailTime') }}</text>
+        </view>
+        <view class="ira-field-right">
+          <text :class="timeLabel ? 'ira-value' : 'ira-placeholder'">
+            {{ timeLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view
+        class="ira-field"
+        hover-class="ira-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectRegion"
+      >
+        <view class="ira-label-wrap">
+          <text class="ira-label">{{ $t('ehs.illegalAddRegion') }}</text>
+        </view>
+        <view class="ira-field-right">
+          <text :class="regionLabel ? 'ira-value' : 'ira-placeholder'">
+            {{ regionLabel || $t('ehs.illegalAddRegionPlaceholder') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view class="ira-field">
+        <view class="ira-label-wrap">
+          <text class="ira-required">*</text>
+          <text class="ira-label">{{ $t('ehs.illegalDetailAddress') }}</text>
+        </view>
+        <view class="ira-field-right">
           <input
             v-model="form.address"
             class="ira-input"
@@ -116,103 +109,105 @@
             :placeholder="$t('ehs.illegalAddAddressPlaceholder')"
             placeholder-class="ira-input-ph"
           />
-        </view>
-
-        <view class="ira-field">
-          <view class="ira-label-wrap">
-            <text class="ira-label">{{ $t('ehs.illegalDetailDiscover') }}</text>
-          </view>
-          <input
-            v-model="form.discover"
-            class="ira-input"
-            type="text"
-            maxlength="100"
-            :placeholder="$t('ehs.illegalAddDiscoverPlaceholder')"
-            placeholder-class="ira-input-ph"
-          />
-        </view>
-
-        <view class="ira-field ira-field--block">
-          <text class="ira-label">{{ $t('ehs.illegalAddPhotos') }}</text>
-          <view class="ira-images">
-            <view
-              v-for="(img, index) in form.images"
-              :key="index"
-              class="ira-image-wrap"
-            >
-              <image
-                class="ira-image"
-                :src="resolveImageUrl(img)"
-                mode="aspectFill"
-                @click="onPreviewImage(index)"
-              />
-              <view class="ira-image-del" @click.stop="onRemoveImage(index)">
-                <u-icon name="close" size="22rpx" color="#ffffff" />
-              </view>
-            </view>
-            <view
-              class="ira-image-add"
-              hover-class="ira-field--hover"
-              :hover-stay-time="100"
-              @click="onAddImage"
-            >
-              <u-icon name="plus" size="48rpx" color="#c0c4cc" />
-            </view>
-          </view>
-        </view>
-
-        <view class="ira-field ira-field--block">
-          <view class="ira-label-wrap">
-            <text class="ira-required">*</text>
-            <text class="ira-label">{{ $t('ehs.illegalDetailActivity') }}</text>
-          </view>
-          <textarea
-            v-model="form.activity"
-            class="ira-textarea"
-            maxlength="500"
-            :placeholder="$t('ehs.illegalAddActivityPlaceholder')"
-            placeholder-class="ira-textarea-ph"
-            auto-height
-          />
-        </view>
-
-        <view class="ira-field ira-field--block">
-          <text class="ira-label">{{ $t('ehs.illegalDetailBasis') }}</text>
-          <textarea
-            v-model="form.basis"
-            class="ira-textarea"
-            maxlength="1000"
-            :placeholder="$t('ehs.illegalAddBasisPlaceholder')"
-            placeholder-class="ira-textarea-ph"
-            auto-height
-          />
-        </view>
-
-        <view class="ira-field ira-field--block">
-          <text class="ira-label">{{ $t('ehs.illegalDetailOpinion') }}</text>
-          <textarea
-            v-model="form.opinion"
-            class="ira-textarea"
-            maxlength="1000"
-            :placeholder="$t('ehs.illegalAddOpinionPlaceholder')"
-            placeholder-class="ira-textarea-ph"
-            auto-height
-          />
-        </view>
-
-        <view class="ira-field ira-field--block">
-          <text class="ira-label">{{ $t('ehs.illegalDetailResult') }}</text>
-          <textarea
-            v-model="form.result"
-            class="ira-textarea"
-            maxlength="1000"
-            :placeholder="$t('ehs.illegalAddResultPlaceholder')"
-            placeholder-class="ira-textarea-ph"
-            auto-height
-          />
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
         </view>
       </view>
-    </scroll-view>
+
+      <view class="ira-field">
+        <view class="ira-label-wrap">
+          <text class="ira-label">{{ $t('ehs.illegalDetailDiscover') }}</text>
+        </view>
+        <input
+          v-model="form.discover"
+          class="ira-input"
+          type="text"
+          maxlength="100"
+          :placeholder="$t('ehs.illegalAddDiscoverPlaceholder')"
+          placeholder-class="ira-input-ph"
+        />
+      </view>
+
+      <view class="ira-field ira-field--block">
+        <text class="ira-label">{{ $t('ehs.illegalAddPhotos') }}</text>
+        <view class="ira-images">
+          <view
+            v-for="(img, index) in form.images"
+            :key="index"
+            class="ira-image-wrap"
+          >
+            <image
+              class="ira-image"
+              :src="resolveImageUrl(img)"
+              mode="aspectFill"
+              @click="onPreviewImage(index)"
+            />
+            <view class="ira-image-del" @click.stop="onRemoveImage(index)">
+              <u-icon name="close" size="22rpx" color="#ffffff" />
+            </view>
+          </view>
+          <view
+            v-if="form.images.length < maxImageCount"
+            class="ira-image-add"
+            hover-class="ira-field--hover"
+            :hover-stay-time="100"
+            @click="onAddImage"
+          >
+            <u-icon name="plus" size="48rpx" color="#c0c4cc" />
+          </view>
+        </view>
+      </view>
+
+      <view class="ira-field ira-field--block">
+        <view class="ira-label-wrap">
+          <text class="ira-required">*</text>
+          <text class="ira-label">{{ $t('ehs.illegalDetailActivity') }}</text>
+        </view>
+        <textarea
+          v-model="form.activity"
+          class="ira-textarea"
+          maxlength="500"
+          :placeholder="$t('ehs.illegalAddActivityPlaceholder')"
+          placeholder-class="ira-textarea-ph"
+          auto-height
+        />
+      </view>
+
+      <view class="ira-field ira-field--block">
+        <text class="ira-label">{{ $t('ehs.illegalDetailBasis') }}</text>
+        <textarea
+          v-model="form.basis"
+          class="ira-textarea"
+          maxlength="1000"
+          :placeholder="$t('ehs.illegalAddBasisPlaceholder')"
+          placeholder-class="ira-textarea-ph"
+          auto-height
+        />
+      </view>
+
+      <view class="ira-field ira-field--block">
+        <text class="ira-label">{{ $t('ehs.illegalDetailOpinion') }}</text>
+        <textarea
+          v-model="form.opinion"
+          class="ira-textarea"
+          maxlength="1000"
+          :placeholder="$t('ehs.illegalAddOpinionPlaceholder')"
+          placeholder-class="ira-textarea-ph"
+          auto-height
+        />
+      </view>
+
+      <view class="ira-field ira-field--block ira-field--last">
+        <text class="ira-label">{{ $t('ehs.illegalDetailResult') }}</text>
+        <textarea
+          v-model="form.result"
+          class="ira-textarea"
+          maxlength="1000"
+          :placeholder="$t('ehs.illegalAddResultPlaceholder')"
+          placeholder-class="ira-textarea-ph"
+          auto-height
+        />
+      </view>
+    </view>
 
     <view class="ira-footer">
       <view
@@ -222,9 +217,7 @@
         :hover-stay-time="100"
         @click="doSubmit"
       >
-        <text class="ira-footer-btn-txt">{{
-          $t('ehs.illegalAddSubmit')
-        }}</text>
+        <text class="ira-footer-btn-txt">{{ $t('ehs.illegalAddSubmit') }}</text>
       </view>
     </view>
 
@@ -298,6 +291,7 @@ const {
   form,
   isSubmitting,
   isInside,
+  maxImageCount,
   partyLabel,
   departmentLabel,
   defaultersLabel,

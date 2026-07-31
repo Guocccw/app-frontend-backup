@@ -26,6 +26,7 @@ import {
   getOptionValue,
   getSelectOptions,
   getTaskDraftKeys,
+  isTemperatureItem,
   judgeItemDecide,
   normalizeNumberInput,
   prefetchOpcValues,
@@ -39,6 +40,7 @@ import {
 import {
   buildLocalVibraChartPayload,
   buildThermalModelText,
+  detectIsS60Device,
   detectThermalDevice,
 } from '../utils/inspection-measure.js';
 import { sortPatrolTasks } from '../utils/inspection-task-sort.js';
@@ -121,7 +123,15 @@ export function useInspectionDetailPage() {
   const audioRecorder = createVoiceInputRecorder();
 
   function detectThermalDeviceByEquipment(equipment) {
+    // 先用启发式占位，随后异步用原生 is_s60 覆盖（对齐归档 isS60Phone）
     isS60.value = detectThermalDevice(buildThermalModelText(equipment));
+    detectIsS60Device()
+      .then(flag => {
+        isS60.value = !!flag;
+      })
+      .catch(() => {
+        // 保持启发式结果
+      });
   }
 
   async function loadEquipmentByCode(code) {
@@ -755,7 +765,7 @@ export function useInspectionDetailPage() {
     }
   }
 
-  function openMeasureCapturePage(item) {
+  function openMeasureCapturePage(item, preferAction = 'main') {
     if (!item || !canEditItems.value) return;
     try {
       uni.setStorageSync(MEASURE_CONTEXT_KEY, {
@@ -765,6 +775,7 @@ export function useInspectionDetailPage() {
         },
         equipment: equipmentView.value || {},
         isS60: isS60.value,
+        preferAction,
       });
     } catch (error) {
       uni.showToast({
@@ -793,12 +804,18 @@ export function useInspectionDetailPage() {
     });
   }
 
+  /** 只读输入区：进入测温/测振采集页，测完回填 */
   function onMeasureMain(item) {
-    openMeasureCapturePage(item);
+    openMeasureCapturePage(item, 'main');
   }
 
+  /** 热像副按钮 / 测振更多：热像走 thermal；测振仍进采集页 */
   function onMeasureAction(item) {
-    openMeasureCapturePage(item);
+    if (isTemperatureItem(item) && isS60.value) {
+      openMeasureCapturePage(item, 'thermal');
+      return;
+    }
+    openMeasureCapturePage(item, 'main');
   }
 
   function openLocalWaveform(item) {

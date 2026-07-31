@@ -48,7 +48,7 @@ function mapAttachmentsToImages(attachments = []) {
   });
 }
 
-/** 新增隐患：表单、选择器与保存/提交（对齐归档 addhidanger） */
+/** 新增隐患：表单、选择器与保存/提交（对齐 addhidanger） */
 export function useAddHazardGovernance() {
   const { t } = useI18n();
   const userStore = userInfoStore();
@@ -225,7 +225,7 @@ export function useAddHazardGovernance() {
     const checked = Boolean(event?.detail?.value);
     form.rectification = checked;
     if (checked) {
-      // 对齐归档：勾选后默认「隐患」
+      // 对齐：勾选后默认「隐患」
       form.isDanger = true;
     } else {
       form.isDanger = null;
@@ -318,7 +318,7 @@ export function useAddHazardGovernance() {
       return null;
     }
 
-    // 先上传现场图，再上传处理图（对齐归档 afterUpload → immedCorrect.uploadAtt）
+    // 先上传现场图，再上传处理图（对齐 afterUpload → immedCorrect.uploadAtt）
     await uploadBugReportMedia(
       API.hazardGovernance.uploadHazardGovAttachments,
       { images: form.images }

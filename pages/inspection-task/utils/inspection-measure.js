@@ -1,5 +1,9 @@
 import { pickFirst } from '@/pages/mine/scan/utils/scan-device.js';
 import {
+  detectIsS60Device,
+  getAppFunction,
+} from './app-function-bridge.js';
+import {
   getFactoryObjParamId,
   hasValue,
   isNumberInput,
@@ -9,15 +13,12 @@ import {
   normalizeNumberInput,
 } from './inspection-patrol-executor.js';
 
-/** 归档 is_s60：识别热成像机型，用于展示「热像」副按钮 */
+export { detectIsS60Device };
+
+/** @deprecated 仅作兜底展示；正式以 detectIsS60Device / is_s60 为准 */
 export function detectThermalDevice(modelText = '') {
   const text = String(modelText || '').toUpperCase();
-  return (
-    text.includes('S60') ||
-    text.includes('S61') ||
-    text.includes('FLIR') ||
-    text.includes('THERMAL')
-  );
+  return text.includes('S60') || text === 'S60';
 }
 
 export function buildThermalModelText(equipment = {}) {
@@ -30,21 +31,6 @@ export function buildThermalModelText(equipment = {}) {
   }
   // #endif
   return `${nativeModel} ${equipment?.modelText || ''}`.trim();
-}
-
-function getNativePlugin(names = []) {
-  if (typeof uni === 'undefined' || typeof uni.requireNativePlugin !== 'function') {
-    return null;
-  }
-  for (let i = 0; i < names.length; i += 1) {
-    try {
-      const plugin = uni.requireNativePlugin(names[i]);
-      if (plugin) return plugin;
-    } catch (error) {
-      continue;
-    }
-  }
-  return null;
 }
 
 export function resolveMeasureValue(result) {
@@ -69,7 +55,12 @@ export function resolveMeasureValue(result) {
 export function normalizeVibrationSeries(vibra) {
   const source = Array.isArray(vibra)
     ? vibra
-    : vibra?.wave || vibra?.waves || vibra?.data || vibra?.series || vibra?.values || [];
+    : vibra?.wave ||
+      vibra?.waves ||
+      vibra?.data ||
+      vibra?.series ||
+      vibra?.values ||
+      [];
   const rows = Array.isArray(source) ? source : [];
   const values = rows
     .map(row => Number(resolveMeasureValue(row)))
@@ -79,52 +70,8 @@ export function normalizeVibrationSeries(vibra) {
   return Number.isFinite(value) ? [value] : [];
 }
 
-async function readNativeMeasureResult(pluginNames, methodNames, payload = {}) {
-  const plugin = getNativePlugin(pluginNames);
-  if (!plugin) return null;
-  const methodName = methodNames.find(name => typeof plugin[name] === 'function');
-  if (!methodName) return null;
-
-  try {
-    return await new Promise(resolve => {
-      let settled = false;
-      const finish = value => {
-        if (settled) return;
-        settled = true;
-        resolve(value);
-      };
-      const result = plugin[methodName](payload, finish);
-      if (result && typeof result.then === 'function') {
-        result.then(finish).catch(() => finish(null));
-        return;
-      }
-      if (hasValue(result)) {
-        finish(result);
-        return;
-      }
-      setTimeout(() => finish(null), 1500);
-    });
-  } catch (error) {
-    return null;
-  }
-}
-
-async function readNativeMeasureValue(pluginNames, methodNames, payload = {}) {
-  const result = await readNativeMeasureResult(pluginNames, methodNames, payload);
-  return resolveMeasureValue(result);
-}
-
-function buildMeasurePayload(item, equipment = {}) {
-  return {
-    equipmentId: equipment.id,
-    equipmentCode: equipment.code,
-    patrolItemId: item.patrolItem?.id,
-    paramId: getFactoryObjParamId(item),
-  };
-}
-
 function parseVibrationResult(result) {
-  if (!result) return null;
+  if (result == null || result === '') return null;
   if (typeof result === 'string') {
     try {
       return JSON.parse(result);
@@ -135,46 +82,59 @@ function parseVibrationResult(result) {
   return result;
 }
 
-/** 归档 clickTmpItem：蓝牙测温 */
-export async function readBluetoothTemperature(item, equipment = {}) {
-  return readNativeMeasureValue(
-    ['BluetoothThermometer', 'bleThermometer', 'ThermometerPlugin', 'temperature'],
-    ['getTemperature', 'measure', 'startMeasure', 'read', 'get_tmp', 'get_tmp_quick'],
-    buildMeasurePayload(item, equipment)
-  );
+function getVibrationTypes(item) {
+  const vibrationType = String(
+    item?.patrolItem?.vibrationType || ''
+  ).toUpperCase();
+  const isAcc = vibrationType === 'ACCELERATION';
+  return {
+    quickType: isAcc ? 'get_acc_quick' : 'get_speed_quick',
+    fullType: isAcc ? 'get_acc' : 'get_speed',
+  };
 }
 
-/** 归档 clickThermalItem / thermal：热成像测温 */
-export async function readThermalTemperature(item, equipment = {}) {
-  return readNativeMeasureValue(
-    ['ThermalCamera', 'thermalCamera', 'ThermalPlugin', 'thermal'],
-    ['getTemperature', 'measure', 'captureTemperature', 'read', 'thermal'],
-    buildMeasurePayload(item, equipment)
-  );
-}
-
-/** 归档 clickVibItem：加速度/速度采集 */
-export async function readVibrationValue(item, equipment = {}) {
-  const vibrationType = String(item?.patrolItem?.vibrationType || '').toUpperCase();
-  const quickType = vibrationType === 'ACCELERATION' ? 'get_acc_quick' : 'get_speed_quick';
-  const fullType = vibrationType === 'ACCELERATION' ? 'get_acc' : 'get_speed';
-  const pluginNames = ['VibrationCollector', 'vibrationCollector', 'VibrationPlugin', 'vibration'];
-
-  let result = await readNativeMeasureResult(
-    pluginNames,
-    ['getVibration', 'measure', 'startMeasure', 'read', quickType],
-    buildMeasurePayload(item, equipment)
-  );
-
-  if (!result) {
-    result = await readNativeMeasureResult(
-      pluginNames,
-      ['getVibration', 'measure', 'startMeasure', 'read', fullType],
-      buildMeasurePayload(item, equipment)
-    );
+/**
+ * 归档 clickTmpItemQuick → 空则 clickTmpItem
+ * 蓝牙测温：先 quick，已连接直接回值；否则打开原生测温页
+ */
+export async function readBluetoothTemperature() {
+  const quick = await getAppFunction({ type: 'get_tmp_quick' });
+  if (quick != null && String(quick).trim() !== '') {
+    return String(quick).trim();
   }
+  const full = await getAppFunction({ type: 'get_tmp' });
+  if (full == null) {
+    return null;
+  }
+  const text = String(full).trim();
+  return text === '' ? null : text;
+}
 
-  return parseVibrationResult(result);
+/** 归档 clickThermalItem / thermal（仅 S60） */
+export async function readThermalTemperature() {
+  const full = await getAppFunction({ type: 'thermal' });
+  if (full == null) {
+    return null;
+  }
+  const text = String(full).trim();
+  return text === '' ? null : text;
+}
+
+/**
+ * 归档 clickVibItemQuick → 空则 clickVibItem
+ * 回传 VibraDTO JSON：value/coef/data/frequency/points
+ */
+export async function readVibrationValue(item) {
+  const { quickType, fullType } = getVibrationTypes(item);
+  const quick = await getAppFunction({ type: quickType });
+  if (quick != null && String(quick).trim() !== '') {
+    return parseVibrationResult(quick);
+  }
+  const full = await getAppFunction({ type: fullType });
+  if (full == null || String(full).trim() === '') {
+    return null;
+  }
+  return parseVibrationResult(full);
 }
 
 export function applyMeasureValue(item, value, emptyMessage = '') {
@@ -184,7 +144,11 @@ export function applyMeasureValue(item, value, emptyMessage = '') {
     }
     return false;
   }
-  item.patrolValue = normalizeNumberInput(item, String(value), isNumberInput(item));
+  item.patrolValue = normalizeNumberInput(
+    item,
+    String(value),
+    isNumberInput(item)
+  );
   judgeItemDecide(item);
   return true;
 }
@@ -207,28 +171,36 @@ export function applyVibrationMeasureResult(item, result, emptyMessage = '') {
   if (parsed?.frequency != null) item.vibra.frequency = parsed.frequency;
   if (parsed?.points != null) item.vibra.points = parsed.points;
 
-  item.patrolValue = normalizeNumberInput(item, String(value), isNumberInput(item));
+  item.patrolValue = normalizeNumberInput(
+    item,
+    String(value),
+    isNumberInput(item)
+  );
   judgeItemDecide(item);
   return true;
 }
 
-/** 归档 clickTmpItem / clickVibItem 主区域点击 */
-export async function runMeasureMain(item, equipment = {}, messages = {}) {
+/** 采集页主按钮：蓝牙测温 / 测振（对齐归档主区域点击） */
+export async function runMeasureMain(item, _equipment = {}, messages = {}) {
   if (isTemperatureItem(item)) {
-    const value = await readBluetoothTemperature(item, equipment);
+    const value = await readBluetoothTemperature(item);
     return applyMeasureValue(item, value, messages.bluetoothUnavailable);
   }
   if (isVibrationItem(item)) {
-    const result = await readVibrationValue(item, equipment);
-    return applyVibrationMeasureResult(item, result, messages.vibrationUnavailable);
+    const result = await readVibrationValue(item);
+    return applyVibrationMeasureResult(
+      item,
+      result,
+      messages.vibrationUnavailable
+    );
   }
   return false;
 }
 
-/** 归档热像 / 振动更多按钮 */
-export async function runMeasureAction(item, equipment = {}, messages = {}) {
+/** 采集页副按钮：热像 / 测振更多（波形） */
+export async function runMeasureAction(item, _equipment = {}, messages = {}) {
   if (isTemperatureItem(item)) {
-    const value = await readThermalTemperature(item, equipment);
+    const value = await readThermalTemperature(item);
     return {
       applied: applyMeasureValue(item, value, messages.thermalUnavailable),
       openWaveform: false,
@@ -236,9 +208,13 @@ export async function runMeasureAction(item, equipment = {}, messages = {}) {
   }
   if (isVibrationItem(item)) {
     if (!item.vibra) {
-      const result = await readVibrationValue(item, equipment);
+      const result = await readVibrationValue(item);
       return {
-        applied: applyVibrationMeasureResult(item, result, messages.vibrationUnavailable),
+        applied: applyVibrationMeasureResult(
+          item,
+          result,
+          messages.vibrationUnavailable
+        ),
         openWaveform: false,
       };
     }
@@ -261,5 +237,15 @@ export function buildLocalVibraChartPayload(vibra = {}) {
       timeX: [],
       valuey: [],
     },
+  };
+}
+
+// 保留签名兼容旧调用（payload 未再使用，原生侧不依赖）
+export function buildMeasurePayload(item, equipment = {}) {
+  return {
+    equipmentId: equipment.id,
+    equipmentCode: equipment.code,
+    patrolItemId: item.patrolItem?.id,
+    paramId: getFactoryObjParamId(item),
   };
 }

@@ -17,6 +17,8 @@ import {
 import {
   ADD_ILLEGAL_MAX_IMAGE_COUNT,
   ILLEGAL_LIST_REFRESH_KEY,
+  ILLEGAL_SOURCE,
+  SOURCE_OF_VIOLATION_DICT,
 } from '../utils/add-illegal-registration-constants.js';
 import {
   buildCreateIllegalPayload,
@@ -93,6 +95,18 @@ export function useAddIllegalRegistration() {
   const timeLabel = computed(() => formatAddIllegalDatetime(form.defaultTime));
 
   const regionLabel = computed(() => form.region?.name || '');
+
+  // 违章来源只读展示：优先字典，缺省为「违章登记」
+  const sourceLabel = computed(() => {
+    const fromDict = dictStore.getLabel(
+      SOURCE_OF_VIOLATION_DICT,
+      form.source || ILLEGAL_SOURCE.REGISTRATION,
+      ''
+    );
+    return fromDict || t('ehs.illegalAddSourceRegistration');
+  });
+
+  const maxImageCount = ADD_ILLEGAL_MAX_IMAGE_COUNT;
 
   const deptPickerMode = computed(() =>
     isInside.value ? 'dept' : 'supplier'
@@ -315,11 +329,13 @@ export function useAddIllegalRegistration() {
     form,
     isSubmitting,
     isInside,
+    maxImageCount,
     partyLabel,
     departmentLabel,
     defaultersLabel,
     timeLabel,
     regionLabel,
+    sourceLabel,
     canSelectDefaulter,
     deptPickerMode,
     accountDepUuid,

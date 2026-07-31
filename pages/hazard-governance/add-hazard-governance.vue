@@ -1,5 +1,5 @@
 <template>
-  <view class="hga-page hga-page--footer">
+  <view class="hga-page">
     <custom-nav-bar
       :title="$t('ehs.hgAddTitle')"
       :show-back="true"
@@ -8,26 +8,196 @@
       :blur="false"
     />
 
-    <scroll-view class="hga-scroll" scroll-y :show-scrollbar="false">
-      <view class="hga-content">
-        <view class="hga-field hga-field--block">
-          <view class="hga-label-wrap">
-            <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddPhotos') }}</text>
+    <!-- 不用 scroll-view：H5/App 上 flex+height:0 易裁切后续字段，改走页面原生滚动 -->
+    <view class="hga-body">
+      <view class="hga-field hga-field--block">
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddPhotos') }}</text>
+        </view>
+        <view class="hga-images">
+          <view
+            v-for="(img, index) in form.images"
+            :key="index"
+            class="hga-image-wrap"
+          >
+            <image
+              class="hga-image"
+              :src="resolveImageUrl(img)"
+              mode="aspectFill"
+              @click="onPreviewImage(index)"
+            />
+            <view class="hga-image-del" @click.stop="onRemoveImage(index)">
+              <u-icon name="close" size="22rpx" color="#ffffff" />
+            </view>
           </view>
+          <view
+            class="hga-image-add"
+            hover-class="hga-field--hover"
+            :hover-stay-time="100"
+            @click="onAddImage"
+          >
+            <u-icon name="plus" size="48rpx" color="#c0c4cc" />
+          </view>
+        </view>
+      </view>
+
+      <view class="hga-field hga-field--block">
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddDes') }}</text>
+        </view>
+        <textarea
+          v-model="form.des"
+          class="hga-textarea"
+          maxlength="200"
+          :placeholder="$t('ehs.hgAddDesPlaceholder')"
+          placeholder-class="hga-textarea-ph"
+          auto-height
+        />
+      </view>
+
+      <view
+        class="hga-field"
+        hover-class="hga-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectGrade"
+      >
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddGrade') }}</text>
+          <view
+            class="hga-grade-info"
+            hover-class="hga-grade-info--hover"
+            :hover-stay-time="100"
+            @click.stop="gradeDescShow = true"
+          >
+            <u-icon name="info-circle" size="28rpx" color="#006fff" />
+          </view>
+        </view>
+        <view class="hga-field-right">
+          <text :class="gradeLabel ? 'hga-value' : 'hga-placeholder'">
+            {{ gradeLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view
+        class="hga-field"
+        hover-class="hga-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectArea"
+      >
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddArea') }}</text>
+        </view>
+        <view class="hga-field-right">
+          <text :class="areaLabel ? 'hga-value' : 'hga-placeholder'">
+            {{ areaLabel || $t('ehs.hgAddAreaPlaceholder') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view class="hga-field">
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddAddress') }}</text>
+        </view>
+        <input
+          v-model="form.address"
+          class="hga-input"
+          type="text"
+          :placeholder="$t('ehs.hgAddAddressPlaceholder')"
+          placeholder-class="hga-input-ph"
+        />
+      </view>
+
+      <view
+        class="hga-field"
+        hover-class="hga-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectDatetime('discoverTime')"
+      >
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddDiscoverTime') }}</text>
+        </view>
+        <view class="hga-field-right">
+          <text :class="discoverTimeLabel ? 'hga-value' : 'hga-placeholder'">
+            {{ discoverTimeLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view
+        class="hga-field"
+        hover-class="hga-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectInspection"
+      >
+        <view class="hga-label-wrap">
+          <text class="hga-required">*</text>
+          <text class="hga-label">{{ $t('ehs.hgAddInspection') }}</text>
+        </view>
+        <view class="hga-field-right">
+          <text :class="inspectionLabel ? 'hga-value' : 'hga-placeholder'">
+            {{ inspectionLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view
+        class="hga-field"
+        hover-class="hga-field--hover"
+        :hover-stay-time="100"
+        @click="onSelectDatetime('expectedTime')"
+      >
+        <view class="hga-label-wrap">
+          <text class="hga-label">{{ $t('ehs.hgAddExpectedTime') }}</text>
+        </view>
+        <view class="hga-field-right">
+          <text :class="expectedTimeLabel ? 'hga-value' : 'hga-placeholder'">
+            {{ expectedTimeLabel || $t('common.pleaseSelect') }}
+          </text>
+          <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+        </view>
+      </view>
+
+      <view class="hga-field">
+        <view class="hga-label-wrap">
+          <text class="hga-label">{{ $t('ehs.hgAddRectification') }}</text>
+        </view>
+        <switch
+          :checked="form.rectification"
+          color="#006fff"
+          @change="onRectificationChange"
+        />
+      </view>
+
+      <!-- 现场已整改：样式对齐图2（处理图在开关下），业务对齐初审/处理 -->
+      <template v-if="form.rectification">
+        <view class="hga-field hga-field--block hga-field--no-border">
           <view class="hga-images">
             <view
-              v-for="(img, index) in form.images"
-              :key="index"
+              v-for="(img, index) in form.handleImages"
+              :key="'h-' + index"
               class="hga-image-wrap"
             >
               <image
                 class="hga-image"
                 :src="resolveImageUrl(img)"
                 mode="aspectFill"
-                @click="onPreviewImage(index)"
+                @click="onPreviewHandleImage(index)"
               />
-              <view class="hga-image-del" @click.stop="onRemoveImage(index)">
+              <view
+                class="hga-image-del"
+                @click.stop="onRemoveHandleImage(index)"
+              >
                 <u-icon name="close" size="22rpx" color="#ffffff" />
               </view>
             </view>
@@ -35,280 +205,103 @@
               class="hga-image-add"
               hover-class="hga-field--hover"
               :hover-stay-time="100"
-              @click="onAddImage"
+              @click="onAddHandleImage"
             >
               <u-icon name="plus" size="48rpx" color="#c0c4cc" />
             </view>
           </view>
         </view>
 
+        <view class="hga-section-title">{{ $t('ehs.hgAddPreAudit') }}</view>
         <view class="hga-field hga-field--block">
           <view class="hga-label-wrap">
             <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddDes') }}</text>
+            <text class="hga-label">{{ $t('ehs.hgAddIsDanger') }}</text>
           </view>
-          <textarea
-            v-model="form.des"
-            class="hga-textarea"
-            maxlength="200"
-            :placeholder="$t('ehs.hgAddDesPlaceholder')"
-            placeholder-class="hga-textarea-ph"
-            auto-height
-          />
-        </view>
-
-        <view
-          class="hga-field"
-          hover-class="hga-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectGrade"
-        >
-          <view class="hga-label-wrap">
-            <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddGrade') }}</text>
+          <view class="hga-radio-group">
             <view
-              class="hga-grade-info"
-              hover-class="hga-grade-info--hover"
-              :hover-stay-time="100"
-              @click.stop="gradeDescShow = true"
+              v-for="opt in isDangerOptions"
+              :key="String(opt.value)"
+              class="hga-radio"
+              @click="onSelectIsDanger(opt.value)"
             >
-              <u-icon name="info-circle" size="28rpx" color="#006fff" />
-            </view>
-          </view>
-          <view class="hga-field-right">
-            <text :class="gradeLabel ? 'hga-value' : 'hga-placeholder'">
-              {{ gradeLabel || $t('common.pleaseSelect') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
-        </view>
-
-        <view
-          class="hga-field"
-          hover-class="hga-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectArea"
-        >
-          <view class="hga-label-wrap">
-            <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddArea') }}</text>
-          </view>
-          <view class="hga-field-right">
-            <text :class="areaLabel ? 'hga-value' : 'hga-placeholder'">
-              {{ areaLabel || $t('ehs.hgAddAreaPlaceholder') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
-        </view>
-
-        <view class="hga-field">
-          <view class="hga-label-wrap">
-            <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddAddress') }}</text>
-          </view>
-          <input
-            v-model="form.address"
-            class="hga-input"
-            type="text"
-            :placeholder="$t('ehs.hgAddAddressPlaceholder')"
-            placeholder-class="hga-input-ph"
-          />
-        </view>
-
-        <view
-          class="hga-field"
-          hover-class="hga-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectDatetime('discoverTime')"
-        >
-          <view class="hga-label-wrap">
-            <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddDiscoverTime') }}</text>
-          </view>
-          <view class="hga-field-right">
-            <text
-              :class="discoverTimeLabel ? 'hga-value' : 'hga-placeholder'"
-            >
-              {{ discoverTimeLabel || $t('common.pleaseSelect') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
-        </view>
-
-        <view
-          class="hga-field"
-          hover-class="hga-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectInspection"
-        >
-          <view class="hga-label-wrap">
-            <text class="hga-required">*</text>
-            <text class="hga-label">{{ $t('ehs.hgAddInspection') }}</text>
-          </view>
-          <view class="hga-field-right">
-            <text
-              :class="inspectionLabel ? 'hga-value' : 'hga-placeholder'"
-            >
-              {{ inspectionLabel || $t('common.pleaseSelect') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
-        </view>
-
-        <view
-          class="hga-field"
-          hover-class="hga-field--hover"
-          :hover-stay-time="100"
-          @click="onSelectDatetime('expectedTime')"
-        >
-          <view class="hga-label-wrap">
-            <text class="hga-label">{{ $t('ehs.hgAddExpectedTime') }}</text>
-          </view>
-          <view class="hga-field-right">
-            <text
-              :class="expectedTimeLabel ? 'hga-value' : 'hga-placeholder'"
-            >
-              {{ expectedTimeLabel || $t('common.pleaseSelect') }}
-            </text>
-            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-          </view>
-        </view>
-
-        <view class="hga-field">
-          <view class="hga-label-wrap">
-            <text class="hga-label">{{ $t('ehs.hgAddRectification') }}</text>
-          </view>
-          <switch
-            :checked="form.rectification"
-            color="#006fff"
-            @change="onRectificationChange"
-          />
-        </view>
-
-        <!-- 现场已整改：样式对齐图2（处理图在开关下），业务对齐归档初审/处理 -->
-        <template v-if="form.rectification">
-          <view class="hga-field hga-field--block hga-field--no-border">
-            <view class="hga-images">
               <view
-                v-for="(img, index) in form.handleImages"
-                :key="'h-' + index"
-                class="hga-image-wrap"
+                class="hga-radio-icon"
+                :class="{
+                  'hga-radio-icon--checked': form.isDanger === opt.value,
+                }"
               >
-                <image
-                  class="hga-image"
-                  :src="resolveImageUrl(img)"
-                  mode="aspectFill"
-                  @click="onPreviewHandleImage(index)"
+                <u-icon
+                  v-if="form.isDanger === opt.value"
+                  name="checkmark"
+                  size="20rpx"
+                  color="#ffffff"
                 />
-                <view
-                  class="hga-image-del"
-                  @click.stop="onRemoveHandleImage(index)"
-                >
-                  <u-icon name="close" size="22rpx" color="#ffffff" />
-                </view>
               </view>
-              <view
-                class="hga-image-add"
-                hover-class="hga-field--hover"
-                :hover-stay-time="100"
-                @click="onAddHandleImage"
-              >
-                <u-icon name="plus" size="48rpx" color="#c0c4cc" />
-              </view>
+              <text class="hga-radio-label">{{ opt.label }}</text>
             </view>
           </view>
+        </view>
 
-          <view class="hga-section-title">{{ $t('ehs.hgAddPreAudit') }}</view>
-          <view class="hga-field hga-field--block">
-            <view class="hga-label-wrap">
-              <text class="hga-required">*</text>
-              <text class="hga-label">{{ $t('ehs.hgAddIsDanger') }}</text>
-            </view>
-            <view class="hga-radio-group">
-              <view
-                v-for="opt in isDangerOptions"
-                :key="String(opt.value)"
-                class="hga-radio"
-                @click="onSelectIsDanger(opt.value)"
-              >
-                <view
-                  class="hga-radio-icon"
-                  :class="{
-                    'hga-radio-icon--checked': form.isDanger === opt.value,
-                  }"
-                >
-                  <u-icon
-                    v-if="form.isDanger === opt.value"
-                    name="checkmark"
-                    size="20rpx"
-                    color="#ffffff"
-                  />
-                </view>
-                <text class="hga-radio-label">{{ opt.label }}</text>
-              </view>
-            </view>
+        <view class="hga-field hga-field--block">
+          <view class="hga-label-wrap">
+            <text class="hga-label">{{ $t('ehs.hgAddPreComment') }}</text>
           </view>
+          <view class="hga-textarea-wrap">
+            <textarea
+              v-model="form.preAuditorComment"
+              class="hga-textarea"
+              maxlength="500"
+              :placeholder="$t('ehs.hgAddMax500')"
+              placeholder-class="hga-textarea-ph"
+              auto-height
+            />
+            <text class="hga-word-count"
+              >{{ (form.preAuditorComment || '').length }}/500</text
+            >
+          </view>
+        </view>
 
-          <view class="hga-field hga-field--block">
-            <view class="hga-label-wrap">
-              <text class="hga-label">{{ $t('ehs.hgAddPreComment') }}</text>
-            </view>
-            <view class="hga-textarea-wrap">
-              <textarea
-                v-model="form.preAuditorComment"
-                class="hga-textarea"
-                maxlength="500"
-                :placeholder="$t('ehs.hgAddMax500')"
-                placeholder-class="hga-textarea-ph"
-                auto-height
-              />
-              <text class="hga-word-count"
-                >{{ (form.preAuditorComment || '').length }}/500</text
-              >
-            </view>
+        <view class="hga-section-title">{{ $t('ehs.hgAddHandle') }}</view>
+        <view
+          class="hga-field"
+          hover-class="hga-field--hover"
+          :hover-stay-time="100"
+          @click="onSelectCategory"
+        >
+          <view class="hga-label-wrap">
+            <text class="hga-required">*</text>
+            <text class="hga-label">{{ $t('ehs.hgAddCategory') }}</text>
           </view>
+          <view class="hga-field-right">
+            <text :class="categoryLabel ? 'hga-value' : 'hga-placeholder'">
+              {{ categoryLabel || $t('common.pleaseSelect') }}
+            </text>
+            <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
+          </view>
+        </view>
 
-          <view class="hga-section-title">{{ $t('ehs.hgAddHandle') }}</view>
-          <view
-            class="hga-field"
-            hover-class="hga-field--hover"
-            :hover-stay-time="100"
-            @click="onSelectCategory"
-          >
-            <view class="hga-label-wrap">
-              <text class="hga-required">*</text>
-              <text class="hga-label">{{ $t('ehs.hgAddCategory') }}</text>
-            </view>
-            <view class="hga-field-right">
-              <text :class="categoryLabel ? 'hga-value' : 'hga-placeholder'">
-                {{ categoryLabel || $t('common.pleaseSelect') }}
-              </text>
-              <u-icon name="arrow-right" size="28rpx" color="#c8c9cc" />
-            </view>
+        <view class="hga-field hga-field--block">
+          <view class="hga-label-wrap">
+            <text class="hga-required">*</text>
+            <text class="hga-label">{{ $t('ehs.hgAddMeasures') }}</text>
           </view>
-
-          <view class="hga-field hga-field--block">
-            <view class="hga-label-wrap">
-              <text class="hga-required">*</text>
-              <text class="hga-label">{{ $t('ehs.hgAddMeasures') }}</text>
-            </view>
-            <view class="hga-textarea-wrap">
-              <textarea
-                v-model="form.measures"
-                class="hga-textarea"
-                maxlength="500"
-                :placeholder="$t('ehs.hgAddMax500')"
-                placeholder-class="hga-textarea-ph"
-                auto-height
-              />
-              <text class="hga-word-count"
-                >{{ (form.measures || '').length }}/500</text
-              >
-            </view>
+          <view class="hga-textarea-wrap">
+            <textarea
+              v-model="form.measures"
+              class="hga-textarea"
+              maxlength="500"
+              :placeholder="$t('ehs.hgAddMax500')"
+              placeholder-class="hga-textarea-ph"
+              auto-height
+            />
+            <text class="hga-word-count"
+              >{{ (form.measures || '').length }}/500</text
+            >
           </view>
-        </template>
-      </view>
-    </scroll-view>
+        </view>
+      </template>
+    </view>
 
     <view class="hga-footer">
       <view

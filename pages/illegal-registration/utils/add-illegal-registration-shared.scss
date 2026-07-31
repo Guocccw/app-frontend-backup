@@ -1,26 +1,13 @@
 @import '@/style/form-layout.scss';
 
 .ira-page {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
   background-color: #ffffff;
   box-sizing: border-box;
-}
-
-.ira-page--footer {
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
 }
 
-.ira-scroll {
-  flex: 1;
-  height: 0;
-  min-height: 0;
-  box-sizing: border-box;
-}
-
-.ira-content {
+.ira-body {
   padding: 0 32rpx 40rpx;
   box-sizing: border-box;
 }
@@ -28,6 +15,10 @@
 .ira-field {
   @include app-form-row(96rpx, 0, #f0f0f0);
   gap: 24rpx;
+}
+
+.ira-field--last {
+  border-bottom-width: 0;
 }
 
 .ira-field--hover {

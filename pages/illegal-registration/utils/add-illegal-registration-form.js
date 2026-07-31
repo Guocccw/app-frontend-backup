@@ -5,6 +5,7 @@ import {
 } from './illegal-registration-list-constants.js';
 import { ILLEGAL_SOURCE } from './add-illegal-registration-constants.js';
 
+/** 展示用时间，对齐 UI：YYYY-MM-DD HH:mm:ss */
 export function formatAddIllegalDatetime(value) {
   if (!value) {
     return '';
