@@ -8,6 +8,7 @@ export const DEFAULT_COURSE_COVER =
   '/static/image/learning-center/course_def_cover.png';
 
 const VIDEO_EXT = ['.mp4', '.m4v', '.webm', '.mov', '.avi'];
+const IMAGE_EXT = ['.png', '.jpg', '.jpeg', '.bmp', '.gif', '.webp'];
 
 export function formatDate(ts) {
   if (ts == null || ts === '') return '--';
@@ -115,6 +116,11 @@ function isVideoAttachment(name) {
   return VIDEO_EXT.some(ext => n.endsWith(ext));
 }
 
+function isImageAttachment(name) {
+  const n = String(name || '').toLowerCase();
+  return IMAGE_EXT.some(ext => n.endsWith(ext));
+}
+
 function isWareCompleted(ware) {
   return ware?.trainCoursewareProgress?.progressStatus === 'completed';
 }
@@ -170,8 +176,11 @@ function flatWareIndex(chapters, chapterI, courseI) {
 function mapWareItem(ware, chapter) {
   const att = ware.courseware?.attachmentPackage?.attachments?.[0];
   const attName = att?.name || '';
+  const attNo = att?.no || '';
   const isVideo = isVideoAttachment(attName);
+  const isImage = isImageAttachment(attName);
   const progress = ware.trainCoursewareProgress || {};
+  const imageUrl = isImage && attNo ? buildOssDownloadUrl(attNo) : '';
 
   return {
     id: ware.id,
@@ -185,9 +194,13 @@ function mapWareItem(ware, chapter) {
     activated: !!ware.activated,
     progressId: progress.id,
     progressStatus: progress.progressStatus,
-    videoUrl: isVideo ? buildOssDownloadUrl(att?.no) : '',
+    attachmentNo: attNo,
+    attachmentName: attName,
+    videoUrl: isVideo ? buildOssDownloadUrl(attNo) : '',
     poster: DEFAULT_COURSE_COVER,
-    pages: !isVideo && att?.no ? [buildOssDownloadUrl(att.no)] : [],
+    // 仅图片可塞进 image 预览；office 文档走 kkfile，勿把 pptx 下载地址当图片
+    pages: imageUrl ? [imageUrl] : [],
+    thumbCover: imageUrl || DEFAULT_COURSE_COVER,
     playbackSec: progress.playbackDuration
       ? Number(progress.playbackDuration) / 1000
       : 0,

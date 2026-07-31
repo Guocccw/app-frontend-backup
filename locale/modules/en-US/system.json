@@ -164,6 +164,8 @@
   "system.homeFeatureDeviceReport": "Device report",
   "system.homeFeatureDeviceMaintenance": "Device maintenance",
   "system.homeFeatureHazardManagement": "Hazard management",
+  "system.homeFeatureHazardGovernance": "Hazard governance",
+  "system.homeFeatureIllegalRegistration": "Violation registration",
   "system.homeFeatureDeviceAlarm": "Device alarm",
   "system.homeFeatureDeviceRepair": "Device repair",
   "system.homeFeatureDeviceCockpit": "Device cockpit",

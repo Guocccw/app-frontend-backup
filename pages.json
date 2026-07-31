@@ -697,6 +697,65 @@
       }
     },
     {
+      "path": "pages/illegal-registration/illegal-registration",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationBarBackgroundColor": "transparent",
+        "transparentTitle": "always",
+        "app-plus": {
+          "titleNView": {
+            "type": "transparent"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/hazard-governance/hazard-governance",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationBarBackgroundColor": "transparent",
+        "transparentTitle": "always",
+        "app-plus": {
+          "titleNView": {
+            "type": "transparent"
+          }
+        }
+      }
+    },
+    {
+      "path": "pages/hazard-governance/add-hazard-governance",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationBarBackgroundColor": "#ffffff",
+        "app-plus": {
+          "titleNView": false
+        },
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/illegal-registration/illegal-registration-detail",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationBarBackgroundColor": "#ffffff",
+        "app-plus": {
+          "titleNView": false
+        },
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/illegal-registration/add-illegal-registration",
+      "style": {
+        "navigationBarTitleText": "",
+        "navigationBarBackgroundColor": "#ffffff",
+        "app-plus": {
+          "titleNView": false
+        },
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/hidden-danger-manage/hidden-danger-information",
       "style": {
         "navigationBarTitleText": ""

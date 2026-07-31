@@ -96,7 +96,12 @@ import { userInfoStore } from '@/stores/user';
 import {
   mapCourseDetail,
   isAllCoursewareCompleted,
+  DEFAULT_COURSE_COVER,
 } from '@/utils/online-course.js';
+import {
+  canPreviewOssFile,
+  previewOssDocumentInApp,
+} from '@/utils/attachment.js';
 
 const { t } = useI18n();
 
@@ -107,6 +112,9 @@ const userStore = userInfoStore();
 const courseId = ref('');
 const fromTraining = ref(false);
 const pageLoading = ref(true);
+/** 从 kkfile 预览页返回后标记课件完成 */
+let awaitingFilePreviewReturn = false;
+let pendingFileWareIndex = null;
 
 const course = ref({
   title: t('onlineCourse.defaultTitle'),
@@ -152,9 +160,8 @@ const completedCount = computed(() => course.value.courseware.filter((w) => w.co
 const fileFirstSrc = computed(() => {
   const w = currentWare.value;
   if (w.type !== 'file') return '';
-  const p = w.pages;
-  if (Array.isArray(p) && p.length) return p[0] || '';
-  return '/static/image/learning-center/course_def_cover.png';
+  // office 等非图片用默认封面，避免把 pptx 下载地址塞进 <image>
+  return w.thumbCover || DEFAULT_COURSE_COVER;
 });
 
 function formatWareDuration(item) {
@@ -343,8 +350,37 @@ function buildPreviewPayload(ware, index) {
 function openFilePreviewAt(index) {
   const w = course.value.courseware[index];
   if (!w || w.type !== 'file') return;
-  uni.setStorageSync(PREVIEW_KEY, buildPreviewPayload(w, index));
-  uni.navigateTo({ url: '/pages/mine/online-course/courseware-file-preview' });
+
+  const fileName = w.attachmentName || w.title || '';
+  const fileNo = w.attachmentNo || '';
+
+  // 图片课件：沿用翻页预览页
+  if (Array.isArray(w.pages) && w.pages.length) {
+    uni.setStorageSync(PREVIEW_KEY, buildPreviewPayload(w, index));
+    uni.navigateTo({ url: '/pages/mine/online-course/courseware-file-preview' });
+    return;
+  }
+
+  // office/pdf：对齐归档 widget-file-preview → kkfile 在线预览
+  if (canPreviewOssFile(fileName) && fileNo) {
+    pendingFileWareIndex = index;
+    awaitingFilePreviewReturn = true;
+    const ok = previewOssDocumentInApp({
+      no: fileNo,
+      name: fileName,
+      title: w.title || fileName,
+    });
+    if (!ok) {
+      awaitingFilePreviewReturn = false;
+      pendingFileWareIndex = null;
+    }
+    return;
+  }
+
+  uni.showToast({
+    title: t('common.attachmentPreviewUnsupported'),
+    icon: 'none',
+  });
 }
 
 function openFilePreview() {
@@ -416,15 +452,24 @@ onLoad((options) => {
     return;
   }
   courseId.value = id;
+  uni.$on(FILE_DONE_EVENT, onFilePreviewDone);
   loadCourseDetail(id, useTrainRel);
 });
 
 onShow(() => {
-  uni.$on(FILE_DONE_EVENT, onFilePreviewDone);
+  // 从应用内 kkfile 预览返回后标记完成（对齐图片预览页的 FILE_DONE）
+  if (awaitingFilePreviewReturn && pendingFileWareIndex != null) {
+    const idx = pendingFileWareIndex;
+    awaitingFilePreviewReturn = false;
+    pendingFileWareIndex = null;
+    markWareCompletedAt(idx);
+  }
 });
 
 onUnload(() => {
   clearProgressTimer();
+  awaitingFilePreviewReturn = false;
+  pendingFileWareIndex = null;
   uni.$off(FILE_DONE_EVENT, onFilePreviewDone);
 });
 

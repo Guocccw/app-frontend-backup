@@ -116,17 +116,8 @@
               :hover-stay-time="100"
               @click="onRemoveMaterial(matIdx)"
             >
-              <!-- <u-icon
-                name="minus-circle"
-                size="40rpx"
-                :color="REPAIR_THEME.iconMuted"
-              /> -->
-
-              <img
-                style="width: 36rpx; height: 36rpx"
-                src="/static/image/repair/close.png"
-                alt=""
-              />
+              <!-- 鸿蒙不支持 HTML img 且原 close.png 资源缺失，统一用 u-icon -->
+              <u-icon name="close-circle" size="36rpx" color="#999999" />
             </view>
             <view
               class="rtip-material-name"
@@ -170,7 +161,6 @@
 </template>
 
 <script setup>
-import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';

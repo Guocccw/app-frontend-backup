@@ -61,6 +61,7 @@
   "cockpit.qualityProcessOutgoing": "Outbound",
   "cockpit.qualityStatusAttention": "Attention",
   "cockpit.qualityAnomalyRawMaterial": "Material anomalies",
+  "cockpit.qualityAnomalyCount": "{count} items",
   "cockpit.qualityAnomalySummary": "{count} {label}",
   "cockpit.qualityAnomalyCount": "{count} items",
   "cockpit.qualityRateIncoming": "Inbound Rate",

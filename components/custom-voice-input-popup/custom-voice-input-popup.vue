@@ -39,9 +39,14 @@
 
       <view class="custom-voice-input-popup__record-area">
         <view class="custom-voice-input-popup__record-wrap">
+          <!-- 录音中显示外环进度（对齐 UI：灰底轨 + 蓝色弧） -->
           <view
-            v-if="isRecording && hasRecordTimeLimit"
-            class="custom-voice-input-popup__record-ring"
+            v-if="isRecording"
+            class="custom-voice-input-popup__record-ring custom-voice-input-popup__record-ring--track"
+          />
+          <view
+            v-if="isRecording"
+            class="custom-voice-input-popup__record-ring custom-voice-input-popup__record-ring--progress"
             :style="recordRingStyle"
           />
           <view
@@ -157,6 +162,8 @@ const draftAudio = ref(null);
 const isRecording = ref(false);
 const isAudioPlaying = ref(false);
 const recordElapsedSec = ref(0);
+/** 毫秒级已录时长，用于平滑驱动环形进度 */
+const recordElapsedMs = ref(0);
 const waveBarHeights = [
   '12rpx',
   '20rpx',
@@ -173,9 +180,11 @@ const waveBarHeights = [
 ];
 
 let recordTimer = null;
+let recordAnimTimer = null;
 
 const RECORD_RING_COLOR = '#006fff';
-const RECORD_RING_TRACK_COLOR = '#dce9ff';
+/** 无时长上限时，动画按该周期循环一圈（仅视觉，不截断录音） */
+const RECORD_RING_VISUAL_CYCLE_SEC = 60;
 
 const resolvedTitle = computed(
   () => props.title || t('common.voiceInputTitle')
@@ -205,15 +214,17 @@ const playbackDuration = computed(() => {
 });
 
 const recordRingStyle = computed(() => {
-  if (!hasRecordTimeLimit.value) {
-    return {};
-  }
-  const deg = Math.min(
-    360,
-    (recordElapsedSec.value / Math.max(1, props.maxRecordSec)) * 360
-  );
+  const cycleSec = hasRecordTimeLimit.value
+    ? Math.max(1, props.maxRecordSec)
+    : RECORD_RING_VISUAL_CYCLE_SEC;
+  const cycleMs = cycleSec * 1000;
+  const elapsedInCycle = hasRecordTimeLimit.value
+    ? Math.min(recordElapsedMs.value, cycleMs)
+    : recordElapsedMs.value % cycleMs;
+  const deg = Math.min(360, (elapsedInCycle / cycleMs) * 360);
+  // 用 conic 画蓝色进度弧；灰轨由底层 track 节点承担，避免 0% 时看不见环
   return {
-    background: `conic-gradient(from -90deg, ${RECORD_RING_COLOR} 0deg, ${RECORD_RING_COLOR} ${deg}deg, ${RECORD_RING_TRACK_COLOR} ${deg}deg, ${RECORD_RING_TRACK_COLOR} 360deg)`,
+    background: `conic-gradient(from -90deg, ${RECORD_RING_COLOR} 0deg, ${RECORD_RING_COLOR} ${deg}deg, transparent ${deg}deg, transparent 360deg)`,
   };
 });
 
@@ -229,17 +240,32 @@ const clearRecordTimer = () => {
     clearInterval(recordTimer);
     recordTimer = null;
   }
+  if (recordAnimTimer) {
+    clearInterval(recordAnimTimer);
+    recordAnimTimer = null;
+  }
 };
 
 const startRecordTimer = () => {
   clearRecordTimer();
   recordElapsedSec.value = 0;
+  recordElapsedMs.value = 0;
+  const startedAt = Date.now();
+
+  // 约 16fps 刷新环进度，避免每秒跳变
+  recordAnimTimer = setInterval(() => {
+    recordElapsedMs.value = Date.now() - startedAt;
+    recordElapsedSec.value = Math.floor(recordElapsedMs.value / 1000);
+  }, 60);
+
   recordTimer = setInterval(() => {
-    recordElapsedSec.value += 1;
-    if (hasRecordTimeLimit.value && recordElapsedSec.value >= props.maxRecordSec) {
+    if (
+      hasRecordTimeLimit.value &&
+      recordElapsedSec.value >= props.maxRecordSec
+    ) {
       audioRecorder.stopClickRecord();
     }
-  }, 1000);
+  }, 200);
 };
 
 const audioRecorder = createVoiceInputRecorder({
@@ -280,6 +306,7 @@ const resetPopupState = () => {
   isRecording.value = false;
   isAudioPlaying.value = false;
   recordElapsedSec.value = 0;
+  recordElapsedMs.value = 0;
   clearRecordTimer();
   audioRecorder.stopPlayback();
 };
@@ -342,6 +369,7 @@ const onReRecord = () => {
   isAudioPlaying.value = false;
   draftAudio.value = null;
   recordElapsedSec.value = 0;
+  recordElapsedMs.value = 0;
 };
 
 const onConfirm = () => {
@@ -474,16 +502,25 @@ onUnmounted(() => {
   width: 200rpx;
   height: 200rpx;
   border-radius: 50%;
+  pointer-events: none;
   -webkit-mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - 14rpx),
-    #000 calc(100% - 13rpx)
+    transparent calc(100% - 12rpx),
+    #000 calc(100% - 11rpx)
   );
   mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - 14rpx),
-    #000 calc(100% - 13rpx)
+    transparent calc(100% - 12rpx),
+    #000 calc(100% - 11rpx)
   );
+}
+
+.custom-voice-input-popup__record-ring--track {
+  background-color: #e8e8e8;
+}
+
+.custom-voice-input-popup__record-ring--progress {
+  z-index: 1;
 }
 
 .custom-voice-input-popup__record-btn {
