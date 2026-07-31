@@ -156,6 +156,7 @@ async function loadReport(query = {}) {
 
 // 筛选条件改变 => 重新查询报表接口
 const onSearchChange = nextQuery => {
+  // console.log('nextQuery',nextQuery)
   loadReport({
     sampleType: nextQuery.sampleType || sampleType.value || DEFAULT_SAMPLE_TYPE,
     startDate: nextQuery.startDate,

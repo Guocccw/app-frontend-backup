@@ -245,6 +245,7 @@ const initPageOptions = options => {
 };
 
 onLoad(options => {
+  // console.log('options',options)
   initPageOptions(options || {});
   loadMenus();
 });

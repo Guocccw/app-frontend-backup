@@ -77,7 +77,7 @@ const getBodyCellRowspan = (row, col) => {
             :rowspan="cell.rowspan"
             :colspan="cell.colspan"
             :width="cell.width"
-            :align="cell.align || 'right'"
+            :align="cell.align || 'center'"
             :class="{
               'first-col': rowIndex === 0 && cellIndex === 0,
               'android-border': !isIos,
