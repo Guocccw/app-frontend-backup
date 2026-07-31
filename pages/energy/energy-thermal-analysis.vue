@@ -30,24 +30,37 @@
       <view v-else class="chart-box">
         <app-echart :option="trendChartOption"></app-echart>
       </view>
+    </energy-card>
 
+    <energy-card card-class="summary-section-card">
       <view class="summary-grid">
         <view
           v-for="item in summaryCards"
           :key="item.key"
           class="summary-card"
+          :class="`summary-card--${item.key}`"
         >
-          <view class="summary-title">
-            <text>{{ item.title }}</text>
-            <text>{{ item.unit }}</text>
+          <view class="summary-card__header">
+            <view class="summary-title">
+              <text class="summary-title__text">{{ item.title }}</text>
+              <text class="summary-title__unit">{{ item.unit }}</text>
+            </view>
+            <view v-if="item.key === 'sanre_ton'" class="summary-chevron">>></view>
           </view>
-          <view
-            v-for="stat in statRows"
-            :key="`${item.key}-${stat.key}`"
-            class="summary-row"
-          >
-            <text>{{ stat.label }}</text>
-            <text>{{ formatValue(statistics[stat.key]?.[item.key]) }}</text>
+          <view class="summary-card__body">
+            <view class="summary-card__stats">
+              <view
+                v-for="stat in statRows"
+                :key="`${item.key}-${stat.key}`"
+                class="summary-row"
+              >
+                <text class="summary-row__label">{{ stat.label }}</text>
+                <text class="summary-row__value">{{ formatValue(statistics[stat.key]?.[item.key]) }}</text>
+              </view>
+            </view>
+            <view class="summary-card__icon">
+              <image class="summary-icon" :src="item.icon" mode="aspectFit" />
+            </view>
           </view>
         </view>
       </view>
@@ -101,16 +114,13 @@ import EnergyCard from './components/EnergyCard.vue';
 import { userInfoStore } from '@/stores/user.js'
 const { t } = useI18n();
 
-const defaultConfigId = '709429079757049857'
 const userStore = userInfoStore()
-const configList = ref([
-  { id: defaultConfigId, name: t('energy.rotaryKiln'), detailDTOS: [] }
-])
-const currentConfigId = ref(defaultConfigId)
-const currentConfigName = ref(t('energy.rotaryKiln'))
+const configList = ref([])
+const currentConfigId = ref('')
+const currentConfigName = ref('')
 const currentDatetime = ref(Date.now())
-const activeTab = ref(1)
-const timeTabs = computed(() => [t('energy.granDayShort'), t('energy.granMonthShort')])
+const activeTab = ref(0)
+const timeTabs = computed(() => [t('energy.granDayShort'), t('energy.granMonthShort'), t('energy.granYearShort')])
 const showConfigPicker = ref(false)
 const showDatePicker = ref(false)
 const loading = ref(false)
@@ -125,8 +135,8 @@ const statRows = [
 ]
 
 const summaryCards = [
-  { key: 'clinker', title: t('energy.thermalCapacityLabel'), unit: '（t/h）' },
-  { key: 'sanre_ton', title: t('energy.thermalClinkerHeat'), unit: '（KJ/kg）' }
+  { key: 'clinker', title: t('energy.thermalCapacityLabel'), unit: '（t/h）', icon: '/static/image/energy-thermal/thermal-clinker.png' },
+  { key: 'sanre_ton', title: t('energy.thermalClinkerHeat'), unit: '（KJ/kg）', icon: '/static/image/energy-thermal/thermal-heat.png' }
 ]
 
 const orgId = computed(() =>
@@ -146,8 +156,16 @@ const currentConfig = computed(() =>
   {}
 )
 
-const pickerType = computed(() => (activeTab.value === 1 ? 'month' : 'day'))
-const sourceSpanCode = computed(() => (activeTab.value === 1 ? 'MONTH' : 'DAY'))
+const pickerType = computed(() => {
+  if (activeTab.value === 1) return 'month'
+  if (activeTab.value === 2) return 'year'
+  return 'day'
+})
+const sourceSpanCode = computed(() => {
+  if (activeTab.value === 1) return 'MONTH'
+  if (activeTab.value === 2) return 'YEAR'
+  return 'DAY'
+})
 const currentDate = computed(() =>
   formatDatePickerDisplay(
     currentDatetime.value,
@@ -243,6 +261,9 @@ const formatAxisLabel = value => {
         const minute = String(date.getMinutes()).padStart(2, '0')
         return `${hour}:${minute}`
       }
+      if (sourceSpanCode.value === 'YEAR') {
+        return `${month}月`
+      }
       return `${month}-${day}`
     }
   }
@@ -254,6 +275,9 @@ const formatAxisLabel = value => {
     const [, , month, day, hour, minute = '00'] = dateMatch
     if (sourceSpanCode.value === 'DAY' && hour !== undefined) {
       return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`
+    }
+    if (sourceSpanCode.value === 'YEAR') {
+      return `${month.padStart(2, '0')}月`
     }
     return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`
   }
@@ -582,6 +606,8 @@ const onTimeTabChange = index => {
   const current = new Date(currentDatetime.value)
   if (index === 1) {
     current.setDate(1)
+  } else if (index === 2) {
+    current.setMonth(0, 1)
   }
   currentDatetime.value = current.getTime()
   loadAnalyseData()
@@ -605,7 +631,7 @@ const goToDetail = row => {
 
 onLoad(() => {
   const now = new Date()
-  currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+  currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   loadThermalConfigs().finally(() => {
     loadAnalyseData()
   })
@@ -652,34 +678,68 @@ onLoad(() => {
 
 .chart-box {
   height: 300rpx;
-  border-bottom: 1rpx solid #E5E5E5;
+}
+
+.summary-section-card {
+  padding: 24rpx;
 }
 
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16rpx;
-  margin-top: 28rpx;
 }
 
 .summary-card {
   min-width: 0;
-  padding: 20rpx 18rpx;
-  border: 1rpx solid rgba(22, 119, 255, 0.12);
-  border-radius: 12rpx;
-  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
+  padding: 24rpx 20rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.08);
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.05) 0%, rgba(255, 255, 255, 0.1) 100%);
   box-sizing: border-box;
+}
+
+.summary-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
 }
 
 .summary-title {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8rpx;
-  margin-bottom: 18rpx;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.summary-title__text {
   color: #2F2F2F;
   font-size: 24rpx;
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.summary-title__unit {
+  color: #9AA4B2;
+  font-size: 20rpx;
+}
+
+.summary-chevron {
+  color: #B8C4D4;
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: -2rpx;
+  line-height: 1;
+}
+
+.summary-card__body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.summary-card__stats {
+  flex: 1;
+  min-width: 0;
 }
 
 .summary-row {
@@ -689,10 +749,20 @@ onLoad(() => {
   min-height: 44rpx;
   color: #4E5969;
   font-size: 24rpx;
+}
 
-  text:last-child {
-    color: #9AA4B2;
-  }
+.summary-row__value {
+  color: #9AA4B2;
+}
+
+.summary-card__icon {
+  flex: none;
+  margin-left: 12rpx;
+}
+
+.summary-icon {
+  width: 80rpx;
+  height: 80rpx;
 }
 
 .table-card {
