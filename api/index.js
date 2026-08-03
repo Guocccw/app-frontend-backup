@@ -7,6 +7,7 @@
  * @FilePath: /tsib-mobile-front/src/api/index.js
  */
 import * as login from './modules/login';
+import * as account from './modules/account';
 import * as common from './modules/common';
 import * as home from './modules/home';
 import * as deviceCard from './modules/device-card';
@@ -35,6 +36,7 @@ import * as quality from './modules/quality';
 
 export const API = {
   login,
+  account,
   common,
   home,
   deviceCard,
