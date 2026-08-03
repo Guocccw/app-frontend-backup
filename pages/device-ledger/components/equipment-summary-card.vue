@@ -146,9 +146,8 @@ function onToggleCollection() {
 .eqt-summary__fav-slot {
   position: absolute;
   top: 0;
-  right: 30rpx;
+  right: 0;
   z-index: 2;
-  padding: 8rpx 16rpx 0 0;
 }
 
 .eqt-summary__fav-slot--hover {
@@ -164,8 +163,10 @@ function onToggleCollection() {
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: center;
+  width: 180rpx;
+  height: 50rpx;
   gap: 6rpx;
-  padding: 6rpx 8rpx 6rpx 12rpx;
 }
 
 .eqt-summary__ribbon-icon {
@@ -177,8 +178,7 @@ function onToggleCollection() {
 .eqt-summary__ribbon-txt {
   font-size: 22rpx;
   color: #ffffff;
-  font-weight: 600;
-  line-height: 30rpx;
+  font-weight: 600
 }
 
 /* 设备详情：左文案 + 右图（收藏角标 absolute 在卡片右上角） */
