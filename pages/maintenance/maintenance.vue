@@ -23,7 +23,7 @@
     </template>
 
     <view class="maintenance-content">
-      <maintenance-report-panel v-if="activeTab === 'report'" :stat="reportStat" />
+      <maintenance-report-panel v-if="activeTab === 'report'" :stat="displayReportStat" />
 
       <view class="status-filter-wrap" :class="{ 'status-filter-wrap--report': activeTab === 'report' }">
         <maintenance-status-filter v-if="activeTab === 'task'" v-model="taskStatus" :options="taskStatusOptions" />
@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
@@ -142,11 +143,11 @@ const reportStatusOptions = computed(() => [
   {
     key: 'ALL',
     label: t('common.all'),
-    count: getReportTotal(reportStat.value),
+    count: getReportTotal(displayReportStat.value),
   },
-  { key: 'EXPIRED', label: t('device.maintReportExpired'), count: Number(reportStat.value.expiredNum || 0) },
-  { key: 'SOON', label: t('device.maintStatSoonExpired'), count: Number(reportStat.value.soonExpiredNum || 0) },
-  { key: 'FINISHED', label: t('device.maintReportCompleted'), count: Number(reportStat.value.finishedNum || 0) },
+  { key: 'EXPIRED', label: t('device.maintReportExpired'), count: Number(displayReportStat.value.expiredNum || 0) },
+  { key: 'SOON', label: t('device.maintStatSoonExpired'), count: Number(displayReportStat.value.soonExpiredNum || 0) },
+  { key: 'FINISHED', label: t('device.maintReportCompleted'), count: Number(displayReportStat.value.finishedNum || 0) },
 ]);
 
 const filteredList = computed(() => {
@@ -154,6 +155,7 @@ const filteredList = computed(() => {
   return taskList.value.filter(item => {
     const matchKeyword =
       !kw ||
+      (item.code || '').toLowerCase().includes(kw) ||
       item.equipmentCode.toLowerCase().includes(kw) ||
       item.equipmentName.toLowerCase().includes(kw);
     if (!matchKeyword) return false;
@@ -162,6 +164,29 @@ const filteredList = computed(() => {
     }
     return true;
   });
+});
+
+/**
+ * 搜索时一次性拉取全部匹配数据（避免分页导致统计缺失），无关键字时维持正常分页
+ */
+const effectivePageSize = computed(() => (keyword.value.trim() ? 1000 : PAGE_SIZE));
+
+/**
+ * 报表面板统计：统一从前端已过滤的列表(filteredList)汇总，
+ * 不依赖后端统计/列表接口是否按 condition 过滤，保证面板数字、
+ * 顶部筛选计数与下方列表三处一致，且随搜索关键字正确变化。
+ */
+const displayReportStat = computed(() => {
+  const kw = keyword.value.trim();
+  if (!kw) return reportStat.value;
+  const counts = { expiredNum: 0, soonExpiredNum: 0, finishedNum: 0 };
+  for (const item of filteredList.value) {
+    const rs = item.reportStatus;
+    if (rs === 'EXPIRED') counts.expiredNum += 1;
+    else if (rs === 'SOON') counts.soonExpiredNum += 1;
+    else if (rs === 'FINISHED') counts.finishedNum += 1;
+  }
+  return counts;
 });
 
 watch([taskStatus, reportStatus], () => {
@@ -238,6 +263,24 @@ function getReportTotal(stat = {}) {
   );
 }
 
+function buildKeywordCondition(kw) {
+  const keyword = (kw || '').trim();
+  if (!keyword) return null;
+  // 输入框关键字：设备编码 / 设备名称 / 任务单号 模糊匹配
+  return {
+    property: null,
+    value: null,
+    type: null,
+    operator: null,
+    connect: 'OR',
+    children: [
+      { property: 'equipment.code', value: [keyword], operator: 'LIKE', connect: 'SINGLE', children: null },
+      { property: 'equipment.name', value: [keyword], operator: 'LIKE', connect: 'SINGLE', children: null },
+      { property: 'code', value: [keyword], operator: 'LIKE', connect: 'SINGLE', children: null },
+    ],
+  };
+}
+
 function buildCondition() {
   const children = [
     { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
@@ -252,6 +295,10 @@ function buildCondition() {
       connect: 'SINGLE',
       children: null,
     });
+  }
+  const keywordCondition = buildKeywordCondition(keyword.value);
+  if (keywordCondition) {
+    children.push(keywordCondition);
   }
   return {
     property: null,
@@ -276,7 +323,7 @@ function buildTaskRequest(pageIndex = 0) {
     page: {
       orders,
       page: pageIndex,
-      size: PAGE_SIZE,
+      size: effectivePageSize.value,
     },
     addition: {},
     condition: buildCondition(),
@@ -300,7 +347,7 @@ function buildReportRequest(pageIndex = 0) {
     page: {
       orders,
       page: pageIndex,
-      size: PAGE_SIZE,
+      size: effectivePageSize.value,
     },
     addition: {},
     condition,
