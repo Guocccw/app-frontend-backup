@@ -12,9 +12,31 @@ export const actButtonByBtnID = async (params = {}) => {
   return POST(`/leapower-workflow/w/wfTask/actButtonByBtnID/${params.id}`, params);
 };
 
-/** 获取维修任务分页列表 */
+/** 工作流：获取下一节点可选处理人（对齐旧版 startGetProcessUser） */
+export const getProcessUser = async (params = {}) => {
+  const { pageKey, orgId, workflowNextProcDTO } = params;
+  return POST(
+    `/leapower-workflow/w/wfTask/startGetProcessUser/${pageKey}/${orgId}`,
+    workflowNextProcDTO
+  );
+};
+
+/** 审核配置分页（维修验收人 WEIXIUYANSHOUREN） */
+export const getAuditConfigs = async (data = {}) => {
+  return POST('/imom-business-equipment/w/auditConfigs', data);
+};
+
+/** 获取维修任务分页列表（App 专用 getRepairTasks） */
 export const getRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/getRepairTasks', data);
+};
+
+/**
+ * 工单列表（对齐旧版 eqtrepairmain.onListLoadTask → dao.getTasks）
+ * 抄送/待办等 Tab 与角标 countStateNum 同源语义，避免 getRepairTasks 条数少于角标
+ */
+export const getTasks = async (data = {}) => {
+  return POST('/imom-business-equipment/w/tasks', data);
 };
 
 /** 统计维修工作流各 Tab 数量 */

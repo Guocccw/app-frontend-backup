@@ -1,5 +1,5 @@
 <template>
-  <view class="rpa-page" :class="{ 'rpa-page--footer': showWorkflowFooter }">
+  <view class="rpa-page" :class="{ 'rpa-page--footer': showFooter }">
     <custom-nav-bar
       :title="pageTitle"
       :show-back="true"
@@ -13,8 +13,14 @@
 
     <repair-pending-accept-audit-panel v-else />
 
+    <!-- 用例：验收按钮（结论弹窗默认合格） -->
+    <repair-accept-footer-bar
+      v-if="!pageLoading && showAcceptFooter"
+      @accept="onAcceptClick"
+    />
+
     <repair-workflow-footer
-      v-if="!pageLoading && showWorkflowFooter"
+      v-else-if="!pageLoading && showWorkflowFooter"
       :workflow-buttons="workflowButtons || []"
       @workflow-click="onWorkflowApprove"
       @reject-confirm="onWorkflowRejectConfirm"
@@ -28,6 +34,7 @@ import { REPAIR_THEME } from './utils/repair-theme.js';
 import { provide } from 'vue';
 import RepairPendingAcceptAuditPanel from './components/repair-pending-accept-audit-panel.vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
+import RepairAcceptFooterBar from './components/repair-accept-footer-bar.vue';
 import { useRepairPendingAcceptPage } from './composables/use-repair-pending-accept-page.js';
 
 const pageApi = useRepairPendingAcceptPage();
@@ -44,9 +51,12 @@ provide('pendingAcceptForm', pageApi.formApi);
 const {
   pageLoading,
   pageTitle,
+  showFooter,
+  showAcceptFooter,
   showWorkflowFooter,
   workflowButtons,
   initRepairPendingAcceptancePage,
+  onAcceptClick,
   onWorkflowApprove,
   onWorkflowRejectConfirm,
   onWorkflowTransferConfirm,
@@ -88,4 +98,3 @@ export default {
   min-height: 60vh;
 }
 </style>
-
