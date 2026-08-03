@@ -114,6 +114,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
@@ -157,7 +158,7 @@ async function loadDetail() {
     console.warn('[待完工保养任务] 加载详情失败:', error);
     rawTask.value = {};
     maintItems.value = [];
-    uni.showToast({ title: t('device.maintDetailLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDetailLoadFail'), icon: 'none' });
   }
 }
 
@@ -244,16 +245,16 @@ function removePhoto(index) {
 }
 
 function recordVoice() {
-  uni.showToast({ title: t('device.maintHandleVoiceNotReady'), icon: 'none' });
+  showNoticeModal({ title: t('device.maintHandleVoiceNotReady'), icon: 'none' });
 }
 
 async function completeTask() {
   if (!taskId.value) {
-    uni.showToast({ title: t('device.maintHandleMissingTaskId'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintHandleMissingTaskId'), icon: 'none' });
     return;
   }
   if (!finishTime.value) {
-    uni.showToast({ title: t('device.maintHandleSelectCompleteTime'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintHandleSelectCompleteTime'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -273,11 +274,11 @@ async function completeTask() {
         },
       });
     }
-    uni.showToast({ title: t('device.maintHandleCompleteSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('device.maintHandleCompleteSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
     console.error('[待完工保养任务] 完工失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || t('device.maintHandleCompleteFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || error?.msg || t('device.maintHandleCompleteFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

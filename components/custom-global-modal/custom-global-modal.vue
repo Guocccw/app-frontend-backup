@@ -1,9 +1,18 @@
 <template>
   <view v-if="modalStateRef.visible" class="custom-confirm-mask" @touchmove.stop.prevent>
-    <view class="custom-confirm-container" @tap.stop>
-      <view class="custom-confirm-title">{{ modalStateRef.title }}</view>
-      <view class="custom-confirm-content">{{ modalStateRef.content }}</view>
-      <view class="custom-confirm-footer" :class="{ 'single-btn': modalStateRef.type === 'info' }">
+    <view class="custom-confirm-container" :class="{ 'notice-container': modalStateRef.type === 'notice' }" @tap.stop>
+      <template v-if="modalStateRef.type === 'notice'">
+        <view class="notice-icon" :class="`notice-icon--${modalStateRef.status}`">
+          {{ modalStateRef.status === 'success' ? '✓' : modalStateRef.status === 'error' ? '!' : 'i' }}
+        </view>
+        <view class="notice-title">{{ modalStateRef.title }}</view>
+        <view class="notice-content">{{ modalStateRef.content }}</view>
+      </template>
+      <template v-else>
+        <view class="custom-confirm-title">{{ modalStateRef.title }}</view>
+        <view class="custom-confirm-content">{{ modalStateRef.content }}</view>
+      </template>
+      <view class="custom-confirm-footer" :class="{ 'single-btn': modalStateRef.type !== 'confirm' }">
         <view v-if="modalStateRef.type === 'confirm'" class="custom-confirm-btn cancel" hover-class="btn-hover"
           @click.stop="handleCancel">
           {{ modalStateRef.cancelText }}
@@ -56,6 +65,52 @@ const handleCancel = () => {
   border-radius: 24rpx;
   overflow: hidden;
   animation: slideUp 0.3s ease;
+}
+
+.notice-container {
+  padding-top: $globalModalNoticePaddingTop;
+}
+
+.notice-icon {
+  width: $globalModalNoticeIconSize;
+  height: $globalModalNoticeIconSize;
+  margin: 0 auto $globalModalNoticeIconGap;
+  border-radius: 50%;
+  color: $uni-text-color-inverse;
+  font-size: $globalModalNoticeIconFontSize;
+  line-height: $globalModalNoticeIconSize;
+  text-align: center;
+  font-weight: 600;
+}
+
+.notice-icon--success {
+  background: $uni-color-success;
+}
+
+.notice-icon--error {
+  background: $uni-color-error;
+}
+
+.notice-icon--info {
+  background: $uni-color-primary;
+}
+
+.notice-title {
+  padding: 0 $globalModalNoticeTitlePaddingX $globalModalNoticeTitlePaddingBottom;
+  color: $textColor;
+  font-size: $globalModalNoticeTitleSize;
+  font-weight: 600;
+  line-height: $globalModalNoticeTitleLineHeight;
+  text-align: center;
+}
+
+.notice-content {
+  padding: 0 $globalModalNoticeContentPaddingX $globalModalNoticeContentPaddingBottom;
+  color: $selectColor;
+  font-size: $globalModalNoticeContentSize;
+  line-height: $globalModalNoticeContentLineHeight;
+  text-align: center;
+  word-break: break-word;
 }
 
 .custom-confirm-title {

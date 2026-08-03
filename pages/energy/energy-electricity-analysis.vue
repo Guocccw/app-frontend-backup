@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { userInfoStore } from '@/stores/user';
@@ -280,7 +281,7 @@ const buildFallbackRoot = () => ({
 
 const loadElecTree = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   treeLoading.value = true;
@@ -295,7 +296,7 @@ const loadElecTree = async () => {
     treeRoot.value = buildFallbackRoot();
     currentNode.value = treeRoot.value;
     treeErrorText.value = t('energy.electricityRangeLoadFail');
-    uni.showToast({ title: t('energy.electricityRangeLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('energy.electricityRangeLoadFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
   }
@@ -336,7 +337,7 @@ const loadData = async () => {
     refreshCharts();
   } catch (error) {
     console.error('[电量分析] 加载分析数据失败:', error);
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' });
   } finally {
     uni.hideLoading();
   }

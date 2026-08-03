@@ -129,6 +129,7 @@
 </template>
 
 <script setup>
+
 import { computed, inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -322,7 +323,7 @@ async function loadData() {
     console.error('[保养分析] 加载失败:', error);
     reminderStat.value = createEmptyReminderStat();
     oilStat.value = createEmptyOilStat();
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.taskStatLoadFailed'),
       icon: 'none',
     });

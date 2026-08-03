@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -58,7 +59,7 @@ async function loadList({ reset = false } = {}) {
   const orgId = getCurrentOrgId();
   if (!orgId) {
     list.value = [];
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (loading.value) return;
@@ -95,7 +96,7 @@ async function loadList({ reset = false } = {}) {
   } catch (error) {
     console.error('[保养派工] 加载设备失败:', error);
     if (reset) list.value = [];
-    uni.showToast({ title: t('device.maintDispatchLoadEquipmentFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchLoadEquipmentFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -117,7 +118,7 @@ function scanEquipment() {
       keyword.value = result.result || '';
       loadList({ reset: true });
     },
-    fail: () => uni.showToast({ title: t('device.maintDispatchScanFail'), icon: 'none' }),
+    fail: () => showNoticeModal({ title: t('device.maintDispatchScanFail'), icon: 'none' }),
   });
 }
 </script>

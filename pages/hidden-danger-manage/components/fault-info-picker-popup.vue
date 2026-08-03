@@ -102,6 +102,7 @@
 </template>
 
 <script setup>
+
 import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
@@ -266,7 +267,7 @@ const fetchFaultList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[fault-info-picker] load failed', err);
-    uni.showToast({
+    showNoticeModal({
       title: t(
         'ehs.faultInfoPickerLoadFailed'
       ),

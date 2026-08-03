@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+
 // Mose 开发
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -210,7 +211,7 @@ const buildMonitorUrl = item => {
 const openMonitorFrame = item => {
   const url = buildMonitorUrl(item);
   if (!url) {
-    uni.showToast({ title: t('system.productionMonitorNoUrl'), icon: 'none' });
+    showNoticeModal({ title: t('system.productionMonitorNoUrl'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -242,7 +243,7 @@ const loadMenus = async () => {
     originalList.value = [];
     list.value = [];
     navList.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: e?.message || e?.msg || t('system.productionMonitorLoadFail'),
       icon: 'none',
       duration: 3000,

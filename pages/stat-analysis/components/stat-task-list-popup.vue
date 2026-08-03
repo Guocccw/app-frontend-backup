@@ -59,6 +59,7 @@
 </template>
 
 <script setup>
+
 import { nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -119,7 +120,7 @@ async function queryList(pageNo, pageSizeParam) {
     pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[统计分析] 工单列表加载失败:', error);
-    uni.showToast({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
+    showNoticeModal({ title: t('statAnalysis.taskStatLoadListFailed'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }

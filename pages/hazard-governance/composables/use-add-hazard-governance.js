@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -165,7 +166,7 @@ export function useAddHazardGovernance() {
       );
     } catch (error) {
       console.error('[新增隐患] 加载详情失败:', error);
-      uni.showToast({ title: t('ehs.hgAddLoadFailed'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.hgAddLoadFailed'), icon: 'none' });
     }
   };
 
@@ -256,7 +257,7 @@ export function useAddHazardGovernance() {
 
   const pickImages = (targetList, remain) => {
     if (remain <= 0) {
-      uni.showToast({ title: t('ehs.hgAddImageLimit'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.hgAddImageLimit'), icon: 'none' });
       return;
     }
     uni.chooseImage({
@@ -310,11 +311,11 @@ export function useAddHazardGovernance() {
   const persistForm = async () => {
     const errorMsg = validateAddHazardGovForm(form, t);
     if (errorMsg) {
-      uni.showToast({ title: errorMsg, icon: 'none' });
+      showNoticeModal({ title: errorMsg, icon: 'none' });
       return null;
     }
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return null;
     }
 
@@ -375,10 +376,10 @@ export function useAddHazardGovernance() {
     isSubmitting.value = true;
     try {
       await persistForm();
-      uni.showToast({ title: t('common.saveSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('common.saveSuccess'), icon: 'success' });
     } catch (error) {
       console.error('[新增隐患] 保存失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: error?.message || t('ehs.hgAddSaveFailed'),
         icon: 'none',
       });
@@ -396,7 +397,7 @@ export function useAddHazardGovernance() {
     isSubmitting.value = true;
     try {
       await persistForm();
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.hgAddSubmitSavedHint'),
         icon: 'none',
       });
@@ -405,7 +406,7 @@ export function useAddHazardGovernance() {
       }, 600);
     } catch (error) {
       console.error('[新增隐患] 提交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: error?.message || t('ehs.hgAddSubmitFailed'),
         icon: 'none',
       });

@@ -226,6 +226,7 @@
 </template>
 
 <script setup>
+
 import { REPAIR_THEME } from './utils/repair-theme.js';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -281,7 +282,7 @@ const filteredUnits = computed(() => {
 const initFormMeta = async () => {
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -320,7 +321,7 @@ const loadCategories = async () => {
   } catch (error) {
     console.warn('[维修新增物料] 料件类别加载失败:', error);
     categories.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('device.maintMaterialLoadCategoryFail'),
       icon: 'none',
     });
@@ -356,7 +357,7 @@ const loadUnits = async ({ reset = false } = {}) => {
   } catch (error) {
     console.warn('[维修新增物料] 单位加载失败:', error);
     if (reset) units.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('device.maintMaterialLoadUnitFail'),
       icon: 'none',
     });
@@ -417,13 +418,13 @@ const onSubmit = async () => {
   }
   const message = validateForm();
   if (message) {
-    uni.showToast({ title: message, icon: 'none' });
+    showNoticeModal({ title: message, icon: 'none' });
     return;
   }
 
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -448,7 +449,7 @@ const onSubmit = async () => {
       item: material,
       time: Date.now(),
     });
-    uni.showToast({
+    showNoticeModal({
       title: t('device.maintMaterialAddSuccess'),
       icon: 'success',
     });
@@ -457,7 +458,7 @@ const onSubmit = async () => {
     }, 400);
   } catch (error) {
     console.error('[维修新增物料] 保存失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: error?.errors?.[0]?.errmsg || t('device.maintMaterialAddFail'),
       icon: 'none',
     });

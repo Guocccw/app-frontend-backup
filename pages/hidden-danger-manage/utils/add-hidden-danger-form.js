@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import {
   addDateDays,
@@ -137,7 +138,7 @@ export function mapDetailToAddHiddenDangerState(raw, specialtyOptions) {
 
 export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   if (!hasEquipmentSelected) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.addEquipmentRequired'),
       icon: 'none',
     });
@@ -147,7 +148,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
     const expectTs = parseDatetimeToTimestamp(form.expectDate);
     const findTs = parseDatetimeToTimestamp(form.findDate);
     if (expectTs != null && findTs != null && expectTs <= findTs) {
-      uni.showToast({
+      showNoticeModal({
         title: $t('ehs.addExpectedTimeAfterFindTime'),
         icon: 'none',
       });
@@ -158,7 +159,7 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   if (form.expectDate) {
     const expectTs = parseDatetimeToTimestamp(form.expectDate);
     if (expectTs != null && expectTs < Date.now()) {
-      uni.showToast({
+      showNoticeModal({
         title: $t('ehs.addExpectedTimeNotBeforeNow'),
         icon: 'none',
       });
@@ -167,14 +168,14 @@ export function validateAddHiddenDangerForm(form, hasEquipmentSelected) {
   }
   const description = String(form.description || '').trim();
   if (!description) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.addSymptomRequired'),
       icon: 'none',
     });
     return false;
   }
   if (description.length > 500) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.addSymptomTooLong'),
       icon: 'none',
     });

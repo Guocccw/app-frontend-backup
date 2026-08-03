@@ -121,6 +121,7 @@
 </template>
 
 <script setup>
+
 const { t } = useI18n();
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -183,7 +184,7 @@ const loadAreaAndEquipmentTree = async (orgId) => {
     }
   } catch (error) {
     console.error('加载树结构失败:', error);
-    uni.showToast({ title: t('device.loadDataFail'), icon: 'none', duration: 2000 });
+    showNoticeModal({ title: t('device.loadDataFail'), icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }
@@ -265,7 +266,7 @@ const searchDeviceList = async () => {
     }
   } catch (error) {
     console.error('搜索设备失败:', error);
-    uni.showToast({ title: t('device.searchFail'), icon: 'none', duration: 2000 });
+    showNoticeModal({ title: t('device.searchFail'), icon: 'none', duration: 2000 });
   } finally {
     loading.value = false;
   }

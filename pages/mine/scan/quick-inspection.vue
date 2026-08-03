@@ -121,6 +121,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
@@ -208,7 +209,7 @@ async function loadTasks() {
     }
     fetchInitialOpcValues();
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || t('mine.inspectionLoadFailed'), icon: 'none' });
+    showNoticeModal({ title: error?.message || error?.msg || t('mine.inspectionLoadFailed'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -395,7 +396,7 @@ function getOptionLabel(option) {
 function openSelectItem(item) {
   const options = getSelectOptions(item);
   if (!options.length) {
-    uni.showToast({ title: t('mine.noOptions'), icon: 'none' });
+    showNoticeModal({ title: t('mine.noOptions'), icon: 'none' });
     return;
   }
   uni.showActionSheet({
@@ -482,7 +483,7 @@ async function readVibrationValue(item) {
   const directValue = resolveMeasureValue(result);
   const value = hasValue(directValue) ? directValue : series.find(hasValue);
   if (!hasValue(value)) {
-    uni.showToast({ title: t('mine.vibrationUnavailable'), icon: 'none' });
+    showNoticeModal({ title: t('mine.vibrationUnavailable'), icon: 'none' });
     return;
   }
   item.vibra = result || { value };
@@ -552,7 +553,7 @@ function resolveMeasureValue(result) {
 
 function applyMeasureValue(item, value, emptyMessage = '') {
   if (!hasValue(value)) {
-    if (emptyMessage) uni.showToast({ title: emptyMessage, icon: 'none' });
+    if (emptyMessage) showNoticeModal({ title: emptyMessage, icon: 'none' });
     return;
   }
   item.patrolValue = normalizeNumberInput(item, String(value), isNumberInput(item));
@@ -574,7 +575,7 @@ async function fetchItemValue(item, silent = false) {
   const paramId = getFactoryObjParamId(item);
   if (!paramId) {
     if (!silent) {
-      uni.showToast({ title: t('mine.opcParamNotBound'), icon: 'none' });
+      showNoticeModal({ title: t('mine.opcParamNotBound'), icon: 'none' });
     }
     return;
   }
@@ -588,7 +589,7 @@ async function fetchItemValue(item, silent = false) {
     }
   } catch (error) {
     if (!silent) {
-      uni.showToast({ title: t('mine.realtimeFetchFailed'), icon: 'none' });
+      showNoticeModal({ title: t('mine.realtimeFetchFailed'), icon: 'none' });
     }
   }
 }
@@ -794,11 +795,11 @@ function closeWave() {
 async function submitInspection() {
   if (submitting.value) return;
   if (!device.id) {
-    uni.showToast({ title: t('mine.deviceInfoMissing'), icon: 'none' });
+    showNoticeModal({ title: t('mine.deviceInfoMissing'), icon: 'none' });
     return;
   }
   if (!tasks.value.length) {
-    uni.showToast({ title: t('mine.noSubmittableInspectionItem'), icon: 'none' });
+    showNoticeModal({ title: t('mine.noSubmittableInspectionItem'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -829,7 +830,7 @@ async function submitInspection() {
     tasks.value = failedTasks;
     saveLocalTasks();
     const errorMessage = errorMessages.find(Boolean);
-    uni.showToast({
+    showNoticeModal({
       title: errorMessage || (okNum > 0
         ? t('mine.submitResult', { ok: okNum, fail: failedTasks.length })
         : t('mine.submitRetry')),
@@ -841,7 +842,7 @@ async function submitInspection() {
   allowSaveDraft = false;
   clearLocalTasks();
   markScanResultPatrolNeedRefresh();
-  uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+  showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
   setTimeout(() => uni.navigateBack(), 500);
 }
 
@@ -1172,7 +1173,7 @@ function normalizeVibrationSeries(vibra) {
 }
 
 function toastAndBack(title) {
-  uni.showToast({ title, icon: 'none' });
+  showNoticeModal({ title, icon: 'none' });
   setTimeout(() => {
     if (getCurrentPages().length > 1) {
       uni.navigateBack();

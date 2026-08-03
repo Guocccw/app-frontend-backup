@@ -1,3 +1,4 @@
+
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -145,7 +146,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     safetyLeaderPickerShow.value = true;
@@ -166,7 +167,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       return;
     }
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     maintainerPickerShow.value = true;
@@ -184,7 +185,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const onMaintainerConfirm = async users => {
     const nextList = (users || []).filter(user => user && user.id);
     if (!nextList.length) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskValidateMaintainer'),
         icon: 'none',
       });
@@ -210,13 +211,13 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       }
       maintainerPickerShow.value = false;
       await reloadTaskDetail();
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairChangeMaintainerSuccess'),
         icon: 'success',
       });
     } catch (error) {
       console.error('[维修任务待执行] 变更维修人失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title:
           error?.message ||
           error?.msg ||
@@ -336,7 +337,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const onSelectMaterial = (itemIdx, matIdx) => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const row = maintItems.value[itemIdx]?.taskMaterialList?.[matIdx];
@@ -344,7 +345,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     uni.navigateTo({
       url: `/pages/repair/select-material?orgId=${orgId.value}&matIndex=${matIdx}&itemIndex=${itemIdx}&selectedId=${selectedId}`,
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairTaskSelectMaterialOpenFail'),
           icon: 'none',
         });
@@ -390,7 +391,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   const onChooseImage = () => {
     const remain = PENDING_EXEC_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairUploadMaxCount', {
           count: PENDING_EXEC_MAX_IMAGE_COUNT,
         }),
@@ -407,7 +408,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
         form.images = form.images.concat(paths).slice(0, PENDING_EXEC_MAX_IMAGE_COUNT);
       },
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairPendingExecUploadPending'),
           icon: 'none',
         });
@@ -417,7 +418,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const openVoicePopup = () => {
     if (form.audioPath) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairPendingExecDeleteVoiceFirst'),
         icon: 'none',
       });

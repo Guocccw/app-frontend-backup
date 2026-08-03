@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -109,7 +110,7 @@ export function useHiddenDangerReviewPage() {
   };
 
   const finishWorkflowSuccess = message => {
-    uni.showToast({
+    showNoticeModal({
       title: message || t('common.submitSuccess'),
       icon: 'success',
     });
@@ -230,7 +231,7 @@ export function useHiddenDangerReviewPage() {
         formApi.leadingAccount.value
       );
       if (!valid.ok) {
-        uni.showToast({ title: valid.message, icon: 'none' });
+        showNoticeModal({ title: valid.message, icon: 'none' });
         return;
       }
       isSubmitting.value = true;
@@ -285,7 +286,7 @@ export function useHiddenDangerReviewPage() {
 
   const onGoBack = () => {
     if (!rawReportData.value?.id) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecord'),
         icon: 'none',
       });
@@ -300,7 +301,7 @@ export function useHiddenDangerReviewPage() {
   const submitGoBack = async () => {
     const comment = rejectComment.value.trim();
     if (!comment) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoGoBackReasonRequired'),
         icon: 'none',
       });
@@ -318,7 +319,7 @@ export function useHiddenDangerReviewPage() {
       isGoBackAction.value = false;
       finishWorkflowSuccess(t('ehs.goBackSuccess'));
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
@@ -349,7 +350,7 @@ export function useHiddenDangerReviewPage() {
       rejectPopupShow.value = false;
       finishWorkflowSuccess(pendingAction.value.operateName);
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
@@ -380,7 +381,7 @@ export function useHiddenDangerReviewPage() {
         pendingAction.value.operateName || t('ehs.infoTransferSuccess')
       );
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoTransferFailed'),
         icon: 'none',
       });
@@ -393,7 +394,7 @@ export function useHiddenDangerReviewPage() {
 
   const onWithdraw = () => {
     if (!rawReportData.value?.id) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecord'),
         icon: 'none',
       });
@@ -414,14 +415,14 @@ export function useHiddenDangerReviewPage() {
           const params = buildWithdrawParams(rawReportData.value);
           const withdrawRes = await API.hiddenDanger.goWithdraw(params);
           if (withdrawRes?.status !== 'success') {
-            uni.showToast({
+            showNoticeModal({
               title:
                 withdrawRes?.message || t('ehs.infoRevokeFailed'),
               icon: 'none',
             });
             return;
           }
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.infoRevokeSuccess'),
             icon: 'success',
           });
@@ -431,7 +432,7 @@ export function useHiddenDangerReviewPage() {
           }, 1500);
         } catch (err) {
           console.error('[hidden-danger-review] withdraw failed', err);
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.infoRevokeFailed'),
             icon: 'none',
           });
@@ -444,7 +445,7 @@ export function useHiddenDangerReviewPage() {
 
   const loadReportsInfo = async () => {
     if (!recordId.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecordId'),
         icon: 'none',
       });
@@ -454,7 +455,7 @@ export function useHiddenDangerReviewPage() {
     try {
       const res = await API.hiddenDanger.getReportsInfo(recordId.value);
       if (res?.status !== 'success' || !res?.data) {
-        uni.showToast({
+        showNoticeModal({
           title: res?.message || t('ehs.addLoadDetailFailed'),
           icon: 'none',
         });
@@ -473,7 +474,7 @@ export function useHiddenDangerReviewPage() {
           needWorkflow.value = false;
           // 非办理人（且非可撤回的创建人）尝试进入审核办理：提示无权操作
           if (!isBugReportCreator(res.data, userInfo.value)) {
-            uni.showToast({
+            showNoticeModal({
               title: t('ehs.noPermissionOperate'),
               icon: 'none',
             });
@@ -482,7 +483,7 @@ export function useHiddenDangerReviewPage() {
       }
     } catch (err) {
       console.error('[hidden-danger-review] load detail failed', err);
-      uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
+      showNoticeModal({ title: t('common.loadFailed'), icon: 'none' });
     } finally {
       uni.hideLoading();
     }

@@ -58,6 +58,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -140,7 +141,7 @@ const onDateConfirm = event => {
 
 const confirmRange = () => {
   if (!isValidReportDateRange(draftStart.value, draftEnd.value)) {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.reportDateRangeInvalid'),
       icon: 'none',
     });

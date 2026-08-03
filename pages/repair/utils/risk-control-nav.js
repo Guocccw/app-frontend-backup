@@ -1,3 +1,4 @@
+
 /** 与 risk-control 编辑页读写一致 */
 export const RISK_CONTROL_DRAFT_KEY = 'repairTaskRiskControlDraft';
 export const RISK_CONTROL_SELECTION_KEY = 'repairTaskRiskControlSelection';
@@ -38,7 +39,7 @@ export const openRiskControlEdit = (riskList, { failToast } = {}) => {
     url: RISK_EDIT_PAGE,
     fail: () => {
       if (failToast) {
-        uni.showToast({ title: failToast, icon: 'none' });
+        showNoticeModal({ title: failToast, icon: 'none' });
       }
     },
   });
@@ -54,7 +55,7 @@ export const openRiskControlShow = (riskList, { failToast } = {}) => {
     url: RISK_SHOW_PAGE,
     fail: () => {
       if (failToast) {
-        uni.showToast({ title: failToast, icon: 'none' });
+        showNoticeModal({ title: failToast, icon: 'none' });
       }
     },
   });

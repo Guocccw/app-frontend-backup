@@ -1,3 +1,4 @@
+
 import { ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -126,7 +127,7 @@ export function useHazardGovernanceList(orgId) {
       completePaging(list);
     } catch (error) {
       console.error('[隐患治理] 列表加载失败:', error);
-      uni.showToast({ title: t('ehs.hgLoadFailed'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.hgLoadFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);

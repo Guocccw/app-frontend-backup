@@ -1,3 +1,4 @@
+
 import { $t, getStoredLanguageId } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
 
@@ -60,7 +61,7 @@ function redirectToLoginOnUnauthorized() {
   if (isRedirectingToLogin || isLoginPage()) return;
 
   isRedirectingToLogin = true;
-  uni.showToast({ title: getCodeMessage(401), icon: 'none' });
+  showNoticeModal({ title: getCodeMessage(401), icon: 'none' });
   uni.reLaunch({
     url: LOGIN_PATH,
     complete: () => {
@@ -272,7 +273,7 @@ export function fetch(options) {
       },
       fail: err => {
         console.log(BASE_URL + options.url);
-        uni.showToast({
+        showNoticeModal({
           title: $t('common.apiRequestException'),
           icon: 'none',
           duration: 3000,
@@ -361,7 +362,7 @@ export function uploadFile(options) {
             return;
           }
           if ([201, 202].indexOf(code) >= 0) {
-            uni.showToast({ title: getCodeMessage(code), icon: 'none' });
+            showNoticeModal({ title: getCodeMessage(code), icon: 'none' });
             uni.reLaunch({
               url: LOGIN_PATH,
             });
@@ -370,7 +371,7 @@ export function uploadFile(options) {
             reject(new Error(message || 'Error'));
           }
         } else {
-          uni.showToast({
+          showNoticeModal({
             title: $t('common.apiRequestException'),
             icon: 'none',
             duration: 3000,
@@ -379,7 +380,7 @@ export function uploadFile(options) {
         }
       },
       fail: err => {
-        uni.showToast({
+        showNoticeModal({
           title: $t('common.apiRequestException'),
           icon: 'none',
           duration: 3000,

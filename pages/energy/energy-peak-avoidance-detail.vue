@@ -44,6 +44,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
@@ -158,7 +159,7 @@ async function loadDrillingRate() {
     drillingRate.value = res?.data?.current || null
   } catch (error) {
     console.warn('[避峰明细] 加载钻取数据失败:', error)
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' })
   } finally {
     uni.hideLoading()
   }

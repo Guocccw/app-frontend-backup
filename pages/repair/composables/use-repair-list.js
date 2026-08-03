@@ -1,3 +1,4 @@
+
 import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -181,7 +182,7 @@ export function useRepairList(orgId, batchCtx) {
       }
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
-      uni.showToast({ title: t('repair.repairLoadFailed'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairLoadFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);
@@ -225,7 +226,7 @@ export function useRepairList(orgId, batchCtx) {
         reloadPaging();
       },
       fail: error => {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        showNoticeModal({ title: error.errMsg, icon: 'none' });
       },
     });
   };
@@ -302,7 +303,7 @@ export function useRepairList(orgId, batchCtx) {
     uni.navigateTo({
       url: `/pages/repair/repair-info?${query}`,
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairDetailPending'),
           icon: 'none',
         });
@@ -314,7 +315,7 @@ export function useRepairList(orgId, batchCtx) {
     uni.navigateTo({
       url: '/pages/repair/add-repair',
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairCreatePending'),
           icon: 'none',
         });

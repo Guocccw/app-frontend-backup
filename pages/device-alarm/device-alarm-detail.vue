@@ -87,6 +87,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
@@ -465,7 +466,7 @@ async function loadRemoteDetail(id) {
     };
   } catch (error) {
     console.error('[报警详情] 加载报警测点明细失败:', error);
-    uni.showToast({ title: t('device.alarmDetailLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmDetailLoadFail'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -484,7 +485,7 @@ async function initPage(options = {}) {
     return;
   }
   if (!item) {
-    uni.showToast({ title: t('device.alarmDetailLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmDetailLoadFail'), icon: 'none' });
     return;
   }
 }

@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -42,7 +43,7 @@ export function useRepairPendingExecPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -66,7 +67,7 @@ export function useRepairPendingExecPage() {
       }
     } catch (error) {
       console.error('[维修任务待执行] 加载失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
@@ -89,7 +90,7 @@ export function useRepairPendingExecPage() {
 
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
-    uni.showToast({
+    showNoticeModal({
       title: message || t('common.saveSuccess'),
       icon: 'success',
     });
@@ -162,7 +163,7 @@ export function useRepairPendingExecPage() {
       );
     } catch (error) {
       console.error('[维修任务待执行] 工作流提交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: resolveRepairApiErrorMessage(
           error,
           t('repair.repairPendingExecSubmitPending')
@@ -188,7 +189,7 @@ export function useRepairPendingExecPage() {
       );
     } catch (error) {
       console.error('[维修任务待执行] 退回失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: resolveRepairApiErrorMessage(
           error,
           t('common.submitFail')
@@ -217,7 +218,7 @@ export function useRepairPendingExecPage() {
       );
     } catch (error) {
       console.error('[维修任务待执行] 转交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: resolveRepairApiErrorMessage(
           error,
           t('repair.repairTransferFail')

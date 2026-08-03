@@ -99,6 +99,7 @@
 </template>
 
 <script setup>
+
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -175,7 +176,7 @@ async function loadMaintItems() {
   if (!props.equipment) return;
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   itemLoading.value = true;
@@ -311,12 +312,12 @@ function validateCreateForm() {
 
 async function handleCreateItem() {
   const message = validateCreateForm();
-  if (message) { uni.showToast({ title: message, icon: 'none' }); return; }
+  if (message) { showNoticeModal({ title: message, icon: 'none' }); return; }
 
   const orgId = getCurrentOrgId();
   const equipmentId = props.equipment?.id;
   if (!equipmentId || !orgId) {
-    uni.showToast({ title: t('device.maintDispatchMissingOrgInfo'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchMissingOrgInfo'), icon: 'none' });
     return;
   }
 
@@ -325,7 +326,7 @@ async function handleCreateItem() {
     item => String(item.maintItem?.id) === String(createForm.maintItem.id) && item.part === part
   );
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintDispatchDuplicateProject'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchDuplicateProject'), icon: 'none' });
     return;
   }
 
@@ -367,10 +368,10 @@ async function handleCreateItem() {
     maintItems.value = [normalized, ...maintItems.value.filter(row => row.localKey !== normalized.localKey)];
     pendingItems.value = [normalized, ...pendingItems.value.filter(row => row.localKey !== normalized.localKey)];
     showCreatePanel.value = false;
-    uni.showToast({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
   } catch (error) {
     console.error('[新增保养项目] 保存失败:', error);
-    uni.showToast({ title: t('device.maintMaterialAddFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintMaterialAddFail'), icon: 'none' });
   } finally {
     creatingItem.value = false;
   }

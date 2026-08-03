@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale/index.js';
 
 /**
@@ -18,7 +19,7 @@ function navigateWithFail(url) {
   uni.navigateTo({
     url,
     fail: () => {
-      uni.showToast({ title: t('device.detail.pagePending'), icon: 'none' });
+      showNoticeModal({ title: t('device.detail.pagePending'), icon: 'none' });
     },
   });
 }

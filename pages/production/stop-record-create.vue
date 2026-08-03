@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
@@ -333,19 +334,19 @@ const buildPayload = () => {
 // 业务函数
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return false;
   }
   if (!stopRecord.value?.id) {
-    uni.showToast({ title: t('system.stopRecordNoRecord'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordNoRecord'), icon: 'none' });
     return false;
   }
   if (!selectedReason.value) {
-    uni.showToast({ title: t('system.stopRecordChooseReason'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordChooseReason'), icon: 'none' });
     return false;
   }
   if (!resolveInsertMan()) {
-    uni.showToast({ title: t('system.stopRecordNoUser'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordNoUser'), icon: 'none' });
     return false;
   }
   return true;
@@ -380,7 +381,7 @@ const loadExceptionExplains = async () => {
   } catch (error) {
     console.error('[停机记录] 加载停机异常说明失败:', error);
     explainList.value = [];
-    uni.showToast({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
   } finally {
     explainLoading.value = false;
   }
@@ -399,14 +400,14 @@ const handleSubmit = async () => {
     uni.setStorageSync('manufacturingLogCreated', true);
     if (storageKey.value) uni.removeStorageSync(storageKey.value);
     uni.hideLoading();
-    uni.showToast({ title: t('common.saveSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('common.saveSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[停机记录] 保存失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || t('common.saveFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || t('common.saveFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -443,7 +444,7 @@ onLoad(async options => {
     await loadExceptionExplains();
   } catch (error) {
     console.error('[停机记录] 加载停机原因字典失败:', error);
-    uni.showToast({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
   }
 });
 </script>

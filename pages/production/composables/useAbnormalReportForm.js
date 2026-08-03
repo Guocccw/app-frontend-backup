@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
@@ -243,39 +244,39 @@ export function useAbnormalReportForm() {
   /** 提交前执行必填与业务约束校验，失败时给出明确提示。 */
   const validateForm = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.abnormalCreateNoOrg'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNoOrg'), icon: 'none' });
       return false;
     }
     if (form.reportMode === 'existing' && !selectedHazard.value) {
-      uni.showToast({ title: t('system.abnormalCreateNeedHazard'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNeedHazard'), icon: 'none' });
       return false;
     }
     if (!areaNode.value) {
-      uni.showToast({ title: t('system.abnormalCreateSelectArea'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateSelectArea'), icon: 'none' });
       return false;
     }
     if (isExistingHazardMode.value && selectedHazard.value && !equipmentNode.value) {
-      uni.showToast({ title: t('system.abnormalCreateHazardNoEquipment'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateHazardNoEquipment'), icon: 'none' });
       return false;
     }
     if (!equipmentNode.value) {
-      uni.showToast({ title: t('system.abnormalCreateSelectEquipmentHint'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateSelectEquipmentHint'), icon: 'none' });
       return false;
     }
     if (form.causeStop && !stopDurationRecord.value) {
-      uni.showToast({ title: t('system.abnormalCreateNeedStopTime'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNeedStopTime'), icon: 'none' });
       return false;
     }
     if (form.causeStop && !stopReason.value) {
-      uni.showToast({ title: t('system.abnormalCreateNeedStopReason'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNeedStopReason'), icon: 'none' });
       return false;
     }
     if (!form.exceptionDesc.trim()) {
-      uni.showToast({ title: t('system.abnormalCreateNeedDesc'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNeedDesc'), icon: 'none' });
       return false;
     }
     if (!resolvePayloadInsertMan()) {
-      uni.showToast({ title: t('system.abnormalCreateNoUser'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNoUser'), icon: 'none' });
       return false;
     }
     return true;
@@ -350,14 +351,14 @@ export function useAbnormalReportForm() {
       await uni.$API.shiftHandover.saveExceptionLog(buildPayload());
       uni.setStorageSync('manufacturingLogCreated', true);
       uni.hideLoading();
-      uni.showToast({ title: t('system.abnormalCreateSubmitSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('system.abnormalCreateSubmitSuccess'), icon: 'success' });
       setTimeout(() => {
         uni.navigateBack();
       }, 500);
     } catch (error) {
       console.error('[异常填报] 提交失败:', error);
       uni.hideLoading();
-      uni.showToast({ title: error?.message || t('system.abnormalCreateSubmitFail'), icon: 'none' });
+      showNoticeModal({ title: error?.message || t('system.abnormalCreateSubmitFail'), icon: 'none' });
     } finally {
       submitting.value = false;
     }

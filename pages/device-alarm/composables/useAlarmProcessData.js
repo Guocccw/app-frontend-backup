@@ -1,3 +1,4 @@
+
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
@@ -236,7 +237,7 @@ export function useAlarmProcessData() {
 
   async function loadFaultList() {
     if (!currentOrg.value.id) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     faultLoading.value = true;
@@ -246,7 +247,7 @@ export function useAlarmProcessData() {
     } catch (error) {
       console.error('[报警处理] 加载故障列表失败:', error);
       faultList.value = [];
-      uni.showToast({ title: t('device.alarmProcessLoadFaultFail'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessLoadFaultFail'), icon: 'none' });
     } finally {
       faultLoading.value = false;
     }
@@ -320,7 +321,7 @@ export function useAlarmProcessData() {
 
   async function loadAccountList({ reset = false } = {}) {
     if (!currentOrg.value.uuid) {
-      uni.showToast({ title: t('device.alarmProcessOrgUuidMissing'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessOrgUuidMissing'), icon: 'none' });
       return;
     }
     if (reset) {
@@ -345,7 +346,7 @@ export function useAlarmProcessData() {
       console.error('[报警处理] 加载维修负责人失败:', error);
       if (reset) accountList.value = [];
       accountHasMore.value = false;
-      uni.showToast({ title: t('device.alarmProcessLoadLeaderFail'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessLoadLeaderFail'), icon: 'none' });
     } finally {
       loadingKey.value = false;
     }
@@ -391,11 +392,11 @@ export function useAlarmProcessData() {
         ids: alarmItems.value.map(item => item.id),
         time: Date.now(),
       });
-      uni.showToast({ title: t('device.alarmProcessHandleSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('device.alarmProcessHandleSuccess'), icon: 'success' });
       setTimeout(navigateBack, 500);
     } catch (error) {
       console.error('[报警处理] 提交失败:', error);
-      uni.showToast({ title: extractErrorMessage(error) || t('device.alarmProcessHandleFail'), icon: 'none' });
+      showNoticeModal({ title: extractErrorMessage(error) || t('device.alarmProcessHandleFail'), icon: 'none' });
     } finally {
       uni.hideLoading();
       submitting.value = false;
@@ -425,34 +426,34 @@ export function useAlarmProcessData() {
 
   function validateForm() {
     if (!alarmItems.value.length) {
-      uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
       return false;
     }
     if (!currentOrg.value.id) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return false;
     }
     if (!form.alarmConfirm) {
-      uni.showToast({ title: t('device.alarmProcessSelectConfirmRequired'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessSelectConfirmRequired'), icon: 'none' });
       return false;
     }
     if (isFalseAlarm.value) {
       return true;
     }
     if (!form.faultEquipment?.id) {
-      uni.showToast({ title: t('device.repairTaskValidateEquipment'), icon: 'none' });
+      showNoticeModal({ title: t('device.repairTaskValidateEquipment'), icon: 'none' });
       return false;
     }
     if (!form.processMode) {
-      uni.showToast({ title: t('device.alarmProcessSelectMethodRequired'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessSelectMethodRequired'), icon: 'none' });
       return false;
     }
     if (form.processMode === 'LIERUJIHUA' && !form.bugRepairType) {
-      uni.showToast({ title: t('device.alarmProcessSelectRepairTypeRequired'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessSelectRepairTypeRequired'), icon: 'none' });
       return false;
     }
     if (form.processMode === 'LIERUJIHUA' && !form.executorAccount?.id) {
-      uni.showToast({ title: t('device.alarmProcessSelectLeaderRequired'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessSelectLeaderRequired'), icon: 'none' });
       return false;
     }
     return true;
@@ -465,7 +466,7 @@ export function useAlarmProcessData() {
     uni.removeStorageSync(PROCESS_STORAGE_KEY);
     alarmItems.value = rows.map(normalizeAlarmItem).filter(item => item.id);
     if (!alarmItems.value.length) {
-      uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
+      showNoticeModal({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
       return;
     }
     const commonEquipment = resolveCommonEquipment(alarmItems.value);

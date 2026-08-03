@@ -93,6 +93,7 @@
 </template>
 
 <script setup>
+
 import { REPAIR_THEME } from './utils/repair-theme.js';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -153,7 +154,7 @@ const validateRiskList = () => {
     );
   });
   if (hasEmpty) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskRiskDataRequired'),
       icon: 'none',
     });

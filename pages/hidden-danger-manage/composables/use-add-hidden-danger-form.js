@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -68,7 +69,7 @@ export function useAddHiddenDangerForm(orgId) {
 
   const ensureEquipmentSelected = () => {
     if (!hasEquipmentSelected.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addSelectEquipmentFirst'),
         icon: 'none',
       });
@@ -119,7 +120,7 @@ export function useAddHiddenDangerForm(orgId) {
     uni.navigateTo({
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('ehs.addOpenSelectEquipmentFailed'),
           icon: 'none',
         });
@@ -152,20 +153,20 @@ export function useAddHiddenDangerForm(orgId) {
             applyEquipmentSelection(eq, formatEquipmentLabel(eq));
             return;
           }
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.addScanEquipmentNotFound'),
             icon: 'none',
           });
         } catch (err) {
           console.error('[add-hidden-danger] scan equipment failed', err);
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.addScanEquipmentNotFound'),
             icon: 'none',
           });
         }
       },
       fail: error => {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        showNoticeModal({ title: error.errMsg, icon: 'none' });
       },
     });
   };
@@ -193,7 +194,7 @@ export function useAddHiddenDangerForm(orgId) {
       timestamp != null &&
       timestamp < Date.now()
     ) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addExpectedTimeNotBeforeNow'),
         icon: 'none',
       });
@@ -210,7 +211,7 @@ export function useAddHiddenDangerForm(orgId) {
         expectTimestamp != null &&
         timestamp >= expectTimestamp)
     ) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addExpectedTimeAfterFindTime'),
         icon: 'none',
       });
@@ -253,7 +254,7 @@ export function useAddHiddenDangerForm(orgId) {
       return;
     }
     if (form.audioPath) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addDeleteExistingVoiceFirst'),
         icon: 'none',
       });
@@ -312,7 +313,7 @@ export function useAddHiddenDangerForm(orgId) {
     }
     const remain = ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.maxImages', {
           count: ADD_HIDDEN_DANGER_MAX_IMAGE_COUNT,
         }),

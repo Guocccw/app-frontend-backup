@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref } from 'vue';
 
 import {
@@ -44,7 +45,7 @@ export const useEnergyPeakValleyData = ({
 
   const loadLineList = async () => {
     if (!orgId.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('common.orgMissing'),
         icon: 'none',
       });
@@ -63,7 +64,7 @@ export const useEnergyPeakValleyData = ({
       } else {
         currentLineName.value = '';
         currentObjId.value = '';
-        uni.showToast({
+        showNoticeModal({
           title: t('energy.peakValleyNoLine'),
           icon: 'none',
         });
@@ -72,7 +73,7 @@ export const useEnergyPeakValleyData = ({
       console.error('加载产线列表失败:', error);
       lineList.value = [];
       lineErrorText.value = t('energy.peakValleyLoadLineFail');
-      uni.showToast({
+      showNoticeModal({
         title: t('energy.peakValleyLoadLineFail'),
         icon: 'none',
       });
@@ -146,7 +147,7 @@ export const useEnergyPeakValleyData = ({
     } catch (error) {
       uni.hideLoading();
       console.error('加载数据失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('common.loadFailed'),
         icon: 'none',
       });

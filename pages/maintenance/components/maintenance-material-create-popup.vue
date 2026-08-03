@@ -108,6 +108,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
@@ -196,7 +197,7 @@ function resetForm() {
 async function initFormMeta() {
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -229,7 +230,7 @@ async function loadCategories() {
   } catch (error) {
     console.warn('[新增物料弹框] 料件类别加载失败:', error);
     categories.value = [];
-    uni.showToast({ title: t('device.maintMaterialLoadCategoryFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintMaterialLoadCategoryFail'), icon: 'none' });
   } finally {
     categoryLoading.value = false;
   }
@@ -257,7 +258,7 @@ async function loadUnits({ reset = false } = {}) {
   } catch (error) {
     console.warn('[新增物料弹框] 单位加载失败:', error);
     if (reset) units.value = [];
-    uni.showToast({ title: t('device.maintMaterialLoadUnitFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintMaterialLoadUnitFail'), icon: 'none' });
   } finally {
     unitLoading.value = false;
   }
@@ -304,13 +305,13 @@ function validateForm() {
 async function handleSave() {
   const message = validateForm();
   if (message) {
-    uni.showToast({ title: message, icon: 'none' });
+    showNoticeModal({ title: message, icon: 'none' });
     return;
   }
 
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -334,12 +335,12 @@ async function handleSave() {
       time: Date.now(),
     });
 
-    uni.showToast({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
     emit('update:show', false);
     emit('close');
   } catch (error) {
     console.error('[新增物料弹框] 保存失败:', error);
-    uni.showToast({ title: error?.errors?.[0]?.errmsg || t('device.maintMaterialAddFail'), icon: 'none' });
+    showNoticeModal({ title: error?.errors?.[0]?.errmsg || t('device.maintMaterialAddFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

@@ -79,6 +79,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -146,7 +147,7 @@ const loadTree = async () => {
     console.warn('[illegal-area-picker] load failed:', error);
     oriTree.value = [];
     displayList.value = [];
-    uni.showToast({ title: t('ehs.illegalAddRegionLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('ehs.illegalAddRegionLoadFail'), icon: 'none' });
   } finally {
     if (token === loadToken) isLoading.value = false;
   }

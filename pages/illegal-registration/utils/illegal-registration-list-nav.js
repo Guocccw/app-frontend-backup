@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import { ILLEGAL_LIST_REFRESH_KEY } from './add-illegal-registration-constants.js';
 
@@ -7,7 +8,7 @@ function navigate(url) {
     url,
     fail: err => {
       console.error('[违章登记] 页面跳转失败:', url, err);
-      uni.showToast({
+      showNoticeModal({
         title: err?.errMsg || $t('common.loadFailed'),
         icon: 'none',
       });
@@ -24,7 +25,7 @@ export function navigateToCreateIllegal() {
 export function navigateToIllegalDetail(_t, item) {
   const id = item?.id;
   if (!id) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.illegalDetailMissingId'),
       icon: 'none',
     });

@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+
 import { REPAIR_THEME } from './utils/repair-theme.js';
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -314,7 +315,7 @@ const completePaging = rows => {
 
 const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     completePaging([]);
     return;
   }
@@ -332,7 +333,7 @@ const queryList = async (pageNo, pageSizeParam) => {
     completePaging(rows);
   } catch (error) {
     console.error('[选择隐患单号] 加载失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskBugNoLoadFail'),
       icon: 'none',
     });
@@ -366,7 +367,7 @@ function initSelectBugRepairPage(options) {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   listReady.value = true;

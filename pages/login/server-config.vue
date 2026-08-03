@@ -78,10 +78,16 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue';
+import {
+  ref,
+  computed,
+  nextTick,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useConfigStore } from '@/stores/config';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import {
   mergeWithFixedProductionConfig,
   isFixedProductionEnv,
@@ -316,15 +322,15 @@ const loadConfig = () => {
 // 保存服务器地址（仅保存到列表，不回显企业名称，不跳转）
 const saveServerAddress = () => {
     if (!serverIp.value.trim()) {
-        uni.showToast({ title: t('system.serviceConfigPleaseEnterAddress'), icon: 'none' });
+        showNoticeModal({ title: t('system.serviceConfigPleaseEnterAddress'), icon: 'none' });
         return;
     }
     if (!serverPort.value.trim()) {
-        uni.showToast({ title: t('system.serviceConfigPleaseEnterPort'), icon: 'none' });
+        showNoticeModal({ title: t('system.serviceConfigPleaseEnterPort'), icon: 'none' });
         return;
     }
     if (!validatePort()) {
-        uni.showToast({ title: portError.value, icon: 'none' });
+        showNoticeModal({ title: portError.value, icon: 'none' });
         return;
     }
 
@@ -362,7 +368,7 @@ const saveServerAddress = () => {
 const saveDeviceMode = () => {
     uni.setStorageSync('deviceModel', selectedDeviceMode.value)
     showDeviceModeDialog.value = false
-    uni.showToast({ title: t('common.saveSuccess'), icon: 'success' })
+    showNoticeModal({ title: t('common.saveSuccess'), icon: 'success' })
 }
 
 /**
@@ -460,7 +466,7 @@ const handleTestResponse = (res, index, showSuccessToast, resolve) => {
             const companyName = data.data.companyName || '';
 
             if (showSuccessToast) {
-                uni.showToast({ title: t('system.serviceConfigTestSuccess'), icon: 'success' });
+                showNoticeModal({ title: t('system.serviceConfigTestSuccess'), icon: 'success' });
             }
 
             if (index !== undefined && index !== null && index >= 0) {
@@ -471,13 +477,13 @@ const handleTestResponse = (res, index, showSuccessToast, resolve) => {
             resolve(true);
         } else {
             if (showSuccessToast) {
-                uni.showToast({ title: t('system.serviceConfigTestFail'), icon: 'none' });
+                showNoticeModal({ title: t('system.serviceConfigTestFail'), icon: 'none' });
             }
             resolve(false);
         }
     } else {
         if (showSuccessToast) {
-            uni.showToast({ title: t('system.serviceConfigTestFail'), icon: 'none' });
+            showNoticeModal({ title: t('system.serviceConfigTestFail'), icon: 'none' });
         }
         resolve(false);
     }
@@ -491,7 +497,7 @@ const handleTestError = (err, showSuccessToast, resolve) => {
     console.error('[连接测试] 失败:', err);
     if (showSuccessToast) {
         const errorMsg = err?.errMsg || t('system.serviceConfigTestFail');
-        uni.showToast({ title: errorMsg, icon: 'none', duration: 3000 });
+        showNoticeModal({ title: errorMsg, icon: 'none', duration: 3000 });
     }
     resolve(false);
 };
@@ -503,7 +509,7 @@ const handleTestError = (err, showSuccessToast, resolve) => {
 const deleteServerConfig = (index) => {
     const item = serviceConfigList.value[index];
     if (isFixedProductionEnv(item)) {
-        uni.showToast({ title: t('system.serviceConfigFixedEnvNoDelete'), icon: 'none' });
+        showNoticeModal({ title: t('system.serviceConfigFixedEnvNoDelete'), icon: 'none' });
         return;
     }
     showConfirmModal({
@@ -514,7 +520,7 @@ const deleteServerConfig = (index) => {
         if (res.confirm) {
             serviceConfigList.value.splice(index, 1);
             persistServiceConfigList();
-            uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
+            showNoticeModal({ title: t('common.deleteSuccess'), icon: 'success' });
         }
     });
 };

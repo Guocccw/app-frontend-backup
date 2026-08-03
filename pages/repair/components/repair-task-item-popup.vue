@@ -161,6 +161,7 @@
 </template>
 
 <script setup>
+
 import { reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
@@ -320,7 +321,7 @@ const onSelectMaterial = matIdx => {
     info.orgUnit?.orgId ||
     '';
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const row = draft.taskMaterialList[matIdx];
@@ -328,7 +329,7 @@ const onSelectMaterial = matIdx => {
   uni.navigateTo({
     url: `/pages/repair/select-material?orgId=${orgId}&matIndex=${matIdx}&selectedId=${selectedId}`,
     fail: () => {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskSelectMaterialOpenFail'),
         icon: 'none',
       });
@@ -368,7 +369,7 @@ function normalizeMaterials() {
 
 const onSave = () => {
   if (!String(draft.itemName || '').trim()) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskMaintItemValidateName'),
       icon: 'none',
     });

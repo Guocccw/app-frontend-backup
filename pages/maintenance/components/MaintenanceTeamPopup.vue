@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -50,7 +51,7 @@ async function loadTeams() {
   const orgId = props.equipment?.orgId || getCurrentOrgId();
   if (!orgId) {
     teams.value = [];
-    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   loading.value = true;
@@ -75,7 +76,7 @@ async function loadTeams() {
   } catch (error) {
     console.warn('[保养派工] 获取分析班组失败:', error);
     teams.value = [];
-    uni.showToast({ title: t('device.maintDispatchTeamLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchTeamLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

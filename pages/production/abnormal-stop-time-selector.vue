@@ -37,6 +37,7 @@
 </template>
 
 <script setup>
+
 // Mose 开发
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -128,7 +129,7 @@ const queryList = async (pageNo, pageSize) => {
   } catch (error) {
     console.error('[异常停机时刻选择] 加载停机记录失败:', error);
     pagingRef.value?.complete(false);
-    uni.showToast({ title: t('system.abnormalStopTimeLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.abnormalStopTimeLoadFail'), icon: 'none' });
   }
 };
 

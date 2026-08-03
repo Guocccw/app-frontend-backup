@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 
 function navigate(url) {
@@ -5,7 +6,7 @@ function navigate(url) {
     url,
     fail: err => {
       console.error('[隐患治理] 跳转失败:', url, err);
-      uni.showToast({
+      showNoticeModal({
         title: err?.errMsg || $t('common.loadFailed'),
         icon: 'none',
       });
@@ -24,7 +25,7 @@ export function navigateToCreateHazardGov() {
  */
 export function navigateHazardGovItem(item, activeTabKey) {
   if (!item?.id) {
-    uni.showToast({ title: $t('ehs.hgMissingId'), icon: 'none' });
+    showNoticeModal({ title: $t('ehs.hgMissingId'), icon: 'none' });
     return;
   }
   if (item.status === 'ESTABLISH' || item.status === 'GOBACK') {
@@ -33,5 +34,5 @@ export function navigateHazardGovItem(item, activeTabKey) {
     );
     return;
   }
-  uni.showToast({ title: $t('ehs.hgFeaturePending'), icon: 'none' });
+  showNoticeModal({ title: $t('ehs.hgFeaturePending'), icon: 'none' });
 }

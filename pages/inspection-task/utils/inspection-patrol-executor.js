@@ -1,3 +1,4 @@
+
 import { API } from '@/api/index.js';
 import { $t } from '@/locale';
 import {
@@ -630,7 +631,7 @@ export async function fetchOpcValue(item, silent = false) {
   const paramId = getFactoryObjParamId(item);
   if (!paramId) {
     if (!silent) {
-      uni.showToast({
+      showNoticeModal({
         title: $t('inspectionTask.opcParamNotBound'),
         icon: 'none',
       });
@@ -648,7 +649,7 @@ export async function fetchOpcValue(item, silent = false) {
     }
   } catch (error) {
     if (!silent) {
-      uni.showToast({
+      showNoticeModal({
         title: $t('inspectionTask.opcRealtimeFailed'),
         icon: 'none',
       });

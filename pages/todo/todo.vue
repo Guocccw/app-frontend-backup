@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -156,7 +157,7 @@ const openUrl = (url) => {
     success: () => {
       needRefreshOnShow.value = true;
     },
-    fail: () => uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' }),
+    fail: () => showNoticeModal({ title: t('system.todoPageNotReady'), icon: 'none' }),
   });
 };
 
@@ -242,7 +243,7 @@ const navigateByBusiness = async (bizData, activeTab) => {
     await navigateHiddenDangerMgt(bizData, activeTab);
     return;
   }
-  uni.showToast({ title: t('system.todoPageNotReady'), icon: 'none' });
+  showNoticeModal({ title: t('system.todoPageNotReady'), icon: 'none' });
 };
 
 // z-paging 分页查询：后端 page 从 0 起，z-paging pageNo 从 1 起
@@ -263,7 +264,7 @@ const queryList = async (pageNo, pageSize) => {
     pagingRef.value?.complete(transformedList);
   } catch (error) {
     console.error('获取待办列表失败:', error);
-    uni.showToast({ title: t('system.homeTaskRefreshFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.homeTaskRefreshFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 };
@@ -282,7 +283,7 @@ const handleCardClick = async (item) => {
   const processInstId = raw.processInstanceId || raw.processInstId || raw.procInsId;
   const taskId = raw.taskId || item?.id;
   if (!processInstId || !taskId) {
-    uni.showToast({ title: t('system.todoParamMissing'), icon: 'none' });
+    showNoticeModal({ title: t('system.todoParamMissing'), icon: 'none' });
     return;
   }
   opening.value = true;
@@ -311,7 +312,7 @@ const handleCardClick = async (item) => {
     await navigateByBusiness(bizData, tabs.value[currentTab.value]?.wfKey);
   } catch (error) {
     console.error('打开待办失败:', error);
-    uni.showToast({ title: t('system.todoOpenFailed'), icon: 'none' });
+    showNoticeModal({ title: t('system.todoOpenFailed'), icon: 'none' });
   } finally {
     uni.hideLoading();
     opening.value = false;

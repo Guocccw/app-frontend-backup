@@ -7,6 +7,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -66,7 +67,7 @@ const loadProgress = async () => {
   } catch (err) {
     console.error('[repair-workflow-progress] load failed', err);
     sections.value = [];
-    uni.showToast({ title: t('repair.repairFlowLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('repair.repairFlowLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

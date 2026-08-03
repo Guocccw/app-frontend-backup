@@ -255,12 +255,22 @@ function qualityItemName(item) {
 }
 
 function formatRange(item) {
-  const range1 = item?.range1 ?? '';
-  const range2 = item?.range2 ?? '';
+  const range1 = displayValue(item?.range1, '--');
+  const range2 = displayValue(item?.range2, '--');
   const rawComparable = item?.rangeComparable ?? '';
   const comparableKey = String(rawComparable).toUpperCase();
-  const comparable = RANGE_COMPARABLE_MAP[comparableKey] || rawComparable;
-  const text = `${range1}${comparable || (range1 && range2 ? ' ' : '')}${range2}`;
+  const formatter = RANGE_COMPARABLE_MAP[comparableKey];
+
+  if (formatter) {
+    // 比较符决定两个范围值的取值位置，不能统一拼接，否则单边范围会显示错误数据。
+    return formatter({
+      range1,
+      range2,
+      orText: t('quality.matchNoticeRangeOr'),
+    });
+  }
+
+  const text = `${range1}${rawComparable || (range1 !== '--' && range2 !== '--' ? ' ' : '')}${range2}`;
   return displayValue(text);
 }
 
@@ -302,7 +312,7 @@ async function loadDetail(options = {}) {
     console.error('[中控配比通知] 加载详情失败:', error);
     loadFailed.value = true;
     detail.value = {};
-    uni.showToast({ title: getErrorMessage(error) || t('quality.matchNoticeLoadFail'), icon: 'none' });
+    showNoticeModal({ title: getErrorMessage(error) || t('quality.matchNoticeLoadFail'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -312,7 +322,7 @@ async function handleReceive() {
   if (receiving.value || !isPending.value) return;
   const receiver = currentReceiverId();
   if (!receiver) {
-    uni.showToast({ title: t('quality.matchNoticeMissingReceiver'), icon: 'none' });
+    showNoticeModal({ title: t('quality.matchNoticeMissingReceiver'), icon: 'none' });
     return;
   }
 
@@ -337,10 +347,10 @@ async function handleReceive() {
     } else {
       await loadDetail({ silent: true });
     }
-    uni.showToast({ title: t('quality.matchNoticeReceiveSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('quality.matchNoticeReceiveSuccess'), icon: 'success' });
   } catch (error) {
     console.error('[中控配比通知] 接收失败:', error);
-    uni.showToast({ title: getErrorMessage(error) || t('quality.matchNoticeReceiveFail'), icon: 'none' });
+    showNoticeModal({ title: getErrorMessage(error) || t('quality.matchNoticeReceiveFail'), icon: 'none' });
     await loadDetail({ silent: true });
   } finally {
     receiving.value = false;

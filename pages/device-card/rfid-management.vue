@@ -72,8 +72,13 @@
 
 <script setup>
 const { t } = useI18n();
-import { computed, ref } from 'vue';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  computed,
+  ref,
+} from 'vue';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import { useI18n } from 'vue-i18n';
 // #ifdef APP-HARMONY
 import { getHarmonyNfcStatus, openHarmonyNfcSettings } from '@/utils/harmony-api.js';
@@ -127,7 +132,7 @@ onLoad((options) => {
 
     // 检查是否已绑定
     if (boundTokens.value.includes(tagId)) {
-      uni.showToast({
+      showNoticeModal({
         title: t('device.rfidAlreadyBound'),
         icon: 'none',
       });
@@ -136,7 +141,7 @@ onLoad((options) => {
 
     // 检查数量限制
     if (boundTokens.value.length >= 3) {
-      uni.showToast({
+      showNoticeModal({
         title: t('device.rfidMaxBindLimit'),
         icon: 'none',
       });
@@ -201,7 +206,7 @@ const loadRfidList = async () => {
     }
   } catch (error) {
     log('加载设备详情异常:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('device.networkError'),
       icon: 'none',
     });
@@ -227,7 +232,7 @@ const handleBindRfid = async (rfidValue) => {
     log('绑定RFID接口返回:', res);
 
     if (res.status === 'success') {
-      uni.showToast({
+      showNoticeModal({
         title: t('device.bindSuccess'),
         icon: 'success',
       });
@@ -236,7 +241,7 @@ const handleBindRfid = async (rfidValue) => {
     } else {
       log('绑定RFID失败,响应状态:', res.status);
       const errmsg = res?.errors?.[0]?.errmsg || res?.message;
-      uni.showToast({
+      showNoticeModal({
         title: errmsg || t('device.bindFail'),
         icon: 'none',
       });
@@ -246,7 +251,7 @@ const handleBindRfid = async (rfidValue) => {
     log('绑定RFID异常:', error);
     const payload = error?.data || error?.response?.data || error;
     const errmsg = payload?.errors?.[0]?.errmsg || payload?.message;
-    uni.showToast({
+    showNoticeModal({
       title: errmsg || t('device.networkError'),
       icon: 'none',
     });
@@ -299,7 +304,7 @@ const handleUnbindRfid = async (cardNo) => {
     log('解绑RFID接口返回:', res);
 
     if (res.status === 'success') {
-      uni.showToast({
+      showNoticeModal({
         title: t('device.unbindSuccess'),
         icon: 'success',
       });
@@ -307,7 +312,7 @@ const handleUnbindRfid = async (cardNo) => {
       loadRfidList();
     } else {
       log('RFID解绑失败,响应状态:', res.status);
-      uni.showToast({
+      showNoticeModal({
         title: res.message || t('device.unbindFail'),
         icon: 'none',
       });
@@ -315,7 +320,7 @@ const handleUnbindRfid = async (cardNo) => {
   } catch (error) {
     uni.hideLoading();
     log('解绑RFID异常:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('device.networkError'),
       icon: 'none',
     });
@@ -339,7 +344,7 @@ const checkNFCAvailable = () => {
     log('3. 获取默认NFC适配器结果:', adapter ? '成功' : 'null（设备不支持NFC）');
 
     if (!adapter) {
-      uni.showToast({
+      showNoticeModal({
         title: t('device.nfcNotSupported'),
         icon: 'none',
       });
@@ -373,7 +378,7 @@ const checkNFCAvailable = () => {
     return true;
   } catch (e) {
     log('NFC检查异常:', e);
-    uni.showToast({
+    showNoticeModal({
       title: t('device.nfcNotSupported'),
       icon: 'none',
     });
@@ -387,7 +392,7 @@ const checkNFCAvailable = () => {
     const status = getHarmonyNfcStatus();
     log('鸿蒙 NFC 状态:', status);
     if (!status.supported) {
-      uni.showToast({
+      showNoticeModal({
         title: t('device.nfcNotSupported'),
         icon: 'none',
       });
@@ -410,7 +415,7 @@ const checkNFCAvailable = () => {
     return true;
   } catch (e) {
     log('鸿蒙 NFC 检查异常:', e);
-    uni.showToast({
+    showNoticeModal({
       title: t('device.nfcNotSupported'),
       icon: 'none',
     });
@@ -420,7 +425,7 @@ const checkNFCAvailable = () => {
 
   // #ifndef APP-PLUS || APP-HARMONY
   log('非APP环境，NFC不可用');
-  uni.showToast({
+  showNoticeModal({
     title: t('device.nfcNotSupported'),
     icon: 'none',
   });
@@ -445,7 +450,7 @@ const startNFCRead = async () => {
 
   // #ifdef H5 || MP-WEIXIN
   log('H5/小程序环境，NFC不支持');
-  uni.showToast({
+  showNoticeModal({
     title: t('device.nfcNotSupported'),
     icon: 'none',
   });

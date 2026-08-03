@@ -233,6 +233,7 @@
 </template>
 
 <script setup>
+
 import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -600,7 +601,7 @@ async function loadTaskStats() {
     inspectionStat.value = createEmptyInspectionStat();
     hazardStat.value = createEmptyHazardStat();
     maintRepairStat.value = createEmptyMaintRepairStat();
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.taskStatLoadFailed'),
       icon: 'none',
     });

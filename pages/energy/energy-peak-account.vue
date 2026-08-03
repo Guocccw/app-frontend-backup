@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, ref, reactive } from 'vue'
 import { AppDateSinglePicker, getPeriodRange } from '@/components/common/date-picker'
@@ -187,7 +188,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载数据失败:', error)
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 
@@ -256,7 +257,7 @@ const onDateConfirm = ({ date: selectedDate, startTimestamp, endTimestamp }) => 
   showDatePicker.value = false
 
   if (Number.isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
+    showNoticeModal({ title: t('energy.compareInvalidDate'), icon: 'none' })
     return
   }
 
@@ -310,7 +311,7 @@ onLoad((options = {}) => {
   if (currentNodeId.value) {
     loadData()
   } else {
-    uni.showToast({ title: t('energy.peakMissingLine'), icon: 'none' })
+    showNoticeModal({ title: t('energy.peakMissingLine'), icon: 'none' })
   }
 })
 </script>

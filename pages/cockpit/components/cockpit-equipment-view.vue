@@ -36,6 +36,7 @@
 </template>
 
 <script setup>
+
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CockpitPeriodTabs from './cockpit-period-tabs.vue';
@@ -88,7 +89,7 @@ async function loadPageData() {
       inspection: createEmptyOmBoardStat('inspection'),
     };
     alarmTop5.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('cockpit.equipmentLoadFail'),
       icon: 'none',
     });
@@ -116,7 +117,7 @@ async function onPeriodChange(period) {
       inspection: createEmptyOmBoardStat('inspection'),
     };
     alarmTop5.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('cockpit.equipmentLoadFail'),
       icon: 'none',
     });

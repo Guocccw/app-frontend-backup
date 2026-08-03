@@ -111,6 +111,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { ref, computed } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
@@ -369,7 +370,7 @@ const updateCurrentProjectChart = () => {
 };
 
 const onFloatImageClick = () => {
-  uni.showToast({
+  showNoticeModal({
     title: t('energy.classFanRuanPending'),
     icon: 'none',
   });

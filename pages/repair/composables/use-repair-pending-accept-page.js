@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -87,7 +88,7 @@ export function useRepairPendingAcceptPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -111,7 +112,7 @@ export function useRepairPendingAcceptPage() {
       }
     } catch (error) {
       console.error('[维修任务待验收] 加载失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
@@ -130,7 +131,7 @@ export function useRepairPendingAcceptPage() {
 
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
-    uni.showToast({
+    showNoticeModal({
       title: message || t('repair.repairPendingAcceptSuccess'),
       icon: 'success',
     });
@@ -184,7 +185,7 @@ export function useRepairPendingAcceptPage() {
       return;
     }
     if (!canShowAcceptAction.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairAcceptCheckNotAllowed'),
         icon: 'none',
       });
@@ -219,7 +220,7 @@ export function useRepairPendingAcceptPage() {
     if (isUnqualified) {
       const rejectBtn = findRejectWorkflowButton(workFlowDef.value);
       if (!rejectBtn) {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairAcceptRejectBtnMissing'),
           icon: 'none',
         });
@@ -262,7 +263,7 @@ export function useRepairPendingAcceptPage() {
       );
     } catch (error) {
       console.error('[维修任务待验收] 提交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title:
           error?.message || error?.msg || t('repair.repairPendingAcceptFail'),
         icon: 'none',
@@ -309,7 +310,7 @@ export function useRepairPendingAcceptPage() {
       );
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: error?.message || t('common.submitFail'),
         icon: 'none',
       });
@@ -336,7 +337,7 @@ export function useRepairPendingAcceptPage() {
       );
     } catch (error) {
       console.error('[维修任务待验收] 转交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: error?.message || t('repair.repairTransferFail'),
         icon: 'none',
       });

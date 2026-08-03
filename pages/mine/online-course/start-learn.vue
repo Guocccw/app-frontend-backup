@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -247,7 +248,7 @@ async function updateWareStatus(status) {
       }
     }
   } catch {
-    uni.showToast({ title: t('onlineCourse.progressSaveFail'), icon: 'none' });
+    showNoticeModal({ title: t('onlineCourse.progressSaveFail'), icon: 'none' });
   }
 }
 
@@ -377,7 +378,7 @@ function openFilePreviewAt(index) {
     return;
   }
 
-  uni.showToast({
+  showNoticeModal({
     title: t('common.attachmentPreviewUnsupported'),
     icon: 'none',
   });
@@ -391,7 +392,7 @@ function onPickWare(index) {
   const w = course.value.courseware[index];
   if (!w) return;
   if (!w.activated) {
-    uni.showToast({ title: t('onlineCourse.learnInOrder'), icon: 'none' });
+    showNoticeModal({ title: t('onlineCourse.learnInOrder'), icon: 'none' });
     return;
   }
   switchWare(index);
@@ -423,7 +424,7 @@ async function loadCourseDetail(id, useTrainRel) {
     };
     switchWare(mapped.startIndex ?? 0);
   } catch {
-    uni.showToast({ title: t('onlineCourse.courseLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('onlineCourse.courseLoadFail'), icon: 'none' });
     setTimeout(() => uni.navigateBack(), 1500);
   } finally {
     pageLoading.value = false;
@@ -448,7 +449,7 @@ onLoad((options) => {
     }
   }
   if (!id) {
-    uni.showToast({ title: t('onlineCourse.missingCourseParam'), icon: 'none' });
+    showNoticeModal({ title: t('onlineCourse.missingCourseParam'), icon: 'none' });
     return;
   }
   courseId.value = id;

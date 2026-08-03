@@ -1,9 +1,15 @@
 /**
  * 交接班页面 —— 数据加载、分页、树选择等核心状态管理
  */
-import { computed, ref, watch } from 'vue';
+import {
+  computed,
+  ref,
+  watch,
+} from 'vue';
 import { userInfoStore } from '@/stores/user.js';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import {
   normalizeTree,
   findFirstLeafPath,
@@ -229,7 +235,7 @@ export const useShiftHandoverData = (t) => {
   const loadShiftTree = async (reloadFn) => {
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
 
@@ -251,13 +257,13 @@ export const useShiftHandoverData = (t) => {
       } else {
         shiftTree.value = null;
         treeErrorText.value = t('system.shiftHandoverLoadTreeFail');
-        uni.showToast({ title: t('system.shiftHandoverLoadTreeFail'), icon: 'none' });
+        showNoticeModal({ title: t('system.shiftHandoverLoadTreeFail'), icon: 'none' });
       }
     } catch (error) {
       console.error('[交接班] 加载班组排班树失败:', error);
       shiftTree.value = null;
       treeErrorText.value = t('system.shiftHandoverLoadTreeFail');
-      uni.showToast({ title: t('system.shiftHandoverLoadTreeFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverLoadTreeFail'), icon: 'none' });
     } finally {
       treeLoading.value = false;
     }
@@ -294,9 +300,9 @@ export const useShiftHandoverData = (t) => {
         stopRecords.value = [];
         abnormalRecords.value = [];
         shiftRecords.value = [];
-        uni.showToast({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
+        showNoticeModal({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
       } else {
-        uni.showToast({ title: t('system.shiftHandoverLoadMoreFail'), icon: 'none' });
+        showNoticeModal({ title: t('system.shiftHandoverLoadMoreFail'), icon: 'none' });
       }
       pagingRef.value?.complete(false);
     } finally {
@@ -311,7 +317,7 @@ export const useShiftHandoverData = (t) => {
   const deleteManufacturingRecord = async (record, reloadFn) => {
     const recordId = String(record.rawId || record.raw?.id || '');
     if (!recordId) {
-      uni.showToast({ title: t('system.shiftHandoverNoRecordId'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverNoRecordId'), icon: 'none' });
       return;
     }
 
@@ -340,12 +346,12 @@ export const useShiftHandoverData = (t) => {
         abnormalRecords.value = abnormalRecords.value.filter(item => String(item.rawId) !== recordId);
       }
       uni.hideLoading();
-      uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('common.deleteSuccess'), icon: 'success' });
       if (reloadFn) reloadFn();
     } catch (error) {
       console.error(`[交接班] 删除${recordName}失败:`, error);
       uni.hideLoading();
-      uni.showToast({
+      showNoticeModal({
         title: getErrorMessage(error) || t('common.deleteFail'),
         icon: 'none',
       });
@@ -364,12 +370,12 @@ export const useShiftHandoverData = (t) => {
   // ─── 导航操作 ───
   const goIndicator = () => {
     if (!hasSelectedLine.value) {
-      uni.showToast({ title: t('system.shiftHandoverChooseLineHint'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverChooseLineHint'), icon: 'none' });
       return;
     }
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const query = {
@@ -386,12 +392,12 @@ export const useShiftHandoverData = (t) => {
 
   const createRecord = () => {
     if (!hasSelectedLine.value || !selectedAreaNode.value) {
-      uni.showToast({ title: t('system.shiftHandoverChooseSection'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverChooseSection'), icon: 'none' });
       return;
     }
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const query = {
@@ -427,7 +433,7 @@ export const useShiftHandoverData = (t) => {
   const goStopRecordPage = (record, actionKey) => {
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const stopType = actionKey === RECORD_ACTION_KEYS.normal ? 'normal' : 'exception';
@@ -448,7 +454,7 @@ export const useShiftHandoverData = (t) => {
   const goStopSplitPage = record => {
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordSplit:${Date.now()}`;
@@ -481,12 +487,12 @@ export const useShiftHandoverData = (t) => {
     }
     if ((record.type !== 'abnormal' && record.type !== 'shift') || actionKey !== RECORD_ACTION_KEYS.edit) {
       const actionLabel = record.actions?.find(item => item.key === actionKey)?.label || actionKey;
-      uni.showToast({ title: t('system.shiftHandoverActionPending', { action: actionLabel }), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverActionPending', { action: actionLabel }), icon: 'none' });
       return;
     }
     const orgId = resolveOrgId();
     if (!orgId) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = record.type === 'shift' ? 'manufacturingLogEditRecord' : 'abnormalReportEditRecord';

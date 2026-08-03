@@ -65,6 +65,7 @@
 </template>
 
 <script setup>
+
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { API } from '@/api'
@@ -174,7 +175,7 @@ const handlePicker = type => {
 
   const orgId = resolveOrgId()
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' })
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' })
     return
   }
   uni.navigateTo({
@@ -196,19 +197,19 @@ const goScan = () => {
 
 const validateForm = () => {
   if (!resolveOrgId()) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' })
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' })
     return false
   }
   if (!formData.desc.trim()) {
-    uni.showToast({ title: t('mine.scanDescRequired'), icon: 'none' })
+    showNoticeModal({ title: t('mine.scanDescRequired'), icon: 'none' })
     return false
   }
   if (!formData.area) {
-    uni.showToast({ title: t('mine.scanAreaRequired'), icon: 'none' })
+    showNoticeModal({ title: t('mine.scanAreaRequired'), icon: 'none' })
     return false
   }
   if (!photo.value?.filePath) {
-    uni.showToast({ title: t('mine.scanPhotoRequired'), icon: 'none' })
+    showNoticeModal({ title: t('mine.scanPhotoRequired'), icon: 'none' })
     return false
   }
   return true
@@ -269,14 +270,14 @@ const submitReport = async () => {
     await uploadPhoto()
     await API.scan.createQuickReport(buildPayload())
     uni.hideLoading()
-    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' })
+    showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' })
     setTimeout(() => {
       uni.navigateBack()
     }, 500)
   } catch (error) {
     console.error('随手拍提交失败', error)
     uni.hideLoading()
-    uni.showToast({ title: error?.message || t('common.submitFail'), icon: 'none' })
+    showNoticeModal({ title: error?.message || t('common.submitFail'), icon: 'none' })
   } finally {
     submitting.value = false
   }

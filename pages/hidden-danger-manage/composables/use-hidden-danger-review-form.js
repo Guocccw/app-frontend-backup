@@ -1,3 +1,4 @@
+
 import { computed, onUnmounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -240,7 +241,7 @@ export function useHiddenDangerReviewForm(isAuditEditable) {
   const onAudioTap = () => {
     const src = String(infoData.value?.audioUrl || '').trim();
     if (!src) {
-      uni.showToast({
+      showNoticeModal({
         title: t('common.voiceInputPlayFailed'),
         icon: 'none',
       });

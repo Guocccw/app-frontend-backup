@@ -98,6 +98,7 @@
 </template>
 
 <script setup>
+
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
@@ -252,7 +253,7 @@ async function queryList(pageNo, pageSize) {
     pagingRef.value?.completeByTotal(rows, total);
   } catch (error) {
     console.error('[配比通知] 加载列表失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || t('quality.matchTaskLoadFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || error?.msg || t('quality.matchTaskLoadFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }

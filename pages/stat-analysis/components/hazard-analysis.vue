@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+
 import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -225,7 +226,7 @@ async function loadData() {
     console.error('[隐患分析] 加载失败:', error);
     distributionStat.value = createEmptyDistributionStat();
     deviceStat.value = { items: [], maxValue: 1 };
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.taskStatLoadFailed'),
       icon: 'none',
     });

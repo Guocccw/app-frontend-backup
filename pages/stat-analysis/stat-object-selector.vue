@@ -70,6 +70,7 @@
 </template>
 
 <script setup>
+
 import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -121,7 +122,7 @@ function formatNodeType(type) {
 
 async function loadTree() {
   if (!orgId.value) {
-    uni.showToast({
+    showNoticeModal({
       title: t('common.orgMissing'),
       icon: 'none',
     });
@@ -148,7 +149,7 @@ async function loadTree() {
       data: { levelCode: null },
       children: [],
     };
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.objectSelectorLoadFailed'),
       icon: 'none',
     });

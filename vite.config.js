@@ -201,6 +201,7 @@ export default async ({ mode }) => {
               'onPageScroll',
               'onTabItemTap',
             ],
+            '@/utils/modal.js': ['showNoticeModal'],
           },
         ],
         dts: 'auto-imports.d.ts',

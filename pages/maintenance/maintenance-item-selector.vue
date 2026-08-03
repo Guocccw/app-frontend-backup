@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import { API } from '@/api/index.js';
@@ -92,7 +93,7 @@ async function loadItems() {
   if (!equipment.value) return;
   const orgId = getCurrentOrgId();
   if (!orgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   loading.value = true;
@@ -181,7 +182,7 @@ function confirmSelection() {
 
 function openCreate() {
   if (!equipment.value) {
-    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   uni.setStorageSync(ITEM_DRAFT_KEY, {

@@ -2,7 +2,7 @@
 
 ## 概述
 
-项目已实现自定义弹窗工具 `showConfirmModal` 和 `showInfoModal`，用于替代原生的 `uni.showModal` 和 `uni.showToast`，提供统一的 UI 风格和更好的用户体验。
+项目已实现自定义弹窗工具 `showConfirmModal`、`showInfoModal` 和 `showNoticeModal`，用于替代原生的 `uni.showModal` 和 `uni.showToast`，提供统一的 UI 风格和更好的用户体验。
 
 ## 功能特性
 
@@ -50,6 +50,20 @@
 #### 返回值
 
 返回 `Promise<{confirm: boolean}>`
+
+### showNoticeModal(options)
+
+显示统一的操作结果提示弹框，适合替代 `uni.showToast`。
+
+#### 参数
+
+| 参数                 | 类型   | 必填 | 默认值 | 说明 |
+|----------------------|--------|------|--------|------|
+| options.title        | string | 否   | ''     | 提示内容；兼容原 Toast 的 `title` |
+| options.icon         | string | 否   | 'info' | `success` 显示成功态；其他显式值显示错误态 |
+| options.confirmText  | string | 否   | '确定' | 关闭按钮文本 |
+
+返回 `Promise<{confirm: boolean}>`。提示会进入全局队列，同一错误内容在当前弹窗或队列中只保留一次。
 
 ## 使用示例
 
@@ -143,6 +157,9 @@ const showInfo = async () => {
 
   console.log('用户已关闭弹窗');
 };
+
+// showNoticeModal 已配置为自动导入，无需手动 import
+showNoticeModal({ title: '保存成功', icon: 'success' });
 ```
 
 ## 已集成的页面
@@ -215,4 +232,3 @@ if (res.confirm) {
 - [ ] 支持自定义组件内容
 - [ ] 支持弹窗队列管理
 - [ ] 支持手势关闭弹窗
-

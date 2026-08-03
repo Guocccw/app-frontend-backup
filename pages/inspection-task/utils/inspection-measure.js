@@ -1,3 +1,4 @@
+
 import { pickFirst } from '@/pages/mine/scan/utils/scan-device.js';
 import {
   getFactoryObjParamId,
@@ -180,7 +181,7 @@ export async function readVibrationValue(item, equipment = {}) {
 export function applyMeasureValue(item, value, emptyMessage = '') {
   if (!hasValue(value)) {
     if (emptyMessage) {
-      uni.showToast({ title: emptyMessage, icon: 'none' });
+      showNoticeModal({ title: emptyMessage, icon: 'none' });
     }
     return false;
   }
@@ -196,7 +197,7 @@ export function applyVibrationMeasureResult(item, result, emptyMessage = '') {
   const value = hasValue(directValue) ? directValue : series.find(hasValue);
   if (!hasValue(value)) {
     if (emptyMessage) {
-      uni.showToast({ title: emptyMessage, icon: 'none' });
+      showNoticeModal({ title: emptyMessage, icon: 'none' });
     }
     return false;
   }

@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import { API } from '@/api/index.js';
 import {
@@ -462,7 +463,7 @@ export const toastBugReportRequestError = (err, fallbackMessage) => {
   if (!title) {
     return;
   }
-  uni.showToast({
+  showNoticeModal({
     title: String(title),
     icon: 'none',
   });

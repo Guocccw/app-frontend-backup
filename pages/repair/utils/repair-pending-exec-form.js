@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { mapRiskListFromDetail } from './risk-control-nav.js';
@@ -220,14 +221,14 @@ export function mapDetailToPendingExecState(data) {
 /** 提交审核前校验：对齐旧版 filterTaskItemList（不强制完工说明） */
 export function validatePendingExecForm(form, maintItems) {
   if (!form.actualStartTime) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairBatchValidateActualStart'),
       icon: 'none',
     });
     return false;
   }
   if (!form.actualEndTime) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairBatchValidateActualEnd'),
       icon: 'none',
     });
@@ -236,7 +237,7 @@ export function validatePendingExecForm(form, maintItems) {
   const startTs = parseDisplayDatetime(form.actualStartTime);
   const endTs = parseDisplayDatetime(form.actualEndTime);
   if (startTs && endTs && startTs >= endTs) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairBatchValidateTimeOrder'),
       icon: 'none',
     });
@@ -247,7 +248,7 @@ export function validatePendingExecForm(form, maintItems) {
   for (let i = 0; i < maintItems.length; i += 1) {
     const item = maintItems[i];
     if (!String(item.itemName || '').trim()) {
-      uni.showToast({
+      showNoticeModal({
         title: $t('repair.repairTaskMaintItemValidateName'),
         icon: 'none',
       });
@@ -261,7 +262,7 @@ export function validatePendingExecForm(form, maintItems) {
       ).trim();
       const materialId = mat.materialId || mat.material?.id || '';
       if (!materialName && !materialId) {
-        uni.showToast({
+        showNoticeModal({
           title: $t('repair.repairPendingExecValidateMaterialInfo'),
           icon: 'none',
         });
@@ -274,7 +275,7 @@ export function validatePendingExecForm(form, maintItems) {
         Number.isNaN(usage) ||
         usage === 0
       ) {
-        uni.showToast({
+        showNoticeModal({
           title: $t('repair.repairPendingExecValidateMaterialQty'),
           icon: 'none',
         });

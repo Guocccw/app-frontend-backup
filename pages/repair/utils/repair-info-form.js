@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import { mapRiskListFromDetail } from './risk-control-nav.js';
 import {
@@ -169,21 +170,21 @@ export function validateRepairInfoForm(
   { requireMaintainer = true } = {}
 ) {
   if (!form.equipmentId && !form.equipmentLabel) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairTaskValidateEquipment'),
       icon: 'none',
     });
     return false;
   }
   if (!String(form.maintDesc || '').trim()) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairTaskValidateMaintDesc'),
       icon: 'none',
     });
     return false;
   }
   if (!form.inOutValue) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairTaskValidateInOut'),
       icon: 'none',
     });
@@ -191,7 +192,7 @@ export function validateRepairInfoForm(
   }
   // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
   if (isRepairExternalEntrust(form.inOutValue) && !form.serviceDeptId) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairTaskValidateSupplier'),
       icon: 'none',
     });
@@ -202,7 +203,7 @@ export function validateRepairInfoForm(
     form.inOutValue === 'NEIBU' &&
     !maintainerList.length
   ) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
     });
@@ -211,7 +212,7 @@ export function validateRepairInfoForm(
   const scheduleStart = parseDisplayDatetime(form.planStartTime);
   const scheduleEnd = parseDisplayDatetime(form.planEndTime);
   if (scheduleStart != null && scheduleEnd != null && scheduleStart >= scheduleEnd) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('common.endTimeAfterStartTime'),
       icon: 'none',
     });

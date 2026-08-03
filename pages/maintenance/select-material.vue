@@ -44,6 +44,7 @@
 </template>
 
 <script setup>
+
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -71,7 +72,7 @@ const isSelected = item => item?.id && item.id === selectedId.value;
 
 const fetchList = async (isRefresh = false) => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (isRefresh) {
@@ -104,7 +105,7 @@ const fetchList = async (isRefresh = false) => {
       list.value = [];
       noMore.value = true;
     }
-    uni.showToast({ title: t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.repairTaskSelectMaterialLoadFail'), icon: 'none' });
   } finally {
     listLoading.value = false;
     loadMoreLoading.value = false;

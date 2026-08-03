@@ -180,6 +180,7 @@
 </template>
 
 <script setup>
+
 import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -333,7 +334,7 @@ async function queryList(pageNo, pageSizeParam) {
     completePaging(rows, parseInspectionTotal(res));
   } catch (error) {
     console.error('[巡检列表] 加载失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.inspectionLoadListFailed'),
       icon: 'none',
     });
@@ -363,7 +364,7 @@ function onScanTap() {
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: t('statAnalysis.scanFailed'), icon: 'none' });
+        showNoticeModal({ title: t('statAnalysis.scanFailed'), icon: 'none' });
       }
     },
   });
@@ -386,7 +387,7 @@ function resolvePatrolDetailStatus(item) {
 function onCardClick(item) {
   const taskId = item?.id || item?.raw?.id;
   if (!taskId) {
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.inspectionMissingTaskId'),
       icon: 'none',
     });

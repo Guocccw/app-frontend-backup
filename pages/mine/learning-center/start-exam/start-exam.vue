@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+
 const { t } = useI18n();
 import { ref, computed } from 'vue';
 import { API } from '@/api/index.js';
@@ -99,7 +100,7 @@ async function loadExamInfo() {
 		needSign.value = !!data.needSign;
 		historyId.value = data.examAccountId || examAccountId.value;
 	} catch (e) {
-		uni.showToast({ title: t('learningCenter.examInfoLoadFail'), icon: 'none' });
+		showNoticeModal({ title: t('learningCenter.examInfoLoadFail'), icon: 'none' });
 		setTimeout(() => uni.navigateBack(), 1500);
 	} finally {
 		loading.value = false;
@@ -137,7 +138,7 @@ function goSignatureThenExam() {
 
 async function enterExam() {
 	if (!canEnter.value) {
-		uni.showToast({ title: t('learningCenter.examAttemptsUsedUp'), icon: 'none' });
+		showNoticeModal({ title: t('learningCenter.examAttemptsUsedUp'), icon: 'none' });
 		return;
 	}
 	try {
@@ -160,7 +161,7 @@ async function enterExam() {
 			return;
 		}
 	} catch (e) {
-		uni.showToast({ title: t('learningCenter.examCheckFail'), icon: 'none' });
+		showNoticeModal({ title: t('learningCenter.examCheckFail'), icon: 'none' });
 		return;
 	}
 

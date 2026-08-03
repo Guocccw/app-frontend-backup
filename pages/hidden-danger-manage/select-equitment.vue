@@ -18,6 +18,7 @@
 </template>
 
 <script setup>
+
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -121,7 +122,7 @@ const buildEquipmentParams = pageNo => {
 
 const queryList = async (pageNo, pageSizeParam) => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     listRef.value?.complete(false);
     return;
   }
@@ -139,7 +140,7 @@ const queryList = async (pageNo, pageSizeParam) => {
     listRef.value?.complete(rows);
   } catch (error) {
     console.error('[选择设备] 加载失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.selectEquipmentLoadFailed'),
       icon: 'none',
     });
@@ -161,7 +162,7 @@ const initSelectEquipmentPage = async options => {
   orgId.value = options?.orgId || resolveOrgId();
   selectedId.value = options?.selectedId || '';
   if (!orgId.value) {
-    uni.showToast({
+    showNoticeModal({
       title: t('common.orgMissing'),
       icon: 'none',
     });

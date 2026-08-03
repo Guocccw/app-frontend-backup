@@ -22,10 +22,15 @@
 
 <script setup>
 // Mose 开发
-import { computed, ref } from 'vue';
+import {
+  computed,
+  ref,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDictStore } from '@/stores/dict.js';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 const { t } = useI18n();
 
@@ -216,7 +221,7 @@ const hydrateFromStorage = key => {
 
 const handleEdit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.setStorageSync(EDIT_RECORD_KEY, {
@@ -231,7 +236,7 @@ const handleEdit = () => {
 const handleDelete = async () => {
   const recordId = String(record.value?.id || '');
   if (!recordId) {
-    uni.showToast({ title: t('system.manufacturingLogNoRecordId'), icon: 'none' });
+    showNoticeModal({ title: t('system.manufacturingLogNoRecordId'), icon: 'none' });
     return;
   }
   if (deleting.value) return;
@@ -251,14 +256,14 @@ const handleDelete = async () => {
     await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('common.deleteSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[异常填报查看] 删除失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: getErrorMessage(error) || t('system.abnormalReportDeleteFail'), icon: 'none' });
+    showNoticeModal({ title: getErrorMessage(error) || t('system.abnormalReportDeleteFail'), icon: 'none' });
   } finally {
     deleting.value = false;
   }

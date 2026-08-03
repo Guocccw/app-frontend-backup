@@ -114,6 +114,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -221,7 +222,7 @@ async function initAllList() {
     const res = await API.deviceLedger.getAreaAndEquipmentTree(orgId.value);
     if (res?.status !== 'success' || !res.data) {
       displayList.value = [];
-      uni.showToast({ title: t('device.ledger.loadFail'), icon: 'none' });
+      showNoticeModal({ title: t('device.ledger.loadFail'), icon: 'none' });
       return;
     }
 
@@ -233,7 +234,7 @@ async function initAllList() {
   } catch (error) {
     console.error('[设备台账] 加载树失败:', error);
     displayList.value = [];
-    uni.showToast({ title: t('device.ledger.loadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.ledger.loadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -288,7 +289,7 @@ async function loadFavoriteList(isRefresh = false) {
       displayList.value = [];
     }
     noMore.value = true;
-    uni.showToast({ title: t('device.ledger.loadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.ledger.loadFail'), icon: 'none' });
   } finally {
     loading.value = false;
     loadMoreLoading.value = false;
@@ -351,7 +352,7 @@ async function searchEquipmentList(isRefresh = false) {
       displayList.value = [];
     }
     noMore.value = true;
-    uni.showToast({ title: t('device.searchFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.searchFail'), icon: 'none' });
   } finally {
     loading.value = false;
     loadMoreLoading.value = false;
@@ -443,7 +444,7 @@ function onScanTap() {
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: t('device.ledger.scanFail'), icon: 'none' });
+        showNoticeModal({ title: t('device.ledger.scanFail'), icon: 'none' });
       }
     },
   });

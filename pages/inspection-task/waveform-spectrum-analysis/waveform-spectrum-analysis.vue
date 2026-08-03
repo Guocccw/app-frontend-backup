@@ -87,6 +87,7 @@
 </template>
 
 <script setup>
+
 import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -199,7 +200,7 @@ function refreshCharts(payload) {
 }
 
 function notifyLandscapeUnavailable() {
-  uni.showToast({
+  showNoticeModal({
     title: t('inspectionTask.waveformLandscapeAppOnly'),
     icon: 'none',
   });
@@ -211,14 +212,14 @@ function openLandscape(mode) {
     return;
   }
   if (mode === 'waveform' && !waveformChartData.value.values.length) {
-    uni.showToast({
+    showNoticeModal({
       title: t('inspectionTask.waveformEmptyData'),
       icon: 'none',
     });
     return;
   }
   if (mode === 'spectrum' && !spectrumChartData.value.values.length) {
-    uni.showToast({
+    showNoticeModal({
       title: t('inspectionTask.waveformEmptyData'),
       icon: 'none',
     });
@@ -292,7 +293,7 @@ async function loadWaveformData(options = {}) {
       options.id || options.taskItemId || ''
     );
     if (!taskItemId) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.waveformMissingId'),
         icon: 'none',
       });
@@ -303,7 +304,7 @@ async function loadWaveformData(options = {}) {
     const res = await API.inspectionTask.getPatrolTaskVibra(taskItemId);
     const payload = unwrapApiData(res);
     if (!hasChartData(payload)) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.waveformEmptyData'),
         icon: 'none',
       });
@@ -311,7 +312,7 @@ async function loadWaveformData(options = {}) {
     refreshCharts(payload);
   } catch (error) {
     console.error('[波形频谱] 加载失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('inspectionTask.waveformLoadFailed'),
       icon: 'none',
     });

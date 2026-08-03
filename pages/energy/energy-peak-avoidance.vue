@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
@@ -277,7 +278,7 @@ async function loadData() {
     await loadNodeOptions()
   }
   if (!currentNode.value.id) {
-    uni.showToast({ title: t('energy.peakAvoidRangeMissing'), icon: 'none' })
+    showNoticeModal({ title: t('energy.peakAvoidRangeMissing'), icon: 'none' })
     return
   }
   loading.value = true

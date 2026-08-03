@@ -20,6 +20,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDictStore } from '@/stores/dict.js';
@@ -199,7 +200,7 @@ const buildPagePayload = () => ({
 
 const goStopRecord = type => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const key = `stopRecordCreate:${Date.now()}`;
@@ -218,7 +219,7 @@ const goStopRecord = type => {
 
 const goSplit = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const key = `stopRecordSplit:${Date.now()}`;

@@ -214,13 +214,14 @@
 </template>
 
 <script setup>
+
 /**
  * custom-nav-bar 组件演示页面
  * 展示导航栏组件的各种使用方式
  */
 
 const onBack = () => {
-  uni.showToast({
+  showNoticeModal({
     title: '自定义返回事件触发',
     icon: 'none',
     duration: 1500

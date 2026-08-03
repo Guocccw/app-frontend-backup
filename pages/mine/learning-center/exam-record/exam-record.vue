@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+
 const { t } = useI18n();
 import { ref } from 'vue';
 import { API } from '@/api/index.js';
@@ -85,7 +86,7 @@ onLoad(async (options) => {
 		useTime.value = formatDuration(hist.examStartTime, hist.examEndTime);
 		submitTime.value = formatDateTime(hist.examEndTime);
 	} catch (e) {
-		uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
+		showNoticeModal({ title: t('common.loadFailed'), icon: 'none' });
 	} finally {
 		loading.value = false;
 	}

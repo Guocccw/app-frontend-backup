@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -164,7 +165,7 @@ export function useAddIllegalRegistration() {
 
   const onSelectDefaulter = () => {
     if (!canSelectDefaulter.value) {
-      uni.showToast({ title: t('ehs.illegalAddSelectDeptFirst'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.illegalAddSelectDeptFirst'), icon: 'none' });
       return;
     }
     if (isInside.value) {
@@ -219,7 +220,7 @@ export function useAddIllegalRegistration() {
   const onAddImage = () => {
     const remain = ADD_ILLEGAL_MAX_IMAGE_COUNT - form.images.length;
     if (remain <= 0) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.illegalAddImageLimit'),
         icon: 'none',
       });
@@ -257,11 +258,11 @@ export function useAddIllegalRegistration() {
     if (isSubmitting.value) return;
     const errorMsg = validateAddIllegalForm(form, t);
     if (errorMsg) {
-      uni.showToast({ title: errorMsg, icon: 'none' });
+      showNoticeModal({ title: errorMsg, icon: 'none' });
       return;
     }
     if (!orgId.value || !userId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
 
@@ -293,13 +294,13 @@ export function useAddIllegalRegistration() {
             throw new Error(res?.message || res?.errmsg || 'create failed');
           }
           uni.setStorageSync(ILLEGAL_LIST_REFRESH_KEY, '1');
-          uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+          showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
           setTimeout(() => {
             uni.navigateBack();
           }, 500);
         } catch (error) {
           console.error('[新增违章] 提交失败:', error);
-          uni.showToast({
+          showNoticeModal({
             title: error?.message || t('ehs.illegalAddSubmitFailed'),
             icon: 'none',
           });

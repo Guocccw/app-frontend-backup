@@ -82,6 +82,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
@@ -136,7 +137,7 @@ async function loadDetail() {
   } catch (error) {
     console.warn('[保养详情] 加载详情失败:', error);
     rawTask.value = {};
-    uni.showToast({ title: t('device.maintDetailLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDetailLoadFail'), icon: 'none' });
   }
 }
 

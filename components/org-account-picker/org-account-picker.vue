@@ -140,6 +140,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -449,7 +450,7 @@ const loadWithoutDeptUsers = async () => {
     console.warn('[org-account-picker] loadWithoutDeptUsers failed:', error);
     displaySections.value = [];
     indexList.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
@@ -502,7 +503,7 @@ const loadDepUsers = async depId => {
     console.warn('[org-account-picker] loadDepUsers failed:', error);
     displaySections.value = [];
     indexList.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
@@ -575,7 +576,7 @@ const loadFilteredDeptAccounts = async () => {
       console.warn('[org-account-picker] loadFilteredDeptAccounts failed:', error);
       displaySections.value = [];
       indexList.value = [];
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.orgAccountPickerLoadFail'),
         icon: 'none',
       });
@@ -630,7 +631,7 @@ const searchAccounts = async () => {
   } catch (error) {
     console.warn('[org-account-picker] searchAccounts failed:', error);
     displaySections.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.orgAccountPickerLoadFail'),
       icon: 'none',
     });
@@ -705,7 +706,7 @@ watch(
   visible => {
     if (visible) {
       if (!orgId.value) {
-        uni.showToast({
+        showNoticeModal({
           title: t('common.orgMissing'),
           icon: 'none',
         });

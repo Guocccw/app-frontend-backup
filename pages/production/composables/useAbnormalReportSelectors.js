@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -179,7 +180,7 @@ export function useAbnormalReportSelectors(deps) {
     } catch (error) {
       console.error('[异常填报] 加载隐患单号失败:', error);
       hazardList.value = [];
-      uni.showToast({ title: t('system.abnormalCreateLoadHazardFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateLoadHazardFail'), icon: 'none' });
     } finally {
       hazardLoading.value = false;
     }
@@ -194,7 +195,7 @@ export function useAbnormalReportSelectors(deps) {
     } catch (error) {
       console.error('[异常填报] 加载异常设备失败:', error);
       equipmentList.value = [];
-      uni.showToast({ title: t('system.abnormalCreateLoadEquipmentFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateLoadEquipmentFail'), icon: 'none' });
     } finally {
       equipmentLoading.value = false;
     }
@@ -209,7 +210,7 @@ export function useAbnormalReportSelectors(deps) {
     } catch (error) {
       console.error('[异常填报] 加载停机原因失败:', error);
       stopReasonList.value = [];
-      uni.showToast({ title: t('system.abnormalCreateLoadStopReasonFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateLoadStopReasonFail'), icon: 'none' });
     } finally {
       stopReasonLoading.value = false;
     }
@@ -284,15 +285,15 @@ export function useAbnormalReportSelectors(deps) {
   /** 统一处理各类选择入口的前置校验与跳转逻辑。 */
   const openSelector = type => {
     if (!orgId.value) {
-      uni.showToast({ title: t('system.abnormalCreateNoOrg'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNoOrg'), icon: 'none' });
       return;
     }
     if ((type === 'equipment' || type === 'hazard') && !areaNode.value) {
-      uni.showToast({ title: t('system.abnormalCreateNeedArea'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNeedArea'), icon: 'none' });
       return;
     }
     if (type === 'stopTime' && !equipmentNode.value) {
-      uni.showToast({ title: t('system.abnormalCreateNeedEquipment'), icon: 'none' });
+      showNoticeModal({ title: t('system.abnormalCreateNeedEquipment'), icon: 'none' });
       return;
     }
     if (type === 'hazard') {

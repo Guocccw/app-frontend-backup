@@ -1,3 +1,4 @@
+
 import { computed, onUnmounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { createProcessMethodTips } from '../utils/hidden-danger-processing-constants.js';
@@ -93,14 +94,14 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
   };
 
   const onSelectFaultInfo = () => {
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.processingSelectFaultInfoPending'),
       icon: 'none',
     });
   };
 
   const onSelectMaintLeader = () => {
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.processingSelectMaintLeaderPending'),
       icon: 'none',
     });
@@ -109,7 +110,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
   const onAudioTap = () => {
     const src = String(infoData.value?.audioUrl || '').trim();
     if (!src) {
-      uni.showToast({
+      showNoticeModal({
         title: t('common.voiceInputPlayFailed'),
         icon: 'none',
       });
@@ -144,7 +145,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
   };
 
   const onAddFlowAuditor = () => {
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.processingNoAuditorAvailable'),
       icon: 'none',
     });
@@ -158,7 +159,7 @@ export function useHiddenDangerProcessingForm(isSubmitting) {
     const selectedAuditors = flowAuditCommitted.value.auditors.filter(
       item => item.selected
     );
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.submittedWithAuditorCount', {
         count: selectedAuditors.length,
       }),

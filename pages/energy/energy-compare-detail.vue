@@ -70,6 +70,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { ref } from 'vue'
@@ -201,7 +202,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载详情数据失败:', error)
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 

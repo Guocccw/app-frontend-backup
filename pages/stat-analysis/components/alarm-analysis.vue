@@ -111,6 +111,7 @@
 </template>
 
 <script setup>
+
 import { STAT_ANALYSIS_THEME } from '../utils/stat-analysis-theme.js';
 import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -373,7 +374,7 @@ async function loadData() {
     };
     durationStat.value = { maxValue: 1, items: [] };
     frequencyChartOption.value = {};
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.taskStatLoadFailed'),
       icon: 'none',
     });

@@ -112,6 +112,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, nextTick, getCurrentInstance as vueGetCurrentInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -197,7 +198,7 @@ const onCancelEdit = () => {
 const onSaveEdit = async () => {
   // 动画未完成时禁止保存，避免桌面偏好与界面不一致
   if (isFlyAnimating.value) {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.homeFunctionListWaitFlyEnd'),
       icon: 'none',
       duration: 2000,
@@ -211,7 +212,7 @@ const onSaveEdit = async () => {
     return !hasId && !menuNo;
   });
   if (invalid) {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.homeFunctionListDeskMenuNoMissing'),
       icon: 'none',
       duration: 3000,
@@ -241,7 +242,7 @@ const onSaveEdit = async () => {
     uni.hideLoading();
     isEditing.value = false;
     resetDragState();
-    uni.showToast({ title: t('common.saveSuccess'), icon: 'success', duration: 3000 });
+    showNoticeModal({ title: t('common.saveSuccess'), icon: 'success', duration: 3000 });
   } catch (e) {
     uni.hideLoading();
     console.warn('setDeskMenus failed', e);
@@ -251,7 +252,7 @@ const onSaveEdit = async () => {
       e?.message ||
       e?.msg ||
       t('common.saveFail');
-    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
+    showNoticeModal({ title: msg, icon: 'none', duration: 3000 });
   }
 };
 
@@ -535,7 +536,7 @@ const onCategoryItemClick = item => {
  */
 const onFeatureClick = item => {
   const developing = () => {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.homeFunctionListDeveloping', { name: item.label || '' }),
       icon: 'none',
       duration: 2000,
@@ -750,7 +751,7 @@ const loadInitialData = async () => {
       ).map(enrichFunctionListFeatureItem);
     } else {
       console.warn('getDeskMenus failed', deskResult.reason);
-      uni.showToast({
+      showNoticeModal({
         title: t('system.homeFeatureLoadFail'),
         icon: 'none',
         duration: 3000,
@@ -781,7 +782,7 @@ const loadInitialData = async () => {
       }
     } else {
       console.warn('getAuthorizedMenus4App failed, fallback to local menus', treeResult.reason);
-      uni.showToast({
+      showNoticeModal({
         title: t('system.homeFunctionListAuthorizedLoadFail'),
         icon: 'none',
         duration: 3000,

@@ -373,6 +373,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, reactive, onMounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -461,7 +462,7 @@ async function queryTrainList(pageNo, pageSizeParam) {
     const rows = (res.data || []).map(mapTrainListItem);
     trainPagingRef.value?.complete(rows);
   } catch (e) {
-    uni.showToast({
+    showNoticeModal({
       title: t('learningCenter.trainListLoadFail'),
       icon: 'none',
     });
@@ -491,7 +492,7 @@ async function queryExamList(pageNo, pageSizeParam) {
     const rows = (res.data || []).map(mapExamListItem);
     examPagingRef.value?.complete(rows);
   } catch (e) {
-    uni.showToast({
+    showNoticeModal({
       title: t('learningCenter.examListLoadFail'),
       icon: 'none',
     });
@@ -634,7 +635,7 @@ const onTrainCardTap = item => {
   const raw = item.raw || {};
   const now = Date.now();
   if (raw.courseStartDate > now) {
-    uni.showToast({
+    showNoticeModal({
       title: t('learningCenter.trainNotStarted'),
       icon: 'none',
     });

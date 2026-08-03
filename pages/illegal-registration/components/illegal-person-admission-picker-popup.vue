@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -165,7 +166,7 @@ const reload = async () => {
   } catch (error) {
     console.warn('[person-admission-picker] load failed:', error);
     list.value = [];
-    uni.showToast({ title: t('ehs.illegalAddDefaulterLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('ehs.illegalAddDefaulterLoadFail'), icon: 'none' });
   } finally {
     if (token === loadToken) isLoading.value = false;
   }

@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -147,13 +148,13 @@ async function onToggleCollection() {
       equipmentId: String(equipmentId.value),
       collectionFlag: nextFlag,
     });
-    uni.showToast({
+    showNoticeModal({
       title: t(nextFlag ? 'device.detail.collectSuccess' : 'device.detail.uncollectSuccess'),
       icon: 'success',
     });
   } catch (error) {
     console.error('[设备信息] 收藏操作失败:', error);
-    uni.showToast({ title: t('device.detail.collectFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.detail.collectFail'), icon: 'none' });
   } finally {
     collectionToggling.value = false;
   }
@@ -186,12 +187,12 @@ async function loadPageData() {
     duration.value = result.duration || {};
     loadFailed.value = result.loadFailed;
     if (result.loadFailed) {
-      uni.showToast({ title: t('device.detail.loadFail'), icon: 'none' });
+      showNoticeModal({ title: t('device.detail.loadFail'), icon: 'none' });
     }
   } catch (error) {
     console.error('[设备信息] 加载失败:', error);
     loadFailed.value = true;
-    uni.showToast({ title: t('device.detail.loadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.detail.loadFail'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }

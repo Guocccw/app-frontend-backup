@@ -98,6 +98,20 @@ $statusTagProcessingBg: #f9f0ff;
 $statusTagProcessingText: #722ed1;
 $left-right-gap: 32rpx;
 
+/* 全局结果弹框：统一信息、成功、错误提示的尺寸，兼容窄屏与老旧设备。 */
+$globalModalNoticePaddingTop: 40rpx;
+$globalModalNoticeIconSize: 72rpx;
+$globalModalNoticeIconGap: 20rpx;
+$globalModalNoticeIconFontSize: 46rpx;
+$globalModalNoticeTitlePaddingX: 40rpx;
+$globalModalNoticeTitlePaddingBottom: 12rpx;
+$globalModalNoticeTitleSize: 32rpx;
+$globalModalNoticeTitleLineHeight: 44rpx;
+$globalModalNoticeContentPaddingX: 40rpx;
+$globalModalNoticeContentPaddingBottom: 40rpx;
+$globalModalNoticeContentSize: 28rpx;
+$globalModalNoticeContentLineHeight: 42rpx;
+
 /* 能源概览：企业能耗趋势 KPI 卡片按 375px 移动端视觉稿集中维护。 */
 $energyOverviewKpiTextColor: $textColor;
 $energyOverviewKpiSuccessColor: #3dc99c;

@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -97,7 +98,7 @@ async function loadList({ reset = false } = {}) {
   const orgUuid = getCurrentOrgUuid();
   if (!orgUuid) {
     list.value = [];
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (loading.value) return;
@@ -117,7 +118,7 @@ async function loadList({ reset = false } = {}) {
   } catch (error) {
     console.error('[保养派工] 加载执行计划人失败:', error);
     if (reset) list.value = [];
-    uni.showToast({ title: t('device.orgAccountPickerLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.orgAccountPickerLoadFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }

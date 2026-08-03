@@ -66,6 +66,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppEchart from '@/components/app-echart/app-echart.vue';
@@ -255,7 +256,7 @@ const loadData = async () => {
   } catch (error) {
     uni.hideLoading();
     console.error('加载详情数据失败:', error);
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' });
   }
 };
 

@@ -79,6 +79,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
@@ -178,7 +179,7 @@ const openNativeReport = item => {
     uni.navigateTo({ url: path });
     return;
   }
-  uni.showToast({ title: '页面开发中', icon: 'none' });
+  showNoticeModal({ title: '页面开发中', icon: 'none' });
 };
 
 const clickNext = item => {
@@ -217,7 +218,7 @@ const loadMenus = async () => {
     originalList.value = [];
     list.value = [];
     navList.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: e?.message || e?.msg || t('system.reportMenuLoadFail', { title: pageTitle.value }),
       icon: 'none',
       duration: 3000,

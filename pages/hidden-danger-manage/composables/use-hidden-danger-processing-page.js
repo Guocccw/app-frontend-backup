@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -61,7 +62,7 @@ export function useHiddenDangerProcessingPage() {
   };
 
   const finishWorkflowSuccess = message => {
-    uni.showToast({
+    showNoticeModal({
       title: message || t('common.submitSuccess'),
       icon: 'success',
     });
@@ -105,7 +106,7 @@ export function useHiddenDangerProcessingPage() {
           button.operateName || t('common.submitSuccess')
         );
       } catch (err) {
-        uni.showToast({
+        showNoticeModal({
           title: err?.message || t('common.submitFail'),
           icon: 'none',
         });
@@ -149,7 +150,7 @@ export function useHiddenDangerProcessingPage() {
       rejectPopupShow.value = false;
       finishWorkflowSuccess(pendingAction.value.operateName);
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
@@ -180,7 +181,7 @@ export function useHiddenDangerProcessingPage() {
         pendingAction.value.operateName || t('ehs.infoTransferSuccess')
       );
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoTransferFailed'),
         icon: 'none',
       });
@@ -197,7 +198,7 @@ export function useHiddenDangerProcessingPage() {
 
   const loadReportsInfo = async () => {
     if (!recordId.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecordId'),
         icon: 'none',
       });
@@ -208,7 +209,7 @@ export function useHiddenDangerProcessingPage() {
     try {
       const res = await API.hiddenDanger.getReportsInfo(recordId.value);
       if (res?.status !== 'success' || !res?.data) {
-        uni.showToast({
+        showNoticeModal({
           title: res?.message || t('ehs.addLoadDetailFailed'),
           icon: 'none',
         });
@@ -227,7 +228,7 @@ export function useHiddenDangerProcessingPage() {
       }
     } catch (err) {
       console.error('[hidden-danger-processing] load detail failed', err);
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addLoadDetailFailed'),
         icon: 'none',
       });

@@ -38,6 +38,7 @@
 </template>
 
 <script setup>
+
 const { t } = useI18n();
 import { ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -172,22 +173,22 @@ function onRewrite() {
 async function onSignatureExported(filePath) {
   const url = await persistSignatureFromPath(filePath);
   if (!url) {
-    uni.showToast({ title: t('learningCenter.signSaveFail'), icon: 'none' });
+    showNoticeModal({ title: t('learningCenter.signSaveFail'), icon: 'none' });
     return;
   }
   previewSrc.value = url;
   displayMode.value = 'show';
   hasDrawn.value = false;
-  uni.showToast({ title: t('learningCenter.signSaved'), icon: 'success' });
+  showNoticeModal({ title: t('learningCenter.signSaved'), icon: 'success' });
 }
 
 function onSignatureError() {
-  uni.showToast({ title: t('learningCenter.signExportFail'), icon: 'none' });
+  showNoticeModal({ title: t('learningCenter.signExportFail'), icon: 'none' });
 }
 
 function goExam() {
   if (!previewSrc.value && !readCachedSignature()) {
-    uni.showToast({ title: t('learningCenter.signCompleteFirst'), icon: 'none' });
+    showNoticeModal({ title: t('learningCenter.signCompleteFirst'), icon: 'none' });
     return;
   }
   const q =
@@ -206,13 +207,13 @@ function onComplete() {
     return;
   }
   if (!hasDrawn.value) {
-    uni.showToast({ title: t('learningCenter.signDrawFirst'), icon: 'none' });
+    showNoticeModal({ title: t('learningCenter.signDrawFirst'), icon: 'none' });
     return;
   }
   nextTick(() => {
     const inst = sigRef.value;
     if (!inst || typeof inst.exportSignature !== 'function') {
-      uni.showToast({ title: t('learningCenter.signComponentNotReady'), icon: 'none' });
+      showNoticeModal({ title: t('learningCenter.signComponentNotReady'), icon: 'none' });
       return;
     }
     inst.exportSignature();

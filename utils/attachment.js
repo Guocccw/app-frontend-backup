@@ -1,3 +1,4 @@
+
 import { useConfigStore } from '@/stores/config';
 import { $t } from '@/locale/index.js';
 
@@ -246,7 +247,7 @@ export function openKkfilePreviewInApp(kkUrl, title) {
       'common.attachmentOpenFail',
       '无法打开附件'
     );
-    uni.showToast({ title: failMsg, icon: 'none' });
+    showNoticeModal({ title: failMsg, icon: 'none' });
     return;
   }
   uni.setStorageSync(OSS_FILE_PREVIEW_STORAGE_KEY, {
@@ -261,7 +262,7 @@ export function openKkfilePreviewInApp(kkUrl, title) {
         'common.attachmentOpenFail',
         '无法打开附件'
       );
-      uni.showToast({ title: failMsg, icon: 'none' });
+      showNoticeModal({ title: failMsg, icon: 'none' });
     },
   });
 }
@@ -280,18 +281,18 @@ export function previewOssDocumentInApp({ no, name, title }) {
     '暂不支持预览'
   );
   if (!no) {
-    uni.showToast({ title: failMsg, icon: 'none' });
+    showNoticeModal({ title: failMsg, icon: 'none' });
     return false;
   }
   const fileName = name || '';
   if (!canPreviewOssFile(fileName)) {
-    uni.showToast({ title: unsupportedMsg, icon: 'none' });
+    showNoticeModal({ title: unsupportedMsg, icon: 'none' });
     return false;
   }
   const kkUrl = buildKkfileDocumentPreviewUrl(no, fileName);
   if (!kkUrl) {
     // 常见于未配置绝对 fullBaseUrl：kkfile 拉文件需要 http(s) 源地址
-    uni.showToast({ title: failMsg, icon: 'none' });
+    showNoticeModal({ title: failMsg, icon: 'none' });
     return false;
   }
   openKkfilePreviewInApp(kkUrl, title || fileName);
@@ -307,7 +308,7 @@ function openOssVideoPreview(no, title) {
         'common.attachmentVideoOpenFail',
         '无法打开视频'
       );
-      uni.showToast({ title: failMsg, icon: 'none' });
+      showNoticeModal({ title: failMsg, icon: 'none' });
     },
   });
 }
@@ -334,7 +335,7 @@ export function downloadOssAttachment({ no, name }) {
   return new Promise(resolve => {
     const url = buildOssDownloadUrl(no);
     if (!url) {
-      uni.showToast({ title: failMsg, icon: 'none' });
+      showNoticeModal({ title: failMsg, icon: 'none' });
       resolve(false);
       return;
     }
@@ -361,7 +362,7 @@ export function downloadOssAttachment({ no, name }) {
         resolve(true);
       })
       .catch(() => {
-        uni.showToast({ title: failMsg, icon: 'none' });
+        showNoticeModal({ title: failMsg, icon: 'none' });
         resolve(false);
       })
       .finally(() => {
@@ -375,7 +376,7 @@ export function downloadOssAttachment({ no, name }) {
       header: getOssRequestHeaders(),
       success: res => {
         if (res.statusCode !== 200 || !res.tempFilePath) {
-          uni.showToast({ title: failMsg, icon: 'none' });
+          showNoticeModal({ title: failMsg, icon: 'none' });
           resolve(false);
           return;
         }
@@ -388,7 +389,7 @@ export function downloadOssAttachment({ no, name }) {
             resolve(true);
           },
           fail: () => {
-            uni.showToast({ title: failMsg, icon: 'none' });
+            showNoticeModal({ title: failMsg, icon: 'none' });
             resolve(false);
           },
         });
@@ -409,7 +410,7 @@ export function downloadOssAttachment({ no, name }) {
         // #endif
       },
       fail: () => {
-        uni.showToast({ title: failMsg, icon: 'none' });
+        showNoticeModal({ title: failMsg, icon: 'none' });
         resolve(false);
       },
       complete: () => {
@@ -421,7 +422,7 @@ export function downloadOssAttachment({ no, name }) {
 
 /** App 端 icon:success 可能显示系统英文，统一用文字 toast */
 function showDownloadSuccessToast(title) {
-  uni.showToast({ title, icon: 'none' });
+  showNoticeModal({ title, icon: 'none' });
 }
 
 /**
@@ -438,9 +439,9 @@ export function previewOssAttachment({ no, type, name }) {
     '暂不支持预览'
   );
 
-  const showFail = () => uni.showToast({ title: failMsg, icon: 'none' });
+  const showFail = () => showNoticeModal({ title: failMsg, icon: 'none' });
   const showUnsupported = () =>
-    uni.showToast({ title: unsupportedMsg, icon: 'none' });
+    showNoticeModal({ title: unsupportedMsg, icon: 'none' });
 
   if (!no) {
     showFail();

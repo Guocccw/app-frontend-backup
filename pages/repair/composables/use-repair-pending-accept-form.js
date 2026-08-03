@@ -1,3 +1,4 @@
+
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
@@ -158,14 +159,14 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
 
   const onCompletionAudioTap = () => {
     if (!completionAudioUrl.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairPendingExecVoicePending'),
         icon: 'none',
       });
       return;
     }
     isCompletionAudioPlaying.value = !isCompletionAudioPlaying.value;
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairPendingExecVoicePending'),
       icon: 'none',
     });
@@ -181,7 +182,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
   const onChooseAcceptImage = () => {
     const remain = PENDING_ACCEPT_MAX_IMAGE_COUNT - form.acceptImages.length;
     if (remain <= 0) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairUploadMaxCount', {
           count: PENDING_ACCEPT_MAX_IMAGE_COUNT,
         }),
@@ -200,7 +201,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
           .slice(0, PENDING_ACCEPT_MAX_IMAGE_COUNT);
       },
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairPendingExecUploadPending'),
           icon: 'none',
         });
@@ -210,7 +211,7 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
 
   const openVoicePopup = () => {
     if (form.audioPath) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairPendingExecDeleteVoiceFirst'),
         icon: 'none',
       });

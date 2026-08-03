@@ -140,6 +140,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -238,7 +239,7 @@ async function queryTrainList(pageNo, pageSizeParam) {
 		const total = res.pageable?.totalElements ?? -1;
 		completePaging(trainPagingRef, rows, total);
 	} catch (e) {
-		uni.showToast({ title: t('trainingRecords.trainListLoadFail'), icon: 'none' });
+		showNoticeModal({ title: t('trainingRecords.trainListLoadFail'), icon: 'none' });
 		trainPagingRef.value?.complete(false);
 	}
 }
@@ -260,7 +261,7 @@ async function queryExamList(pageNo, pageSizeParam) {
 		const total = res.pageable?.totalElements ?? -1;
 		completePaging(examPagingRef, rows, total);
 	} catch (e) {
-		uni.showToast({ title: t('trainingRecords.examListLoadFail'), icon: 'none' });
+		showNoticeModal({ title: t('trainingRecords.examListLoadFail'), icon: 'none' });
 		examPagingRef.value?.complete(false);
 	}
 }
@@ -273,7 +274,7 @@ const fetchArchivesOverView = async () => {
 			topData.value = res.data || {};
 		}
 	} catch (e) {
-		uni.showToast({ title: t('trainingRecords.statsLoadFail'), icon: 'none' });
+		showNoticeModal({ title: t('trainingRecords.statsLoadFail'), icon: 'none' });
 	}
 };
 

@@ -143,12 +143,23 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onUnmounted, computed, watch } from 'vue';
+import {
+  ref,
+  reactive,
+  onMounted,
+  onUnmounted,
+  computed,
+  watch,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user';
 import { useConfigStore } from '@/stores/config';
-import { $t, applyLanguageId, getStoredLanguageId } from '@/locale';
-import { showConfirmModal } from '@/utils/modal.js';
+import { $t,
+  applyLanguageId,
+  getStoredLanguageId } from '@/locale';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import { hasValidSession } from '@/router/permission.js';
 import {
   isFixedProductionEnv,
@@ -229,7 +240,7 @@ const showToast = (msg, type) => {
     });
     return;
   }
-  uni.showToast({ title: message, icon: 'none', duration: 2000 });
+  showNoticeModal({ title: message, icon: 'none', duration: 2000 });
 };
 
 const updateScreenClass = () => {

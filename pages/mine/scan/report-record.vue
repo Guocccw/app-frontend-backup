@@ -65,6 +65,7 @@
 </template>
 
 <script setup>
+
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
@@ -172,7 +173,7 @@ const queryList = async (pageNo, pageSize) => {
   const orgId = resolveOrgId();
   const reporterAccountId = resolveReporterAccountId();
   if (!orgId || !reporterAccountId) {
-    uni.showToast({ title: !orgId ? t('common.orgMissing') : t('mine.scanUserMissing'), icon: 'none' });
+    showNoticeModal({ title: !orgId ? t('common.orgMissing') : t('mine.scanUserMissing'), icon: 'none' });
     pagingRef.value?.complete([]);
     return;
   }
@@ -188,7 +189,7 @@ const queryList = async (pageNo, pageSize) => {
     pagingRef.value?.complete(list);
   } catch (error) {
     console.error('获取上报记录失败', error);
-    uni.showToast({ title: error?.message || t('mine.scanLoadReportRecordFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || t('mine.scanLoadReportRecordFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 };

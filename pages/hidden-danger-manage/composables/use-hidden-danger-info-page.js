@@ -1,3 +1,4 @@
+
 import { computed, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -121,7 +122,7 @@ export function useHiddenDangerInfoPage() {
   };
 
   const onFieldTip = field => {
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.fieldTipPending', { label: field.label }),
       icon: 'none',
     });
@@ -130,7 +131,7 @@ export function useHiddenDangerInfoPage() {
   const onAudioTap = url => {
     const src = String(url || '').trim();
     if (!src) {
-      uni.showToast({
+      showNoticeModal({
         title: t('common.voiceInputPlayFailed'),
         icon: 'none',
       });
@@ -152,7 +153,7 @@ export function useHiddenDangerInfoPage() {
   };
 
   const finishWorkflowSuccess = message => {
-    uni.showToast({
+    showNoticeModal({
       title: message || t('common.submitSuccess'),
       icon: 'success',
     });
@@ -196,7 +197,7 @@ export function useHiddenDangerInfoPage() {
           button.operateName || t('common.submitSuccess')
         );
       } catch (err) {
-        uni.showToast({
+        showNoticeModal({
           title: err?.message || t('common.submitFail'),
           icon: 'none',
         });
@@ -229,7 +230,7 @@ export function useHiddenDangerInfoPage() {
 
   const onGoBack = () => {
     if (!info.value?.id) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecord'),
         icon: 'none',
       });
@@ -244,7 +245,7 @@ export function useHiddenDangerInfoPage() {
   const submitGoBack = async () => {
     const comment = rejectComment.value.trim();
     if (!comment) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoGoBackReasonRequired'),
         icon: 'none',
       });
@@ -262,7 +263,7 @@ export function useHiddenDangerInfoPage() {
       isGoBackAction.value = false;
       finishWorkflowSuccess(t('ehs.goBackSuccess'));
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
@@ -293,7 +294,7 @@ export function useHiddenDangerInfoPage() {
       rejectPopupShow.value = false;
       finishWorkflowSuccess(pendingAction.value.operateName);
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
         icon: 'none',
       });
@@ -324,7 +325,7 @@ export function useHiddenDangerInfoPage() {
         pendingAction.value.operateName || t('ehs.infoTransferSuccess')
       );
     } catch (err) {
-      uni.showToast({
+      showNoticeModal({
         title: err?.message || t('ehs.infoTransferFailed'),
         icon: 'none',
       });
@@ -348,7 +349,7 @@ export function useHiddenDangerInfoPage() {
 
   const onWithdraw = () => {
     if (!info.value?.id) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecord'),
         icon: 'none',
       });
@@ -369,14 +370,14 @@ export function useHiddenDangerInfoPage() {
           const params = buildWithdrawParams(info.value);
           const withdrawRes = await API.hiddenDanger.goWithdraw(params);
           if (withdrawRes?.status !== 'success') {
-            uni.showToast({
+            showNoticeModal({
               title:
                 withdrawRes?.message || t('ehs.infoRevokeFailed'),
               icon: 'none',
             });
             return;
           }
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.infoRevokeSuccess'),
             icon: 'success',
           });
@@ -386,7 +387,7 @@ export function useHiddenDangerInfoPage() {
           }, 1500);
         } catch (err) {
           console.error('[hidden-danger-information] withdraw failed', err);
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.infoRevokeFailed'),
             icon: 'none',
           });
@@ -399,7 +400,7 @@ export function useHiddenDangerInfoPage() {
 
   const loadReportsInfo = async queryStatus => {
     if (!recordId.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.infoMissingRecordId'),
         icon: 'none',
       });
@@ -410,7 +411,7 @@ export function useHiddenDangerInfoPage() {
     try {
       const res = await API.hiddenDanger.getReportsInfo(recordId.value);
       if (res?.status !== 'success' || !res?.data) {
-        uni.showToast({
+        showNoticeModal({
           title: res?.message || t('ehs.addLoadDetailFailed'),
           icon: 'none',
         });
@@ -432,7 +433,7 @@ export function useHiddenDangerInfoPage() {
       await loadWorkflow(res.data);
     } catch (err) {
       console.error('[hidden-danger-information] load detail failed', err);
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addLoadDetailFailed'),
         icon: 'none',
       });

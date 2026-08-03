@@ -17,6 +17,7 @@
 </template>
 
 <script setup>
+
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SafeRiskSummaryCard from './safe/safe-risk-summary-card.vue';
@@ -54,7 +55,7 @@ async function init(options = {}) {
   } catch (error) {
     console.error('[安全驾驶舱] 加载失败:', error);
     pageData.value = createEmptySafeCockpitData();
-    uni.showToast({
+    showNoticeModal({
       title: t('cockpit.safetyLoadFail'),
       icon: 'none',
     });

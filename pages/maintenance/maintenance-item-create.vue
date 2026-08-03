@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api/index.js';
@@ -162,14 +163,14 @@ function validateForm() {
 async function handleSave() {
   const message = validateForm();
   if (message) {
-    uni.showToast({ title: message, icon: 'none' });
+    showNoticeModal({ title: message, icon: 'none' });
     return;
   }
 
   const orgId = getCurrentOrgId();
   const equipmentId = equipment.value?.id;
   if (!equipmentId || !orgId) {
-    uni.showToast({ title: t('device.maintDispatchMissingOrgInfo'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchMissingOrgInfo'), icon: 'none' });
     return;
   }
 
@@ -184,7 +185,7 @@ async function handleSave() {
       row => String(row.maintItem?.id) === String(form.maintItem.id) && row.lubriPosition === part
     );
     if (isDuplicate) {
-      uni.showToast({ title: t('device.maintDispatchDuplicateProject'), icon: 'none' });
+      showNoticeModal({ title: t('device.maintDispatchDuplicateProject'), icon: 'none' });
       return;
     }
 
@@ -219,11 +220,11 @@ async function handleSave() {
       item: normalizeEquipmentMaintItem(created),
       time: Date.now(),
     });
-    uni.showToast({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('device.maintMaterialAddSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 400);
   } catch (error) {
     console.error('[新增保养项目] 保存失败:', error);
-    uni.showToast({ title: t('device.maintMaterialAddFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintMaterialAddFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

@@ -78,6 +78,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
@@ -253,7 +254,7 @@ function openHealthStatusDetail(item) {
   if (!item?.status) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
 
@@ -276,7 +277,7 @@ function openHealthStatusDetail(item) {
 
 function ensureEditableAction() {
   if (!isEditMode.value) return true;
-  uni.showToast({ title: t('device.alarmEditFilterLocked'), icon: 'none' });
+  showNoticeModal({ title: t('device.alarmEditFilterLocked'), icon: 'none' });
   return false;
 }
 
@@ -284,7 +285,7 @@ function openObjectSelector() {
   if (!ensureEditableAction()) return;
   const orgNode = resolveOrgNode();
   if (!orgNode.id) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -413,11 +414,11 @@ function toggleAlarmSelection(item) {
     return;
   }
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
     return;
   }
   if (!canSelectForBatch(item)) {
-    uni.showToast({ title: t('device.alarmBatchSourceMismatch'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmBatchSourceMismatch'), icon: 'none' });
     return;
   }
   selectedAlarmMap.value = {
@@ -469,7 +470,7 @@ function openAlarmDetail(item) {
 
 function processAlarm(item) {
   if (!canProcessAlarm(item)) {
-    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
     return;
   }
   openAlarmProcess([item]);
@@ -477,12 +478,12 @@ function processAlarm(item) {
 
 function batchProcess() {
   if (!selectedCount.value) {
-    uni.showToast({ title: t('device.alarmSelectFirst'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmSelectFirst'), icon: 'none' });
     return;
   }
   const processableItems = Object.values(selectedAlarmMap.value).filter(canProcessAlarm);
   if (!processableItems.length) {
-    uni.showToast({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmClosedCannotProcess'), icon: 'none' });
     return;
   }
   openAlarmProcess(processableItems);
@@ -495,7 +496,7 @@ function canProcessAlarm(item) {
 function openAlarmProcess(items = []) {
   const validItems = items.filter(item => item?.id);
   if (!validItems.length) {
-    uni.showToast({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmProcessMissingEvent'), icon: 'none' });
     return;
   }
   uni.setStorageSync(PROCESS_STORAGE_KEY, {
@@ -527,7 +528,7 @@ async function queryList(pageNo, pageSize) {
   if (!orgId) {
     listLoadError.value = true;
     listErrorMessage.value = t('common.orgMissing');
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     pagingRef.value?.complete(false);
     return;
   }
@@ -574,7 +575,7 @@ async function queryList(pageNo, pageSize) {
     if (reset) {
       healthStats.value = createDefaultHealthStats();
     }
-    uni.showToast({ title: t('device.alarmLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmLoadFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   } finally {
     if (shouldShowLoading) {

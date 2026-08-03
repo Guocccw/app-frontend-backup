@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import { mapRiskListFromDetail } from './risk-control-nav.js';
@@ -217,7 +218,7 @@ export function mapDetailToAcceptState(data) {
 /** 提交审核前校验：验收说明必填 */
 export function validateAcceptForm(form) {
   if (!String(form.acceptDesc || '').trim()) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('repair.repairPendingAcceptValidateDesc'),
       icon: 'none',
     });

@@ -1,3 +1,4 @@
+
 import { ref, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -88,7 +89,7 @@ export function useIllegalRegistrationList(orgId) {
       completePaging(list);
     } catch (error) {
       console.error('[违章登记] 列表加载失败:', error);
-      uni.showToast({ title: t('ehs.illegalLoadFailed'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.illegalLoadFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);

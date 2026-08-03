@@ -52,6 +52,7 @@
 </template>
 
 <script setup>
+
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
@@ -305,14 +306,14 @@ function resetData() {
 //       const code = String(res.result || '').trim();
 //       if (!code) return;
 //       if (/signature/i.test(code)) {
-//         uni.showToast({ title: '签名流程暂未接入', icon: 'none' });
+//         showNoticeModal({ title: '签名流程暂未接入', icon: 'none' });
 //         return;
 //       }
 //       loadByCode(code);
 //     },
 //     fail: error => {
 //       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-//         uni.showToast({ title: error.errMsg, icon: 'none' });
+//         showNoticeModal({ title: error.errMsg, icon: 'none' });
 //       }
 //     },
 //   });
@@ -320,19 +321,19 @@ function resetData() {
 
 function openQuickAction(item) {
   if (!canShowQuickAction(item)) {
-    uni.showToast({ title: '暂无操作权限', icon: 'none' });
+    showNoticeModal({ title: '暂无操作权限', icon: 'none' });
     return;
   }
   const query = buildScanDeviceQuery(equipment, currentCode.value, runningStatusText.value);
   uni.navigateTo({
     url: query ? `${item.url}?${query}` : item.url,
-    fail: () => uni.showToast({ title: '页面打开失败', icon: 'none' }),
+    fail: () => showNoticeModal({ title: '页面打开失败', icon: 'none' }),
   });
 }
 
 function openTask(item) {
   if (item.key === 'inspection' && item.count <= 0) {
-    uni.showToast({ title: '没有可执行的巡检任务！', icon: 'none' });
+    showNoticeModal({ title: '没有可执行的巡检任务！', icon: 'none' });
     return;
   }
   const keyword = encodeURIComponent(equipment.code || currentCode.value);
@@ -341,7 +342,7 @@ function openTask(item) {
     : `${item.url}?keyword=${keyword}`;
   uni.navigateTo({
     url,
-    fail: () => uni.showToast({ title: '页面打开失败', icon: 'none' }),
+    fail: () => showNoticeModal({ title: '页面打开失败', icon: 'none' }),
   });
 }
 
@@ -368,7 +369,7 @@ function menuNodeHasMenuNo(node, menuNo) {
 
 function toastAndBack(title) {
   loading.value = false;
-  uni.showToast({ title, icon: 'none' });
+  showNoticeModal({ title, icon: 'none' });
   setTimeout(() => {
     const pages = getCurrentPages();
     if (pages.length > 1) {

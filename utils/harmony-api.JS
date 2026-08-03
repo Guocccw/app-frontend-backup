@@ -1,3 +1,4 @@
+
 /**
  * 鸿蒙兼容层：屏幕方向、应用市场更新等（仅 APP-HARMONY 走 UTS）。
  * APP-PLUS 业务仍直接使用 plus API，勿改原逻辑。
@@ -63,7 +64,7 @@ export function openHarmonyAppStore(editionUrl) {
   try {
     openHarmonyAppUpdate(url || HARMONY_APP_GALLERY_URL);
   } catch (e) {
-    uni.showToast({ title: '无法打开应用市场', icon: 'none' });
+    showNoticeModal({ title: '无法打开应用市场', icon: 'none' });
   }
   // #endif
 }
@@ -95,7 +96,7 @@ export function openHarmonyOuterUrl(url) {
   try {
     harmonyOpenOuterUrl(target);
   } catch (e) {
-    uni.showToast({ title: '无法打开链接', icon: 'none' });
+    showNoticeModal({ title: '无法打开链接', icon: 'none' });
     console.warn('[harmony-api] openHarmonyOuterUrl', e);
   }
   // #endif

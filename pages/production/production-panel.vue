@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { ref } from 'vue';
 import ProductionPanelMenuNode from './components/production-panel-menu-node.vue';
@@ -148,7 +149,7 @@ const loadMenus = async () => {
   } catch (e) {
     console.warn('getAuthorizedMenus(asWeb) failed', e);
     treeMenus.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: e?.message || e?.msg || t('system.productionPanelMenuLoadFail'),
       icon: 'none',
       duration: 3000,

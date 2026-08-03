@@ -130,6 +130,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -250,7 +251,7 @@ const confirmFilter = () => {
     const start = readDraft(rangeConf.startKey);
     const end = readDraft(rangeConf.endKey);
     if (start && end && !isValidReportDateRange(start, end)) {
-      uni.showToast({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
+      showNoticeModal({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
       return;
     }
   }
@@ -302,7 +303,7 @@ const onSidePickerConfirm = event => {
 
   // 结束时间小于开始时间，toast提示
   if (start && end && !isValidReportDateRange(start, end)) {
-    uni.showToast({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
+    showNoticeModal({ title: t('system.reportDateRangeInvalid'), icon: 'none' });
     return;
   }
 

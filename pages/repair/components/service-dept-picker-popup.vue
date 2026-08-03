@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+
 import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -238,7 +239,7 @@ const loadDeptTree = async () => {
     console.warn('[service-dept-picker] loadDeptTree failed:', error);
     oriTree.value = [];
     displayList.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.serviceDeptPickerLoadFail'),
       icon: 'none',
     });
@@ -301,7 +302,7 @@ const loadSuppliers = async () => {
   } catch (error) {
     console.warn('[service-dept-picker] loadSuppliers failed:', error);
     displayList.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.serviceDeptPickerLoadFail'),
       icon: 'none',
     });
@@ -383,7 +384,7 @@ watch(
   visible => {
     if (visible) {
       if (!orgId.value) {
-        uni.showToast({
+        showNoticeModal({
           title: t('common.orgMissing'),
           icon: 'none',
         });

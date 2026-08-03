@@ -205,6 +205,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, onMounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -293,7 +294,7 @@ async function queryPendingList(pageNo, pageSizeParam) {
     pendingTotal.value = total;
     completePaging(pendingPagingRef, rows, total);
   } catch (e) {
-    uni.showToast({
+    showNoticeModal({
       title: t('gradingTask.pendingListLoadFail'),
       icon: 'none',
     });
@@ -318,7 +319,7 @@ async function queryGradedList(pageNo, pageSizeParam) {
     gradedTotal.value = total;
     completePaging(gradedPagingRef, rows, total);
   } catch (e) {
-    uni.showToast({
+    showNoticeModal({
       title: t('gradingTask.gradedListLoadFail'),
       icon: 'none',
     });
@@ -366,7 +367,7 @@ const onPrimaryAction = async item => {
     }
     goMarkingPage(item, true);
   } catch (e) {
-    uni.showToast({ title: t('gradingTask.checkFail'), icon: 'none' });
+    showNoticeModal({ title: t('gradingTask.checkFail'), icon: 'none' });
   }
 };
 </script>

@@ -150,6 +150,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -347,7 +348,7 @@ const focusSearch = () => {
 
 const openMenu = item => {
   if (!item?.appNavigateUrl) {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.aiSearchDeveloping'),
       icon: 'none',
       duration: 2000,
@@ -355,7 +356,7 @@ const openMenu = item => {
     return;
   }
   navigateAppFeaturePage(item.appNavigateUrl, () => {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.aiSearchOpenFail'),
       icon: 'none',
       duration: 2000,
@@ -364,7 +365,7 @@ const openMenu = item => {
 };
 
 const onAiQuestionClick = () => {
-  uni.showToast({
+  showNoticeModal({
     title: t('system.aiSearchAskPending'),
     icon: 'none',
     duration: 2000,

@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -230,7 +231,7 @@ async function loadPage(isReset = false) {
     console.error('[设备详情 运维工] 加载失败:', error);
     finished.value = true;
     if (!rawList.value.length) {
-      uni.showToast({ title: t('device.detail.tabLoadFail'), icon: 'none' });
+      showNoticeModal({ title: t('device.detail.tabLoadFail'), icon: 'none' });
     }
   } finally {
     loading.value = false;

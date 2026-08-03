@@ -1,3 +1,4 @@
+
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import * as echarts from 'echarts';
@@ -471,7 +472,7 @@ export function useProductionPanelDetail() {
     } catch (error) {
       console.warn('加载生产看板详情失败:', error);
       errorMessage.value = error?.message || error?.msg || t('system.productionPanelLoadChartFail');
-      uni.showToast({
+      showNoticeModal({
         title: errorMessage.value,
         icon: 'none',
         duration: 3000,

@@ -123,6 +123,7 @@
 </template>
 
 <script setup>
+
 import { ref, reactive, onMounted, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -288,7 +289,7 @@ async function queryCourseList(pageNo, pageSizeParam) {
     const total = res.pageable?.totalElements ?? -1;
     completePaging(rows, total);
   } catch {
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' });
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }
@@ -312,7 +313,7 @@ const toggleFavorite = async (item) => {
     userStore.userInfo?.id ||
     '';
   if (!accountId) {
-    uni.showToast({ title: t('onlineCourse.operationFail'), icon: 'none' });
+    showNoticeModal({ title: t('onlineCourse.operationFail'), icon: 'none' });
     return;
   }
   try {
@@ -333,7 +334,7 @@ const toggleFavorite = async (item) => {
       item.isFavor = true;
     }
   } catch {
-    uni.showToast({ title: t('onlineCourse.operationFail'), icon: 'none' });
+    showNoticeModal({ title: t('onlineCourse.operationFail'), icon: 'none' });
   }
 };
 

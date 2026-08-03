@@ -39,6 +39,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -122,7 +123,7 @@ async function loadReport(query = {}) {
     footerStats.value = data.footerStats || [];
   } catch (e) {
     console.error('[outgoing-quality] report failed', e);
-    uni.showToast({
+    showNoticeModal({
       title: t('common.apiServerError') || '加载失败',
       icon: 'none',
     });

@@ -42,6 +42,7 @@
 </template>
 
 <script setup>
+
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import HomeTopBar from './components/home-top-bar.vue';
@@ -219,7 +220,7 @@ const loadDeskMenus = async () => {
         deskResult.reason?.message ||
         deskResult.reason?.msg ||
         t('system.homeFeatureLoadFail');
-      uni.showToast({ title: msg, icon: 'none', duration: 3000 });
+      showNoticeModal({ title: msg, icon: 'none', duration: 3000 });
     }
 
     reportList.value = mapHomeReportItems();
@@ -240,7 +241,7 @@ const onCommonFeatureAction = () => {
  */
 const navigateHomeMenuItem = item => {
   const developing = () => {
-    uni.showToast({
+    showNoticeModal({
       title: t('system.homeFunctionListDeveloping', { name: item?.label || '' }),
       icon: 'none',
       duration: 2000,
@@ -277,7 +278,7 @@ const onReportItemClick = item => {
     });
     return;
   }
-  uni.showToast({
+  showNoticeModal({
     title: t('system.reportMenuNoUrl'),
     icon: 'none',
     duration: 2000,
@@ -547,7 +548,7 @@ const loadMoreTasks = async (reason = 'scrolltolower') => {
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('loadMoreTasks failed', reason, e);
-    uni.showToast({ title: t('system.homeTaskLoadMoreFail'), icon: 'none', duration: 3000 });
+    showNoticeModal({ title: t('system.homeTaskLoadMoreFail'), icon: 'none', duration: 3000 });
   } finally {
     pager.loading = false;
     setPager(tabKey, pager, filterKey);
@@ -595,7 +596,7 @@ const reloadTasksFirstPage = async tabKey => {
     canAutoStickyByViewport.value = await checkCanFillViewport();
   } catch (e) {
     console.warn('reloadTasksFirstPage failed', tabKey, e);
-    uni.showToast({ title: t('system.homeTaskRefreshFail'), icon: 'none', duration: 3000 });
+    showNoticeModal({ title: t('system.homeTaskRefreshFail'), icon: 'none', duration: 3000 });
   } finally {
     pager.firstLoading = false;
     setPager(tabKey, pager, filterKey);

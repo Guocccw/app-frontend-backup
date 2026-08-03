@@ -46,6 +46,7 @@
 </template>
 
 <script setup>
+
 import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -223,7 +224,7 @@ measureCaptureApi.initPage = options => {
     payload = null;
   }
   if (!payload?.item) {
-    uni.showToast({
+    showNoticeModal({
       title: t('inspectionTask.measureCaptureLoadFailed'),
       icon: 'none',
     });

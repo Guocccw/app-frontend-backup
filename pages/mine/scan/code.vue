@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+
 import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 // #ifdef APP-HARMONY
@@ -116,7 +117,7 @@ function onHarmonyScanResult(e) {
 /** 鸿蒙 embed 初始化失败：能力缺失、权限拒绝等 */
 function onHarmonyScanError(e) {
   const message = e?.detail?.message || t('mine.scanUnavailable')
-  uni.showToast({ title: message, icon: 'none' })
+  showNoticeModal({ title: message, icon: 'none' })
   setTimeout(() => {
     uni.navigateBack()
   }, 1500)
@@ -169,7 +170,7 @@ const handleScanResult = (result) => {
   deviceVibrate(15)
   // #endif
   if (/signature/i.test(code)) {
-    uni.showToast({ title: t('mine.signaturePending'), icon: 'none' })
+    showNoticeModal({ title: t('mine.signaturePending'), icon: 'none' })
     return
   }
   // #ifdef APP-PLUS

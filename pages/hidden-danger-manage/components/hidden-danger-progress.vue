@@ -89,6 +89,7 @@
 </template>
 
 <script setup>
+
 import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { ref, watch } from 'vue';
@@ -134,7 +135,7 @@ const loadProgress = async () => {
   } catch (err) {
     console.error('[hidden-danger-progress] load failed', err);
     steps.value = [];
-    uni.showToast({
+    showNoticeModal({
       title: t(
         'ehs.progressLoadFailed'
       ),

@@ -1,3 +1,4 @@
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -238,7 +239,7 @@ export function useInspectionDetailPage() {
       warnPopupShow.value = true;
     } catch (error) {
       console.error('[巡检详情] 警告明细加载失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.detailWarnLoadFailed'),
         icon: 'none',
       });
@@ -283,7 +284,7 @@ export function useInspectionDetailPage() {
           await API.inspectionTask.getPatrolTask(options.taskId)
         );
         if (!task?.taskItemList?.length) {
-          uni.showToast({
+          showNoticeModal({
             title: t('inspectionTask.detailEmptyItems'),
             icon: 'none',
           });
@@ -336,7 +337,7 @@ export function useInspectionDetailPage() {
       if (!Array.isArray(tasks) || !tasks.length) {
         rawTaskList.value = [];
         summaryView.value = null;
-        uni.showToast({
+        showNoticeModal({
           title: t('inspectionTask.detailEmptyItems'),
           icon: 'none',
         });
@@ -353,7 +354,7 @@ export function useInspectionDetailPage() {
       equipmentView.value = null;
       rawTaskList.value = [];
       summaryView.value = null;
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.detailLoadFailed'),
         icon: 'none',
       });
@@ -387,7 +388,7 @@ export function useInspectionDetailPage() {
     if (!audio) return;
     const url = audio.url || audio.filePath || audio.rawFilePath;
     if (!url) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.detailAudioPlayFailed'),
         icon: 'none',
       });
@@ -416,7 +417,7 @@ export function useInspectionDetailPage() {
       }
 
       if (typeof uni?.createInnerAudioContext !== 'function') {
-        uni.showToast({
+        showNoticeModal({
           title: t('inspectionTask.detailAudioUnsupported'),
           icon: 'none',
         });
@@ -428,14 +429,14 @@ export function useInspectionDetailPage() {
       audioContext.src = url;
       audioContext.play();
       audioContext.onError(() => {
-        uni.showToast({
+        showNoticeModal({
           title: t('inspectionTask.detailAudioPlayFailed'),
           icon: 'none',
         });
       });
     } catch (error) {
       console.error('[巡检详情] 播放录音失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.detailAudioPlayFailed'),
         icon: 'none',
       });
@@ -459,14 +460,14 @@ export function useInspectionDetailPage() {
     unbindPatrolNfcListener();
     canSubmit.value = true;
     prefetchOpcValues(rawTaskList.value);
-    uni.showToast({
+    showNoticeModal({
       title: t('inspectionTask.detailScanMatched'),
       icon: 'none',
     });
   }
 
   function showScanMismatch() {
-    uni.showToast({
+    showNoticeModal({
       title: t('inspectionTask.detailScanMismatch'),
       icon: 'none',
     });
@@ -525,7 +526,7 @@ export function useInspectionDetailPage() {
       },
       fail: error => {
         if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-          uni.showToast({
+          showNoticeModal({
             title: error.errMsg,
             icon: 'none',
           });
@@ -566,7 +567,7 @@ export function useInspectionDetailPage() {
     const task = payload?.task || {};
     if (!item?.showWaveformAction) return;
     if (!item?.id) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.waveformMissingId'),
         icon: 'none',
       });
@@ -578,7 +579,7 @@ export function useInspectionDetailPage() {
       const res = await API.inspectionTask.getPatrolTaskVibra(item.id);
       const chartPayload = unwrapApiData(res);
       if (!hasChartData(chartPayload)) {
-        uni.showToast({
+        showNoticeModal({
           title: t('inspectionTask.waveformEmptyData'),
           icon: 'none',
         });
@@ -605,7 +606,7 @@ export function useInspectionDetailPage() {
       });
     } catch (error) {
       console.error('[巡检详情] 加载波形频谱失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.waveformLoadFailed'),
         icon: 'none',
       });
@@ -617,7 +618,7 @@ export function useInspectionDetailPage() {
   function openSelectItem(item) {
     const options = getSelectOptions(item);
     if (!options.length) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.noSelectOptions'),
         icon: 'none',
       });
@@ -704,7 +705,7 @@ export function useInspectionDetailPage() {
   function openVoicePopup(item) {
     if (!item || item.localAudio?.url) {
       if (item?.localAudio?.url) {
-        uni.showToast({
+        showNoticeModal({
           title: t('inspectionTask.detailDeleteVoiceFirst'),
           icon: 'none',
         });
@@ -767,7 +768,7 @@ export function useInspectionDetailPage() {
         isS60: isS60.value,
       });
     } catch (error) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.measureCaptureLoadFailed'),
         icon: 'none',
       });
@@ -804,7 +805,7 @@ export function useInspectionDetailPage() {
   function openLocalWaveform(item) {
     const payload = buildLocalVibraChartPayload(item?.vibra);
     if (!payload || !hasChartData(payload)) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.waveformEmptyData'),
         icon: 'none',
       });
@@ -856,7 +857,7 @@ export function useInspectionDetailPage() {
         if (okNum > 0) {
           markInspectionTaskListNeedRefresh();
         }
-        uni.showToast({
+        showNoticeModal({
           title: formatInspectionSubmitToast(t, {
             okNum,
             failNum: failedTasks.length,
@@ -871,11 +872,11 @@ export function useInspectionDetailPage() {
       allowSaveDraft = false;
       clearLocalTasks(submittedKeys);
       markInspectionTaskListNeedRefresh();
-      uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
       setTimeout(() => uni.navigateBack(), 500);
     } catch (error) {
       console.error('[巡检详情] 提交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: resolveSubmitErrorMessage(error) || t('common.submitFail'),
         icon: 'none',
         duration: 5000,
@@ -894,7 +895,7 @@ export function useInspectionDetailPage() {
     }));
 
     if (params.some(row => !row.lossDesc)) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.fillLossDesc'),
         icon: 'none',
       });
@@ -906,14 +907,14 @@ export function useInspectionDetailPage() {
     try {
       await API.inspectionTask.submitPatrolLoss(params);
       markInspectionTaskListNeedRefresh();
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.batchLossSuccess'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 500);
     } catch (error) {
       console.error('[巡检详情] 漏检说明提交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.batchLossFailed'),
         icon: 'none',
       });

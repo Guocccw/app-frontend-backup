@@ -68,6 +68,7 @@
     "shallowReactive": true,
     "shallowReadonly": true,
     "shallowRef": true,
+    "showNoticeModal": true,
     "toRaw": true,
     "toRef": true,
     "toRefs": true,

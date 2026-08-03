@@ -41,6 +41,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
@@ -99,7 +100,7 @@ const findNodePath = (node, targetId, path = []) => {
 
 const loadTree = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' })
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' })
     return
   }
   loading.value = true
@@ -134,7 +135,7 @@ const loadTree = async () => {
       data: {},
       children: []
     }
-    uni.showToast({ title: t('energy.nodeRangeLoadFail'), icon: 'none' })
+    showNoticeModal({ title: t('energy.nodeRangeLoadFail'), icon: 'none' })
   } finally {
     loading.value = false
   }

@@ -1,3 +1,4 @@
+
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -131,7 +132,7 @@ export function useRepairBatch(orgId) {
   const onBatchOpenDialog = () => {
     const ids = selectedIds.value.filter(Boolean);
     if (!ids.length) {
-      uni.showToast({ title: t('repair.repairBatchSelectTask'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairBatchSelectTask'), icon: 'none' });
       return;
     }
     batchData.value = {};
@@ -148,7 +149,7 @@ export function useRepairBatch(orgId) {
 
   const onBatchSelectMaintainer = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     batchMaintainerPickerShow.value = true;
@@ -168,7 +169,7 @@ export function useRepairBatch(orgId) {
 
   const onBatchSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     batchSafetyLeaderPickerShow.value = true;
@@ -207,7 +208,7 @@ export function useRepairBatch(orgId) {
 
   const validateBatchDispatch = () => {
     if (!batchData.value.accountList?.length) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskValidateMaintainer'),
         icon: 'none',
       });
@@ -218,7 +219,7 @@ export function useRepairBatch(orgId) {
 
   const validateBatchDelay = () => {
     if (!(batchData.value.delayDescription || '').trim()) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairBatchValidateDelayDesc'),
         icon: 'none',
       });
@@ -229,21 +230,21 @@ export function useRepairBatch(orgId) {
 
   const validateBatchFinished = () => {
     if (!batchData.value.maintTaskStartDate) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairBatchValidateActualStart'),
         icon: 'none',
       });
       return false;
     }
     if (!batchData.value.maintTaskEndDate) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairBatchValidateActualEnd'),
         icon: 'none',
       });
       return false;
     }
     if (batchData.value.maintTaskStartDate >= batchData.value.maintTaskEndDate) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairBatchValidateTimeOrder'),
         icon: 'none',
       });
@@ -253,7 +254,7 @@ export function useRepairBatch(orgId) {
   };
 
   const finishBatchOperation = async message => {
-    uni.showToast({ title: message, icon: 'none' });
+    showNoticeModal({ title: message, icon: 'none' });
     batchDialogShow.value = false;
     resetBatchState();
     await fetchRepairTaskCountFn?.();
@@ -266,7 +267,7 @@ export function useRepairBatch(orgId) {
     }
     const ids = selectedIds.value.filter(Boolean);
     if (!ids.length) {
-      uni.showToast({ title: t('repair.repairBatchSelectTask'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairBatchSelectTask'), icon: 'none' });
       return;
     }
 
@@ -322,13 +323,13 @@ export function useRepairBatch(orgId) {
         await finishBatchOperation(res.data || successMap[batchType.value]);
         return;
       }
-      uni.showToast({
+      showNoticeModal({
         title: res?.message || t('repair.repairBatchSubmitFail'),
         icon: 'none',
       });
     } catch (error) {
       console.error('[设备维修] 批量处理失败:', error);
-      uni.showToast({ title: t('repair.repairBatchSubmitFail'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairBatchSubmitFail'), icon: 'none' });
     } finally {
       batchSubmitting.value = false;
     }

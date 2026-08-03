@@ -1,3 +1,4 @@
+
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -27,7 +28,7 @@ export function useIllegalRegistrationDetail() {
     if (!id) {
       loadError.value = true;
       detail.value = null;
-      uni.showToast({ title: t('ehs.illegalDetailMissingId'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.illegalDetailMissingId'), icon: 'none' });
       return;
     }
 
@@ -40,7 +41,7 @@ export function useIllegalRegistrationDetail() {
       if (!data) {
         loadError.value = true;
         detail.value = null;
-        uni.showToast({ title: t('ehs.illegalDetailLoadFailed'), icon: 'none' });
+        showNoticeModal({ title: t('ehs.illegalDetailLoadFailed'), icon: 'none' });
         return;
       }
       detail.value = mapIllegalDetailView(data, getPartyLabel);
@@ -48,7 +49,7 @@ export function useIllegalRegistrationDetail() {
       console.error('[违章详情] 加载失败:', error);
       loadError.value = true;
       detail.value = null;
-      uni.showToast({ title: t('ehs.illegalDetailLoadFailed'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.illegalDetailLoadFailed'), icon: 'none' });
     } finally {
       loading.value = false;
     }

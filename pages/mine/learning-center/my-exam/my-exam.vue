@@ -159,6 +159,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -380,10 +381,10 @@ async function finishExam() {
     const res = await API.learningCenter.submitPaper(examForm.value);
     if (res.status !== 'success') throw new Error('submit failed');
     stopTimer();
-    uni.showToast({ title: t('learningCenter.submitSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('learningCenter.submitSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack({ delta: 2 }), 1200);
   } catch (e) {
-    uni.showToast({ title: t('learningCenter.submitFail'), icon: 'none' });
+    showNoticeModal({ title: t('learningCenter.submitFail'), icon: 'none' });
   }
 }
 
@@ -458,7 +459,7 @@ async function loadExamPaper() {
     if (!durationSec.value) durationSec.value = dm * 60;
     startTimer();
   } catch (e) {
-    uni.showToast({ title: t('learningCenter.paperLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('learningCenter.paperLoadFail'), icon: 'none' });
     setTimeout(() => uni.navigateBack(), 1500);
   } finally {
     paperLoading.value = false;
@@ -483,7 +484,7 @@ onLoad((options) => {
     }
   }
   if (!historyId.value) {
-    uni.showToast({ title: t('learningCenter.missingExamParam'), icon: 'none' });
+    showNoticeModal({ title: t('learningCenter.missingExamParam'), icon: 'none' });
     return;
   }
   loadExamPaper();

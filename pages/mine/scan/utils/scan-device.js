@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
@@ -178,7 +179,7 @@ export function useScanPhotos(limit = 9) {
 }
 
 export function showVoiceUnavailable() {
-  uni.showToast({ title: '语音录入暂未开放', icon: 'none' });
+  showNoticeModal({ title: '语音录入暂未开放', icon: 'none' });
 }
 
 export function normalizeUploadAttachments(res, paths = []) {
@@ -289,7 +290,7 @@ function readStorageObject(key) {
 }
 
 function toastAndBack(title) {
-  uni.showToast({ title, icon: 'none' });
+  showNoticeModal({ title, icon: 'none' });
   setTimeout(() => {
     if (getCurrentPages().length > 1) {
       uni.navigateBack();

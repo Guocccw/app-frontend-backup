@@ -106,6 +106,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { ref, reactive, computed } from 'vue';
 import { userInfoStore } from '@/stores/user';
@@ -414,7 +415,7 @@ const onLineConfirm = ({ node }) => {
 
 const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' });
+    showNoticeModal({ title: t('energy.compareInvalidDate'), icon: 'none' });
     showDatePicker.value = false;
     return;
   }

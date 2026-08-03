@@ -74,6 +74,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import OrgAccountPickerPopup from './org-account-picker-popup.vue';
@@ -170,7 +171,7 @@ const onCloseRejectPopup = () => {
 const onConfirmReject = () => {
   const comment = rejectComment.value.trim();
   if (!comment) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairWorkflowCommentRequired'),
       icon: 'none',
     });

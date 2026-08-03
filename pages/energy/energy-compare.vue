@@ -94,6 +94,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { ref, computed } from 'vue'
@@ -190,7 +191,7 @@ const goBack = () => {
 // 跳转到详情页
 const goToDetail = (item) => {
   if (!item.id) {
-    uni.showToast({ title: t('energy.compareIndicatorNotFound'), icon: 'none' })
+    showNoticeModal({ title: t('energy.compareIndicatorNotFound'), icon: 'none' })
     return
   }
 
@@ -227,7 +228,7 @@ const loadTemplateList = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载模板列表失败:', error)
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 
@@ -243,7 +244,7 @@ const loadKpiData = async () => {
   } catch (error) {
     uni.hideLoading()
     console.error('加载KPI数据失败:', error)
-    uni.showToast({ title: t('common.loadFailed'), icon: 'none' })
+    showNoticeModal({ title: t('common.loadFailed'), icon: 'none' })
   }
 }
 
@@ -467,7 +468,7 @@ const changeDate = (offset) => {
 // 日期选择确认
 const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
+    showNoticeModal({ title: t('energy.compareInvalidDate'), icon: 'none' })
     showDatePicker.value = false
     return
   }

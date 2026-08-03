@@ -60,6 +60,7 @@
 </template>
 
 <script setup>
+
 // Mose 开发
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -220,13 +221,13 @@ const loadShiftTree = async () => {
     } else {
       shiftTree.value = null;
       treeErrorText.value = t('system.manufacturingLogLoadPathFail');
-      uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
     }
   } catch (error) {
     console.error('[生产记事] 加载工艺段失败:', error);
     shiftTree.value = null;
     treeErrorText.value = t('system.manufacturingLogLoadPathFail');
-    uni.showToast({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.manufacturingLogLoadPathFail'), icon: 'none' });
   } finally {
     treeLoading.value = false;
   }
@@ -234,7 +235,7 @@ const loadShiftTree = async () => {
 
 const openAreaSelector = async () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   showAreaPicker.value = true;
@@ -271,7 +272,7 @@ const fetchRecordTypes = async () => {
 
 const openTypeSelector = () => {
   if (!recordTypes.value.length) {
-    uni.showToast({ title: t('system.manufacturingLogNoTypes'), icon: 'none' });
+    showNoticeModal({ title: t('system.manufacturingLogNoTypes'), icon: 'none' });
     return;
   }
   const itemList = recordTypes.value.map(item => item.name);
@@ -287,24 +288,24 @@ const openTypeSelector = () => {
 };
 
 const handleAiSummary = () => {
-  uni.showToast({ title: t('system.manufacturingLogAiPending'), icon: 'none' });
+  showNoticeModal({ title: t('system.manufacturingLogAiPending'), icon: 'none' });
 };
 
 const validateForm = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return false;
   }
   if (!buildAreaDTO()) {
-    uni.showToast({ title: t('system.manufacturingLogNoArea'), icon: 'none' });
+    showNoticeModal({ title: t('system.manufacturingLogNoArea'), icon: 'none' });
     return false;
   }
   if (!resolvePayloadInsertMan()) {
-    uni.showToast({ title: t('system.manufacturingLogNoUser'), icon: 'none' });
+    showNoticeModal({ title: t('system.manufacturingLogNoUser'), icon: 'none' });
     return false;
   }
   if (!form.log.trim()) {
-    uni.showToast({ title: t('system.manufacturingLogContentRequired'), icon: 'none' });
+    showNoticeModal({ title: t('system.manufacturingLogContentRequired'), icon: 'none' });
     return false;
   }
   return true;
@@ -364,14 +365,14 @@ const handleSubmit = async () => {
     }
     uni.setStorageSync('manufacturingLogCreated', true);
     uni.hideLoading();
-    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[生产记事] 提交失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || t('common.submitFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || t('common.submitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

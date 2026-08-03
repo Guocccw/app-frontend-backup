@@ -92,7 +92,7 @@ import {
   getStoredLanguageId
 } from '@/locale/index.js';
 import {
-  showConfirmModal
+  showConfirmModal,
 } from '@/utils/modal.js';
 
 const {
@@ -236,7 +236,7 @@ const selectLanguage = (languageId) => {
   applyLanguageId(languageId);
   showLanguagePopup.value = false;
   const languageName = languageId === 'zh_CN' ? t('system.localeZhCn') : t('system.localeEnUs');
-  uni.showToast({
+  showNoticeModal({
     title: t('mine.languageSwitchSuccess', { language: languageName }),
     icon: 'success'
   });
@@ -260,7 +260,7 @@ const handleLogout = async () => {
         userStore.clearUserData();
 
         uni.hideLoading();
-        uni.showToast({
+        showNoticeModal({
           title: t('mine.logoutSuccess'),
           icon: 'success'
         });
@@ -274,7 +274,7 @@ const handleLogout = async () => {
       } catch (error) {
         console.error('[退出] 清除数据或跳转失败:', error);
         uni.hideLoading();
-        uni.showToast({
+        showNoticeModal({
           title: t('mine.logoutFailed'),
           icon: 'none'
         });

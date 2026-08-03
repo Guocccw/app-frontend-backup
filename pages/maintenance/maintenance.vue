@@ -501,7 +501,7 @@ async function queryList(pageNo, pageSize) {
     pagingRef.value?.complete(rows);
   } catch (error) {
     console.error('[设备保养] 加载失败:', error);
-    uni.showToast({ title: t('device.maintLoadTaskFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintLoadTaskFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }
@@ -532,7 +532,7 @@ function openTask(task) {
       : `/pages/maintenance/maintenance-handle?id=${task.id}&statusGroup=${statusGroup}`;
   uni.navigateTo({
     url,
-    fail: () => uni.showToast({ title: t('device.maintDetailNotReady'), icon: 'none' }),
+    fail: () => showNoticeModal({ title: t('device.maintDetailNotReady'), icon: 'none' }),
   });
 }
 
@@ -540,10 +540,10 @@ function scanTask(task) {
   uni.scanCode({
     scanType: task.scanText === t('device.maintQrCode') ? ['qrCode'] : undefined,
     success: () => {
-      uni.showToast({ title: t('device.maintScanSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('device.maintScanSuccess'), icon: 'success' });
     },
     fail: () => {
-      uni.showToast({ title: `${task.scanText}识别失败`, icon: 'none' });
+      showNoticeModal({ title: `${task.scanText}识别失败`, icon: 'none' });
     },
   });
 }
@@ -555,7 +555,7 @@ function scanByKeyword() {
       reload();
     },
     fail: () => {
-      uni.showToast({ title: t('device.maintScanFail'), icon: 'none' });
+      showNoticeModal({ title: t('device.maintScanFail'), icon: 'none' });
     },
   });
 }
@@ -563,7 +563,7 @@ function scanByKeyword() {
 function createTask() {
   uni.navigateTo({
     url: '/pages/maintenance/maintenance-dispatch',
-    fail: () => uni.showToast({ title: t('device.maintOpenDispatchFail'), icon: 'none' }),
+    fail: () => showNoticeModal({ title: t('device.maintOpenDispatchFail'), icon: 'none' }),
   });
 }
 

@@ -76,6 +76,7 @@
 </template>
 
 <script setup>
+
 import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
 import { useI18n } from 'vue-i18n';
 import { computed, ref, watch } from 'vue';
@@ -251,7 +252,7 @@ const fetchPlanList = async (isRefresh = false) => {
     }
   } catch (err) {
     console.error('[inspect-plan-picker] load failed', err);
-    uni.showToast({
+    showNoticeModal({
       title: t('ehs.inspectPlanPickerLoadFailed'),
       icon: 'none',
     });

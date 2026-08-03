@@ -136,6 +136,7 @@
 </template>
 
 <script setup>
+
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
@@ -395,35 +396,35 @@ const validateForm = () => {
   const first = normalizeTimestamp(splitPoint1.value);
   const second = normalizeTimestamp(splitPoint2.value);
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return false;
   }
   if (!stopRecord.value?.id || !start || !end) {
-    uni.showToast({ title: t('system.stopRecordNoRecord'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordNoRecord'), icon: 'none' });
     return false;
   }
   if ((segmentCount.value === 2 && !(start < first && first < end)) ||
     (segmentCount.value === 3 && !(start < first && first < second && second < end))) {
-    uni.showToast({ title: t('system.stopRecordSplitInvalidTime'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordSplitInvalidTime'), icon: 'none' });
     return false;
   }
   for (let index = 0; index < segments.length; index += 1) {
     const segment = segments[index];
     if (!segment.stopType) {
-      uni.showToast({ title: t('system.stopRecordSplitChooseSegmentType', { index: index + 1 }), icon: 'none' });
+      showNoticeModal({ title: t('system.stopRecordSplitChooseSegmentType', { index: index + 1 }), icon: 'none' });
       return false;
     }
     if (!segment.selectedReason?.key) {
-      uni.showToast({ title: t('system.stopRecordSplitChooseSegmentReason', { index: index + 1 }), icon: 'none' });
+      showNoticeModal({ title: t('system.stopRecordSplitChooseSegmentReason', { index: index + 1 }), icon: 'none' });
       return false;
     }
     if (index > 0 && segments[index - 1].selectedReason?.key === segment.selectedReason.key) {
-      uni.showToast({ title: t('system.stopRecordSplitAdjacentReasonSame'), icon: 'none' });
+      showNoticeModal({ title: t('system.stopRecordSplitAdjacentReasonSame'), icon: 'none' });
       return false;
     }
   }
   if (!resolveInsertMan()) {
-    uni.showToast({ title: t('system.stopRecordNoUser'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordNoUser'), icon: 'none' });
     return false;
   }
   return true;
@@ -467,7 +468,7 @@ const loadExceptionExplains = async () => {
   } catch (error) {
     console.error('[停机拆分] 加载停机异常说明失败:', error);
     explainList.value = [];
-    uni.showToast({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
   } finally {
     explainLoading.value = false;
   }
@@ -509,14 +510,14 @@ const handleSubmit = async () => {
     uni.setStorageSync('manufacturingLogCreated', true);
     if (storageKey.value) uni.removeStorageSync(storageKey.value);
     uni.hideLoading();
-    uni.showToast({ title: t('common.saveSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('common.saveSuccess'), icon: 'success' });
     setTimeout(() => {
       uni.navigateBack();
     }, 500);
   } catch (error) {
     console.error('[停机拆分] 保存失败:', error);
     uni.hideLoading();
-    uni.showToast({ title: error?.message || t('common.saveFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || t('common.saveFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -535,7 +536,7 @@ onLoad(async options => {
     await loadExceptionExplains();
   } catch (error) {
     console.error('[停机拆分] 加载停机原因字典失败:', error);
-    uni.showToast({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
   }
 });
 </script>

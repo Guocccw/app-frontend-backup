@@ -68,6 +68,7 @@
 </template>
 
 <script setup>
+
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
@@ -135,7 +136,7 @@ async function loadMaintItems() {
       toastAndBack(t('mine.noExecutableMaintenanceItem'));
     }
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || t('mine.maintenanceLoadFailed'), icon: 'none' });
+    showNoticeModal({ title: error?.message || error?.msg || t('mine.maintenanceLoadFailed'), icon: 'none' });
   } finally {
     pageLoading.value = false;
   }
@@ -154,7 +155,7 @@ function showMaterialPicker(index) {
   uni.navigateTo({
     url: `/pages/maintenance/select-material?orgId=${encodeURIComponent(String(orgId))}&matIndex=${index}&selectedId=${encodeURIComponent(String(selectedId))}`,
     fail() {
-      uni.showToast({ title: t('mine.materialPickerOpenFailed'), icon: 'none' });
+      showNoticeModal({ title: t('mine.materialPickerOpenFailed'), icon: 'none' });
     },
   });
 }
@@ -166,11 +167,11 @@ function openFinishTimePicker() {
 async function submitMaint() {
   if (submitting.value) return;
   if (!device.id) {
-    uni.showToast({ title: t('mine.deviceInfoMissing'), icon: 'none' });
+    showNoticeModal({ title: t('mine.deviceInfoMissing'), icon: 'none' });
     return;
   }
   if (!maintItems.value.length) {
-    uni.showToast({ title: t('mine.noSubmittableMaintenanceItem'), icon: 'none' });
+    showNoticeModal({ title: t('mine.noSubmittableMaintenanceItem'), icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -189,10 +190,10 @@ async function submitMaint() {
       },
     });
     markScanResultMaintenanceNeedRefresh();
-    uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
-    uni.showToast({ title: error?.message || error?.msg || t('common.submitFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || error?.msg || t('common.submitFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }
@@ -299,7 +300,7 @@ function resolveOrgId() {
 }
 
 function toastAndBack(title) {
-  uni.showToast({ title, icon: 'none' });
+  showNoticeModal({ title, icon: 'none' });
   setTimeout(() => {
     if (getCurrentPages().length > 1) {
       uni.navigateBack();

@@ -128,6 +128,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, reactive, ref } from 'vue';
 import { API } from '@/api/index.js';
@@ -231,7 +232,7 @@ function selectSpecialty(item) {
 // ===== 班组选择 =====
 function openTeamPanel() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   showTeamPanel.value = true;
@@ -245,7 +246,7 @@ function selectTeam(item) {
 // ===== 执行人 =====
 function openExecutorPanel() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   showExecutorPopup.value = true;
@@ -258,7 +259,7 @@ function confirmExecutors(list) {
 // ===== 保养项目 =====
 function openItemSelector() {
   if (!selectedEquipment.value) {
-    uni.showToast({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
     return;
   }
   showItemSelectorPanel.value = true;
@@ -284,7 +285,7 @@ function selectMaterial(material) {
   const normalized = normalizeMaterialOption(material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
     return;
   }
   item.materialRows.push(normalized);
@@ -293,7 +294,7 @@ function selectMaterial(material) {
 
 function openCreateMaterial() {
   if (!pendingMaterialItemKey.value) {
-    uni.showToast({ title: t('device.maintDispatchProjectNotFound'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchProjectNotFound'), icon: 'none' });
     return;
   }
   showMaterialPanel.value = false;
@@ -308,11 +309,11 @@ function handleCreatedMaterial(payload) {
   const normalized = normalizeMaterialOption(payload.material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
     return;
   }
   item.materialRows.push(normalized);
-  uni.showToast({ title: t('device.maintDispatchMaterialAdded'), icon: 'success' });
+  showNoticeModal({ title: t('device.maintDispatchMaterialAdded'), icon: 'success' });
 }
 
 function removeMaterial(localKey, materialIndex) {
@@ -342,11 +343,11 @@ function consumeCreatedMaterial() {
   const normalized = normalizeMaterialOption(payload.material);
   const isDuplicate = item.materialRows.some(row => String(row.materialId) === String(normalized.materialId));
   if (isDuplicate) {
-    uni.showToast({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
+    showNoticeModal({ title: t('device.maintDispatchMaterialDuplicate'), icon: 'none' });
     return;
   }
   item.materialRows.push(normalized);
-  uni.showToast({ title: t('device.maintDispatchMaterialAdded'), icon: 'success' });
+  showNoticeModal({ title: t('device.maintDispatchMaterialAdded'), icon: 'success' });
 }
 
 // ===== 表单提交 =====
@@ -361,7 +362,7 @@ function validateForm() {
 async function handleDispatch() {
   const message = validateForm();
   if (message) {
-    uni.showToast({ title: message, icon: 'none' });
+    showNoticeModal({ title: message, icon: 'none' });
     return;
   }
   submitting.value = true;
@@ -378,11 +379,11 @@ async function handleDispatch() {
       taskItems: selectedItems.value,
     });
     await API.maintenance.submitMaintTask(payload);
-    uni.showToast({ title: t('device.maintDispatchSuccess'), icon: 'success' });
+    showNoticeModal({ title: t('device.maintDispatchSuccess'), icon: 'success' });
     setTimeout(() => { uni.navigateBack(); }, 500);
   } catch (error) {
     console.error('[保养派工] 派工失败:', error);
-    uni.showToast({ title: error?.message || error?.msg || t('device.maintDispatchFail'), icon: 'none' });
+    showNoticeModal({ title: error?.message || error?.msg || t('device.maintDispatchFail'), icon: 'none' });
   } finally {
     submitting.value = false;
   }

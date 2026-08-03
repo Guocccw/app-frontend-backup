@@ -119,6 +119,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { API } from '@/api';
@@ -249,7 +250,7 @@ function buildRequestParams(status, pageNo, pageSize) {
 function openObjectSelector() {
   const org = getOrgNode();
   if (!org.id) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   uni.navigateTo({
@@ -309,7 +310,7 @@ function confirmDateSelection(payload) {
 }
 
 function handleFabClick() {
-  uni.showToast({ title: t('device.alarmStatusDetailNewFeature'), icon: 'none' });
+  showNoticeModal({ title: t('device.alarmStatusDetailNewFeature'), icon: 'none' });
 }
 
 async function queryList(pageNo, pageSize) {
@@ -338,7 +339,7 @@ async function queryList(pageNo, pageSize) {
     console.error('[设备状态明细] 列表加载失败:', error);
     listLoadError.value = true;
     listErrorMessage.value = t('device.alarmStatusDetailLoadFail');
-    uni.showToast({ title: t('device.alarmStatusDetailLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('device.alarmStatusDetailLoadFail'), icon: 'none' });
     pagingRef.value?.complete(false);
   }
 }

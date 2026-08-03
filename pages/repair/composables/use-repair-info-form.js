@@ -1,3 +1,4 @@
+
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -131,7 +132,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
       uni.navigateTo({
         url: `/pages/hidden-danger-manage/hidden-danger-information?id=${form.bugReportId}`,
         fail: () => {
-          uni.showToast({
+          showNoticeModal({
             title: t('repair.repairTaskOpenBugDetailFail'),
             icon: 'none',
           });
@@ -144,13 +145,13 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
       return;
     }
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     uni.navigateTo({
       url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=`,
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairTaskOpenBugNoFail'),
           icon: 'none',
         });
@@ -177,7 +178,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
     uni.navigateTo({
       url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
       fail: () => {
-        uni.showToast({
+        showNoticeModal({
           title: t('repair.repairTaskOpenEquipmentFail'),
           icon: 'none',
         });
@@ -240,7 +241,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
         }
       },
       fail: error => {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        showNoticeModal({ title: error.errMsg, icon: 'none' });
       },
     });
   };
@@ -277,11 +278,11 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
 
   const onSelectDepartment = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     if (!form.inOutValue) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskSelectInOutFirst'),
         icon: 'none',
       });
@@ -319,7 +320,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
 
   const onSelectMaintainer = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     maintainerPickerShow.value = true;
@@ -356,7 +357,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
 
   const onSelectSafetyLeader = () => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     safetyLeaderPickerShow.value = true;

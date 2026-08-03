@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useConfigStore } from '@/stores/config';
@@ -195,7 +196,7 @@ export function useCockpitMenus() {
         .sort((a, b) => a.order - b.order);
     } catch (e) {
       cockpitList.value = [];
-      uni.showToast({
+      showNoticeModal({
         title: e?.message || e?.msg || t('system.homeDashboardDataLoadFail'),
         icon: 'none',
         duration: 3000,

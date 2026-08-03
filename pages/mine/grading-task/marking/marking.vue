@@ -63,6 +63,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -149,7 +150,7 @@ async function loadPaper() {
 		}
 		syncQuestionsFromForm(res.data);
 	} catch (e) {
-		uni.showToast({ title: t('gradingTask.paperLoadFail'), icon: 'none' });
+		showNoticeModal({ title: t('gradingTask.paperLoadFail'), icon: 'none' });
 		setTimeout(() => uni.navigateBack(), 1500);
 	} finally {
 		pageLoading.value = false;
@@ -185,7 +186,7 @@ function validateCurrentScore() {
 	if (!q) return false;
 	const check = validateQuestionScore(q.myScore, q.maxScore);
 	if (!check.ok) {
-		uni.showToast({ title: check.message, icon: 'none' });
+		showNoticeModal({ title: check.message, icon: 'none' });
 		return false;
 	}
 	const list = [...questions.value];
@@ -239,10 +240,10 @@ async function doSubmit() {
 			throw new Error('submit failed');
 		}
 		needCloseLock.value = false;
-		uni.showToast({ title: t('common.submitSuccess'), icon: 'success' });
+		showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
 		setTimeout(() => uni.navigateBack(), 1200);
 	} catch (e) {
-		uni.showToast({ title: t('common.submitFail'), icon: 'none' });
+		showNoticeModal({ title: t('common.submitFail'), icon: 'none' });
 	} finally {
 		submitting.value = false;
 	}

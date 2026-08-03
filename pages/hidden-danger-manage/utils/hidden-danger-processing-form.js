@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import {
   BUG_REPAIR_TYPE_CODES,
@@ -130,14 +131,14 @@ export function mapProcessingPageState(raw) {
 
 export function validateAuditForm(auditForm) {
   if (!auditForm.processMethod) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.processingSelectMethodRequired'),
       icon: 'none',
     });
     return false;
   }
   if (!auditForm.repairType) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.processingSelectRepairTypeRequired'),
       icon: 'none',
     });
@@ -165,7 +166,7 @@ export function validateFlowAuditDraft(flowAuditDraft) {
     item => item.selected
   ).length;
   if (selectedCount === 0) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.processingSelectAuditorRequired'),
       icon: 'none',
     });

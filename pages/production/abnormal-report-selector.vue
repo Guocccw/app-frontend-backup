@@ -38,6 +38,7 @@
 </template>
 
 <script setup>
+
 // Mose 开发
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -311,7 +312,7 @@ const loadAreaTree = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载区域失败:', error);
     shiftTree.value = null;
-    uni.showToast({ title: t('system.abnormalSelectorLoadAreaFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.abnormalSelectorLoadAreaFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -327,7 +328,7 @@ const loadEquipments = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载设备失败:', error);
     list.value = [];
-    uni.showToast({ title: t('system.abnormalSelectorLoadEquipmentFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.abnormalSelectorLoadEquipmentFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -343,7 +344,7 @@ const loadHazards = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载隐患失败:', error);
     list.value = [];
-    uni.showToast({ title: t('system.abnormalSelectorLoadHazardFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.abnormalSelectorLoadHazardFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -358,7 +359,7 @@ const loadStopReasons = async () => {
   } catch (error) {
     console.error('[异常填报选择] 加载停机原因失败:', error);
     list.value = [];
-    uni.showToast({ title: t('system.abnormalSelectorLoadStopReasonFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.abnormalSelectorLoadStopReasonFail'), icon: 'none' });
   } finally {
     loading.value = false;
   }
@@ -419,7 +420,7 @@ onLoad(async options => {
   selectedPath.value = Array.isArray(path) ? path : [];
 
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   await loadData();

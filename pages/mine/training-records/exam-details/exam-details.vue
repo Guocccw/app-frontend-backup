@@ -86,6 +86,7 @@
 </template>
 
 <script setup>
+
 import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -182,7 +183,7 @@ async function queryList(pageNo, pageSizeParam) {
 			paging?.complete(rows);
 		}
 	} catch (e) {
-		uni.showToast({ title: t('trainingRecords.examDetailLoadFail'), icon: 'none' });
+		showNoticeModal({ title: t('trainingRecords.examDetailLoadFail'), icon: 'none' });
 		pagingRef.value?.complete(false);
 	}
 }

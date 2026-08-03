@@ -39,6 +39,7 @@
 </template>
 
 <script setup>
+
 const { t } = useI18n();
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -100,7 +101,7 @@ const initDashboard = async () => {
     emit('dashboard-change', mapDetailPayload(selected.id, selected.name, selected.nameKey, detailRes?.data));
   } catch (e) {
     const msg = e?.message || e?.msg || t('system.homeDashboardDataLoadFail');
-    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
+    showNoticeModal({ title: msg, icon: 'none', duration: 3000 });
   }
 };
 
@@ -139,7 +140,7 @@ const onConfirm = async () => {
     showDrawer.value = false;
   } catch (e) {
     const msg = e?.message || e?.msg || t('system.homeDashboardSwitchFail');
-    uni.showToast({ title: msg, icon: 'none', duration: 3000 });
+    showNoticeModal({ title: msg, icon: 'none', duration: 3000 });
   } finally {
     isSubmitting.value = false;
   }

@@ -134,6 +134,7 @@
 </template>
 
 <script setup>
+
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -283,7 +284,7 @@ const audioRecorder = createVoiceInputRecorder({
     }
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     if (durationSec < 1) {
-      uni.showToast({
+      showNoticeModal({
         title: t('common.voiceInputRecordTooShort'),
         icon: 'none',
       });
@@ -375,7 +376,7 @@ const onReRecord = () => {
 const onConfirm = () => {
   // 录音中不可确认：须先点中央按钮结束（文案为「点击取消录音」）
   if (isRecording.value) {
-    uni.showToast({
+    showNoticeModal({
       title: t('common.voiceInputConfirmWhileRecording'),
       icon: 'none',
     });

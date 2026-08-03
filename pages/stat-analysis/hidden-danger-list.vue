@@ -146,6 +146,7 @@
 </template>
 
 <script setup>
+
 import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -290,7 +291,7 @@ async function queryList(pageNo, pageSizeParam) {
     completePaging(rows);
   } catch (error) {
     console.error('[隐患列表] 加载失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: t('statAnalysis.hazardLoadListFailed'),
       icon: 'none',
     });
@@ -327,7 +328,7 @@ function onScanTap() {
     },
     fail: error => {
       if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-        uni.showToast({ title: t('statAnalysis.scanFailed'), icon: 'none' });
+        showNoticeModal({ title: t('statAnalysis.scanFailed'), icon: 'none' });
       }
     },
   });

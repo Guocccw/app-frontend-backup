@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -85,7 +86,7 @@ export function useRepairInfoPage() {
 
   const fetchDetail = async () => {
     if (!taskId.value) {
-      uni.showToast({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
+      showNoticeModal({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
       setTimeout(() => uni.navigateBack(), 1500);
       return;
     }
@@ -109,7 +110,7 @@ export function useRepairInfoPage() {
       }
     } catch (error) {
       console.error('[维修任务详情] 加载失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
@@ -138,7 +139,7 @@ export function useRepairInfoPage() {
 
   const finishWorkflowSuccess = message => {
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
-    uni.showToast({
+    showNoticeModal({
       title: message || t('common.saveSuccess'),
       icon: 'success',
     });
@@ -189,7 +190,7 @@ export function useRepairInfoPage() {
       );
     } catch (error) {
       console.error('[维修任务详情] 派工失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title:
           error?.message || error?.msg || t('repair.repairTaskSavePending'),
         icon: 'none',
@@ -233,7 +234,7 @@ export function useRepairInfoPage() {
       );
     } catch (error) {
       console.error('[维修任务详情] 工作流提交失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title:
           error?.message || error?.msg || t('repair.repairTaskSavePending'),
         icon: 'none',
@@ -252,7 +253,7 @@ export function useRepairInfoPage() {
   const onDispatchMaintainerConfirm = async users => {
     const list = (users || []).filter(u => u && u.id);
     if (!list.length) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskValidateMaintainer'),
         icon: 'none',
       });
@@ -279,7 +280,7 @@ export function useRepairInfoPage() {
         button.operateName || t('common.saveSuccess')
       );
     } catch (error) {
-      uni.showToast({
+      showNoticeModal({
         title: error?.message || t('common.submitFail'),
         icon: 'none',
       });
@@ -304,7 +305,7 @@ export function useRepairInfoPage() {
         button.operateName || t('repair.repairTransferSuccess')
       );
     } catch (error) {
-      uni.showToast({
+      showNoticeModal({
         title: error?.message || t('repair.repairTransferFail'),
         icon: 'none',
       });
@@ -328,7 +329,7 @@ export function useRepairInfoPage() {
       finishWorkflowSuccess(t('common.saveSuccess'));
     } catch (error) {
       console.error('[维修任务详情] 保存失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title:
           error?.message || error?.msg || t('repair.repairTaskSavePending'),
         icon: 'none',

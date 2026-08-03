@@ -1,3 +1,4 @@
+
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -100,7 +101,7 @@ export function useAddHiddenDangerPage() {
     try {
       const res = await API.hiddenDanger.getReportsInfo(id);
       if (res?.status !== 'success' || !res?.data) {
-        uni.showToast({
+        showNoticeModal({
           title: res?.message || t('ehs.addLoadDetailFailed'),
           icon: 'none',
         });
@@ -110,7 +111,7 @@ export function useAddHiddenDangerPage() {
       await loadWorkflow();
     } catch (err) {
       console.error('[add-hidden-danger] load detail failed', err);
-      uni.showToast({
+      showNoticeModal({
         title: t('common.loadFailed'),
         icon: 'none',
       });
@@ -215,9 +216,9 @@ export function useAddHiddenDangerPage() {
         : await API.hiddenDanger.createBugReport(params);
       if (res.status === 'success') {
         await applySaveSuccess(res.data);
-        uni.showToast({ title: t('common.saveSuccess'), icon: 'success' });
+        showNoticeModal({ title: t('common.saveSuccess'), icon: 'success' });
       } else {
-        uni.showToast({
+        showNoticeModal({
           title: res?.message || t('common.saveFail'),
           icon: 'none',
         });
@@ -238,14 +239,14 @@ export function useAddHiddenDangerPage() {
     }
     const button = submitWorkflowButton.value;
     if (!button) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addCannotSubmitNow'),
         icon: 'none',
       });
       return;
     }
     if (!recordId.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addSaveFirst'),
         icon: 'none',
       });
@@ -255,7 +256,7 @@ export function useAddHiddenDangerPage() {
       return;
     }
     if (!workFlowDef.value) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.addWorkflowNotReady'),
         icon: 'none',
       });
@@ -285,7 +286,7 @@ export function useAddHiddenDangerPage() {
 
       const res = await API.hiddenDanger.updateReport(params);
       if (res?.status !== 'success') {
-        uni.showToast({
+        showNoticeModal({
           title: res?.message || t('common.submitFail'),
           icon: 'none',
         });
@@ -301,7 +302,7 @@ export function useAddHiddenDangerPage() {
         report: detailItem.value,
       });
       if (wfRes?.status === 'success') {
-        uni.showToast({
+        showNoticeModal({
           title: t('common.submitSuccess'),
           icon: 'success',
         });
@@ -312,7 +313,7 @@ export function useAddHiddenDangerPage() {
           },
         });
       } else {
-        uni.showToast({
+        showNoticeModal({
           title:
             wfRes?.message || t('ehs.addWorkflowSubmitFailed'),
           icon: 'none',
@@ -347,14 +348,14 @@ export function useAddHiddenDangerPage() {
               id: recordId.value,
             });
             if (deleteRes?.status !== 'success') {
-              uni.showToast({
+              showNoticeModal({
                 title:
                   deleteRes?.message || t('common.deleteFail'),
                 icon: 'none',
               });
               return;
             }
-            uni.showToast({
+            showNoticeModal({
               title: t('common.deleteSuccess'),
               icon: 'success',
             });
@@ -362,7 +363,7 @@ export function useAddHiddenDangerPage() {
             uni.setStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY, true);
             uni.navigateBack({
               fail: () => {
-                uni.showToast({
+                showNoticeModal({
                   title: t('ehs.addDeleted'),
                   icon: 'none',
                 });
@@ -370,7 +371,7 @@ export function useAddHiddenDangerPage() {
             });
           } catch (err) {
             console.error('[add-hidden-danger] delete failed', err);
-            uni.showToast({
+            showNoticeModal({
               title: t('common.deleteFail'),
               icon: 'none',
             });
@@ -382,7 +383,7 @@ export function useAddHiddenDangerPage() {
         resetPageState();
         uni.navigateBack({
           fail: () => {
-            uni.showToast({
+            showNoticeModal({
               title: t('ehs.addCleared'),
               icon: 'none',
             });

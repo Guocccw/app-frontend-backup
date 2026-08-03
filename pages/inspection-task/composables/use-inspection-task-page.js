@@ -1,3 +1,4 @@
+
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -249,7 +250,7 @@ export function useInspectionTaskPage() {
       }
     } catch (error) {
       console.error('[巡检任务] 加载列表失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.loadListFailed'),
         icon: 'none',
       });
@@ -330,7 +331,7 @@ export function useInspectionTaskPage() {
       },
       fail: error => {
         if (error?.errMsg && !String(error.errMsg).includes('cancel')) {
-          uni.showToast({
+          showNoticeModal({
             title: error.errMsg,
             icon: 'none',
           });
@@ -379,7 +380,7 @@ export function useInspectionTaskPage() {
   function openBatchLossDialog() {
     const taskIds = collectSelectedTaskIds(groupList.value);
     if (!taskIds.length) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.selectLossEquipment'),
         icon: 'none',
       });
@@ -397,7 +398,7 @@ export function useInspectionTaskPage() {
   async function confirmBatchLoss() {
     const lossDesc = batchLossDesc.value.trim();
     if (!lossDesc) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.fillLossDesc'),
         icon: 'none',
       });
@@ -406,7 +407,7 @@ export function useInspectionTaskPage() {
 
     const taskIds = collectSelectedTaskIds(groupList.value);
     if (!taskIds.length) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.selectLossEquipment'),
         icon: 'none',
       });
@@ -420,7 +421,7 @@ export function useInspectionTaskPage() {
           lossDesc,
         }))
       );
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.batchLossSuccess'),
         icon: 'none',
       });
@@ -428,7 +429,7 @@ export function useInspectionTaskPage() {
       reloadPaging();
     } catch (error) {
       console.error('[巡检任务] 批量漏检说明失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.batchLossFailed'),
         icon: 'none',
       });
@@ -443,7 +444,7 @@ export function useInspectionTaskPage() {
       item?.equipment?.code ||
       '';
     if (!eqtCode) {
-      uni.showToast({
+      showNoticeModal({
         title: t('inspectionTask.missingEquipmentCode'),
         icon: 'none',
       });

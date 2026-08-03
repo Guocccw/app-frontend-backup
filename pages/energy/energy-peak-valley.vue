@@ -48,6 +48,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue';
@@ -137,7 +138,7 @@ const onLineConfirm = e => {
 // 日期选择确认
 const onDateConfirm = ({ date: selectedDate }) => {
   if (isNaN(selectedDate.getTime())) {
-    uni.showToast({
+    showNoticeModal({
       title: t('energy.compareInvalidDate'),
       icon: 'none',
     });
@@ -180,7 +181,7 @@ const initPage = async () => {
 // 悬浮图片点击事件
 const onFloatImageClick = () => {
   if (!currentObjId.value) {
-    uni.showToast({ title: t('energy.selectProductionLine'), icon: 'none' });
+    showNoticeModal({ title: t('energy.selectProductionLine'), icon: 'none' });
     return;
   }
   uni.navigateTo({

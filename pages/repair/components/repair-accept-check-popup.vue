@@ -149,6 +149,7 @@
 </template>
 
 <script setup>
+
 import { REPAIR_THEME } from '../utils/repair-theme.js';
 import { inject, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -200,7 +201,7 @@ const onCancel = () => {
 const onConfirm = () => {
   const text = String(form.acceptDesc || '').trim();
   if (!text) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairPendingAcceptValidateDesc'),
       icon: 'none',
     });

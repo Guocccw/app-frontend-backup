@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -144,7 +145,7 @@ const loadTree = async () => {
     console.warn('[hazard-category-picker] load failed:', error);
     oriTree.value = [];
     displayList.value = [];
-    uni.showToast({ title: t('ehs.hgAddCategoryLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('ehs.hgAddCategoryLoadFail'), icon: 'none' });
   } finally {
     if (token === loadToken) isLoading.value = false;
   }

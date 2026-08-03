@@ -493,6 +493,7 @@
 </template>
 
 <script setup>
+
 import { REPAIR_THEME } from './utils/repair-theme.js';
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -663,14 +664,14 @@ const syncMaintainerLabel = () => {
 
 const onSelectBugReport = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   const selectedId = form.bugReportId || '';
   uni.navigateTo({
     url: `/pages/repair/select-bug-repair?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskOpenBugNoFail'),
         icon: 'none',
       });
@@ -683,7 +684,7 @@ const onSelectEquipment = () => {
   uni.navigateTo({
     url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
     fail: () => {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairTaskOpenEquipmentFail'),
         icon: 'none',
       });
@@ -759,7 +760,7 @@ const onScanEquipment = () => {
   // uni.navigateTo({
   //   url: '/pages/mine/scan/code',
   //   fail: () => {
-  //     uni.showToast({ title: t('repair.repairTaskScanPending'), icon: 'none' });
+  //     showNoticeModal({ title: t('repair.repairTaskScanPending'), icon: 'none' });
   //   },
   // });
 
@@ -779,7 +780,7 @@ const onScanEquipment = () => {
       }
     },
     fail: error => {
-      uni.showToast({ title: error.errMsg, icon: 'none' });
+      showNoticeModal({ title: error.errMsg, icon: 'none' });
     },
   });
 };
@@ -814,11 +815,11 @@ const onInOutConfirm = e => {
 
 const onSelectDepartment = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   if (!form.inOutValue) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskSelectInOutFirst'),
       icon: 'none',
     });
@@ -857,7 +858,7 @@ const onSpecialtyConfirm = e => {
 
 const onSelectMaintainer = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   maintainerPickerShow.value = true;
@@ -877,7 +878,7 @@ const onMaintainerConfirm = users => {
 
 const onSelectSafetyLeader = () => {
   if (!orgId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   safetyLeaderPickerShow.value = true;
@@ -946,21 +947,21 @@ const onDeleteMaintItem = ({ localKey }) => {
 
 const validateForm = () => {
   if (!form.equipmentId && !form.equipmentLabel) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskValidateEquipment'),
       icon: 'none',
     });
     return false;
   }
   if (!String(form.maintDesc || '').trim()) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskValidateMaintDesc'),
       icon: 'none',
     });
     return false;
   }
   if (!form.inOutValue) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskValidateInOut'),
       icon: 'none',
     });
@@ -968,14 +969,14 @@ const validateForm = () => {
   }
   // 对齐归档：内部校验维修人，外部（委外）不强制；外部须选服务单位
   if (isRepairExternalEntrust(form.inOutValue) && !form.serviceDeptId) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskValidateSupplier'),
       icon: 'none',
     });
     return false;
   }
   if (form.inOutValue === 'NEIBU' && !maintainerList.value.length) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
     });
@@ -988,7 +989,7 @@ const validateForm = () => {
     scheduleEnd != null &&
     scheduleStart >= scheduleEnd
   ) {
-    uni.showToast({
+    showNoticeModal({
       title: t('common.endTimeAfterStartTime'),
       icon: 'none',
     });
@@ -1093,7 +1094,7 @@ const enterEditModeAfterCreate = async created => {
   } catch (error) {
     console.error('[新建维修单] 加载工作流失败:', error);
     workFlowDef.value = null;
-    uni.showToast({
+    showNoticeModal({
       title: resolveRepairApiErrorMessage(
         error,
         t('repair.repairTaskLoadDetailFail')
@@ -1105,7 +1106,7 @@ const enterEditModeAfterCreate = async created => {
 
 const finishAfterWorkflow = message => {
   uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
-  uni.showToast({
+  showNoticeModal({
     title: message || t('common.saveSuccess'),
     icon: 'success',
   });
@@ -1166,7 +1167,7 @@ const runDispatchSubmit = async (button, users) => {
     );
   } catch (error) {
     console.error('[新建维修单] 派工失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: resolveRepairApiErrorMessage(
         error,
         t('repair.repairTaskSavePending')
@@ -1205,7 +1206,7 @@ const onWorkflowApprove = async button => {
     finishAfterWorkflow(button.operateName || t('common.saveSuccess'));
   } catch (error) {
     console.error('[新建维修单] 工作流提交失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: resolveRepairApiErrorMessage(
         error,
         t('repair.repairTaskSavePending')
@@ -1226,7 +1227,7 @@ const onDispatchPickerClose = () => {
 const onDispatchMaintainerConfirm = async users => {
   const list = (users || []).filter(u => u && u.id);
   if (!list.length) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairTaskValidateMaintainer'),
       icon: 'none',
     });
@@ -1252,7 +1253,7 @@ const onWorkflowRejectConfirm = async ({ button, comment }) => {
     finishAfterWorkflow(button.operateName || t('common.saveSuccess'));
   } catch (error) {
     console.error('[新建维修单] 退回失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: error?.message || t('common.submitFail'),
       icon: 'none',
     });
@@ -1277,7 +1278,7 @@ const onWorkflowTransferConfirm = async ({ button, user }) => {
     finishAfterWorkflow(button.operateName || t('common.saveSuccess'));
   } catch (error) {
     console.error('[新建维修单] 转交失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: error?.message || t('common.submitFail'),
       icon: 'none',
     });
@@ -1305,7 +1306,7 @@ const onSave = async () => {
     const created = res?.data ?? res;
     await enterEditModeAfterCreate(created);
     uni.setStorageSync(REPAIR_LIST_REFRESH_KEY, true);
-    uni.showToast({
+    showNoticeModal({
       title: t('common.saveSuccess'),
       icon: 'success',
     });
@@ -1315,7 +1316,7 @@ const onSave = async () => {
     }
   } catch (error) {
     console.error('[新建维修单] 保存失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: error?.message || error?.msg || t('common.saveFail'),
       icon: 'none',
     });

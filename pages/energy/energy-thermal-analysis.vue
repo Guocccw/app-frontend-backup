@@ -108,6 +108,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
@@ -528,7 +529,7 @@ const loadThermalConfigs = async () => {
     currentConfigName.value = first.name
   } catch (error) {
     console.error('加载热工配置失败:', error)
-    uni.showToast({ title: t('energy.thermalLoadConfigFail'), icon: 'none' })
+    showNoticeModal({ title: t('energy.thermalLoadConfigFail'), icon: 'none' })
   }
 }
 
@@ -547,7 +548,7 @@ const loadAnalyseData = async () => {
   } catch (error) {
     console.error('加载热工分析失败:', error)
     analyseData.value = {}
-    uni.showToast({ title: t('energy.thermalLoadFail'), icon: 'none' })
+    showNoticeModal({ title: t('energy.thermalLoadFail'), icon: 'none' })
   } finally {
     loading.value = false
     uni.hideLoading()
@@ -567,7 +568,7 @@ const onConfigConfirm = event => {
 
 const onDateConfirm = ({ date: selectedDate }) => {
   if (Number.isNaN(selectedDate.getTime())) {
-    uni.showToast({ title: t('energy.compareInvalidDate'), icon: 'none' })
+    showNoticeModal({ title: t('energy.compareInvalidDate'), icon: 'none' })
     showDatePicker.value = false
     return
   }

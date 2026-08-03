@@ -78,6 +78,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 import { computed, ref } from 'vue';
 import { userInfoStore } from '@/stores/user.js';
@@ -299,7 +300,7 @@ const loadScopeTree = async () => {
   const org = getDefaultOrgNode();
   const targetOrgId = org.id || currentNodeDataId.value;
   if (!targetOrgId) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   treeLoading.value = true;
@@ -319,7 +320,7 @@ const loadScopeTree = async () => {
 const openNodeSelector = async () => {
   ensureDefaultNode();
   if (!currentNodeDataId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
   }
   showNodePicker.value = true;
@@ -335,7 +336,7 @@ const onScopeConfirm = ({ node }) => {
 
 const openReportDetail = item => {
   if (!item?.id) {
-    uni.showToast({ title: t('energy.runReportMissingDevice'), icon: 'none' });
+    showNoticeModal({ title: t('energy.runReportMissingDevice'), icon: 'none' });
     return;
   }
   const payload = {
@@ -375,7 +376,7 @@ const normalizeReportResponse = res => {
 const queryList = async pageNo => {
   ensureDefaultNode();
   if (!currentNodeDataId.value) {
-    uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+    showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     pagingRef.value?.complete(false);
     return;
   }
@@ -401,7 +402,7 @@ const queryList = async pageNo => {
     if (pageNo === 1) {
       loadError.value = true;
     } else {
-      uni.showToast({ title: t('energy.runReportLoadMoreFail'), icon: 'none' });
+      showNoticeModal({ title: t('energy.runReportLoadMoreFail'), icon: 'none' });
     }
     pagingRef.value?.complete(false);
   } finally {

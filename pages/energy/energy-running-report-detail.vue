@@ -72,6 +72,7 @@
 </template>
 
 <script setup>
+
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
@@ -414,7 +415,7 @@ const loadDurationData = async () => {
     renderInvalidChart()
   } catch (error) {
     console.warn('加载运行报告详情失败:', error)
-    uni.showToast({ title: t('energy.runReportDetailLoadFail'), icon: 'none' })
+    showNoticeModal({ title: t('energy.runReportDetailLoadFail'), icon: 'none' })
     durationData.value = {
       timeList: [],
       kwhList: [],

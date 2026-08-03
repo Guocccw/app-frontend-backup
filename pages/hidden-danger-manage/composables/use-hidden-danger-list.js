@@ -1,3 +1,4 @@
+
 import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -136,7 +137,7 @@ export function useHiddenDangerList(orgId) {
       completePaging(list);
     } catch (error) {
       console.error('[隐患记录] 列表加载失败:', error);
-      uni.showToast({ title: t('ehs.loadListFailed'), icon: 'none' });
+      showNoticeModal({ title: t('ehs.loadListFailed'), icon: 'none' });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);
@@ -165,7 +166,7 @@ export function useHiddenDangerList(orgId) {
         reloadPaging();
       },
       fail: error => {
-        uni.showToast({ title: error.errMsg, icon: 'none' });
+        showNoticeModal({ title: error.errMsg, icon: 'none' });
       },
     });
   };
@@ -217,7 +218,7 @@ export function useHiddenDangerList(orgId) {
   const onCreateTap = () => {
     // 无登记权限：不跳转并提示（用例：点击提示「无权限」）
     if (!canCreateBugReport(menuPermissions.value)) {
-      uni.showToast({
+      showNoticeModal({
         title: t('ehs.noPermission'),
         icon: 'none',
       });

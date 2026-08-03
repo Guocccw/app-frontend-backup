@@ -2,11 +2,16 @@
  * 统计与历史页面 —— 数据状态、树操作、记录映射、统计计算、导航操作
  * 从 shift-handover-history.vue 拆分，保留完整业务逻辑不变。
  */
-import { computed, ref } from 'vue';
+import {
+  computed,
+  ref,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { userInfoStore } from '@/stores/user.js';
 import { useDictStore } from '@/stores/dict.js';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import { normalizeProductionScopeOptions } from '../utils/production-scope-selector.js';
 
 const DEFAULT_DATE_RANGE_DAYS = 5;
@@ -608,7 +613,7 @@ export const useShiftHandoverHistoryData = () => {
       indicatorGroups.value = normalizeIndicators(planQuota.value);
     } catch (error) {
       console.error('[统计与历史] 加载统计数据失败:', error);
-      uni.showToast({ title: t('system.shiftHandoverLoadStatsFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverLoadStatsFail'), icon: 'none' });
     } finally {
       loading.value = false;
     }
@@ -632,7 +637,7 @@ export const useShiftHandoverHistoryData = () => {
       }
     } catch (error) {
       console.error(`[统计与历史] 加载${tabKey}记录失败:`, error);
-      uni.showToast({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverLoadRecordsFail'), icon: 'none' });
     } finally {
       loading.value = false;
     }
@@ -697,7 +702,7 @@ export const useShiftHandoverHistoryData = () => {
   const deleteManufacturingRecord = async record => {
     const recordId = String(record.rawId || record.raw?.id || '');
     if (!recordId) {
-      uni.showToast({ title: t('system.shiftHandoverNoRecordId'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverNoRecordId'), icon: 'none' });
       return;
     }
     if (deletingRecordIds.value.includes(recordId)) return;
@@ -717,7 +722,7 @@ export const useShiftHandoverHistoryData = () => {
     try {
       await uni.$API.shiftHandover.deleteManufacturingLog(recordId);
       uni.hideLoading();
-      uni.showToast({ title: t('common.deleteSuccess'), icon: 'success' });
+      showNoticeModal({ title: t('common.deleteSuccess'), icon: 'success' });
       await loadStatsAndCounts();
       if (activeTab.value !== 'stats') {
         await loadRecordsForTab(activeTab.value);
@@ -725,7 +730,7 @@ export const useShiftHandoverHistoryData = () => {
     } catch (error) {
       console.error(`[统计与历史] 删除${recordName}失败:`, error);
       uni.hideLoading();
-      uni.showToast({ title: getErrorMessage(error) || t('common.deleteFail'), icon: 'none' });
+      showNoticeModal({ title: getErrorMessage(error) || t('common.deleteFail'), icon: 'none' });
     } finally {
       removeDeletingRecordId(recordId);
     }
@@ -733,7 +738,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const editAbnormalRecord = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     uni.setStorageSync('abnormalReportEditRecord', {
@@ -747,7 +752,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const editShiftRecord = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     uni.setStorageSync('manufacturingLogEditRecord', {
@@ -761,7 +766,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goStopRecordPage = (record, action) => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordCreate:${Date.now()}`;
@@ -782,7 +787,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goStopSplitPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordSplit:${Date.now()}`;
@@ -802,7 +807,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goStopViewPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `stopRecordView:${Date.now()}`;
@@ -822,7 +827,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goShiftViewPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `manufacturingLogView:${Date.now()}`;
@@ -836,7 +841,7 @@ export const useShiftHandoverHistoryData = () => {
 
   const goAbnormalViewPage = record => {
     if (!orgId.value) {
-      uni.showToast({ title: t('common.orgMissing'), icon: 'none' });
+      showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
       return;
     }
     const storageKey = `abnormalReportView:${Date.now()}`;
@@ -881,12 +886,12 @@ export const useShiftHandoverHistoryData = () => {
       goShiftViewPage(record);
       return;
     }
-    uni.showToast({ title: t('system.shiftHandoverActionPending', { action }), icon: 'none' });
+    showNoticeModal({ title: t('system.shiftHandoverActionPending', { action }), icon: 'none' });
   };
 
   const createRecord = () => {
     if (!selectedNodeId.value || !selectedAreaNode.value) {
-      uni.showToast({ title: t('system.shiftHandoverChooseSection'), icon: 'none' });
+      showNoticeModal({ title: t('system.shiftHandoverChooseSection'), icon: 'none' });
       return;
     }
     const query = {

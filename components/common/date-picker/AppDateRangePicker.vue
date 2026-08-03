@@ -57,6 +57,7 @@
 </template>
 
 <script setup>
+
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppDatePicker from './AppDatePicker.vue';
@@ -163,7 +164,7 @@ const onConfirm = () => {
   const startDate = preserveExactTime ? pendingStart.value : startOfDay(pendingStart.value);
   const endDate = preserveExactTime ? pendingEnd.value : endOfDay(pendingEnd.value);
   if (startDate.getTime() > endDate.getTime()) {
-    uni.showToast({ title: t('common.startDateAfterEndDate'), icon: 'none' });
+    showNoticeModal({ title: t('common.startDateAfterEndDate'), icon: 'none' });
     return;
   }
   const value = {

@@ -1,3 +1,4 @@
+
 import { $t } from '@/locale';
 import { INFO_NAV_STATUS_KEYS } from './hidden-danger-list-constants.js';
 import { normalizeStatusCode } from './hidden-danger-list-format.js';
@@ -9,7 +10,7 @@ function navigate(url) {
     url,
     fail: err => {
       console.error('[隐患记录] 页面跳转失败:', url, err);
-      uni.showToast({
+      showNoticeModal({
         title: err?.errMsg || $t('common.loadFailed'),
         icon: 'none',
       });
@@ -94,7 +95,7 @@ export function navigateToBugReportDetail(
   }
 
   if (!statusKey) {
-    uni.showToast({
+    showNoticeModal({
       title: $t('ehs.listStatusUnsupported'),
       icon: 'none',
     });
