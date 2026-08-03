@@ -1,8 +1,10 @@
 <template>
-  <StatContentScroll>
+  <StatContentScroll @refresh="onPullRefresh">
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="42" />
     </view>
+
+    <stat-load-error v-else-if="loadError" @retry="loadData" />
 
     <template v-else>
       <view class="card">
@@ -94,13 +96,13 @@
 
 <script setup>
 import { inject, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import {
   STAT_QUERY_KEY,
   STAT_WORK_ORDER_LIST_CONTEXT_KEY,
 } from '../composables/use-stat-query.js';
 import StatContentScroll from './stat-content-scroll.vue';
+import StatLoadError from './stat-load-error.vue';
 import { buildBarStyle } from '../utils/chart.js';
 
 const RANK_MEDALS = [
@@ -109,10 +111,10 @@ const RANK_MEDALS = [
   '/static/image/stat-analysis/sort3.png',
 ];
 
-const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
+const loadError = ref(false);
 const lubricantStat = ref({ items: [], maxValue: 1 });
 const spareStat = ref({ items: [], maxValue: 1 });
 
@@ -171,9 +173,13 @@ function onSpareItemClick(item) {
   });
 }
 
-async function loadData() {
+async function loadData(options = {}) {
   if (!statQuery) return;
-  loading.value = true;
+  const silent = Boolean(options.silent);
+  if (!silent) {
+    loading.value = true;
+  }
+  loadError.value = false;
   try {
     const [maintRes, spareRes] = await Promise.all([
       API.statAnalysis.getTaskMaterialForStatisTopN(
@@ -187,14 +193,21 @@ async function loadData() {
     spareStat.value = mapMaterialList(spareRes?.data);
   } catch (error) {
     console.error('[用料统计] 加载失败:', error);
+    loadError.value = true;
     lubricantStat.value = { items: [], maxValue: 1 };
     spareStat.value = { items: [], maxValue: 1 };
-    uni.showToast({
-      title: t('statAnalysis.taskStatLoadFailed'),
-      icon: 'none',
-    });
   } finally {
-    loading.value = false;
+    if (!silent) {
+      loading.value = false;
+    }
+  }
+}
+
+async function onPullRefresh(done) {
+  try {
+    await loadData({ silent: true });
+  } finally {
+    done?.();
   }
 }
 

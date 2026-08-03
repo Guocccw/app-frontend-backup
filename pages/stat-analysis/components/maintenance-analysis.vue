@@ -1,8 +1,10 @@
 <template>
-  <StatContentScroll>
+  <StatContentScroll @refresh="onPullRefresh">
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="42" />
     </view>
+
+    <stat-load-error v-else-if="loadError" @retry="loadData" />
 
     <template v-else>
       <view class="card">
@@ -140,6 +142,7 @@ import {
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
+import StatLoadError from './stat-load-error.vue';
 import { buildBarStyle, STAT_MAINT_REMINDER_COLORS } from '../utils/chart.js';
 
 const OIL_RANK_MEDALS = [
@@ -158,6 +161,7 @@ const {
 } = useStatLegendToggle();
 
 const loading = ref(false);
+const loadError = ref(false);
 const reminderStat = ref(createEmptyReminderStat());
 const oilStat = ref(createEmptyOilStat());
 
@@ -306,9 +310,13 @@ function mapOilStat(data) {
   };
 }
 
-async function loadData() {
+async function loadData(options = {}) {
   if (!statQuery) return;
-  loading.value = true;
+  const silent = Boolean(options.silent);
+  if (!silent) {
+    loading.value = true;
+  }
+  loadError.value = false;
   resetLegendToggle();
   try {
     const params = statQuery.buildTypeLevelParams({ hasChild: true });
@@ -320,14 +328,21 @@ async function loadData() {
     mapOilStat(oilRes?.data);
   } catch (error) {
     console.error('[保养分析] 加载失败:', error);
+    loadError.value = true;
     reminderStat.value = createEmptyReminderStat();
     oilStat.value = createEmptyOilStat();
-    uni.showToast({
-      title: t('statAnalysis.taskStatLoadFailed'),
-      icon: 'none',
-    });
   } finally {
-    loading.value = false;
+    if (!silent) {
+      loading.value = false;
+    }
+  }
+}
+
+async function onPullRefresh(done) {
+  try {
+    await loadData({ silent: true });
+  } finally {
+    done?.();
   }
 }
 

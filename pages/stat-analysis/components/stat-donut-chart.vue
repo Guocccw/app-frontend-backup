@@ -89,14 +89,27 @@ function refreshChart() {
 }
 
 function onChartClick(params) {
-  const key = params.data?.key;
-  const segment = key
-    ? props.segments.find(item => String(item.key) === String(key))
-    : props.segments[params.dataIndex];
+  const data = params?.data;
+  const key = data?.key;
+  const name = data?.label || data?.name || params?.name;
+  let segment = null;
+  if (key != null && key !== '') {
+    segment = props.segments.find(item => String(item.key) === String(key));
+  }
+  // 扇区在 option 内会重排，dataIndex 不能直接映射 props.segments
+  if (!segment && name) {
+    segment = props.segments.find(
+      item => String(item.label || item.name || '') === String(name)
+    );
+  }
+  if (!segment && Number.isFinite(params?.dataIndex)) {
+    segment = props.segments[params.dataIndex];
+  }
   if (!segment) return;
   emit('segmentClick', {
     dataIndex: params.dataIndex,
     key: segment.key || key,
+    label: segment.label || segment.name || name || '',
     value: Number(segment.value ?? params.value ?? 0),
   });
 }

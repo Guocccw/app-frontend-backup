@@ -49,7 +49,7 @@
         </view>
       </view>
 
-      <scroll-view class="hl-tabs-scroll" scroll-x :show-scrollbar="false">
+      <scroll-view class="hl-tabs-scroll" scroll-x enable-flex :show-scrollbar="false">
         <view class="hl-tabs-inner">
           <view
             v-for="tab in tabs"
@@ -75,6 +75,11 @@
         class="hl-list-paging"
         :fixed="false"
         :auto="true"
+        :refresher-enabled="true"
+        :use-virtual-list="true"
+        cell-height-mode="dynamic"
+        :preload-page="8"
+        :inner-list-style="listPadStyle"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
         :empty-view-fixed="true"
@@ -83,10 +88,9 @@
         :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
-        <view class="hl-list-pad">
+        <!-- 动态高度虚拟列表：症状展开会变高，需配合 didUpdateVirtualListCell -->
+        <template #cell="{ item, index }">
           <view
-            v-for="item in recordList"
-            :key="item.id"
             class="hl-card"
             hover-class="hl-card--hover"
             :hover-stay-time="100"
@@ -128,7 +132,7 @@
                   class="hl-row-expand"
                   hover-class="hl-row-expand--hover"
                   :hover-stay-time="100"
-                  @click.stop="toggleSymptomExpand(item.id)"
+                  @click.stop="toggleSymptomExpand(item.id, index)"
                 >
                   <image
                     class="hl-row-expand-icon"
@@ -139,7 +143,7 @@
               </view>
             </view>
           </view>
-        </view>
+        </template>
       </z-paging>
     </view>
   </view>
@@ -182,6 +186,11 @@ const listReady = ref(false);
 const pagingKey = ref(0);
 const pagingRef = ref(null);
 const pageSize = 15;
+/** 虚拟列表内边距（原 hl-list-pad） */
+const listPadStyle = {
+  padding: '20rpx 24rpx 32rpx',
+  boxSizing: 'border-box',
+};
 const expandedSymptomIds = ref({});
 const hazardMajor = ref(null);
 const equipmentCode = ref('');
@@ -247,11 +256,17 @@ function completePaging(rows) {
   paging.complete(rows);
 }
 
-function toggleSymptomExpand(id) {
+function toggleSymptomExpand(id, index) {
   expandedSymptomIds.value = {
     ...expandedSymptomIds.value,
     [id]: !expandedSymptomIds.value[id],
   };
+  // 展开/收起改变 cell 高度后刷新动态虚拟列表缓存，避免滚动错位
+  if (typeof index === 'number' && index >= 0) {
+    nextTick(() => {
+      pagingRef.value?.didUpdateVirtualListCell?.(index);
+    });
+  }
 }
 
 async function queryList(pageNo, pageSizeParam) {
@@ -406,11 +421,19 @@ export default {
 };
 </script>
 
+<style lang="scss">
+page {
+  height: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+</style>
+
 <style lang="scss" scoped>
 .hl-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
@@ -596,6 +619,7 @@ export default {
 }
 
 .hl-list-pad {
+  padding: 20rpx 24rpx calc(32rpx + constant(safe-area-inset-bottom));
   padding: 20rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }

@@ -1,8 +1,10 @@
 <template>
-  <StatContentScroll>
+  <StatContentScroll @refresh="onPullRefresh">
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="42" />
     </view>
+
+    <stat-load-error v-else-if="loadError" @retry="loadData" />
 
     <template v-else>
       <view class="card">
@@ -13,9 +15,10 @@
           <view class="distribution-panel__chart">
             <StatDonutChart
               variant="hazard-distribution"
-              :segments="filterVisibleSegments(distributionStat.items)"
+              :segments="distributionStat.items"
               height="360rpx"
               @segment-click="onDistributionSegmentClick"
+              @segmentClick="onDistributionSegmentClick"
             />
           </view>
           <view class="distribution-legend">
@@ -23,12 +26,9 @@
               v-for="item in distributionStat.items"
               :key="item.key"
               class="distribution-legend__item"
-              :class="{
-                'distribution-legend__item--inactive': isLegendHidden(item.key),
-              }"
               hover-class="distribution-legend__item--hover"
               :hover-stay-time="100"
-              @click="toggleLegend(item.key)"
+              @click="onDistributionLegendClick(item)"
             >
               <view
                 class="distribution-legend__dot"
@@ -97,9 +97,9 @@ import {
   STAT_QUERY_KEY,
   STAT_HAZARD_LIST_CONTEXT_KEY,
 } from '../composables/use-stat-query.js';
-import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
+import StatLoadError from './stat-load-error.vue';
 import { STAT_HAZARD_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
 import {
   parseHazardEquipmentCode,
@@ -116,14 +116,9 @@ const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
+const loadError = ref(false);
 const distributionStat = ref(createEmptyDistributionStat());
 const deviceStat = ref({ items: [], maxValue: 1 });
-const {
-  isLegendHidden,
-  toggleLegend,
-  filterVisibleSegments,
-  resetLegendToggle,
-} = useStatLegendToggle();
 
 function getDeviceRankMedal(index) {
   return DEVICE_RANK_MEDALS[index] || '';
@@ -200,21 +195,28 @@ function mapDeviceStat(data) {
     deviceStat.value = { items: [], maxValue: 1 };
     return;
   }
-  const items = top.dimensions.map((name, index) => ({
-    name,
-    count: Number(top.source?.[index] || 0),
-    equipmentCode: parseHazardEquipmentCode(name),
-  }));
+  // 对齐用例：设备隐患数 TOP5，按数量降序（接口顺序异常时前端兜底）
+  const items = top.dimensions
+    .map((name, index) => ({
+      name,
+      count: Number(top.source?.[index] || 0),
+      equipmentCode: parseHazardEquipmentCode(name),
+    }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
   deviceStat.value = {
     items,
     maxValue: Math.max(...items.map(item => item.count), 1),
   };
 }
 
-async function loadData() {
+async function loadData(options = {}) {
   if (!statQuery) return;
-  loading.value = true;
-  resetLegendToggle();
+  const silent = Boolean(options.silent);
+  if (!silent) {
+    loading.value = true;
+  }
+  loadError.value = false;
   try {
     const res = await API.statAnalysis.getBugAnalysis(
       statQuery.buildTypeLevelParams()
@@ -223,14 +225,21 @@ async function loadData() {
     mapDeviceStat(res?.data);
   } catch (error) {
     console.error('[隐患分析] 加载失败:', error);
+    loadError.value = true;
     distributionStat.value = createEmptyDistributionStat();
     deviceStat.value = { items: [], maxValue: 1 };
-    uni.showToast({
-      title: t('statAnalysis.taskStatLoadFailed'),
-      icon: 'none',
-    });
   } finally {
-    loading.value = false;
+    if (!silent) {
+      loading.value = false;
+    }
+  }
+}
+
+async function onPullRefresh(done) {
+  try {
+    await loadData({ silent: true });
+  } finally {
+    done?.();
   }
 }
 
@@ -252,20 +261,43 @@ function navigateToHazardList(drillContext) {
   });
 }
 
-function onDistributionSegmentClick({ key }) {
-  const item = distributionStat.value.items.find(
-    segment => segment.key === key
-  );
+function onDistributionSegmentClick(payload = {}) {
+  const { key, label } = payload;
+  let item =
+    key != null && key !== ''
+      ? distributionStat.value.items.find(
+          segment => String(segment.key) === String(key)
+        )
+      : null;
+  if (!item && label) {
+    item = distributionStat.value.items.find(
+      segment => String(segment.label || '') === String(label)
+    );
+  }
   if (!item) return;
+
+  // 对齐 Imom clickStatsChart：对象 + 发现时间 + 专业（未知→major IS_NULL）
+  const majorFilter =
+    item.majorFilter != null
+      ? item.majorFilter
+      : resolveHazardMajorFilter(item.label, Number(item.key));
   navigateToHazardList({
-    hazardMajor: item.majorFilter,
+    hazardMajor: majorFilter,
   });
 }
 
+function onDistributionLegendClick(item) {
+  if (!item) return;
+  onDistributionSegmentClick({ key: item.key, label: item.label });
+}
+
 function onDeviceItemClick(item) {
-  if (!item?.equipmentCode) return;
+  // 对齐 Imom clickTopChart：对象 + 发现时间 + 选中设备 code
+  const code =
+    item?.equipmentCode || parseHazardEquipmentCode(item?.name || '');
+  if (!code) return;
   navigateToHazardList({
-    equipmentCode: item.equipmentCode,
+    equipmentCode: code,
   });
 }
 
@@ -322,6 +354,8 @@ watch(
   min-width: 0;
   /* 真机 renderjs 需明确高度，避免 app-echart 量到 0 高导致饼图空白 */
   height: 360rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .distribution-legend {

@@ -49,7 +49,7 @@
       </view>
 
       <view class="wol-tabs-bar">
-        <scroll-view class="wol-tabs-scroll" scroll-x :show-scrollbar="false">
+        <scroll-view class="wol-tabs-scroll" scroll-x enable-flex :show-scrollbar="false">
           <view class="wol-tabs-inner">
             <view
               v-for="tab in tabs"
@@ -89,6 +89,11 @@
         class="wol-list-paging"
         :fixed="false"
         :auto="true"
+        :refresher-enabled="true"
+        :use-virtual-list="true"
+        cell-height-mode="dynamic"
+        :preload-page="8"
+        :inner-list-style="listPadStyle"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
         :loading-more-default-text="$t('common.loadingMore')"
@@ -105,10 +110,9 @@
           </view>
         </template>
 
-        <view class="wol-list-pad">
+        <!-- 虚拟列表：仅渲染可视区 cell；标题可能换行故用 dynamic 高度 -->
+        <template #cell="{ item }">
           <view
-            v-for="item in recordList"
-            :key="item.id"
             class="wol-card"
             hover-class="wol-card--hover"
             :hover-stay-time="100"
@@ -147,7 +151,7 @@
               <text class="wol-row-value">{{ item.finishTimeText }}</text>
             </view>
           </view>
-        </view>
+        </template>
       </z-paging>
     </view>
   </view>
@@ -308,6 +312,11 @@ const listReady = ref(false);
 const pagingKey = ref(0);
 const pagingRef = ref(null);
 const pageSize = 15;
+/** 虚拟列表内边距（原 wol-list-pad），避免外层包一层导致占位高度计算偏差 */
+const listPadStyle = {
+  padding: '20rpx 24rpx 32rpx',
+  boxSizing: 'border-box',
+};
 const maintReminderKey = ref('');
 const materialCode = ref('');
 const materialTaskType = ref('');
@@ -580,11 +589,19 @@ export default {
 };
 </script>
 
+<style lang="scss">
+page {
+  height: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+</style>
+
 <style lang="scss" scoped>
 .wol-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
@@ -797,6 +814,7 @@ export default {
 }
 
 .wol-list-pad {
+  padding: 20rpx 24rpx calc(32rpx + constant(safe-area-inset-bottom));
   padding: 20rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -914,6 +932,7 @@ export default {
 }
 
 .wol-filter-popup {
+  padding: 32rpx 32rpx calc(32rpx + constant(safe-area-inset-bottom));
   padding: 32rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
   background-color: $appLightBgColor;

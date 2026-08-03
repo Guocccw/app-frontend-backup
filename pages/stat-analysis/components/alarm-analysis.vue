@@ -1,8 +1,10 @@
 <template>
-  <StatContentScroll>
+  <StatContentScroll @refresh="onPullRefresh">
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="42" />
     </view>
+
+    <stat-load-error v-else-if="loadError" @retry="loadData" />
 
     <template v-else>
       <view class="card">
@@ -18,9 +20,9 @@
             <u-switch
               v-model="includeChildren"
               size="20"
-              active-:color="STAT_ANALYSIS_THEME.iconPrimary"
+              :active-color="STAT_ANALYSIS_THEME.iconPrimary"
               inactive-color="#dcdfe6"
-              @change="loadData"
+              @change="onIncludeChildrenChange"
             />
           </view>
           <view class="chart-legend">
@@ -112,11 +114,12 @@
 
 <script setup>
 import { STAT_ANALYSIS_THEME } from '../utils/stat-analysis-theme.js';
-import { inject, ref, watch } from 'vue';
+import { inject, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import AppEchart from '@/components/app-echart/app-echart.vue';
 import StatContentScroll from './stat-content-scroll.vue';
+import StatLoadError from './stat-load-error.vue';
 import {
   STAT_ALARM_LIST_CONTEXT_KEY,
   STAT_QUERY_KEY,
@@ -134,6 +137,7 @@ const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
+const loadError = ref(false);
 const includeChildren = ref(true);
 const frequencyChartOption = ref({});
 const frequencyStat = ref({
@@ -211,7 +215,8 @@ function wrapFrequencyAxisLabel(raw) {
 }
 
 function mapFrequencyStat(rows) {
-  const list = Array.isArray(rows) ? rows : [];
+  // 接口约定 topN=10，客户端再截断，避免异常大数据量拖垮图表
+  const list = (Array.isArray(rows) ? rows : []).slice(0, 10);
   frequencyStat.value = {
     categories: list.map(item => wrapFrequencyAxisLabel(item.objName || '')),
     counts: list.map(item => Number(item.alarmNum || 0)),
@@ -224,7 +229,7 @@ function mapFrequencyStat(rows) {
 }
 
 function mapDurationStat(rows) {
-  const list = Array.isArray(rows) ? rows : [];
+  const list = (Array.isArray(rows) ? rows : []).slice(0, 10);
   const items = list
     .map(item => {
       const target = normalizeAlarmStatTarget(item);
@@ -281,7 +286,12 @@ function buildFrequencyOption() {
   }
 
   return {
-    animation: false,
+    // 短动画：切换「包含下级」时数据过渡更平滑，时长控制在可感但不拖沓
+    animation: true,
+    animationDuration: 360,
+    animationDurationUpdate: 360,
+    animationEasing: 'cubicOut',
+    animationEasingUpdate: 'cubicOut',
     grid: {
       left: 8,
       right: 8,
@@ -294,16 +304,6 @@ function buildFrequencyOption() {
       trigger: 'axis',
       confine: true,
       axisPointer: { type: 'shadow' },
-      formatter(params) {
-        if (!params?.length) return '';
-        const lines = [params[0].name];
-        params.forEach(item => {
-          if (!item.seriesName) return;
-          const suffix = item.seriesName === percentLegend ? '%' : '';
-          lines.push(`${item.marker}${item.seriesName}: ${item.value}${suffix}`);
-        });
-        return lines.join('\n');
-      },
     },
     xAxis: {
       type: 'category',
@@ -348,10 +348,30 @@ function refreshFrequencyChart() {
   );
 }
 
-async function loadData() {
+/** 请求序号：快速切换包含下级时丢弃过期响应，避免错数与多余 setOption */
+let loadSeq = 0;
+let includeDebounceTimer = null;
+
+/** 包含下级：防抖 + 静默刷新，保持图表实例不卸载以实现过渡动画 */
+function onIncludeChildrenChange() {
+  if (includeDebounceTimer) {
+    clearTimeout(includeDebounceTimer);
+  }
+  includeDebounceTimer = setTimeout(() => {
+    includeDebounceTimer = null;
+    loadData({ silent: true });
+  }, 180);
+}
+
+async function loadData(options = {}) {
   if (!statQuery) return;
-  loading.value = true;
-  resetLegendToggle();
+  const silent = Boolean(options.silent);
+  const seq = ++loadSeq;
+  if (!silent) {
+    loading.value = true;
+    resetLegendToggle();
+  }
+  loadError.value = false;
   try {
     const params = statQuery.buildAlarmParams({
       hasChild: includeChildren.value,
@@ -360,11 +380,15 @@ async function loadData() {
       API.statAnalysis.getAlarmEventNumStatisTopN(params),
       API.statAnalysis.getAlarmEventDurationStatisTopN(params),
     ]);
+    // 过期请求不写状态，降低快速连点导致的闪烁与无效重绘
+    if (seq !== loadSeq) return;
     mapFrequencyStat(frequencyRes?.data);
     mapDurationStat(durationRes?.data);
     refreshFrequencyChart();
   } catch (error) {
+    if (seq !== loadSeq) return;
     console.error('[报警统计] 加载失败:', error);
+    loadError.value = true;
     frequencyStat.value = {
       categories: [],
       counts: [],
@@ -373,14 +397,28 @@ async function loadData() {
     };
     durationStat.value = { maxValue: 1, items: [] };
     frequencyChartOption.value = {};
-    uni.showToast({
-      title: t('statAnalysis.taskStatLoadFailed'),
-      icon: 'none',
-    });
   } finally {
-    loading.value = false;
+    if (!silent && seq === loadSeq) {
+      loading.value = false;
+    }
   }
 }
+
+async function onPullRefresh(done) {
+  try {
+    await loadData({ silent: true });
+  } finally {
+    done?.();
+  }
+}
+
+onBeforeUnmount(() => {
+  if (includeDebounceTimer) {
+    clearTimeout(includeDebounceTimer);
+    includeDebounceTimer = null;
+  }
+  loadSeq += 1;
+});
 
 /**
  * 对齐归档 eqtAlarmList：带入点击对象、统计时间范围、是否包含下级
@@ -623,7 +661,7 @@ watch(hiddenKeys, () => {
   border-radius: 999rpx;
   min-width: 16rpx;
   background: #2b7cff;
-  transition: width 0.3s ease;
+  transition: width 0.36s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .rank-item__value {

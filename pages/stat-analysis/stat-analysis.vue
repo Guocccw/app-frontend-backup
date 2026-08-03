@@ -26,28 +26,37 @@
         </template>
       </custom-nav-bar>
 
-      <view
-        class="search-row"
-        hover-class="search-row--hover"
-        :hover-stay-time="100"
-        @click="onSelectObject"
-      >
+      <view class="search-row">
         <view class="search-box">
-          <image
-            class="search-icon"
-            src="/static/image/stat-analysis/search.png"
-            mode="aspectFit"
-          />
-          <text class="search-placeholder">{{
-            objectName || searchPlaceholderText
-          }}</text>
-          <u-icon
+          <view
+            class="search-main"
+            hover-class="search-main--hover"
+            :hover-stay-time="100"
+            @click="onSelectObject"
+          >
+            <image
+              class="search-icon"
+              src="/static/image/stat-analysis/search.png"
+              mode="aspectFit"
+            />
+            <text class="search-placeholder">{{
+              objectName || searchPlaceholderText
+            }}</text>
+          </view>
+          <!-- 独立点击区，避免 App 上 u-icon 点击穿透到选对象 -->
+          <view
             v-if="objectName"
-            name="close-circle"
-            size="28rpx"
-            :color="STAT_ANALYSIS_THEME.iconMuted"
+            class="search-clear"
+            hover-class="search-clear--hover"
+            :hover-stay-time="100"
             @click.stop="clearObject"
-          />
+          >
+            <u-icon
+              name="close-circle"
+              size="28rpx"
+              :color="STAT_ANALYSIS_THEME.iconMuted"
+            />
+          </view>
         </view>
       </view>
 
@@ -55,6 +64,7 @@
         class="tab-scroll"
         :class="{ 'tab-scroll--accent-blue': activeTab !== 'task' }"
         scroll-x
+        enable-flex
         :show-scrollbar="false"
       >
         <view class="tab-row">
@@ -73,10 +83,12 @@
       </scroll-view>
     </view>
 
-    <stat-content-scroll v-if="activeTab === 'task'">
+    <stat-content-scroll v-if="activeTab === 'task'" @refresh="onTaskPullRefresh">
       <view v-if="loading" class="loading-wrap">
         <u-loading-icon mode="circle" size="42" />
       </view>
+
+      <stat-load-error v-else-if="loadError" @retry="loadTaskStats" />
 
       <template v-else>
         <view class="card">
@@ -200,6 +212,7 @@
               class="chart-box"
             >
               <stat-donut-chart
+                v-if="readyMaintChartKeys.includes(chart.key)"
                 :segments="filterVisibleSegments(chart.segments)"
                 :center-title="chart.title"
                 :center-value="sumVisibleSegments(chart.segments)"
@@ -233,19 +246,14 @@
 </template>
 
 <script setup>
-import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
-import { computed, provide, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, nextTick, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { AppDateSinglePicker } from '@/components/common/date-picker';
 import { calcPercent } from '@/utils/stat-date.js';
-import MaintenanceAnalysis from './components/maintenance-analysis.vue';
-import HazardAnalysis from './components/hazard-analysis.vue';
-import FaultAnalysis from './components/fault-analysis.vue';
-import MaterialAnalysis from './components/material-analysis.vue';
-import AlarmAnalysis from './components/alarm-analysis.vue';
 import StatContentScroll from './components/stat-content-scroll.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
+import StatLoadError from './components/stat-load-error.vue';
 import {
   useStatQuery,
   STAT_QUERY_KEY,
@@ -255,6 +263,24 @@ import {
 } from './composables/use-stat-query.js';
 import { useStatLegendToggle } from './composables/use-stat-legend-toggle.js';
 import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
+import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
+
+/** 非默认 Tab 异步加载，减轻统计分析首页首屏 JS 解析与图表依赖体积 */
+const MaintenanceAnalysis = defineAsyncComponent(
+  () => import('./components/maintenance-analysis.vue')
+);
+const HazardAnalysis = defineAsyncComponent(
+  () => import('./components/hazard-analysis.vue')
+);
+const FaultAnalysis = defineAsyncComponent(
+  () => import('./components/fault-analysis.vue')
+);
+const MaterialAnalysis = defineAsyncComponent(
+  () => import('./components/material-analysis.vue')
+);
+const AlarmAnalysis = defineAsyncComponent(
+  () => import('./components/alarm-analysis.vue')
+);
 
 const { t } = useI18n();
 
@@ -279,6 +305,27 @@ provide(STAT_QUERY_KEY, statQuery);
 
 const activeTab = ref('task');
 const showDatePopup = ref(false);
+/** 任务统计加载失败：展示错误态与重试，避免与「无数据」混淆 */
+const loadError = ref(false);
+/** 是否已完成首次 onShow 拉数；从列表/详情返回时跳过刷新以保留筛选与滚动 */
+const hasPageShown = ref(false);
+/** 维保双环图错峰挂载，降低首屏双 ECharts 同时 init 的卡顿 */
+const readyMaintChartKeys = ref([]);
+
+function scheduleMaintChartsReveal() {
+  if (readyMaintChartKeys.value.includes('repair')) {
+    if (!readyMaintChartKeys.value.includes('maintenance')) {
+      readyMaintChartKeys.value = ['repair', 'maintenance'];
+    }
+    return;
+  }
+  readyMaintChartKeys.value = ['repair'];
+  nextTick(() => {
+    setTimeout(() => {
+      readyMaintChartKeys.value = ['repair', 'maintenance'];
+    }, 50);
+  });
+}
 
 const inspectionStat = ref(createEmptyInspectionStat());
 const hazardStat = ref(createEmptyHazardStat());
@@ -580,32 +627,71 @@ function mapMaintRepairStat(data) {
       },
     ],
   };
+  scheduleMaintChartsReveal();
 }
 
-async function loadTaskStats() {
-  loading.value = true;
-  resetLegendToggle();
-  try {
-    const params = buildNodeParams();
-    const [patrolRes, hazardRes, maintRes] = await Promise.all([
-      API.statAnalysis.getEqtPatrolState(params),
-      API.statAnalysis.getBugReportStatusStatis(params),
-      API.statAnalysis.getTaskStatusStatis(params),
-    ]);
-    mapInspectionStat(patrolRes?.data);
-    mapHazardStat(hazardRes?.data);
-    mapMaintRepairStat(maintRes?.data);
-  } catch (error) {
-    console.error('[统计分析] 任务统计加载失败:', error);
+async function loadTaskStats(options = {}) {
+  const silent = Boolean(options.silent);
+  if (!silent) {
+    loading.value = true;
+    // 非静默重拉时先清空，避免渐进出数瞬间混入上一次日期/对象的数据
     inspectionStat.value = createEmptyInspectionStat();
     hazardStat.value = createEmptyHazardStat();
     maintRepairStat.value = createEmptyMaintRepairStat();
-    uni.showToast({
-      title: t('statAnalysis.taskStatLoadFailed'),
-      icon: 'none',
-    });
-  } finally {
+  }
+  loadError.value = false;
+  resetLegendToggle();
+
+  const params = buildNodeParams();
+  let successCount = 0;
+
+  /** 任一接口先返回即结束整页 loading，其余区块继续渐进填充（对齐旧版 Imom 分块出数） */
+  const markSuccess = () => {
+    successCount += 1;
+    if (!silent && loading.value) {
+      loading.value = false;
+    }
+  };
+
+  const results = await Promise.allSettled([
+    API.statAnalysis.getEqtPatrolState(params).then(res => {
+      mapInspectionStat(res?.data);
+      markSuccess();
+    }),
+    API.statAnalysis.getBugReportStatusStatis(params).then(res => {
+      mapHazardStat(res?.data);
+      markSuccess();
+    }),
+    API.statAnalysis.getTaskStatusStatis(params).then(res => {
+      mapMaintRepairStat(res?.data);
+      markSuccess();
+    }),
+  ]);
+
+  results.forEach((result, index) => {
+    if (result.status !== 'rejected') return;
+    const labels = ['巡检', '隐患', '维保'];
+    console.error(`[统计分析] 任务统计${labels[index]}加载失败:`, result.reason);
+  });
+
+  if (successCount === 0) {
+    loadError.value = true;
+    inspectionStat.value = createEmptyInspectionStat();
+    hazardStat.value = createEmptyHazardStat();
+    maintRepairStat.value = createEmptyMaintRepairStat();
+  }
+
+  if (!silent) {
     loading.value = false;
+  }
+}
+
+/** 下拉刷新：静默重拉，仅用系统刷新动画 */
+async function onTaskPullRefresh(done) {
+  try {
+    await loadTaskStats({ silent: true });
+  } finally {
+    done?.();
   }
 }
 
@@ -740,7 +826,14 @@ watch(activeTab, value => {
 });
 
 function refreshStatAnalysisPage() {
-  if (readObjectSelection()) return;
+  // 从对象选择页返回：应用选中并刷新（readObjectSelection 内已 triggerRefresh）
+  if (readObjectSelection()) {
+    hasPageShown.value = true;
+    return;
+  }
+  // 从工单/巡检/隐患列表等子页 navigateBack：页面实例仍在栈中，不重拉以免丢滚动与 Tab
+  if (hasPageShown.value) return;
+  hasPageShown.value = true;
   if (activeTab.value === 'task') {
     loadTaskStats();
   } else {
@@ -762,6 +855,15 @@ export default {
 };
 </script>
 
+<style lang="scss">
+/* 配合 disableScroll + flex 子树：iOS 上 page 必须有明确高度，否则 height:100% 失效 */
+page {
+  height: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+</style>
+
 <style lang="scss" scoped>
 .u-popup {
   flex: none !important;
@@ -772,7 +874,9 @@ export default {
 .task-stat-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  /* iOS：优先用页面高度，避免 100vh 与安全区叠加导致底部裁切/双滚动 */
+  height: 100%;
+  min-height: 100%;
   overflow: hidden;
   background: $uni-bg-color-grey;
   font-family: 'PingFang SC', sans-serif;
@@ -808,20 +912,28 @@ export default {
   box-sizing: border-box;
 }
 
-.search-row--hover {
-  opacity: 0.96;
-}
-
 .search-box {
   height: 68rpx;
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  padding: 0 24rpx;
+  padding: 0 12rpx 0 24rpx;
   border-radius: 999rpx;
   background: $appLightBgColor;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
+}
+
+.search-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.search-main--hover {
+  opacity: 0.92;
 }
 
 .search-icon {
@@ -838,6 +950,19 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.search-clear {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-clear--hover {
+  opacity: 0.72;
 }
 
 .date-picker {
