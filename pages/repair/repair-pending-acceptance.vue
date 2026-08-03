@@ -45,6 +45,7 @@ Object.assign(pageApi.formApi, {
   onConfirmAcceptCheck: pageApi.onConfirmAcceptCheck,
   isAcceptedReadonly: pageApi.isAcceptedReadonly,
   canShowAcceptAction: pageApi.canShowAcceptAction,
+  needWfFromRoute: pageApi.needWfFromRoute,
 });
 provide('pendingAcceptForm', pageApi.formApi);
 

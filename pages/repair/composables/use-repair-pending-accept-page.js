@@ -60,13 +60,15 @@ export function useRepairPendingAcceptPage() {
   );
 
   /**
-   * 是否可展示「验收」：已执行 + 结论为空/不合格 + 验收权限
-   * 权限 = 审核配置验收人 / 隐患发现人 / 维修创建人（含 baseAccountDTOList）
+   * 是否可展示「验收」：对齐归档 showCheckBtn + 仅 needWf 入口可操作
+   * Imom：needWf 仅「待我处理」为 true；非待办入口只读详情、不拉工作流、无底栏按钮
    */
-  const canShowAcceptAction = computed(() =>
-    canShowRepairAcceptAction(taskDetail.value, currentAccountId.value, {
-      hasAuditAcceptAuth: hasAuditAcceptAuth.value,
-    })
+  const canShowAcceptAction = computed(
+    () =>
+      needWfFromRoute.value &&
+      canShowRepairAcceptAction(taskDetail.value, currentAccountId.value, {
+        hasAuditAcceptAuth: hasAuditAcceptAuth.value,
+      })
   );
 
   /** 原始工作流按钮 */
@@ -80,7 +82,7 @@ export function useRepairPendingAcceptPage() {
    * 有验收权限时同意类由独立「验收」按钮承接，底栏不再重复展示
    */
   const workflowButtons = computed(() => {
-    if (isAcceptedReadonly.value) {
+    if (isAcceptedReadonly.value || !needWfFromRoute.value) {
       return [];
     }
     const buttons = rawWorkflowButtons.value || [];
@@ -93,14 +95,22 @@ export function useRepairPendingAcceptPage() {
     });
   });
 
-  /** 独立「验收」底栏：对齐用例点击验收 → 结论弹窗 */
+  /**
+   * 独立「验收」底栏
+   * 对齐归档：仅 needWf（待我处理入口）才展示操作；我发起等 needWf=0 只读
+   */
   const showAcceptFooter = computed(
-    () => !isAcceptedReadonly.value && canShowAcceptAction.value
+    () =>
+      !isAcceptedReadonly.value &&
+      needWfFromRoute.value &&
+      canShowAcceptAction.value
   );
 
   const showWorkflowFooter = computed(
     () =>
-      !isAcceptedReadonly.value && (workflowButtons.value || []).length > 0
+      !isAcceptedReadonly.value &&
+      needWfFromRoute.value &&
+      (workflowButtons.value || []).length > 0
   );
 
   const showFooter = computed(
@@ -109,6 +119,10 @@ export function useRepairPendingAcceptPage() {
 
   const resolveAuditAcceptAuth = async () => {
     hasAuditAcceptAuth.value = false;
+    // 非待我处理入口不展示验收，无需拉审核配置
+    if (!needWfFromRoute.value) {
+      return;
+    }
     if (!orgId.value || !currentAccountId.value) {
       return;
     }
@@ -145,17 +159,13 @@ export function useRepairPendingAcceptPage() {
         throw new Error('empty detail');
       }
       taskDetail.value = data;
-      // 待验收页始终拉工作流：非「待我处理」入口也要能验收（对齐用例）
-      if (orgId.value) {
-        const forceWf =
-          needWfFromRoute.value ||
-          data.status === 'YIZHIXING' ||
-          data.status === 'YIYANSHOU';
+      // 对齐归档：仅 urlParam.needWf 为真时拉工作流按钮（待我处理）
+      if (orgId.value && needWfFromRoute.value) {
         workFlowDef.value = await loadRepairTaskWorkflowDef({
           task: data,
           orgId: orgId.value,
           listTabKey: listTabKey.value,
-          needWfFromRoute: forceWf,
+          needWfFromRoute: true,
         });
       } else {
         workFlowDef.value = null;
@@ -444,6 +454,7 @@ export function useRepairPendingAcceptPage() {
     pageTitle,
     isAcceptedReadonly,
     canShowAcceptAction,
+    needWfFromRoute,
     showFooter,
     showAcceptFooter,
     showWorkflowFooter,
