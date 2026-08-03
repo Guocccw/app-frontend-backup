@@ -197,6 +197,22 @@ onShow(() => {
   background: transparent;
 }
 
+// 当班工作台顶部只有一个生产区域选择器，尽量使用导航栏的剩余宽度展示完整名称。
+.page-header :deep(.nav-center) {
+  min-width: 0;
+}
+
+.page-header :deep(.scope-trigger) {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.page-header :deep(.scope-trigger__text) {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
 .page-scroll {
   position: fixed;
   top: var(--shift-content-top);
