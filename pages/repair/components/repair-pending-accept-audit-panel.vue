@@ -305,7 +305,7 @@
         </view>
       </view>
 
-      <!-- 仅可验收时提示走底部验收完成；无权限/已验收不展示 -->
+      <!-- 仅待我处理且可验收时提示；needWf=0 只读不提示 -->
       <view
         v-if="canShowAcceptAction"
         class="rpaa-section rpaa-section--gap rpaa-section--hint"
@@ -334,6 +334,7 @@ const {
   riskList,
   checkRecordList,
   canShowAcceptAction,
+  needWfFromRoute,
   audioBarHeights,
   isCompletionAudioPlaying,
   repairSectionExpanded,

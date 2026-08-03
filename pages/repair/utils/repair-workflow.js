@@ -204,6 +204,12 @@ export const findRejectWorkflowButton = workFlowDef =>
     btn => getWorkflowActionKind(btn?.operateVal) === 'reject'
   );
 
+/** 查找同意/提交类按钮（待验收弹窗提交依赖） */
+export const findApproveWorkflowButton = workFlowDef =>
+  (getWorkflowButtons(workFlowDef) || []).find(
+    btn => getWorkflowActionKind(btn?.operateVal) === 'approve'
+  );
+
 /** 是否展示工作流底栏（不含「保存」模式） */
 export const shouldShowRepairWorkflowFooter = workFlowDef =>
   getWorkflowButtons(workFlowDef).length > 0;
@@ -234,5 +240,103 @@ export const actRepairWorkflowButton = async ({
     taskId: workFlowDef.taskId,
     variables,
   });
+};
+
+/** 深拷贝下一节点列表，避免污染 workFlowDef */
+function cloneNextNodeList(nodes) {
+  return (Array.isArray(nodes) ? nodes : []).map(node => ({
+    ...node,
+    userList: Array.isArray(node?.userList)
+      ? node.userList.map(user => ({ ...user }))
+      : [],
+  }));
+}
+
+/**
+ * 拉取派工下一节点候选人
+ * 对齐旧版 workflowmix.judgeRequestNextHandler → getProcessUser
+ */
+export const fetchRepairProcessUserNodes = async ({
+  orgId,
+  workFlowDef,
+  task,
+}) => {
+  if (!orgId || !workFlowDef) {
+    return [];
+  }
+  const res = await API.repair.getProcessUser({
+    pageKey: REPAIR_PAGE_KEY,
+    orgId,
+    workflowNextProcDTO: {
+      procInsId: workFlowDef.procInsId || null,
+      taskId: workFlowDef.taskId || null,
+      variables: buildWorkflowVariables(task),
+    },
+  });
+  if (res?.status && res.status !== 'success') {
+    const errmsg =
+      res?.errors?.[0]?.errmsg || res?.message || 'getProcessUser failed';
+    throw new Error(errmsg);
+  }
+  const list = res?.data ?? res;
+  return Array.isArray(list) ? list : [];
+};
+
+/**
+ * 将弹窗勾选结果转为流程 handlers（带 nodeId）
+ * 对齐旧版 nextNode callback
+ */
+export const buildHandlersFromSelectedNodes = selectedNodes => {
+  const nodes = Array.isArray(selectedNodes) ? selectedNodes : [];
+  return nodes
+    .map(node => {
+      const userIds = (node?.userList || []).map(u => u.id).filter(Boolean);
+      return {
+        nodeId: node.id,
+        userIds,
+      };
+    })
+    .filter(item => item.nodeId != null && item.userIds.length);
+};
+
+/**
+ * 派工提交前解析下一步：直提 / 二次选人 / 仅意见
+ * 对齐旧版 judgeRequestNextHandler
+ * @returns {{ type: 'submit'|'pick'|'comment', nodes?: Array, needComment?: boolean, handlers?: Array }}
+ */
+export const resolveRepairDispatchNextStep = async ({
+  button,
+  workFlowDef,
+  task,
+  orgId,
+}) => {
+  const needAssign = String(workFlowDef?.assignNextOperator || '') === '1';
+  const needComment = String(button?.approvalComment || '') === '1';
+
+  if (needAssign) {
+    let nodes = [];
+    try {
+      nodes = await fetchRepairProcessUserNodes({ orgId, workFlowDef, task });
+    } catch (error) {
+      console.error('[维修派工] getProcessUser 失败:', error);
+      throw error;
+    }
+    if (nodes.length && nodes[0]?.type === 'endEvent') {
+      return { type: 'submit', handlers: undefined, needComment: false };
+    }
+    const fallback = workFlowDef?.nextNodeList || [];
+    const nodeList = cloneNextNodeList(nodes.length ? nodes : fallback);
+    return {
+      type: 'pick',
+      nodes: nodeList,
+      needComment,
+    };
+  }
+
+  if (needComment) {
+    return { type: 'comment', nodes: [], needComment: true };
+  }
+
+  return { type: 'submit', handlers: undefined, needComment: false };
 };
 

@@ -75,6 +75,7 @@
   "inspectionTask.detailHazardDesc": "隐患异常描述",
   "inspectionTask.detailTreatedOnSite": "现场已处理",
   "inspectionTask.detailEmptyItems": "暂无巡检项目",
+  "inspectionTask.detailNoVisibleTasks": "暂无您可执行的待检任务",
   "inspectionTask.detailInputPlaceholder": "点击输入",
   "inspectionTask.detailSelectPlaceholder": "点击选择",
   "inspectionTask.detailOpcPlaceholder": "点击获取",
