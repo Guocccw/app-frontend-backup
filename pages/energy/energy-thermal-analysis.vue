@@ -30,40 +30,24 @@
       <view v-else class="chart-box">
         <app-echart :option="trendChartOption"></app-echart>
       </view>
-    </energy-card>
 
-    <energy-card card-class="summary-section-card">
       <view class="summary-grid">
         <view
           v-for="item in summaryCards"
           :key="item.key"
           class="summary-card"
-          :class="`summary-card--${item.key}`"
         >
-          <view class="summary-card__header">
-            <view class="summary-title">
-              <text class="summary-title__text">{{ item.title }}</text>
-              <text class="summary-title__unit">{{ item.unit }}</text>
-            </view>
+          <view class="summary-title">
+            <text>{{ item.title }}</text>
+            <text>{{ item.unit }}</text>
           </view>
-          <view v-if="item.key === 'sanre_ton'" class="summary-chevron">
-            <u-icon name="arrow-right" color="#2F79FF" size="26rpx" />
-            <u-icon name="arrow-right" color="#2F79FF" size="26rpx" />
-          </view>
-          <view class="summary-card__body">
-            <view v-if="item.key === 'clinker'" class="summary-card__stats">
-              <view
-                v-for="stat in statRows"
-                :key="`${item.key}-${stat.key}`"
-                class="summary-row"
-              >
-                <text class="summary-row__label">{{ stat.label }}</text>
-                <text class="summary-row__value">{{ formatValue(statistics[stat.key]?.[item.key]) }}</text>
-              </view>
-            </view>
-            <view class="summary-card__icon">
-              <image class="summary-icon" :src="item.icon" mode="aspectFit" />
-            </view>
+          <view
+            v-for="stat in statRows"
+            :key="`${item.key}-${stat.key}`"
+            class="summary-row"
+          >
+            <text>{{ stat.label }}</text>
+            <text>{{ formatValue(statistics[stat.key]?.[item.key]) }}</text>
           </view>
         </view>
       </view>
@@ -87,9 +71,7 @@
             <view class="table-cell time-cell">{{ row.time }}</view>
             <view class="table-cell metric-cell">{{ formatValue(row.clinker) }}</view>
             <view class="table-cell metric-cell heat-value">{{ formatValue(row.sanre_ton) }}</view>
-            <view class="table-cell action-cell">
-              <u-icon name="arrow-right" color="#999999" size="28rpx" />
-            </view>
+            <view class="table-cell action-cell">›</view>
           </view>
         </view>
       </scroll-view>
@@ -108,7 +90,6 @@
 </template>
 
 <script setup>
-
 import { useI18n } from 'vue-i18n';
 
 import { computed, ref } from 'vue'
@@ -125,8 +106,8 @@ const configList = ref([])
 const currentConfigId = ref('')
 const currentConfigName = ref('')
 const currentDatetime = ref(Date.now())
-const activeTab = ref(0)
-const timeTabs = computed(() => [t('energy.granDayShort'), t('energy.granMonthShort'), t('energy.granYearShort')])
+const activeTab = ref(1)
+const timeTabs = computed(() => [t('energy.granDayShort'), t('energy.granMonthShort')])
 const showConfigPicker = ref(false)
 const showDatePicker = ref(false)
 const loading = ref(false)
@@ -141,8 +122,8 @@ const statRows = [
 ]
 
 const summaryCards = [
-  { key: 'clinker', title: t('energy.thermalCapacityLabel'), unit: '（t/h）', icon: '/static/image/energy-thermal/thermal-clinker.png' },
-  { key: 'sanre_ton', title: t('energy.thermalClinkerHeat'), unit: '（KJ/kg）', icon: '/static/image/energy-thermal/thermal-heat.png' }
+  { key: 'clinker', title: t('energy.thermalCapacityLabel'), unit: '（t/h）' },
+  { key: 'sanre_ton', title: t('energy.thermalClinkerHeat'), unit: '（KJ/kg）' }
 ]
 
 const orgId = computed(() =>
@@ -162,16 +143,8 @@ const currentConfig = computed(() =>
   {}
 )
 
-const pickerType = computed(() => {
-  if (activeTab.value === 1) return 'month'
-  if (activeTab.value === 2) return 'year'
-  return 'day'
-})
-const sourceSpanCode = computed(() => {
-  if (activeTab.value === 1) return 'MONTH'
-  if (activeTab.value === 2) return 'YEAR'
-  return 'DAY'
-})
+const pickerType = computed(() => (activeTab.value === 1 ? 'month' : 'day'))
+const sourceSpanCode = computed(() => (activeTab.value === 1 ? 'MONTH' : 'DAY'))
 const currentDate = computed(() =>
   formatDatePickerDisplay(
     currentDatetime.value,
@@ -267,9 +240,6 @@ const formatAxisLabel = value => {
         const minute = String(date.getMinutes()).padStart(2, '0')
         return `${hour}:${minute}`
       }
-      if (sourceSpanCode.value === 'YEAR') {
-        return `${month}月`
-      }
       return `${month}-${day}`
     }
   }
@@ -281,9 +251,6 @@ const formatAxisLabel = value => {
     const [, , month, day, hour, minute = '00'] = dateMatch
     if (sourceSpanCode.value === 'DAY' && hour !== undefined) {
       return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`
-    }
-    if (sourceSpanCode.value === 'YEAR') {
-      return `${month.padStart(2, '0')}月`
     }
     return `${month.padStart(2, '0')}-${day.padStart(2, '0')}`
   }
@@ -445,44 +412,74 @@ const renderTrendChart = () => {
 
   trendChartOption.value = {
           grid: {
-            left: 0,
-            right: 0,
-            top: 12,
-            bottom: 0,
-            containLabel: false
+            // containLabel 会在 left/right 基础上再叠加标签宽度，故此处只留少量内边距，避免两侧空档过大
+            left: 8,
+            right: 8,
+            top: '16%',
+            bottom: '20%',
+            containLabel: true
           },
           tooltip: { trigger: 'axis' },
           legend: {
-            show: false
+            show: true,
+            top: 0,
+            left: 'center',
+            itemWidth: 14,
+            itemHeight: 4,
+            itemGap: 16,
+            textStyle: { color: '#9AA4B2', fontSize: 10 }
           },
           xAxis: {
             type: 'category',
             boundaryGap: false,
             data: xData,
-            axisLine: { lineStyle: { color: '#9EBAFF', width: 1.5 } },
+            axisLine: { lineStyle: { color: '#E8E8E8' } },
             axisTick: { show: false },
             axisLabel: {
-              show: false
+              color: '#9AA4B2',
+              fontSize: 10,
+              margin: 10,
+              // 月粒度等点数较多时自动隐藏重叠标签，避免横坐标相互遮挡
+              interval: 'auto',
+              hideOverlap: true,
+              showMinLabel: true,
+              showMaxLabel: true
             }
           },
+          // 两项指标单位与量级不同，日/月趋势都使用独立纵轴，避免共用刻度压平曲线。
+          // 产品要求纵轴展示刻度与单位：左轴为熟料台时(t/h)，右轴为吨熟料散热(KJ/kg)。
           yAxis: [
             {
               type: 'value',
               position: 'left',
-              axisLine: { show: false },
-              axisTick: { show: false },
+              name: 't/h',
+              nameLocation: 'end',
+              nameTextStyle: { color: '#2F79FF', fontSize: 10 },
+              nameGap: 6,
+              axisLine: { show: true, lineStyle: { color: '#2F79FF' } },
+              axisTick: { show: true, lineStyle: { color: '#2F79FF' } },
               axisLabel: {
-                show: false
+                show: true,
+                color: '#2F79FF',
+                fontSize: 10,
+                formatter: formatYAxisLabel
               },
-              splitLine: { lineStyle: { type: 'dashed', color: '#97B9FF', width: 1 } }
+              splitLine: { lineStyle: { type: 'dashed', color: '#DADFE8' } }
             },
             {
               type: 'value',
               position: 'right',
-              axisLine: { show: false },
-              axisTick: { show: false },
+              name: 'KJ/kg',
+              nameLocation: 'end',
+              nameTextStyle: { color: '#FF9B45', fontSize: 10 },
+              nameGap: 6,
+              axisLine: { show: true, lineStyle: { color: '#FF9B45' } },
+              axisTick: { show: true, lineStyle: { color: '#FF9B45' } },
               axisLabel: {
-                show: false
+                show: true,
+                color: '#FF9B45',
+                fontSize: 10,
+                formatter: formatYAxisLabel
               },
               splitLine: { show: false }
             }
@@ -491,20 +488,20 @@ const renderTrendChart = () => {
             {
               name: t('energy.thermalCapacityLabel'),
               type: 'line',
-              smooth: true,
+              smooth: false,
               symbol: 'none',
               yAxisIndex: 0,
               data: clinkerData,
-              lineStyle: { color: '#1478F9', width: 2.5 }
+              lineStyle: { color: '#2F79FF', width: 2 }
             },
             {
               name: t('energy.thermalClinkerHeat'),
               type: 'line',
-              smooth: true,
+              smooth: false,
               symbol: 'none',
               yAxisIndex: 1,
               data: heatData,
-              lineStyle: { color: '#FF5D57', width: 2.5 }
+              lineStyle: { color: '#FF9B45', width: 2 }
             }
           ]
         }
@@ -582,8 +579,6 @@ const onTimeTabChange = index => {
   const current = new Date(currentDatetime.value)
   if (index === 1) {
     current.setDate(1)
-  } else if (index === 2) {
-    current.setMonth(0, 1)
   }
   currentDatetime.value = current.getTime()
   loadAnalyseData()
@@ -607,7 +602,7 @@ const goToDetail = row => {
 
 onLoad(() => {
   const now = new Date()
-  currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  currentDatetime.value = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   loadThermalConfigs().finally(() => {
     loadAnalyseData()
   })
@@ -650,177 +645,56 @@ onLoad(() => {
   margin-top: -54rpx;
   position: relative;
   z-index: 2;
-  padding: 28rpx 24rpx 24rpx;
-  background: rgba(248, 250, 255, 0.9);
-  border: 1rpx solid rgba(215, 224, 241, 0.92);
-  border-radius: 24rpx;
 }
 
 .chart-box {
-  height: 278rpx;
-}
-
-.summary-section-card {
-  padding: 0;
-  background: transparent;
+  height: 300rpx;
+  border-bottom: 1rpx solid #E5E5E5;
 }
 
 .summary-grid {
   display: grid;
-  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
-  gap: 24rpx;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-top: 28rpx;
 }
 
 .summary-card {
   min-width: 0;
-  min-height: 350rpx;
-  padding: 34rpx 30rpx 22rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.9);
-  border-radius: 24rpx;
-  background: linear-gradient(135deg, rgba(245, 248, 255, 0.9) 0%, rgba(255, 255, 255, 0.98) 100%);
+  padding: 20rpx 18rpx;
+  border: 1rpx solid rgba(22, 119, 255, 0.12);
+  border-radius: 12rpx;
+  background: linear-gradient(180deg, rgba(22, 119, 255, 0.07) 0%, rgba(255, 255, 255, 0.14) 100%);
   box-sizing: border-box;
-  overflow: hidden;
-  position: relative;
-}
-
-.summary-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 22rpx;
-  margin-bottom: 18rpx;
-  position: relative;
-}
-
-.summary-card__header::after {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 20px;
-  height: 2px;
-  background: #000;
-  content: '';
 }
 
 .summary-title {
   display: flex;
-  align-items: baseline;
-  gap: 14rpx;
-  min-width: 0;
-}
-
-.summary-title__text {
-  color: #30333a;
-  font-size: 28rpx;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.summary-title__unit {
-  color: #30333a;
-  font-size: 26rpx;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.summary-chevron {
-  display: inline-flex;
   align-items: center;
-  margin-top: 6rpx;
-}
-
-.summary-chevron :deep(.u-icon + .u-icon) {
-  margin-left: -12rpx;
-}
-
-.summary-card__body {
-  display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  height: 218rpx;
-}
-
-.summary-card__stats {
-  flex: 1;
-  min-width: 0;
+  gap: 8rpx;
+  margin-bottom: 18rpx;
+  color: #2F2F2F;
+  font-size: 24rpx;
+  font-weight: 500;
 }
 
 .summary-row {
   display: flex;
   align-items: center;
-  min-height: 52rpx;
-  color: #3d4048;
-  font-size: 25rpx;
-}
+  justify-content: space-between;
+  min-height: 44rpx;
+  color: #4E5969;
+  font-size: 24rpx;
 
-.summary-row__label {
-  flex: 0 0 88rpx;
-}
-
-.summary-row__value {
-  margin-left: 56rpx;
-  color: #123e75;
-  font-weight: 600;
-}
-
-.summary-card__icon {
-  position: absolute;
-  right: 18rpx;
-  bottom: 12rpx;
-  pointer-events: none;
-}
-
-.summary-icon {
-  width: 138rpx;
-  height: 108rpx;
-}
-
-.summary-card--sanre_ton {
-  padding-right: 18rpx;
-  padding-left: 30rpx;
-  background: linear-gradient(160deg, rgba(205, 224, 255, 0.92) 0%, rgba(255, 255, 255, 0.98) 74%);
-}
-
-.summary-card--sanre_ton .summary-card__header {
-  align-items: flex-start;
-  padding-bottom: 4rpx;
-  margin-bottom: 0;
-}
-
-.summary-card--sanre_ton .summary-card__header::after {
-  display: none;
-}
-
-.summary-card--sanre_ton .summary-title {
-  display: block;
-  padding-top: 4rpx;
-}
-
-.summary-card--sanre_ton .summary-title__text {
-  display: block;
-  white-space: normal;
-  line-height: 40rpx;
-}
-
-.summary-card--sanre_ton .summary-title__unit {
-  display: none;
-}
-
-.summary-card--sanre_ton .summary-card__icon {
-  right: 10rpx;
-  bottom: 14rpx;
-}
-
-.summary-card--sanre_ton .summary-icon {
-  width: 146rpx;
-  height: 112rpx;
+  text:last-child {
+    color: #9AA4B2;
+  }
 }
 
 .table-card {
   padding: 0;
   overflow: hidden;
-  border: 1rpx solid rgba(255, 255, 255, 0.92);
-  border-radius: 24rpx;
 }
 
 .table-scroll {
@@ -828,53 +702,48 @@ onLoad(() => {
 }
 
 .thermal-table {
-  min-width: 700rpx;
+  min-width: 680rpx;
 }
 
 .table-row {
   display: flex;
   align-items: center;
   min-height: 88rpx;
-  border-bottom: 1rpx solid #e2e7f0;
+  border-bottom: 1rpx solid #EEEEEE;
   background: #FFF;
 }
 
-.table-row:nth-child(odd) {
-  background: #f5f8ff;
-}
-
 .table-head {
-  min-height: 86rpx;
-  background: #f2f7ff;
-  color: #123e75;
-  font-size: 26rpx;
-  font-weight: 700;
+  min-height: 80rpx;
+  background: #F8FAFF;
+  color: #333333;
+  font-size: 24rpx;
 }
 
 .table-cell {
   box-sizing: border-box;
-  padding: 0 22rpx;
-  color: #30333a;
-  font-size: 26rpx;
-  font-weight: 500;
+  padding: 0 20rpx;
+  color: #9AA4B2;
+  font-size: 24rpx;
 }
 
 .time-cell {
-  width: 152rpx;
+  width: 160rpx;
 }
 
 .metric-cell {
-  width: 260rpx;
+  width: 220rpx;
 }
 
 .action-cell {
-  width: 28rpx;
-  padding: 0 14rpx 0 0;
+  width: 80rpx;
+  color: #B8B8B8;
+  font-size: 40rpx;
   text-align: right;
 }
 
 .heat-value {
-  color: #ff5d57;
+  color: #F05A4A;
 }
 
 .empty-state {
