@@ -256,6 +256,7 @@ const emit = defineEmits([
   'play-audio',
   'open-voice',
   'switch-select',
+  'treat-desc-change',
 ]);
 
 const itemTitle = computed(() => getItemTitle(props.item));
@@ -339,6 +340,7 @@ function onBlur() {
 
 function onTreatDescInput(event) {
   props.item.treatDesc = event?.detail?.value ?? '';
+  emit('treat-desc-change', props.item);
 }
 </script>
 

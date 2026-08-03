@@ -28,19 +28,27 @@ export function isSelectItem(item) {
   return getValueMethod(item) === 'SELECT';
 }
 
-/** 取值为 2 个选项的 SELECT：用开关控件（对齐归档 van-switch） */
+/**
+ * 取值方式=选择项 且选项数=2 → 开关（需求 3.1）
+ * 选项数=1 或 >2 → 下拉/ActionSheet（需求 3.2，见 isSelectItem 分支）
+ */
 export function isBinarySelectItem(item) {
   return isSelectItem(item) && getSelectOptions(item).length === 2;
 }
 
+/** 取值方式=输入项 → 文本框（需求 3.3） */
 export function isInputItem(item) {
   return getValueMethod(item) === 'INPUT';
 }
 
+/** OPC 自动获取：文本展示 + 进入页预取（需求 3.3） */
 export function isOpcItem(item) {
   return getValueMethod(item) === 'OPC';
 }
 
+/**
+ * 巡检仪测温/测振：只读输入区 + 采集回填（同属需求 3.3 输入类，设备采集替代手输）
+ */
 export function isTemperatureItem(item) {
   return getValueMethod(item) === 'TEMPATRUE';
 }
@@ -272,6 +280,122 @@ function applyInitialValue(item, localItem) {
   }
 }
 
+function pickEquipmentList(res) {
+  const data = unwrapData(res);
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.content)) return data.content;
+  if (Array.isArray(res?.data)) return res.data;
+  return [];
+}
+
+function pickPatrolTaskList(res) {
+  const data = unwrapData(res);
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(res?.data)) return res.data;
+  return [];
+}
+
+/** 设备是否已绑定 RFID（空/空白视为未绑） */
+export function isEquipmentRfidBound(eqt) {
+  const raw = eqt?.rfid;
+  if (raw == null) return false;
+  return String(raw)
+    .split(',')
+    .map(part => part.trim())
+    .some(Boolean);
+}
+
+function mergePatrolTaskRowsById(base = [], extra = []) {
+  const map = new Map();
+  [...(Array.isArray(base) ? base : []), ...(Array.isArray(extra) ? extra : [])].forEach(
+    task => {
+      const key = hasValue(task?.id) ? String(task.id) : '';
+      if (!key) return;
+      if (!map.has(key)) map.set(key, task);
+    }
+  );
+  return [...map.values()];
+}
+
+/**
+ * 扫码/RFID 命中父设备后：查出未绑 RFID 的子设备，并拉取其时效内待检任务合并展示。
+ * 子设备自身有卡时需单独刷卡，不在此带出。
+ */
+export async function appendUnboundRfidChildPatrolTasks(
+  parentEqtId,
+  parentTasks = []
+) {
+  const base = Array.isArray(parentTasks) ? parentTasks : [];
+  if (!hasValue(parentEqtId)) return base;
+
+  let childEquipments = [];
+  try {
+    const user = getUserContext();
+    const orgId = user.orgId;
+    const children = [];
+    if (hasValue(orgId)) {
+      children.push({
+        property: 'orgId',
+        value: [orgId],
+        operator: 'EQ',
+        connect: 'SINGLE',
+        children: null,
+      });
+    }
+    children.push({
+      property: 'isDelete',
+      value: [false],
+      operator: 'EQ',
+      connect: 'SINGLE',
+      children: null,
+    });
+
+    const res = await API.deviceLedger.getChildEquipmentsOfTreeNode({
+      page: {
+        page: 0,
+        size: 200,
+        orders: [{ property: 'id', direction: 'ASC' }],
+      },
+      condition: {
+        property: null,
+        value: null,
+        type: null,
+        operator: null,
+        connect: 'AND',
+        children,
+      },
+      addition: { id: String(parentEqtId), type: 'EQT' },
+    });
+    childEquipments = pickEquipmentList(res).filter(
+      eqt =>
+        hasValue(eqt?.id) &&
+        String(eqt.id) !== String(parentEqtId) &&
+        !isEquipmentRfidBound(eqt)
+    );
+  } catch (error) {
+    console.warn('[巡检详情] 未绑 RFID 子设备查询失败:', error);
+    return base;
+  }
+
+  if (!childEquipments.length) return base;
+
+  const childTaskChunks = await Promise.all(
+    childEquipments.map(async eqt => {
+      try {
+        const res = await API.inspectionTask.listTopatrolByEqt(eqt.id);
+        return pickPatrolTaskList(res);
+      } catch (error) {
+        console.warn('[巡检详情] 子设备待检任务拉取失败:', eqt.id, error);
+        return [];
+      }
+    })
+  );
+
+  return mergePatrolTaskRowsById(base, childTaskChunks.flat());
+}
+
 /** 归档 listPatrol / listTopatrol 返回后初始化任务默认值 */
 export function prepareEditableTasks(
   tasks = [],
@@ -342,6 +466,18 @@ export function clearLocalTasks(keys = new Set()) {
   }
 }
 
+/** 是否已操作但未提交（需本地缓存，时效内再刷卡可续填） */
+function hasDraftOperation(item) {
+  return (
+    hasValue(item?.patrolValue) ||
+    !!String(item?.treatDesc || '').trim() ||
+    item?.submitStatus === 'TREATED' ||
+    !!item?.treatMode ||
+    (item?.localPhotos || []).length > 0 ||
+    !!item?.localAudio?.url
+  );
+}
+
 export function saveLocalTasks(taskList = []) {
   if (!Array.isArray(taskList) || !taskList.length) return;
   const currentKeys = getTaskDraftKeys(taskList);
@@ -350,11 +486,8 @@ export function saveLocalTasks(taskList = []) {
   );
   taskList.forEach(task => {
     (task.taskItemList || []).forEach(item => {
-      if (
-        hasValue(item.patrolValue) ||
-        item.localPhotos?.length ||
-        item.localAudio?.url
-      ) {
+      // 已操作未提交项写入本地；提交成功后由 clearLocalTasks 清除
+      if (hasDraftOperation(item)) {
         rows.push({
           id: item.id,
           draftKey: item.draftKey,
@@ -553,6 +686,7 @@ async function buildSubmitPayload(task, equipmentId, t) {
 
     if (isAbnormalItem(item)) {
       hasAbnormal = true;
+      // 异常项一律进隐患包：现场已处理 → SITING（现场已处理完工）；否则 FAULT 待治理
       if (item.submitStatus !== 'TREATED') {
         item.treatMode = 'FAULT';
         item.submitStatus = item.submitStatus || 'TOREPORT';
@@ -669,6 +803,10 @@ export async function prefetchOpcValues(taskList = []) {
   await Promise.all(jobs);
 }
 
+/**
+ * 现场已处理：仍生成隐患，处理方式固定为「现场已处理完工」(SITING)。
+ * 取消勾选则回到待上报(FAULT)。
+ */
 export function toggleTreatedOnSite(item) {
   if (item.submitStatus === 'TREATED') {
     item.submitStatus = 'TOREPORT';

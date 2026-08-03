@@ -75,6 +75,7 @@
   "inspectionTask.detailHazardDesc": "Hazard description",
   "inspectionTask.detailTreatedOnSite": "Handled on site",
   "inspectionTask.detailEmptyItems": "No inspection items",
+  "inspectionTask.detailNoVisibleTasks": "No pending tasks assigned to you",
   "inspectionTask.detailInputPlaceholder": "Tap to enter",
   "inspectionTask.detailSelectPlaceholder": "Tap to select",
   "inspectionTask.detailOpcPlaceholder": "Tap to fetch",
