@@ -112,32 +112,30 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import {
+  computed,
+  ref,
+} from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
-import { showConfirmModal } from '@/utils/modal.js';
+import {
+  showConfirmModal,
+} from '@/utils/modal.js';
 import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 
 const { t } = useI18n();
 const userStore = userInfoStore();
 
 const RANGE_COMPARABLE_MAP = {
-  EQ: '=',
-  EQUAL: '=',
-  EQUALS: '=',
-  GT: '>',
-  GREATER_THAN: '>',
-  GE: '≥',
-  GTE: '≥',
-  GREATER_THAN_OR_EQUAL: '≥',
-  LT: '<',
-  LESS_THAN: '<',
-  LE: '≤',
-  LTE: '≤',
-  LESS_THAN_OR_EQUAL: '≤',
-  BETWEEN: '～',
-  RANGE: '～',
+  GOELOE: ({ range1, range2 }) => `${range1}<=X<=${range2}`,
+  LOE: ({ range2 }) => `X<=${range2}`,
+  GOE: ({ range1 }) => `${range1}<=X`,
+  GTLT: ({ range1, range2 }) => `${range1}<X<${range2}`,
+  LT: ({ range2 }) => `X<${range2}`,
+  GT: ({ range1 }) => `${range1}<X`,
+  GOEORLOE: ({ range1, range2, orText }) => `X<=${range1} ${orText} X>=${range2}`,
+  GTORLT: ({ range1, range2, orText }) => `X<${range1} ${orText} X>${range2}`,
 };
 
 const noticeId = ref('');

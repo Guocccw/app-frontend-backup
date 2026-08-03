@@ -21,6 +21,7 @@
   "quality.matchNoticeRatio": "比例(%)",
   "quality.matchNoticeQualityItem": "品质项目",
   "quality.matchNoticeRange": "指标范围",
+  "quality.matchNoticeRangeOr": "或",
   "quality.matchNoticeReceive": "接收",
   "quality.matchNoticeReceiveConfirm": "确认接收该配比通知吗？",
   "quality.matchNoticeReceiveSuccess": "接收成功",

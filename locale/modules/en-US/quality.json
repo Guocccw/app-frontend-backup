@@ -21,6 +21,7 @@
   "quality.matchNoticeRatio": "Ratio (%)",
   "quality.matchNoticeQualityItem": "Quality item",
   "quality.matchNoticeRange": "Target range",
+  "quality.matchNoticeRangeOr": "or",
   "quality.matchNoticeReceive": "Receive",
   "quality.matchNoticeReceiveConfirm": "Confirm receipt of this mix notice?",
   "quality.matchNoticeReceiveSuccess": "Received successfully",
