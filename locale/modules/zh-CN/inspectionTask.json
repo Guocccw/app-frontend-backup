@@ -8,6 +8,7 @@
   "inspectionTask.measureBluetoothUnavailable": "蓝牙测温不可用",
   "inspectionTask.measureThermalUnavailable": "热成像测温不可用",
   "inspectionTask.measureVibrationUnavailable": "测振不可用",
+  "inspectionTask.measurePluginUnavailable": "测温测振插件未就绪，请使用包含 Imom-AppFunction 的自定义基座后重试",
   "inspectionTask.tabPending": "待巡检",
   "inspectionTask.tabDoneToday": "近一日已检",
   "inspectionTask.tabMissedToday": "近一日漏检",

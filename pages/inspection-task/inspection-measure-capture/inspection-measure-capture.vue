@@ -44,14 +44,19 @@
         </view>
       </view>
     </view>
+
+    <!-- App.vue 全局弹窗在真机基座常挂不上，页内显式挂载才能显示采集失败提示 -->
+    <custom-global-modal />
   </view>
 </template>
 
 <script setup>
-
 import { INSPECTION_TASK_THEME } from '../utils/inspection-task-theme.js';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
+import { showNoticeModal } from '@/utils/modal.js';
+import { isAppFunctionPluginReady } from '../utils/app-function-bridge.js';
 import {
   applyMeasureValue,
   applyVibrationMeasureResult,
@@ -134,7 +139,18 @@ function getMeasureMessages() {
     bluetoothUnavailable: t('inspectionTask.measureBluetoothUnavailable'),
     thermalUnavailable: t('inspectionTask.measureThermalUnavailable'),
     vibrationUnavailable: t('inspectionTask.measureVibrationUnavailable'),
+    pluginUnavailable: t('inspectionTask.measurePluginUnavailable'),
+    waveformEmpty: t('inspectionTask.waveformEmptyData'),
   };
+}
+
+/** 等 hideLoading 后再弹提示，避免真机上 loading 盖掉 notice */
+function notifyAfterLoading(title) {
+  const text = String(title || '').trim();
+  if (!text) return;
+  setTimeout(() => {
+    showNoticeModal({ title: text, icon: 'none' });
+  }, 80);
 }
 
 function finishWithResult(result = {}) {
@@ -156,11 +172,19 @@ async function handleMainCapture() {
   const messages = getMeasureMessages();
   capturing.value = true;
   uni.showLoading({ title: t('common.loading'), mask: true });
+  let failMessage = '';
   try {
+    // 基座未打入原生插件时立刻提示，避免 loading 一闪无反馈
+    if (!isAppFunctionPluginReady()) {
+      failMessage = messages.pluginUnavailable;
+      return;
+    }
     if (isTemperatureItem(item)) {
       const value = await readBluetoothTemperature(item);
-      if (!applyMeasureValue(item, value, messages.bluetoothUnavailable)) {
+      // 空 message：由本页在 hideLoading 后再提示，避免被 loading 盖住
+      if (!applyMeasureValue(item, value, '')) {
         draftItem.value = item;
+        failMessage = messages.bluetoothUnavailable;
         return;
       }
       draftItem.value = item;
@@ -169,14 +193,9 @@ async function handleMainCapture() {
     }
     if (isVibrationItem(item)) {
       const result = await readVibrationValue(item);
-      if (
-        !applyVibrationMeasureResult(
-          item,
-          result,
-          messages.vibrationUnavailable
-        )
-      ) {
+      if (!applyVibrationMeasureResult(item, result, '')) {
         draftItem.value = item;
+        failMessage = messages.vibrationUnavailable;
         return;
       }
       draftItem.value = item;
@@ -185,6 +204,9 @@ async function handleMainCapture() {
   } finally {
     capturing.value = false;
     uni.hideLoading();
+    if (failMessage) {
+      notifyAfterLoading(failMessage);
+    }
   }
 }
 
@@ -194,12 +216,18 @@ async function handleSecondaryCapture() {
   const messages = getMeasureMessages();
   capturing.value = true;
   uni.showLoading({ title: t('common.loading'), mask: true });
+  let failMessage = '';
   try {
     if (isTemperatureItem(item)) {
+      if (!isAppFunctionPluginReady()) {
+        failMessage = messages.pluginUnavailable;
+        return;
+      }
       // 热成像测温（无 S60 时按钮不展示）
       const value = await readThermalTemperature(item);
-      if (!applyMeasureValue(item, value, messages.thermalUnavailable)) {
+      if (!applyMeasureValue(item, value, '')) {
         draftItem.value = item;
+        failMessage = messages.thermalUnavailable;
         return;
       }
       draftItem.value = item;
@@ -207,27 +235,31 @@ async function handleSecondaryCapture() {
       return;
     }
     if (isVibrationItem(item)) {
-      if (!item.vibra) {
-        const result = await readVibrationValue(item);
-        if (
-          !applyVibrationMeasureResult(
-            item,
-            result,
-            messages.vibrationUnavailable
-          )
-        ) {
-          draftItem.value = item;
-          return;
-        }
-        draftItem.value = item;
-        finishWithResult({ item, openWaveform: false });
+      // 已有波形数据：直接回详情并打开频谱；否则先采集
+      if (item.vibra) {
+        finishWithResult({ item, openWaveform: true });
         return;
       }
+      if (!isAppFunctionPluginReady()) {
+        failMessage = messages.pluginUnavailable;
+        return;
+      }
+      const result = await readVibrationValue(item);
+      if (!applyVibrationMeasureResult(item, result, '')) {
+        draftItem.value = item;
+        failMessage = messages.vibrationUnavailable;
+        return;
+      }
+      draftItem.value = item;
+      // 采集成功后直接进波形（对齐用户点「查看波形频谱」的预期）
       finishWithResult({ item, openWaveform: true });
     }
   } finally {
     capturing.value = false;
     uni.hideLoading();
+    if (failMessage) {
+      notifyAfterLoading(failMessage);
+    }
   }
 }
 

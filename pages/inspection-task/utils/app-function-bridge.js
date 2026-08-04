@@ -52,6 +52,16 @@ function resolvePluginMethod(plugin) {
   return null;
 }
 
+/** 自定义基座是否已打入 Imom-AppFunction（测温/测振/热成像） */
+export function isAppFunctionPluginReady() {
+  // #ifndef APP-PLUS
+  return false;
+  // #endif
+  // #ifdef APP-PLUS
+  return !!resolvePluginMethod(getNativePlugin());
+  // #endif
+}
+
 /**
  * @param {{ type: string, from?: string }} param 与归档 option.param 一致
  * @returns {Promise<string|null>} 原生回调字符串；取消/失败返回 null；quick 无连接可返回 ''

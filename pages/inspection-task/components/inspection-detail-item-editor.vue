@@ -23,7 +23,7 @@
         </view>
 
         <view
-          v-else-if="isSelectItem"
+          v-else-if="isSelect"
           class="id-item-value-wrap"
           hover-class="id-item-value-wrap--hover"
           :hover-stay-time="100"
@@ -40,7 +40,7 @@
         </view>
 
         <view
-          v-else-if="isOpcItem"
+          v-else-if="isOpc"
           class="id-item-value-wrap id-item-value-wrap--opc"
           hover-class="id-item-value-wrap--hover"
           :hover-stay-time="100"
@@ -56,7 +56,7 @@
           />
         </view>
 
-        <view v-else-if="isMeasureItem" class="id-readonly-wrap">
+        <view v-else-if="isMeasure" class="id-readonly-wrap">
           <view
             class="id-readonly-input"
             hover-class="id-readonly-input--hover"
@@ -79,9 +79,9 @@
         </view>
 
         <input
-          v-else-if="isInputItem"
+          v-else-if="isInput"
           class="id-item-input"
-          :type="isNumberInput ? 'digit' : 'text'"
+          :type="isDigitInput ? 'digit' : 'text'"
           :value="item.patrolValue || ''"
           :placeholder="$t('inspectionTask.detailInputPlaceholder')"
           placeholder-class="id-item-input-placeholder"
@@ -262,6 +262,14 @@ const emit = defineEmits([
 const itemTitle = computed(() => getItemTitle(props.item));
 const localPhotos = computed(() => props.item.localPhotos || []);
 const isBinarySelect = computed(() => isBinarySelectItem(props.item));
+/** 模板里不能直接写 isSelectItem：函数引用恒为真，会把 INPUT/测温全误判成选择项 */
+const isSelect = computed(
+  () => isSelectItem(props.item) && !isBinarySelect.value
+);
+const isOpc = computed(() => isOpcItem(props.item));
+const isMeasure = computed(() => isMeasureItem(props.item));
+const isInput = computed(() => isInputItem(props.item));
+const isDigitInput = computed(() => isNumberInput(props.item));
 // 开关打开 = 异常（对齐归档 active-color 红色）
 const isBinaryAbnormal = computed(() => isAbnormalItem(props.item));
 const binaryStatusText = computed(() => {
@@ -269,14 +277,14 @@ const binaryStatusText = computed(() => {
   return getDecideText(decide) || t('common.normal');
 });
 const showActionButton = computed(() => {
-  if (isOpcItem(props.item)) return true;
+  if (isOpc.value) return true;
   return (
     (isTemperatureItem(props.item) && props.isS60) ||
     isVibrationItem(props.item)
   );
 });
 const actionButtonText = computed(() => {
-  if (isOpcItem(props.item)) return t('inspectionTask.detailRefreshOpc');
+  if (isOpc.value) return t('inspectionTask.detailRefreshOpc');
   if (isTemperatureItem(props.item) && props.isS60) {
     return t('inspectionTask.detailThermalAction');
   }
@@ -315,13 +323,13 @@ function onBinarySwitchChange() {
 }
 
 function handleReadonlyTap() {
-  if (isMeasureItem(props.item)) {
+  if (isMeasure.value) {
     emit('measure-main', props.item);
   }
 }
 
 function handleActionTap() {
-  if (isOpcItem(props.item)) {
+  if (isOpc.value) {
     emit('fetch-opc', props.item);
     return;
   }

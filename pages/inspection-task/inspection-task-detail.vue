@@ -155,6 +155,9 @@
       @close="closeVoicePopup"
       @confirm="onVoicePopupConfirm"
     />
+
+    <!-- App.vue 全局弹窗在真机基座常挂不上，页内显式挂载才能显示提交校验提示 -->
+    <custom-global-modal />
   </view>
 </template>
 
@@ -162,6 +165,7 @@
 import { INSPECTION_TASK_THEME } from './utils/inspection-task-theme.js';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CustomGlobalModal from '@/components/custom-global-modal/custom-global-modal.vue';
 import InspectionDetailWarnBanner from './components/inspection-detail-warn-banner.vue';
 import InspectionDetailWarnPopup from './components/inspection-detail-warn-popup.vue';
 import InspectionDetailEquipmentPanel from './components/inspection-detail-equipment-panel.vue';

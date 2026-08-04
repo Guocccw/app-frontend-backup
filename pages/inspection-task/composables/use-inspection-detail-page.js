@@ -885,12 +885,19 @@ export function useInspectionDetailPage() {
   }
 
   async function submitPatrol() {
-    if (submitting.value || !equipmentView.value?.id) return;
+    if (submitting.value) return;
+    if (!equipmentView.value?.id) {
+      showNoticeModal({
+        title: t('inspectionTask.missingEquipmentCode'),
+        icon: 'none',
+      });
+      return;
+    }
     submitting.value = true;
     const submittedKeys = getTaskDraftKeys(rawTaskList.value);
     uni.showLoading({ title: t('common.submitting'), mask: true });
     try {
-      const { okNum, failedTasks } = await submitPatrolTaskList(
+      const { okNum, failedTasks, errorMessages } = await submitPatrolTaskList(
         rawTaskList.value,
         equipmentView.value.id,
         (key, params) => interpolateI18nMessage(t, key, params)
@@ -914,11 +921,15 @@ export function useInspectionDetailPage() {
         if (okNum > 0) {
           markInspectionTaskListNeedRefresh();
         }
+        // 对齐归档 Toast：有具体校验原因优先展示（如未填项/缺隐患照片）
+        const firstError = (errorMessages || []).find(msg => !!String(msg || '').trim());
         showNoticeModal({
-          title: formatInspectionSubmitToast(t, {
-            okNum,
-            failNum: failedTasks.length,
-          }),
+          title:
+            firstError ||
+            formatInspectionSubmitToast(t, {
+              okNum,
+              failNum: failedTasks.length,
+            }),
           icon: 'none',
           duration: 3000,
         });

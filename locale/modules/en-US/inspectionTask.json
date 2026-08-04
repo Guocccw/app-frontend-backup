@@ -8,6 +8,7 @@
   "inspectionTask.measureBluetoothUnavailable": "Bluetooth thermometer unavailable",
   "inspectionTask.measureThermalUnavailable": "Thermal camera unavailable",
   "inspectionTask.measureVibrationUnavailable": "Vibration capture unavailable",
+  "inspectionTask.measurePluginUnavailable": "Measure plugin is not ready. Rebuild a custom debug base that includes Imom-AppFunction and try again",
   "inspectionTask.tabPending": "To inspect",
   "inspectionTask.tabDoneToday": "Inspected (24h)",
   "inspectionTask.tabMissedToday": "Missed (24h)",
