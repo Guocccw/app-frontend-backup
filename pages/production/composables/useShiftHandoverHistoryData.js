@@ -49,6 +49,7 @@ const normalizeTree = node => {
     id: node.id,
     name: node.name,
     type: node.type || node.data?.type || 'AREA',
+    levelCode: node.levelCode || node.data?.levelCode || '',
     data: node.data || {},
     root: Boolean(node.root),
     children: Array.isArray(node.children) ? node.children.map(normalizeTree).filter(Boolean) : [],
@@ -133,6 +134,8 @@ export const useShiftHandoverHistoryData = () => {
   const indicatorGroups = ref([]);
   const countSummary = ref({ defectNum: 0, manuNum: 0, stopNum: 0, sceneNum: 0 });
   const planQuota = ref({});
+  const productionTeams = ref([]);
+  const productionRecordTypes = ref([]);
   const stopCountData = ref({});
   const stopTopData = ref({});
   const hasShownOnce = ref(false);
@@ -375,13 +378,11 @@ export const useShiftHandoverHistoryData = () => {
     }));
   };
 
-  const buildStatsFromEntries = entries => {
+  const buildStatsFromEntries = (entries, emptyEntries = []) => {
     const filtered = entries
       .filter(([name, value]) => name && name !== t('common.notFilled') && Number.isFinite(Number(value)) && Number(value) > 0)
       .slice(0, 5);
-    const source = filtered.length
-      ? filtered
-      : [[t('system.shiftHandoverShiftA'), 0], [t('system.shiftHandoverShiftB'), 0], [t('system.shiftHandoverShiftC'), 0]];
+    const source = filtered.length ? filtered : emptyEntries.slice(0, 5);
     const total = source.reduce((sum, [, value]) => sum + getNumericValue(value), 0);
     return source.map(([name, value], index) => {
       const numericValue = getNumericValue(value);
@@ -394,22 +395,136 @@ export const useShiftHandoverHistoryData = () => {
     });
   };
 
-  const getQuotaName = item => valueOrFallback(
-    item?.name, item?.shiftName, item?.teamName, item?.typeName, item?.logTypeName, item?.shiftDisplayKpiName
+  /** planThingsQuota 的 tableKeep/tableAnomaly 行数据包在 data 中。 */
+  const getQuotaData = item => (
+    item?.data && typeof item.data === 'object' && !Array.isArray(item.data) ? item.data : item
   );
 
-  const getQuotaValue = item => getNumericValue(
-    item?.value ?? item?.count ?? item?.num ?? item?.size ?? item?.manufacturingLogSize ?? item?.manufacturingLogAnomalySize
-  );
+  const getQuotaName = item => {
+    const data = getQuotaData(item);
+    return valueOrFallback(
+      data?.name,
+      data?.shiftName,
+      data?.teamName,
+      data?.typeName,
+      data?.logTypeName,
+      data?.shiftRecordTypes?.name,
+      data?.shiftRecordTypeDTO?.name,
+      typeof data?.shiftRecordTypes === 'object' ? '' : data?.shiftRecordTypes,
+      data?.shiftDisplayKpiName,
+      item?.name,
+      item?.shiftName,
+      item?.teamName,
+      item?.typeName,
+      item?.logTypeName,
+      item?.shiftDisplayKpiName
+    );
+  };
 
-  const buildStatsFromQuota = (value, fallbackName) => {
+  const getQuotaValue = item => getNumericValue(getQuotaData(item)?.value);
+
+  const normalizeGroupDefinitions = value => (Array.isArray(value) ? value : [])
+    .map(item => {
+      const accountKeys = (Array.isArray(item?.accounts) ? item.accounts : [])
+        .flatMap(accountItem => {
+          const account = accountItem?.account || accountItem || {};
+          return [
+            account?.id,
+            account?.uuid,
+            account?.personName,
+            account?.name,
+            account?.loginName,
+            account?.accountName,
+          ];
+        });
+      const id = String(item?.id ?? '').trim();
+      const uuid = String(item?.uuid ?? '').trim();
+      const code = String(item?.code ?? '').trim();
+      const name = String(item?.name ?? '').trim();
+      return {
+        id,
+        uuid,
+        code,
+        name,
+        aliases: [...new Set([id, uuid, code, name, ...accountKeys]
+          .map(key => String(key ?? '').trim())
+          .filter(Boolean))],
+      };
+    })
+    .filter(item => item.name);
+
+  const getQuotaGroupKeys = item => {
+    const data = getQuotaData(item);
+    return [
+      data?.id,
+      data?.uuid,
+      data?.code,
+      data?.teamId,
+      data?.teamUuid,
+      data?.teamCode,
+      data?.shiftId,
+      data?.shiftCode,
+      data?.shiftRecordTypeId,
+      data?.recordTypeId,
+      data?.name,
+      data?.shiftName,
+      data?.teamName,
+      data?.typeName,
+      data?.logTypeName,
+      typeof data?.shiftRecordTypes === 'object' ? '' : data?.shiftRecordTypes,
+      data?.shiftRecordTypes?.id,
+      data?.shiftRecordTypes?.code,
+      data?.shiftRecordTypes?.name,
+      data?.shiftRecordTypeDTO?.id,
+      data?.shiftRecordTypeDTO?.code,
+      data?.shiftRecordTypeDTO?.name,
+      data?.insertMan?.id,
+      data?.insertMan?.personName,
+      data?.account?.id,
+      data?.account?.personName,
+      item?.id,
+      item?.uuid,
+      item?.code,
+      item?.teamId,
+      item?.shiftRecordTypeId,
+      item?.name,
+    ]
+      .map(key => String(key ?? '').trim())
+      .filter(Boolean);
+  };
+
+  /** 统计接口只提供数值，班级/记事类型名称以各自的业务接口为准。 */
+  const resolveQuotaGroupName = (item, index, definitions, fallbackName) => {
+    const quotaKeys = new Set(getQuotaGroupKeys(item));
+    const matched = definitions.find(definition => definition.aliases.some(key => quotaKeys.has(key)));
+    return matched?.name
+      || definitions[index]?.name
+      || getQuotaName(item)
+      || fallbackName;
+  };
+
+  const buildStatsFromQuota = (value, fallbackName, definitions = []) => {
+    const emptyEntries = definitions.map(item => [item.name, 0]);
+    const buildGroupedStats = entries => {
+      const groupedEntries = new Map();
+      entries.forEach(([name, count]) => {
+        groupedEntries.set(name, (groupedEntries.get(name) || 0) + getNumericValue(count));
+      });
+      return buildStatsFromEntries([...groupedEntries.entries()], emptyEntries);
+    };
     if (Array.isArray(value)) {
-      return buildStatsFromEntries(value.map(item => [getQuotaName(item) || fallbackName, getQuotaValue(item)]));
+      return buildGroupedStats(value.map((item, index) => [
+        resolveQuotaGroupName(item, index, definitions, fallbackName),
+        getQuotaValue(item),
+      ]));
     }
     if (value && typeof value === 'object') {
-      return buildStatsFromEntries(Object.entries(value));
+      return buildGroupedStats(Object.entries(value).map(([name, item], index) => [
+        resolveQuotaGroupName({ name, value: item }, index, definitions, fallbackName),
+        getNumericValue(item),
+      ]));
     }
-    return buildStatsFromEntries([]);
+    return buildStatsFromEntries([], emptyEntries);
   };
 
   const buildStopReasonStats = data => {
@@ -506,8 +621,16 @@ export const useShiftHandoverHistoryData = () => {
 
   // ─── 统计 computed ───
 
-  const shiftTeamStats = computed(() => buildStatsFromQuota(planQuota.value.tableKeep, t('system.shiftHandoverStatNormalRecord')));
-  const shiftTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tablekeepType, t('system.shiftHandoverStatNormalType')));
+  const shiftTeamStats = computed(() => buildStatsFromQuota(
+    planQuota.value.tableKeep,
+    t('system.shiftHandoverStatNormalRecord'),
+    productionTeams.value,
+  ));
+  const shiftTypeStats = computed(() => buildStatsFromQuota(
+    planQuota.value.tablekeepType,
+    t('system.shiftHandoverStatNormalType'),
+    productionRecordTypes.value,
+  ));
   const abnormalTeamStats = computed(() => buildStatsFromQuota(planQuota.value.tableAnomaly, t('system.shiftHandoverStatAbnormalRecord')));
   const abnormalTypeStats = computed(() => buildStatsFromQuota(planQuota.value.tableAnomalyType, t('system.shiftHandoverStatAbnormalType')));
   const stopReasonStats = computed(() => buildStopReasonStats(stopCountData.value));
@@ -542,6 +665,43 @@ export const useShiftHandoverHistoryData = () => {
     nodeId: selectedNodeId.value,
     nodeType: selectedNodeType.value || 'AREA',
   });
+
+  const getSelectedAreaLevelCode = () => {
+    const area = selectedAreaNode.value || {};
+    return String(
+      area.levelCode
+      || area.data?.levelCode
+      || area.area?.levelCode
+      || area.data?.area?.levelCode
+      || ''
+    ).trim();
+  };
+
+  const buildProductionTeamParams = () => {
+    const children = [
+      { property: 'orgId', value: [String(orgId.value)], operator: 'EQ', connect: 'SINGLE', children: null },
+      { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+    ];
+    const levelCode = getSelectedAreaLevelCode();
+    if (levelCode) {
+      children.push({
+        property: 'area.levelCode',
+        value: [levelCode],
+        operator: 'STARTS_WITH',
+        connect: 'SINGLE',
+        children: null,
+      });
+    }
+    return {
+      page: {
+        orders: [{ property: 'id', direction: 'ASC' }],
+        page: 0,
+        size: 10,
+      },
+      condition: { connect: 'AND', children },
+      addition: null,
+    };
+  };
 
   // ─── 业务函数 ───
 
@@ -595,11 +755,19 @@ export const useShiftHandoverHistoryData = () => {
     loading.value = true;
     try {
       const statParams = buildStatParams();
-      const [countRes, quotaRes, stopCountRes, stopTopRes] = await Promise.all([
+      const [countRes, quotaRes, stopCountRes, stopTopRes, teamRes, recordTypeRes] = await Promise.all([
         uni.$API.shiftHandover.getHandoverCountNum(statParams),
         uni.$API.shiftHandover.getPlanThingsQuota(statParams),
         uni.$API.shiftHandover.getStopCount(statParams),
         uni.$API.shiftHandover.getStopTop(statParams),
+        uni.$API.shiftHandover.getProductionTeams(buildProductionTeamParams()).catch(error => {
+          console.warn('[统计与历史] 加载生产记事班级失败，使用统计接口名称兜底:', error);
+          return null;
+        }),
+        uni.$API.shiftHandover.getShiftRecordTypes(selectedNodeId.value).catch(error => {
+          console.warn('[统计与历史] 加载生产记事类型失败，使用统计接口名称兜底:', error);
+          return null;
+        }),
       ]);
       countSummary.value = {
         defectNum: getNumericValue(countRes?.data?.defectNum),
@@ -608,6 +776,8 @@ export const useShiftHandoverHistoryData = () => {
         sceneNum: getNumericValue(countRes?.data?.sceneNum),
       };
       planQuota.value = quotaRes?.data || {};
+      productionTeams.value = normalizeGroupDefinitions(teamRes?.data);
+      productionRecordTypes.value = normalizeGroupDefinitions(recordTypeRes?.data);
       stopCountData.value = stopCountRes?.data || {};
       stopTopData.value = stopTopRes?.data || {};
       indicatorGroups.value = normalizeIndicators(planQuota.value);

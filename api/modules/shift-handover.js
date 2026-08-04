@@ -75,6 +75,15 @@ export const getPlanThingsQuota = async params => {
 };
 
 /**
+ * 获取生产记事班级列表
+ * @param {Object} params - 分页及组织/区域查询条件
+ * @returns {Promise}
+ */
+export const getProductionTeams = async params => {
+  return await POST('/leapower-user/w/teams', params);
+};
+
+/**
  * 获取停机统计
  * @param {Object} params - 查询参数
  * @returns {Promise}

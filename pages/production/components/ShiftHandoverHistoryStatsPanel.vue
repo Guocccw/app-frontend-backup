@@ -179,9 +179,8 @@ defineProps({
 
 .summary-label {
   display: block;
-  padding-right: calc(
-    #{$shiftHistoryOverviewIconSize} + #{$shiftHistorySpaceSm}
-  );
+  /* 图标固定在卡片右下角，标题无需提前预留右侧宽度，避免文案过早换行。 */
+  padding-right: 0;
   color: $shiftHistoryTextColor;
   font-size: $shiftHistorySubTitleSize;
   line-height: $shiftHistorySubTitleLineHeight;
