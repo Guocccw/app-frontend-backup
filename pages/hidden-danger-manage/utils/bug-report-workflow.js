@@ -339,6 +339,8 @@ const WORKFLOW_NAME_I18N_KEY = {
   approval: 'ehs.workflowBtnApprove',
   approve: 'ehs.workflowBtnApprove',
   reject: 'ehs.workflowBtnReject',
+  // 后端退回按钮 operateName 常为 Return
+  return: 'ehs.workflowBtnReject',
   transfer: 'ehs.workflowBtnTransfer',
   revoke: 'ehs.workflowBtnRevoke',
   withdraw: 'ehs.workflowBtnRevoke',
@@ -359,6 +361,7 @@ const WORKFLOW_VAL_I18N_KEY = {
  * 工作流按钮展示文案：优先保留后端中文名，英文 operateName 映射为 i18n
  */
 export const resolveWorkflowButtonLabel = (button, t) => {
+  const translate = typeof t === 'function' ? t : $t;
   const name = String(button?.operateName || '').trim();
   const val = String(button?.operateVal || '')
     .trim()
@@ -370,13 +373,13 @@ export const resolveWorkflowButtonLabel = (button, t) => {
 
   const normalizedName = name.toLowerCase().replace(/\s+/g, '');
   const nameKey = WORKFLOW_NAME_I18N_KEY[normalizedName];
-  if (nameKey && typeof t === 'function') {
-    return $t(nameKey);
+  if (nameKey) {
+    return translate(nameKey);
   }
 
   const valKey = WORKFLOW_VAL_I18N_KEY[val];
-  if (valKey && typeof t === 'function') {
-    return $t(valKey);
+  if (valKey) {
+    return translate(valKey);
   }
 
   return name;

@@ -9,6 +9,7 @@ import {
   fetchBugReportWorkflow,
   getWorkflowButtons,
   isPrimaryWorkflowButton,
+  resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
 import {
   createHiddenDangerProcessingTabs,
@@ -54,7 +55,7 @@ export function useHiddenDangerProcessingPage() {
 
   const rejectPopupTitle = computed(
     () =>
-      pendingAction.value?.operateName || t('ehs.infoGoBack')
+      resolveWorkflowButtonLabel(pendingAction.value, t) || t('ehs.infoGoBack')
   );
 
   const markListNeedRefresh = () => {
@@ -103,7 +104,7 @@ export function useHiddenDangerProcessingPage() {
       try {
         await submitWorkflow({ button });
         finishWorkflowSuccess(
-          button.operateName || t('common.submitSuccess')
+          resolveWorkflowButtonLabel(button, t) || t('common.submitSuccess')
         );
       } catch (err) {
         showNoticeModal({
@@ -148,7 +149,9 @@ export function useHiddenDangerProcessingPage() {
         comment: rejectComment.value,
       });
       rejectPopupShow.value = false;
-      finishWorkflowSuccess(pendingAction.value.operateName);
+      finishWorkflowSuccess(
+        resolveWorkflowButtonLabel(pendingAction.value, t)
+      );
     } catch (err) {
       showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
@@ -178,7 +181,8 @@ export function useHiddenDangerProcessingPage() {
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        pendingAction.value.operateName || t('ehs.infoTransferSuccess')
+        resolveWorkflowButtonLabel(pendingAction.value, t) ||
+          t('ehs.infoTransferSuccess')
       );
     } catch (err) {
       showNoticeModal({

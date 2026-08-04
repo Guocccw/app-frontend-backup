@@ -15,6 +15,7 @@ import {
   getWorkflowButtons,
   isPrimaryWorkflowButton,
   isWithdrawWorkflowButton,
+  resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
 import {
   buildDetailSections,
@@ -84,7 +85,7 @@ export function useHiddenDangerInfoPage() {
       return t('ehs.infoGoBack');
     }
     return (
-      pendingAction.value?.operateName || t('ehs.infoGoBack')
+      resolveWorkflowButtonLabel(pendingAction.value, t) || t('ehs.infoGoBack')
     );
   });
 
@@ -194,7 +195,7 @@ export function useHiddenDangerInfoPage() {
       try {
         await submitWorkflow({ button });
         finishWorkflowSuccess(
-          button.operateName || t('common.submitSuccess')
+          resolveWorkflowButtonLabel(button, t) || t('common.submitSuccess')
         );
       } catch (err) {
         showNoticeModal({
@@ -292,7 +293,9 @@ export function useHiddenDangerInfoPage() {
         comment: rejectComment.value,
       });
       rejectPopupShow.value = false;
-      finishWorkflowSuccess(pendingAction.value.operateName);
+      finishWorkflowSuccess(
+        resolveWorkflowButtonLabel(pendingAction.value, t)
+      );
     } catch (err) {
       showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
@@ -322,7 +325,8 @@ export function useHiddenDangerInfoPage() {
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        pendingAction.value.operateName || t('ehs.infoTransferSuccess')
+        resolveWorkflowButtonLabel(pendingAction.value, t) ||
+          t('ehs.infoTransferSuccess')
       );
     } catch (err) {
       showNoticeModal({

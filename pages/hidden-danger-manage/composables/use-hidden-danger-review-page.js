@@ -18,6 +18,7 @@ import {
   shouldOfferImmediateDispatchAfterAudit,
   toastBugReportRequestError,
   validateAuditPayload,
+  resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
 import {
   PROCESSING_APPROVE_OPERATE_VALS,
@@ -92,7 +93,9 @@ export function useHiddenDangerReviewPage() {
     if (isGoBackAction.value) {
       return t('ehs.infoGoBack');
     }
-    return pendingAction.value?.operateName || t('ehs.infoGoBack');
+    return (
+      resolveWorkflowButtonLabel(pendingAction.value, t) || t('ehs.infoGoBack')
+    );
   });
 
   const rejectPopupPlaceholder = computed(() =>
@@ -348,7 +351,9 @@ export function useHiddenDangerReviewPage() {
         comment: rejectComment.value,
       });
       rejectPopupShow.value = false;
-      finishWorkflowSuccess(pendingAction.value.operateName);
+      finishWorkflowSuccess(
+        resolveWorkflowButtonLabel(pendingAction.value, t)
+      );
     } catch (err) {
       showNoticeModal({
         title: err?.message || t('ehs.infoGoBackFailed'),
@@ -378,7 +383,8 @@ export function useHiddenDangerReviewPage() {
         handlers: [{ userIds: [user.id] }],
       });
       finishWorkflowSuccess(
-        pendingAction.value.operateName || t('ehs.infoTransferSuccess')
+        resolveWorkflowButtonLabel(pendingAction.value, t) ||
+          t('ehs.infoTransferSuccess')
       );
     } catch (err) {
       showNoticeModal({
