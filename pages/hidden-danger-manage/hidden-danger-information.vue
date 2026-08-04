@@ -176,10 +176,10 @@ export default {
 
 @import './utils/hidden-danger-info-shared.scss';
 
-/* 低版本安卓：u-popup 默认 flex:1 会挤占主内容区 */
+/* 仅折叠页面流式占位；勿命中弹层内 .u-picker，否则选择器高度为 0 */
 :deep(.u-popup),
 :deep(.u-datetime-picker),
-:deep(.u-picker) {
+:deep(.u-picker-wraper) {
   flex: none !important;
   height: 0;
   overflow: visible;

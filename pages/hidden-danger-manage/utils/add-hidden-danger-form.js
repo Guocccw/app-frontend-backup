@@ -229,7 +229,10 @@ export function consumeHiddenDangerEquipmentSelection(storageKey) {
   return { item, label };
 }
 
-/** 扫码查设备：与维修详情页 buildEquipmentScanParams 一致 */
+/**
+ * 扫码/关键字查设备（childEquipmentsOfTreeNode）
+ * 条件结构对齐选择设备页：OR(code/name) + value 必须为数组；旧实现 connect/value 错误会导致扫 code 也查不到
+ */
 export function buildEquipmentScanParams(orgId, keyword) {
   const children = [
     {
@@ -252,19 +255,20 @@ export function buildEquipmentScanParams(orgId, keyword) {
     children.push({
       property: null,
       value: null,
-      operator: 'LIKE',
-      connect: 'SINGLE',
+      type: null,
+      operator: null,
+      connect: 'OR',
       children: [
         {
-          property: 'name',
-          value: kw,
+          property: 'code',
+          value: [kw],
           operator: 'LIKE',
           connect: 'SINGLE',
           children: null,
         },
         {
-          property: 'code',
-          value: kw,
+          property: 'name',
+          value: [kw],
           operator: 'LIKE',
           connect: 'SINGLE',
           children: null,

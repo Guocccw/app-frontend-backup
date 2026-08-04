@@ -14,7 +14,6 @@ import {
   HIDDEN_DANGER_EQUIPMENT_SELECTION_KEY,
 } from '../utils/add-hidden-danger-constants.js';
 import {
-  buildEquipmentScanParams,
   consumeHiddenDangerEquipmentSelection,
   createEmptyAddHiddenDangerForm,
   createSpecialtyOptions,
@@ -141,13 +140,20 @@ export function useAddHiddenDangerForm(orgId) {
     uni.scanCode({
       scanType: ['qrCode'],
       success: async res => {
+        // 二维码原文即查询关键字：优先按设备编号 code，接口同时支持 RFID（与「扫一扫」一致）
+        const code = String(res?.result || '').trim();
+        if (!code) {
+          uni.showToast({
+            title: t('ehs.addScanEquipmentNotFound'),
+            icon: 'none',
+          });
+          return;
+        }
         try {
-          const data = await API.shiftHandover.getChildEquipmentsOfTreeNode(
-            buildEquipmentScanParams(orgId.value, res.result)
-          );
-          const rows = Array.isArray(data?.data) ? data.data : [];
-          if (rows.length > 0) {
-            const eq = rows[0];
+          const apiRes = await API.repair.queryEquipmentByCodeOrRfid({ code });
+          const payload = apiRes?.data ?? apiRes;
+          const eq = Array.isArray(payload) ? payload[0] : payload;
+          if (eq?.id) {
             // 扫码与手动选择统一为「[编号] 名称」
             applyEquipmentSelection(eq, formatEquipmentLabel(eq));
             return;

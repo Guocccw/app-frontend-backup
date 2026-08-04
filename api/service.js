@@ -76,6 +76,34 @@ function rejectUnauthorized(reject, payload) {
   reject(payload || new Error(getCodeMessage(401)));
 }
 
+/** uni.request / uploadFile fail：断网、超时等与业务 HTTP 失败区分 */
+function isNetworkRequestFail(err) {
+  const msg = String(err?.errMsg || err?.message || err || '').toLowerCase();
+  if (!msg) {
+    return false;
+  }
+  return (
+    msg.includes('request:fail') ||
+    msg.includes('upload:fail') ||
+    msg.includes('timeout') ||
+    msg.includes('network') ||
+    msg.includes('net::') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('abort')
+  );
+}
+
+function toastRequestFail(err) {
+  uni.showToast({
+    title: isNetworkRequestFail(err)
+      ? $t('common.apiNetworkException')
+      : $t('common.apiRequestException'),
+    icon: 'none',
+    duration: 3000,
+  });
+}
+
 /**
  * 获取请求的基础 URL
  *
@@ -272,11 +300,7 @@ export function fetch(options) {
       },
       fail: err => {
         console.log(BASE_URL + options.url);
-        uni.showToast({
-          title: $t('common.apiRequestException'),
-          icon: 'none',
-          duration: 3000,
-        });
+        toastRequestFail(err);
         console.log('[Request] request failed', err);
         reject(err);
       },
@@ -370,20 +394,12 @@ export function uploadFile(options) {
             reject(new Error(message || 'Error'));
           }
         } else {
-          uni.showToast({
-            title: $t('common.apiRequestException'),
-            icon: 'none',
-            duration: 3000,
-          });
+          toastRequestFail({ errMsg: res?.errMsg || '' });
           reject(res?.errMsg);
         }
       },
       fail: err => {
-        uni.showToast({
-          title: $t('common.apiRequestException'),
-          icon: 'none',
-          duration: 3000,
-        });
+        toastRequestFail(err);
         reject(err);
       },
     });

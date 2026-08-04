@@ -227,7 +227,13 @@ export function useRepairPendingAcceptPage() {
     };
     const res = await API.repair.submitRepairTaskCheck(checkData);
     if (res?.status !== 'success') {
-      throw new Error(res?.message || 'check failed');
+      // POST 若未 reject 而直接返回 failure，需从 errors[].errmsg 取出业务文案
+      throw new Error(
+        resolveRepairApiErrorMessage(
+          res,
+          t('repair.repairPendingAcceptFail')
+        )
+      );
     }
     return res;
   };
@@ -241,7 +247,9 @@ export function useRepairPendingAcceptPage() {
       handlers,
     });
     if (res?.status !== 'success') {
-      throw new Error(res?.message || 'workflow failed');
+      throw new Error(
+        resolveRepairApiErrorMessage(res, t('common.submitFail'))
+      );
     }
     return res;
   };
@@ -363,10 +371,14 @@ export function useRepairPendingAcceptPage() {
       );
     } catch (error) {
       console.error('[维修任务待验收] 提交失败:', error);
+      // fetch reject 时 error 为 { status, errors }，需解析 errmsg（如「该维修单已被他人验收！」）
       uni.showToast({
-        title:
-          error?.message || error?.msg || t('repair.repairPendingAcceptFail'),
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairPendingAcceptFail')
+        ),
         icon: 'none',
+        duration: 3000,
       });
     } finally {
       uni.hideLoading();
@@ -411,8 +423,9 @@ export function useRepairPendingAcceptPage() {
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);
       uni.showToast({
-        title: error?.message || t('common.submitFail'),
+        title: resolveRepairApiErrorMessage(error, t('common.submitFail')),
         icon: 'none',
+        duration: 3000,
       });
     } finally {
       uni.hideLoading();
@@ -439,8 +452,12 @@ export function useRepairPendingAcceptPage() {
     } catch (error) {
       console.error('[维修任务待验收] 转交失败:', error);
       uni.showToast({
-        title: error?.message || t('repair.repairTransferFail'),
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairTransferFail')
+        ),
         icon: 'none',
+        duration: 3000,
       });
     } finally {
       uni.hideLoading();

@@ -22,7 +22,9 @@
         "modules" : {
             "Webview-x5" : {},
             "NFC" : {},
-            "Barcode" : {}
+            "Barcode" : {},
+            "Camera" : {},
+            "Record" : {}
         },
         "nativePlugins" : {
             "Imom-AppFunction" : {
