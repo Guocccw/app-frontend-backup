@@ -530,6 +530,8 @@
   "system.shiftProductionIndicatorPreviousShift": "上班",
   "system.shiftProductionIndicatorBest30": "近30天最优",
   "system.shiftProductionIndicatorCurrent": "当前",
+  "system.shiftProductionIndicatorBack": "返回",
+  "system.shiftProductionIndicatorDragTip": "左右拖动查看完整数据",
   "system.shiftProductionIndicatorCurrentShiftPrefix": "本班",
   "system.shiftProductionIndicatorRawOutput": "本班生料台时产量",
   "system.shiftProductionIndicatorRawPower": "本班原料磨工序电耗",

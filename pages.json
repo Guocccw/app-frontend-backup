@@ -367,6 +367,14 @@
       }
     },
     {
+      "path": "pages/production/shift-production-indicator-chart",
+      "style": {
+        "navigationStyle": "custom",
+        "disableScroll": true,
+        "pageOrientation": "landscape"
+      }
+    },
+    {
       "path": "pages/production/production-panel",
       "style": {
         "navigationBarTitleText": "生产看板",

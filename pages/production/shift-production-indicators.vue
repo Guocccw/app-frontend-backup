@@ -67,31 +67,6 @@
       </view>
     </scroll-view>
 
-    <!-- App 端锁定原生横屏；H5/小程序保留竖屏视口内的旋转预览 -->
-    <view v-if="showPreview" class="chart-preview-mask" @tap="closePreview">
-      <view
-        class="chart-preview-landscape"
-        :class="{ 'chart-preview-landscape--native': isNativeLandscapePreview }"
-        @tap.stop
-      >
-        <view class="chart-preview-header">
-          <text class="chart-preview-title">{{ previewCard?.title || t('system.shiftProductionIndicatorDetail') }}</text>
-          <view class="chart-preview-close" @tap="closePreview">
-            <uni-icons type="closeempty" size="18" color="#6b7280"></uni-icons>
-          </view>
-        </view>
-
-        <view class="chart-preview-meta">
-          <text>{{ t('system.shiftProductionIndicatorCurrent') }}：{{ previewCard?.currentValue ?? '--' }}</text>
-          <text>{{ t('system.shiftProductionIndicatorPreviousShift') }}：{{ previewCard?.previousValue ?? '--' }}</text>
-          <text>{{ t('system.shiftProductionIndicatorBest30') }}：{{ previewCard?.best30Value ?? '--' }}</text>
-        </view>
-
-        <view class="chart-preview-chart">
-          <app-echart class="preview-trend-chart" :option="previewChartOption"></app-echart>
-        </view>
-      </view>
-    </view>
   </view>
   <custom-global-modal />
 </template>
@@ -99,11 +74,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { onBackPress } from '@dcloudio/uni-app';
 import AppEchart from '@/components/app-echart/app-echart.vue';
-// #ifdef APP-HARMONY
-import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
-// #endif
 const { t, te } = useI18n();
 
 // Mose 开发
@@ -112,14 +83,6 @@ const loading = ref(false);
 const errorMessage = ref('');
 const sections = ref([]);
 const pageQuery = ref({});
-const showPreview = ref(false);
-const previewSection = ref(null);
-const previewCard = ref(null);
-const previewChartOption = ref({});
-let isNativeLandscapePreview = false;
-// #ifdef APP-PLUS || APP-HARMONY
-isNativeLandscapePreview = true;
-// #endif
 
 // 工具函数
 const normalizeMetricValue = value => {
@@ -537,6 +500,7 @@ const normalizeIndicatorResponse = (data, fallbackXAxisLabels = [], unitLookup =
 };
 
 const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false, metricName = '') => {
+  const trendValues = Array.isArray(values) ? values : [];
   const numericValues = (Array.isArray(values) ? values : [])
     .map(item => normalizeMetricValue(item))
     .filter(item => typeof item === 'number' && Number.isFinite(item));
@@ -545,12 +509,52 @@ const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false,
   return {
     animation: false,
     grid: isLandscapePreview
-      ? { top: 24, right: 24, bottom: 36, left: 16 }
+      ? { top: 18, right: 24, bottom: 70, left: 16 }
       : { top: 12, right: 8, bottom: 36, left: 8 },
     tooltip: {
       trigger: 'axis',
       confine: true,
     },
+    dataZoom: isLandscapePreview && trendValues.length > 10
+      ? [
+        {
+          type: 'inside',
+          xAxisIndex: 0,
+          startValue: Math.max(0, trendValues.length - 10),
+          endValue: trendValues.length - 1,
+          filterMode: 'none',
+          zoomLock: true,
+          zoomOnMouseWheel: false,
+          moveOnMouseWheel: true,
+          moveOnMouseMove: true,
+          preventDefaultMouseMove: true,
+          throttle: 50,
+        },
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          startValue: Math.max(0, trendValues.length - 10),
+          endValue: trendValues.length - 1,
+          filterMode: 'none',
+          zoomLock: true,
+          realtime: true,
+          bottom: 6,
+          height: 24,
+          showDetail: false,
+          showDataShadow: false,
+          brushSelect: false,
+          borderColor: 'transparent',
+          backgroundColor: '#edf2f8',
+          fillerColor: 'rgba(23, 120, 253, 0.28)',
+          handleSize: 28,
+          handleStyle: {
+            color: '#1778fd',
+            borderColor: '#ffffff',
+            borderWidth: 2,
+          },
+        },
+      ]
+      : [],
     xAxis: {
       type: 'category',
       data: xAxisLabels.length ? xAxisLabels : (Array.isArray(values) ? values : []).map((_, index) => index + 1),
@@ -590,33 +594,6 @@ const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false,
   };
 };
 
-const lockPreviewLandscape = () => {
-  // #ifdef APP-PLUS
-  try {
-    plus.screen.lockOrientation('landscape-primary');
-  } catch (error) {
-    console.warn('[近两班生产指标] 横屏锁定失败:', error);
-  }
-  // #endif
-  // #ifdef APP-HARMONY
-  lockAppScreenOrientation('landscape-primary');
-  // #endif
-};
-
-const restorePortraitOrientation = () => {
-  // #ifdef APP-PLUS
-  try {
-    plus.screen.unlockOrientation();
-    plus.screen.lockOrientation('portrait-primary');
-  } catch (error) {
-    console.warn('[近两班生产指标] 竖屏恢复失败:', error);
-  }
-  // #endif
-  // #ifdef APP-HARMONY
-  lockAppScreenOrientation('portrait-primary');
-  // #endif
-};
-
 const cloneChartOption = option => JSON.parse(JSON.stringify(option || {}));
 
 const applyChartOptions = groups => groups.map(section => ({
@@ -626,19 +603,6 @@ const applyChartOptions = groups => groups.map(section => ({
     chartOption: cloneChartOption(createTrendOption(card.trend, card.xAxisLabels, false, card.title)),
   })),
 }));
-
-const refreshPreviewChartOption = (isLandscapePreview = true) => {
-  if (!previewCard.value) {
-    previewChartOption.value = {};
-    return;
-  }
-  previewChartOption.value = cloneChartOption(createTrendOption(
-    previewCard.value.trend,
-    previewCard.value.xAxisLabels || previewSection.value?.xAxisLabels || [],
-    isLandscapePreview,
-    previewCard.value.title,
-  ));
-};
 
 const loadIndicators = async () => {
   loading.value = true;
@@ -672,36 +636,39 @@ const loadIndicators = async () => {
 };
 
 const openPreview = (section, card) => {
-  previewSection.value = section || null;
-  previewCard.value = card || null;
-  showPreview.value = true;
-  lockPreviewLandscape();
-  refreshPreviewChartOption();
-};
+  const stateKey = `shift-indicator-chart-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const payload = {
+    title: card?.title || t('system.shiftProductionIndicatorDetail'),
+    currentValue: card?.currentValue ?? '--',
+    previousValue: card?.previousValue ?? '--',
+    best30Value: card?.best30Value ?? '--',
+    unit: card?.unit || '',
+    chartOption: cloneChartOption(createTrendOption(
+      card?.trend,
+      card?.xAxisLabels || section?.xAxisLabels || [],
+      true,
+      card?.title,
+    )),
+  };
 
-const closePreview = () => {
-  showPreview.value = false;
-  previewSection.value = null;
-  previewCard.value = null;
-  previewChartOption.value = {};
-  restorePortraitOrientation();
+  try {
+    uni.setStorageSync(stateKey, payload);
+  } catch (error) {
+    console.error('[近两班生产指标] 横屏数据暂存失败:', error);
+    uni.showToast({ title: t('system.shiftProductionIndicatorLoadFail'), icon: 'none' });
+    return;
+  }
+
+  uni.navigateTo({
+    url: `/pages/production/shift-production-indicator-chart?stateKey=${stateKey}`,
+    fail: () => uni.removeStorageSync(stateKey),
+  });
 };
 
 // 生命周期
 onLoad(options => {
-  restorePortraitOrientation();
   pageQuery.value = options || {};
   loadIndicators();
-});
-
-onBackPress(() => {
-  if (!showPreview.value) return false;
-  closePreview();
-  return true;
-});
-
-onUnload(() => {
-  restorePortraitOrientation();
 });
 </script>
 
@@ -856,87 +823,4 @@ onUnload(() => {
   font-size: 26rpx;
 }
 
-.chart-preview-mask {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1100;
-  background: #f5f5f5;
-}
-
-.chart-preview-landscape {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  width: 100vh;
-  height: 100vw;
-  padding: calc(24rpx + env(safe-area-inset-top)) 32rpx calc(24rpx + env(safe-area-inset-bottom));
-  box-sizing: border-box;
-  background: #ffffff;
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.chart-preview-landscape--native {
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  padding:
-    calc(24rpx + env(safe-area-inset-top))
-    calc(32rpx + env(safe-area-inset-right))
-    calc(24rpx + env(safe-area-inset-bottom))
-    calc(32rpx + env(safe-area-inset-left));
-  transform: none;
-}
-
-.chart-preview-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-}
-
-.chart-preview-title {
-  min-width: 0;
-  color: #1f2937;
-  font-size: 30rpx;
-  font-weight: 600;
-  line-height: 42rpx;
-}
-
-.chart-preview-close {
-  width: 52rpx;
-  height: 52rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999rpx;
-  background: #f3f4f6;
-}
-
-.chart-preview-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx 20rpx;
-  margin-top: 16rpx;
-  color: #6b7280;
-  font-size: 24rpx;
-  line-height: 34rpx;
-}
-
-.chart-preview-chart {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  margin-top: 18rpx;
-}
-
-.preview-trend-chart {
-  width: 100%;
-  height: 100%;
-}
 </style>
