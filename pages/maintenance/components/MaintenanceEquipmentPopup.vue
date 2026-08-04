@@ -1,36 +1,80 @@
 <template>
-  <u-popup :show="show" mode="bottom" round="20" @close="$emit('update:show', false)">
+  <u-popup
+    :show="show"
+    mode="bottom"
+    round="20"
+    @close="$emit('update:show', false)"
+  >
     <view class="popup-panel">
       <view class="popup-header">
-        <text class="popup-cancel" @tap="$emit('update:show', false)">{{ $t('common.cancel') }}</text>
-        <text class="popup-title">{{ $t('device.maintDispatchSelectEquipment') }}</text>
-        <text class="popup-action" @tap="scanEquipment">{{ $t('device.maintDispatchScan') }}</text>
+        <text class="popup-cancel" @tap="$emit('update:show', false)">{{
+          $t('common.cancel')
+        }}</text>
+        <text class="popup-title">{{
+          $t('device.maintDispatchSelectEquipment')
+        }}</text>
+        <text class="popup-action" @tap="scanEquipment">{{
+          $t('device.maintDispatchScan')
+        }}</text>
       </view>
       <view class="popup-search">
         <uni-icons type="search" size="16" color="#98a2b3"></uni-icons>
-        <input v-model="keyword" class="popup-search-input" :placeholder="$t('device.searchPlaceholder')" confirm-type="search"
-          @confirm="loadList({ reset: true })" />
+        <input
+          v-model="keyword"
+          class="popup-search-input"
+          :placeholder="$t('device.searchPlaceholder')"
+          confirm-type="search"
+          @confirm="loadList({ reset: true })"
+        />
       </view>
-      <scroll-view scroll-y class="popup-list" lower-threshold="80" @scrolltolower="loadMore">
-        <view v-if="loading && !list.length" class="popup-empty">{{ $t('common.loadingMore') }}</view>
-        <view v-else-if="!list.length" class="popup-empty">{{ $t('device.maintDispatchNoEquipment') }}</view>
-        <view v-for="item in list" :key="item.id" class="popup-row" @tap="handleSelect(item)">
+      <scroll-view
+        scroll-y
+        class="popup-list"
+        lower-threshold="80"
+        @scrolltolower="loadMore"
+      >
+        <view v-if="loading && !list.length" class="popup-empty">{{
+          $t('common.loadingMore')
+        }}</view>
+        <view v-else-if="!list.length" class="popup-empty">{{
+          $t('device.maintDispatchNoEquipment')
+        }}</view>
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="popup-row"
+          @tap="handleSelect(item)"
+        >
           <view class="popup-row-main">
-            <text class="popup-row-title">【{{ item.code || $t('device.deviceCode') }}】{{ item.name || $t('device.deviceName') }}</text>
-            <text v-if="item.area?.name || item.equipmentCategory?.name" class="popup-row-sub">{{ item.area?.name ||
-              item.equipmentCategory?.name }}</text>
+            <text class="popup-row-title"
+              >【{{ item.code || $t('device.deviceCode') }}】{{
+                item.name || $t('device.deviceName')
+              }}</text
+            >
+            <text
+              v-if="item.area?.name || item.equipmentCategory?.name"
+              class="popup-row-sub"
+              >{{ item.area?.name || item.equipmentCategory?.name }}</text
+            >
           </view>
-          <uni-icons type="checkbox-filled" size="24" color="#1778FD"></uni-icons>
+          <uni-icons
+            type="checkbox-filled"
+            size="24"
+            color="#1778FD"
+          ></uni-icons>
         </view>
-        <view v-if="loading && list.length" class="load-more">{{ $t('common.loadingMore') }}</view>
-        <view v-else-if="!hasMore && list.length" class="load-more">{{ $t('common.noMore') }}</view>
+        <view v-if="loading && list.length" class="load-more">{{
+          $t('common.loadingMore')
+        }}</view>
+        <view v-else-if="!hasMore && list.length" class="load-more">{{
+          $t('common.noMore')
+        }}</view>
       </scroll-view>
     </view>
   </u-popup>
 </template>
 
 <script setup>
-
 import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -51,9 +95,12 @@ const hasMore = ref(true);
 const loading = ref(false);
 
 // 打开面板时重新加载
-watch(() => props.show, (val) => {
-  if (val) loadList({ reset: true });
-});
+watch(
+  () => props.show,
+  val => {
+    if (val) loadList({ reset: true });
+  }
+);
 
 async function loadList({ reset = false } = {}) {
   const orgId = getCurrentOrgId();
@@ -73,30 +120,78 @@ async function loadList({ reset = false } = {}) {
   loading.value = true;
   try {
     const children = [
-      { property: 'orgId', value: [orgId], operator: 'EQ', connect: 'SINGLE', children: null },
-      { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
+      {
+        property: 'orgId',
+        value: [orgId],
+        operator: 'EQ',
+        connect: 'SINGLE',
+        children: null,
+      },
+      {
+        property: 'isDelete',
+        value: [false],
+        operator: 'EQ',
+        connect: 'SINGLE',
+        children: null,
+      },
     ];
     const kw = keyword.value.trim();
     if (kw) {
-      children.push(
-        { property: 'code', value: [kw], operator: 'LIKE', connect: 'OR', children: null },
-        { property: 'name', value: [kw], operator: 'LIKE', connect: 'OR', children: null },
-      );
+      children.push({
+        property: null,
+        value: null,
+        type: null,
+        operator: null,
+        connect: 'OR',
+        children: [
+          {
+            property: 'code',
+            value: [kw],
+            operator: 'LIKE',
+            connect: 'SINGLE',
+            children: null,
+          },
+          {
+            property: 'name',
+            value: [kw],
+            operator: 'LIKE',
+            connect: 'SINGLE',
+            children: null,
+          },
+        ],
+      });
     }
     const res = await API.maintenance.getChildEquipmentsOfTreeNode({
-      page: { orders: [{ property: 'id', direction: 'ASC' }], page: page.value, size: pageSize.value },
-      condition: { property: null, value: null, type: null, operator: null, connect: 'AND', children },
+      page: {
+        orders: [{ property: 'id', direction: 'ASC' }],
+        page: page.value,
+        size: pageSize.value,
+      },
+      condition: {
+        property: null,
+        value: null,
+        type: null,
+        operator: null,
+        connect: 'AND',
+        children,
+      },
       addition: { id: String(orgId || ''), type: 'ORG' },
     });
     const rows = Array.isArray(res.data) ? res.data : [];
     list.value = reset ? rows : [...list.value, ...rows];
     const pageable = res.pageable || {};
-    hasMore.value = pageable.last === undefined ? rows.length >= pageSize.value : !pageable.last;
+    hasMore.value =
+      pageable.last === undefined
+        ? rows.length >= pageSize.value
+        : !pageable.last;
     if (hasMore.value) page.value += 1;
   } catch (error) {
     console.error('[保养派工] 加载设备失败:', error);
     if (reset) list.value = [];
-    showNoticeModal({ title: t('device.maintDispatchLoadEquipmentFail'), icon: 'none' });
+    showNoticeModal({
+      title: t('device.maintDispatchLoadEquipmentFail'),
+      icon: 'none',
+    });
   } finally {
     loading.value = false;
   }
@@ -118,13 +213,17 @@ function scanEquipment() {
       keyword.value = result.result || '';
       loadList({ reset: true });
     },
-    fail: () => showNoticeModal({ title: t('device.maintDispatchScanFail'), icon: 'none' }),
+    fail: () =>
+      showNoticeModal({
+        title: t('device.maintDispatchScanFail'),
+        icon: 'none',
+      }),
   });
 }
 </script>
 
 <style lang="scss" scoped>
-@import "@/style/form-layout.scss";
+@import '@/style/form-layout.scss';
 
 .popup-panel {
   height: 76vh;
