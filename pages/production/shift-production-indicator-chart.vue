@@ -38,6 +38,7 @@
     <view class="chart-area" :style="chartAreaStyle">
       <app-echart
         v-if="chartReady"
+        :key="chartMountKey"
         class="landscape-chart"
         :option="chartData.chartOption"
       ></app-echart>
@@ -56,6 +57,7 @@ import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
 
 const { t } = useI18n();
 const chartReady = ref(false);
+const chartMountKey = ref(0);
 const safeInsets = ref({ top: 0, right: 0, bottom: 0, left: 0 });
 const chartData = ref({
   title: '',
@@ -67,8 +69,16 @@ const chartData = ref({
 });
 
 let stateKey = '';
-let mountTimer = null;
-let insetTimer = null;
+let layoutTimer = null;
+let verifyTimer = null;
+let lastLayoutSignature = '';
+let stableLayoutCount = 0;
+let layoutAttempts = 0;
+let remountCount = 0;
+let mustWaitForLandscape = false;
+// #ifdef APP-PLUS || APP-HARMONY
+mustWaitForLandscape = true;
+// #endif
 
 const headerStyle = computed(() => ({
   top: `${safeInsets.value.top}px`,
@@ -98,7 +108,7 @@ const refreshSafeInsets = () => {
     const windowHeight = Number(systemInfo.windowHeight) || 0;
     const statusBarHeight = Number(systemInfo.statusBarHeight) || 0;
 
-    safeInsets.value = {
+    const nextInsets = {
       top: Math.max(
         Number(nativeInsets.top) || Number(safeArea.top) || 0,
         statusBarHeight
@@ -115,9 +125,84 @@ const refreshSafeInsets = () => {
           : 0),
       left: Number(nativeInsets.left) || Number(safeArea.left) || 0,
     };
+    const previousInsets = safeInsets.value;
+    if (
+      previousInsets.top !== nextInsets.top ||
+      previousInsets.right !== nextInsets.right ||
+      previousInsets.bottom !== nextInsets.bottom ||
+      previousInsets.left !== nextInsets.left
+    ) {
+      safeInsets.value = nextInsets;
+    }
+
+    return {
+      width: windowWidth,
+      height: windowHeight,
+      signature: [
+        Math.round(windowWidth),
+        Math.round(windowHeight),
+        nextInsets.top,
+        nextInsets.right,
+        nextInsets.bottom,
+        nextInsets.left,
+      ].join('-'),
+    };
   } catch (error) {
     console.warn('[近两班生产指标横屏页] 读取安全区失败:', error);
+    return { width: 0, height: 0, signature: '' };
   }
+};
+
+const mountChartAfterLayoutStable = () => {
+  const layout = refreshSafeInsets();
+  const isLandscapeReady =
+    !mustWaitForLandscape || layout.width > layout.height;
+
+  if (
+    isLandscapeReady &&
+    layout.signature &&
+    layout.signature === lastLayoutSignature
+  ) {
+    stableLayoutCount += 1;
+  } else {
+    stableLayoutCount = 0;
+  }
+  lastLayoutSignature = layout.signature;
+  layoutAttempts += 1;
+
+  if ((isLandscapeReady && stableLayoutCount >= 2) || layoutAttempts >= 30) {
+    layoutTimer = setTimeout(() => {
+      const mountedLayout = refreshSafeInsets();
+      chartMountKey.value += 1;
+      chartReady.value = true;
+
+      // 部分老 WebView 会在横屏完成后再修正一次可视区，尺寸变化时重建 canvas。
+      verifyTimer = setTimeout(() => {
+        const verifiedLayout = refreshSafeInsets();
+        if (
+          remountCount < 2 &&
+          verifiedLayout.signature &&
+          verifiedLayout.signature !== mountedLayout.signature
+        ) {
+          remountCount += 1;
+          startStableChartMount();
+        }
+      }, 500);
+    }, 80);
+    return;
+  }
+
+  layoutTimer = setTimeout(mountChartAfterLayoutStable, 100);
+};
+
+const startStableChartMount = () => {
+  if (layoutTimer) clearTimeout(layoutTimer);
+  if (verifyTimer) clearTimeout(verifyTimer);
+  chartReady.value = false;
+  lastLayoutSignature = '';
+  stableLayoutCount = 0;
+  layoutAttempts = 0;
+  layoutTimer = setTimeout(mountChartAfterLayoutStable, 80);
 };
 
 const lockLandscape = () => {
@@ -175,17 +260,13 @@ onLoad(options => {
 
   refreshSafeInsets();
   lockLandscape();
-  // 老 WebView 旋转后视口尺寸更新较慢，延迟挂载图表避免只渲染局部。
-  insetTimer = setTimeout(refreshSafeInsets, 160);
-  mountTimer = setTimeout(() => {
-    refreshSafeInsets();
-    chartReady.value = true;
-  }, 400);
+  // 不再使用固定延时：确认横屏宽高与安全区连续稳定后再初始化 ECharts。
+  startStableChartMount();
 });
 
 onUnload(() => {
-  if (insetTimer) clearTimeout(insetTimer);
-  if (mountTimer) clearTimeout(mountTimer);
+  if (layoutTimer) clearTimeout(layoutTimer);
+  if (verifyTimer) clearTimeout(verifyTimer);
   if (stateKey) {
     try {
       uni.removeStorageSync(stateKey);
