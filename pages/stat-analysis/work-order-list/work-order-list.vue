@@ -153,6 +153,16 @@
           </view>
         </template>
       </z-paging>
+
+      <!-- 首屏 / Tab / 搜索 / 筛选 reload 时列表区加载动画；触底加载更多不遮挡 -->
+      <view v-if="listLoading" class="wol-list-loading">
+        <u-loading-icon
+          mode="circle"
+          size="40"
+          :color="STAT_ANALYSIS_THEME.iconPrimary"
+        />
+        <text class="wol-list-loading-txt">{{ $t('common.loading') }}</text>
+      </view>
     </view>
   </view>
 
@@ -309,6 +319,7 @@ const draftStatusFilter = ref('');
 const filterVisible = ref(false);
 const recordList = ref([]);
 const listReady = ref(false);
+const listLoading = ref(false);
 const pagingKey = ref(0);
 const pagingRef = ref(null);
 const pageSize = 15;
@@ -381,9 +392,19 @@ function completePaging(rows) {
 }
 
 async function queryList(pageNo, pageSizeParam) {
+  const isFirstPage = pageNo === 1;
+
   if (!orgId.value) {
+    if (isFirstPage) {
+      listLoading.value = false;
+    }
     completePaging([]);
     return;
+  }
+
+  // 仅第一页（含 Tab/搜索/筛选 reload）展示列表区加载动画
+  if (isFirstPage) {
+    listLoading.value = true;
   }
 
   try {
@@ -432,6 +453,10 @@ async function queryList(pageNo, pageSizeParam) {
     if (paging && typeof paging.complete === 'function') {
       paging.complete(false);
     }
+  } finally {
+    if (isFirstPage) {
+      listLoading.value = false;
+    }
   }
 }
 
@@ -442,9 +467,24 @@ function clearMaintDrillContext() {
   taskStatsStatusKey.value = '';
 }
 
+function hasActiveDrillContext() {
+  return Boolean(
+    maintReminderKey.value ||
+      materialCode.value ||
+      materialTaskType.value ||
+      taskStatsStatusKey.value
+  );
+}
+
 function onTypeTabChange(key) {
   if (activeTypeTab.value === key) return;
+  // 下钻带来的状态筛选离开下钻上下文后不应沿用，否则会带着 pending/done 走通用查询
+  const shouldResetStatus = hasActiveDrillContext();
   clearMaintDrillContext();
+  if (shouldResetStatus) {
+    statusFilter.value = 'all';
+    draftStatusFilter.value = '';
+  }
   activeTypeTab.value = key;
   reloadPaging();
 }
@@ -798,6 +838,7 @@ page {
 }
 
 .wol-body {
+  position: relative;
   flex: 1;
   min-height: 0;
   height: 0;
@@ -811,6 +852,28 @@ page {
   width: 100%;
   height: 100%;
   min-height: 0;
+}
+
+.wol-list-loading {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background-color: rgba(245, 245, 245, 0.72);
+}
+
+.wol-list-loading-txt {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: $textLighterColor;
+  line-height: 36rpx;
 }
 
 .wol-list-pad {

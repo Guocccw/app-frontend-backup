@@ -6,11 +6,12 @@ const TASK_TYPE_TAB_MAP = {
   repair: ['WEIXIU'],
 };
 
+/** 工单状态须为 TaskStatusEnum 有效值，非法枚举会导致 /w/tasks 查询失败 */
 const STATUS_FILTER_MAP = {
   all: [],
-  pending: ['XINJIAN', 'DAIPAIGONG', 'DAIZHIXING', 'DAIWANGONG', 'DAIYANSHOU'],
+  pending: ['XINJIAN', 'DAIZHIXING'],
   executed: ['YIZHIXING'],
-  done: ['YIZHIXING', 'YIWANGONG', 'YIWANCHENG', 'YIYANSHOU'],
+  done: ['YIZHIXING', 'YIYANSHOU'],
 };
 
 /** 任务统计维护保养饼图切片 → 接口 status */
