@@ -512,7 +512,10 @@ function closeVideo() {
 
 .id-equipment-video-mask {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -521,7 +524,10 @@ function closeVideo() {
 
 .id-video-preview {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 10090;
   display: flex;
   align-items: center;

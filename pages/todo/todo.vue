@@ -359,7 +359,10 @@ onLoad(async () => {
 
 .header-bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 0;
   background: linear-gradient(180deg, #E6F0FF 0%, $appBgColor 100%);
   background: url("/static/image/todo/bg.png") no-repeat center center;
