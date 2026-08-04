@@ -1,6 +1,6 @@
 <template>
   <view>
-    <custom-global-modal />
+    <CustomGlobalModal />
   </view>
 </template>
 
@@ -24,6 +24,7 @@ import { useConfigStore } from '@/stores/config'
 import { userInfoStore } from '@/stores/user'
 import { scheduleTabBarLocaleSync } from '@/locale'
 import { syncStatusBarHeightCssVar } from '@/utils/status-bar-height'
+import CustomGlobalModal from './components/custom-global-modal/custom-global-modal.vue'
 
 // #ifdef APP-PLUS
 let __nfcAdapter = null
@@ -173,6 +174,9 @@ function registerTabBarMidButtonTap() {
 }
 
 export default {
+  components: {
+    CustomGlobalModal,
+  },
   onLaunch: function () {
     console.log('App Launch');
     syncStatusBarHeightCssVar()
