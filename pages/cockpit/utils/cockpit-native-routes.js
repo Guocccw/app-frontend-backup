@@ -12,14 +12,14 @@ export const NATIVE_COCKPIT_IDS = {
 
 export const NATIVE_COCKPIT_TAB_ROUTE = '/pages/cockpit/cockpit';
 
-/** 历史子页路由，兼容旧链接 redirect 到 tab 页 */
+/** 历史子页 / 更多功能入口：先落中转页再 redirect 到 tab 并切换对应驾驶舱 */
 export const NATIVE_COCKPIT_ROUTES = {
-  [NATIVE_COCKPIT_IDS.composite]: NATIVE_COCKPIT_TAB_ROUTE,
+  [NATIVE_COCKPIT_IDS.composite]: '/pages/cockpit/cockpit-composite',
   [NATIVE_COCKPIT_IDS.energy]: '/pages/cockpit/cockpit-energy',
   [NATIVE_COCKPIT_IDS.environmental]: '/pages/cockpit/cockpit-environmental',
   [NATIVE_COCKPIT_IDS.equipment]: '/pages/cockpit/cockpit-equipment',
   [NATIVE_COCKPIT_IDS.safety]: '/pages/cockpit/cockpit-safe',
-  [NATIVE_COCKPIT_IDS.quality]: NATIVE_COCKPIT_TAB_ROUTE,
+  [NATIVE_COCKPIT_IDS.quality]: '/pages/cockpit/cockpit-quality',
 };
 
 const COCKPIT_SWITCH_STORAGE_KEY = 'cockpit_active_native_id';
