@@ -47,14 +47,12 @@
         >
           <view class="popup-row-main">
             <text class="popup-row-title"
-              >【{{ item.code || $t('device.deviceCode') }}】{{
-                item.name || $t('device.deviceName')
-              }}</text
+              >【{{ item.code }}】{{ item.name }}</text
             >
             <text
-              v-if="item.area?.name || item.equipmentCategory?.name"
+              v-if="item.area?.name"
               class="popup-row-sub"
-              >{{ item.area?.name || item.equipmentCategory?.name }}</text
+              >{{ item.area.name }}</text
             >
           </view>
           <uni-icons

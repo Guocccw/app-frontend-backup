@@ -297,7 +297,7 @@ async function handleSave() {
       unit: form.unit,
     });
     const res = await API.maintenance.createMaterial(payload);
-    const material = res.data || payload;
+    const material = res.data;
 
     uni.setStorageSync(CREATED_MATERIAL_KEY, {
       material,

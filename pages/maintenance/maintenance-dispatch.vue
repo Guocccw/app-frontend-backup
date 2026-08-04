@@ -47,7 +47,7 @@
         <view class="desc-section">
           <text class="desc-title">{{ $t('device.maintDetailDesc') }}</text>
           <view class="desc-input-wrap">
-            <textarea v-model="form.remark" class="desc-textarea" maxlength="500"
+            <textarea v-model="form.maintDesc" class="desc-textarea" maxlength="500"
               :placeholder="$t('device.maintDispatchHiddenDangerPh')" placeholder-class="desc-placeholder" :cursor-spacing="120"
               :show-confirm-bar="false" />
           </view>
@@ -84,11 +84,11 @@
         </view>
         <view class="specialty-list">
           <view v-if="!specialties.length" class="popup-empty">{{ $t('device.maintDispatchNoOptions') }}</view>
-          <view v-for="item in specialties" :key="item.id || item.value" class="popup-row" @tap="selectSpecialty(item)">
-            <view class="popup-row-main">
-              <text class="popup-row-title">{{ item.name || item.label }}</text>
-            </view>
-            <uni-icons v-if="selectedSpecialty?.id === (item.id || item.value)" type="checkbox-filled" size="24"
+        <view v-for="item in specialties" :key="item.id" class="popup-row" @tap="selectSpecialty(item)">
+          <view class="popup-row-main">
+            <text class="popup-row-title">{{ item.name }}</text>
+          </view>
+          <uni-icons v-if="selectedSpecialty?.id === item.id" type="checkbox-filled" size="24"
               color="#1778FD"></uni-icons>
           </view>
         </view>
@@ -164,7 +164,7 @@ const pendingMaterialItemKey = ref('');
 const now = new Date();
 const planDate = ref(formatDateValue(now, 'YYYY-MM-DD'));
 const planTime = ref(formatDateValue(now, 'HH:mm'));
-const form = reactive({ remark: '' });
+const form = reactive({ maintDesc: '' });
 
 // ===== 面板显示控制 =====
 const showEquipmentPanel = ref(false);
@@ -195,10 +195,10 @@ const consumedMaterialTime = ref(0);
 // ===== 计算属性 =====
 const equipmentLabel = computed(() => {
   if (!selectedEquipment.value) return t('device.repairTaskEquipmentPlaceholder');
-  return `【${selectedEquipment.value.code || t('device.deviceCode')}】${selectedEquipment.value.name || t('device.deviceName')}`;
+  return `【${selectedEquipment.value.code}】${selectedEquipment.value.name}`;
 });
-const specialtyLabel = computed(() => selectedSpecialty.value?.name || selectedSpecialty.value?.label || t('common.pleaseSelect'));
-const teamLabel = computed(() => selectedTeam.value?.name || selectedTeam.value?.label || t('common.pleaseSelect'));
+const specialtyLabel = computed(() => selectedSpecialty.value?.name || t('common.pleaseSelect'));
+const teamLabel = computed(() => selectedTeam.value?.name || t('common.pleaseSelect'));
 const executorLabel = computed(() => {
   if (!selectedExecutors.value.length) return t('common.pleaseSelect');
   return selectedExecutors.value.map(item => item.name).join('，');
@@ -374,11 +374,12 @@ async function handleDispatch() {
     const payload = buildSubmitMaintTaskPayload({
       orgId,
       equipment: selectedEquipment.value,
-      major: selectedSpecialty.value?.id || selectedEquipment.value?.major || 'JIXIE',
       team: selectedTeam.value || null,
-      accountList: selectedExecutors.value.map(item => item.raw || item),
+      accountList: selectedExecutors.value.map(item => item.raw),
+      major: selectedSpecialty.value?.id || 'JIXIE',
       scheduleStartDate,
       taskItems: selectedItems.value,
+      maintDesc: form.maintDesc,
     });
     await API.maintenance.submitMaintTask(payload);
     showNoticeModal({ title: t('device.maintDispatchSuccess'), icon: 'success' });

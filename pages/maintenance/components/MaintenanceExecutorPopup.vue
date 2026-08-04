@@ -66,8 +66,8 @@ function normalizeAccount(item) {
     ...item,
     raw: item,
     id: item.id,
-    name: item.personName || item.accountName || item.loginName || '',
-    teamName: item.dept?.depName || item.dept?.name || item.org?.orgName || '',
+    name: item.personName,
+    teamName: item.dept?.depName || '',
     personUuid: item.personUuid,
   };
 }

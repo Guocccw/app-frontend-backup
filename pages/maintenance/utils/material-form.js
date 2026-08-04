@@ -92,7 +92,7 @@ export function resolveMaterialCodeConfig(rule) {
   if (!rule) {
     return { codeEditable: true, shouldFetchDocNo: false };
   }
-  if (rule.autoOnly || rule.manual === false) {
+  if (rule.manual === false) {
     return { codeEditable: false, shouldFetchDocNo: true };
   }
   return { codeEditable: rule.isCanEdit !== false, shouldFetchDocNo: false };

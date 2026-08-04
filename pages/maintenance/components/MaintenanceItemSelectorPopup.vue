@@ -111,7 +111,6 @@ import {
   buildMaintItemDescription,
   getMaterialLabelFromMaintItem,
   normalizeEquipmentMaintItem,
-  normalizeMaterialOption,
   toDayStart,
 } from '../utils/equipment-maint-item.js';
 
@@ -379,36 +378,14 @@ async function handleCreateItem() {
 
 // ===== 数据规范化 =====
 function normalizeItem(item) {
-  if (item.maintItem || item.lubriPosition !== undefined || item.raw) {
-    return normalizeEquipmentMaintItem(item.raw || item);
-  }
-  const materialRows = normalizeMaterialRows(item);
-  return {
-    ...item,
-    localKey: item.localKey || item.id || `${item.type || 'item'}-${item.part || item.position}-${Date.now()}`,
-    typeLabel: item.typeLabel || item.maintItem?.name || '',
-    part: item.part || item.position || '',
-    method: item.method || item.maintenanceMethod || '',
-    pointCount: item.pointCount || item.maintenancePointCount || 0,
-    description: item.description || item.desc || '',
-    materialLabel: item.materialLabel || getMaterialLabelFromMaintItem(item.maintItem),
-    materialRows,
-  };
-}
-
-function normalizeMaterialRows(item) {
-  const rows = item.materialRows || item.materials || item.maintenanceMaterials || item.eqtMaintItemMaterialList || [];
-  if (!Array.isArray(rows) || !rows.length) return [];
-  return rows.map(row => {
-    if (row.materialId || row.material) return normalizeMaterialOption(row.raw || row.material || row, row);
-    return normalizeMaterialOption(null, row);
-  });
+  if (item.raw) return item;
+  return normalizeEquipmentMaintItem(item);
 }
 
 function cloneItem(item) {
   return normalizeItem({
     ...item,
-    materialRows: (item.materialRows || []).map(row => ({ ...row })),
+    materialRows: item.materialRows.map(row => ({ ...row })),
   });
 }
 </script>

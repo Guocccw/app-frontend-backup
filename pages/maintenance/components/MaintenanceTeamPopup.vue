@@ -9,14 +9,14 @@
       <scroll-view scroll-y class="popup-list">
         <view v-if="loading" class="popup-empty">{{ $t('common.loadingMore') }}</view>
         <view v-else-if="!teams.length" class="popup-empty">{{ $t('device.maintDispatchNoOptions') }}</view>
-        <view v-for="item in teams" :key="item.id || item.value" class="popup-row" @tap="handleSelect(item)">
+        <view v-for="item in teams" :key="item.id" class="popup-row" @tap="handleSelect(item)">
           <view class="popup-row-main">
-            <text class="popup-row-title">{{ item.name || item.label }}</text>
+            <text class="popup-row-title">{{ item.name }}</text>
             <text v-if="item.areaName || item.code" class="popup-row-sub">
               {{ [item.areaName, item.code].filter(Boolean).join(' · ') }}
             </text>
           </view>
-          <uni-icons v-if="selected?.id === (item.id || item.value)" type="checkbox-filled" size="24"
+          <uni-icons v-if="selected?.id === item.id" type="checkbox-filled" size="24"
             color="#1778FD"></uni-icons>
         </view>
       </scroll-view>
@@ -48,7 +48,7 @@ watch(() => props.show, (val) => {
 });
 
 async function loadTeams() {
-  const orgId = props.equipment?.orgId || getCurrentOrgId();
+  const orgId = getCurrentOrgId();
   if (!orgId) {
     teams.value = [];
     showNoticeModal({ title: t('device.maintDispatchSelectEquipmentFirst'), icon: 'none' });
@@ -68,10 +68,10 @@ async function loadTeams() {
     const rows = Array.isArray(res.data) ? res.data : [];
     teams.value = rows.map(item => ({
       ...item,
-      id: item.id || item.value || item.code || item.name,
-      name: item.name || item.label || item.text || item.code,
-      code: item.code || '',
-      areaName: item.area?.name || '',
+      id: item.id,
+      name: item.name,
+      code: item.code,
+      areaName: item.area?.name,
     }));
   } catch (error) {
     console.warn('[保养派工] 获取分析班组失败:', error);

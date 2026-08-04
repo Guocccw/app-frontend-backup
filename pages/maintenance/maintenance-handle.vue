@@ -125,6 +125,7 @@ import {
   formatDateValue,
   parseDateValue,
 } from '@/components/common/date-picker';
+import { uploadScanPhotos } from '@/pages/mine/scan/utils/scan-device.js';
 const { t } = useI18n();
 
 const taskId = ref('');
@@ -152,7 +153,7 @@ async function loadDetail() {
   if (!taskId.value) return;
   try {
     const res = await API.maintenance.getMaintTaskDetail(taskId.value);
-    const detail = unwrapResponse(res);
+    const detail = res.data;
     rawTask.value = detail;
     maintItems.value = normalizeTaskItems(detail);
   } catch (error) {
@@ -164,27 +165,26 @@ async function loadDetail() {
 }
 
 function normalizeTask(task) {
-  const equipment = task.equipment || task.equipmentDTO || task.eqt || {};
   return {
-    id: task.id || task.taskId || taskId.value,
-    code: task.code || task.taskCode || '--',
-    equipmentCode: equipment.code || task.equipmentCode || '',
-    equipmentName: equipment.name || task.equipmentName || '--',
+    id: task.id,
+    code: task.code || '--',
+    equipmentCode: task.equipment?.code || '',
+    equipmentName: task.equipment?.name || '--',
   };
 }
 
 function normalizeTaskItems(task) {
-  const rows = task.taskItemList || task.taskItems || task.maintTaskItemList || task.items || [];
+  const rows = task.taskItemList;
   if (!Array.isArray(rows)) return [];
   return rows.map((item, index) => {
-    const maintItem = item.maintItem || item.maintenanceItem || item.equipmentMaintItem || {};
-    const materials = item.taskMaterialList || item.taskItemMaterialList || item.materials || item.materialRows || item.eqtMaintItemMaterialList || [];
+    const maintItem = item.maintItem;
+    const materials = item.taskMaterialList;
     return {
-      localKey: item.id || item.taskItemId || `item-${index}`,
+      localKey: item.id || `item-${index}`,
       raw: item,
-      name: maintItem.name || item.maintItemName || item.name || item.typeLabel || '--',
-      part: item.lubriPosition || item.part || item.position || item.maintPosition || '--',
-      pointCount: item.lubriPoint || item.pointCount || item.maintenancePointCount || '--',
+      name: maintItem?.name || '--',
+      part: item.lubriPosition || '--',
+      pointCount: item.lubriPoint ?? '--',
       materials: normalizeMaterials(materials),
     };
   });
@@ -193,25 +193,19 @@ function normalizeTaskItems(task) {
 function normalizeMaterials(rows) {
   if (!Array.isArray(rows) || !rows.length) return [];
   return rows.map((row, index) => {
-    const material = row.material || row.materialDTO || {};
+    const material = row.material;
     return {
-      localKey: row.id || row.materialId || `material-${index}`,
+      localKey: row.id || `material-${index}`,
       raw: row,
-      name: material.name || row.materialName || row.name || '',
+      name: material?.name || '',
       amount: getMaterialAmount(row),
-      unit: row.unitName || row.unit || row.dosageUnit || material.unit?.name || '',
+      unit: material?.unit?.name || '',
     };
   });
 }
 
 function getMaterialAmount(row) {
-  return row.realUsage || row.amount || row.quantity || row.dosage || row.useAmount || '';
-}
-
-function unwrapResponse(res) {
-  if (res?.data?.data) return res.data.data;
-  if (res?.data) return res.data;
-  return res || {};
+  return row.realUsage ?? '';
 }
 
 function openFinishTimePicker() {
@@ -261,20 +255,16 @@ async function completeTask() {
   submitting.value = true;
   try {
     const time = parseDateValue(finishTime.value, new Date()).getTime();
-    await API.maintenance.updateMaintTask(taskId.value, buildCompletePayload(time));
-    if (photos.value.length) {
-      await API.maintenance.submitMaintanceComplete({
-        files: photos.value.map((item, index) => ({
-          name: `form-data${index}`,
-          uri: item.path,
-          filePath: item.path,
-        })),
-        formData: {
-          name: '附件包',
-          filename: '附件包',
-        },
-      });
-    }
+    const uploadedAttachments = photos.value.length
+      ? await uploadScanPhotos(
+          payload => API.maintenance.submitMaintanceComplete(payload),
+          photos.value.map(item => item.path)
+        )
+      : [];
+    await API.maintenance.updateMaintTask(
+      taskId.value,
+      buildCompletePayload(time, uploadedAttachments)
+    );
     showNoticeModal({ title: t('device.maintHandleCompleteSuccess'), icon: 'success' });
     setTimeout(() => uni.navigateBack(), 500);
   } catch (error) {
@@ -285,30 +275,35 @@ async function completeTask() {
   }
 }
 
-function buildCompletePayload(endTime) {
+function buildCompletePayload(endTime, uploadedAttachments = []) {
+  const attachmentPackage = rawTask.value.attachmentPackage;
+
   return {
     ...rawTask.value,
-    id: rawTask.value.id || taskId.value,
+    id: rawTask.value.id,
     status: 'YIZHIXING',
     completeDesc: completeDesc.value,
     maintTaskEndDate: endTime,
-    attachmentPackage: rawTask.value.attachmentPackage || {
-      id: null,
-      orgId: rawTask.value.orgId || null,
-      attachments: [],
+    attachmentPackage: {
+      ...attachmentPackage,
+      attachments: [
+        ...(attachmentPackage?.attachments || []),
+        ...uploadedAttachments,
+      ],
     },
     taskItemList: buildTaskItemListPayload(),
   };
 }
 
 function buildTaskItemListPayload() {
-  const source = rawTask.value.taskItemList || [];
+  const source = rawTask.value.taskItemList;
+  if (!Array.isArray(source)) return [];
   return source.map((item, index) => {
-    const editableItem = maintItems.value[index] || {};
+    const editableItem = maintItems.value[index];
     return {
       ...item,
-      taskMaterialList: buildTaskMaterialListPayload(item.taskMaterialList || [], editableItem.materials || []),
-      isOpenDetail: item.isOpenDetail || false,
+      taskMaterialList: buildTaskMaterialListPayload(item.taskMaterialList, editableItem?.materials || []),
+      isOpenDetail: true,
     };
   });
 }
