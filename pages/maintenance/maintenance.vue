@@ -799,6 +799,7 @@ function goBack() {
   position: fixed;
   right: 36rpx;
   bottom: calc(44rpx + env(safe-area-inset-bottom));
+  z-index: 200;
   width: 112rpx;
   height: 112rpx;
   border-radius: 50%;
