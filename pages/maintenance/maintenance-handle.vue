@@ -39,7 +39,7 @@
           </button>
           <button class="quick-button" @click="recordVoice">
             <uni-icons type="mic-filled" size="18" color="#2378ff" />
-            <text>{{ $t('common.voiceInput.title') }}</text>
+            <text>{{ $t('common.voiceInputTitle') }}</text>
           </button>
         </view>
 

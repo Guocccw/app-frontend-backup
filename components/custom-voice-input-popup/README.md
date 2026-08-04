@@ -54,7 +54,7 @@ function onVoiceConfirm({ text, audioItem }) {
 | 参数 | 说明 | 类型 | 默认值 |
 |------|------|------|--------|
 | show | 是否显示 | `Boolean` | `false` |
-| title | 弹窗标题，空则用 `common.voiceInput.title` | `String` | `''` |
+| title | 弹窗标题，空则用 `common.voiceInputTitle` | `String` | `''` |
 | textLabel | 文字区标题 | `String` | `''` |
 | textPlaceholder | 文字输入占位 | `String` | `''` |
 | initialText | 打开时初始文字 | `String` | `''` |
