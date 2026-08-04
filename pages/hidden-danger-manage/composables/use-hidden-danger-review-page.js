@@ -1,4 +1,3 @@
-
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -36,8 +35,7 @@ export function useHiddenDangerReviewPage() {
   const userInfo = computed(() => userStore.userInfo || {});
 
   const orgId = computed(
-    () =>
-      userInfo.value?.currentOrgId || userInfo.value?.orgUnit?.id || ''
+    () => userInfo.value?.currentOrgId || userInfo.value?.orgUnit?.id || ''
   );
 
   const pageTabs = createHiddenDangerProcessingTabs();
@@ -94,9 +92,7 @@ export function useHiddenDangerReviewPage() {
     if (isGoBackAction.value) {
       return t('ehs.infoGoBack');
     }
-    return (
-      pendingAction.value?.operateName || t('ehs.infoGoBack')
-    );
+    return pendingAction.value?.operateName || t('ehs.infoGoBack');
   });
 
   const rejectPopupPlaceholder = computed(() =>
@@ -175,7 +171,10 @@ export function useHiddenDangerReviewPage() {
           }
           finishWorkflowSuccess(t('common.submitSuccess'));
         } catch (err) {
-          console.error('[hidden-danger-review] load task after audit failed', err);
+          console.error(
+            '[hidden-danger-review] load task after audit failed',
+            err
+          );
           finishWorkflowSuccess(t('common.submitSuccess'));
         } finally {
           uni.hideLoading();
@@ -212,9 +211,7 @@ export function useHiddenDangerReviewPage() {
       handlers,
     });
     if (res?.status !== 'success') {
-      throw new Error(
-        res?.message || t('ehs.addWorkflowSubmitFailed')
-      );
+      throw new Error(res?.message || t('ehs.addWorkflowSubmitFailed'));
     }
     return res;
   };
@@ -255,8 +252,11 @@ export function useHiddenDangerReviewPage() {
         }
         finishWorkflowSuccess(t('common.submitSuccess'));
       } catch (err) {
-        // 断网时底层已提示网络异常；审核表单不清理，恢复网络后可重提
-        toastBugReportRequestError(err, t('common.submitFail'));
+        // 优先接口 errmsg；无文案时提示状态已变更（并发审核常见）；再无才提交失败
+        toastBugReportRequestError(
+          err,
+          t('common.statusChanged') || t('common.submitFail')
+        );
       } finally {
         uni.hideLoading();
         isSubmitting.value = false;
@@ -416,8 +416,7 @@ export function useHiddenDangerReviewPage() {
           const withdrawRes = await API.hiddenDanger.goWithdraw(params);
           if (withdrawRes?.status !== 'success') {
             showNoticeModal({
-              title:
-                withdrawRes?.message || t('ehs.infoRevokeFailed'),
+              title: withdrawRes?.message || t('ehs.infoRevokeFailed'),
               icon: 'none',
             });
             return;

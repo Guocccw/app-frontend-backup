@@ -1,4 +1,3 @@
-
 import { $t, getStoredLanguageId } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
 
@@ -75,6 +74,34 @@ function redirectToLoginOnUnauthorized() {
 function rejectUnauthorized(reject, payload) {
   redirectToLoginOnUnauthorized();
   reject(payload || new Error(getCodeMessage(401)));
+}
+
+/** uni.request / uploadFile fail：断网、超时等与业务 HTTP 失败区分 */
+function isNetworkRequestFail(err) {
+  const msg = String(err?.errMsg || err?.message || err || '').toLowerCase();
+  if (!msg) {
+    return false;
+  }
+  return (
+    msg.includes('request:fail') ||
+    msg.includes('upload:fail') ||
+    msg.includes('timeout') ||
+    msg.includes('network') ||
+    msg.includes('net::') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('networkerror') ||
+    msg.includes('abort')
+  );
+}
+
+function toastRequestFail(err) {
+  uni.showToast({
+    title: isNetworkRequestFail(err)
+      ? $t('common.apiNetworkException')
+      : $t('common.apiRequestException'),
+    icon: 'none',
+    duration: 3000,
+  });
 }
 
 /**

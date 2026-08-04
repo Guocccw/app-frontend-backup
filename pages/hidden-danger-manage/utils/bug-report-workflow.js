@@ -185,9 +185,7 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   if (!processMode) {
     return {
       ok: false,
-      message: $t(
-        'ehs.processingSelectMethodRequired'
-      ),
+      message: $t('ehs.processingSelectMethodRequired'),
     };
   }
   // 忽略 / 现场已处理：须填写原因或处理情况，无需维修类型与负责人
@@ -206,17 +204,13 @@ export const validateAuditPayload = (auditForm, leadingAccount) => {
   if (!leadingAccount?.id && !auditForm.maintLeader) {
     return {
       ok: false,
-      message: $t(
-        'ehs.workflowSelectMaintLeaderRequired'
-      ),
+      message: $t('ehs.workflowSelectMaintLeaderRequired'),
     };
   }
   if (!auditForm.repairType) {
     return {
       ok: false,
-      message: $t(
-        'ehs.processingSelectRepairTypeRequired'
-      ),
+      message: $t('ehs.processingSelectRepairTypeRequired'),
     };
   }
   return { ok: true };
@@ -366,7 +360,9 @@ const WORKFLOW_VAL_I18N_KEY = {
  */
 export const resolveWorkflowButtonLabel = (button, t) => {
   const name = String(button?.operateName || '').trim();
-  const val = String(button?.operateVal || '').trim().toLowerCase();
+  const val = String(button?.operateVal || '')
+    .trim()
+    .toLowerCase();
 
   if (/[\u4e00-\u9fff]/.test(name)) {
     return name;
@@ -452,14 +448,39 @@ export const isNetworkRequestError = err => {
 };
 
 /**
+ * 从隐患接口 failure 响应提取可读错误文案（优先 errors[0].errmsg）
+ * 并发审核等场景后端常只回 errors，顶层无 message
+ */
+export const resolveBugReportApiErrorMessage = (err, fallbackMessage = '') => {
+  if (!err) {
+    return fallbackMessage || '';
+  }
+  if (typeof err === 'string') {
+    return err;
+  }
+  const fromErrors =
+    err?.errors?.[0]?.errmsg ||
+    err?.data?.errors?.[0]?.errmsg ||
+    err?.response?.data?.errors?.[0]?.errmsg;
+  if (fromErrors) {
+    return String(fromErrors);
+  }
+  const fromFields = err?.message || err?.errmsg || err?.msg || err?.errMsg;
+  if (fromFields) {
+    return String(fromFields);
+  }
+  return fallbackMessage || '';
+};
+
+/**
  * 提交类操作失败提示：断网时依赖底层已提示，表单数据保留可重试
+ * 文案优先级：接口 errmsg → 调用方 fallback（如状态已变更）→ 空则不 toast
  */
 export const toastBugReportRequestError = (err, fallbackMessage) => {
   if (isNetworkRequestError(err)) {
     return;
   }
-  const title =
-    err?.message || err?.errmsg || err?.errMsg || fallbackMessage || '';
+  const title = resolveBugReportApiErrorMessage(err, fallbackMessage);
   if (!title) {
     return;
   }
@@ -468,3 +489,4 @@ export const toastBugReportRequestError = (err, fallbackMessage) => {
     icon: 'none',
   });
 };
+

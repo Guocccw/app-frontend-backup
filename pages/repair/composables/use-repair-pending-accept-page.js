@@ -1,4 +1,3 @@
-
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -228,7 +227,10 @@ export function useRepairPendingAcceptPage() {
     };
     const res = await API.repair.submitRepairTaskCheck(checkData);
     if (res?.status !== 'success') {
-      throw new Error(res?.message || 'check failed');
+      // POST 若未 reject 而直接返回 failure，需从 errors[].errmsg 取出业务文案
+      throw new Error(
+        resolveRepairApiErrorMessage(res, t('repair.repairPendingAcceptFail'))
+      );
     }
     return res;
   };
@@ -242,7 +244,9 @@ export function useRepairPendingAcceptPage() {
       handlers,
     });
     if (res?.status !== 'success') {
-      throw new Error(res?.message || 'workflow failed');
+      throw new Error(
+        resolveRepairApiErrorMessage(res, t('common.submitFail'))
+      );
     }
     return res;
   };
@@ -368,6 +372,7 @@ export function useRepairPendingAcceptPage() {
         title:
           error?.message || error?.msg || t('repair.repairPendingAcceptFail'),
         icon: 'none',
+        duration: 3000,
       });
     } finally {
       uni.hideLoading();
@@ -414,6 +419,7 @@ export function useRepairPendingAcceptPage() {
       showNoticeModal({
         title: error?.message || t('common.submitFail'),
         icon: 'none',
+        duration: 3000,
       });
     } finally {
       uni.hideLoading();
@@ -442,6 +448,7 @@ export function useRepairPendingAcceptPage() {
       showNoticeModal({
         title: error?.message || t('repair.repairTransferFail'),
         icon: 'none',
+        duration: 3000,
       });
     } finally {
       uni.hideLoading();

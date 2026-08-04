@@ -188,10 +188,11 @@ export default {
 
 @import './utils/hidden-danger-processing-shared.scss';
 
-/* 与 repair.vue 同因：u-popup 默认 flex:1，在页面 flex 列中会挤占列表剩余高度（低版本安卓更明显） */
+/* 与 repair.vue 同因：仅折叠弹层在页面流中的占位；
+ * 勿命中弹层内部 .u-picker 内容区，否则选择器高度为 0、点击「处理方式」看似无效 */
 :deep(.u-popup),
 :deep(.u-datetime-picker),
-:deep(.u-picker) {
+:deep(.u-picker-wraper) {
   flex: none !important;
   height: 0;
   overflow: visible;

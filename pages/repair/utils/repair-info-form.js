@@ -294,6 +294,9 @@ export function buildRepairInfoSavePayload({
   return base;
 }
 
+/**
+ * 扫码查设备：条件对齐设备选择页（OR code/name，value 为数组）
+ */
 export function buildEquipmentScanParams(orgId, keyword) {
   const children = [
     {
@@ -316,19 +319,20 @@ export function buildEquipmentScanParams(orgId, keyword) {
     children.push({
       property: null,
       value: null,
-      operator: 'LIKE',
-      connect: 'SINGLE',
+      type: null,
+      operator: null,
+      connect: 'OR',
       children: [
         {
-          property: 'name',
-          value: kw,
+          property: 'code',
+          value: [kw],
           operator: 'LIKE',
           connect: 'SINGLE',
           children: null,
         },
         {
-          property: 'code',
-          value: kw,
+          property: 'name',
+          value: [kw],
           operator: 'LIKE',
           connect: 'SINGLE',
           children: null,
