@@ -12,6 +12,14 @@
           </view>
         </view>
 
+        <view class="form-row selectable" @tap="showTimePicker = true">
+          <text class="form-label">{{ t('system.manufacturingLogFieldTime') }}</text>
+          <view class="form-value-wrap">
+            <text class="form-value">{{ manufacturingLogTimeText }}</text>
+            <uni-icons type="right" size="16" color="#b8b8b8"></uni-icons>
+          </view>
+        </view>
+
         <view class="form-row selectable" @tap="openTypeSelector">
           <text class="form-label">{{ t('system.manufacturingLogFieldType') }}</text>
           <view class="form-value-wrap">
@@ -56,6 +64,15 @@
       @retry="loadShiftTree"
       @confirm="selectScope"
     />
+
+    <app-date-time-picker
+      v-model:show="showTimePicker"
+      v-model="form.insertTime"
+      mode="datetime"
+      precision="second"
+      value-type="timestamp"
+      format="YYYY-MM-DD HH:mm:ss"
+    />
   </view>
 </template>
 
@@ -64,6 +81,7 @@
 // Mose 开发
 import { computed, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { AppDateTimePicker, formatDateValue } from '@/components/common/date-picker';
 import { userInfoStore } from '@/stores/user.js';
 import { normalizeProductionScopeOptions } from './utils/production-scope-selector.js';
 const { t } = useI18n();
@@ -75,6 +93,7 @@ const EDIT_RECORD_KEY = 'manufacturingLogEditRecord';
 // 表单数据模型
 const form = reactive({
   log: '',
+  insertTime: Date.now(),
 });
 
 // 页面状态
@@ -89,6 +108,7 @@ const shiftTree = ref(null);
 const showAreaPicker = ref(false);
 const treeLoading = ref(false);
 const treeErrorText = ref('');
+const showTimePicker = ref(false);
 
 
 // 动态获取的生产记事类型数据
@@ -108,6 +128,9 @@ const selectedScopeText = computed(() =>
   selectedPath.value.length ? pathLabel.value : areaNode.value?.name || ''
 );
 const scopeOptions = computed(() => normalizeProductionScopeOptions(shiftTree.value));
+const manufacturingLogTimeText = computed(() =>
+  formatDateValue(form.insertTime, 'YYYY-MM-DD HH:mm:ss')
+);
 
 // 工具函数
 const parseJsonOption = value => {
@@ -316,6 +339,14 @@ const hydrateEditRecord = record => {
   editRecord.value = record;
   editRecordId.value = record.id || editRecordId.value;
   form.log = pickFirst(record, ['log', 'remark', 'shiftRemark', 'content', 'description']) || '';
+  form.insertTime = pickFirst(record, [
+    'shiftTime',
+    'handoverTime',
+    'createTime',
+    'insertTime',
+    'updateTime',
+    'createdDate',
+  ]) || Date.now();
   areaNode.value = record.areaDTO || record.area || areaNode.value;
   if (record.shiftRecordTypeDTO) {
     shiftRecordTypeDTO.value = JSON.parse(JSON.stringify(record.shiftRecordTypeDTO));
@@ -330,7 +361,7 @@ const buildPayload = () => {
     insertMan: resolvePayloadInsertMan(),
     orgId: orgId.value,
     areaDTO,
-    insertTime: isEditMode.value ? editRecord.value?.insertTime || Date.now() : Date.now(),
+    insertTime: form.insertTime,
     shiftRecordTypeDTO: isEditMode.value && editRecord.value?.shiftRecordTypeDTO
       ? JSON.parse(JSON.stringify(editRecord.value.shiftRecordTypeDTO))
       : (shiftRecordTypeDTO.value || {}),
