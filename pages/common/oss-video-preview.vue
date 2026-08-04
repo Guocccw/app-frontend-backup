@@ -23,6 +23,7 @@
       </view>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

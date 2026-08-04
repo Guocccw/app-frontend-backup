@@ -110,6 +110,7 @@
 
     <repair-create-bar v-if="showCreateBar" @create="onCreateTap" />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

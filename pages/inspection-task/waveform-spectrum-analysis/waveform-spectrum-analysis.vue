@@ -84,6 +84,7 @@
       @close="closeLandscape"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

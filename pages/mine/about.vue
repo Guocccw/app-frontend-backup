@@ -11,6 +11,7 @@
       <text class="version">Version {{ version }}</text>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

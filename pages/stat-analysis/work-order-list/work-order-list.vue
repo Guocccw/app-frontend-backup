@@ -281,6 +281,7 @@
       </view>
     </view>
   </u-popup>
+  <custom-global-modal />
 </template>
 
 <script setup>

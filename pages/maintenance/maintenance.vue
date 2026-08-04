@@ -57,6 +57,7 @@
       <u-icon name="plus" color="#ffffff" size="44rpx"></u-icon>
     </view>
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -18,6 +18,7 @@
       <u-icon name="reload" color="#ffffff" size="20"></u-icon>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

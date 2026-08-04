@@ -1,5 +1,6 @@
 <template>
   <view class="ck-redirect-page" />
+  <custom-global-modal />
 </template>
 
 <script setup>

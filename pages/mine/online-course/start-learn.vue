@@ -86,6 +86,7 @@
       <text class="loading-text">{{ $t('common.loadingMore') }}</text>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

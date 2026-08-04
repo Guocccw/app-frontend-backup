@@ -38,6 +38,7 @@
       <view class="nav-item" @tap="goQuickReport">{{ $t('mine.quickReport') }}</view>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

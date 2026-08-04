@@ -276,6 +276,7 @@
       @confirm="onRegionConfirm"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

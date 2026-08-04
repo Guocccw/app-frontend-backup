@@ -41,6 +41,7 @@
       :allowed-types="['day', 'month']" :model-value="selectedDate"
       @confirm="onPeriodConfirm" />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

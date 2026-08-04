@@ -79,6 +79,7 @@
       <view class="bottom-spacer"></view>
     </scroll-view>
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -39,6 +39,7 @@
     <home-dashboard-drawer ref="dashboardDrawerRef" :active-dashboard-id="activeDashboardId"
       @dashboard-change="onDashboardChange" />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

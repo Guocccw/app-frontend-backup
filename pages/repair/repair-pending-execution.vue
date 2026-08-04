@@ -29,6 +29,7 @@
       @transfer-confirm="onWorkflowTransferConfirm"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

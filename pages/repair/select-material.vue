@@ -95,6 +95,7 @@
       <u-icon name="plus" size="44rpx" :color="REPAIR_THEME.iconInverse" />
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

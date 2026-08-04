@@ -57,6 +57,7 @@
       />
     </template>
   </cockpit-page-layout>
+  <custom-global-modal />
 </template>
 
 <script setup>

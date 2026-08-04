@@ -133,6 +133,7 @@
       v-model="splitPoint2" mode="datetime" precision="second" value-type="string"
       format="YYYY-MM-DD HH:mm:ss" :min-date="splitPoint2Min" :max-date="originalEnd - 1000" />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

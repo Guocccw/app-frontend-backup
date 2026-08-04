@@ -45,6 +45,7 @@
     <!-- 可拖动的悬浮图片 -->
     <float-image @click="onFloatImageClick" />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

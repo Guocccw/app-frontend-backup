@@ -15,6 +15,7 @@
     <web-view :src="frameUrl"></web-view>
     <!-- #endif -->
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -68,6 +68,7 @@
       <view class="selector-list__safe" />
     </scroll-view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -91,6 +91,7 @@
     <energy-compare-detail-popup v-model:show="showDetailPopup" :kpi-id="detailPopupData.id"
       :time="detailPopupData.time" :kpi-name="detailPopupData.kpiName" :unit="detailPopupData.unit" />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

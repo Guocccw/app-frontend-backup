@@ -165,6 +165,7 @@
       @confirm="confirmDateSelection"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

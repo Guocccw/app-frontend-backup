@@ -103,6 +103,7 @@
       :allowed-types="[pickerTypeMap[activeTab]]" :model-value="currentDatetime || Date.now()"
       @confirm="onDateConfirm" />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

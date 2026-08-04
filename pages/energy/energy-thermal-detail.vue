@@ -56,6 +56,7 @@
       <view v-if="!segments.length" class="empty-state">{{ $t('energy.thermalDetailNoData') }}</view>
     </view>
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

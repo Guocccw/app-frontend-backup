@@ -37,6 +37,7 @@
       <button class="action-btn confirm-btn" hover-class="confirm-hover" @tap="confirmSelection">{{ $t('common.confirm') }}</button>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

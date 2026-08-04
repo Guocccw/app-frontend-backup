@@ -372,6 +372,7 @@
       @close="gradeDescShow = false"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

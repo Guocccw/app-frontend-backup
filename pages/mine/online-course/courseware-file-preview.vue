@@ -31,6 +31,7 @@
       <text class="footer-text">{{ footerLabel }}</text>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

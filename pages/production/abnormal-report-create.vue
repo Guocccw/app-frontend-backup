@@ -137,6 +137,7 @@
       </view>
     </custom-selector-popup>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

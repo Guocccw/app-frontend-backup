@@ -118,6 +118,7 @@
       </template>
     </custom-bottom-popup>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

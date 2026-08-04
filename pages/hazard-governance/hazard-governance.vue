@@ -39,6 +39,7 @@
 
     <hazard-governance-create-fab @create="onCreateTap" />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -22,6 +22,7 @@
 
     <add-hidden-danger-popups />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

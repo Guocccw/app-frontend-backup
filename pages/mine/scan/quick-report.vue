@@ -62,6 +62,7 @@
       <view class="nav-item active">{{ t('mine.quickReport') }}</view>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

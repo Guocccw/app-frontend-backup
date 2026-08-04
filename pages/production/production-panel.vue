@@ -22,6 +22,7 @@
       <u-empty mode="list" :text="t('system.productionPanelMenuEmpty')" margin-top="80"></u-empty>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

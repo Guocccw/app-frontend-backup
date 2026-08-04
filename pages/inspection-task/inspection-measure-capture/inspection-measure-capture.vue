@@ -48,6 +48,7 @@
     <!-- App.vue 全局弹窗在真机基座常挂不上，页内显式挂载才能显示采集失败提示 -->
     <custom-global-modal />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

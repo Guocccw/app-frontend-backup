@@ -124,6 +124,8 @@
       value-type="string" format="YYYY-MM-DD" @confirm="onPlanDateConfirm" />
     <app-date-time-picker v-model:show="showPlanTimePicker" v-model="planTime" mode="time"
       value-type="string" format="HH:mm" :anchor-date="planDate" @confirm="onPlanTimeConfirm" />
+
+    <custom-global-modal />
   </view>
 </template>
 

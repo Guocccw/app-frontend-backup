@@ -27,6 +27,7 @@
     <!-- #endif -->
     <!-- #endif -->
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

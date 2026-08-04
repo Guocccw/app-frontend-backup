@@ -109,6 +109,7 @@
       <text class="ghost-label app-menu-grid-label">{{ flyGhostItem?.label }}</text>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

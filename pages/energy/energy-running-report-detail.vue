@@ -69,6 +69,7 @@
       <view class="safe-area-bottom"></view>
     </scroll-view>
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

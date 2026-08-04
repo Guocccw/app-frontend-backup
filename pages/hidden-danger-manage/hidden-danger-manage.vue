@@ -57,6 +57,7 @@
 
     <hidden-danger-create-fab v-if="showCreateFab" @create="onCreateTap" />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

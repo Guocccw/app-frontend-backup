@@ -106,6 +106,7 @@
     </template>
     <!-- 内容区域 -->
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -41,6 +41,7 @@
       <view class="sm-list-bottom" />
     </scroll-view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

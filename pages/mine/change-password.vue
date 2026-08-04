@@ -61,6 +61,7 @@
 
     <u-toast ref="uToastRef" />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

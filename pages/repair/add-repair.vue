@@ -490,6 +490,7 @@
       @confirm="onNextHandlerConfirm"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

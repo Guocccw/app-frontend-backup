@@ -84,6 +84,7 @@
       </template>
     </scroll-view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

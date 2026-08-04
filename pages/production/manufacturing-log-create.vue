@@ -74,6 +74,7 @@
       format="YYYY-MM-DD HH:mm:ss"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

@@ -111,6 +111,7 @@
       :max-date="Date.now()"
     />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

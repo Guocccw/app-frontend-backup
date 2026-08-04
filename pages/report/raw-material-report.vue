@@ -13,6 +13,7 @@
 
     </report-table>
   </view>
+  <custom-global-modal />
 </template>
 
 

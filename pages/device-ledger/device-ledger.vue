@@ -111,6 +111,7 @@
     </view>
     <!-- 主内容区-滚动 -->
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

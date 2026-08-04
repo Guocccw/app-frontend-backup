@@ -75,6 +75,7 @@
       @confirm="onScopeConfirm"
     />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

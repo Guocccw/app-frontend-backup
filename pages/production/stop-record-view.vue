@@ -17,6 +17,7 @@
       <button class="bottom-btn" hover-class="btn-hover" @tap="goStopRecord('normal')">{{ t('system.stopRecordSplitNormal') }}</button>
     </view>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

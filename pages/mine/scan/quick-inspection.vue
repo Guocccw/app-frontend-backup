@@ -139,6 +139,7 @@
       <scan-submit-bar :text="submitting ? $t('mine.scanSubmitting') : $t('common.submit')" :disabled="submitting" @submit="submitInspection" />
     </template>
   </scan-action-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

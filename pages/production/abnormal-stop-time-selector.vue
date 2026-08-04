@@ -34,6 +34,7 @@
       </view>
     </z-paging>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

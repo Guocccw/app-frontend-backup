@@ -87,6 +87,7 @@
     <app-date-single-picker v-model:show="showDatePicker" :type="pickerType" :allowed-types="[pickerType]"
       :model-value="currentDatetime" @confirm="onDateConfirm" />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

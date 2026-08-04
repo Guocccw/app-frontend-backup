@@ -243,6 +243,7 @@
       @confirm="onDateConfirm"
     />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

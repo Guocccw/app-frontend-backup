@@ -108,6 +108,7 @@
 
     <float-image @click="onFloatImageClick" />
   </app-page-shell>
+  <custom-global-modal />
 </template>
 
 <script setup>

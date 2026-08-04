@@ -49,6 +49,7 @@
       <u-icon name="scan" color="#ffffff" size="48rpx" />
     </view> -->
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

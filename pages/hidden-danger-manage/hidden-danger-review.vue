@@ -79,6 +79,7 @@
 
     <hidden-danger-review-popups />
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>

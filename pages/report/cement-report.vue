@@ -14,6 +14,7 @@
       </template>
     </report-table>
   </view>
+  <custom-global-modal />
 </template>
 
 <script setup>
