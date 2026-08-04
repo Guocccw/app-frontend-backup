@@ -746,7 +746,7 @@ export const useShiftHandoverHistoryData = () => {
       path: selectedPath.value,
     });
     uni.navigateTo({
-      url: `/pages/production/abnormal-report-create?mode=edit&id=${record.rawId || ''}&orgId=${orgId.value}`,
+      url: `/pages/production/abnormal-report-create?mode=edit&id=${record.rawId || ''}&orgId=${orgId.value}&source=history`,
     });
   };
 
@@ -849,7 +849,7 @@ export const useShiftHandoverHistoryData = () => {
       record: record.raw || {},
       path: selectedPath.value,
     });
-    const queryString = buildQueryString({ orgId: orgId.value, storageKey });
+    const queryString = buildQueryString({ orgId: orgId.value, storageKey, source: 'history' });
     uni.navigateTo({ url: `/pages/production/abnormal-report-view?${queryString}` });
   };
 
@@ -896,6 +896,7 @@ export const useShiftHandoverHistoryData = () => {
     }
     const query = {
       orgId: orgId.value,
+      source: 'history',
       area: encodeURIComponent(JSON.stringify(selectedAreaNode.value)),
       path: encodeURIComponent(JSON.stringify(selectedPath.value)),
     };

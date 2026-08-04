@@ -41,6 +41,7 @@ const EDIT_RECORD_KEY = 'abnormalReportEditRecord';
 // 页面状态
 const storageKey = ref('');
 const orgId = ref('');
+const source = ref('');
 const record = ref({});
 const selectedPath = ref([]);
 const deleting = ref(false);
@@ -229,7 +230,7 @@ const handleEdit = () => {
     path: selectedPath.value,
   });
   uni.navigateTo({
-    url: `/pages/production/abnormal-report-create?mode=edit&id=${record.value?.id || ''}&orgId=${orgId.value}`,
+    url: `/pages/production/abnormal-report-create?mode=edit&id=${record.value?.id || ''}&orgId=${orgId.value}${source.value === 'history' ? '&source=history' : ''}`,
   });
 };
 
@@ -272,6 +273,7 @@ const handleDelete = async () => {
 // 生命周期
 onLoad(options => {
   orgId.value = options?.orgId || '';
+  source.value = options?.source === 'history' ? 'history' : '';
   storageKey.value = options?.storageKey ? decodeURIComponent(options.storageKey) : '';
   hydrateFromStorage(storageKey.value);
 });

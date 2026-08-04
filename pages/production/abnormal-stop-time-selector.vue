@@ -49,6 +49,7 @@ const SELECTION_KEY = 'abnormalReportSelection';
 
 // 页面状态
 const orgId = ref('');
+const dateType = ref(2);
 const areaNode = ref(null);
 const equipmentNode = ref(null);
 const list = ref([]);
@@ -105,7 +106,7 @@ const formatDuration = value => {
 const buildParams = () => ({
   areaId: areaNode.value?.id,
   id: equipmentNode.value?.id,
-  dateType: 2,
+  dateType: dateType.value,
   type: 'EQT',
   startDate: null,
   endDate: null,
@@ -121,7 +122,7 @@ const queryList = async (pageNo, pageSize) => {
   try {
     const res = await uni.$API.shiftHandover.getStopDurationList({
       ...buildParams(),
-      pageNo,
+      pageNo: pageNo - 1,
       pageSize,
     });
     const rows = Array.isArray(res?.data) ? res.data : [];
@@ -145,6 +146,7 @@ const selectItem = item => {
 // 生命周期
 onLoad(async options => {
   orgId.value = options?.orgId || '';
+  dateType.value = options?.source === 'history' ? 1 : 2;
   areaNode.value = parseJsonOption(options?.area);
   equipmentNode.value = parseJsonOption(options?.equipment);
   await nextTick();

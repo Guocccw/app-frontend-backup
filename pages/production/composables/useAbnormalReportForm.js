@@ -24,6 +24,7 @@ export function useAbnormalReportForm() {
 
   // 页面上下文
   const orgId = ref('');
+  const source = ref('');
   const pageMode = ref('create');
   const editRecordId = ref('');
   const editRecord = ref(null);
@@ -468,6 +469,7 @@ export function useAbnormalReportForm() {
   /** 页面加载：初始化路由参数并在编辑态回填历史记录。 */
   const initPage = options => {
     orgId.value = options?.orgId || '';
+    source.value = options?.source === 'history' ? 'history' : '';
     pageMode.value = options?.mode === 'edit' ? 'edit' : 'create';
     editRecordId.value = options?.id || '';
     uni.removeStorageSync(SELECTION_KEY);
@@ -497,6 +499,7 @@ export function useAbnormalReportForm() {
     // 状态
     form,
     orgId,
+    source,
     pageMode,
     editRecordId,
     editRecord,

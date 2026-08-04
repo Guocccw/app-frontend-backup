@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n';
  * 异常填报页三组弹层选择器逻辑：隐患、设备、停机原因。
  * @param {Object} deps - 依赖的表单状态
  * @param {import('vue').Ref} deps.orgId
+ * @param {import('vue').Ref} deps.source
  * @param {import('vue').Ref} deps.areaNode
  * @param {import('vue').Ref} deps.equipmentNode
  * @param {import('vue').Ref} deps.selectedHazard
@@ -23,6 +24,7 @@ export function useAbnormalReportSelectors(deps) {
 
   const {
     orgId,
+    source,
     areaNode,
     equipmentNode,
     selectedHazard,
@@ -265,6 +267,7 @@ export function useAbnormalReportSelectors(deps) {
   /** 根据选择器类型拼接跳转 URL，并透传当前页面上下文参数。 */
   const buildSelectorUrl = type => {
     const query = { orgId: orgId.value };
+    if (source.value === 'history') query.source = 'history';
     let targetUrl = '/pages/production/abnormal-report-selector';
 
     if (type === 'stopTime') {

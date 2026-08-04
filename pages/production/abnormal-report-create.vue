@@ -170,6 +170,7 @@ const {
   initPage,
   onShowHandler,
   orgId,
+  source,
   normalizeEquipmentFromHazard,
   formatHazardDate,
   formatHazardEquipmentTitle,
@@ -199,6 +200,7 @@ const {
   handleEquipmentTap,
 } = useAbnormalReportSelectors({
   orgId,
+  source,
   areaNode,
   equipmentNode,
   selectedHazard,
