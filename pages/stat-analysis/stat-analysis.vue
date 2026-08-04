@@ -246,7 +246,7 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, nextTick, provide, ref, watch } from 'vue';
+import { computed, nextTick, provide, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { AppDateSinglePicker } from '@/components/common/date-picker';
@@ -254,6 +254,12 @@ import { calcPercent } from '@/utils/stat-date.js';
 import StatContentScroll from './components/stat-content-scroll.vue';
 import StatDonutChart from './components/stat-donut-chart.vue';
 import StatLoadError from './components/stat-load-error.vue';
+// App 打包为 iife，不支持 defineAsyncComponent + 动态 import 触发的 code-splitting
+import MaintenanceAnalysis from './components/maintenance-analysis.vue';
+import HazardAnalysis from './components/hazard-analysis.vue';
+import FaultAnalysis from './components/fault-analysis.vue';
+import MaterialAnalysis from './components/material-analysis.vue';
+import AlarmAnalysis from './components/alarm-analysis.vue';
 import {
   useStatQuery,
   STAT_QUERY_KEY,
@@ -264,23 +270,6 @@ import {
 import { useStatLegendToggle } from './composables/use-stat-legend-toggle.js';
 import { STAT_TASK_PIE_COLORS } from './utils/chart.js';
 import { STAT_ANALYSIS_THEME } from './utils/stat-analysis-theme.js';
-
-/** 非默认 Tab 异步加载，减轻统计分析首页首屏 JS 解析与图表依赖体积 */
-const MaintenanceAnalysis = defineAsyncComponent(
-  () => import('./components/maintenance-analysis.vue')
-);
-const HazardAnalysis = defineAsyncComponent(
-  () => import('./components/hazard-analysis.vue')
-);
-const FaultAnalysis = defineAsyncComponent(
-  () => import('./components/fault-analysis.vue')
-);
-const MaterialAnalysis = defineAsyncComponent(
-  () => import('./components/material-analysis.vue')
-);
-const AlarmAnalysis = defineAsyncComponent(
-  () => import('./components/alarm-analysis.vue')
-);
 
 const { t } = useI18n();
 
