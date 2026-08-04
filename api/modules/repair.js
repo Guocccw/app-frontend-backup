@@ -27,14 +27,14 @@ export const getAuditConfigs = async (data = {}) => {
   return POST('/imom-business-equipment/w/auditConfigs', data);
 };
 
-/** 获取维修任务分页列表（App 专用 getRepairTasks，对齐旧版/文档） */
+/** App 专用维修任务分页（部分场景条数少于通用 /w/tasks，列表请优先 getTasks） */
 export const getRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/getRepairTasks', data);
 };
 
 /**
  * 工单通用分页（/w/tasks）
- * 维修 App 列表请用 getRepairTasks；本接口保留给其它场景
+ * 对齐旧版 eqtrepairmain.onListLoadTask（dao.getTasks），维修列表主查询用此接口
  */
 export const getTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks', data);
@@ -46,7 +46,7 @@ export const getRepairTaskWorkFlowCountStateNum = async (data = {}) => {
 };
 
 /** 获取维修任务详情 */
-export const getRepairTaskDetail = async (id) => {
+export const getRepairTaskDetail = async id => {
   return GET(`/imom-business-equipment/w/tasks/${id}/get`);
 };
 
@@ -75,7 +75,10 @@ export const updateRepairTask = async (id, data = {}) => {
 
 /** 新建维修任务（发起 Tab 保存，与旧版 submitXinjianTask 一致） */
 export const createRepairTask = async (data = {}) => {
-  return POST('/imom-business-equipment/w/tasks/create?menuNo=inspectWork', data);
+  return POST(
+    '/imom-business-equipment/w/tasks/create?menuNo=inspectWork',
+    data
+  );
 };
 
 /** App 新增派工 */
@@ -95,11 +98,16 @@ export const changeRepairTaskPersons = async (data = {}) => {
 
 /** 扫码/RFID 查询设备 */
 export const queryEquipmentByCodeOrRfid = async (data = {}) => {
-  return POST('/imom-business-equipment/w/equipments/queryEquipmentByCodeOrRfid', data);
+  return POST(
+    '/imom-business-equipment/w/equipments/queryEquipmentByCodeOrRfid',
+    data
+  );
 };
 
 export const findEqtRunningStatus = async id => {
-  return GET(`/imom-business-equipment/w/factoryObjectParams/${id}/findEqtRunningStatus`);
+  return GET(
+    `/imom-business-equipment/w/factoryObjectParams/${id}/findEqtRunningStatus`
+  );
 };
 
 export const comprehensiveStas = async (data = {}) => {
@@ -107,7 +115,10 @@ export const comprehensiveStas = async (data = {}) => {
 };
 
 export const comprehensiveDaiZhiXingNum = async (data = {}) => {
-  return POST('/imom-business-equipment/w/operationApp/comprehensiveDaiZhiXingNum', data);
+  return POST(
+    '/imom-business-equipment/w/operationApp/comprehensiveDaiZhiXingNum',
+    data
+  );
 };
 
 export const createEqtScanCodeRecord = async (data = {}) => {
@@ -136,5 +147,9 @@ export const searchMaterials = async (data = {}) => {
 
 /** 维修/隐患等工作流执行进度（与旧版 prohistorywf getAllWorkFlowInfo 一致） */
 export const getAllWorkFlowInfo = async (params = {}) => {
-  return POST('/imom-business-equipment/w/operationApp/getAllWorkFlowInfo', params);
+  return POST(
+    '/imom-business-equipment/w/operationApp/getAllWorkFlowInfo',
+    params
+  );
 };
+

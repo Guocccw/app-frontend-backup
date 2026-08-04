@@ -62,7 +62,7 @@ export const appendSearchCondition = (children, searchKeyword, searchFrom) => {
   });
 };
 
-/** 组装列表/统计查询条件（与旧版 eqtrepairmain 一致：taskType=WEIXIU + processTodo + 可选状态/搜索） */
+/** 组装列表/统计查询条件（与旧版 eqtrepairmain.onListLoadTask 一致：taskType=WEIXIU + processTodo + 可选状态/搜索） */
 export const buildListConditionChildren = ({
   orgId,
   activeTabKey,

@@ -32,17 +32,30 @@
             item.taskTypeLabel
           }}</text>
         </view>
-        <view class="rp-tag" :class="item.tagClass">
-          <text class="rp-tag-txt">{{ item.statusLabel }}</text>
+        <view class="rp-card-tags">
+          <view
+            v-if="item.checkLabel"
+            class="rp-check-tag"
+            :class="item.checkTagClass"
+          >
+            <text class="rp-check-tag-txt">{{ item.checkLabel }}</text>
+          </view>
+          <view class="rp-tag" :class="item.tagClass">
+            <text class="rp-tag-txt">{{ item.statusLabel }}</text>
+          </view>
         </view>
       </view>
       <view class="rp-card-rows">
         <view class="rp-card-row">
-          <text class="rp-row-label">{{ $t('repair.repairListExecutor') }}</text>
+          <text class="rp-row-label">{{
+            $t('repair.repairListExecutor')
+          }}</text>
           <text class="rp-row-value">{{ item.executorText }}</text>
         </view>
         <view class="rp-card-row">
-          <text class="rp-row-label">{{ $t('repair.repairListPlanTime') }}</text>
+          <text class="rp-row-label">{{
+            $t('repair.repairListPlanTime')
+          }}</text>
           <text class="rp-row-value">{{ item.planTimeText }}</text>
         </view>
         <view class="rp-card-row">
@@ -72,3 +85,4 @@ defineEmits(['card-click', 'toggle-select']);
 <style lang="scss" scoped>
 @import '../utils/repair-list-shared.scss';
 </style>
+

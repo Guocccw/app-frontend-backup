@@ -536,8 +536,8 @@ export function useRepairPendingAcceptPage() {
   };
 
   /**
-   * 底部「退回」：补写不合格验收记录后提交流程退回
-   * 对齐用例「拒绝/不合格 → 回退待执行」
+   * 底部「退回」：对齐 Imom handleWorkFlowEqt(tuihui)
+   * 仅填意见后 postWorkFlow，不先 taskChecks/create，variables 用原始任务快照
    */
   const onWorkflowRejectConfirm = async ({ button, comment }) => {
     if (isSubmitting.value || !button) {
@@ -547,20 +547,8 @@ export function useRepairPendingAcceptPage() {
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       const suggestion = String(comment || '').trim();
-      const submitPayload = {
-        ...(taskDetail.value || {}),
-        checkSuggestion: suggestion,
-        checkConclusion: 'UNQUALIFIED',
-        acceptanceAttachmentPackage: {
-          id: null,
-          orgId: orgId.value || taskDetail.value?.orgId || null,
-          attachments: [],
-        },
-      };
-      // 有验收权限时写入不合格记录，便于详情与列表展示结论
-      if (canShowAcceptAction.value) {
-        await submitAcceptanceRecord(submitPayload);
-      }
+      // 与归档一致：退回不改写 checkConclusion 进 variables，避免工作流反序列化/状态异常
+      const submitPayload = cloneWorkflowTask(taskDetail.value || {});
       await submitRepairWorkflow({
         button,
         comment: suggestion,

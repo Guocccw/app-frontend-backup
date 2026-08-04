@@ -86,11 +86,15 @@ export const normalizeRepairItem = item => {
     item?.bugReport?.description ||
     ''
   ).trim();
+  // 验收结论角标：与旧版 eqtrepairmain.disCheck / disCheckTagStyle 一致
   let checkLabel = '';
+  let checkTagClass = '';
   if (item?.checkConclusion === 'QUALIFIED') {
     checkLabel = $t('common.qualified');
+    checkTagClass = 'rp-check-tag--qualified';
   } else if (item?.checkConclusion === 'UNQUALIFIED') {
     checkLabel = $t('common.unqualified');
+    checkTagClass = 'rp-check-tag--unqualified';
   }
   return {
     ...item,
@@ -102,6 +106,7 @@ export const normalizeRepairItem = item => {
     taskTypeLabel: getTaskTypeLabel(item?.taskType),
     descText,
     checkLabel,
+    checkTagClass,
     tagClass: getStatusTagClass(item?.status),
     statusLabel: getStatusLabel(item?.status),
     statusKey: code,
@@ -115,3 +120,4 @@ export const formatBadge = num => {
   }
   return value > 99 ? '99+' : String(value);
 };
+

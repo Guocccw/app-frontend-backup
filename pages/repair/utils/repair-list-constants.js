@@ -2,8 +2,7 @@ import { $t } from '@/locale';
 
 /**
  * tab.key -> processTodo（IN 取值）
- * getRepairTasks 会走 WorkflowQueryUtil.workflowQueryConditition，必须带 processTodo；
- * 旧版「全部」Tab 已注释，新版「全部」需传 0～3 覆盖待办/发起/已办/抄送
+ * 列表/统计与旧版一致须带 processTodo；「全部」传 0～3 覆盖待办/发起/已办/抄送
  */
 export const TAB_PROCESS_TODO_MAP = {
   waitForMeNum: ['0'],
@@ -13,12 +12,12 @@ export const TAB_PROCESS_TODO_MAP = {
   all: ['0', '1', '2', '3'],
 };
 
-/** 维修工单状态码 -> 展示文案 */
+/** 维修工单状态码 -> 展示文案（对齐 Constance.设备任务状态） */
 export const REPAIR_STATUS_LABEL = {
   XINJIAN: $t('repair.repairStatusDispatch'),
   DAIZHIXING: $t('repair.repairStatusPendingExec'),
   YIZHIXING: $t('repair.repairStatusExecuted'),
-  YIYANSHOU: $t('common.completed'),
+  YIYANSHOU: $t('repair.repairStatusAccepted'),
 };
 
 /** 维修工单状态码 -> 列表角标样式类 */
@@ -34,7 +33,7 @@ export const STATUS_OPTIONS = [
   { value: 'XINJIAN', label: $t('repair.repairStatusDispatch') },
   { value: 'DAIZHIXING', label: $t('repair.repairStatusPendingExec') },
   { value: 'YIZHIXING', label: $t('repair.repairStatusExecuted') },
-  { value: 'YIYANSHOU', label: $t('common.completed') },
+  { value: 'YIYANSHOU', label: $t('repair.repairStatusAccepted') },
 ];
 
 /** Tab 顺序与旧版 eqtrepairmain 一致：发起 → 待办 → 已办 → 抄送 → 全部 */
@@ -59,3 +58,4 @@ export function createDefaultTabs() {
 export const REPAIR_LIST_REFRESH_KEY = 'repairListNeedRefresh';
 
 export const PAGE_SIZE = 15;
+

@@ -1,4 +1,3 @@
-
 import { ref, computed, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -167,9 +166,9 @@ export function useRepairList(orgId, batchCtx) {
         },
         addition: {},
       };
-      // 对齐旧版 App 维修列表 getRepairTasks（文档 TaskController.getRepairTasks）
-      // 勿用通用 /w/tasks：H5/部分环境会直接 failure，而角标 countStateNum 仍正常
-      const res = await API.repair.getRepairTasks(params);
+      // 对齐旧版 eqtrepairmain.onListLoadTask：列表走通用 /w/tasks（dao.getTasks）
+      // getRepairTasks 结果会少于角标/旧版（待办常漏已验收等），与 Imom 不一致
+      const res = await API.repair.getTasks(params);
       const rawList = parseRepairRows(res);
       const list = rawList.map(normalizeRepairItem);
       completePaging(list);
@@ -185,10 +184,7 @@ export function useRepairList(orgId, batchCtx) {
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
       const apiMsg =
-        error?.errors?.[0]?.errmsg ||
-        error?.message ||
-        error?.errmsg ||
-        '';
+        error?.errors?.[0]?.errmsg || error?.message || error?.errmsg || '';
       showNoticeModal({
         title: apiMsg || t('repair.repairLoadFailed'),
         icon: 'none',
@@ -381,3 +377,4 @@ export function useRepairList(orgId, batchCtx) {
     refreshRepairPage,
   };
 }
+
