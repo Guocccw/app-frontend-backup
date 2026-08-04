@@ -94,8 +94,9 @@ function isNetworkRequestFail(err) {
   );
 }
 
-function toastRequestFail(err) {
-  uni.showToast({
+/** uni.request / uploadFile 的 fail 回调提示：断网优先「网络异常」 */
+function notifyRequestFail(err) {
+  showNoticeModal({
     title: isNetworkRequestFail(err)
       ? $t('common.apiNetworkException')
       : $t('common.apiRequestException'),
@@ -300,11 +301,7 @@ export function fetch(options) {
       },
       fail: err => {
         console.log(BASE_URL + options.url);
-        showNoticeModal({
-          title: $t('common.apiRequestException'),
-          icon: 'none',
-          duration: 3000,
-        });
+        notifyRequestFail(err);
         console.log('[Request] request failed', err);
         reject(err);
       },
@@ -407,11 +404,7 @@ export function uploadFile(options) {
         }
       },
       fail: err => {
-        showNoticeModal({
-          title: $t('common.apiRequestException'),
-          icon: 'none',
-          duration: 3000,
-        });
+        notifyRequestFail(err);
         reject(err);
       },
     });

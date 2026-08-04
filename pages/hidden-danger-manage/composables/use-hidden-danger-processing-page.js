@@ -164,8 +164,10 @@ export function useHiddenDangerProcessingPage() {
     }
   };
 
-  const onTransferConfirm = async user => {
+  const onTransferConfirm = async selected => {
     transferPickerShow.value = false;
+    // org-account-picker 确认回调为人员数组，对齐维修转交取值
+    const user = Array.isArray(selected) ? selected[0] : selected;
     if (!pendingAction.value || !user?.id) {
       pendingAction.value = null;
       return;
