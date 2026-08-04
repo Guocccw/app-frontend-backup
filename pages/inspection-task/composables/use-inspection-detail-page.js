@@ -2,11 +2,14 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import { userInfoStore } from '@/stores/user';
 import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
+import { getUserContext } from '@/pages/mine/scan/utils/scan-device.js';
 import {
   buildPatrolDetailQueryParams,
   buildWarningMessage,
   filterPatrolTasksByPlanId,
+  filterVisiblePatrolTasks,
   formatInspectionSubmitToast,
   interpolateI18nMessage,
   isLossPatrolStatus,
@@ -21,12 +24,14 @@ import {
   unwrapApiData,
 } from '../utils/inspection-detail.js';
 import {
+  appendUnboundRfidChildPatrolTasks,
   clearLocalTasks,
   fetchOpcValue,
   getOptionLabel,
   getOptionValue,
   getSelectOptions,
   getTaskDraftKeys,
+  isTemperatureItem,
   judgeItemDecide,
   normalizeNumberInput,
   prefetchOpcValues,
@@ -40,6 +45,7 @@ import {
 import {
   buildLocalVibraChartPayload,
   buildThermalModelText,
+  detectIsS60Device,
   detectThermalDevice,
 } from '../utils/inspection-measure.js';
 import { sortPatrolTasks } from '../utils/inspection-task-sort.js';
@@ -53,6 +59,7 @@ import {
 
 export function useInspectionDetailPage() {
   const { t } = useI18n();
+  const userStore = userInfoStore();
 
   const pageLoading = ref(true);
   const submitting = ref(false);
@@ -122,7 +129,15 @@ export function useInspectionDetailPage() {
   const audioRecorder = createVoiceInputRecorder();
 
   function detectThermalDeviceByEquipment(equipment) {
+    // 先用启发式占位，随后异步用原生 is_s60 覆盖（对齐归档 isS60Phone）
     isS60.value = detectThermalDevice(buildThermalModelText(equipment));
+    detectIsS60Device()
+      .then(flag => {
+        isS60.value = !!flag;
+      })
+      .catch(() => {
+        // 保持启发式结果
+      });
   }
 
   async function loadEquipmentByCode(code) {
@@ -166,9 +181,11 @@ export function useInspectionDetailPage() {
     // 归档 clickItem：eqt 项通常不带 planId，待检详情实际走 listTopatrolByEqt；
     // app 列表回填了分组 planId 后若走 listPatrolByParams，易被滤空。
     // 待检统一先拉设备待检任务，再按 planId 客户端过滤（无匹配则回退全量）。
+    // 扫 RFID/二维码：父设备任务 + 未绑 RFID 子设备待检任务一并带出（时效内 isNow）。
     if (status === 'TOPATROL') {
       const res = await API.inspectionTask.listTopatrolByEqt(equipmentId);
-      const rows = normalizePatrolTaskRows(unwrapApiData(res));
+      let rows = normalizePatrolTaskRows(unwrapApiData(res));
+      rows = await appendUnboundRfidChildPatrolTasks(equipmentId, rows);
       return hasPlanId ? filterPatrolTasksByPlanId(rows, planId) : rows;
     }
 
@@ -202,8 +219,41 @@ export function useInspectionDetailPage() {
     canSubmit.value = isScannedEntry(options);
   }
 
+  /** 组装可见性过滤用的用户上下文（含班组） */
+  function buildPatrolVisibilityUserContext() {
+    const base = getUserContext();
+    const info = userStore.userInfo || {};
+    const teams =
+      info.teams ||
+      info.teamList ||
+      info.baseTeams ||
+      info.orgUnit?.teams ||
+      info.accountTeams ||
+      [];
+    return {
+      ...base,
+      teams: Array.isArray(teams) ? teams : [],
+    };
+  }
+
   function applyLoadedTasks(tasks) {
-    rawTaskList.value = prepareEditableTasks(sortPatrolTasks(tasks));
+    let next = Array.isArray(tasks) ? tasks : [];
+    const beforeCount = next.length;
+    // 待检扫码：仅展示当前用户有权限执行的任务
+    if (isPendingPatrolStatus(routeStatus.value)) {
+      next = filterVisiblePatrolTasks(
+        next,
+        buildPatrolVisibilityUserContext(),
+        equipmentView.value || {}
+      );
+      if (beforeCount > 0 && next.length === 0) {
+        uni.showToast({
+          title: t('inspectionTask.detailNoVisibleTasks'),
+          icon: 'none',
+        });
+      }
+    }
+    rawTaskList.value = prepareEditableTasks(sortPatrolTasks(next));
     summaryView.value = isLossPatrolStatus(routeStatus.value)
       ? pickLossSummaryFromTasks(taskList.value, t)
       : pickSummaryFromTasks(taskList.value);
@@ -756,7 +806,7 @@ export function useInspectionDetailPage() {
     }
   }
 
-  function openMeasureCapturePage(item) {
+  function openMeasureCapturePage(item, preferAction = 'main') {
     if (!item || !canEditItems.value) return;
     try {
       uni.setStorageSync(MEASURE_CONTEXT_KEY, {
@@ -766,6 +816,7 @@ export function useInspectionDetailPage() {
         },
         equipment: equipmentView.value || {},
         isS60: isS60.value,
+        preferAction,
       });
     } catch (error) {
       showNoticeModal({
@@ -794,12 +845,18 @@ export function useInspectionDetailPage() {
     });
   }
 
+  /** 只读输入区：进入测温/测振采集页，测完回填 */
   function onMeasureMain(item) {
-    openMeasureCapturePage(item);
+    openMeasureCapturePage(item, 'main');
   }
 
+  /** 热像副按钮 / 测振更多：热像走 thermal；测振仍进采集页 */
   function onMeasureAction(item) {
-    openMeasureCapturePage(item);
+    if (isTemperatureItem(item) && isS60.value) {
+      openMeasureCapturePage(item, 'thermal');
+      return;
+    }
+    openMeasureCapturePage(item, 'main');
   }
 
   function openLocalWaveform(item) {

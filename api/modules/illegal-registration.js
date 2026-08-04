@@ -5,7 +5,7 @@ const HSE_PERSON_ADMISSION_PATH = '/imom-business-hse/w/personAdmissions';
 const HSE_UPLOAD_PATH =
   '/file/leapower-oss/upload/imom-business-hse/opSafeBreakRule?';
 
-/** 违章登记分页列表（与归档 breakruledao.searchPost 一致） */
+/** 违章登记分页列表（与 breakruledao.searchPost 一致） */
 export const searchIllegalRegistrations = async (params = {}) => {
   return await POST(`${HSE_ILLEGAL_PATH}/searchPost`, params);
 };
@@ -26,7 +26,7 @@ export const updateIllegalRegistration = async (params = {}) => {
   return await PUT(`${HSE_ILLEGAL_PATH}/${id}/update`, params);
 };
 
-/** 违章图片上传（对齐归档 attadd + menuNo=opSafeBreakRule） */
+/** 违章图片上传（对齐 attadd + menuNo=opSafeBreakRule） */
 export const uploadIllegalAttachments = async (params = {}) =>
   UPLOAD(HSE_UPLOAD_PATH, params, {
     timeout: 120000,

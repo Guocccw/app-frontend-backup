@@ -136,11 +136,18 @@ export const buildListConditionChildren = ({
 };
 
 export const parseRepairRows = res => {
+  // 兼容 RestPageDTO.content / 直出数组 / 部分网关把列表挂在 data.list
   if (Array.isArray(res?.data)) {
     return res.data;
   }
   if (Array.isArray(res?.data?.content)) {
     return res.data.content;
+  }
+  if (Array.isArray(res?.data?.list)) {
+    return res.data.list;
+  }
+  if (Array.isArray(res)) {
+    return res;
   }
   return [];
 };

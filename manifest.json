@@ -27,6 +27,22 @@
             "Bluetooth" : {},
             "Record" : {}
         },
+        "nativePlugins" : {
+            "Imom-AppFunction" : {
+                "__plugin_info__" : {
+                    "name" : "Imom-AppFunction",
+                    "description" : "巡检测温测振热成像 getAppFunction 桥接",
+                    "platforms" : "Android",
+                    "url" : "",
+                    "android_package_name" : "",
+                    "ios_bundle_id" : "",
+                    "isCloud" : false,
+                    "bought" : -1,
+                    "pid" : "",
+                    "parameters" : {}
+                }
+            }
+        },
         "distribute" : {
             "android" : {
                 "permissions" : [

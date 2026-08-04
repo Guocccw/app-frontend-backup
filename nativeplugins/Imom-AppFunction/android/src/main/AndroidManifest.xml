@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.imom.appfunction">
+    <!-- Activity 由自定义基座（app-operation）声明；本插件仅反射启动 -->
+</manifest>

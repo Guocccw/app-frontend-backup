@@ -167,7 +167,7 @@ const props = defineProps({
     default: null,
   },
   /**
-   * 部门 UUID（对齐归档 listMulti depUuid）
+   * 部门 UUID（对齐 listMulti depUuid）
    * 有值时仅展示/搜索该部门下人员；空则展示组织全员
    */
   depUuid: {
@@ -338,7 +338,7 @@ const buildSearchCondition = keyword => {
       children: null,
     });
   }
-  // 对齐归档 eqtRepairDetail：有 depUuid 时按部门过滤
+  // 对齐 eqtRepairDetail：有 depUuid 时按部门过滤
   const depUuid = String(props.depUuid || '').trim();
   if (depUuid) {
     children.push({
@@ -528,7 +528,7 @@ const loadTopDepartments = async () => {
 };
 
 /**
- * 按部门过滤加载人员（对齐归档 listMulti + depUuid）
+ * 按部门过滤加载人员（对齐 listMulti + depUuid）
  * 优先 depUuid 走账号查询；无 uuid 时用 depId 拉部门下人员
  */
 const loadFilteredDeptAccounts = async () => {
@@ -563,7 +563,8 @@ const loadFilteredDeptAccounts = async () => {
           children,
         },
       };
-      const res = await API.common.getChildAccountsByMainAccIdOrOrgUuid(payload);
+      const res =
+        await API.common.getChildAccountsByMainAccIdOrOrgUuid(payload);
       if (token !== loadToken) {
         return;
       }
@@ -573,7 +574,10 @@ const loadFilteredDeptAccounts = async () => {
         : [];
       indexList.value = [];
     } catch (error) {
-      console.warn('[org-account-picker] loadFilteredDeptAccounts failed:', error);
+      console.warn(
+        '[org-account-picker] loadFilteredDeptAccounts failed:',
+        error
+      );
       displaySections.value = [];
       indexList.value = [];
       showNoticeModal({

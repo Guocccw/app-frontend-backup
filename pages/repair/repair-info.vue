@@ -33,16 +33,15 @@
       @save="onSave"
     />
 
-    <!-- 派工：选择维修人（作为下一节点处理人） -->
-    <org-account-picker-popup
-      :show="dispatchPickerShow"
-      :title="$t('repair.repairDispatchSelectMaintainer')"
-      :multiple="true"
-      :default-user="maintainerDefaultUsers"
-      :dep-uuid="maintainerFilterDepUuid"
-      :dep-id="maintainerFilterDepId"
-      @close="onDispatchPickerClose"
-      @confirm="onDispatchMaintainerConfirm"
+    <!-- 派工：下一节点处理人（对齐 Imom nextNode） -->
+    <repair-next-handler-popup
+      :show="nextHandlerPopupShow"
+      :title="nextHandlerTitle"
+      :nodes="nextHandlerNodes"
+      :need-comment="nextHandlerNeedComment"
+      :comment-only="nextHandlerCommentOnly"
+      @close="onNextHandlerClose"
+      @confirm="onNextHandlerConfirm"
     />
   </view>
 </template>
@@ -55,7 +54,7 @@ import RepairInfoFormPanel from './components/repair-info-form-panel.vue';
 import RepairInfoLegacySaveBar from './components/repair-info-legacy-save-bar.vue';
 import RepairPendingExecTabs from './components/repair-pending-exec-tabs.vue';
 import RepairPendingExecFlowPanel from './components/repair-pending-exec-flow-panel.vue';
-import OrgAccountPickerPopup from './components/org-account-picker-popup.vue';
+import RepairNextHandlerPopup from './components/repair-next-handler-popup.vue';
 import { createRepairInfoPageTabs } from './utils/repair-info-constants.js';
 import { useRepairInfoPage } from './composables/use-repair-info-page.js';
 
@@ -65,7 +64,6 @@ const pageApi = useRepairInfoPage();
 provide('repairInfoForm', pageApi.formApi);
 
 const {
-  formApi,
   pageLoading,
   pageTitle,
   activeTabKey,
@@ -74,23 +72,21 @@ const {
   showWorkflowFooter,
   showLegacySave,
   workflowButtons,
-  dispatchPickerShow,
+  nextHandlerPopupShow,
+  nextHandlerNodes,
+  nextHandlerNeedComment,
+  nextHandlerCommentOnly,
+  nextHandlerTitle,
   initRepairInfoPage,
   refreshRepairInfoPage,
   onTabChange,
   onWorkflowApprove,
-  onDispatchPickerClose,
-  onDispatchMaintainerConfirm,
   onWorkflowRejectConfirm,
   onWorkflowTransferConfirm,
+  onNextHandlerConfirm,
+  onNextHandlerClose,
   onSave,
 } = pageApi;
-
-const {
-  maintainerDefaultUsers,
-  maintainerFilterDepUuid,
-  maintainerFilterDepId,
-} = formApi;
 
 repairInfoPageApi.initRepairInfoPage = initRepairInfoPage;
 repairInfoPageApi.refreshRepairInfoPage = refreshRepairInfoPage;

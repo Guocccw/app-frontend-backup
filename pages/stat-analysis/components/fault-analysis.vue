@@ -1,8 +1,10 @@
 <template>
-  <StatContentScroll>
+  <StatContentScroll @refresh="onPullRefresh">
     <view v-if="loading" class="loading-wrap">
       <u-loading-icon mode="circle" size="42" />
     </view>
+
+    <stat-load-error v-else-if="loadError" @retry="loadData" />
 
     <template v-else>
       <view class="card">
@@ -102,11 +104,9 @@ import {
 import { useStatLegendToggle } from '../composables/use-stat-legend-toggle.js';
 import StatContentScroll from './stat-content-scroll.vue';
 import StatDonutChart from './stat-donut-chart.vue';
+import StatLoadError from './stat-load-error.vue';
 import { STAT_FAULT_DIST_COLORS, buildBarStyle } from '../utils/chart.js';
-import {
-  parseHazardEquipmentCode,
-  resolveHazardMajorFilter,
-} from '../utils/hazard-search.js';
+import { parseHazardEquipmentCode } from '../utils/hazard-search.js';
 
 const RANK_MEDALS = [
   '/static/image/stat-analysis/sort1.png',
@@ -118,6 +118,7 @@ const { t } = useI18n();
 const statQuery = inject(STAT_QUERY_KEY);
 
 const loading = ref(false);
+const loadError = ref(false);
 const distributionStat = ref(createEmptyDistributionStat());
 const rankStat = ref({ items: [], maxValue: 1 });
 const {
@@ -180,7 +181,7 @@ function mapDistributionItems(typeData) {
       percent: 0,
       value: count,
       color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
-      majorFilter: resolveHazardMajorFilter(label, index),
+      faultName: label,
     };
   });
   const total = items.reduce((sum, item) => sum + item.count, 0);
@@ -192,39 +193,55 @@ function mapDistributionItems(typeData) {
 }
 
 function mapDistributionStat(data) {
+  // 对齐 Imom faultanalysis：饼图数据源为 faultNums（故障类型 top5）
+  const faultNums = data?.faultNums;
+  if (faultNums?.dimensions?.length) {
+    const items = faultNums.dimensions.slice(0, 5).map((label, index) => {
+      const count = Number(faultNums.source?.[index] || 0);
+      return {
+        key: `${index}`,
+        label,
+        count,
+        percent: 0,
+        value: count,
+        color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
+        faultName: label,
+      };
+    });
+    const total = items.reduce((sum, item) => sum + item.count, 0);
+    items.forEach(item => {
+      item.percent = calcPercent(item.count, total);
+      item.value = item.count;
+    });
+    distributionStat.value = { items };
+    return;
+  }
+
   const typeData = data?.bugType || data?.faultType;
   if (typeData?.dimensions?.length) {
     distributionStat.value = { items: mapDistributionItems(typeData) };
     return;
   }
 
-  const faultNums = data?.faultNums;
-  if (!faultNums?.dimensions?.length) {
-    distributionStat.value = createEmptyDistributionStat();
-    return;
-  }
-
-  const items = faultNums.dimensions.slice(0, 5).map((label, index) => {
-    const count = Number(faultNums.source?.[index] || 0);
-    return {
-      key: `${index}`,
-      label,
-      count,
-      percent: 0,
-      value: count,
-      color: STAT_FAULT_DIST_COLORS[index % STAT_FAULT_DIST_COLORS.length],
-      majorFilter: resolveHazardMajorFilter(label, index),
-    };
-  });
-  const total = items.reduce((sum, item) => sum + item.count, 0);
-  items.forEach(item => {
-    item.percent = calcPercent(item.count, total);
-    item.value = item.count;
-  });
-  distributionStat.value = { items };
+  distributionStat.value = createEmptyDistributionStat();
 }
 
 function mapRankStat(data) {
+  // 对齐 Imom：排名与饼图同源 faultNums top5（故障类型），非设备 TOP
+  const faultNums = data?.faultNums;
+  if (faultNums?.dimensions?.length) {
+    const items = faultNums.dimensions.slice(0, 5).map((label, index) => ({
+      name: label,
+      count: Number(faultNums.source?.[index] || 0),
+      faultName: label,
+    }));
+    rankStat.value = {
+      items,
+      maxValue: Math.max(...items.map(item => item.count), 1),
+    };
+    return;
+  }
+
   const top = data?.bugCountTop5 || data?.faultCountTop5;
   if (top?.dimensions?.length) {
     const items = top.dimensions.map((name, index) => ({
@@ -239,21 +256,7 @@ function mapRankStat(data) {
     return;
   }
 
-  const faultNums = data?.faultNums;
-  if (!faultNums?.dimensions?.length) {
-    rankStat.value = { items: [], maxValue: 1 };
-    return;
-  }
-
-  const items = faultNums.dimensions.slice(0, 5).map((label, index) => ({
-    name: label,
-    count: Number(faultNums.source?.[index] || 0),
-    faultName: label,
-  }));
-  rankStat.value = {
-    items,
-    maxValue: Math.max(...items.map(item => item.count), 1),
-  };
+  rankStat.value = { items: [], maxValue: 1 };
 }
 
 function mapFaultStat(data) {
@@ -283,27 +286,30 @@ function onDistributionSegmentClick({ key }) {
   const item = distributionStat.value.items.find(
     segment => segment.key === key
   );
-  if (!item) return;
-  if (item.majorFilter) {
-    navigateToHazardList({ hazardMajor: item.majorFilter });
-    return;
-  }
-  if (!item.label) return;
-  navigateToHazardList({ faultName: item.label });
+  // 用例 / 故障类型下钻：对象 + 发现时间 + faultName（勿用专业 major）
+  const faultName = item?.faultName || item?.label;
+  if (!faultName) return;
+  navigateToHazardList({ faultName });
 }
 
 function onRankItemClick(item) {
-  if (item?.equipmentCode) {
-    navigateToHazardList({ equipmentCode: item.equipmentCode });
+  if (item?.faultName) {
+    navigateToHazardList({ faultName: item.faultName });
     return;
   }
-  if (!item?.faultName) return;
-  navigateToHazardList({ faultName: item.faultName });
+  // 兼容仅返回设备 TOP 的兜底数据
+  if (item?.equipmentCode) {
+    navigateToHazardList({ equipmentCode: item.equipmentCode });
+  }
 }
 
-async function loadData() {
+async function loadData(options = {}) {
   if (!statQuery) return;
-  loading.value = true;
+  const silent = Boolean(options.silent);
+  if (!silent) {
+    loading.value = true;
+  }
+  loadError.value = false;
   resetLegendToggle();
   try {
     const res = await API.statAnalysis.getBugFaultAnalysis(
@@ -312,14 +318,21 @@ async function loadData() {
     mapFaultStat(res?.data);
   } catch (error) {
     console.error('[故障分析] 加载失败:', error);
+    loadError.value = true;
     distributionStat.value = createEmptyDistributionStat();
     rankStat.value = { items: [], maxValue: 1 };
-    showNoticeModal({
-      title: t('statAnalysis.taskStatLoadFailed'),
-      icon: 'none',
-    });
   } finally {
-    loading.value = false;
+    if (!silent) {
+      loading.value = false;
+    }
+  }
+}
+
+async function onPullRefresh(done) {
+  try {
+    await loadData({ silent: true });
+  } finally {
+    done?.();
   }
 }
 
@@ -533,4 +546,3 @@ watch(
   text-align: right;
 }
 </style>
-

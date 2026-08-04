@@ -94,6 +94,89 @@ export function filterPatrolTasksByPlanId(tasks = [], planId) {
   return matched.length ? matched : tasks;
 }
 
+function asArray(value) {
+  if (Array.isArray(value)) return value;
+  if (value == null || value === '') return [];
+  return [value];
+}
+
+function resolveEntityId(entity) {
+  if (entity == null || entity === '') return '';
+  if (typeof entity !== 'object') return String(entity);
+  return String(entity.id || entity.accountId || entity.userId || '').trim();
+}
+
+/**
+ * 扫码巡检任务可见性（需求逻辑说明）：
+ * 1）当前用户在计划巡检人 candidateAccount 中；或
+ * 2）当前用户属于计划巡检班组 candidateTeam；或
+ * 3）计划人与班组均为空时，用户组织与任务/设备组织一致。
+ */
+export function isPatrolTaskVisibleToUser(task, userContext = {}, equipment = {}) {
+  if (!task) return false;
+  const userId = String(
+    userContext.accountId || userContext.userId || userContext.id || ''
+  ).trim();
+  const userOrgId = String(
+    userContext.orgId || userContext.currentOrgId || ''
+  ).trim();
+  const userTeamIds = new Set(
+    asArray(userContext.teams || userContext.teamIds)
+      .map(item => resolveEntityId(item))
+      .filter(Boolean)
+  );
+
+  const accounts = asArray(task.candidateAccount);
+  const teams = asArray(task.candidateTeam);
+
+  if (accounts.length > 0) {
+    if (!userId) return false;
+    return accounts.some(account => resolveEntityId(account) === userId);
+  }
+
+  if (teams.length > 0) {
+    if (!userId && userTeamIds.size === 0) return false;
+    return teams.some(team => {
+      const teamId = resolveEntityId(team);
+      if (teamId && userTeamIds.has(teamId)) {
+        return true;
+      }
+      const members = asArray(
+        team?.accountList || team?.accounts || team?.members
+      );
+      return members.some(member => {
+        const account = member?.account || member;
+        return resolveEntityId(account) === userId;
+      });
+    });
+  }
+
+  // 计划人、班组都为空：组织一致才可见
+  const taskOrgId = String(
+    task.orgId ||
+      task.equipment?.orgId ||
+      equipment?.orgId ||
+      equipment?.orgUnitId ||
+      ''
+  ).trim();
+  if (!userOrgId || !taskOrgId) {
+    // 缺组织信息时不误杀（后端可能已过滤）
+    return true;
+  }
+  return userOrgId === taskOrgId;
+}
+
+/** 过滤当前用户可见的待检任务 */
+export function filterVisiblePatrolTasks(
+  tasks = [],
+  userContext = {},
+  equipment = {}
+) {
+  return (Array.isArray(tasks) ? tasks : []).filter(task =>
+    isPatrolTaskVisibleToUser(task, userContext, equipment)
+  );
+}
+
 export function buildPatrolDetailQueryParams(options = {}) {
   const status = options.status || 'PATROLED';
   const params = {

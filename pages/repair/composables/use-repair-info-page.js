@@ -11,6 +11,7 @@ import {
   getWorkflowButtons,
   isDispatchWorkflowButton,
   loadRepairTaskWorkflowDef,
+  resolveRepairDispatchNextStep,
   shouldShowRepairWorkflowFooter,
   shouldUseLegacySaveMode,
 } from '../utils/repair-workflow.js';
@@ -36,8 +37,12 @@ export function useRepairInfoPage() {
   const isSubmitting = ref(false);
   const activeTabKey = ref('task');
 
-  /** 派工：选维修人弹窗（选中人作为下一节点处理人） */
-  const dispatchPickerShow = ref(false);
+  /** 派工二次选人（对齐 Imom judgeRequestNextHandler） */
+  const nextHandlerPopupShow = ref(false);
+  const nextHandlerNodes = ref([]);
+  const nextHandlerNeedComment = ref(false);
+  const nextHandlerCommentOnly = ref(false);
+  const nextHandlerTitle = ref('');
   const pendingDispatchButton = ref(null);
 
   const openFlowTab = () => {
@@ -170,26 +175,100 @@ export function useRepairInfoPage() {
     return res;
   };
 
-  /** 派工确认：更新维修人 → update → 工作流（handlers=下一节点处理人） */
-  const runDispatchSubmit = async (button, users) => {
+  const openNextHandlerPopup = ({
+    button,
+    nodes,
+    needComment,
+    commentOnly = false,
+  }) => {
+    pendingDispatchButton.value = button;
+    nextHandlerNodes.value = nodes || [];
+    nextHandlerNeedComment.value = Boolean(needComment);
+    nextHandlerCommentOnly.value = Boolean(commentOnly);
+    nextHandlerTitle.value =
+      button?.operateName || t('repair.repairDispatchSelectMaintainer');
+    nextHandlerPopupShow.value = true;
+  };
+
+  const closeNextHandlerPopup = () => {
+    nextHandlerPopupShow.value = false;
+    pendingDispatchButton.value = null;
+    nextHandlerNodes.value = [];
+    nextHandlerNeedComment.value = false;
+    nextHandlerCommentOnly.value = false;
+  };
+
+  /**
+   * 派工：对齐归档 editRepairTask → handleWorkFlowEqt → judgeRequestNextHandler
+   * assignNextOperator=1 时 getProcessUser 二次选人，handlers 带 nodeId
+   */
+  const runDispatchSubmit = async button => {
     if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
     }
-    formApi.applyMaintainerList(users);
     isSubmitting.value = true;
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
-      await persistTask();
-      const userIds = (users || []).map(u => u.id).filter(Boolean);
+      const payload = await persistTask();
+      const step = await resolveRepairDispatchNextStep({
+        button,
+        workFlowDef: workFlowDef.value,
+        task: payload,
+        orgId: orgId.value,
+      });
+
+      if (step.type === 'submit') {
+        await submitRepairWorkflow({
+          button,
+          handlers: step.handlers,
+          comment: null,
+        });
+        finishWorkflowSuccess(
+          button.operateName || t('repair.repairDispatchSuccess')
+        );
+        return;
+      }
+
+      openNextHandlerPopup({
+        button,
+        nodes: step.nodes || [],
+        needComment: step.needComment,
+        commentOnly: step.type === 'comment',
+      });
+    } catch (error) {
+      console.error('[维修任务详情] 派工失败:', error);
+      uni.showToast({
+        title:
+          error?.message ||
+          error?.msg ||
+          t('repair.repairDispatchLoadHandlerFail'),
+        icon: 'none',
+      });
+    } finally {
+      uni.hideLoading();
+      isSubmitting.value = false;
+    }
+  };
+
+  const onNextHandlerConfirm = async ({ handlers, comment }) => {
+    const button = pendingDispatchButton.value;
+    if (!button || isSubmitting.value) {
+      return;
+    }
+    isSubmitting.value = true;
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+    try {
       await submitRepairWorkflow({
         button,
-        handlers: userIds.length ? [{ userIds }] : undefined,
+        handlers,
+        comment,
       });
+      closeNextHandlerPopup();
       finishWorkflowSuccess(
         button.operateName || t('repair.repairDispatchSuccess')
       );
     } catch (error) {
-      console.error('[维修任务详情] 派工失败:', error);
+      console.error('[维修任务详情] 派工提交失败:', error);
       showNoticeModal({
         title:
           error?.message || error?.msg || t('repair.repairTaskSavePending'),
@@ -201,6 +280,11 @@ export function useRepairInfoPage() {
     }
   };
 
+  const onNextHandlerClose = () => {
+    if (isSubmitting.value) return;
+    closeNextHandlerPopup();
+  };
+
   const onWorkflowApprove = async button => {
     if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
@@ -209,13 +293,12 @@ export function useRepairInfoPage() {
       return;
     }
 
-    // 派工：先校验基础项，再弹出选择维修人（作为下一节点处理人）
+    // 派工：校验后 update，再按 Imom 规则二次选人 / 直提
     if (isDispatchWorkflowButton(button)) {
-      if (!formApi.validateForm({ requireMaintainer: false })) {
+      if (!formApi.validateForm()) {
         return;
       }
-      pendingDispatchButton.value = button;
-      dispatchPickerShow.value = true;
+      await runDispatchSubmit(button);
       return;
     }
 
@@ -229,9 +312,7 @@ export function useRepairInfoPage() {
         await persistTask();
       }
       await submitRepairWorkflow({ button });
-      finishWorkflowSuccess(
-        button.operateName || t('common.saveSuccess')
-      );
+      finishWorkflowSuccess(button.operateName || t('common.saveSuccess'));
     } catch (error) {
       console.error('[维修任务详情] 工作流提交失败:', error);
       showNoticeModal({
@@ -245,29 +326,6 @@ export function useRepairInfoPage() {
     }
   };
 
-  const onDispatchPickerClose = () => {
-    dispatchPickerShow.value = false;
-    pendingDispatchButton.value = null;
-  };
-
-  const onDispatchMaintainerConfirm = async users => {
-    const list = (users || []).filter(u => u && u.id);
-    if (!list.length) {
-      showNoticeModal({
-        title: t('repair.repairTaskValidateMaintainer'),
-        icon: 'none',
-      });
-      return;
-    }
-    const button = pendingDispatchButton.value;
-    dispatchPickerShow.value = false;
-    pendingDispatchButton.value = null;
-    if (!button) {
-      return;
-    }
-    await runDispatchSubmit(button, list);
-  };
-
   const onWorkflowRejectConfirm = async ({ button, comment }) => {
     if (isSubmitting.value || !button) {
       return;
@@ -276,9 +334,7 @@ export function useRepairInfoPage() {
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
       await submitRepairWorkflow({ button, comment });
-      finishWorkflowSuccess(
-        button.operateName || t('common.saveSuccess')
-      );
+      finishWorkflowSuccess(button.operateName || t('common.saveSuccess'));
     } catch (error) {
       showNoticeModal({
         title: error?.message || t('common.submitFail'),
@@ -350,15 +406,19 @@ export function useRepairInfoPage() {
     showWorkflowFooter,
     showLegacySave,
     workflowButtons,
-    dispatchPickerShow,
+    nextHandlerPopupShow,
+    nextHandlerNodes,
+    nextHandlerNeedComment,
+    nextHandlerCommentOnly,
+    nextHandlerTitle,
     initRepairInfoPage,
     refreshRepairInfoPage,
     onTabChange,
     onWorkflowApprove,
-    onDispatchPickerClose,
-    onDispatchMaintainerConfirm,
     onWorkflowRejectConfirm,
     onWorkflowTransferConfirm,
+    onNextHandlerConfirm,
+    onNextHandlerClose,
     onSave,
   };
 }

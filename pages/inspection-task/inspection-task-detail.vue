@@ -102,6 +102,7 @@
             @remove-audio="removeItemAudio"
             @open-voice="openVoicePopup"
             @switch-select="onSwitchSelect"
+            @treat-desc-change="persistDraft"
           />
         </template>
 
@@ -145,11 +146,12 @@
     />
 
     <!-- 与隐患登记一致：公共语音录入弹窗（文字描述 + 点击录音） -->
+    <!-- 巡检隐患语音：最多 1 条，时长不超过 1 分钟 -->
     <custom-voice-input-popup
       :show="voicePopupShow"
       :title="$t('inspectionTask.voicePopupTitle')"
       :initial-text="voicePopupInitialText"
-      :max-record-sec="0"
+      :max-record-sec="60"
       @close="closeVoicePopup"
       @confirm="onVoicePopupConfirm"
     />

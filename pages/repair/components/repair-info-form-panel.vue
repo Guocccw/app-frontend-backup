@@ -23,11 +23,12 @@
         </view>
 
         <view v-if="hazardSectionExpanded" class="ar-section-body">
-          <!-- 未关联隐患单号时不展示该字段（对齐归档 disBugCode && data.id） -->
+          <!-- 未关联隐患单号时不展示该字段；已落库单不可重新选择，有 id 时可查看详情 -->
           <view
             v-if="form.bugReportLabel"
-            class="ar-field ar-field--select"
-            hover-class="ar-field--hover"
+            class="ar-field"
+            :class="{ 'ar-field--select': canOpenBugDetail }"
+            :hover-class="canOpenBugDetail ? 'ar-field--hover' : ''"
             :hover-stay-time="100"
             @click="onSelectBugReport"
           >
@@ -36,11 +37,13 @@
             }}</text>
             <view class="ar-field-right">
               <text
-                class="ar-field-placeholder ar-field-value--filled ar-field-value--link"
+                class="ar-field-placeholder ar-field-value--filled"
+                :class="{ 'ar-field-value--link': canOpenBugDetail }"
               >
                 {{ form.bugReportLabel }}
               </text>
               <u-icon
+                v-if="canOpenBugDetail"
                 name="arrow-right"
                 size="28rpx"
                 :color="REPAIR_THEME.iconMuted"
@@ -79,10 +82,22 @@
                 $t('repair.repairTaskEquipment')
               }}</text>
             </view>
-            <view class="ar-field-value-wrap">
+            <!-- 待派工详情：设备只读，不可改选/扫码 -->
+            <view v-if="isEquipmentReadonly" class="ar-field-value-wrap">
+              <text
+                class="ar-field-placeholder"
+                :class="{ 'ar-field-value--filled': form.equipmentLabel }"
+              >
+                {{
+                  form.equipmentLabel ||
+                  $t('repair.repairTaskEquipmentPlaceholder')
+                }}
+              </text>
+            </view>
+            <view v-else class="ar-field-value-wrap">
               <view
                 class="ar-field-select"
-                :hover-class="isLinkedRelatedData ? '' : 'ar-field--hover'"
+                hover-class="ar-field--hover"
                 :hover-stay-time="100"
                 @click="onSelectEquipment"
               >
@@ -97,7 +112,6 @@
                 </text>
               </view>
               <view
-                v-if="!isLinkedRelatedData"
                 class="ar-scan-btn"
                 hover-class="ar-scan-btn--hover"
                 :hover-stay-time="100"
@@ -506,7 +520,8 @@ const {
   specialtyPickerColumns,
   safetyLeaderDefaultUser,
   maintainerDefaultUsers,
-  isLinkedRelatedData,
+  isEquipmentReadonly,
+  canOpenBugDetail,
   toggleHazardSection,
   toggleRepairSection,
   onSelectBugReport,

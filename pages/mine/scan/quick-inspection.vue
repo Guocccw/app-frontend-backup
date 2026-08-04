@@ -38,11 +38,32 @@
                       displayPatrolValue(item) }}</text>
                     <u-icon name="reload" size="28rpx" color="#1677ff" />
                   </view>
+                  <!-- 测温/测振：只读，点击主区蓝牙测温或测振；S60 另显热像按钮 -->
+                  <view
+                    v-else-if="isMeasureItem(item)"
+                    class="row-value-wrap row-value-wrap--button"
+                    @tap="openBluetoothOrVibrationMeasure(item)"
+                  >
+                    <text class="row-value" :class="getPatrolValueClass(item)">{{
+                      displayPatrolValue(item) || $t('mine.tapToFetch')
+                    }}</text>
+                  </view>
                   <input v-else-if="isManualEntryItem(item)" class="row-input" :type="isNumberInput(item) ? 'digit' : 'text'"
                     :value="item.patrolValue || ''" :placeholder="$t('mine.tapToInput')" placeholder-class="row-input-placeholder"
                     @input="onItemInput(item, $event)" @blur="formatItemInput(item)" />
-                  <view v-if="showMeasureButton(item)" class="measure-btn" @tap.stop="openMeasureAction(item)">
-                    <text class="measure-btn-text">{{ getMeasureButtonText(item) }}</text>
+                  <view
+                    v-if="isTemperatureItem(item) && isS60"
+                    class="measure-btn"
+                    @tap.stop="openThermalMeasure(item)"
+                  >
+                    <text class="measure-btn-text">{{ $t('mine.measureThermal') }}</text>
+                  </view>
+                  <view
+                    v-else-if="isVibrationItem(item) && item.vibra"
+                    class="measure-btn"
+                    @tap.stop="openVibrationWave(item)"
+                  >
+                    <text class="measure-btn-text">{{ $t('mine.measureMore') }}</text>
                   </view>
                   <text v-if="shouldShowDecideText(item)" class="decide-text" :class="getDecideClass(item.patrolDecide)">{{ getDecideText(item.patrolDecide)
                     }}</text>
@@ -140,6 +161,15 @@ import {
   unwrapData,
   useScanDevice,
 } from './utils/scan-device.js';
+import {
+  applyMeasureValue as applyMeasureValueCore,
+  applyVibrationMeasureResult,
+  detectIsS60Device,
+  normalizeVibrationSeries,
+  readBluetoothTemperature,
+  readThermalTemperature,
+  readVibrationValue,
+} from '@/pages/inspection-task/utils/inspection-measure.js';
 
 const { t } = useI18n();
 
@@ -340,7 +370,8 @@ function isInputItem(item) {
 }
 
 function isManualEntryItem(item) {
-  return isInputItem(item) || isMeasureItem(item);
+  // 测温测振走只读采集，不进普通输入
+  return isInputItem(item) && !isMeasureItem(item);
 }
 
 function isOpcItem(item) {
@@ -361,16 +392,6 @@ function isMeasureItem(item) {
 
 function isNumberInput(item) {
   return String(item.patrolItem?.dataType || item.dataType || '').toUpperCase() === 'NUMBER';
-}
-
-function showMeasureButton(item) {
-  return isMeasureItem(item);
-}
-
-function getMeasureButtonText(item) {
-  if (isTemperatureItem(item)) return isS60.value ? t('mine.measureThermal') : t('mine.measureFetch');
-  if (isVibrationItem(item)) return item.vibra ? t('mine.measureMore') : t('mine.measureFetch');
-  return t('mine.measureFetch');
 }
 
 function getValueMethod(item) {
@@ -425,140 +446,57 @@ function formatItemInput(item) {
   }
 }
 
-function detectThermalDevice() {
-  let nativeModel = '';
-  // #ifdef APP-PLUS
+async function detectThermalDevice() {
+  // 对齐原生 is_s60；失败时保持 false（不展示热像）
   try {
-    nativeModel = `${plus?.device?.vendor || ''} ${plus?.device?.model || ''}`;
+    isS60.value = await detectIsS60Device();
   } catch (error) {
-    nativeModel = '';
+    isS60.value = false;
   }
-  // #endif
-  const modelText = `${nativeModel} ${device.model || ''} ${device.raw?.model || ''} ${device.raw?.equipmentModel?.code || ''}`.toUpperCase();
-  isS60.value = modelText.includes('S60') || modelText.includes('S61') || modelText.includes('FLIR') || modelText.includes('THERMAL');
 }
 
-async function openMeasureAction(item) {
-  if (isTemperatureItem(item)) {
-    if (isS60.value) {
-      await readThermalTemperature(item);
-    } else {
-      await readBluetoothTemperature(item);
+/** 扫码快检：主区点击 → 蓝牙测温 / 测振 */
+async function openBluetoothOrVibrationMeasure(item) {
+  uni.showLoading({ title: t('common.loading'), mask: true });
+  try {
+    if (isTemperatureItem(item)) {
+      const value = await readBluetoothTemperature(item);
+      if (applyMeasureValueCore(item, value, t('mine.bluetoothTempUnavailable'))) {
+        saveLocalTasks();
+      }
+      return;
     }
-    return;
+    if (isVibrationItem(item)) {
+      const result = await readVibrationValue(item);
+      if (
+        applyVibrationMeasureResult(item, result, t('mine.vibrationUnavailable'))
+      ) {
+        saveLocalTasks();
+      }
+    }
+  } finally {
+    uni.hideLoading();
   }
-  if (!item.vibra) {
-    await readVibrationValue(item);
-    return;
+}
+
+/** S60 热成像（单独按钮，不支持则不展示） */
+async function openThermalMeasure(item) {
+  if (!isS60.value) return;
+  uni.showLoading({ title: t('common.loading'), mask: true });
+  try {
+    const value = await readThermalTemperature(item);
+    if (applyMeasureValueCore(item, value, t('mine.thermalTempUnavailable'))) {
+      saveLocalTasks();
+    }
+  } finally {
+    uni.hideLoading();
   }
+}
+
+function openVibrationWave(item) {
+  if (!item?.vibra) return;
   waveVibra.value = item.vibra;
   waveVisible.value = true;
-}
-
-async function readBluetoothTemperature(item) {
-  const value = await readNativeMeasureValue(
-    ['BluetoothThermometer', 'bleThermometer', 'ThermometerPlugin', 'temperature'],
-    ['getTemperature', 'measure', 'startMeasure', 'read'],
-    item
-  );
-  applyMeasureValue(item, value, t('mine.bluetoothTempUnavailable'));
-}
-
-async function readThermalTemperature(item) {
-  const value = await readNativeMeasureValue(
-    ['ThermalCamera', 'thermalCamera', 'ThermalPlugin', 'thermal'],
-    ['getTemperature', 'measure', 'captureTemperature', 'read'],
-    item
-  );
-  applyMeasureValue(item, value, t('mine.thermalTempUnavailable'));
-}
-
-async function readVibrationValue(item) {
-  const result = await readNativeMeasureResult(
-    ['VibrationCollector', 'vibrationCollector', 'VibrationPlugin', 'vibration'],
-    ['getVibration', 'measure', 'startMeasure', 'read'],
-    item
-  );
-  const series = result ? normalizeVibrationSeries(result) : [];
-  const directValue = resolveMeasureValue(result);
-  const value = hasValue(directValue) ? directValue : series.find(hasValue);
-  if (!hasValue(value)) {
-    showNoticeModal({ title: t('mine.vibrationUnavailable'), icon: 'none' });
-    return;
-  }
-  item.vibra = result || { value };
-  applyMeasureValue(item, value);
-}
-
-async function readNativeMeasureValue(pluginNames, methodNames, item) {
-  const result = await readNativeMeasureResult(pluginNames, methodNames, item);
-  return resolveMeasureValue(result);
-}
-
-async function readNativeMeasureResult(pluginNames, methodNames, item) {
-  const plugin = getNativePlugin(pluginNames);
-  if (!plugin) return null;
-  const methodName = methodNames.find(name => typeof plugin[name] === 'function');
-  if (!methodName) return null;
-  const payload = {
-    equipmentId: device.id,
-    equipmentCode: device.code,
-    patrolItemId: item.patrolItem?.id,
-    paramId: getFactoryObjParamId(item),
-  };
-  try {
-    return await new Promise(resolve => {
-      let settled = false;
-      const finish = value => {
-        if (settled) return;
-        settled = true;
-        resolve(value);
-      };
-      const result = plugin[methodName](payload, finish);
-      if (result && typeof result.then === 'function') {
-        result.then(finish).catch(() => finish(null));
-        return;
-      }
-      if (hasValue(result)) {
-        finish(result);
-        return;
-      }
-      setTimeout(() => finish(null), 1500);
-    });
-  } catch (error) {
-    return null;
-  }
-}
-
-function getNativePlugin(names = []) {
-  if (typeof uni === 'undefined' || typeof uni.requireNativePlugin !== 'function') return null;
-  for (let i = 0; i < names.length; i += 1) {
-    try {
-      const plugin = uni.requireNativePlugin(names[i]);
-      if (plugin) return plugin;
-    } catch (error) {
-      continue;
-    }
-  }
-  return null;
-}
-
-function resolveMeasureValue(result) {
-  if (Array.isArray(result)) return resolveMeasureValue(result[0]);
-  if (result && typeof result === 'object') {
-    return pickFirst(result, ['value', 'temperature', 'temp', 'vibration', 'rms', 'speed', 'result', 'data.value', 'data.temperature', 'data.vibration']);
-  }
-  return result;
-}
-
-function applyMeasureValue(item, value, emptyMessage = '') {
-  if (!hasValue(value)) {
-    if (emptyMessage) showNoticeModal({ title: emptyMessage, icon: 'none' });
-    return;
-  }
-  item.patrolValue = normalizeNumberInput(item, String(value), isNumberInput(item));
-  judgeItemDecide(item);
-  saveLocalTasks();
 }
 
 function fetchInitialOpcValues() {
@@ -1136,11 +1074,12 @@ function getTaskDraftKeys(taskList = []) {
 
 function buildVibrationChartOption(vibra) {
   const values = normalizeVibrationSeries(vibra);
+  const chartValues = values.length ? values : [0];
   return {
     grid: { left: 32, right: 18, top: 26, bottom: 28 },
     xAxis: {
       type: 'category',
-      data: values.map((_, index) => index + 1),
+      data: chartValues.map((_, index) => index + 1),
       axisLine: { lineStyle: { color: '#d9e2ef' } },
       axisLabel: { color: '#8c99ad' },
     },
@@ -1154,22 +1093,11 @@ function buildVibrationChartOption(vibra) {
       type: 'line',
       smooth: true,
       symbol: 'none',
-      data: values,
+      data: chartValues,
       lineStyle: { color: '#1677ff', width: 2 },
       areaStyle: { color: 'rgba(22,119,255,0.12)' },
     }],
   };
-}
-
-function normalizeVibrationSeries(vibra) {
-  const source = Array.isArray(vibra)
-    ? vibra
-    : vibra?.wave || vibra?.waves || vibra?.data || vibra?.series || vibra?.values || [];
-  const rows = Array.isArray(source) ? source : [];
-  const values = rows.map(row => Number(resolveMeasureValue(row))).filter(num => Number.isFinite(num));
-  if (values.length) return values;
-  const value = Number(resolveMeasureValue(vibra));
-  return Number.isFinite(value) ? [value] : [0];
 }
 
 function toastAndBack(title) {

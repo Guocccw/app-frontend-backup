@@ -26,6 +26,7 @@
         <view
           class="imc-btn imc-btn--primary"
           hover-class="imc-btn--hover"
+          :class="{ 'imc-btn--disabled': capturing }"
           @click="handleMainCapture"
         >
           <text class="imc-btn-txt">{{ mainActionText }}</text>
@@ -34,6 +35,7 @@
           v-if="showSecondaryAction"
           class="imc-btn imc-btn--ghost"
           hover-class="imc-btn--hover"
+          :class="{ 'imc-btn--disabled': capturing }"
           @click="handleSecondaryCapture"
         >
           <text class="imc-btn-txt imc-btn-txt--ghost">{{
@@ -73,6 +75,10 @@ const context = ref({});
 const draftItem = ref({});
 const draftEquipment = ref({});
 const isS60 = ref(false);
+/** main | thermal：进入页后自动触发对应采集（对齐「点输入框进采集页」） */
+const preferAction = ref('main');
+const capturing = ref(false);
+const autoStarted = ref(false);
 
 const pageTitle = computed(() => {
   if (isTemperatureItem(draftItem.value)) {
@@ -117,6 +123,7 @@ const secondaryActionText = computed(() => {
   return '';
 });
 
+/** 热成像按钮：仅 S60 展示（对齐归档 isS60 右图标） */
 const showSecondaryAction = computed(() => {
   if (isTemperatureItem(draftItem.value)) return isS60.value;
   return isVibrationItem(draftItem.value);
@@ -144,20 +151,24 @@ function finishWithResult(result = {}) {
 }
 
 async function handleMainCapture() {
+  if (capturing.value) return;
   const item = { ...draftItem.value };
-  const equipment = draftEquipment.value || {};
   const messages = getMeasureMessages();
+  capturing.value = true;
   uni.showLoading({ title: t('common.loading'), mask: true });
   try {
     if (isTemperatureItem(item)) {
-      const value = await readBluetoothTemperature(item, equipment);
-      if (!applyMeasureValue(item, value, messages.bluetoothUnavailable))
+      const value = await readBluetoothTemperature(item);
+      if (!applyMeasureValue(item, value, messages.bluetoothUnavailable)) {
+        draftItem.value = item;
         return;
+      }
+      draftItem.value = item;
       finishWithResult({ item });
       return;
     }
     if (isVibrationItem(item)) {
-      const result = await readVibrationValue(item, equipment);
+      const result = await readVibrationValue(item);
       if (
         !applyVibrationMeasureResult(
           item,
@@ -165,30 +176,39 @@ async function handleMainCapture() {
           messages.vibrationUnavailable
         )
       ) {
+        draftItem.value = item;
         return;
       }
+      draftItem.value = item;
       finishWithResult({ item, openWaveform: false });
     }
   } finally {
+    capturing.value = false;
     uni.hideLoading();
   }
 }
 
 async function handleSecondaryCapture() {
+  if (capturing.value) return;
   const item = { ...draftItem.value };
-  const equipment = draftEquipment.value || {};
   const messages = getMeasureMessages();
+  capturing.value = true;
   uni.showLoading({ title: t('common.loading'), mask: true });
   try {
     if (isTemperatureItem(item)) {
-      const value = await readThermalTemperature(item, equipment);
-      if (!applyMeasureValue(item, value, messages.thermalUnavailable)) return;
+      // 热成像测温（无 S60 时按钮不展示）
+      const value = await readThermalTemperature(item);
+      if (!applyMeasureValue(item, value, messages.thermalUnavailable)) {
+        draftItem.value = item;
+        return;
+      }
+      draftItem.value = item;
       finishWithResult({ item });
       return;
     }
     if (isVibrationItem(item)) {
       if (!item.vibra) {
-        const result = await readVibrationValue(item, equipment);
+        const result = await readVibrationValue(item);
         if (
           !applyVibrationMeasureResult(
             item,
@@ -196,20 +216,34 @@ async function handleSecondaryCapture() {
             messages.vibrationUnavailable
           )
         ) {
+          draftItem.value = item;
           return;
         }
+        draftItem.value = item;
         finishWithResult({ item, openWaveform: false });
         return;
       }
       finishWithResult({ item, openWaveform: true });
     }
   } finally {
+    capturing.value = false;
     uni.hideLoading();
   }
 }
 
 function goBack() {
   uni.navigateBack();
+}
+
+async function maybeAutoStart() {
+  if (autoStarted.value) return;
+  autoStarted.value = true;
+  if (preferAction.value === 'thermal' && isS60.value) {
+    await handleSecondaryCapture();
+    return;
+  }
+  // 主入口：进入采集页后自动发起蓝牙测温/测振（失败则留在本页可重试）
+  await handleMainCapture();
 }
 
 measureCaptureApi.initPage = options => {
@@ -235,6 +269,12 @@ measureCaptureApi.initPage = options => {
   draftItem.value = { ...payload.item };
   draftEquipment.value = payload.equipment || {};
   isS60.value = !!payload.isS60;
+  preferAction.value =
+    payload.preferAction === 'thermal' ? 'thermal' : 'main';
+  // 下一帧自动采集，避免与 onLoad 竞态
+  setTimeout(() => {
+    maybeAutoStart();
+  }, 80);
 };
 </script>
 
@@ -327,6 +367,10 @@ export default {
   border: 1rpx solid rgba($mainColor, 0.1);
 }
 
+.imc-btn--disabled {
+  opacity: 0.55;
+}
+
 .imc-btn-txt {
   font-size: 30rpx;
   color: $appLightBgColor;
@@ -341,4 +385,3 @@ export default {
   opacity: 0.88;
 }
 </style>
-

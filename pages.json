@@ -37,6 +37,10 @@
       "style": {}
     },
     {
+      "path": "pages/cockpit/cockpit-composite",
+      "style": {}
+    },
+    {
       "path": "pages/cockpit/cockpit-energy",
       "style": {}
     },
@@ -46,6 +50,10 @@
     },
     {
       "path": "pages/cockpit/cockpit-equipment",
+      "style": {}
+    },
+    {
+      "path": "pages/cockpit/cockpit-quality",
       "style": {}
     },
     {
@@ -849,13 +857,15 @@
     {
       "path": "pages/stat-analysis/stat-analysis",
       "style": {
-        "navigationBarTitleText": ""
+        "navigationBarTitleText": "",
+        "disableScroll": true
       }
     },
     {
       "path": "pages/stat-analysis/stat-object-selector",
       "style": {
-        "navigationBarTitleText": ""
+        "navigationBarTitleText": "",
+        "disableScroll": true
       }
     },
     {

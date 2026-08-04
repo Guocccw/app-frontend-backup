@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
 import { formatDisplayDatetime } from '../utils/repair-list-format.js';
+import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
 
 /**
  * 维修列表页：待我处理 Tab 批量派工/延期/完工
@@ -198,7 +199,11 @@ export function useRepairBatch(orgId) {
   };
 
   const onBatchDatetimeConfirm = event => {
-    const ts = event?.value ?? batchDatetimePickerValue.value;
+    // 对齐旧版 datetimepicker：confirm 写入毫秒时间戳（date.getTime()）
+    const ts = Number(event?.value ?? batchDatetimePickerValue.value);
+    if (!Number.isFinite(ts) || ts <= 0) {
+      return;
+    }
     batchData.value = {
       ...batchData.value,
       [batchDatetimePickerField.value]: ts,
@@ -229,21 +234,24 @@ export function useRepairBatch(orgId) {
   };
 
   const validateBatchFinished = () => {
-    if (!batchData.value.maintTaskStartDate) {
+    const startTs = Number(batchData.value.maintTaskStartDate);
+    const endTs = Number(batchData.value.maintTaskEndDate);
+    if (!Number.isFinite(startTs) || startTs <= 0) {
       showNoticeModal({
         title: t('repair.repairBatchValidateActualStart'),
         icon: 'none',
       });
       return false;
     }
-    if (!batchData.value.maintTaskEndDate) {
+    if (!Number.isFinite(endTs) || endTs <= 0) {
       showNoticeModal({
         title: t('repair.repairBatchValidateActualEnd'),
         icon: 'none',
       });
       return false;
     }
-    if (batchData.value.maintTaskStartDate >= batchData.value.maintTaskEndDate) {
+    // 对齐旧版 validDataFinished：开始/结束须为正时间戳且结束 > 开始
+    if (startTs >= endTs) {
       showNoticeModal({
         title: t('repair.repairBatchValidateTimeOrder'),
         icon: 'none',
@@ -251,6 +259,41 @@ export function useRepairBatch(orgId) {
       return false;
     }
     return true;
+  };
+
+  /**
+   * 对齐旧版 eqtrepairmain：batchData.ids = selIds 后整包提交；
+   * 深拷贝去掉响应式代理，日期强制为毫秒时间戳（与 datetimepicker getTime 一致）
+   */
+  const buildBatchPayload = ids => {
+    if (batchType.value === 'dispatch') {
+      return JSON.parse(
+        JSON.stringify({
+          ...batchData.value,
+          ids,
+          cooperateWithStaff: batchData.value.cooperateWithStaff || '',
+          headOfSecurityAccount:
+            batchData.value.headOfSecurityAccount || null,
+        })
+      );
+    }
+    if (batchType.value === 'delay') {
+      return {
+        ids,
+        delayDescription: (batchData.value.delayDescription || '').trim(),
+      };
+    }
+    if (batchType.value === 'finished') {
+      return JSON.parse(
+        JSON.stringify({
+          ids,
+          completeDesc: batchData.value.completeDesc || '',
+          maintTaskStartDate: Number(batchData.value.maintTaskStartDate),
+          maintTaskEndDate: Number(batchData.value.maintTaskEndDate),
+        })
+      );
+    }
+    return null;
   };
 
   const finishBatchOperation = async message => {
@@ -271,40 +314,29 @@ export function useRepairBatch(orgId) {
       return;
     }
 
-    let payload = null;
     if (batchType.value === 'dispatch') {
       if (!validateBatchDispatch()) {
         return;
       }
-      payload = {
-        ids,
-        accountList: batchData.value.accountList,
-        headOfSecurityAccount: batchData.value.headOfSecurityAccount || null,
-        cooperateWithStaff: batchData.value.cooperateWithStaff || '',
-      };
     } else if (batchType.value === 'delay') {
       if (!validateBatchDelay()) {
         return;
       }
-      payload = {
-        ids,
-        delayDescription: (batchData.value.delayDescription || '').trim(),
-      };
     } else if (batchType.value === 'finished') {
       if (!validateBatchFinished()) {
         return;
       }
-      payload = {
-        ids,
-        completeDesc: batchData.value.completeDesc || '',
-        maintTaskStartDate: batchData.value.maintTaskStartDate,
-        maintTaskEndDate: batchData.value.maintTaskEndDate,
-      };
     } else {
       return;
     }
 
+    const payload = buildBatchPayload(ids);
+    if (!payload) {
+      return;
+    }
+
     batchSubmitting.value = true;
+    uni.showLoading({ title: t('common.loading'), mask: true });
     try {
       let res = null;
       if (batchType.value === 'dispatch') {
@@ -320,17 +352,31 @@ export function useRepairBatch(orgId) {
           delay: t('repair.repairBatchDelaySuccess'),
           finished: t('repair.repairBatchCompleteSuccess'),
         };
+        // 对齐旧版：成功 Toast 优先展示接口 data（部分成功文案），否则默认成功语
         await finishBatchOperation(res.data || successMap[batchType.value]);
         return;
       }
       showNoticeModal({
-        title: res?.message || t('repair.repairBatchSubmitFail'),
+        title: resolveRepairApiErrorMessage(
+          res,
+          t('repair.repairBatchSubmitFail')
+        ),
         icon: 'none',
+        duration: 3000,
       });
     } catch (error) {
       console.error('[设备维修] 批量处理失败:', error);
-      showNoticeModal({ title: t('repair.repairBatchSubmitFail'), icon: 'none' });
+      // 对齐旧版 AJAX failure：直接展示后端 errmsg（如「服务异常」）
+      showNoticeModal({
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairBatchSubmitFail')
+        ),
+        icon: 'none',
+        duration: 3000,
+      });
     } finally {
+      uni.hideLoading();
       batchSubmitting.value = false;
     }
   };

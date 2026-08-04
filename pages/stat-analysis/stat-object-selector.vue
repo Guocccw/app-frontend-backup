@@ -37,7 +37,7 @@
       }}</view>
     </view>
 
-    <scroll-view scroll-y class="selector-list">
+    <scroll-view scroll-y enable-flex class="selector-list" :show-scrollbar="false">
       <view v-if="loading" class="empty-state">{{ $t('common.loading') }}</view>
       <view v-else-if="!currentChildren.length" class="empty-state">{{
         $t('statAnalysis.taskStatNoChildNode')
@@ -65,6 +65,7 @@
           />
         </view>
       </view>
+      <view class="selector-list__safe" />
     </scroll-view>
   </view>
 </template>
@@ -211,13 +212,25 @@ export default {
 };
 </script>
 
+<style lang="scss">
+page {
+  height: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+</style>
+
 <style lang="scss" scoped>
 .selector-page {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
   background: $uni-bg-color-grey;
 }
 
 .breadcrumb {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8rpx;
@@ -244,10 +257,16 @@ export default {
 }
 
 .current-card {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16rpx;
+}
+
+.current-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .current-title {
@@ -264,9 +283,16 @@ export default {
   color: $textLighterColor;
 }
 
+/* 用 flex 占满剩余高度，避免 iOS 上 100vh 硬减导致列表裁切/空白 */
 .selector-list {
-  height: calc(100vh - 320rpx);
-  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  flex: 1;
+  min-height: 0;
+  height: 0;
+}
+
+.selector-list__safe {
+  height: calc(24rpx + constant(safe-area-inset-bottom));
+  height: calc(24rpx + env(safe-area-inset-bottom));
 }
 
 .selector-row {

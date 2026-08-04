@@ -113,6 +113,48 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     i18nKey: 'system.homeFeatureSafetyCockpit',
     pagePath: '/pages/cockpit/cockpit-safe',
   },
+
+  // 驾驶舱 Tab 宫格（menuNo 与旧版 appletOverview* / 新版 appOverview* 对齐）
+  appletOverviewGeneral: {
+    i18nKey: 'cockpit.compositeName',
+    pagePath: '/pages/cockpit/cockpit-composite',
+  },
+  appOverviewGeneral: {
+    i18nKey: 'cockpit.compositeName',
+    pagePath: '/pages/cockpit/cockpit-composite',
+  },
+  appletOverviewEquipment: {
+    i18nKey: 'common.cockpitEquipment',
+    pagePath: '/pages/cockpit/cockpit-equipment',
+  },
+  appOverviewEquipment: {
+    i18nKey: 'common.cockpitEquipment',
+    pagePath: '/pages/cockpit/cockpit-equipment',
+  },
+  appletOverviewQuality: {
+    i18nKey: 'cockpit.qualityName',
+    pagePath: '/pages/cockpit/cockpit-quality',
+  },
+  appOverviewQuality: {
+    i18nKey: 'cockpit.qualityName',
+    pagePath: '/pages/cockpit/cockpit-quality',
+  },
+  appletOverviewEnvironmental: {
+    i18nKey: 'cockpit.environmentalName',
+    pagePath: '/pages/cockpit/cockpit-environmental',
+  },
+  appOverviewEnvironmental: {
+    i18nKey: 'cockpit.environmentalName',
+    pagePath: '/pages/cockpit/cockpit-environmental',
+  },
+  appOverviewEnergy: {
+    i18nKey: 'cockpit.productionName',
+    pagePath: '/pages/cockpit/cockpit-energy',
+  },
+  appOverviewSafety: {
+    i18nKey: 'cockpit.safetyName',
+    pagePath: '/pages/cockpit/cockpit-safe',
+  },
   eqtInfo: {
     iconFile: 'feature-1',
     i18nKey: 'system.homeFeatureEquipmentLedger',
@@ -141,9 +183,8 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     pagePath: '/pages/production/production-panel',
   },
   appletOverviewEnergy: {
-    iconFile: 'feature-3',
-    i18nKey: 'system.homeFeatureEnergyOverview',
-    pagePath: '/pages/energy/energy-overview',
+    i18nKey: 'cockpit.productionName',
+    pagePath: '/pages/cockpit/cockpit-energy',
   },
   appletEnergyRunningReport: {
     iconFile: 'feature-3',
@@ -166,9 +207,8 @@ export const APP_FUNCTION_MENU_REGISTRY = {
     pagePath: '/pages/energy/energy-peak-avoidance',
   },
   appletOverviewSafety: {
-    iconFile: 'feature-2',
-    i18nKey: 'system.homeFeatureDeviceCockpit',
-    pagePath: '/pages/cockpit/cockpit',
+    i18nKey: 'cockpit.safetyName',
+    pagePath: '/pages/cockpit/cockpit-safe',
   },
 
   appEquipmentHazard: {

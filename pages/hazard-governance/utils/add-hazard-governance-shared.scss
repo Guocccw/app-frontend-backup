@@ -1,25 +1,13 @@
 @import '@/style/form-layout.scss';
 
 .hga-page {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
   background-color: #ffffff;
   box-sizing: border-box;
-}
-
-.hga-page--footer {
   padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
 }
 
-.hga-scroll {
-  flex: 1;
-  height: 0;
-  min-height: 0;
-}
-
-.hga-content {
+.hga-body {
   padding: 0 32rpx 40rpx;
   box-sizing: border-box;
 }

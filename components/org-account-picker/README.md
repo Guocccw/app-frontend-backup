@@ -72,30 +72,30 @@ function onMaintainerConfirm(users) {
 
 ## Props
 
-| 参数 | 说明 | 类型 | 默认值 |
-|------|------|------|--------|
-| show | 是否显示弹层 | `Boolean` | `false` |
-| title | 标题；为空时使用 `repair.orgAccountPickerTitle`（选择人员） | `String` | `''` |
-| multiple | 是否多选；`false` 时点击人员为单选覆盖 | `Boolean` | `false` |
-| defaultUser | 回显已选：单选传对象，多选传数组 | `Object \| Array` | `null` |
-| depUuid | 部门 UUID；有值时仅展示/搜索该部门人员（对齐归档 listMulti `depUuid`）；空则组织全员 | `String` | `''` |
-| depId | 部门 ID；无 `depUuid` 时回退按部门节点加载人员 | `String \| Number` | `''` |
+| 参数        | 说明                                                                             | 类型               | 默认值  |
+| ----------- | -------------------------------------------------------------------------------- | ------------------ | ------- |
+| show        | 是否显示弹层                                                                     | `Boolean`          | `false` |
+| title       | 标题；为空时使用 `repair.orgAccountPickerTitle`（选择人员）                      | `String`           | `''`    |
+| multiple    | 是否多选；`false` 时点击人员为单选覆盖                                           | `Boolean`          | `false` |
+| defaultUser | 回显已选：单选传对象，多选传数组                                                 | `Object \| Array`  | `null`  |
+| depUuid     | 部门 UUID；有值时仅展示/搜索该部门人员（对齐 listMulti `depUuid`）；空则组织全员 | `String`           | `''`    |
+| depId       | 部门 ID；无 `depUuid` 时回退按部门节点加载人员                                   | `String \| Number` | `''`    |
 
 ## Events
 
-| 事件名 | 说明 | 回调参数 |
-|--------|------|----------|
-| close | 点击关闭、取消或遮罩关闭时 | — |
-| confirm | 点击底部确认 | `User[]` 当前选中人员数组（单选时长度为 0 或 1） |
+| 事件名  | 说明                       | 回调参数                                         |
+| ------- | -------------------------- | ------------------------------------------------ |
+| close   | 点击关闭、取消或遮罩关闭时 | —                                                |
+| confirm | 点击底部确认               | `User[]` 当前选中人员数组（单选时长度为 0 或 1） |
 
 ## 人员对象字段
 
 组件内部与回传均使用账号 DTO，常用字段：
 
-| 字段 | 说明 |
-|------|------|
-| `id` | 账号 ID（必选，用于选中判断） |
-| `personName` / `name` | 展示姓名 |
+| 字段                  | 说明                          |
+| --------------------- | ----------------------------- |
+| `id`                  | 账号 ID（必选，用于选中判断） |
+| `personName` / `name` | 展示姓名                      |
 
 ## 数据与业务说明
 

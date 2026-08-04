@@ -41,6 +41,7 @@
             @play-audio="$emit('play-audio', $event)"
             @open-voice="$emit('open-voice', $event)"
             @switch-select="$emit('switch-select', $event)"
+            @treat-desc-change="$emit('treat-desc-change', $event)"
           />
         </template>
 
@@ -227,6 +228,7 @@ const emit = defineEmits([
   'remove-audio',
   'open-voice',
   'switch-select',
+  'treat-desc-change',
   'loss-desc-change',
 ]);
 

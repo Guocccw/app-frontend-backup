@@ -167,7 +167,7 @@ export function useRepairList(orgId, batchCtx) {
         },
         addition: {},
       };
-      const res = await API.repair.getRepairTasks(params);
+      const res = await API.repair.getTasks(params);
       const rawList = parseRepairRows(res);
       const list = rawList.map(normalizeRepairItem);
       completePaging(list);

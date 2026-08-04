@@ -91,7 +91,28 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
    * 关联了检修计划或缺陷时，设备/隐患只读（对齐用例「关联数据不可修改」）
    */
   const isLinkedRelatedData = computed(
-    () => Boolean(form.bugReportId || form.relatedPlanId)
+    () =>
+      Boolean(
+        form.bugReportId ||
+          form.bugReportLabel ||
+          form.relatedPlanId ||
+          form.relatedPlanLabel
+      )
+  );
+
+  /**
+   * 已落库工单（含待派工详情）设备不可改选/扫码；新建 add-repair 仍可选
+   */
+  const isEquipmentReadonly = computed(
+    () => Boolean(taskDetail.value?.id) || isLinkedRelatedData.value
+  );
+
+  /** 已有隐患单号：不可改绑，仅可进详情查看 */
+  const canOpenBugDetail = computed(() => Boolean(form.bugReportId));
+
+  /** 隐患单号是否禁止重新选择（已落库或已有关联单号） */
+  const isBugReportReadonly = computed(
+    () => Boolean(taskDetail.value?.id) || Boolean(form.bugReportLabel)
   );
 
   const syncMaintainerLabel = () => {
@@ -140,8 +161,8 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
       });
       return;
     }
-    // 关联计划后不允许再选隐患
-    if (isLinkedRelatedData.value) {
+    // 已落库待派工单 / 已有单号展示：禁止重新选择隐患
+    if (isBugReportReadonly.value || isLinkedRelatedData.value) {
       return;
     }
     if (!orgId.value) {
@@ -170,8 +191,8 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
   };
 
   const onSelectEquipment = () => {
-    // 关联计划或缺陷时设备不可改
-    if (isLinkedRelatedData.value) {
+    // 待派工详情 / 关联计划或缺陷时设备不可改
+    if (isEquipmentReadonly.value) {
       return;
     }
     const selectedId = selectedEquipment.value?.id || form.equipmentId || '';
@@ -187,15 +208,19 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
   };
 
   const refreshFormSelections = () => {
-    // 关联数据只读时忽略回传的设备/隐患改绑
-    if (!isLinkedRelatedData.value) {
+    // 设备/隐患只读时忽略回传的改绑结果
+    if (!isEquipmentReadonly.value) {
       const equipmentSel = consumeEquipmentSelection();
       if (equipmentSel) {
         selectedEquipment.value = equipmentSel.equipment;
         form.equipmentLabel = equipmentSel.equipmentLabel;
         form.equipmentId = equipmentSel.equipmentId;
       }
+    } else {
+      uni.removeStorageSync(EQUIPMENT_SELECTION_KEY);
+    }
 
+    if (!isBugReportReadonly.value) {
       const bugSel = consumeBugReportSelection();
       if (bugSel) {
         form.bugReportId = bugSel.bugReportId;
@@ -210,7 +235,6 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
         }
       }
     } else {
-      uni.removeStorageSync(EQUIPMENT_SELECTION_KEY);
       uni.removeStorageSync(BUG_REPORT_SELECTION_KEY);
     }
 
@@ -224,7 +248,7 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
   };
 
   const onScanEquipment = () => {
-    if (isLinkedRelatedData.value) {
+    if (isEquipmentReadonly.value) {
       return;
     }
     uni.scanCode({
@@ -457,6 +481,9 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
     safetyLeaderDefaultUser,
     maintainerDefaultUsers,
     isLinkedRelatedData,
+    isEquipmentReadonly,
+    isBugReportReadonly,
+    canOpenBugDetail,
     toggleHazardSection,
     toggleRepairSection,
     onSelectBugReport,

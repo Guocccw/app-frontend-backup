@@ -33,6 +33,7 @@
   "statAnalysis.taskStatNoChildNode": "暂无下级节点",
   "statAnalysis.taskStatEnterNextLevel": "点击进入下一级",
   "statAnalysis.taskStatLoadFailed": "加载统计数据失败",
+  "statAnalysis.pageLoadFailed": "加载失败，请检查网络后重试",
   "statAnalysis.taskStatLeader": "负责人",
   "statAnalysis.taskStatExecutor": "执行人",
   "statAnalysis.taskStatLoadListFailed": "加载工单列表失败",

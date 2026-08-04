@@ -49,7 +49,7 @@
         </view>
       </view>
 
-      <scroll-view class="il-tabs-scroll" scroll-x :show-scrollbar="false">
+      <scroll-view class="il-tabs-scroll" scroll-x enable-flex :show-scrollbar="false">
         <view class="il-tabs-inner">
           <view
             v-for="tab in tabs"
@@ -75,6 +75,11 @@
         class="il-list-paging"
         :fixed="false"
         :auto="true"
+        :refresher-enabled="true"
+        :use-virtual-list="true"
+        cell-height-mode="dynamic"
+        :preload-page="8"
+        :inner-list-style="listPadStyle"
         :default-page-size="pageSize"
         :safe-area-inset-bottom="true"
         :empty-view-fixed="true"
@@ -83,10 +88,9 @@
         :loading-more-no-more-text="$t('common.noMore')"
         @query="queryList"
       >
-        <view class="il-list-pad">
+        <!-- 动态高度虚拟列表：人员展开会变高，需配合 didUpdateVirtualListCell -->
+        <template #cell="{ item, index }">
           <view
-            v-for="item in recordList"
-            :key="item.id"
             class="il-card"
             hover-class="il-card--hover"
             :hover-stay-time="100"
@@ -124,7 +128,7 @@
                   class="il-row-expand"
                   hover-class="il-row-expand--hover"
                   :hover-stay-time="100"
-                  @click.stop="togglePersonExpand(item.id, 'planned')"
+                  @click.stop="togglePersonExpand(item.id, 'planned', index)"
                 >
                   <image
                     class="il-row-expand-icon"
@@ -148,7 +152,7 @@
                   class="il-row-expand"
                   hover-class="il-row-expand--hover"
                   :hover-stay-time="100"
-                  @click.stop="togglePersonExpand(item.id, 'actual')"
+                  @click.stop="togglePersonExpand(item.id, 'actual', index)"
                 >
                   <image
                     class="il-row-expand-icon"
@@ -173,7 +177,7 @@
               <text class="il-row-value">{{ item.finishTimeText }}</text>
             </view>
           </view>
-        </view>
+        </template>
       </z-paging>
     </view>
   </view>
@@ -216,6 +220,11 @@ const pagingKey = ref(0);
 const pagingRef = ref(null);
 const recordList = ref([]);
 const pageSize = 15;
+/** 虚拟列表内边距（原 il-list-pad） */
+const listPadStyle = {
+  padding: '20rpx 24rpx 32rpx',
+  boxSizing: 'border-box',
+};
 const expandedPersonKeys = ref({});
 
 function getPagingInstance() {
@@ -291,12 +300,18 @@ function getPersonDisplay(item, field) {
   return `${text.slice(0, PERSON_DISPLAY_MAX)}...`;
 }
 
-function togglePersonExpand(id, field) {
+function togglePersonExpand(id, field, index) {
   const key = getPersonExpandKey(id, field);
   expandedPersonKeys.value = {
     ...expandedPersonKeys.value,
     [key]: !expandedPersonKeys.value[key],
   };
+  // 展开/收起改变 cell 高度后刷新动态虚拟列表缓存，避免滚动错位
+  if (typeof index === 'number' && index >= 0) {
+    nextTick(() => {
+      pagingRef.value?.didUpdateVirtualListCell?.(index);
+    });
+  }
 }
 
 async function queryList(pageNo, pageSizeParam) {
@@ -451,11 +466,19 @@ export default {
 };
 </script>
 
+<style lang="scss">
+page {
+  height: 100%;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+</style>
+
 <style lang="scss" scoped>
 .il-page {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   background-color: $uni-bg-color-grey;
   box-sizing: border-box;
@@ -642,6 +665,7 @@ export default {
 }
 
 .il-list-pad {
+  padding: 20rpx 24rpx calc(32rpx + constant(safe-area-inset-bottom));
   padding: 20rpx 24rpx calc(32rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
