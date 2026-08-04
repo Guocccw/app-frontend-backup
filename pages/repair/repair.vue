@@ -83,12 +83,12 @@
       @update-field="onBatchFieldUpdate"
     />
 
+    <!-- 对齐旧版 datetimepicker：不限制 maxDate 为当前时刻，避免可选范围过窄 -->
     <app-date-time-picker
       v-model:show="batchDatetimePickerShow"
       v-model="batchDatetimePickerValue"
       mode="datetime"
       value-type="timestamp"
-      :max-date="Date.now()"
       @confirm="onBatchDatetimeConfirm"
     />
 
@@ -322,10 +322,11 @@ export default {
   background: transparent !important;
 }
 
-/* u-popup / u-datetime-picker 默认 flex:1，在页面 flex 列布局中会挤占列表剩余高度 */
+/* 仅折叠页面流式占位，避免 u-popup 默认 flex:1 挤占列表；
+ * 勿命中弹层内部 .u-picker 内容区，否则时间滚轮高度为 0、遮罩挡死整页 */
 :deep(.u-popup),
 :deep(.u-datetime-picker),
-:deep(.u-picker) {
+:deep(.u-picker-wraper) {
   flex: none !important;
   height: 0;
   overflow: visible;
