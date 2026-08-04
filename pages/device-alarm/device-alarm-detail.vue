@@ -232,7 +232,7 @@ function resolveProcessResult(item, raw) {
   const text = String(value || '').trim();
   const upperText = text.toUpperCase();
   if (!text) return item.processResult || t('common.abnormal');
-  if (text.includes('误报') || upperText.includes('FALSE')) return t('device.alarmProcessFalseAlarm'); // i18n-skip
+  if (text.includes('误报') || upperText.includes('FALSE') || upperText.includes('MISINFORM')) return t('device.alarmProcessFalseAlarm'); // i18n-skip
   if (text.includes('正常') || upperText.includes('NORMAL')) return t('common.normal'); // i18n-skip
   if (text.includes('待处理') || upperText.includes('PENDING')) return t('device.alarmDetailPending'); // i18n-skip
   if (text.includes('异常') || text.includes('故障') || upperText.includes('FAULT') || upperText.includes('ABNORMAL')) { // i18n-skip

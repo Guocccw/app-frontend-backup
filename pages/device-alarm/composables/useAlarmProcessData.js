@@ -7,7 +7,7 @@ import { userInfoStore } from '@/stores/user';
 export const PROCESS_STORAGE_KEY = 'deviceAlarmProcessItems';
 export const PROCESS_RESULT_KEY = 'deviceAlarmProcessDone';
 const PAGE_SIZE = 10;
-const ALARM_CONFIRM_FALSE_ALARM = 'FALSE_ALARM';
+const ALARM_CONFIRM_FALSE_ALARM = 'MISINFORM';
 
 /**
  * 报警处理页面核心数据与业务逻辑
@@ -404,9 +404,12 @@ export function useAlarmProcessData() {
   }
 
   function buildSubmitItem(item) {
+    // 历史端提交的是报警事件原对象，只覆盖本次处理字段；保留原对象字段，避免后端更新 DTO 时丢失上下文。
+    const raw = item.raw && typeof item.raw === 'object' ? item.raw : {};
     const base = {
+      ...raw,
       id: item.id,
-      orgId: item.orgId || currentOrg.value.id,
+      orgId: item.orgId || raw.orgId || currentOrg.value.id,
       alarmConfirm: form.alarmConfirm,
       processContent: form.processContent.trim(),
     };
@@ -416,10 +419,12 @@ export function useAlarmProcessData() {
     return {
       ...base,
       processMode: form.processMode,
-      bugRepairType: form.bugRepairType || null,
+      bugRepairType: form.bugRepairType || raw.bugRepairType || null,
       suggestion: form.suggestion.trim(),
       faultEquipment: buildEquipmentPayload(form.faultEquipment),
-      executorAccount: form.executorAccount ? buildAccountPayload(form.executorAccount) : null,
+      executorAccount: form.executorAccount
+        ? buildAccountPayload(form.executorAccount)
+        : raw.executorAccount || null,
       faults: form.faults.map(buildFaultPayload),
     };
   }
@@ -551,11 +556,13 @@ export function useAlarmProcessData() {
     if (!row || typeof row !== 'object') return {};
     const category = row.faultCategory || {};
     return {
+      ...row,
       id: String(pickFirst(row, ['id']) || ''),
       code: String(pickFirst(row, ['code']) || ''),
       name: String(pickFirst(row, ['name']) || ''),
       faultCategory: category?.id
         ? {
+          ...category,
           id: String(category.id || ''),
           code: String(category.code || ''),
           name: String(category.name || ''),
@@ -578,23 +585,18 @@ export function useAlarmProcessData() {
 
   function buildEquipmentPayload(equipment) {
     const normalized = normalizeEquipment(equipment);
-    return normalized
-      ? {
-        id: normalized.id,
-        uuid: normalized.uuid,
-        code: normalized.code,
-        name: normalized.name,
-      }
-      : null;
+    return normalized || null;
   }
 
   function buildFaultPayload(fault) {
     return {
+      ...fault,
       id: fault.id,
       code: fault.code,
       name: fault.name,
       faultCategory: fault.faultCategory
         ? {
+          ...fault.faultCategory,
           id: fault.faultCategory.id,
           code: fault.faultCategory.code,
           name: fault.faultCategory.name,
@@ -606,6 +608,7 @@ export function useAlarmProcessData() {
   function buildAccountPayload(account) {
     const normalized = normalizeAccount(account);
     return {
+      ...normalized,
       id: normalized.id,
       accountName: normalized.accountName,
       personName: normalized.personName,
