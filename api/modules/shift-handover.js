@@ -57,6 +57,18 @@ export const getProductionIndicatorList = async areaId => {
 };
 
 /**
+ * 获取区域交接班配置（含展示指标及单位）
+ * @param {string|number} areaId - 区域ID
+ * @param {string} [areaType='AREA'] - 区域类型
+ * @returns {Promise}
+ */
+export const getShiftRecordSetByAreaIdAndType = async (areaId, areaType = 'AREA') => {
+  return await GET(
+    `/leapower-business-manufacturing/w/shiftRecordSets/getByAreaIdAndType?areaId=${encodeURIComponent(areaId)}&areaType=${encodeURIComponent(areaType)}`
+  );
+};
+
+/**
  * 获取交接班统计数量
  * @param {Object} params - 查询参数
  * @returns {Promise}

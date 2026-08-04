@@ -44,7 +44,10 @@
                   </view>
                 </view>
 
-                <text class="metric-value">{{ card.currentValue }}</text>
+                <view class="metric-value-row">
+                  <text class="metric-value">{{ card.currentValue }}</text>
+                  <text v-if="card.unit" class="metric-unit">（{{ card.unit }}）</text>
+                </view>
 
                 <view class="metric-meta">
                   <text>{{ t('system.shiftProductionIndicatorPreviousShift') }}：{{ card.previousValue }}</text>
@@ -52,10 +55,10 @@
                 </view>
 
                 <view class="chart-box">
-                  <l-echart
+                  <app-echart
                     class="trend-chart"
-                    :ref="el => setChartRef(el, sectionIndex, cardIndex)"
-                  ></l-echart>
+                    :option="card.chartOption"
+                  ></app-echart>
                 </view>
               </view>
             </view>
@@ -85,7 +88,7 @@
         </view>
 
         <view class="chart-preview-chart">
-          <l-echart class="preview-trend-chart" :ref="setPreviewChartRef"></l-echart>
+          <app-echart class="preview-trend-chart" :option="previewChartOption"></app-echart>
         </view>
       </view>
     </view>
@@ -93,14 +96,14 @@
 </template>
 
 <script setup>
-import { nextTick, ref } from 'vue';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { onBackPress } from '@dcloudio/uni-app';
-import * as echarts from 'echarts';
+import AppEchart from '@/components/app-echart/app-echart.vue';
 // #ifdef APP-HARMONY
 import { lockAppScreenOrientation } from '@/utils/harmony-api.js';
 // #endif
-const { t } = useI18n();
+const { t, te } = useI18n();
 
 // Mose 开发
 // 页面状态
@@ -108,14 +111,10 @@ const loading = ref(false);
 const errorMessage = ref('');
 const sections = ref([]);
 const pageQuery = ref({});
-const pageReady = ref(false);
-const chartRefs = {};
 const showPreview = ref(false);
 const previewSection = ref(null);
 const previewCard = ref(null);
-const previewChartRef = ref(null);
-let previewRenderTimer = null;
-let portraitResizeTimer = null;
+const previewChartOption = ref({});
 let isNativeLandscapePreview = false;
 // #ifdef APP-PLUS || APP-HARMONY
 isNativeLandscapePreview = true;
@@ -126,6 +125,43 @@ const normalizeMetricValue = value => {
   if (value === null || value === undefined || value === '') return null;
   const num = Number(value);
   return Number.isFinite(num) ? num : value;
+};
+
+const firstValue = (...values) => values.find(value => (
+  value !== undefined && value !== null && value !== ''
+));
+
+const getTrendValues = card => {
+  const candidates = [
+    card?.trend,
+    card?.values,
+    card?.data,
+    card?.chartData,
+    card?.history,
+    card?.list,
+    card?.records,
+  ];
+  const directSource = candidates.find(Array.isArray);
+  const objectSource = candidates.find(item => item && typeof item === 'object' && !Array.isArray(item));
+  const source = directSource || firstValue(
+    objectSource?.trend,
+    objectSource?.values,
+    objectSource?.data,
+    objectSource?.list,
+    objectSource?.records,
+  );
+  if (!Array.isArray(source)) return [];
+
+  return source.map(item => {
+    if (!item || typeof item !== 'object') return normalizeMetricValue(item);
+    return normalizeMetricValue(firstValue(
+      item.value,
+      item.y,
+      item.currentValue,
+      item.current,
+      item.data,
+    ));
+  });
 };
 
 const formatMetricValue = value => {
@@ -160,39 +196,290 @@ const getBestValue = values => {
   return Math.max(...numericValues);
 };
 
-const normalizeCard = (card, xAxisLabels = []) => {
-  const trend = Array.isArray(card?.trend)
-    ? card.trend.map(value => normalizeMetricValue(value))
-    : Array.isArray(card?.values)
-      ? card.values.map(value => normalizeMetricValue(value))
-      : Array.isArray(card?.data)
-        ? card.data.map(value => normalizeMetricValue(value))
-        : [];
+const decodeJsonParam = value => {
+  if (!value) return null;
+  try {
+    return JSON.parse(decodeURIComponent(value));
+  } catch (error) {
+    console.warn('[近两班生产指标] 解析页面参数失败:', error);
+    return null;
+  }
+};
+
+const getPageAreaName = () => {
+  const area = decodeJsonParam(pageQuery.value.area);
+  const path = decodeJsonParam(pageQuery.value.path);
+  const pathNames = Array.isArray(path) ? path.filter(Boolean) : [];
+  return String(firstValue(
+    area?.name,
+    area?.data?.name,
+    pathNames[pathNames.length - 1],
+    '',
+  )).trim();
+};
+
+const isRawMaterialSection = value => /原料|生料|raw mate|raw material/i.test(String(value || ''));
+const isClinkerSection = value => /熟料|窑|clinker|kiln/i.test(String(value || ''));
+
+const resolveI18nTitle = value => {
+  const source = String(value || '').trim();
+  if (!source) return '';
+
+  const keyMatch = source.match(/^\$t\(['"](.+?)['"]\)$/);
+  const key = keyMatch?.[1] || source;
+  if (!te(key)) return '';
+
+  const translated = t(key);
+  return translated && translated !== key ? translated : '';
+};
+
+const normalizeSectionTitle = value => {
+  const source = String(value || '').trim();
+  const context = `${source} ${getPageAreaName()}`;
+  if (isRawMaterialSection(context)) return t('system.shiftHandoverDefaultLine');
+  if (isClinkerSection(context)) return t('system.shiftHandoverClinkerPreparation');
+  return source || t('system.shiftHandoverDefaultLine');
+};
+
+const normalizeIndicatorLookupKey = value => String(value || '')
+  .trim()
+  .toLowerCase()
+  .replace(/^(本班|current\s+)/i, '')
+  .replace(/[\s_-—–]/g, '');
+
+const buildIndicatorUnitLookup = data => {
+  const rows = Array.isArray(data?.shiftDisplayKpiDTOS)
+    ? data.shiftDisplayKpiDTOS
+    : [];
+  const byId = new Map();
+  const byName = new Map();
+
+  rows.forEach(item => {
+    const unit = String(item?.unit?.name ?? item?.unit?.code ?? '').trim();
+    const id = String(item?.id ?? '').trim();
+    if (id) byId.set(id, unit);
+
+    [
+      item?.name,
+      item?.shiftDisplayKpiName,
+      item?.factoryObjectParam?.name,
+      item?.factoryObjectParam?.code,
+    ].forEach(name => {
+      const key = normalizeIndicatorLookupKey(name);
+      if (key) byName.set(key, unit);
+    });
+  });
+
+  return { byId, byName };
+};
+
+const findConfiguredIndicatorUnit = (card, sourceTitle, unitLookup) => {
+  if (!unitLookup) return { matched: false, unit: '' };
+
+  const dataObject = card?.data && typeof card.data === 'object' && !Array.isArray(card.data)
+    ? card.data
+    : {};
+  const idCandidates = [
+    card?.shiftDisplayKpiId,
+    card?.id,
+    dataObject.shiftDisplayKpiId,
+    dataObject.id,
+  ];
+  for (const value of idCandidates) {
+    const id = String(value ?? '').trim();
+    if (id && unitLookup.byId.has(id)) {
+      return { matched: true, unit: unitLookup.byId.get(id) };
+    }
+  }
+
+  const nameCandidates = [
+    sourceTitle,
+    card?.shiftDisplayKpiName,
+    card?.title,
+    card?.project,
+    card?.name,
+    card?.kpiName,
+    card?.indicatorName,
+    dataObject.shiftDisplayKpiName,
+    dataObject.name,
+  ];
+  for (const value of nameCandidates) {
+    const key = normalizeIndicatorLookupKey(value);
+    if (key && unitLookup.byName.has(key)) {
+      return { matched: true, unit: unitLookup.byName.get(key) };
+    }
+  }
+
+  return { matched: false, unit: '' };
+};
+
+const getIndicatorUnit = (card, sourceTitle, unitLookup) => {
+  const configuredUnit = findConfiguredIndicatorUnit(card, sourceTitle, unitLookup);
+  if (configuredUnit.matched) return configuredUnit.unit;
+
+  const dataObject = card?.data && typeof card.data === 'object' && !Array.isArray(card.data)
+    ? card.data
+    : {};
+  const explicitUnit = firstValue(
+    card?.unit,
+    card?.unitName,
+    card?.uom,
+    card?.measureUnit,
+    card?.shiftDisplayKpiUnitName,
+    dataObject.unit,
+    dataObject.unitName,
+    dataObject.uom,
+    dataObject.measureUnit,
+    dataObject.shiftDisplayKpiUnitName,
+  );
+  if (explicitUnit) return String(explicitUnit);
+
+  const normalizedTitle = String(sourceTitle || '').toLowerCase();
+  if (/台时.*产量|台时产量|hourly.*output/.test(normalizedTitle)) return 't/h';
+  if (/电耗|energy consumption/.test(normalizedTitle)) return 'kWh/t';
+  if (/产量|output|yield/.test(normalizedTitle)) return 't';
+  if (/台时|hourly|throughput/.test(normalizedTitle)) return 't/h';
+  if (/电量|electricity|power|energy/.test(normalizedTitle)) return 'kWh';
+  return '';
+};
+
+const getIndicatorTitle = (card, sectionTitle) => {
+  const i18nTitle = resolveI18nTitle(firstValue(
+    card?.titleI18nKey,
+    card?.nameI18nKey,
+    card?.i18nKey,
+    card?.internationalKey,
+    card?.shiftDisplayKpiI18nKey,
+  ));
+  if (i18nTitle) return i18nTitle;
+
+  const sourceTitle = String(firstValue(
+    card?.shiftDisplayKpiName,
+    card?.title,
+    card?.project,
+    card?.name,
+    card?.kpiName,
+    card?.indicatorName,
+    t('system.shiftProductionIndicatorUnnamed'),
+  ));
+
+  const translatedSourceTitle = resolveI18nTitle(sourceTitle);
+  if (translatedSourceTitle) return translatedSourceTitle;
+
+  const isRawSection = isRawMaterialSection(sourceTitle)
+    || isRawMaterialSection(sectionTitle)
+    || isRawMaterialSection(getPageAreaName());
+  const normalizedTitle = sourceTitle.toLowerCase();
+  if (/电耗|电量|energy consumption|electricity|power|energy/.test(normalizedTitle)) {
+    return isRawSection
+      ? t('system.shiftProductionIndicatorRawPower')
+      : t('system.shiftProductionIndicatorClinkerPower');
+  }
+  if (/台时|hourly|throughput/.test(normalizedTitle)) {
+    return isRawSection
+      ? t('system.shiftProductionIndicatorRawOutput')
+      : t('system.shiftProductionIndicatorClinkerOutput');
+  }
+  if (/产量|output|yield/.test(normalizedTitle)) {
+    return isRawSection
+      ? t('system.shiftProductionIndicatorRawOutput')
+      : t('system.shiftProductionIndicatorClinkerProduction');
+  }
+  return `${t('system.shiftProductionIndicatorCurrentShiftPrefix')}${sourceTitle}`;
+};
+
+const normalizeCard = (card, xAxisLabels = [], sectionTitle = '', unitLookup = null) => {
+  // 接口的 series 行除了 data 数组外还可能直接携带当前班、上班和最优值，
+  // 不能只重组 title/data，否则卡片数值和趋势数据会一起丢失。
+  const trend = getTrendValues(card);
+  const dataObject = card?.data && typeof card.data === 'object' && !Array.isArray(card.data)
+    ? card.data
+    : {};
   const latestValue = getLatestValue(trend);
+  const sourceTitle = firstValue(
+    card?.shiftDisplayKpiName,
+    card?.title,
+    card?.project,
+    card?.name,
+    card?.kpiName,
+    card?.indicatorName,
+    t('system.shiftProductionIndicatorUnnamed'),
+  );
 
   return {
-    title: card?.title || card?.project || card?.name || card?.kpiName || card?.indicatorName || t('system.shiftProductionIndicatorUnnamed'),
-    currentValue: formatMetricValue(card?.currentValue ?? card?.value ?? card?.current ?? card?.currentShiftValue ?? latestValue),
-    previousValue: formatMetricValue(card?.previousValue ?? card?.lastValue ?? card?.previous ?? card?.lastShiftValue ?? getPreviousValue(trend)),
-    best30Value: formatMetricValue(card?.best30Value ?? card?.bestValue ?? card?.best30 ?? card?.thirtyDayBestValue ?? getBestValue(trend)),
+    title: getIndicatorTitle(card, sectionTitle),
+    unit: getIndicatorUnit(card, sourceTitle, unitLookup),
+    currentValue: formatMetricValue(firstValue(
+      card?.currentValue,
+      card?.value,
+      card?.current,
+      card?.currentShiftValue,
+      dataObject.currentValue,
+      dataObject.value,
+      dataObject.current,
+      dataObject.currentShiftValue,
+      latestValue,
+    )),
+    previousValue: formatMetricValue(firstValue(
+      card?.previousValue,
+      card?.lastValue,
+      card?.previous,
+      card?.lastShiftValue,
+      dataObject.previousValue,
+      dataObject.lastValue,
+      dataObject.previous,
+      dataObject.lastShiftValue,
+      getPreviousValue(trend),
+    )),
+    best30Value: formatMetricValue(firstValue(
+      card?.best30Value,
+      card?.bestValue,
+      card?.best30,
+      card?.thirtyDayBestValue,
+      dataObject.best30Value,
+      dataObject.bestValue,
+      dataObject.best30,
+      dataObject.thirtyDayBestValue,
+      getBestValue(trend),
+    )),
     trend,
     xAxisLabels,
+    chartOption: {},
   };
 };
 
-const normalizeSections = value => {
+const getXAxisLabels = data => {
+  const xAxis = data?.xAxis;
+  if (Array.isArray(xAxis)) {
+    const axis = xAxis[0];
+    return Array.isArray(axis?.data) ? axis.data : xAxis;
+  }
+  return Array.isArray(xAxis?.data) ? xAxis.data : [];
+};
+
+const normalizeSections = (value, defaultXAxisLabels = [], unitLookup = null) => {
   if (!Array.isArray(value)) return [];
   return value
-    .map(section => ({
-      title: section?.title || section?.name || section?.areaName || section?.category || t('system.shiftHandoverIndicator'),
-      cards: Array.isArray(section?.cards)
-        ? section.cards.map(normalizeCard)
-        : Array.isArray(section?.children)
-          ? section.children.map(normalizeCard)
-          : Array.isArray(section?.data)
-            ? section.data.map(normalizeCard)
-            : [normalizeCard(section)],
-    }))
+    .map(section => {
+      const xAxisLabels = getXAxisLabels(section).length
+        ? getXAxisLabels(section)
+        : defaultXAxisLabels;
+      const sectionTitle = normalizeSectionTitle(
+        section?.title || section?.name || section?.areaName || section?.category,
+      );
+      return {
+        title: sectionTitle,
+        cards: Array.isArray(section?.cards)
+          ? section.cards.map(card => normalizeCard(card, xAxisLabels, sectionTitle, unitLookup))
+          : Array.isArray(section?.children)
+            ? section.children.map(card => normalizeCard(card, xAxisLabels, sectionTitle, unitLookup))
+            : Array.isArray(section?.series)
+              ? section.series.map(card => normalizeCard(card, xAxisLabels, sectionTitle, unitLookup))
+            : Array.isArray(section?.data)
+              ? section.data.map(card => normalizeCard(card, xAxisLabels, sectionTitle, unitLookup))
+              : [normalizeCard(section, xAxisLabels, sectionTitle, unitLookup)],
+      };
+    })
     .filter(section => section.cards.length);
 };
 
@@ -209,33 +496,46 @@ const getIndicatorAreaId = () => {
   }
 };
 
-const normalizeIndicatorResponse = data => {
-  const xAxisLabels = Array.isArray(data?.xAxis) && data.xAxis.length
-    ? (Array.isArray(data.xAxis[0]?.data) ? data.xAxis[0].data : [])
-    : [];
+const normalizeIndicatorResponse = (data, fallbackXAxisLabels = [], unitLookup = null) => {
+  const xAxisLabels = getXAxisLabels(data).length
+    ? getXAxisLabels(data)
+    : fallbackXAxisLabels;
+
+  const isSeriesList = Array.isArray(data) && data.some(item => (
+    item && typeof item === 'object' && Array.isArray(item.data)
+  ));
+
+  if (isSeriesList) {
+    const sectionTitle = normalizeSectionTitle('');
+    return [{
+      title: sectionTitle,
+      xAxisLabels,
+      cards: data.map(item => normalizeCard(item, xAxisLabels, sectionTitle, unitLookup)),
+    }];
+  }
 
   if (Array.isArray(data?.series)) {
+    const sectionTitle = normalizeSectionTitle('');
     return [
       {
-        title: t('system.shiftHandoverIndicatorLink'),
+        title: sectionTitle,
         xAxisLabels,
-        cards: data.series.map(item => normalizeCard({
-          title: item?.name,
-          data: item?.data,
-        }, xAxisLabels)),
+        // 保留 series 行上的 current/previous/best 等接口字段。
+        cards: data.series.map(item => normalizeCard(item, xAxisLabels, sectionTitle, unitLookup)),
       },
     ].filter(section => section.cards.length);
   }
 
-  if (Array.isArray(data)) return normalizeSections(data);
-  if (Array.isArray(data?.sections)) return normalizeSections(data.sections);
-  if (Array.isArray(data?.list)) return normalizeSections(data.list);
-  if (Array.isArray(data?.records)) return normalizeSections(data.records);
-  if (Array.isArray(data?.data)) return normalizeSections(data.data);
-  return normalizeSections(data ? [data] : []);
+  if (Array.isArray(data)) return normalizeSections(data, xAxisLabels, unitLookup);
+  if (Array.isArray(data?.sections)) return normalizeSections(data.sections, xAxisLabels, unitLookup);
+  if (Array.isArray(data?.list)) return normalizeSections(data.list, xAxisLabels, unitLookup);
+  if (Array.isArray(data?.records)) return normalizeSections(data.records, xAxisLabels, unitLookup);
+  if (Array.isArray(data?.data)) return normalizeSections(data.data, xAxisLabels, unitLookup);
+  if (data?.data && typeof data.data === 'object') return normalizeIndicatorResponse(data.data, xAxisLabels, unitLookup);
+  return normalizeSections(data ? [data] : [], xAxisLabels, unitLookup);
 };
 
-const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false) => {
+const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false, metricName = '') => {
   const numericValues = (Array.isArray(values) ? values : [])
     .map(item => normalizeMetricValue(item))
     .filter(item => typeof item === 'number' && Number.isFinite(item));
@@ -244,83 +544,49 @@ const createTrendOption = (values, xAxisLabels = [], isLandscapePreview = false)
   return {
     animation: false,
     grid: isLandscapePreview
-      ? { top: 24, right: 24, bottom: 36, left: 48 }
-      : { top: 8, right: 0, bottom: 18, left: 0 },
+      ? { top: 24, right: 24, bottom: 36, left: 16 }
+      : { top: 12, right: 8, bottom: 36, left: 8 },
     tooltip: {
       trigger: 'axis',
       confine: true,
     },
     xAxis: {
       type: 'category',
-      data: xAxisLabels.length ? xAxisLabels : values.map((_, index) => index + 1),
+      data: xAxisLabels.length ? xAxisLabels : (Array.isArray(values) ? values : []).map((_, index) => index + 1),
       axisLine: { show: false },
-      axisTick: { show: false },
+      axisTick: { show: true, length: 4, lineStyle: { color: '#c7d0dc' } },
       axisLabel: {
         show: true,
         color: '#9aa5b1',
         fontSize: isLandscapePreview ? 11 : 9,
         interval: 'auto',
+        rotate: 0,
+        hideOverlap: true,
       },
       splitLine: { show: false },
     },
     yAxis: {
       type: 'value',
+      show: false,
       min: 0,
       max: Math.max(yMax, 100),
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: {
-        show: true,
-        color: '#9aa5b1',
-        fontSize: isLandscapePreview ? 11 : 9,
-      },
-      splitLine: { show: false },
     },
     series: [
       {
-        type: 'line',
-        data: values,
-        smooth: true,
-        showSymbol: false,
-        connectNulls: true,
+        type: 'bar',
+        name: metricName,
+        data: (Array.isArray(values) ? values : []).map(value => ({
+          value,
+          itemStyle: { color: '#2383ff', borderRadius: [4, 4, 0, 0] },
+        })),
+        barMaxWidth: 10,
+        barCategoryGap: '55%',
         itemStyle: {
           color: '#1677ff',
-        },
-        lineStyle: {
-          width: 2,
-          color: '#1677ff',
-        },
-        areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: 'rgba(22, 119, 255, 0.20)' },
-            { offset: 1, color: 'rgba(22, 119, 255, 0.02)' },
-          ]),
         },
       },
     ],
   };
-};
-
-// 业务函数
-const setChartRef = (el, sectionIndex, cardIndex) => {
-  if (!el) return;
-  chartRefs[`${sectionIndex}-${cardIndex}`] = el;
-};
-
-const setPreviewChartRef = el => {
-  if (!el) return;
-  previewChartRef.value = el;
-};
-
-const clearPreviewTimers = () => {
-  if (previewRenderTimer) {
-    clearTimeout(previewRenderTimer);
-    previewRenderTimer = null;
-  }
-  if (portraitResizeTimer) {
-    clearTimeout(portraitResizeTimer);
-    portraitResizeTimer = null;
-  }
 };
 
 const lockPreviewLandscape = () => {
@@ -350,59 +616,27 @@ const restorePortraitOrientation = () => {
   // #endif
 };
 
-const resizePortraitCharts = () => {
-  Object.values(chartRefs).forEach(chartRef => {
-    if (typeof chartRef?.resize === 'function') {
-      chartRef.resize();
-    }
-  });
-};
+const cloneChartOption = option => JSON.parse(JSON.stringify(option || {}));
 
-const renderCharts = async () => {
-  if (!pageReady.value || loading.value || !sections.value.length) return;
+const applyChartOptions = groups => groups.map(section => ({
+  ...section,
+  cards: section.cards.map(card => ({
+    ...card,
+    chartOption: cloneChartOption(createTrendOption(card.trend, card.xAxisLabels, false, card.title)),
+  })),
+}));
 
-  await nextTick();
-  setTimeout(() => {
-    sections.value.forEach((section, sectionIndex) => {
-      section.cards.forEach((card, cardIndex) => {
-        const chartRef = chartRefs[`${sectionIndex}-${cardIndex}`];
-        if (!chartRef || typeof chartRef.init !== 'function') return;
-
-        chartRef.init(echarts, chart => {
-          chart.setOption(createTrendOption(card.trend, section.xAxisLabels), true);
-        });
-      });
-    });
-  }, 0);
-};
-
-const renderPreviewChart = async () => {
-  if (!pageReady.value || !showPreview.value || !previewCard.value) return;
-
-  await nextTick();
-  if (previewRenderTimer) clearTimeout(previewRenderTimer);
-  // 真机原生横屏切换有重排过程，待横屏尺寸稳定后再初始化画布。
-  const layoutDelay = isNativeLandscapePreview ? 380 : 120;
-  previewRenderTimer = setTimeout(() => {
-    previewRenderTimer = null;
-    const chartRef = previewChartRef.value;
-    const card = previewCard.value;
-    if (!showPreview.value || !card || typeof chartRef?.init !== 'function') return;
-
-    const xAxisLabels = previewSection.value?.xAxisLabels || [];
-    const option = createTrendOption(card.trend, xAxisLabels, true);
-
-    chartRef.init(echarts, chart => {
-      chart.setOption(option, true);
-      setTimeout(() => {
-        if (typeof chartRef.resize === 'function') {
-          chartRef.resize();
-        } else if (typeof chart.resize === 'function') {
-          chart.resize();
-        }
-      }, 80);
-    });
-  }, layoutDelay);
+const refreshPreviewChartOption = (isLandscapePreview = true) => {
+  if (!previewCard.value) {
+    previewChartOption.value = {};
+    return;
+  }
+  previewChartOption.value = cloneChartOption(createTrendOption(
+    previewCard.value.trend,
+    previewCard.value.xAxisLabels || previewSection.value?.xAxisLabels || [],
+    isLandscapePreview,
+    previewCard.value.title,
+  ));
 };
 
 const loadIndicators = async () => {
@@ -416,15 +650,23 @@ const loadIndicators = async () => {
       return;
     }
 
-    const res = await uni.$API.shiftHandover.getProductionIndicatorList(areaId);
-    sections.value = normalizeIndicatorResponse(res?.data);
+    const [indicatorRes, recordSetRes] = await Promise.all([
+      uni.$API.shiftHandover.getProductionIndicatorList(areaId),
+      uni.$API.shiftHandover.getShiftRecordSetByAreaIdAndType(areaId, 'AREA').catch(error => {
+        console.warn('[近两班生产指标] 加载指标单位失败，使用原有单位兜底:', error);
+        return null;
+      }),
+    ]);
+    const unitLookup = recordSetRes
+      ? buildIndicatorUnitLookup(recordSetRes?.data)
+      : null;
+    sections.value = applyChartOptions(normalizeIndicatorResponse(indicatorRes?.data, [], unitLookup));
   } catch (error) {
     console.error('[近两班生产指标] 加载指标失败:', error);
     sections.value = [];
     errorMessage.value = error?.errors?.[0]?.errmsg || error?.message || t('system.shiftProductionIndicatorLoadFail');
   } finally {
     loading.value = false;
-    renderCharts();
   }
 };
 
@@ -433,20 +675,15 @@ const openPreview = (section, card) => {
   previewCard.value = card || null;
   showPreview.value = true;
   lockPreviewLandscape();
-  renderPreviewChart();
+  refreshPreviewChartOption();
 };
 
 const closePreview = () => {
-  clearPreviewTimers();
   showPreview.value = false;
   previewSection.value = null;
   previewCard.value = null;
-  previewChartRef.value = null;
+  previewChartOption.value = {};
   restorePortraitOrientation();
-  portraitResizeTimer = setTimeout(() => {
-    portraitResizeTimer = null;
-    resizePortraitCharts();
-  }, 380);
 };
 
 // 生命周期
@@ -456,12 +693,6 @@ onLoad(options => {
   loadIndicators();
 });
 
-onReady(() => {
-  pageReady.value = true;
-  renderCharts();
-  renderPreviewChart();
-});
-
 onBackPress(() => {
   if (!showPreview.value) return false;
   closePreview();
@@ -469,7 +700,6 @@ onBackPress(() => {
 });
 
 onUnload(() => {
-  clearPreviewTimers();
   restorePortraitOrientation();
 });
 </script>
@@ -518,7 +748,7 @@ onUnload(() => {
 
 .metric-card {
   width: 100%;
-  min-height: 424rpx;
+  min-height: 520rpx;
   box-sizing: border-box;
   margin-bottom: 32rpx;
   padding: 24rpx;
@@ -548,6 +778,13 @@ onUnload(() => {
   line-height: 40rpx;
 }
 
+.metric-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
 .chart-expand {
   flex: 0 0 auto;
   display: flex;
@@ -566,11 +803,17 @@ onUnload(() => {
 
 .metric-value {
   display: block;
-  margin-top: 12rpx;
   color: #343a46;
   font-size: 40rpx;
   font-weight: 700;
   line-height: 56rpx;
+}
+
+.metric-unit {
+  color: #747b87;
+  font-size: 24rpx;
+  line-height: 36rpx;
+  white-space: nowrap;
 }
 
 .metric-meta {
@@ -592,13 +835,13 @@ onUnload(() => {
 
 .chart-box {
   width: 100%;
-  height: 206rpx;
+  height: 300rpx;
   margin-top: 12rpx;
 }
 
 .trend-chart {
   width: 100%;
-  height: 206rpx;
+  height: 300rpx;
 }
 
 .state-panel {
