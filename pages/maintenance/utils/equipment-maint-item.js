@@ -52,10 +52,10 @@ export function toDayStart(timestamp) {
 }
 
 export function getMaterialLabelFromMaintItem(maintItem) {
-  if (!maintItem) return t('device.maintItemMaterial');
-  if (maintItem.type === 'RUNHUA') return t('device.maintItemMaterial');
-  if (maintItem.name === '清洗') return t('device.maintItemMaterialAndSpare');
-  return t('device.maintItemSparePart');
+  if (!maintItem) return $t('device.maintItemMaterial');
+  if (maintItem.type === 'RUNHUA') return $t('device.maintItemMaterial');
+  if (maintItem.name === '清洗') return $t('device.maintItemMaterialAndSpare');
+  return $t('device.maintItemSparePart');
 }
 
 export function buildEquipmentMaintItemsQuery({ orgId, equipmentId, major, page = 0, size = 200 }) {
