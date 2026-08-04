@@ -19,7 +19,6 @@
 </template>
 
 <script setup>
-
 import { nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -57,7 +56,7 @@ const normalizeItem = row => ({
   areaName: row.areaName || row.area?.name || '',
 });
 
-const buildEquipmentParams = pageNo => {
+const buildEquipmentParams = (pageNo, requestPageSize) => {
   const children = [
     {
       property: 'orgId',
@@ -74,8 +73,8 @@ const buildEquipmentParams = pageNo => {
       children: null,
     },
   ];
-  const kw = keyword.value.trim();
-  if (kw) {
+  const searchValue = keyword.value.trim();
+  if (searchValue) {
     children.push({
       property: null,
       value: null,
@@ -85,14 +84,14 @@ const buildEquipmentParams = pageNo => {
       children: [
         {
           property: 'code',
-          value: [kw],
+          value: [searchValue],
           operator: 'LIKE',
           connect: 'SINGLE',
           children: null,
         },
         {
           property: 'name',
-          value: [kw],
+          value: [searchValue],
           operator: 'LIKE',
           connect: 'SINGLE',
           children: null,
@@ -104,13 +103,9 @@ const buildEquipmentParams = pageNo => {
     page: {
       orders: [{ property: 'id', direction: 'ASC' }],
       page: pageNo,
-      size: pageSize,
+      size: requestPageSize,
     },
     condition: {
-      property: null,
-      value: null,
-      type: null,
-      operator: null,
       connect: 'AND',
       children,
     },
@@ -129,14 +124,10 @@ const queryList = async (pageNo, pageSizeParam) => {
   }
 
   try {
-    const params = buildEquipmentParams(pageNo - 1);
-    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode({
-      ...params,
-      page: {
-        ...params.page,
-        size: pageSizeParam || pageSize,
-      },
-    });
+    const requestPageSize = pageSizeParam || pageSize;
+    const res = await API.shiftHandover.getChildEquipmentsOfTreeNode(
+      buildEquipmentParams(pageNo - 1, requestPageSize)
+    );
     const rows = (Array.isArray(res?.data) ? res.data : []).map(normalizeItem);
     listRef.value?.complete(rows);
   } catch (error) {
