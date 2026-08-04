@@ -105,10 +105,11 @@ export const buildListConditionChildren = ({
   ];
 
   const processTodo = TAB_PROCESS_TODO_MAP[activeTabKey];
-  if (includeProcessTodo && processTodo != null) {
+  // processTodo 已为数组；缺省或空数组时不传（统计角标接口不带 processTodo）
+  if (includeProcessTodo && Array.isArray(processTodo) && processTodo.length) {
     children.push({
       property: 'processTodo',
-      value: [processTodo],
+      value: processTodo,
       operator: 'IN',
       connect: 'SINGLE',
       children: null,

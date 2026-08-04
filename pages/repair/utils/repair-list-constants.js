@@ -1,12 +1,16 @@
 import { $t } from '@/locale';
 
-/** tab.key -> processTodo；全部 Tab 不传 processTodo */
+/**
+ * tab.key -> processTodo（IN 取值）
+ * getRepairTasks 会走 WorkflowQueryUtil.workflowQueryConditition，必须带 processTodo；
+ * 旧版「全部」Tab 已注释，新版「全部」需传 0～3 覆盖待办/发起/已办/抄送
+ */
 export const TAB_PROCESS_TODO_MAP = {
-  waitForMeNum: '0',
-  inewlyCreatedNum: '1',
-  ihaveDealtWithNum: '2',
-  makeACopyForMeNum: '3',
-  all: null,
+  waitForMeNum: ['0'],
+  inewlyCreatedNum: ['1'],
+  ihaveDealtWithNum: ['2'],
+  makeACopyForMeNum: ['3'],
+  all: ['0', '1', '2', '3'],
 };
 
 /** 维修工单状态码 -> 展示文案 */

@@ -26,14 +26,14 @@ export const getAuditConfigs = async (data = {}) => {
   return POST('/imom-business-equipment/w/auditConfigs', data);
 };
 
-/** 获取维修任务分页列表（App 专用 getRepairTasks） */
+/** 获取维修任务分页列表（App 专用 getRepairTasks，对齐旧版/文档） */
 export const getRepairTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks/getRepairTasks', data);
 };
 
 /**
- * 工单列表（对齐旧版 eqtrepairmain.onListLoadTask → dao.getTasks）
- * 抄送/待办等 Tab 与角标 countStateNum 同源语义，避免 getRepairTasks 条数少于角标
+ * 工单通用分页（/w/tasks）
+ * 维修 App 列表请用 getRepairTasks；本接口保留给其它场景
  */
 export const getTasks = async (data = {}) => {
   return POST('/imom-business-equipment/w/tasks', data);

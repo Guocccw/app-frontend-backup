@@ -167,7 +167,9 @@ export function useRepairList(orgId, batchCtx) {
         },
         addition: {},
       };
-      const res = await API.repair.getTasks(params);
+      // 对齐旧版 App 维修列表 getRepairTasks（文档 TaskController.getRepairTasks）
+      // 勿用通用 /w/tasks：H5/部分环境会直接 failure，而角标 countStateNum 仍正常
+      const res = await API.repair.getRepairTasks(params);
       const rawList = parseRepairRows(res);
       const list = rawList.map(normalizeRepairItem);
       completePaging(list);
@@ -182,7 +184,15 @@ export function useRepairList(orgId, batchCtx) {
       }
     } catch (error) {
       console.error('[设备维修] 列表加载失败:', error);
-      showNoticeModal({ title: t('repair.repairLoadFailed'), icon: 'none' });
+      const apiMsg =
+        error?.errors?.[0]?.errmsg ||
+        error?.message ||
+        error?.errmsg ||
+        '';
+      showNoticeModal({
+        title: apiMsg || t('repair.repairLoadFailed'),
+        icon: 'none',
+      });
       const paging = pagingRef.value;
       if (paging && typeof paging.complete === 'function') {
         paging.complete(false);
