@@ -646,6 +646,7 @@ const stopNFCDiscovery = () => {
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 20;
   background: $appLightBgColor;
   padding: 24rpx 32rpx;
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
@@ -654,6 +655,8 @@ const stopNFCDiscovery = () => {
   gap: 24rpx;
   box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.05);
   transition: all 0.3s ease;
+  box-sizing: border-box;
+  pointer-events: none;
 
   &.nfc-reading {
     background: linear-gradient(135deg, #e6f7ff 0%, #bae7ff 100%);

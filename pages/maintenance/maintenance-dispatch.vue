@@ -511,12 +511,17 @@ async function handleDispatch() {
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 20;
   padding: 30rpx 24rpx calc(30rpx + env(safe-area-inset-bottom));
   background: #ffffff;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  pointer-events: auto;
 }
 
 .action-btn {
+  position: relative;
+  z-index: 1;
   height: 82rpx;
   border-radius: 8rpx;
   font-size: 30rpx;
