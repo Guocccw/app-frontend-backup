@@ -229,10 +229,7 @@ export function useRepairPendingAcceptPage() {
     if (res?.status !== 'success') {
       // POST 若未 reject 而直接返回 failure，需从 errors[].errmsg 取出业务文案
       throw new Error(
-        resolveRepairApiErrorMessage(
-          res,
-          t('repair.repairPendingAcceptFail')
-        )
+        resolveRepairApiErrorMessage(res, t('repair.repairPendingAcceptFail'))
       );
     }
     return res;
@@ -486,3 +483,4 @@ export function useRepairPendingAcceptPage() {
     onWorkflowTransferConfirm,
   };
 }
+
