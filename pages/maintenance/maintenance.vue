@@ -385,6 +385,7 @@ function normalizeTask(item, forcedReportStatus = '') {
   const finishTime = getTime(item.actualFinishDate || item.maintTaskEndDate || item.finishDate || item.completedTime);
   const reportStatus = forcedReportStatus || getReportStatus(item, scheduleTime, scheduleEndTime, finishTime);
   const overdue = getOverdue(scheduleTime, finishTime);
+  const serverOverdueLevel = item.maintenanceTaskAlarmSeverityCode === 2 ? 'red' : item.maintenanceTaskAlarmSeverityCode === 1 ? 'yellow' : '';
   const scanMode = String(item.identifyMode || item.recognitionMode || item.scanMode || '').toUpperCase();
 
   return {
@@ -401,7 +402,7 @@ function normalizeTask(item, forcedReportStatus = '') {
     finishTimeText: finishTime ? formatDateTime(finishTime) : '',
     reportFinishTimeText: formatDateTime(finishTime || scheduleTime),
     showFinishLine: activeTab.value === 'report',
-    overdueLevel: item.maintenanceTaskAlarmSeverityCode === 2 ? 'red' : item.maintenanceTaskAlarmSeverityCode === 1 ? 'yellow' : overdue.level,
+    overdueLevel: scheduleTime ? overdue.level : serverOverdueLevel,
     overdueText: item.maintenanceTaskAlarmSeverityMsg || overdue.text,
     normalTip: reportStatus === 'SOON' ? '即将到期' : '未超期',
     reportStatus,
@@ -498,12 +499,13 @@ function getReportStatusGroup(status) {
 
 function getOverdue(scheduleTime, finishTime) {
   if (!scheduleTime || finishTime) return { level: '', text: '' };
-  const overdueDays = Math.floor((Date.now() - scheduleTime) / 86400000);
-  if (overdueDays <= 0) return { level: '', text: '' };
-  if (overdueDays > overdueConfig.value.redDays) {
+  const elapsedDays = (Date.now() - scheduleTime) / 86400000;
+  const overdueDays = Math.floor(elapsedDays);
+  if (elapsedDays <= 0) return { level: '', text: '' };
+  if (elapsedDays > overdueConfig.value.redDays) {
     return { level: 'red', text: `任务逾期${overdueDays}天` };
   }
-  if (overdueDays > overdueConfig.value.yellowDays) {
+  if (elapsedDays > overdueConfig.value.yellowDays) {
     return { level: 'yellow', text: `任务逾期${overdueDays}天` };
   }
   return { level: '', text: '' };
