@@ -11,6 +11,7 @@ import {
   getWorkflowActionKind,
   getWorkflowButtons,
   loadRepairTaskWorkflowDef,
+  resolveRepairDispatchNextStep,
 } from '../utils/repair-workflow.js';
 import {
   canShowRepairAcceptAction,
@@ -18,6 +19,15 @@ import {
 } from '../utils/repair-accept-auth.js';
 import { getCurrentAccountId } from '../utils/repair-task-transfer.js';
 import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
+
+/** 去掉 Vue 代理，避免工作流反序列化异常 */
+function cloneWorkflowTask(task) {
+  try {
+    return JSON.parse(JSON.stringify(task || {}));
+  } catch (error) {
+    return { ...(task || {}) };
+  }
+}
 
 /** 待验收页：详情加载、工作流与验收提交 */
 export function useRepairPendingAcceptPage() {
@@ -38,6 +48,13 @@ export function useRepairPendingAcceptPage() {
   const isSubmitting = ref(false);
   const acceptCheckPopupShow = ref(false);
   const pendingAcceptButton = ref(null);
+  /** 合格验收：待二次选人/填意见时暂存已组装的任务 */
+  const pendingAcceptPayload = ref(null);
+  const nextHandlerPopupShow = ref(false);
+  const nextHandlerNodes = ref([]);
+  const nextHandlerNeedComment = ref(false);
+  const nextHandlerCommentOnly = ref(false);
+  const nextHandlerTitle = ref('');
   /** 审核配置「维修验收人」异步结果 */
   const hasAuditAcceptAuth = ref(false);
 
@@ -77,33 +94,26 @@ export function useRepairPendingAcceptPage() {
   );
 
   /**
-   * 底部工作流按钮：已验收全部隐藏；
-   * 无验收权限 / 结论已合格时隐藏同意类（避免误触）
-   * 有验收权限时同意类由独立「验收」按钮承接，底栏不再重复展示
+   * 底部工作流按钮：对齐归档 eqtrepaircheck.html
+   * 直接渲染 workFlowDef.operateInfoList（如 Approve / Return），
+   * 不再用独立「验收」替换同意类按钮
    */
   const workflowButtons = computed(() => {
     if (isAcceptedReadonly.value || !needWfFromRoute.value) {
       return [];
     }
-    const buttons = rawWorkflowButtons.value || [];
-    return buttons.filter(btn => {
-      if (getWorkflowActionKind(btn?.operateVal) !== 'approve') {
-        return true;
-      }
-      // 同意类统一走「验收」弹窗入口，避免与独立验收按钮重复
-      return false;
-    });
+    return rawWorkflowButtons.value || [];
   });
 
   /**
-   * 独立「验收」底栏
-   * 对齐归档：仅 needWf（待我处理入口）才展示操作；我发起等 needWf=0 只读
+   * 独立「验收」底栏：归档已注释，仅在无工作流按钮时兜底
    */
   const showAcceptFooter = computed(
     () =>
       !isAcceptedReadonly.value &&
       needWfFromRoute.value &&
-      canShowAcceptAction.value
+      canShowAcceptAction.value &&
+      !(workflowButtons.value || []).length
   );
 
   const showWorkflowFooter = computed(
@@ -251,23 +261,72 @@ export function useRepairPendingAcceptPage() {
     return res;
   };
 
-  /** 打开验收结论弹窗（默认合格） */
+  /** 打开验收结论弹窗（仅兜底独立「验收」入口保留，工作流 Approve 不走此弹窗） */
   const openAcceptCheckPopup = button => {
     pendingAcceptButton.value = button;
     formApi.resetAcceptDraft();
     acceptCheckPopupShow.value = true;
   };
 
-  /** 独立「验收」入口 / 工作流同意类：先弹验收结论 */
-  const onAcceptClick = async () => {
-    if (isSubmitting.value || !workFlowDef.value) {
+  /**
+   * 对齐 Imom eqtRepairDetail.clickSubmit(tongyi)：
+   * 不弹验收结论框，直接 judgeRequestNextHandler / postWorkFlow
+   */
+  const submitApproveDirect = async button => {
+    if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
     }
-    if (!canShowAcceptAction.value) {
-      uni.showToast({
-        title: t('repair.repairAcceptCheckNotAllowed'),
-        icon: 'none',
+    isSubmitting.value = true;
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+    try {
+      const submitPayload = cloneWorkflowTask(taskDetail.value || {});
+      const step = await resolveRepairDispatchNextStep({
+        button,
+        workFlowDef: workFlowDef.value,
+        task: submitPayload,
+        orgId: orgId.value,
       });
+
+      if (step.type === 'submit') {
+        await submitRepairWorkflow({
+          button,
+          handlers: step.handlers,
+          comment: null,
+          task: submitPayload,
+        });
+        await finishAcceptSuccess(
+          button?.operateName || t('repair.repairPendingAcceptSuccess'),
+          { leavePage: true }
+        );
+        return;
+      }
+
+      pendingAcceptPayload.value = submitPayload;
+      openNextHandlerPopup({
+        button,
+        nodes: step.nodes || [],
+        needComment: step.needComment,
+        commentOnly: step.type === 'comment',
+      });
+    } catch (error) {
+      console.error('[维修任务待验收] Approve 提交失败:', error);
+      showNoticeModal({
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairPendingAcceptFail')
+        ),
+        icon: 'none',
+        duration: 3000,
+      });
+    } finally {
+      uni.hideLoading();
+      isSubmitting.value = false;
+    }
+  };
+
+  /** 无工作流按钮时的独立「验收」兜底：同样不弹结论框，直接提交流程 */
+  const onAcceptClick = async () => {
+    if (isSubmitting.value || !workFlowDef.value) {
       return;
     }
     const approveButton = findApproveWorkflowButton(workFlowDef.value);
@@ -278,10 +337,10 @@ export function useRepairPendingAcceptPage() {
       });
       return;
     }
-    openAcceptCheckPopup(approveButton);
+    await submitApproveDirect(approveButton);
   };
 
-  /** 兼容工作流底栏同意类点击（当前已过滤，保留兜底） */
+  /** 工作流底栏同意类（Approve）：对齐 Imom，不弹验收结论框 */
   const onWorkflowApprove = async button => {
     if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
@@ -289,14 +348,7 @@ export function useRepairPendingAcceptPage() {
     if (getWorkflowActionKind(button.operateVal) !== 'approve') {
       return;
     }
-    if (!canShowAcceptAction.value) {
-      showNoticeModal({
-        title: t('repair.repairAcceptCheckNotAllowed'),
-        icon: 'none',
-      });
-      return;
-    }
-    openAcceptCheckPopup(button);
+    await submitApproveDirect(button);
   };
 
   const onCloseAcceptCheckPopup = () => {
@@ -304,7 +356,52 @@ export function useRepairPendingAcceptPage() {
     pendingAcceptButton.value = null;
   };
 
-  /** 弹框确定：上传附件 → create taskCheck → 按结论驱动同意/退回 */
+  const openNextHandlerPopup = ({
+    button,
+    nodes,
+    needComment,
+    commentOnly = false,
+  }) => {
+    pendingAcceptButton.value = button;
+    nextHandlerNodes.value = nodes || [];
+    nextHandlerNeedComment.value = Boolean(needComment);
+    nextHandlerCommentOnly.value = Boolean(commentOnly);
+    nextHandlerTitle.value =
+      button?.operateName || t('repair.repairDispatchSelectMaintainer');
+    nextHandlerPopupShow.value = true;
+  };
+
+  const closeNextHandlerPopup = () => {
+    nextHandlerPopupShow.value = false;
+    pendingAcceptButton.value = null;
+    pendingAcceptPayload.value = null;
+    nextHandlerNodes.value = [];
+    nextHandlerNeedComment.value = false;
+    nextHandlerCommentOnly.value = false;
+  };
+
+  /** 合格/同意：对齐 Imom 仅驱动工作流（详情页不先 create 验收记录） */
+  const runQualifiedWorkflow = async ({
+    button,
+    submitPayload,
+    handlers,
+    comment,
+  }) => {
+    await submitRepairWorkflow({
+      button,
+      handlers,
+      comment: comment ?? null,
+      task: submitPayload,
+    });
+    onCloseAcceptCheckPopup();
+    closeNextHandlerPopup();
+    await finishAcceptSuccess(
+      button?.operateName || t('repair.repairPendingAcceptSuccess'),
+      { leavePage: true }
+    );
+  };
+
+  /** 弹框确定：上传附件 → 按结论驱动同意/退回（合格对齐 judgeRequestNextHandler） */
   const onConfirmAcceptCheck = async ({ checkConclusion, checkSuggestion }) => {
     const approveButton = pendingAcceptButton.value;
     if (!approveButton || isSubmitting.value) {
@@ -318,7 +415,7 @@ export function useRepairPendingAcceptPage() {
       return;
     }
 
-    // 不合格必须走退回按钮，才能回退到待执行；消息通知由后端工作流处理
+    // 不合格必须走退回按钮，才能回退到待执行
     let workflowButton = approveButton;
     if (isUnqualified) {
       const rejectBtn = findRejectWorkflowButton(workFlowDef.value);
@@ -348,29 +445,87 @@ export function useRepairPendingAcceptPage() {
           )
         );
       }
-      const submitPayload = formApi.buildSubmitPayload();
-      await submitAcceptanceRecord(submitPayload);
-      await submitRepairWorkflow({
+      const submitPayload = cloneWorkflowTask(formApi.buildSubmitPayload());
+
+      if (isUnqualified) {
+        await submitAcceptanceRecord(submitPayload);
+        await submitRepairWorkflow({
+          button: workflowButton,
+          comment: String(checkSuggestion || '').trim(),
+          task: submitPayload,
+        });
+        onCloseAcceptCheckPopup();
+        await finishAcceptSuccess(t('repair.repairAcceptUnqualifiedSuccess'), {
+          leavePage: true,
+        });
+        return;
+      }
+
+      // 合格：对齐归档 tongyi → judgeRequestNextHandler（getProcessUser / 意见）
+      const step = await resolveRepairDispatchNextStep({
         button: workflowButton,
-        // 退回意见与验收说明一致，便于流程记录追溯
-        comment: isUnqualified
-          ? String(checkSuggestion || '').trim()
-          : undefined,
+        workFlowDef: workFlowDef.value,
         task: submitPayload,
+        orgId: orgId.value,
       });
-      onCloseAcceptCheckPopup();
-      // 不合格：状态回待执行，离开本页；合格：留在详情刷新，验收按钮隐藏
-      await finishAcceptSuccess(
-        isUnqualified
-          ? t('repair.repairAcceptUnqualifiedSuccess')
-          : approveButton.operateName || t('repair.repairPendingAcceptSuccess'),
-        { leavePage: isUnqualified }
-      );
+
+      if (step.type === 'submit') {
+        await runQualifiedWorkflow({
+          button: workflowButton,
+          submitPayload,
+          handlers: step.handlers,
+          comment: null,
+        });
+        return;
+      }
+
+      // 需选下一处理人或填意见：关闭验收弹窗，打开选人弹窗
+      pendingAcceptPayload.value = submitPayload;
+      acceptCheckPopupShow.value = false;
+      openNextHandlerPopup({
+        button: workflowButton,
+        nodes: step.nodes || [],
+        needComment: step.needComment,
+        commentOnly: step.type === 'comment',
+      });
     } catch (error) {
       console.error('[维修任务待验收] 提交失败:', error);
       showNoticeModal({
-        title:
-          error?.message || error?.msg || t('repair.repairPendingAcceptFail'),
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairPendingAcceptFail')
+        ),
+        icon: 'none',
+        duration: 3000,
+      });
+    } finally {
+      uni.hideLoading();
+      isSubmitting.value = false;
+    }
+  };
+
+  const onNextHandlerConfirm = async ({ handlers, comment }) => {
+    const button = pendingAcceptButton.value;
+    const submitPayload = pendingAcceptPayload.value;
+    if (!button || !submitPayload || isSubmitting.value) {
+      return;
+    }
+    isSubmitting.value = true;
+    uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
+    try {
+      await runQualifiedWorkflow({
+        button,
+        submitPayload,
+        handlers,
+        comment,
+      });
+    } catch (error) {
+      console.error('[维修任务待验收] 选人后提交失败:', error);
+      showNoticeModal({
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairPendingAcceptFail')
+        ),
         icon: 'none',
         duration: 3000,
       });
@@ -417,7 +572,7 @@ export function useRepairPendingAcceptPage() {
     } catch (error) {
       console.error('[维修任务待验收] 退回失败:', error);
       showNoticeModal({
-        title: error?.message || t('common.submitFail'),
+        title: resolveRepairApiErrorMessage(error, t('common.submitFail')),
         icon: 'none',
         duration: 3000,
       });
@@ -446,7 +601,10 @@ export function useRepairPendingAcceptPage() {
     } catch (error) {
       console.error('[维修任务待验收] 转交失败:', error);
       showNoticeModal({
-        title: error?.message || t('repair.repairTransferFail'),
+        title: resolveRepairApiErrorMessage(
+          error,
+          t('repair.repairTransferFail')
+        ),
         icon: 'none',
         duration: 3000,
       });
@@ -468,11 +626,18 @@ export function useRepairPendingAcceptPage() {
     showWorkflowFooter,
     workflowButtons,
     acceptCheckPopupShow,
+    nextHandlerPopupShow,
+    nextHandlerNodes,
+    nextHandlerNeedComment,
+    nextHandlerCommentOnly,
+    nextHandlerTitle,
     initRepairPendingAcceptancePage,
     onAcceptClick,
     onWorkflowApprove,
     onCloseAcceptCheckPopup,
     onConfirmAcceptCheck,
+    onNextHandlerConfirm,
+    closeNextHandlerPopup,
     onWorkflowRejectConfirm,
     onWorkflowTransferConfirm,
   };

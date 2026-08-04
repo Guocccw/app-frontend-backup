@@ -8,7 +8,6 @@ import {
   buildDoneTabFilters,
   buildMissedTabFilters,
   buildOpexPatrolListRequest,
-  buildPatrolCountRequest,
   collectSelectedTaskIds,
   createDefaultDoneFilterRange,
   getLastDayRange,
@@ -17,7 +16,7 @@ import {
   mergeBoundaryGroups,
   mergeGroupsWithinPage,
   parseOpexPatrolGroups,
-  parsePatrolCount,
+  countEqtInPatrolGroups,
   resolveCurrentUserAccount,
   sortDoneEqtList,
   sortDonePatrolGroups,
@@ -25,6 +24,8 @@ import {
 } from '../utils/inspection-task-list.js';
 
 const PAGE_SIZE = 10;
+/** 角标统计单次拉取上限：与列表同接口按设备行计数（避免 countPatrolOpex 任务数口径） */
+const COUNT_FETCH_SIZE = 200;
 
 function createEmptyTabFilter() {
   return {
@@ -170,6 +171,31 @@ export function useInspectionTaskPage() {
     groupList.value = mapGroupsWithSelection(groupList.value, false);
   }
 
+  /** 按设备卡片数统计角标（与列表行一致；countPatrolOpex 返回的是任务数） */
+  async function fetchTabEqtCount(tabKey, filters = {}) {
+    let pageNo = 0;
+    let total = 0;
+    // 分页累加，避免设备很多时单次 size 过大；通常一两页即可结束
+    for (let guard = 0; guard < 20; guard += 1) {
+      const res = await API.inspectionTask.queryOpexPatrolList(
+        buildOpexPatrolListRequest({
+          orgId: orgId.value,
+          tabKey,
+          pageNo,
+          pageSize: COUNT_FETCH_SIZE,
+          filters,
+        })
+      );
+      const pageCount = countEqtInPatrolGroups(parseOpexPatrolGroups(res));
+      total += pageCount;
+      if (pageCount < COUNT_FETCH_SIZE) {
+        break;
+      }
+      pageNo += 1;
+    }
+    return total;
+  }
+
   async function refreshTabCounts() {
     if (!orgId.value) {
       pendingCount.value = 0;
@@ -178,18 +204,12 @@ export function useInspectionTaskPage() {
     }
 
     try {
-      const [pendingRes, missedRes] = await Promise.all([
-        API.inspectionTask.countPatrolOpex(
-          buildPatrolCountRequest(orgId.value, 'pending')
-        ),
-        API.inspectionTask.countPatrolOpex(
-          buildPatrolCountRequest(orgId.value, 'missed', {
-            dateRange: getLastDayRange(),
-          })
-        ),
+      const [pendingNum, missedNum] = await Promise.all([
+        fetchTabEqtCount('pending'),
+        fetchTabEqtCount('missed', { dateRange: getLastDayRange() }),
       ]);
-      pendingCount.value = parsePatrolCount(pendingRes);
-      missedCount.value = parsePatrolCount(missedRes);
+      pendingCount.value = pendingNum;
+      missedCount.value = missedNum;
     } catch (error) {
       console.error('[巡检任务] 统计数量失败:', error);
     }

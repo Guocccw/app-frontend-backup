@@ -33,8 +33,14 @@
 
           <view v-if="hazardSectionExpanded" class="ar-section-body">
             <view
-              class="ar-field ar-field--select"
-              hover-class="ar-field--hover"
+              class="ar-field"
+              :class="{
+                'ar-field--select': !createdTaskId,
+                'ar-field--link': createdTaskId && form.bugReportId,
+              }"
+              :hover-class="
+                !createdTaskId || form.bugReportId ? 'ar-field--hover' : ''
+              "
               :hover-stay-time="100"
               @click="onSelectBugReport"
             >
@@ -44,11 +50,15 @@
               <view class="ar-field-right">
                 <text
                   class="ar-field-placeholder"
-                  :class="{ 'ar-field-value--filled': form.bugReportLabel }"
+                  :class="{
+                    'ar-field-value--filled': form.bugReportLabel,
+                    'ar-field-value--link': createdTaskId && form.bugReportId,
+                  }"
                 >
                   {{ form.bugReportLabel || '' }}
                 </text>
                 <u-icon
+                  v-if="!createdTaskId"
                   name="arrow-right"
                   size="28rpx"
                   :color="REPAIR_THEME.iconMuted"
@@ -63,7 +73,18 @@
                   $t('repair.repairTaskEquipment')
                 }}</text>
               </view>
-              <view class="ar-field-value-wrap">
+              <view v-if="createdTaskId" class="ar-field-value-wrap">
+                <text
+                  class="ar-field-placeholder"
+                  :class="{ 'ar-field-value--filled': form.equipmentLabel }"
+                >
+                  {{
+                    form.equipmentLabel ||
+                    $t('repair.repairTaskEquipmentPlaceholder')
+                  }}
+                </text>
+              </view>
+              <view v-else class="ar-field-value-wrap">
                 <view
                   class="ar-field-select"
                   hover-class="ar-field--hover"
@@ -670,6 +691,21 @@ const syncMaintainerLabel = () => {
 };
 
 const onSelectBugReport = () => {
+  // 保存后已是待派工：不可改绑隐患；有 id 可查看详情
+  if (createdTaskId.value) {
+    if (form.bugReportId) {
+      uni.navigateTo({
+        url: `/pages/hidden-danger-manage/hidden-danger-information?id=${form.bugReportId}`,
+        fail: () => {
+          showNoticeModal({
+            title: t('repair.repairTaskOpenBugDetailFail'),
+            icon: 'none',
+          });
+        },
+      });
+    }
+    return;
+  }
   if (!orgId.value) {
     showNoticeModal({ title: t('common.orgMissing'), icon: 'none' });
     return;
@@ -687,6 +723,10 @@ const onSelectBugReport = () => {
 };
 
 const onSelectEquipment = () => {
+  // 保存后已是待派工单：设备不可改选
+  if (createdTaskId.value) {
+    return;
+  }
   const selectedId = selectedEquipment.value?.id || '';
   uni.navigateTo({
     url: `/pages/hidden-danger-manage/select-equitment?orgId=${orgId.value}&selectedId=${selectedId}`,
@@ -764,6 +804,9 @@ function refreshAddRepairPage() {
 }
 
 const onScanEquipment = () => {
+  if (createdTaskId.value) {
+    return;
+  }
   // uni.navigateTo({
   //   url: '/pages/mine/scan/code',
   //   fail: () => {

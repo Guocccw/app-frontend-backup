@@ -101,18 +101,25 @@ export function useRepairInfoForm(taskDetail, taskId, orgId, options = {}) {
   );
 
   /**
-   * 已落库工单（含待派工详情）设备不可改选/扫码；新建 add-repair 仍可选
+   * 已落库工单（待派工详情）设备不可改选/扫码；仅新建未保存时可改
+   * taskId / 详情 id / 已关联隐患或计划 任一成立即只读
    */
   const isEquipmentReadonly = computed(
-    () => Boolean(taskDetail.value?.id) || isLinkedRelatedData.value
+    () =>
+      Boolean(String(taskId.value || '').trim()) ||
+      Boolean(taskDetail.value?.id) ||
+      isLinkedRelatedData.value
   );
 
   /** 已有隐患单号：不可改绑，仅可进详情查看 */
   const canOpenBugDetail = computed(() => Boolean(form.bugReportId));
 
-  /** 隐患单号是否禁止重新选择（已落库或已有关联单号） */
+  /** 隐患单号禁止重新选择：已落库工单或已有关联单号 */
   const isBugReportReadonly = computed(
-    () => Boolean(taskDetail.value?.id) || Boolean(form.bugReportLabel)
+    () =>
+      Boolean(String(taskId.value || '').trim()) ||
+      Boolean(taskDetail.value?.id) ||
+      Boolean(form.bugReportLabel)
   );
 
   const syncMaintainerLabel = () => {

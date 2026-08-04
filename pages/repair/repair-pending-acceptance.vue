@@ -13,18 +13,29 @@
 
     <repair-pending-accept-audit-panel v-else />
 
-    <!-- 用例：验收按钮（结论弹窗默认合格） -->
-    <repair-accept-footer-bar
-      v-if="!pageLoading && showAcceptFooter"
-      @accept="onAcceptClick"
-    />
-
+    <!-- 对齐归档：底栏直接展示工作流按钮（Approve / Return 等） -->
     <repair-workflow-footer
-      v-else-if="!pageLoading && showWorkflowFooter"
+      v-if="!pageLoading && showWorkflowFooter"
       :workflow-buttons="workflowButtons || []"
       @workflow-click="onWorkflowApprove"
       @reject-confirm="onWorkflowRejectConfirm"
       @transfer-confirm="onWorkflowTransferConfirm"
+    />
+
+    <!-- 无工作流按钮时兜底「验收」（归档独立验收入口已注释） -->
+    <repair-accept-footer-bar
+      v-else-if="!pageLoading && showAcceptFooter"
+      @accept="onAcceptClick"
+    />
+
+    <repair-next-handler-popup
+      :show="nextHandlerPopupShow"
+      :title="nextHandlerTitle"
+      :nodes="nextHandlerNodes"
+      :need-comment="nextHandlerNeedComment"
+      :comment-only="nextHandlerCommentOnly"
+      @close="closeNextHandlerPopup"
+      @confirm="onNextHandlerConfirm"
     />
   </view>
   <custom-global-modal />
@@ -36,6 +47,7 @@ import { provide } from 'vue';
 import RepairPendingAcceptAuditPanel from './components/repair-pending-accept-audit-panel.vue';
 import RepairWorkflowFooter from './components/repair-workflow-footer.vue';
 import RepairAcceptFooterBar from './components/repair-accept-footer-bar.vue';
+import RepairNextHandlerPopup from './components/repair-next-handler-popup.vue';
 import { useRepairPendingAcceptPage } from './composables/use-repair-pending-accept-page.js';
 
 const pageApi = useRepairPendingAcceptPage();
@@ -57,11 +69,18 @@ const {
   showAcceptFooter,
   showWorkflowFooter,
   workflowButtons,
+  nextHandlerPopupShow,
+  nextHandlerNodes,
+  nextHandlerNeedComment,
+  nextHandlerCommentOnly,
+  nextHandlerTitle,
   initRepairPendingAcceptancePage,
   onAcceptClick,
   onWorkflowApprove,
   onWorkflowRejectConfirm,
   onWorkflowTransferConfirm,
+  onNextHandlerConfirm,
+  closeNextHandlerPopup,
 } = pageApi;
 
 repairPendingAcceptancePageApi.initRepairPendingAcceptancePage =

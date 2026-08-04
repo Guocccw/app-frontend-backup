@@ -7,9 +7,10 @@ export const getWorkflowInsByParams = async (params = {}) => {
   );
 };
 
-/** 工作流：执行流程办理 */
+/** 工作流：执行流程办理（body 对齐旧版 doFlowwork，buttonId 只在 URL） */
 export const actButtonByBtnID = async (params = {}) => {
-  return POST(`/leapower-workflow/w/wfTask/actButtonByBtnID/${params.id}`, params);
+  const { id, ...body } = params;
+  return POST(`/leapower-workflow/w/wfTask/actButtonByBtnID/${id}`, body);
 };
 
 /** 工作流：获取下一节点可选处理人（对齐旧版 startGetProcessUser） */

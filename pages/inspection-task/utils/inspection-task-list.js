@@ -158,6 +158,14 @@ export function parsePatrolCount(res) {
   return 0;
 }
 
+/** 列表展示口径：统计设备卡片数（各组 eqtList 长度之和），非 taskNum 合计 */
+export function countEqtInPatrolGroups(groups = []) {
+  return (Array.isArray(groups) ? groups : []).reduce(
+    (sum, group) => sum + (Array.isArray(group?.eqtList) ? group.eqtList.length : 0),
+    0
+  );
+}
+
 export function formatPatrolDateTime(value) {
   if (!value || Number(value) <= 0) return '--';
   const date = new Date(Number(value));

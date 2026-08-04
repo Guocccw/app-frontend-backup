@@ -23,11 +23,11 @@
         </view>
 
         <view v-if="hazardSectionExpanded" class="ar-section-body">
-          <!-- 未关联隐患单号时不展示该字段；已落库单不可重新选择，有 id 时可查看详情 -->
+          <!-- 待派工详情：已有隐患单号不可改绑；有 id 时可点进详情（非选择器样式） -->
           <view
             v-if="form.bugReportLabel"
             class="ar-field"
-            :class="{ 'ar-field--select': canOpenBugDetail }"
+            :class="{ 'ar-field--link': canOpenBugDetail }"
             :hover-class="canOpenBugDetail ? 'ar-field--hover' : ''"
             :hover-stay-time="100"
             @click="onSelectBugReport"
@@ -42,12 +42,6 @@
               >
                 {{ form.bugReportLabel }}
               </text>
-              <u-icon
-                v-if="canOpenBugDetail"
-                name="arrow-right"
-                size="28rpx"
-                :color="REPAIR_THEME.iconMuted"
-              />
             </view>
           </view>
 
@@ -521,6 +515,7 @@ const {
   safetyLeaderDefaultUser,
   maintainerDefaultUsers,
   isEquipmentReadonly,
+  isBugReportReadonly,
   canOpenBugDetail,
   toggleHazardSection,
   toggleRepairSection,
