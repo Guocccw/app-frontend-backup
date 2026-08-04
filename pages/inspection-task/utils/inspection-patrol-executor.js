@@ -655,15 +655,33 @@ function cleanSubmitItem(item) {
   };
 }
 
-/** 解析提交接口错误文案，过滤 service 层默认的 "Error" */
+/** 解析提交接口错误文案：优先 errors[0].errmsg（与维修/隐患一致），过滤 service 默认 "Error" */
 export function resolveSubmitErrorMessage(error) {
+  if (!error) return '';
+  if (typeof error === 'string') {
+    const text = error.trim();
+    return !text || text === 'Error' ? '' : text;
+  }
+
+  // service 业务失败会 reject 整包 { status:'failure', errors:[{ errmsg }] }
+  const fromErrors =
+    error?.errors?.[0]?.errmsg ||
+    error?.data?.errors?.[0]?.errmsg ||
+    error?.response?.data?.errors?.[0]?.errmsg;
+  if (fromErrors) {
+    return String(fromErrors).trim();
+  }
+
   if (error instanceof Error && error.message && error.message !== 'Error') {
     return String(error.message).trim();
   }
+
   const data = unwrapData(error);
   const message = pickFirst(data, [
+    'errmsg',
     'message',
     'msg',
+    'errMsg',
     'error',
     'data.message',
     'data.msg',

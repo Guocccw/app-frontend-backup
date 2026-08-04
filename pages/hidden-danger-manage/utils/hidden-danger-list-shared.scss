@@ -97,7 +97,11 @@
 }
 
 .hd-filter-btn-confirm {
-  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .hd-filter-btn-confirm--active {
@@ -176,7 +180,11 @@
   padding: 0 28rpx;
   flex-shrink: 0;
   border-radius: 56rpx;
-  background: linear-gradient(280deg, $mainColor 1.47%, lighten($mainColor, 12%) 89.84%);
+  background: linear-gradient(
+    280deg,
+    $mainColor 1.47%,
+    lighten($mainColor, 12%) 89.84%
+  );
 }
 
 .hd-search-btn--active {
@@ -288,7 +296,11 @@
   height: 32rpx;
   padding: 0 8rpx;
   border-radius: 20rpx;
-  background: linear-gradient(135deg, $errorColor 0%, lighten($errorColor, 8%) 100%);
+  background: linear-gradient(
+    135deg,
+    $errorColor 0%,
+    lighten($errorColor, 8%) 100%
+  );
   color: $appLightBgColor;
   font-size: 20rpx;
   line-height: 32rpx;
@@ -510,7 +522,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, lighten($mainColor, 15%) 0%, $mainColor 100%);
+  background: linear-gradient(
+    180deg,
+    lighten($mainColor, 15%) 0%,
+    $mainColor 100%
+  );
   box-shadow: 0 12rpx 32rpx rgba($mainColor, 0.45);
 }
 

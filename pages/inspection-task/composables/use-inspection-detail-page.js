@@ -1,4 +1,3 @@
-
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -90,8 +89,7 @@ export function useInspectionDetailPage() {
   );
   const canEditItems = computed(() => canSubmit.value && isPendingDetail.value);
   const showSimpleList = computed(
-    () =>
-      isPendingDetail.value && !canSubmit.value && !isTaskIdEntry.value
+    () => isPendingDetail.value && !canSubmit.value && !isTaskIdEntry.value
   );
   const showLossEditor = computed(
     () => isLossDetail.value && canSubmit.value && !isTaskIdEntry.value
@@ -922,7 +920,9 @@ export function useInspectionDetailPage() {
           markInspectionTaskListNeedRefresh();
         }
         // 对齐归档 Toast：有具体校验原因优先展示（如未填项/缺隐患照片）
-        const firstError = (errorMessages || []).find(msg => !!String(msg || '').trim());
+        const firstError = (errorMessages || []).find(
+          msg => !!String(msg || '').trim()
+        );
         showNoticeModal({
           title:
             firstError ||
