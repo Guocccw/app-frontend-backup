@@ -1,49 +1,9 @@
 <template>
-  <u-popup
+  <hidden-danger-process-method-tip-popup
     :show="processMethodTipShow"
-    mode="center"
-    round="16"
-    :safe-area-inset-bottom="false"
-    :close-on-click-overlay="true"
+    :tips="processMethodTips"
     @close="onCloseProcessMethodTip"
-  >
-    <view class="hdr-method-tip">
-      <view class="hdr-method-tip-head">
-        <text class="hdr-method-tip-title">{{
-          $t('ehs.processingMethodHelpTitle')
-        }}</text>
-        <view
-          class="hdr-method-tip-close"
-          hover-class="hdr-method-tip-close--hover"
-          :hover-stay-time="100"
-          @click="onCloseProcessMethodTip"
-        >
-          <u-icon name="close" size="32rpx" :color="HIDDEN_DANGER_THEME.iconMuted" />
-        </view>
-      </view>
-      <view class="hdr-method-tip-body">
-        <text
-          v-for="(tip, tipIdx) in processMethodTips"
-          :key="tipIdx"
-          class="hdr-method-tip-item"
-        >
-          {{ tipIdx + 1 }}.{{ tip }}
-        </text>
-      </view>
-      <view class="hdr-method-tip-footer">
-        <view
-          class="hdr-method-tip-confirm"
-          hover-class="hdr-method-tip-confirm--hover"
-          :hover-stay-time="100"
-          @click="onCloseProcessMethodTip"
-        >
-          <text class="hdr-method-tip-confirm-txt">{{
-            $t('common.confirm')
-          }}</text>
-        </view>
-      </view>
-    </view>
-  </u-popup>
+  />
 
   <u-picker
     :show="processMethodPickerShow"
@@ -63,7 +23,7 @@
 </template>
 
 <script setup>
-import { HIDDEN_DANGER_THEME } from '../utils/hidden-danger-theme.js';
+import HiddenDangerProcessMethodTipPopup from './hidden-danger-process-method-tip-popup.vue';
 import { useHiddenDangerReviewInject } from '../composables/use-hidden-danger-review-inject.js';
 
 const {
@@ -78,7 +38,3 @@ const {
   onAuditSpecialtyConfirm,
 } = useHiddenDangerReviewInject();
 </script>
-
-<style lang="scss" scoped>
-@import '../utils/hidden-danger-processing-shared.scss';
-</style>

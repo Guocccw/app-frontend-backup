@@ -45,6 +45,7 @@
   "inspectionTask.fillLossDesc": "Enter missed inspection note",
   "inspectionTask.batchLossSuccess": "Batch missed notes submitted",
   "inspectionTask.batchLossFailed": "Failed to submit missed notes",
+  "inspectionTask.lossDescSubmit": "Submit missed note",
   "inspectionTask.detailPending": "Detail page coming soon",
   "inspectionTask.opcParamNotBound": "No acquisition parameter bound",
   "inspectionTask.opcRealtimeFailed": "Failed to get realtime value",

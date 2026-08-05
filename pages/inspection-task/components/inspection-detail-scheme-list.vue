@@ -174,6 +174,11 @@
             }}</text>
             <text class="id-loss-value">{{ lossExplainerName(task) }}</text>
           </view>
+          <view class="id-loss-title-row">
+            <text class="id-loss-label">{{
+              $t('inspectionTask.detailLossDescLabel')
+            }}</text>
+          </view>
           <textarea
             class="id-loss-textarea"
             :value="task.lossDesc || ''"
@@ -590,6 +595,10 @@ function onLossDescInput(task, event) {
 .id-loss-value {
   font-size: 28rpx;
   color: $textColor;
+}
+
+.id-loss-title-row {
+  padding: 8rpx 0 12rpx;
 }
 
 .id-loss-textarea {

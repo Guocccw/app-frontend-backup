@@ -45,6 +45,7 @@
   "inspectionTask.fillLossDesc": "请填写漏检说明",
   "inspectionTask.batchLossSuccess": "批量漏检说明处理成功",
   "inspectionTask.batchLossFailed": "批量漏检说明提交失败",
+  "inspectionTask.lossDescSubmit": "漏检说明提交",
   "inspectionTask.detailPending": "详情页待接入",
   "inspectionTask.opcParamNotBound": "未绑定采集参数",
   "inspectionTask.opcRealtimeFailed": "实时值获取失败",

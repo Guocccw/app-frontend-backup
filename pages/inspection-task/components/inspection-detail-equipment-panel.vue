@@ -112,7 +112,11 @@
             }}</view>
             <text class="id-meta-value">{{ summary.scheduleEndTime }}</text>
           </view>
-          <view class="id-meta-row id-meta-row--desc">
+          <!-- 可编辑漏检说明时由下方输入框展示，避免与顶部只读行重复 -->
+          <view
+            v-if="!hideLossDesc"
+            class="id-meta-row id-meta-row--desc"
+          >
             <view class="id-meta-label">{{
               $t('inspectionTask.detailLossDescLabel')
             }}</view>
@@ -232,6 +236,8 @@ const props = defineProps({
   summary: { type: Object, default: null },
   variant: { type: String, default: 'default' },
   embedded: { type: Boolean, default: false },
+  /** 可编辑漏检说明时隐藏顶部只读「漏检说明」，避免与下方输入框重复 */
+  hideLossDesc: { type: Boolean, default: false },
 });
 
 const videoPreviewShow = ref(false);

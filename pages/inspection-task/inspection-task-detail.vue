@@ -56,6 +56,7 @@
             embedded
             :equipment="equipmentView"
             :summary="showSummary ? summaryView : null"
+            :hide-loss-desc="showLossEditor"
           />
 
           <inspection-detail-scheme-list
@@ -229,10 +230,14 @@ const {
 } = pageApi;
 
 const submitButtonText = computed(() => {
-  if (isLossDetail.value) {
-    return t('common.submit');
+  if (submitting.value) {
+    return t('common.submitting');
   }
-  return submitting.value ? t('common.submitting') : t('common.submit');
+  // 漏检详情：按钮文案区分于普通巡检提交
+  if (isLossDetail.value) {
+    return t('inspectionTask.lossDescSubmit');
+  }
+  return t('common.submit');
 });
 
 function goBack() {

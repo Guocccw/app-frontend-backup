@@ -28,12 +28,15 @@ import {
   createHiddenDangerInfoTabs,
   createStatusMeta,
 } from '../utils/hidden-danger-info-constants.js';
+import { createProcessMethodTips } from '../utils/hidden-danger-processing-constants.js';
 
 /** 隐患详情页：详情加载、工作流、撤回/退回/转交 */
 export function useHiddenDangerInfoPage() {
   const { t } = useI18n();
   const userStore = userInfoStore();
   const userInfo = computed(() => userStore.userInfo || {});
+  const processMethodTips = createProcessMethodTips();
+  const processMethodTipShow = ref(false);
 
   const orgId = computed(
     () =>
@@ -122,11 +125,20 @@ export function useHiddenDangerInfoPage() {
     sectionExpanded.value[key] = !sectionExpanded.value[key];
   };
 
+  /** 处理方式旁「?」：弹出帮助说明（对齐归档 verify.handleOpenTip） */
   const onFieldTip = field => {
+    if (field?.tip) {
+      processMethodTipShow.value = true;
+      return;
+    }
     showNoticeModal({
-      title: t('ehs.fieldTipPending', { label: field.label }),
+      title: t('ehs.fieldTipPending', { label: field?.label || '' }),
       icon: 'none',
     });
+  };
+
+  const onCloseProcessMethodTip = () => {
+    processMethodTipShow.value = false;
   };
 
   const onAudioTap = url => {
@@ -476,8 +488,11 @@ export function useHiddenDangerInfoPage() {
     transferPickerShow,
     transferDefaultUser,
     isPrimaryWorkflowButton,
+    processMethodTips,
+    processMethodTipShow,
     toggleSection,
     onFieldTip,
+    onCloseProcessMethodTip,
     onAudioTap,
     onPreviewImage,
     onWorkflowAction,

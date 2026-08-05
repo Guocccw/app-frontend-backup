@@ -51,6 +51,12 @@
       @confirm="onConfirmReject"
     />
 
+    <hidden-danger-process-method-tip-popup
+      :show="processMethodTipShow"
+      :tips="processMethodTips"
+      @close="onCloseProcessMethodTip"
+    />
+
     <org-account-picker-popup
       :show="transferPickerShow"
       :title="$t('ehs.infoTransferHandler')"
@@ -71,6 +77,7 @@ import HiddenDangerInfoTabs from './components/hidden-danger-info-tabs.vue';
 import HiddenDangerInfoDetailPanel from './components/hidden-danger-info-detail-panel.vue';
 import HiddenDangerInfoFooter from './components/hidden-danger-info-footer.vue';
 import HiddenDangerInfoRejectPopup from './components/hidden-danger-info-reject-popup.vue';
+import HiddenDangerProcessMethodTipPopup from './components/hidden-danger-process-method-tip-popup.vue';
 import { useHiddenDangerInfoPage } from './composables/use-hidden-danger-info-page.js';
 
 const pageApi = useHiddenDangerInfoPage();
@@ -89,6 +96,8 @@ const {
   rejectComment,
   rejectPopupTitle,
   rejectPopupPlaceholder,
+  processMethodTipShow,
+  processMethodTips,
   transferPickerShow,
   transferDefaultUser,
   initHiddenDangerInformationPage,
@@ -97,6 +106,7 @@ const {
   onWorkflowAction,
   onCloseRejectPopup,
   onConfirmReject,
+  onCloseProcessMethodTip,
   onTransferConfirm,
 } = pageApi;
 
