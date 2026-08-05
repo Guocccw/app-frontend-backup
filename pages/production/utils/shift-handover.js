@@ -227,9 +227,7 @@ export const mapAbnormalRecord = (item, t) => {
   const equipment = item.exceptionPositionEqtDTO || item.equipmentDTO || {};
   const duration = item.dwhStatDurationDTO || {};
   const log = duration.lastBoundManuLog || item.lastBoundManuLog || {};
-  const stopReasonType = item.stopReasonType || log.stopReasonType;
-  const stopRemark = item.stopRemark || log.stopRemark;
-  const stopType = item.stopType || log.stopType || 'exception';
+  const stopReasonType = log.stopReasonType;
   const abnormalTime = pickTime(item, ['insertTime', 'createdDate', 'lastModifiedDate', 'createdTime', 'reportTime']) ||
     pickTime(log, ['createdDate', 'lastModifiedDate', 'insertTime']);
   const stopTime = pickTime(duration, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']) ||
@@ -254,11 +252,7 @@ export const mapAbnormalRecord = (item, t) => {
       label: t('system.shiftHandoverFieldStopReason'),
       value: valueOrFallback(
         t,
-        getStopReasonLabel(stopType, stopReasonType),
-        stopRemark,
-        item.stopReason,
-        item.reason,
-        item.stopCause,
+        getStopReasonLabel('exception', stopReasonType),
         stopReasonType
       ),
     });

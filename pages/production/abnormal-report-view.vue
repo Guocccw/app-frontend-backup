@@ -56,22 +56,6 @@ const valueOrFallback = (...values) => {
   return t('common.notFilled');
 };
 
-const pickFirst = (source, keys) => {
-  for (const key of keys) {
-    const value = key.split('.').reduce((acc, part) => (acc ? acc[part] : undefined), source);
-    if (value !== undefined && value !== null && value !== '') return value;
-  }
-  return '';
-};
-
-const pickObject = (source, keys) => {
-  for (const key of keys) {
-    const value = pickFirst(source, [key]);
-    if (value && typeof value === 'object') return value;
-  }
-  return null;
-};
-
 const parseBoolean = value => {
   if (typeof value === 'boolean') return value;
   if (value === 1 || value === '1' || value === 'true' || value === 'YES' || value === 'Y') return true;
@@ -106,7 +90,7 @@ const normalizeDurationMs = value => {
   if (value === null || value === undefined || value === '') return 0;
   const num = Number(value);
   if (!Number.isFinite(num)) return 0;
-  return num > 86400 ? num : num * 1000;
+  return num;
 };
 
 const formatDuration = value => {
@@ -139,69 +123,58 @@ const getErrorMessage = error => {
   return payload?.errors?.[0]?.errmsg || payload?.message || payload?.errMsg || '';
 };
 
-// 派生状态
-const stopDurationRecord = computed(() => pickObject(record.value, ['dwhStatDurationDTO', 'stopDurationDTO']) || {});
-const lastBoundManuLog = computed(() => stopDurationRecord.value?.lastBoundManuLog || record.value?.lastBoundManuLog || {});
+// 异常填报接口的停机数据位于 dwhStatDurationDTO，停机原因位于其绑定的制造日志。
+// 这里按旧版 WebUI 与异常填报接口契约取值，不把 stopRemark 当作停机原因。
+const stopDurationRecord = computed(() => record.value.dwhStatDurationDTO || {});
+const lastBoundManuLog = computed(() => stopDurationRecord.value.lastBoundManuLog || {});
 
 const pathLabel = computed(() => {
   if (selectedPath.value.length) return selectedPath.value.join(' > ');
-  return valueOrFallback(
-    pickFirst(record.value, ['exceptionPositionAreaDTO.name', 'areaDTO.name', 'area.name'])
-  );
+  return valueOrFallback(record.value.exceptionPositionAreaDTO?.name);
 });
 
 const equipmentLabel = computed(() => {
-  const equipment = pickObject(record.value, ['exceptionPositionEqtDTO', 'equipmentDTO', 'equipment']) || {};
-  const code = pickFirst(equipment, ['code', 'equipmentCode', 'uuid']);
-  const name = pickFirst(equipment, ['name', 'equipmentName']);
-  return valueOrFallback(code ? `[${code}]${name || ''}` : name, record.value?.tagCode);
+  const equipment = record.value.exceptionPositionEqtDTO || {};
+  const code = equipment.code || '';
+  const name = equipment.name || '';
+  return valueOrFallback(code ? `[${code}]${name}` : name);
 });
 
-const hazardLabel = computed(() => valueOrFallback(
-  pickFirst(record.value, ['exceptionFaultCode', 'exceptionFaultId']),
-  ''
-));
+const hazardLabel = computed(() => valueOrFallback(record.value.exceptionFaultCode));
 
-const hasHazard = computed(() => hazardLabel.value !== t('common.notFilled'));
+const hasHazard = computed(() => Boolean(record.value.exceptionFaultCode));
 
-const hasStop = computed(() => parseBoolean(pickFirst(record.value, ['exceptionCauseStop', 'causeStop', 'isStop', 'hasStop'])));
+const hasStop = computed(() => parseBoolean(record.value.exceptionCauseStop));
 
 const stopTimeLabel = computed(() => {
-  const start = pickFirst(stopDurationRecord.value, ['start', 'stopTime', 'stopDateTime', 'haltTime', 'shutdownTime']);
-  const duration = pickFirst(stopDurationRecord.value, ['duration', 'stopDuration']);
-  const durationText = formatDuration(duration);
-  return durationText ? `${formatDateTime(start)} · ${durationText}` : formatDateTime(start);
+  const durationText = formatDuration(stopDurationRecord.value.duration);
+  return durationText
+    ? `${formatDateTime(stopDurationRecord.value.start)} · ${durationText}`
+    : formatDateTime(stopDurationRecord.value.start);
 });
 
 const stopReasonLabel = computed(() => {
-  const type = pickFirst(record.value, ['stopReasonType']) || pickFirst(lastBoundManuLog.value, ['stopReasonType']);
-  const stopType = pickFirst(record.value, ['stopType']) || pickFirst(lastBoundManuLog.value, ['stopType']) || 'exception';
-  const remark = pickFirst(record.value, ['stopRemark', 'stopReason.stopRemark', 'stopReason.name', 'reason.name']) ||
-    pickFirst(lastBoundManuLog.value, ['stopRemark']);
-  const dictLabel = stopType ? dictStore.getLabel(stopType === 'normal' ? 'StopReason' : 'ExceptionStopReason', type) : '';
-  return valueOrFallback(remark, dictLabel, type);
+  const stopReasonType = lastBoundManuLog.value.stopReasonType;
+  return valueOrFallback(
+    stopReasonType ? dictStore.getLabel('ExceptionStopReason', stopReasonType) : ''
+  );
 });
 
-const descriptionLabel = computed(() => valueOrFallback(
-  pickFirst(record.value, ['exceptionDesc', 'log', 'abnormalDesc', 'description', 'content', 'remark'])
-));
+const descriptionLabel = computed(() => valueOrFallback(record.value.exceptionDesc));
 
-const operatorLabel = computed(() => valueOrFallback(
-  pickFirst(record.value, ['insertMan.personName', 'insertMan.name', 'personInfo.personName', 'personInfo.name', 'operatorName', 'personName']),
-  pickFirst(lastBoundManuLog.value, ['insertMan.personName', 'insertMan.name'])
-));
+const operatorLabel = computed(() => valueOrFallback(record.value.insertMan?.personName));
 
 const detailItems = computed(() => [
   { key: 'path', label: t('system.manufacturingLogFieldPath'), value: pathLabel.value },
   {
     key: 'time',
     label: t('system.shiftHandoverFieldAbnormalTime'),
-    value: formatDateTime(pickFirst(record.value, ['insertTime', 'createdDate', 'lastModifiedDate', 'createdTime', 'reportTime'])),
+    value: formatDateTime(record.value.insertTime),
   },
   { key: 'area', label: t('system.abnormalStopTimeArea'), value: pathLabel.value },
   { key: 'equipment', label: t('system.abnormalStopTimeEquipment'), value: equipmentLabel.value },
   { key: 'hazard', label: t('system.abnormalReportHazardNo'), value: hazardLabel.value, hidden: !hasHazard.value },
-  { key: 'handled', label: t('system.abnormalReportHandled'), value: formatYesNo(pickFirst(record.value, ['exceptionSceneHandled', 'sceneHandled', 'isHandled', 'handled'])) },
+  { key: 'handled', label: t('system.abnormalReportHandled'), value: formatYesNo(record.value.exceptionSceneHandled) },
   { key: 'stop', label: t('system.shiftHandoverFieldHasStop'), value: formatYesNo(hasStop.value) },
   { key: 'stopTime', label: t('system.shiftHandoverFieldStopTime'), value: stopTimeLabel.value, hidden: !hasStop.value },
   { key: 'reason', label: t('system.stopRecordSplitReason'), value: stopReasonLabel.value, hidden: !hasStop.value },
@@ -276,6 +249,9 @@ onLoad(options => {
   source.value = options?.source === 'history' ? 'history' : '';
   storageKey.value = options?.storageKey ? decodeURIComponent(options.storageKey) : '';
   hydrateFromStorage(storageKey.value);
+  dictStore.ensureLoaded().catch(error => {
+    console.warn('[异常填报查看] 加载停机原因字典失败:', error);
+  });
 });
 
 onUnload(() => {
@@ -317,13 +293,14 @@ onUnload(() => {
 }
 
 .detail-label {
-  color: #333333;
+  color: #666666;
   font-weight: 400;
 }
 
 .detail-value {
   margin-top: 4px;
-  color: #222222;
+  color: #2f2f2f;
+  font-weight: 500;
   word-break: break-word;
 }
 
