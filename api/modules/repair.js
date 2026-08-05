@@ -111,7 +111,7 @@ export const findEqtRunningStatus = async id => {
 };
 
 export const comprehensiveStas = async (data = {}) => {
-  return POST('/imom-business-equipment/w/eqt/stas/comprehensiveStas', data);
+  return POST('/imom-business-equipment/w/eqt/stas/comprehensiveStasForApp', data);
 };
 
 export const comprehensiveDaiZhiXingNum = async (data = {}) => {

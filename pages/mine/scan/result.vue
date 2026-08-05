@@ -149,9 +149,9 @@ const infoRows = computed(() => {
 });
 
 const taskRows = computed(() => [
-  { key: 'inspection', label: t('mine.scanInspectionTasks'), count: toNumber(pickFirst(pendingNums.value, ['inspectTaskNum', 'patrolTaskNum', 'inspectionTaskNum'])), url: '/pages/stat-analysis/inspection-list' },
-  { key: 'maintenance', label: t('mine.scanMaintenanceTasks'), count: toNumber(pickFirst(pendingNums.value, ['maintTaskNum', 'maintenanceTaskNum'])), url: '/pages/maintenance/maintenance' },
-  { key: 'repair', label: t('mine.scanRepairTasks'), count: toNumber(pickFirst(pendingNums.value, ['repairTaskNum'])), url: '/pages/repair/repair' },
+  { key: 'inspection', label: t('mine.scanInspectionTasks'), count: toNumber(pendingNums.value.daiZhiXingInspectionNum), url: '/pages/stat-analysis/inspection-list' },
+  { key: 'maintenance', label: t('mine.scanMaintenanceTasks'), count: toNumber(pendingNums.value.daiZhiXingMaintTaskNum), url: '/pages/maintenance/maintenance' },
+  { key: 'repair', label: t('mine.scanRepairTasks'), count: toNumber(pendingNums.value.daiZhiXingInspectWorkNum), url: '/pages/repair/repair' },
 ]);
 
 onLoad(options => {
@@ -249,7 +249,7 @@ function buildStasParams() {
   const { startDate, endDate } = buildStasDateRange();
   // 与旧版 eqttask.js / comprehensiveStas 契约一致：用 levelCode 定位设备树节点，不传 id/eqtId
   return {
-    levelCode: equipment.levelCode,
+    equipmentCode: equipment.code,
     additionFlag: true,
     nodeType: 'EQT',
     hasChild: true,
@@ -346,10 +346,6 @@ function openQuickAction(item) {
 }
 
 function openTask(item) {
-  if (item.key === 'inspection' && item.count <= 0) {
-    showNoticeModal({ title: t('mine.noExecutableInspectionTask'), icon: 'none' });
-    return;
-  }
   const keyword = encodeURIComponent(equipment.code || currentCode.value);
   const url = item.key === 'inspection'
     ? `${item.url}?keyword=${keyword}`
