@@ -90,7 +90,7 @@ const CREATED_ITEM_KEY = 'maintenanceCreatedItem';
 
 const draft = uni.getStorageSync(ITEM_DRAFT_KEY) || {};
 const equipment = ref(draft.equipment || null);
-const major = ref(draft.major || draft.specialty?.id || 'JIXIE');
+const major = ref(draft.major || 'JIXIE');
 const submitting = ref(false);
 const showTypePicker = ref(false);
 const catalogLoading = ref(false);

@@ -128,7 +128,6 @@ import { userInfoStore } from '@/stores/user';
 import {
   AppDateSinglePicker,
   formatDateValue,
-  getPeriodRange,
   parseDateValue,
 } from '@/components/common/date-picker';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
@@ -233,16 +232,11 @@ function getOrgNode() {
 
 function buildRequestParams(status, pageNo, pageSize) {
   const org = getOrgNode();
-  const range = getPeriodRange(dateSelection.value.date, dateSelection.value.type);
-  const startDate = range.startTimestamp;
-  const endDate = range.endTimestamp;
   return {
     id: currentNode.id || null,
     orgId: org.id,
     nodeType: currentNode.type || DEFAULT_NODE_TYPE,
     status,
-    startDate,
-    endDate,
     pageNo,
     pageSize,
   };
@@ -261,8 +255,19 @@ function openObjectSelector() {
 
 function consumeObjectSelection() {
   const selection = uni.getStorageSync(NODE_SELECTION_KEY);
-  if (!selection || !selection.id) return;
+  if (!selection) return;
   uni.removeStorageSync(NODE_SELECTION_KEY);
+
+  if (selection.clear) {
+    const changed = Boolean(currentNode.id || currentNode.name);
+    currentNode.id = '';
+    currentNode.type = DEFAULT_NODE_TYPE;
+    currentNode.name = '';
+    if (changed) reloadList();
+    return;
+  }
+
+  if (!selection.id) return;
 
   const nextId = String(selection.id || '');
   const nextType = normalizeNodeType(selection.type);

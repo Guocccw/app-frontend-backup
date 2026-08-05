@@ -72,14 +72,6 @@ const summaryCards = computed(() => {
 });
 
 const getReportTotal = (stat = {}) => {
-  const explicitTotal = [
-    stat.totalNum,
-    stat.allNum,
-    stat.totalCount,
-    stat.count,
-    stat.total,
-  ].find(value => value !== undefined && value !== null && value !== '');
-  if (explicitTotal !== undefined) return Number(explicitTotal || 0);
   return (
     Number(stat.soonExpiredNum || 0) +
     Number(stat.expiredNum || 0) +

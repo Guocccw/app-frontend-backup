@@ -81,7 +81,7 @@ const filteredItems = computed(() => {
 onLoad(() => {
   const draft = uni.getStorageSync(ITEM_DRAFT_KEY) || {};
   equipment.value = draft.equipment || null;
-  major.value = draft.major || draft.specialty?.id || 'JIXIE';
+  major.value = draft.major || 'JIXIE';
   selectedItems.value = (draft.selectedItems || []).map(normalizeItem);
   loadItems();
 });
@@ -137,20 +137,8 @@ function consumeCreatedItem() {
 }
 
 function normalizeItem(item) {
-  if (item.maintItem || item.lubriPosition !== undefined || item.raw) {
-    return normalizeEquipmentMaintItem(item.raw || item);
-  }
-  return {
-    ...item,
-    id: item.id,
-    localKey: item.localKey || item.id || `${item.type || 'item'}-${item.part || ''}-${Date.now()}`,
-    typeLabel: item.typeLabel || item.maintItem?.name || '',
-    part: item.part || item.position || '',
-    method: item.method || item.maintenanceMethod || '',
-    pointCount: item.pointCount || item.maintenancePointCount || 0,
-    description: item.description || item.desc || '',
-    materialLabel: item.materialLabel || '',
-  };
+  if (item.raw) return item;
+  return normalizeEquipmentMaintItem(item);
 }
 
 function buildItemDescription(item) {

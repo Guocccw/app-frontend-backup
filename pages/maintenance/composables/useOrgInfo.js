@@ -4,14 +4,6 @@
  */
 import { userInfoStore } from '@/stores/user.js';
 
-function pickFirst(source, paths) {
-  for (const path of paths) {
-    const value = path.split('.').reduce((acc, key) => acc?.[key], source);
-    if (value !== null && value !== undefined && value !== '') return value;
-  }
-  return '';
-}
-
 export function readLoginUserInfo() {
   try {
     const raw = uni.getStorageSync('userInfo');
@@ -26,34 +18,9 @@ export function readLoginUserInfo() {
 }
 
 export function getCurrentOrgId() {
-  const info = readLoginUserInfo();
-  return (
-    pickFirst(info, ['currentOrgId', 'orgId', 'orgUnit.id', 'orgUnit.orgId', 'org.id', 'person.org.id']) ||
-    uni.getStorageSync('currentOrgId') ||
-    uni.getStorageSync('orgId') ||
-    ''
-  );
+  return readLoginUserInfo().currentOrgId || '';
 }
 
 export function getCurrentOrgUuid() {
-  const info = readLoginUserInfo();
-  const orgId = getCurrentOrgId();
-  const orgUnits = Array.isArray(info.orgUnits) ? info.orgUnits : [];
-  const matchedOrg = orgUnits.find(
-    item => String(item.id) === String(orgId) || String(item.orgId) === String(orgId)
-  );
-  // 组织 UUID 优先从登录态读取，与 AccountDTO.orgUuid / OrganizationDTO.uuid 对齐
-  return (
-    pickFirst(info, [
-      'orgUuid',
-      'currentOrgUuid',
-      'orgUnit.uuid',
-      'org.uuid',
-      'person.org.uuid',
-      'orgUnit.orgUuid',
-      'org.orgUuid',
-    ]) ||
-    matchedOrg?.uuid ||
-    ''
-  );
+  return readLoginUserInfo().currentOrgUuid || '';
 }

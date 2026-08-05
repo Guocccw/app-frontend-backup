@@ -96,10 +96,7 @@ const { t } = useI18n();
 
 const STATUS_MAP = {
   DAIZHIXING: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
-  DAIWANCHENG: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
   YIZHIXING: { text: t('device.maintReportCompleted'), group: 'done' },
-  YIWANCHENG: { text: t('device.maintReportCompleted'), group: 'done' },
-  FINISHED: { text: t('device.maintReportCompleted'), group: 'done' },
   OVERDUE: { text: t('device.maintDetailPendingComplete'), group: 'expired' },
   EXPIRED: { text: t('device.maintDetailPendingComplete'), group: 'expired' },
 };
@@ -134,7 +131,7 @@ async function loadDetail() {
   if (!taskId.value) return;
   try {
     const res = await API.maintenance.getMaintTaskDetail(taskId.value);
-    rawTask.value = unwrapResponse(res);
+    rawTask.value = res.data;
   } catch (error) {
     console.warn('[保养详情] 加载详情失败:', error);
     rawTask.value = {};
@@ -143,39 +140,38 @@ async function loadDetail() {
 }
 
 function normalizeTask(task) {
-  const equipment = task.equipment || task.equipmentDTO || task.eqt || {};
   return {
-    id: task.id || task.taskId || taskId.value,
-    code: task.code || task.taskCode || '--',
-    equipmentCode: equipment.code || task.equipmentCode || '',
-    equipmentName: equipment.name || task.equipmentName || '--',
-    maintDesc: task.maintDesc || task.description || task.taskDesc || '--',
-    planTime: formatDateTime(task.scheduleStartDate || task.planTime || task.maintTaskStartDate || task.startTime),
-    finishTime: formatDateTime(task.maintTaskEndDate || task.finishTime || task.completeTime || task.endTime),
-    completeDesc: task.completeDesc || task.finishDesc || task.completeRemark || task.remark || '--',
+    id: task.id,
+    code: task.code || '--',
+    equipmentCode: task.equipment?.code || '',
+    equipmentName: task.equipment?.name || '--',
+    maintDesc: task.maintDesc || '--',
+    planTime: formatDateTime(task.scheduleStartDate),
+    finishTime: formatDateTime(task.maintTaskEndDate),
+    completeDesc: task.completeDesc || '--',
   };
 }
 
 function resolveStatus(task) {
   if (statusGroup.value === 'expired') return { text: t('device.maintDetailPendingComplete'), group: 'expired' };
   if (statusGroup.value === 'done') return { text: t('device.maintReportCompleted'), group: 'done' };
-  const rawStatus = task.status || task.statusCode || task.maintTaskStatus || task.taskStatus || '';
+  const rawStatus = task.status;
   const mapped = STATUS_MAP[String(rawStatus).toUpperCase()];
   if (mapped) return mapped;
   return { text: t('device.maintReportCompleted'), group: 'done' };
 }
 
 function normalizeTaskItems(task) {
-  const rows = task.taskItemList || task.taskItems || task.maintTaskItemList || task.items || [];
+  const rows = task.taskItemList;
   if (!Array.isArray(rows)) return [];
   return rows.map((item, index) => {
-    const maintItem = item.maintItem || item.maintenanceItem || item.equipmentMaintItem || {};
-    const materials = item.taskMaterialList || item.taskItemMaterialList || item.materials || item.materialRows || item.eqtMaintItemMaterialList || [];
+    const maintItem = item.maintItem;
+    const materials = item.taskMaterialList;
     return {
-      localKey: item.id || item.taskItemId || `item-${index}`,
-      name: maintItem.name || item.maintItemName || item.name || item.typeLabel || '--',
-      part: item.lubriPosition || item.part || item.position || item.maintPosition || '--',
-      pointCount: item.lubriPoint || item.pointCount || item.maintenancePointCount || '--',
+      localKey: item.id || `item-${index}`,
+      name: maintItem?.name || '--',
+      part: item.lubriPosition || '--',
+      pointCount: item.lubriPoint ?? '--',
       materials: normalizeMaterials(materials),
     };
   });
@@ -184,10 +180,10 @@ function normalizeTaskItems(task) {
 function normalizeMaterials(rows) {
   if (!Array.isArray(rows) || !rows.length) return [];
   return rows.map((row, index) => {
-    const material = row.material || row.materialDTO || {};
+    const material = row.material;
     return {
-      localKey: row.id || row.materialId || `material-${index}`,
-      name: material.name || row.materialName || row.name || '--',
+      localKey: row.id || `material-${index}`,
+      name: material?.name || '--',
       amount: formatAmount(row),
     };
   });
@@ -198,16 +194,13 @@ function normalizeAttachments(task, type) {
   if (!packageRows.length) return [];
   return packageRows
     .map((row, index) => {
-      const no = row.no || row.fileNo || row.ossNo || row.attachmentNo || '';
-      const url = row.url || row.path || row.fileUrl || row.fullPath || row.attachmentUrl || buildOssDownloadUrl(no);
-      const name = row.name || row.fileName || row.originalName || '';
-      const mime = row.mimeType || row.contentType || row.fileType || '';
-      const isAudio = /^audio\//.test(mime) || /\.(mp3|wav|m4a|amr|aac)$/i.test(url || name);
-      const isImage = /^image\//.test(mime) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(url || name) || (!isAudio && type === 'image');
+      const url = buildOssDownloadUrl(row.no);
+      const isAudio = row.type === 'audio';
+      const isImage = row.type === 'picture';
       return {
-        localKey: row.id || row.attachmentId || `${type}-${index}`,
+        localKey: row.id || `${type}-${index}`,
         url,
-        duration: formatDuration(row.duration || row.audioDuration || row.seconds),
+        duration: formatDuration(row.duration),
         isAudio,
         isImage,
       };
@@ -216,30 +209,16 @@ function normalizeAttachments(task, type) {
 }
 
 function getAttachmentRows(task) {
-  const sources = [
-    task.attachmentPackage?.attachments,
-    task.photo?.attachments,
-    task.images?.attachments,
-    task.imagePackage?.attachments,
-    task.completeAttachmentPackage?.attachments,
-    task.finishAttachmentPackage?.attachments,
-    task.attachments,
-    task.attachmentList,
-    task.imageList,
-    task.photoList,
-  ];
-  return sources.reduce((rows, source) => {
-    if (Array.isArray(source)) return rows.concat(source);
-    if (source && typeof source === 'object') return rows.concat(source);
-    return rows;
-  }, []);
+  return Array.isArray(task.attachmentPackage?.attachments)
+    ? task.attachmentPackage.attachments
+    : [];
 }
 
 function formatAmount(row) {
-  const material = row.material || row.materialDTO || {};
-  const value = row.realUsage ?? row.amount ?? row.quantity ?? row.dosage ?? row.useAmount;
+  const material = row.material;
+  const value = row.realUsage;
   if (value === undefined || value === null || value === '') return '--';
-  const unit = material.unit?.name || row.unit?.name || row.unitName || row.unit || row.dosageUnit || '';
+  const unit = material?.unit?.name || '';
   return `${value}${unit}`;
 }
 
@@ -255,12 +234,6 @@ function formatDateTime(value) {
   if (Number.isNaN(date.getTime())) return String(value);
   const pad = number => String(number).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
-function unwrapResponse(res) {
-  if (res?.data?.data) return res.data.data;
-  if (res?.data) return res.data;
-  return res || {};
 }
 
 function previewPhoto(index) {

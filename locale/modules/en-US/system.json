@@ -530,6 +530,8 @@
   "system.shiftProductionIndicatorPreviousShift": "Previous shift",
   "system.shiftProductionIndicatorBest30": "Best in 30 days",
   "system.shiftProductionIndicatorCurrent": "Current",
+  "system.shiftProductionIndicatorBack": "Back",
+  "system.shiftProductionIndicatorDragTip": "Swipe left or right to view all data",
   "system.shiftProductionIndicatorCurrentShiftPrefix": "Current ",
   "system.shiftProductionIndicatorRawOutput": "Current raw meal hourly output",
   "system.shiftProductionIndicatorRawPower": "Current raw mill power consumption",

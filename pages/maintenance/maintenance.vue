@@ -65,12 +65,12 @@
 import { useI18n } from 'vue-i18n';
 import { computed, nextTick, ref, watch } from 'vue';
 import { API } from '@/api/index.js';
-import { userInfoStore } from '@/stores/user.js';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import MaintenanceReportPanel from './components/maintenance-report-panel.vue';
 import MaintenanceStatusFilter from './components/maintenance-status-filter.vue';
 import MaintenanceTaskCard from './components/maintenance-task-card.vue';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+import { getCurrentOrgId } from './composables/useOrgInfo.js';
 const { t } = useI18n();
 
 const TASK_TYPE = 'BAOYANG';
@@ -79,14 +79,8 @@ const TASK_STATUS_MAP = {
   XINJIAN: { text: t('device.repairStatusDispatch'), group: 'new' },
   DAIZHIXING: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
   YIZHIXING: { text: t('device.maintReportCompleted'), group: 'done' },
-  // 兼容历史或别名状态码
-  DAIPAIGONG: { text: t('device.repairStatusDispatch'), group: 'new' },
-  DAIWANCHENG: { text: t('device.maintDetailPendingComplete'), group: 'todo' },
-  YIWANCHENG: { text: t('device.maintReportCompleted'), group: 'done' },
-  FINISHED: { text: t('device.maintReportCompleted'), group: 'done' },
 };
 
-const userStore = userInfoStore();
 const pagingRef = ref(null);
 const activeTab = ref('task');
 const keyword = ref('');
@@ -96,7 +90,7 @@ const taskList = ref([]);
 const taskStat = ref({});
 const reportStat = ref({});
 const hasLoaded = ref(false);
-const overdueConfig = ref(readOverdueConfig());
+const overdueConfig = { yellowDays: 5, redDays: 10 };
 const emptyViewStyle = {
   width: '100%',
   height: '100%',
@@ -211,52 +205,7 @@ onShow(() => {
   }
 });
 
-function readOverdueConfig() {
-  const defaults = { yellowDays: 5, redDays: 10 };
-  try {
-    const merged = { ...defaults };
-    const nacosConfig = uni.getStorageSync('nacosConfig') || uni.getStorageSync('appConfig') || {};
-    const maintConfig =
-      nacosConfig.maintenanceOverdueConfig ||
-      nacosConfig.maintTaskOverdueConfig ||
-      uni.getStorageSync('maintenanceOverdueConfig') ||
-      {};
-    const yellow =
-      maintConfig.yellowDays ||
-      maintConfig.warnDays ||
-      uni.getStorageSync('MAINTENANCE_OVERDUE_YELLOW_DAYS');
-    const red =
-      maintConfig.redDays ||
-      maintConfig.dangerDays ||
-      uni.getStorageSync('MAINTENANCE_OVERDUE_RED_DAYS');
-    if (Number(yellow) > 0) merged.yellowDays = Number(yellow);
-    if (Number(red) > 0) merged.redDays = Number(red);
-    return merged;
-  } catch (error) {
-    return defaults;
-  }
-}
-
-function getCurrentOrgId() {
-  return (
-    userStore.userInfo?.orgUnit?.id ||
-    userStore.userInfo?.currentOrgId ||
-    userStore.userInfo?.orgId ||
-    uni.getStorageSync('currentOrgId') ||
-    uni.getStorageSync('orgId') ||
-    ''
-  );
-}
-
 function getReportTotal(stat = {}) {
-  const explicitTotal = [
-    stat.totalNum,
-    stat.allNum,
-    stat.totalCount,
-    stat.count,
-    stat.total,
-  ].find(value => value !== undefined && value !== null && value !== '');
-  if (explicitTotal !== undefined) return Number(explicitTotal || 0);
   return (
     Number(stat.soonExpiredNum || 0) +
     Number(stat.expiredNum || 0) +
@@ -378,35 +327,33 @@ function timeLimitToReportStatus(timeLimit) {
 }
 
 function normalizeTask(item, forcedReportStatus = '') {
-  const equipment = item.equipment || item.equipmentDTO || item.eqt || {};
   const statusInfo = getStatusInfo(item.status);
-  const scheduleTime = getTime(item.scheduleStartDate || item.planStartDate || item.planTime);
-  const scheduleEndTime = getTime(item.scheduleEndDate || item.planEndDate || item.planEndTime);
-  const finishTime = getTime(item.actualFinishDate || item.maintTaskEndDate || item.finishDate || item.completedTime);
-  const reportStatus = forcedReportStatus || getReportStatus(item, scheduleTime, scheduleEndTime, finishTime);
+  const scheduleTime = getTime(item.scheduleStartDate);
+  const finishTime = getTime(item.maintTaskEndDate);
+  const reportStatus = forcedReportStatus || getReportStatus(item, scheduleTime, finishTime);
   const overdue = getOverdue(scheduleTime, finishTime);
-  const scanMode = String(item.identifyMode || item.recognitionMode || item.scanMode || '').toUpperCase();
+  const serverOverdueLevel = item.maintenanceTaskAlarmSeverityCode === 2 ? 'red' : item.maintenanceTaskAlarmSeverityCode === 1 ? 'yellow' : '';
 
   return {
-    id: item.id || item.taskId || item.code,
+    id: item.id,
     code: item.code,
     status: item.status,
     statusText: activeTab.value === 'report' ? getReportStatusText(reportStatus) : statusInfo.text,
     statusGroup: activeTab.value === 'report' ? getReportStatusGroup(reportStatus) : statusInfo.group,
-    equipmentCode: equipment.code || item.equipmentCode || t('device.deviceCode'),
-    equipmentName: equipment.name || item.equipmentName || t('device.deviceName'),
+    equipmentCode: item.equipment?.code || t('device.deviceCode'),
+    equipmentName: item.equipment?.name || t('device.deviceName'),
     scheduleTime,
     finishTime,
     scheduleTimeText: formatDateTime(scheduleTime),
     finishTimeText: finishTime ? formatDateTime(finishTime) : '',
     reportFinishTimeText: formatDateTime(finishTime || scheduleTime),
     showFinishLine: activeTab.value === 'report',
-    overdueLevel: item.maintenanceTaskAlarmSeverityCode === 2 ? 'red' : item.maintenanceTaskAlarmSeverityCode === 1 ? 'yellow' : overdue.level,
-    overdueText: item.maintenanceTaskAlarmSeverityMsg || overdue.text,
+    overdueLevel: scheduleTime ? overdue.level : serverOverdueLevel,
+    overdueText: overdue.text,
     normalTip: reportStatus === 'SOON' ? '即将到期' : '未超期',
     reportStatus,
-    scanIcon: scanMode.includes('RFID') ? 'tags' : 'scan',
-    scanText: scanMode.includes('RFID') ? 'RFID' : '二维码',
+    scanIcon: 'scan',
+    scanText: t('device.maintQrCode'),
     raw: item,
   };
 }
@@ -415,67 +362,12 @@ function getStatusInfo(status) {
   return TASK_STATUS_MAP[String(status || '').toUpperCase()] || { text: status || t('common.unknown'), group: 'todo' };
 }
 
-function getReportStatus(item, scheduleTime, scheduleEndTime, finishTime) {
+function getReportStatus(item, scheduleTime, finishTime) {
   if (finishTime) return 'FINISHED';
-
-  const explicitStatus = getExplicitReportStatus(item);
-  if (explicitStatus) return explicitStatus;
-
-  // “即将到期 / 已过期”按计划结束时间（到期口径）判定；
-  // 若后端未返回结束时间，则降级使用计划开始时间兜底。
   const now = Date.now();
-  const dueTime = scheduleEndTime || scheduleTime || 0;
-
-  if (dueTime) {
-    if (dueTime < now) return 'EXPIRED';
-    const diffDays = Math.ceil((dueTime - now) / 86400000);
-    // diffDays <= yellowDays 认为“即将到期”，否则归为“即将到期”（提醒列表通常只会返回临期数据）
-    if (diffDays <= Number(overdueConfig.value.yellowDays || 0)) return 'SOON';
-    return 'SOON';
-  }
-
-  return 'SOON';
-}
-
-function getExplicitReportStatus(item) {
-  const rawStatus = String(
-    item.timeLimitType ||
-    item.timeLimitStatus ||
-    item.reminderStatus ||
-    item.maintReminderStatus ||
-    item.reportStatus ||
-    item.expireStatus ||
-    ''
-  ).toUpperCase();
-
-  if (['FINISHED', 'YIZHIXING', 'YIWANCHENG', 'DONE', 'COMPLETED'].includes(rawStatus)) {
-    return 'FINISHED';
-  }
-  if (['1', 'SOON', 'SOON_EXPIRED', 'SOONEXPIRED', 'WILL_EXPIRE', 'BECOME_DUE', '即将到期'].includes(rawStatus)) {
-    return 'SOON';
-  }
-  if (['2', 'EXPIRED', 'OVERDUE', 'TIMEOUT', 'PAST_DUE', '已过期', '已到期'].includes(rawStatus)) {
-    return 'EXPIRED';
-  }
-
-  if (item.soonExpiredFlag === true || item.becomeDueFlag === true) return 'SOON';
-  if (item.expiredFlag === true || item.overdueFlag === true) return 'EXPIRED';
-
-  const severityCode = Number(item.maintenanceTaskAlarmSeverityCode);
-  if (severityCode === 2) return 'EXPIRED';
-  if (severityCode === 1) return 'SOON';
-
-  const alarmText = String(
-    item.maintenanceTaskAlarmSeverityMsg ||
-    item.timeLimitMsg ||
-    item.reminderText ||
-    item.alarmText ||
-    ''
-  );
-  if (/即将|临近|将到期/.test(alarmText)) return 'SOON';
-  if (/已过期|过期|逾期|超期|已到期/.test(alarmText)) return 'EXPIRED';
-
-  return '';
+  if (item.maintenanceTaskAlarmSeverityCode === 2) return 'EXPIRED';
+  if (item.maintenanceTaskAlarmSeverityCode === 1) return 'SOON';
+  return scheduleTime && scheduleTime < now ? 'EXPIRED' : 'SOON';
 }
 
 function getReportStatusText(status) {
@@ -498,12 +390,13 @@ function getReportStatusGroup(status) {
 
 function getOverdue(scheduleTime, finishTime) {
   if (!scheduleTime || finishTime) return { level: '', text: '' };
-  const overdueDays = Math.floor((Date.now() - scheduleTime) / 86400000);
-  if (overdueDays <= 0) return { level: '', text: '' };
-  if (overdueDays > overdueConfig.value.redDays) {
+  const elapsedDays = (Date.now() - scheduleTime) / 86400000;
+  const overdueDays = Math.floor(elapsedDays);
+  if (elapsedDays <= 0) return { level: '', text: '' };
+  if (elapsedDays > overdueConfig.redDays) {
     return { level: 'red', text: `任务逾期${overdueDays}天` };
   }
-  if (overdueDays > overdueConfig.value.yellowDays) {
+  if (elapsedDays > overdueConfig.yellowDays) {
     return { level: 'yellow', text: `任务逾期${overdueDays}天` };
   }
   return { level: '', text: '' };
@@ -544,7 +437,7 @@ async function queryList(pageNo, pageSize) {
         : await API.maintenance.getMaintTasksByTimeLimit(request)
       : await API.maintenance.getMaintTasks(request);
     const forcedReportStatus = isReport && !isReportAll ? timeLimitToReportStatus(request.addition.timeLimit) : '';
-    const rows = (res.data || []).map(item => normalizeTask(item, forcedReportStatus));
+    const rows = (Array.isArray(res.data) ? res.data : []).map(item => normalizeTask(item, forcedReportStatus));
     hasLoaded.value = true;
     pagingRef.value?.complete(rows);
   } catch (error) {

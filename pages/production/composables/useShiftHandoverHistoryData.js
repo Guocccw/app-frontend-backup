@@ -562,25 +562,41 @@ export const useShiftHandoverHistoryData = () => {
 
   /** 指标归一化：将后端各种格式的指标数据统一为 { title, rows } 分组 */
   const normalizeIndicators = data => {
-    const table = Array.isArray(data?.table) ? data.table : [];
+    // planThingsQuota 的 table 可能是“指标分组 -> data 明细数组”，需要先展开明细，
+    // 否则外层分组没有 shiftDisplayKpiName/name，页面会退化成“生产指标/未分组”。
+    const tableGroups = Array.isArray(data?.table) ? data.table.map(group => group.data) : [];
+    const table = tableGroups.flat();
     if (table.length) {
+      // 参考旧 Web 端：所有指标列共用第一列的班组/人员名称，避免不同指标列名称不一致。
+      const firstColumn = tableGroups[0];
+      const getFirstColumnRowName = index => {
+        const firstColumnItem = firstColumn[index];
+        const accountNames = [];
+        if (firstColumnItem.acount) {
+          firstColumnItem.acount.forEach(account => accountNames.push(account.personName));
+        }
+        return accountNames.length
+          ? `${firstColumnItem.name}(${accountNames.join(',')})`
+          : firstColumnItem.name;
+      };
       const groupsMap = new Map();
-      table.forEach(item => {
-        const title = item?.shiftDisplayKpiName || item?.kpiName || item?.name || t('system.shiftHandoverIndicator');
+      tableGroups.forEach(group => {
+        const firstItem = group[0];
+        const title = firstItem.shiftDisplayKpiUnitName
+          ? `${firstItem.shiftDisplayKpiName}(${firstItem.shiftDisplayKpiUnitName})`
+          : firstItem.shiftDisplayKpiName;
         const currentRows = groupsMap.get(title) || [];
-        currentRows.push({
-          name: item?.name || item?.shiftName || t('system.shiftHandoverUnGrouped'),
-          value: getNumericValue(item?.value),
-          unit: item?.shiftDisplayKpiUnitName || '',
+        group.forEach((item, index) => {
+          currentRows.push({
+            name: getFirstColumnRowName(index),
+            value: getNumericValue(item.value),
+            unit: item.shiftDisplayKpiUnitName,
+          });
         });
         groupsMap.set(title, currentRows);
       });
-      return Array.from(groupsMap.entries()).slice(0, 2).map(([title, rows]) => {
-        const avg = getNumericValue(table.find(item => (item?.shiftDisplayKpiName || item?.kpiName || item?.name) === title)?.avg);
-        const displayRows = avg
-          ? [...rows.slice(0, 3), { name: t('system.shiftHandoverAverage'), value: avg, unit: rows[0]?.unit || '', isAverage: true }]
-          : rows.slice(0, 4);
-        return { title, rows: normalizeBarRows(displayRows) };
+      return Array.from(groupsMap.entries()).map(([title, rows]) => {
+        return { title, rows: normalizeBarRows(rows) };
       });
     }
 

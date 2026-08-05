@@ -72,7 +72,10 @@
 
 .ck-panel-card__chart-grid {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background-image:
     linear-gradient(rgba($mainColor, 0.08) 1rpx, transparent 1rpx),
     linear-gradient(90deg, rgba($mainColor, 0.08) 1rpx, transparent 1rpx);
@@ -132,7 +135,10 @@
 
 .ck-panel-card__deco-fade {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   pointer-events: none;
   // 装饰遮罩渐变：止点收录于 uni.scss 驾驶舱 token
   background:

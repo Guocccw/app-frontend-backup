@@ -3,7 +3,10 @@
     <view class="task-card" hover-class="task-card--hover" @click="$emit('click', task)">
       <view class="task-card__main">
         <view class="task-title">
-          <text v-if="task.overdueLevel" class="task-title__overdue">{{ $t('device.maintTaskOverdueTag') }}</text>
+          <text v-if="task.overdueLevel" :class="[
+            'task-title__overdue',
+            `task-title__overdue--${task.overdueLevel}`,
+          ]">{{ $t('device.maintTaskOverdueTag') }}</text>
           <text class="task-title__code">[{{ task.equipmentCode }}]</text>
           <text class="task-title__name">{{ task.equipmentName }}</text>
         </view>
@@ -103,8 +106,15 @@ defineEmits(['click', 'scan']);
 }
 
 .task-title__overdue {
-  color: #ff5252;
   flex-shrink: 0;
+}
+
+.task-title__overdue--yellow {
+  color: #f5a623;
+}
+
+.task-title__overdue--red {
+  color: #ff5252;
 }
 
 .status-tag {

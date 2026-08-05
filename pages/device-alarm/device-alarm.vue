@@ -25,14 +25,16 @@
           :hover-stay-time="100"
           @click="openObjectSelector"
         >
-          <image
-            class="alarm-nav-select__icon"
-            src="/static/image/device-alarm/search.png"
-            mode="aspectFit"
-          />
+          <text class="alarm-nav-select__icon iconfont icon-fuhao-dagangshu" />
           <text class="alarm-nav-select__text">
-            {{ query.search_value || $t('common.selectObject') }}
+            {{ query.search_value || $t('device.alarmAllObjects') }}
           </text>
+          <u-icon
+            class="alarm-nav-select__arrow"
+            name="arrow-down"
+            size="24rpx"
+            color="#2f2f2f"
+          />
         </view>
       </template>
     </custom-nav-bar>
@@ -442,8 +444,19 @@ function openObjectSelector() {
 
 function consumeObjectSelection() {
   const selection = uni.getStorageSync(NODE_SELECTION_KEY);
-  if (!selection || !selection.id) return;
+  if (!selection) return;
   uni.removeStorageSync(NODE_SELECTION_KEY);
+
+  if (selection.clear) {
+    const hadSelection = Boolean(query.search_obj.id || query.search_value);
+    query.search_obj = { id: null, type: DEFAULT_NODE_TYPE, name: '' };
+    query.search_value = '';
+    if (hadSelection) reloadList();
+    return;
+  }
+
+  if (!selection.id) return;
+
   const prevId = String(query.search_obj.id || '');
   const prevType = String(query.search_obj.type || DEFAULT_NODE_TYPE);
   const nextObj = {
@@ -1163,6 +1176,9 @@ onLoad(async () => {
   .alarm-nav-select {
     display: flex;
     align-items: center;
+    width: 300rpx;
+    padding: 12rpx 0 12rpx 8rpx;
+    box-sizing: border-box;
     max-width: 300rpx;
 
     &--hover {
@@ -1174,19 +1190,28 @@ onLoad(async () => {
     }
 
     &__icon {
-      width: 36rpx;
-      height: 36rpx;
+      width: 34rpx;
+      height: 34rpx;
       margin-right: 10rpx;
       flex-shrink: 0;
+      color: #2f2f2f;
+      font-size: 34rpx;
+      line-height: 34rpx;
     }
 
     &__text {
+      flex: 1;
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       color: #2f2f2f;
       font-size: 28rpx;
+    }
+
+    &__arrow {
+      flex-shrink: 0;
+      margin-left: 8rpx;
     }
   }
 
