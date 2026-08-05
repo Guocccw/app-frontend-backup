@@ -1,6 +1,14 @@
 <template>
   <view class="indicator-page">
-    <custom-nav-bar :title="t('system.shiftHandoverIndicatorLink')" bg-color="#ffffff" tint-color="#111111" :blur="false" />
+    <custom-nav-bar bg-color="#ffffff" tint-color="#111111" :blur="false">
+      <template #center>
+        <custom-scope-trigger
+          :text="currentScopeLabel"
+          :placeholder="t('common.selectProductionScope')"
+          @click="openScopePicker"
+        />
+      </template>
+    </custom-nav-bar>
 
     <scroll-view scroll-y class="indicator-scroll">
       <view class="indicator-content">
@@ -22,15 +30,15 @@
         <template v-else>
           <view
             v-for="(section, sectionIndex) in sections"
-            :key="section.title"
+            :key="`${sectionIndex}-${section.title}`"
             class="section-card"
           >
-            <text class="section-title">{{ section.title }}</text>
+            <text v-if="showSectionTitles" class="section-title">{{ section.title }}</text>
 
             <view class="metric-list">
               <view
                 v-for="(card, cardIndex) in section.cards"
-                :key="`${section.title}-${card.title}`"
+                :key="`${sectionIndex}-${cardIndex}-${card.title}`"
                 class="metric-card"
               >
                 <view class="metric-head">
@@ -67,14 +75,27 @@
       </view>
     </scroll-view>
 
+    <custom-scope-picker
+      v-model:show="showScopePicker"
+      :title="t('common.selectProductionScope')"
+      :options="scopeOptions"
+      :selected-id="selectedNodeId"
+      :loading="scopeLoading"
+      :error-text="scopeErrorMessage"
+      search-mode="always"
+      @retry="retryScopeTree"
+      @confirm="handleScopeConfirm"
+    />
+
   </view>
   <custom-global-modal />
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppEchart from '@/components/app-echart/app-echart.vue';
+import { normalizeProductionScopeOptions } from './utils/production-scope-selector.js';
 const { t, te } = useI18n();
 
 // Mose 开发
@@ -83,6 +104,26 @@ const loading = ref(false);
 const errorMessage = ref('');
 const sections = ref([]);
 const pageQuery = ref({});
+const indicatorTree = ref(null);
+const showScopePicker = ref(false);
+const scopeLoading = ref(false);
+const scopeErrorMessage = ref('');
+const selectedNodeId = ref('');
+const selectedNodeType = ref('');
+const selectedAreaNode = ref(null);
+const selectedScopeNode = ref(null);
+const selectedPath = ref([]);
+
+const scopeOptions = computed(() => normalizeProductionScopeOptions(
+  indicatorTree.value,
+  ['SHENGCHANXIAN', 'GONGYIDUAN'],
+));
+const currentScopeLabel = computed(() => (
+  selectedPath.value.join(' > ') || selectedAreaNode.value?.name || ''
+));
+const showSectionTitles = computed(() => Boolean(
+  selectedNodeType.value === 'SHENGCHANXIAN' || selectedScopeNode.value?.children?.length,
+));
 
 // 工具函数
 const normalizeMetricValue = value => {
@@ -170,20 +211,39 @@ const decodeJsonParam = value => {
   }
 };
 
-const getPageAreaName = () => {
-  const area = decodeJsonParam(pageQuery.value.area);
-  const path = decodeJsonParam(pageQuery.value.path);
-  const pathNames = Array.isArray(path) ? path.filter(Boolean) : [];
-  return String(firstValue(
-    area?.name,
-    area?.data?.name,
-    pathNames[pathNames.length - 1],
-    '',
-  )).trim();
+const findNodePath = (nodes, targetId, path = []) => {
+  const normalizedTargetId = String(targetId || '');
+  if (!normalizedTargetId) return [];
+  for (const node of nodes || []) {
+    const nextPath = [...path, node];
+    if (String(node.id) === normalizedTargetId) return nextPath;
+    const childPath = findNodePath(node.children, targetId, nextPath);
+    if (childPath.length) return childPath;
+  }
+  return [];
 };
 
-const isRawMaterialSection = value => /原料|生料|raw mate|raw material/i.test(String(value || ''));
-const isClinkerSection = value => /熟料|窑|clinker|kiln/i.test(String(value || ''));
+const initializeSelectionFromQuery = () => {
+  selectedNodeId.value = String(firstValue(
+    pageQuery.value.areaId,
+    pageQuery.value.nodeId,
+    '',
+  ));
+  selectedNodeType.value = pageQuery.value.nodeType || '';
+  selectedAreaNode.value = decodeJsonParam(pageQuery.value.area) || null;
+  const queryPath = decodeJsonParam(pageQuery.value.path);
+  selectedPath.value = Array.isArray(queryPath) ? queryPath : [];
+};
+
+const syncSelectionWithTree = () => {
+  const path = findNodePath(scopeOptions.value, selectedNodeId.value);
+  if (!path.length) return;
+  const node = path[path.length - 1];
+  selectedScopeNode.value = node;
+  selectedNodeType.value = node.type;
+  selectedAreaNode.value = node.raw || node;
+  selectedPath.value = path.map(item => item.name).filter(Boolean);
+};
 
 const resolveI18nTitle = value => {
   const source = String(value || '').trim();
@@ -197,13 +257,9 @@ const resolveI18nTitle = value => {
   return translated && translated !== key ? translated : '';
 };
 
-const normalizeSectionTitle = value => {
-  const source = String(value || '').trim();
-  const context = `${source} ${getPageAreaName()}`;
-  if (isRawMaterialSection(context)) return t('system.shiftHandoverDefaultLine');
-  if (isClinkerSection(context)) return t('system.shiftHandoverClinkerPreparation');
-  return source || t('system.shiftHandoverDefaultLine');
-};
+const normalizeSectionTitle = value => String(value || '').trim();
+
+const getProductionNodeType = node => node?.data?.type || node?.type || '';
 
 const normalizeIndicatorLookupKey = value => String(value || '')
   .trim()
@@ -258,6 +314,7 @@ const findConfiguredIndicatorUnit = (card, sourceTitle, unitLookup) => {
 
   const nameCandidates = [
     sourceTitle,
+    card?.name,
     card?.shiftDisplayKpiName,
     card?.title,
     card?.project,
@@ -279,35 +336,10 @@ const findConfiguredIndicatorUnit = (card, sourceTitle, unitLookup) => {
 
 const getIndicatorUnit = (card, sourceTitle, unitLookup) => {
   const configuredUnit = findConfiguredIndicatorUnit(card, sourceTitle, unitLookup);
-  if (configuredUnit.matched) return configuredUnit.unit;
-
-  const dataObject = card?.data && typeof card.data === 'object' && !Array.isArray(card.data)
-    ? card.data
-    : {};
-  const explicitUnit = firstValue(
-    card?.unit,
-    card?.unitName,
-    card?.uom,
-    card?.measureUnit,
-    card?.shiftDisplayKpiUnitName,
-    dataObject.unit,
-    dataObject.unitName,
-    dataObject.uom,
-    dataObject.measureUnit,
-    dataObject.shiftDisplayKpiUnitName,
-  );
-  if (explicitUnit) return String(explicitUnit);
-
-  const normalizedTitle = String(sourceTitle || '').toLowerCase();
-  if (/台时.*产量|台时产量|hourly.*output/.test(normalizedTitle)) return 't/h';
-  if (/电耗|energy consumption/.test(normalizedTitle)) return 'kWh/t';
-  if (/产量|output|yield/.test(normalizedTitle)) return 't';
-  if (/台时|hourly|throughput/.test(normalizedTitle)) return 't/h';
-  if (/电量|electricity|power|energy/.test(normalizedTitle)) return 'kWh';
-  return '';
+  return configuredUnit.matched ? configuredUnit.unit : '';
 };
 
-const getIndicatorTitle = (card, sectionTitle) => {
+const getIndicatorTitle = card => {
   const i18nTitle = resolveI18nTitle(firstValue(
     card?.titleI18nKey,
     card?.nameI18nKey,
@@ -318,6 +350,7 @@ const getIndicatorTitle = (card, sectionTitle) => {
   if (i18nTitle) return i18nTitle;
 
   const sourceTitle = String(firstValue(
+    card?.name,
     card?.shiftDisplayKpiName,
     card?.title,
     card?.project,
@@ -329,27 +362,7 @@ const getIndicatorTitle = (card, sectionTitle) => {
 
   const translatedSourceTitle = resolveI18nTitle(sourceTitle);
   if (translatedSourceTitle) return translatedSourceTitle;
-
-  const isRawSection = isRawMaterialSection(sourceTitle)
-    || isRawMaterialSection(sectionTitle)
-    || isRawMaterialSection(getPageAreaName());
-  const normalizedTitle = sourceTitle.toLowerCase();
-  if (/电耗|电量|energy consumption|electricity|power|energy/.test(normalizedTitle)) {
-    return isRawSection
-      ? t('system.shiftProductionIndicatorRawPower')
-      : t('system.shiftProductionIndicatorClinkerPower');
-  }
-  if (/台时|hourly|throughput/.test(normalizedTitle)) {
-    return isRawSection
-      ? t('system.shiftProductionIndicatorRawOutput')
-      : t('system.shiftProductionIndicatorClinkerOutput');
-  }
-  if (/产量|output|yield/.test(normalizedTitle)) {
-    return isRawSection
-      ? t('system.shiftProductionIndicatorRawOutput')
-      : t('system.shiftProductionIndicatorClinkerProduction');
-  }
-  return `${t('system.shiftProductionIndicatorCurrentShiftPrefix')}${sourceTitle}`;
+  return sourceTitle;
 };
 
 const normalizeCard = (card, xAxisLabels = [], sectionTitle = '', unitLookup = null) => {
@@ -361,6 +374,7 @@ const normalizeCard = (card, xAxisLabels = [], sectionTitle = '', unitLookup = n
     : {};
   const latestValue = getLatestValue(trend);
   const sourceTitle = firstValue(
+    card?.name,
     card?.shiftDisplayKpiName,
     card?.title,
     card?.project,
@@ -371,7 +385,7 @@ const normalizeCard = (card, xAxisLabels = [], sectionTitle = '', unitLookup = n
   );
 
   return {
-    title: getIndicatorTitle(card, sectionTitle),
+    title: getIndicatorTitle(card),
     unit: getIndicatorUnit(card, sourceTitle, unitLookup),
     currentValue: formatMetricValue(firstValue(
       card?.currentValue,
@@ -448,6 +462,7 @@ const normalizeSections = (value, defaultXAxisLabels = [], unitLookup = null) =>
 };
 
 const getIndicatorAreaId = () => {
+  if (selectedNodeId.value) return selectedNodeId.value;
   if (pageQuery.value.areaId) return pageQuery.value.areaId;
   if (pageQuery.value.nodeId) return pageQuery.value.nodeId;
 
@@ -604,28 +619,95 @@ const applyChartOptions = groups => groups.map(section => ({
   })),
 }));
 
+/** 指标接口按工艺段查询，选中产线时按树中的工艺段逐一取数并分组展示。 */
+const getProcessNodes = node => {
+  if (!node) return [];
+  if (getProductionNodeType(node) === 'GONGYIDUAN') return [node];
+  return (node.children || []).flatMap(getProcessNodes);
+};
+
+const loadIndicatorSection = async processNode => {
+  const [indicatorRes, recordSetRes] = await Promise.all([
+    uni.$API.shiftHandover.getProductionIndicatorList(processNode.id),
+    uni.$API.shiftHandover.getShiftRecordSetByAreaIdAndType(processNode.id, 'AREA').catch(error => {
+      console.warn('[近两班生产指标] 加载指标单位失败:', error);
+      return null;
+    }),
+  ]);
+  const unitLookup = recordSetRes
+    ? buildIndicatorUnitLookup(recordSetRes.data)
+    : null;
+  const normalizedGroups = normalizeIndicatorResponse(indicatorRes.data, [], unitLookup);
+  const cards = normalizedGroups.flatMap(group => group.cards);
+  if (!cards.length) return null;
+
+  return {
+    title: processNode.name,
+    xAxisLabels: normalizedGroups[0]?.xAxisLabels || [],
+    cards,
+  };
+};
+
+const loadScopeTree = async () => {
+  const orgId = pageQuery.value.orgId;
+  if (!orgId) {
+    scopeErrorMessage.value = t('common.orgMissing');
+    return;
+  }
+
+  scopeLoading.value = true;
+  scopeErrorMessage.value = '';
+  try {
+    const res = await uni.$API.shiftHandover.getShiftTree(orgId);
+    if (res?.status !== 'success' || !res.data) {
+      throw new Error(t('system.shiftHandoverLoadTreeFail'));
+    }
+    indicatorTree.value = res.data;
+    syncSelectionWithTree();
+  } catch (error) {
+    console.error('[近两班生产指标] 加载产线树失败:', error);
+    indicatorTree.value = null;
+    scopeErrorMessage.value = t('system.shiftHandoverLoadTreeFail');
+  } finally {
+    scopeLoading.value = false;
+  }
+};
+
+const openScopePicker = () => {
+  showScopePicker.value = true;
+};
+
+const retryScopeTree = async () => {
+  await loadScopeTree();
+  showScopePicker.value = true;
+};
+
+const handleScopeConfirm = ({ node, path }) => {
+  selectedScopeNode.value = node;
+  selectedNodeId.value = node.id;
+  selectedNodeType.value = node.type;
+  selectedAreaNode.value = node.raw || node;
+  selectedPath.value = path.map(item => item.name).filter(Boolean);
+  loadIndicators();
+};
+
 const loadIndicators = async () => {
   loading.value = true;
   errorMessage.value = '';
   try {
+    const selectedNode = selectedScopeNode.value || selectedAreaNode.value;
     const areaId = getIndicatorAreaId();
-    if (!areaId) {
+    if (!areaId || !selectedNode) {
       sections.value = [];
       errorMessage.value = t('system.shiftProductionIndicatorNoArea');
       return;
     }
 
-    const [indicatorRes, recordSetRes] = await Promise.all([
-      uni.$API.shiftHandover.getProductionIndicatorList(areaId),
-      uni.$API.shiftHandover.getShiftRecordSetByAreaIdAndType(areaId, 'AREA').catch(error => {
-        console.warn('[近两班生产指标] 加载指标单位失败，使用原有单位兜底:', error);
-        return null;
-      }),
-    ]);
-    const unitLookup = recordSetRes
-      ? buildIndicatorUnitLookup(recordSetRes?.data)
-      : null;
-    sections.value = applyChartOptions(normalizeIndicatorResponse(indicatorRes?.data, [], unitLookup));
+    const processNodes = getProductionNodeType(selectedNode) === 'GONGYIDUAN'
+      ? [selectedNode]
+      : getProcessNodes(selectedNode);
+    const loadedSections = await Promise.all(processNodes.map(loadIndicatorSection));
+    sections.value = applyChartOptions(loadedSections.filter(Boolean));
   } catch (error) {
     console.error('[近两班生产指标] 加载指标失败:', error);
     sections.value = [];
@@ -666,9 +748,14 @@ const openPreview = (section, card) => {
 };
 
 // 生命周期
-onLoad(options => {
+onLoad(async options => {
   pageQuery.value = options || {};
-  loadIndicators();
+  initializeSelectionFromQuery();
+  // 先按入口路由中的工艺段直接加载，树接口只负责提供新的范围选择，
+  // 不能因为树加载失败或回显延迟而阻断原有的指标页面。
+  const initialIndicatorsPromise = loadIndicators();
+  await loadScopeTree();
+  await initialIndicatorsPromise;
 });
 </script>
 
@@ -676,10 +763,25 @@ onLoad(options => {
 .indicator-page {
   position: relative;
   min-height: 100vh;
-  background: #f5f5f5;
-  color: #2f2f2f;
+  background: $shiftIndicatorPageBg;
+  color: $shiftIndicatorTitleColor;
   font-family: "PingFang SC", sans-serif;
   overflow: hidden;
+}
+
+.indicator-page :deep(.nav-center) {
+  min-width: 0;
+}
+
+.indicator-page :deep(.scope-trigger) {
+  width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.indicator-page :deep(.scope-trigger__text) {
+  flex: 1 1 auto;
+  max-width: none;
 }
 
 .indicator-scroll {
@@ -690,38 +792,36 @@ onLoad(options => {
 .indicator-content {
   box-sizing: border-box;
   min-height: 100%;
-  padding: 24rpx 24rpx calc(148rpx + env(safe-area-inset-bottom));
+  padding: $shiftIndicatorCardPadding $left-right-gap calc(148rpx + env(safe-area-inset-bottom));
 }
 
 .section-card {
   width: 100%;
   box-sizing: border-box;
-  margin-bottom: 32rpx;
-  padding: 24rpx;
-  border-radius: 16rpx;
-  background: #ffffff;
+  margin-bottom: $shiftIndicatorSectionGap;
 }
 
 .section-title {
   display: block;
-  color: #2f2f2f;
+  margin-bottom: 18rpx;
+  color: $shiftIndicatorTitleColor;
   font-size: 28rpx;
   font-weight: 600;
   line-height: 40rpx;
 }
 
 .metric-list {
-  margin-top: 18rpx;
+  margin-top: 0;
 }
 
 .metric-card {
   width: 100%;
-  min-height: 520rpx;
+  min-height: $shiftIndicatorCardMinHeight;
   box-sizing: border-box;
-  margin-bottom: 32rpx;
-  padding: 24rpx;
-  border-radius: 12rpx;
-  background: #f6f8fb;
+  margin-bottom: $shiftIndicatorSectionGap;
+  padding: $shiftIndicatorCardPadding;
+  border-radius: $shiftIndicatorCardRadius;
+  background: $shiftIndicatorCardBg;
 }
 
 .metric-card:last-child {
@@ -740,7 +840,7 @@ onLoad(options => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #3d4757;
+  color: $shiftIndicatorMetricTitleColor;
   font-size: 28rpx;
   font-weight: 400;
   line-height: 40rpx;
@@ -771,14 +871,14 @@ onLoad(options => {
 
 .metric-value {
   display: block;
-  color: #343a46;
+  color: $shiftIndicatorTitleColor;
   font-size: 40rpx;
   font-weight: 700;
   line-height: 56rpx;
 }
 
 .metric-unit {
-  color: #747b87;
+  color: $shiftIndicatorSecondaryTextColor;
   font-size: 24rpx;
   line-height: 36rpx;
   white-space: nowrap;
@@ -789,7 +889,7 @@ onLoad(options => {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 24rpx;
   margin-top: 4rpx;
-  color: #747b87;
+  color: $shiftIndicatorSecondaryTextColor;
   font-size: 28rpx;
   line-height: 40rpx;
 }
@@ -803,13 +903,13 @@ onLoad(options => {
 
 .chart-box {
   width: 100%;
-  height: 300rpx;
+  height: $shiftIndicatorChartHeight;
   margin-top: 12rpx;
 }
 
 .trend-chart {
   width: 100%;
-  height: 300rpx;
+  height: $shiftIndicatorChartHeight;
 }
 
 .state-panel {
@@ -817,9 +917,9 @@ onLoad(options => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 520rpx;
+  min-height: $shiftIndicatorCardMinHeight;
   gap: 20rpx;
-  color: #8b95a5;
+  color: $shiftIndicatorMutedTextColor;
   font-size: 26rpx;
 }
 
