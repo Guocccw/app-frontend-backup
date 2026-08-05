@@ -37,10 +37,22 @@
             <uni-icons type="camera-filled" size="18" color="#2378ff" />
             <text>{{ $t('device.repairPendingExecUploadPhoto') }}</text>
           </button>
-          <button class="quick-button" @click="recordVoice">
+          <button v-if="!audioItem" class="quick-button" @click="recordVoice">
             <uni-icons type="mic-filled" size="18" color="#2378ff" />
             <text>{{ $t('common.voiceInputTitle') }}</text>
           </button>
+        </view>
+
+        <view v-if="audioItem" class="audio-chip" @tap.stop="playVoice">
+          <uni-icons type="sound-filled" size="22" color="#2378ff" />
+          <text class="audio-wave">||||||||||||||||||||</text>
+          <text class="audio-duration">{{ audioItem.duration }}</text>
+          <view class="audio-play">
+            <uni-icons :type="isAudioPlaying ? 'pause' : 'right'" size="15" color="#ffffff" />
+          </view>
+          <view class="audio-delete" @click.stop="deleteVoice">
+            <uni-icons type="closeempty" size="15" color="#2378ff" />
+          </view>
         </view>
 
         <view v-if="photos.length" class="photo-list">
@@ -110,6 +122,15 @@
       format="YYYY-MM-DD HH:mm:ss"
       :max-date="Date.now()"
     />
+
+    <custom-voice-input-popup
+      :show="voicePopupShow"
+      :title="$t('common.voiceInputTitle')"
+      :show-text-section="false"
+      :max-record-sec="0"
+      @close="closeVoicePopup"
+      @confirm="onVoicePopupConfirm"
+    />
   </app-page-shell>
   <custom-global-modal />
 </template>
@@ -117,7 +138,7 @@
 <script setup>
 
 import { useI18n } from 'vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import { API } from '@/api';
 import {
@@ -126,6 +147,8 @@ import {
   parseDateValue,
 } from '@/components/common/date-picker';
 import { uploadScanPhotos } from '@/pages/mine/scan/utils/scan-device.js';
+import { uploadBugReportMedia } from '@/pages/hidden-danger-manage/utils/bug-report-attachment.js';
+import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
 const { t } = useI18n();
 
 const taskId = ref('');
@@ -136,6 +159,14 @@ const photos = ref([]);
 const maintItems = ref([]);
 const submitting = ref(false);
 const finishPickerShow = ref(false);
+const voicePopupShow = ref(false);
+const audioItem = ref(null);
+const isAudioPlaying = ref(false);
+const audioRecorder = createVoiceInputRecorder({
+  onPlayStateChange: playing => {
+    isAudioPlaying.value = playing;
+  },
+});
 
 const displayTask = computed(() => normalizeTask(rawTask.value));
 const equipmentTitle = computed(() => {
@@ -240,7 +271,41 @@ function removePhoto(index) {
 }
 
 function recordVoice() {
-  showNoticeModal({ title: t('device.maintHandleVoiceNotReady'), icon: 'none' });
+  if (audioItem.value) {
+    showNoticeModal({ title: t('device.maintHandleDeleteVoiceFirst'), icon: 'none' });
+    return;
+  }
+  voicePopupShow.value = true;
+}
+
+function closeVoicePopup() {
+  voicePopupShow.value = false;
+}
+
+function onVoicePopupConfirm({ audioItem: nextAudioItem }) {
+  if (nextAudioItem) {
+    audioItem.value = nextAudioItem;
+  }
+  voicePopupShow.value = false;
+}
+
+function playVoice() {
+  if (!audioItem.value?.url) return;
+  audioRecorder.play(audioItem.value.url, audioItem.value.rawFilePath || '');
+}
+
+function deleteVoice() {
+  uni.showModal({
+    title: t('common.tip'),
+    content: t('device.maintHandleConfirmDeleteVoice'),
+    confirmColor: '#2378ff',
+    success: res => {
+      if (!res.confirm) return;
+      audioRecorder.stopPlayback();
+      isAudioPlaying.value = false;
+      audioItem.value = null;
+    },
+  });
 }
 
 async function completeTask() {
@@ -261,6 +326,13 @@ async function completeTask() {
           photos.value.map(item => item.path)
         )
       : [];
+    await uploadBugReportMedia(
+      payload => API.maintenance.submitMaintanceComplete(payload),
+      { audio: audioItem.value }
+    );
+    if (audioItem.value?.attachment?.no) {
+      uploadedAttachments.push(audioItem.value.attachment);
+    }
     await API.maintenance.updateMaintTask(
       taskId.value,
       buildCompletePayload(time, uploadedAttachments)
@@ -319,6 +391,10 @@ function buildTaskMaterialListPayload(source, editableRows) {
 function goBack() {
   uni.navigateBack();
 }
+
+onUnmounted(() => {
+  audioRecorder.destroy();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -438,6 +514,51 @@ function goBack() {
 .quick-button::after,
 .complete-button::after {
   border: 0;
+}
+
+.audio-chip {
+  width: 320rpx;
+  height: 52rpx;
+  margin-top: 20rpx;
+  padding: 0 8rpx 0 16rpx;
+  border-radius: 8rpx;
+  background: #e7f0ff;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #2378ff;
+}
+
+.audio-wave {
+  max-width: 118rpx;
+  overflow: hidden;
+  color: #2378ff;
+  font-size: 22rpx;
+  line-height: 52rpx;
+}
+
+.audio-duration {
+  color: #2378ff;
+  font-size: 24rpx;
+  line-height: 52rpx;
+}
+
+.audio-play {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: #2378ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.audio-delete {
+  width: 36rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .photo-list {

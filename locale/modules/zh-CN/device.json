@@ -464,6 +464,8 @@
   "device.maintHandlePendingTasks": "待完工保养任务",
   "device.maintHandleItems": "保养项目",
   "device.maintHandleVoiceNotReady": "语音录入待接入",
+  "device.maintHandleDeleteVoiceFirst": "请先删除已有录音",
+  "device.maintHandleConfirmDeleteVoice": "确定删除该录音吗？",
   "device.maintHandleMissingTaskId": "缺少任务ID",
   "device.maintHandleSelectCompleteTime": "请选择完工时间",
   "device.maintHandleCompleteSuccess": "完工成功",

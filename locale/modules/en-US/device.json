@@ -464,6 +464,8 @@
   "device.maintHandlePendingTasks": "Pending Maintenance Tasks for Completion",
   "device.maintHandleItems": "maintenance item",
   "device.maintHandleVoiceNotReady": "Voice input is not yet available",
+  "device.maintHandleDeleteVoiceFirst": "Please delete the existing recording first",
+  "device.maintHandleConfirmDeleteVoice": "Delete this recording?",
   "device.maintHandleMissingTaskId": "Missing task ID",
   "device.maintHandleSelectCompleteTime": "Please select completion time",
   "device.maintHandleCompleteSuccess": "Completed successfully",

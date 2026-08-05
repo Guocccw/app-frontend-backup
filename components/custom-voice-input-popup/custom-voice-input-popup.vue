@@ -165,6 +165,8 @@ const isAudioPlaying = ref(false);
 const recordElapsedSec = ref(0);
 /** 毫秒级已录时长，用于平滑驱动环形进度 */
 const recordElapsedMs = ref(0);
+const recordStatusMessage = ref('');
+const confirmAfterStop = ref(false);
 const waveBarHeights = [
   '12rpx',
   '20rpx',
@@ -230,6 +232,9 @@ const recordRingStyle = computed(() => {
 });
 
 const recordTip = computed(() => {
+  if (recordStatusMessage.value) {
+    return recordStatusMessage.value;
+  }
   if (isRecording.value) {
     return t('common.voiceInputTapToCancel');
   }
@@ -276,6 +281,8 @@ const audioRecorder = createVoiceInputRecorder({
     startRecordTimer();
   },
   onStopped: res => {
+    const shouldConfirm = confirmAfterStop.value;
+    confirmAfterStop.value = false;
     isRecording.value = false;
     clearRecordTimer();
     const tempFilePath = res?.tempFilePath || '';
@@ -284,15 +291,16 @@ const audioRecorder = createVoiceInputRecorder({
     }
     const durationSec = Math.ceil((Number(res?.duration) || 0) / 1000);
     if (durationSec < 1) {
-      showNoticeModal({
-        title: t('common.voiceInputRecordTooShort'),
-        icon: 'none',
-      });
+      recordStatusMessage.value = t('common.voiceInputRecordTooShort');
       return;
     }
     draftAudio.value = audioRecorder.buildLocalAudioItem(res);
+    if (shouldConfirm) {
+      confirmDraft();
+    }
   },
   onError: () => {
+    confirmAfterStop.value = false;
     isRecording.value = false;
     clearRecordTimer();
   },
@@ -308,6 +316,8 @@ const resetPopupState = () => {
   isAudioPlaying.value = false;
   recordElapsedSec.value = 0;
   recordElapsedMs.value = 0;
+  recordStatusMessage.value = '';
+  confirmAfterStop.value = false;
   clearRecordTimer();
   audioRecorder.stopPlayback();
 };
@@ -332,6 +342,7 @@ watch(
 );
 
 const onClose = () => {
+  confirmAfterStop.value = false;
   stopActiveRecording();
   audioRecorder.stopPlayback();
   emit('update:show', false);
@@ -345,6 +356,7 @@ const onToggleRecord = () => {
   }
   audioRecorder.stopPlayback();
   isAudioPlaying.value = false;
+  recordStatusMessage.value = '';
   audioRecorder.startClickRecord();
 };
 
@@ -365,29 +377,33 @@ const onDeleteDraftAudio = () => {
 };
 
 const onReRecord = () => {
+  confirmAfterStop.value = false;
   stopActiveRecording();
   audioRecorder.stopPlayback();
   isAudioPlaying.value = false;
   draftAudio.value = null;
   recordElapsedSec.value = 0;
   recordElapsedMs.value = 0;
+  recordStatusMessage.value = '';
 };
 
-const onConfirm = () => {
-  // 录音中不可确认：须先点中央按钮结束（文案为「点击取消录音」）
-  if (isRecording.value) {
-    showNoticeModal({
-      title: t('common.voiceInputConfirmWhileRecording'),
-      icon: 'none',
-    });
-    return;
-  }
+function confirmDraft() {
   audioRecorder.stopPlayback();
   emit('confirm', {
     text: textValue.value,
     audioItem: draftAudio.value,
   });
   emit('update:show', false);
+}
+
+const onConfirm = () => {
+  if (isRecording.value) {
+    // 确认即结束当前录音，待录音回调拿到文件后再提交，避免在底部弹窗上方叠加全局提示。
+    confirmAfterStop.value = true;
+    audioRecorder.stopClickRecord();
+    return;
+  }
+  confirmDraft();
 };
 
 onUnmounted(() => {

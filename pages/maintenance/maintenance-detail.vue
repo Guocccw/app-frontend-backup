@@ -32,12 +32,22 @@
           <view class="complete-content">
             <text class="complete-desc">{{ displayTask.completeDesc }}</text>
             <view v-if="audioList.length" class="audio-list">
-              <view v-for="(audio, index) in audioList" :key="audio.localKey || index" class="audio-chip">
+              <view
+                v-for="(audio, index) in audioList"
+                :key="audio.localKey || index"
+                class="audio-chip"
+                hover-class="audio-chip--hover"
+                @tap.stop="playAudio(audio)"
+              >
                 <uni-icons type="sound-filled" size="22" color="#2378ff" />
                 <text class="audio-wave">||||||||||||||||||||</text>
                 <text class="audio-duration">{{ audio.duration }}</text>
                 <view class="audio-play">
-                  <uni-icons type="right" size="15" color="#ffffff" />
+                  <uni-icons
+                    :type="currentAudioKey === audio.localKey && isAudioPlaying ? 'pause' : 'right'"
+                    size="15"
+                    color="#ffffff"
+                  />
                 </view>
               </view>
             </view>
@@ -85,10 +95,11 @@
 <script setup>
 
 import { useI18n } from 'vue-i18n';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import AppPageShell from '@/components/app-page-shell/app-page-shell.vue';
 import { API } from '@/api';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
+import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
 import {
   MAINTENANCE_OVERDUE_STAMP_SRC,
 } from '@/pages/maintenance/utils/maintenance-assets.js';
@@ -104,6 +115,19 @@ const STATUS_MAP = {
 const taskId = ref('');
 const statusGroup = ref('');
 const rawTask = ref({});
+const currentAudioKey = ref('');
+const isAudioPlaying = ref(false);
+let audioPrepareQueue = Promise.resolve();
+let preparedAudioUrl = '';
+let audioPlayRequestId = 0;
+const audioRecorder = createVoiceInputRecorder({
+  onPlayStateChange: playing => {
+    isAudioPlaying.value = playing;
+    if (!playing) {
+      currentAudioKey.value = '';
+    }
+  },
+});
 
 const displayTask = computed(() => normalizeTask(rawTask.value));
 const statusInfo = computed(() => resolveStatus(rawTask.value));
@@ -132,6 +156,10 @@ async function loadDetail() {
   try {
     const res = await API.maintenance.getMaintTaskDetail(taskId.value);
     rawTask.value = res.data;
+    const firstAudio = audioList.value[0];
+    if (firstAudio) {
+      void prepareAudio(firstAudio);
+    }
   } catch (error) {
     console.warn('[保养详情] 加载详情失败:', error);
     rawTask.value = {};
@@ -243,9 +271,49 @@ function previewPhoto(index) {
   });
 }
 
+function prepareAudio(audio) {
+  const url = String(audio?.url || '').trim();
+  if (!url) return Promise.resolve(false);
+
+  const task = audioPrepareQueue
+    .then(async () => {
+      if (preparedAudioUrl === url) return true;
+      const preparedSrc = await audioRecorder.prefetch(url);
+      preparedAudioUrl = preparedSrc ? url : '';
+      return !!preparedSrc;
+    })
+    .catch(error => {
+      preparedAudioUrl = '';
+      console.warn('[保养详情] 音频预热失败:', error);
+      return false;
+    });
+  audioPrepareQueue = task.catch(() => false);
+  return task;
+}
+
+async function playAudio(audio) {
+  if (!audio?.url) return;
+  const requestId = ++audioPlayRequestId;
+  if (currentAudioKey.value === audio.localKey && isAudioPlaying.value) {
+    audioRecorder.stopPlayback();
+    return;
+  }
+
+  // 点击早于详情预热完成时，先等待播放器就绪，避免首次点击与首次下载竞态。
+  await prepareAudio(audio);
+  if (requestId !== audioPlayRequestId) return;
+  currentAudioKey.value = audio.localKey;
+  audioRecorder.play(audio.url);
+}
+
 function goBack() {
   uni.navigateBack();
 }
+
+onUnmounted(() => {
+  audioPlayRequestId += 1;
+  audioRecorder.destroy();
+});
 </script>
 
 <style lang="scss" scoped>
@@ -396,6 +464,10 @@ function goBack() {
   align-items: center;
   gap: 8rpx;
   color: #2378ff;
+}
+
+.audio-chip--hover {
+  opacity: 0.86;
 }
 
 .audio-wave {
