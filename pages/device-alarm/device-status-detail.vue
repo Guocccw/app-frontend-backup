@@ -128,7 +128,6 @@ import { userInfoStore } from '@/stores/user';
 import {
   AppDateSinglePicker,
   formatDateValue,
-  getPeriodRange,
   parseDateValue,
 } from '@/components/common/date-picker';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
@@ -233,16 +232,11 @@ function getOrgNode() {
 
 function buildRequestParams(status, pageNo, pageSize) {
   const org = getOrgNode();
-  const range = getPeriodRange(dateSelection.value.date, dateSelection.value.type);
-  const startDate = range.startTimestamp;
-  const endDate = range.endTimestamp;
   return {
     id: currentNode.id || null,
     orgId: org.id,
     nodeType: currentNode.type || DEFAULT_NODE_TYPE,
     status,
-    startDate,
-    endDate,
     pageNo,
     pageSize,
   };
