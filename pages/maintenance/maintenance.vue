@@ -348,7 +348,7 @@ function normalizeTask(item, forcedReportStatus = '') {
     finishTimeText: finishTime ? formatDateTime(finishTime) : '',
     reportFinishTimeText: formatDateTime(finishTime || scheduleTime),
     showFinishLine: activeTab.value === 'report',
-    overdueLevel: scheduleTime ? overdue.level : serverOverdueLevel,
+    overdueLevel: serverOverdueLevel || overdue.level,
     overdueText: overdue.text,
     normalTip: reportStatus === 'SOON' ? '即将到期' : '未超期',
     reportStatus,
