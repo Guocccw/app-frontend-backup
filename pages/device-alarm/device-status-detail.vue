@@ -261,8 +261,19 @@ function openObjectSelector() {
 
 function consumeObjectSelection() {
   const selection = uni.getStorageSync(NODE_SELECTION_KEY);
-  if (!selection || !selection.id) return;
+  if (!selection) return;
   uni.removeStorageSync(NODE_SELECTION_KEY);
+
+  if (selection.clear) {
+    const changed = Boolean(currentNode.id || currentNode.name);
+    currentNode.id = '';
+    currentNode.type = DEFAULT_NODE_TYPE;
+    currentNode.name = '';
+    if (changed) reloadList();
+    return;
+  }
+
+  if (!selection.id) return;
 
   const nextId = String(selection.id || '');
   const nextType = normalizeNodeType(selection.type);
