@@ -18,6 +18,8 @@
 
       <inspection-task-done-toolbar
         v-if="activeTabKey === 'done'"
+        :my-done="myPatroled"
+        @toggle-my-done="toggleMyPatroled"
         @open-filter="openFilterPopup"
       />
 
@@ -66,12 +68,16 @@
     <app-date-range-picker
       v-if="activeTabKey === 'done' || activeTabKey === 'missed'"
       v-model:show="filterPopupShow"
+      layout="sidebar"
+      format="YYYY/MM/DD"
       :model-value="{
         start: activeFilterDateRange[0],
         end: activeFilterDateRange[1],
       }"
       value-type="timestamp"
       :title="$t('inspectionTask.selectPatrolTime')"
+      :start-label="$t('inspectionTask.startTime')"
+      :end-label="$t('inspectionTask.endTime')"
       :shortcuts="inspectionRangeShortcuts"
       :max-date="Date.now()"
       @cancel="closeFilterPopup"
@@ -116,6 +122,7 @@ const {
   pageSize,
   filterPopupShow,
   activeFilterDateRange,
+  myPatroled,
   batchMode,
   checkAll,
   batchLossDialogShow,
@@ -127,6 +134,7 @@ const {
   openFilterPopup,
   closeFilterPopup,
   confirmFilterPopup,
+  toggleMyPatroled,
   cancelBatchMode,
   toggleCheckAll,
   onItemCheckChange,

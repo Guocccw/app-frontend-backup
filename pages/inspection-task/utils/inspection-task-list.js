@@ -151,6 +151,35 @@ export function parseOpexPatrolGroups(res) {
   return [];
 }
 
+/**
+ * 角标数量：取 queryOpexPatrolList 返回的 pageable.totalElements（设备总数口径）。
+ * 分组数组中任一分组携带的 pageable 即可；空列表无 pageable 时为 0。
+ */
+export function parseOpexPatrolTotalElements(res) {
+  const groups = parseOpexPatrolGroups(res);
+  for (let i = 0; i < groups.length; i += 1) {
+    const total = Number(groups[i]?.pageable?.totalElements);
+    if (Number.isFinite(total) && total >= 0) {
+      return total;
+    }
+  }
+
+  const candidates = [
+    res?.pageable?.totalElements,
+    res?.data?.pageable?.totalElements,
+    res?.totalElements,
+    res?.data?.totalElements,
+  ];
+  for (let i = 0; i < candidates.length; i += 1) {
+    const total = Number(candidates[i]);
+    if (Number.isFinite(total) && total >= 0) {
+      return total;
+    }
+  }
+
+  return 0;
+}
+
 export function parsePatrolCount(res) {
   if (typeof res === 'number') return res;
   if (typeof res?.data === 'number') return res.data;

@@ -16,7 +16,7 @@ import {
   mergeBoundaryGroups,
   mergeGroupsWithinPage,
   parseOpexPatrolGroups,
-  countEqtInPatrolGroups,
+  parseOpexPatrolTotalElements,
   resolveCurrentUserAccount,
   sortDoneEqtList,
   sortDonePatrolGroups,
@@ -24,8 +24,8 @@ import {
 } from '../utils/inspection-task-list.js';
 
 const PAGE_SIZE = 10;
-/** 角标统计单次拉取上限：与列表同接口按设备行计数（避免 countPatrolOpex 任务数口径） */
-const COUNT_FETCH_SIZE = 200;
+/** 角标仅需 totalElements，size=1 减轻载荷 */
+const COUNT_PAGE_SIZE = 1;
 
 function createEmptyTabFilter() {
   return {
@@ -53,6 +53,7 @@ export function useInspectionTaskPage() {
   const pagingRef = ref(null);
   const groupList = ref([]);
   const pendingCount = ref(0);
+  const doneCount = ref(0);
   const missedCount = ref(0);
 
   const myPatroled = ref(false);
@@ -75,7 +76,7 @@ export function useInspectionTaskPage() {
     {
       key: 'done',
       label: t('inspectionTask.tabDoneToday'),
-      badge: 0,
+      badge: doneCount.value,
     },
     {
       key: 'missed',
@@ -171,44 +172,53 @@ export function useInspectionTaskPage() {
     groupList.value = mapGroupsWithSelection(groupList.value, false);
   }
 
-  /** 按设备卡片数统计角标（与列表行一致；countPatrolOpex 返回的是任务数） */
+  /** 角标：queryOpexPatrolList.pageable.totalElements（单次请求即可，无需翻页累加） */
   async function fetchTabEqtCount(tabKey, filters = {}) {
-    let pageNo = 0;
-    let total = 0;
-    // 分页累加，避免设备很多时单次 size 过大；通常一两页即可结束
-    for (let guard = 0; guard < 20; guard += 1) {
-      const res = await API.inspectionTask.queryOpexPatrolList(
-        buildOpexPatrolListRequest({
-          orgId: orgId.value,
-          tabKey,
-          pageNo,
-          pageSize: COUNT_FETCH_SIZE,
-          filters,
-        })
-      );
-      const pageCount = countEqtInPatrolGroups(parseOpexPatrolGroups(res));
-      total += pageCount;
-      if (pageCount < COUNT_FETCH_SIZE) {
-        break;
-      }
-      pageNo += 1;
+    const res = await API.inspectionTask.queryOpexPatrolList(
+      buildOpexPatrolListRequest({
+        orgId: orgId.value,
+        tabKey,
+        pageNo: 0,
+        pageSize: COUNT_PAGE_SIZE,
+        filters,
+      })
+    );
+    return parseOpexPatrolTotalElements(res);
+  }
+
+  function syncActiveTabBadge(res) {
+    const total = parseOpexPatrolTotalElements(res);
+    if (activeTabKey.value === 'pending') {
+      pendingCount.value = total;
+      return;
     }
-    return total;
+    if (activeTabKey.value === 'done') {
+      doneCount.value = total;
+      return;
+    }
+    if (activeTabKey.value === 'missed') {
+      missedCount.value = total;
+    }
   }
 
   async function refreshTabCounts() {
     if (!orgId.value) {
       pendingCount.value = 0;
+      doneCount.value = 0;
       missedCount.value = 0;
       return;
     }
 
     try {
-      const [pendingNum, missedNum] = await Promise.all([
+      const lastDay = { dateRange: getLastDayRange() };
+      const [pendingNum, doneNum, missedNum] = await Promise.all([
         fetchTabEqtCount('pending'),
-        fetchTabEqtCount('missed', { dateRange: getLastDayRange() }),
+        // 近一日已检角标与漏检一样，默认按近 24 小时窗口取 totalElements
+        fetchTabEqtCount('done', lastDay),
+        fetchTabEqtCount('missed', lastDay),
       ]);
       pendingCount.value = pendingNum;
+      doneCount.value = doneNum;
       missedCount.value = missedNum;
     } catch (error) {
       console.error('[巡检任务] 统计数量失败:', error);
@@ -265,8 +275,9 @@ export function useInspectionTaskPage() {
 
       completePaging(groups);
 
+      // 中文说明：首屏用同一次列表响应的 totalElements 更新当前 Tab 角标，切 Tab 不额外打统计接口
       if (pageNo === 1) {
-        refreshTabCounts();
+        syncActiveTabBadge(res);
       }
     } catch (error) {
       console.error('[巡检任务] 加载列表失败:', error);
@@ -446,6 +457,8 @@ export function useInspectionTaskPage() {
         icon: 'none',
       });
       exitBatchMode();
+      // 批量漏检后待检/漏检数量会变，单独刷角标；列表由 reload 拉当前 Tab
+      refreshTabCounts();
       reloadPaging();
     } catch (error) {
       console.error('[巡检任务] 批量漏检说明失败:', error);
@@ -569,10 +582,10 @@ export function useInspectionTaskPage() {
     }
 
     listReady.value = true;
-    refreshTabCounts();
+    // 角标由 onShow → refreshInspectionTaskListIfNeeded 统一拉取，避免与 onLoad 重复打两次统计
   }
 
-  /** 详情提交成功返回后刷新列表与角标 */
+  /** 详情提交成功返回后刷新列表与角标；普通 onShow 只刷新角标，不重拉当前列表 */
   function refreshInspectionTaskListIfNeeded() {
     const needRefresh = uni.getStorageSync(INSPECTION_TASK_LIST_REFRESH_KEY);
     if (!needRefresh) {
