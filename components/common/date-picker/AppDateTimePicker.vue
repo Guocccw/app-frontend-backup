@@ -2,7 +2,7 @@
   <u-datetime-picker
     v-if="precision !== 'second'"
     :key="pickerKey"
-    :show="show"
+    :show="pickerVisible"
     :model-value="minutePickerValue"
     :mode="mode"
     :title="resolvedTitle"
@@ -25,7 +25,7 @@
     v-else
     ref="secondPickerRef"
     :key="pickerKey"
-    :show="show"
+    :show="pickerVisible"
     :title="resolvedTitle"
     :columns="secondDisplayColumns"
     :default-index="secondPickerState.defaultIndex"
@@ -99,6 +99,9 @@ const emit = defineEmits([
 const { t } = useI18n();
 const secondPickerRef = ref(null);
 const renderVersion = ref(0);
+const openSeq = ref(0);
+/** 内部控制弹层显隐：与外部 show 解耦，避免真机 remount 时已是 true 导致滚轮停在 minDate */
+const pickerVisible = ref(false);
 const secondPickerState = ref({ columns: [[]], defaultIndex: [0], selectedValues: [] });
 const latestSecondValues = ref([]);
 const latestMinuteDate = ref(null);
@@ -108,8 +111,6 @@ const resolvedFormat = computed(() => {
   return props.format || getDefaultDateTimeFormat(props.mode, props.precision);
 });
 const resolvedTitle = computed(() => props.title || t('common.selectDateTime'));
-const resolvedDate = computed(() => normalizeDateValue(props.modelValue, new Date()));
-const pickerKey = computed(() => `${props.mode}-${props.precision}-${renderVersion.value}`);
 const resolvedMinDate = computed(() => {
   const value = parseDateValue(props.minDate);
   if (value) return value;
@@ -122,6 +123,15 @@ const resolvedMaxDate = computed(() => {
   const now = new Date();
   return new Date(now.getFullYear() + 10, 11, 31, 23, 59, 59, 999);
 });
+// 中文说明：外部值钳到可选区间，避免越界后 correctValue 回落到 minDate（常表现为 当前年-10 的 1 月 1 日）
+const resolvedDate = computed(() =>
+  clampDate(
+    normalizeDateValue(props.modelValue, new Date()),
+    resolvedMinDate.value,
+    resolvedMaxDate.value
+  )
+);
+const pickerKey = computed(() => `${props.mode}-${props.precision}-${renderVersion.value}`);
 const resolvedMinTimestamp = computed(() => resolvedMinDate.value.getTime());
 const resolvedMaxTimestamp = computed(() => resolvedMaxDate.value.getTime());
 const minutePickerValue = computed(() => {
@@ -153,26 +163,52 @@ const getSecondOptions = () => ({
   anchorDate: props.anchorDate || resolvedDate.value,
 });
 
-const applySecondPickerState = date => {
+const applySecondPickerState = (date, { syncIndex = true } = {}) => {
   const state = buildDateTimePickerState(date, getSecondOptions());
   secondPickerState.value = state;
   latestSecondValues.value = state.selectedValues;
-  nextTick(() => secondPickerRef.value?.setIndexs?.(state.defaultIndex, true));
+  if (syncIndex) {
+    nextTick(() => secondPickerRef.value?.setIndexs?.(state.defaultIndex, true));
+  }
 };
 
-const syncFromExternalValue = () => {
-  if (props.precision === 'second') applySecondPickerState(resolvedDate.value);
-  else {
-    latestMinuteDate.value = resolvedDate.value;
-    minuteChanged.value = false;
-  }
-  renderVersion.value += 1;
-};
+const waitFrame = () =>
+  new Promise(resolve => {
+    setTimeout(resolve, 32);
+  });
 
 watch(
   () => props.show,
-  value => {
-    if (value) syncFromExternalValue();
+  async open => {
+    if (!open) {
+      pickerVisible.value = false;
+      return;
+    }
+
+    const token = ++openSeq.value;
+    latestMinuteDate.value = resolvedDate.value;
+    minuteChanged.value = false;
+
+    if (props.precision === 'second') {
+      // 秒级自建滚轮：先重建列再延迟打开，并显式 setIndexs，避免真机停在首项
+      applySecondPickerState(resolvedDate.value, { syncIndex: false });
+      pickerVisible.value = false;
+      renderVersion.value += 1;
+      await nextTick();
+      if (token !== openSeq.value) return;
+      await waitFrame();
+      if (token !== openSeq.value) return;
+      pickerVisible.value = true;
+      await nextTick();
+      if (token !== openSeq.value) return;
+      secondPickerRef.value?.setIndexs?.(secondPickerState.value.defaultIndex, true);
+      return;
+    }
+
+    // 分钟精度：禁止在 show=true 时 remount。
+    // 真机 picker-view 重建后常停在年列第 0 项（默认 minDate=当前年-10，如 2016-01-01），
+    // 交给 u-datetime-picker 的 show 监听做 correctValue + updateColumnValue 即可对齐 modelValue。
+    pickerVisible.value = true;
   }
 );
 

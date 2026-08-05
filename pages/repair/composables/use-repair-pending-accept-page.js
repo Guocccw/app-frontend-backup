@@ -15,7 +15,6 @@ import {
 } from '../utils/repair-workflow.js';
 import {
   canShowRepairAcceptAction,
-  fetchRepairAcceptAuditAuth,
 } from '../utils/repair-accept-auth.js';
 import { getCurrentAccountId } from '../utils/repair-task-transfer.js';
 import { resolveRepairApiErrorMessage } from '../utils/repair-api-error.js';
@@ -43,6 +42,8 @@ export function useRepairPendingAcceptPage() {
   const listTabKey = ref('');
   const needWfFromRoute = ref(false);
   const taskDetail = ref(null);
+  // 列表跳转透传：详情偶发不带 bugReport 时用于摘要区兜底
+  const bugReportFallback = ref({ id: '', label: '' });
   const workFlowDef = ref(null);
   const pageLoading = ref(true);
   const isSubmitting = ref(false);
@@ -58,7 +59,9 @@ export function useRepairPendingAcceptPage() {
   /** 审核配置「维修验收人」异步结果 */
   const hasAuditAcceptAuth = ref(false);
 
-  const formApi = useRepairPendingAcceptForm(taskDetail, orgId);
+  const formApi = useRepairPendingAcceptForm(taskDetail, orgId, {
+    bugReportFallback,
+  });
 
   /** 已验收：只读详情，隐藏验收操作 */
   const isAcceptedReadonly = computed(
@@ -127,32 +130,6 @@ export function useRepairPendingAcceptPage() {
     () => showAcceptFooter.value || showWorkflowFooter.value
   );
 
-  const resolveAuditAcceptAuth = async () => {
-    hasAuditAcceptAuth.value = false;
-    // 非待我处理入口不展示验收，无需拉审核配置
-    if (!needWfFromRoute.value) {
-      return;
-    }
-    if (!orgId.value || !currentAccountId.value) {
-      return;
-    }
-    // 同步权限已满足时不必再打审核配置
-    if (
-      canShowRepairAcceptAction(taskDetail.value, currentAccountId.value, {
-        hasAuditAcceptAuth: false,
-      })
-    ) {
-      return;
-    }
-    if (taskDetail.value?.status !== 'YIZHIXING') {
-      return;
-    }
-    hasAuditAcceptAuth.value = await fetchRepairAcceptAuditAuth(
-      orgId.value,
-      currentAccountId.value
-    );
-  };
-
   const fetchDetail = async ({ silent = false } = {}) => {
     if (!taskId.value) {
       showNoticeModal({ title: t('repair.repairTaskIdMissing'), icon: 'none' });
@@ -162,14 +139,46 @@ export function useRepairPendingAcceptPage() {
     if (!silent) {
       pageLoading.value = true;
     }
+    // 避免 keep-alive 残留上一单的工作流按钮，造成“已成功却弹失败”的错觉
+    workFlowDef.value = null;
+    hasAuditAcceptAuth.value = false;
+
+    let data = null;
     try {
       const res = await API.repair.getRepairTaskDetail(taskId.value);
-      const data = res?.data ?? res;
+      data = res?.data ?? res;
       if (!data?.id) {
         throw new Error('empty detail');
       }
+      // 详情偶发不带 bugReport：用列表透传 id/code 补齐，摘要区与权限判断都能读到
+      const fallback = bugReportFallback.value;
+      if (fallback?.id && !data.bugReport?.id && !data.bug?.id) {
+        data = {
+          ...data,
+          bugReport: {
+            id: fallback.id,
+            ...(fallback.label ? { code: fallback.label } : {}),
+          },
+        };
+      }
       taskDetail.value = data;
-      // 对齐归档：仅 urlParam.needWf 为真时拉工作流按钮（待我处理）
+    } catch (error) {
+      console.error('[维修任务待验收] 详情加载失败:', error);
+      if (!silent) {
+        showNoticeModal({
+          title: t('repair.repairTaskLoadDetailFail'),
+          icon: 'none',
+        });
+        setTimeout(() => uni.navigateBack(), 1500);
+      }
+      if (!silent) {
+        pageLoading.value = false;
+      }
+      return;
+    }
+
+    // 工作流与审核配置失败不应冒充「加载维修任务失败」
+    try {
       if (orgId.value && needWfFromRoute.value) {
         workFlowDef.value = await loadRepairTaskWorkflowDef({
           task: data,
@@ -180,20 +189,14 @@ export function useRepairPendingAcceptPage() {
       } else {
         workFlowDef.value = null;
       }
-      await resolveAuditAcceptAuth();
     } catch (error) {
-      console.error('[维修任务待验收] 加载失败:', error);
-      if (!silent) {
-        showNoticeModal({
-          title: t('repair.repairTaskLoadDetailFail'),
-          icon: 'none',
-        });
-        setTimeout(() => uni.navigateBack(), 1500);
-      }
-    } finally {
-      if (!silent) {
-        pageLoading.value = false;
-      }
+      console.error('[维修任务待验收] 工作流加载失败:', error);
+      workFlowDef.value = null;
+    }
+    // 对齐 Imom：不调 /w/auditConfigs（eqtrepaircheck.mounted 中 getAuditConfig 已注释）
+
+    if (!silent) {
+      pageLoading.value = false;
     }
   };
 
@@ -201,6 +204,17 @@ export function useRepairPendingAcceptPage() {
     taskId.value = options?.id || '';
     listTabKey.value = options?.tab ? decodeURIComponent(options.tab) : '';
     needWfFromRoute.value = options?.needWf === '1';
+    // 列表卡片上的 AppBugReportForRepair 常有 id、无 code，详情缺失时靠此兜底并 hydrate
+    const bugId = options?.bugReportId || '';
+    let bugCode = '';
+    if (options?.bugReportCode) {
+      try {
+        bugCode = decodeURIComponent(options.bugReportCode);
+      } catch (error) {
+        bugCode = String(options.bugReportCode);
+      }
+    }
+    bugReportFallback.value = { id: bugId, label: bugCode };
     fetchDetail();
   }
 
@@ -270,16 +284,33 @@ export function useRepairPendingAcceptPage() {
 
   /**
    * 对齐 Imom eqtRepairDetail.clickSubmit(tongyi)：
-   * 不弹验收结论框，直接 judgeRequestNextHandler / postWorkFlow
+   * 页内已填验收说明/附件，校验上传后直接 judgeRequestNextHandler / postWorkFlow
    */
   const submitApproveDirect = async button => {
     if (isSubmitting.value || !button || !workFlowDef.value) {
       return;
     }
+    formApi.form.checkConclusion = 'QUALIFIED';
+    if (!formApi.validateBeforeSubmit()) {
+      return;
+    }
     isSubmitting.value = true;
     uni.showLoading({ title: t('repair.repairTaskSaving'), mask: true });
     try {
-      const submitPayload = cloneWorkflowTask(taskDetail.value || {});
+      try {
+        await formApi.uploadFormAttachments(
+          API.repair.uploadRepairTaskAttachments
+        );
+      } catch (error) {
+        console.error('[维修任务待验收] 附件上传失败:', error);
+        throw new Error(
+          resolveRepairApiErrorMessage(
+            error,
+            t('repair.repairPendingExecAttachmentUploadFail')
+          )
+        );
+      }
+      const submitPayload = cloneWorkflowTask(formApi.buildSubmitPayload());
       const step = await resolveRepairDispatchNextStep({
         button,
         workFlowDef: workFlowDef.value,
@@ -291,7 +322,7 @@ export function useRepairPendingAcceptPage() {
         await submitRepairWorkflow({
           button,
           handlers: step.handlers,
-          comment: null,
+          comment: String(formApi.form.acceptDesc || '').trim() || null,
           task: submitPayload,
         });
         await finishAcceptSuccess(

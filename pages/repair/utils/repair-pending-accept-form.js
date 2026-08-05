@@ -32,8 +32,61 @@ export const getMajorLabel = value => {
 
 export { formatDisplayDatetime };
 
+/**
+ * 从工单详情解析关联隐患：兼容仅有 id、或缺 code 的嵌套对象
+ * @param {object|null} data 工单详情
+ * @param {{ id?: string, label?: string }|null} fallback 列表跳转透传等兜底
+ * @returns {{ id: string, label: string }}
+ */
+export function resolveTaskBugReport(data, fallback = null) {
+  const fromFallback = () => {
+    const id = fallback?.id ? String(fallback.id) : '';
+    const label = fallback?.label ? String(fallback.label) : '';
+    return { id, label };
+  };
+
+  if (!data) {
+    return fromFallback();
+  }
+  const bug = data.bugReport || data.bug || null;
+  if (!bug) {
+    const fk = data.bugReportId || data.bugId || '';
+    if (fk) {
+      return {
+        id: String(fk),
+        label: fallback?.label ? String(fallback.label) : '',
+      };
+    }
+    return fromFallback();
+  }
+  if (typeof bug === 'string' || typeof bug === 'number') {
+    return {
+      id: String(bug),
+      label: fallback?.label ? String(fallback.label) : '',
+    };
+  }
+  const id = bug.id || bug.bugReportId || '';
+  // 列表 DTO AppBugReportForRepair 常无 code，仅有 id/description/status
+  const label =
+    bug.code ||
+    bug.exceptionFaultCode ||
+    bug.faultCode ||
+    bug.name ||
+    fallback?.label ||
+    '';
+  if (id || label) {
+    return {
+      id: id ? String(id) : fallback?.id ? String(fallback.id) : '',
+      label: label ? String(label) : '',
+    };
+  }
+  return fromFallback();
+}
+
 export function createEmptyAcceptForm() {
   return {
+    bugReportId: '',
+    bugReportLabel: '',
     equipmentLabel: '',
     maintDesc: '',
     inOutLabel: '',
@@ -117,8 +170,12 @@ export const resolveTimeDisplay = (
   };
 };
 
-/** 将详情接口数据映射为待验收页表单状态 */
-export function mapDetailToAcceptState(data) {
+/**
+ * 将详情接口数据映射为待验收页表单状态
+ * @param {object|null} data
+ * @param {{ id?: string, label?: string }|null} bugFallback 路由/列表透传兜底
+ */
+export function mapDetailToAcceptState(data, bugFallback = null) {
   if (!data) {
     return {
       form: createEmptyAcceptForm(),
@@ -133,6 +190,10 @@ export function mapDetailToAcceptState(data) {
 
   const form = createEmptyAcceptForm();
   const equipment = data.equipment || null;
+  // 对齐旧版 disBugCode：待验收/已执行详情展示关联隐患单号
+  const bugRef = resolveTaskBugReport(data, bugFallback);
+  form.bugReportId = bugRef.id;
+  form.bugReportLabel = bugRef.label;
   form.equipmentLabel = formatEquipmentLabel(equipment);
   form.maintDesc = data.maintDesc || '';
 

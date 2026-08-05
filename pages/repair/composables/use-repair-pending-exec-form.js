@@ -1,4 +1,3 @@
-
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
@@ -112,6 +111,22 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
 
   const getFormAudioAttachment = () => audioItem.value?.attachment || null;
 
+  /** 有关联隐患 id 但缺 code 时，拉取隐患详情补全单号 */
+  const hydrateBugReportLabel = async () => {
+    if (!form.bugReportId || form.bugReportLabel) {
+      return;
+    }
+    try {
+      const res = await API.hiddenDanger.getReportsInfo(form.bugReportId);
+      const code = res?.data?.code || res?.data?.exceptionFaultCode || '';
+      if (code) {
+        form.bugReportLabel = code;
+      }
+    } catch (error) {
+      console.error('[维修任务待执行] 补全隐患单号失败:', error);
+    }
+  };
+
   const applyDetailToForm = data => {
     const state = mapDetailToPendingExecState(data);
     Object.assign(form, state.form);
@@ -124,6 +139,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     } else {
       clearFormAudio();
     }
+    hydrateBugReportLabel();
   };
 
   watch(
@@ -268,7 +284,9 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   };
 
   const onSaveMaintItem = item => {
-    const idx = maintItems.value.findIndex(row => row.localKey === item.localKey);
+    const idx = maintItems.value.findIndex(
+      row => row.localKey === item.localKey
+    );
     if (idx >= 0) {
       maintItems.value.splice(idx, 1, item);
     } else {
@@ -278,7 +296,9 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
   };
 
   const onDeleteMaintItem = ({ localKey }) => {
-    maintItems.value = maintItems.value.filter(row => row.localKey !== localKey);
+    maintItems.value = maintItems.value.filter(
+      row => row.localKey !== localKey
+    );
     onCloseMaintItemPopup();
   };
 
@@ -405,7 +425,9 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       sourceType: ['album', 'camera'],
       success: res => {
         const paths = res.tempFilePaths || [];
-        form.images = form.images.concat(paths).slice(0, PENDING_EXEC_MAX_IMAGE_COUNT);
+        form.images = form.images
+          .concat(paths)
+          .slice(0, PENDING_EXEC_MAX_IMAGE_COUNT);
       },
       fail: () => {
         showNoticeModal({
@@ -515,9 +537,7 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     });
 
     const currentImageNos = new Set(
-      normalizedImages
-        .map(item => item?.attachment?.no)
-        .filter(Boolean)
+      normalizedImages.map(item => item?.attachment?.no).filter(Boolean)
     );
     const mergedAttachments = [...built.attachments];
 
@@ -532,7 +552,9 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
       }
       const url = buildOssDownloadUrl(no);
       const stillVisible = normalizedImages.some(
-        item => item?.attachment?.no === no || resolvePendingExecImageUrl(item) === url
+        item =>
+          item?.attachment?.no === no ||
+          resolvePendingExecImageUrl(item) === url
       );
       if (!stillVisible) {
         continue;
@@ -625,3 +647,4 @@ export function useRepairPendingExecForm(taskDetail, taskId, orgId) {
     buildSubmitPayload,
   };
 }
+

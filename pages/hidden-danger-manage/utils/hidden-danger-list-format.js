@@ -36,12 +36,13 @@ export function normalizeBugReportItem(item) {
     : equipmentName || '--';
   const finderName =
     item?.finderAccount?.personName || item?.submitAccount?.personName || '--';
-  const nodeName = item?.bugProcess?.businessStatus || item?.nodeName || '--';
+  // 列表展示症状（对齐 Imom bugmain description / 原型「症状」），不再展示当前节点
+  const symptomText = String(item?.description || '').trim() || '--';
   return {
     ...item,
     equipmentTitle,
     initiatorName: finderName,
-    nodeName,
+    symptomText,
     showArrow: true,
     tagClass: getStatusTagClass(item?.status),
     statusLabel: getStatusLabel(item?.status, item?.processMode),

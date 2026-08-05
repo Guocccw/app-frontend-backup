@@ -370,7 +370,17 @@ export function useRepairList(orgId, batchCtx) {
     /** 与旧版 eqtrepairmain：仅「待我处理」Tab 传 needWf，并带上 tab 供 afterWorkflow 判断 */
     const needWf = activeTabKey.value === 'waitForMeNum' ? '1' : '0';
     const tab = encodeURIComponent(activeTabKey.value);
-    const query = `id=${item.id}&needWf=${needWf}&tab=${tab}`;
+    // 透传列表隐患 id/code：已执行详情偶发不带 bugReport，验收摘要仍可展示单号
+    const bug = item?.bugReport;
+    const bugId = bug?.id || item?.bugReportId || '';
+    const bugCode = bug?.code || bug?.exceptionFaultCode || '';
+    let query = `id=${item.id}&needWf=${needWf}&tab=${tab}`;
+    if (bugId) {
+      query += `&bugReportId=${encodeURIComponent(bugId)}`;
+    }
+    if (bugCode) {
+      query += `&bugReportCode=${encodeURIComponent(bugCode)}`;
+    }
     const status = normalizeStatusCode(item.status);
     if (status === 'DAIZHIXING') {
       uni.navigateTo({

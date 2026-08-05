@@ -16,8 +16,12 @@
       </view>
       <view class="hd-card-meta">
         <!-- App 端 vue-i18n 命名插值 {name} 不生效，标签与值分开拼接（与待办/首页任务列表一致） -->
-        <text class="hd-meta-item">{{ $t('ehs.currentNode') }} {{ item.nodeName }}</text>
-        <text class="hd-meta-item">{{ $t('ehs.initiator') }} {{ item.initiatorName }}</text>
+        <text class="hd-meta-item"
+          >{{ $t('ehs.addFieldSymptom') }} {{ item.symptomText }}</text
+        >
+        <text class="hd-meta-item"
+          >{{ $t('ehs.initiator') }} {{ item.initiatorName }}</text
+        >
       </view>
       <view class="hd-card-divider" />
       <view class="hd-card-foot">

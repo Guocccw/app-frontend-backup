@@ -1,6 +1,6 @@
-
 import { computed, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { API } from '@/api/index.js';
 import { createVoiceInputRecorder } from '@/utils/voice-input-recorder.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import {
@@ -27,10 +27,12 @@ import { openRiskControlShow } from '../utils/risk-control-nav.js';
  * 待验收页：审核 Tab 表单状态与页内交互
  * @param {import('vue').Ref<object|null>} taskDetail
  * @param {import('vue').ComputedRef<string>} orgId
+ * @param {{ bugReportFallback?: import('vue').Ref<{ id: string, label: string }> }} [options]
  */
-export function useRepairPendingAcceptForm(taskDetail, orgId) {
+export function useRepairPendingAcceptForm(taskDetail, orgId, options = {}) {
   const { t } = useI18n();
   const audioRecorder = createVoiceInputRecorder();
+  const bugReportFallback = options.bugReportFallback || null;
 
   const audioBarHeights = COMPLETION_AUDIO_BAR_HEIGHTS;
   const isCompletionAudioPlaying = ref(false);
@@ -85,10 +87,29 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
 
   const getFormAudioAttachment = () => audioItem.value?.attachment || null;
 
+  /** 有关联隐患 id 但缺 code 时，拉取隐患详情补全单号 */
+  const hydrateBugReportLabel = async () => {
+    if (!form.bugReportId || form.bugReportLabel) {
+      return;
+    }
+    try {
+      const res = await API.hiddenDanger.getReportsInfo(form.bugReportId);
+      const code = res?.data?.code || res?.data?.exceptionFaultCode || '';
+      if (code) {
+        form.bugReportLabel = code;
+      }
+    } catch (error) {
+      console.error('[维修任务待验收] 补全隐患单号失败:', error);
+    }
+  };
+
   const applyDetailToForm = data => {
     try {
-      const state = mapDetailToAcceptState(data);
+      const state = mapDetailToAcceptState(data, bugReportFallback?.value);
       Object.assign(form, state.form);
+      // 显式写入，避免部分端上 Object.assign 对隐患字段未触发视图更新
+      form.bugReportId = state.form.bugReportId || '';
+      form.bugReportLabel = state.form.bugReportLabel || '';
       // 接口偶发 null，统一兜底数组，避免模板 .length 读错
       maintItems.value = state.maintItems || [];
       manHourList.value = state.manHourList || [];
@@ -102,6 +123,8 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
         form.acceptImages = [];
       }
       clearFormAudio();
+      // 详情/列表 DTO 常只有隐患 id、没有 code，补拉单号
+      hydrateBugReportLabel();
     } catch (error) {
       console.error('[维修任务待验收] 详情映射失败:', error);
       maintItems.value = [];
@@ -397,3 +420,4 @@ export function useRepairPendingAcceptForm(taskDetail, orgId) {
     resetAcceptDraft,
   };
 }
+

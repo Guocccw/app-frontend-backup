@@ -10,7 +10,7 @@ import {
   formatDisplayDatetime,
   parseDisplayDatetime,
 } from './repair-list-format.js';
-import { parseCompletionAttachments } from './repair-pending-accept-form.js';
+import { parseCompletionAttachments, resolveTaskBugReport } from './repair-pending-accept-form.js';
 
 export const formatEquipmentLabel = equipment => {
   if (!equipment) {
@@ -45,6 +45,8 @@ export function createMaterialRow() {
 
 export function createEmptyPendingExecForm() {
   return {
+    bugReportId: '',
+    bugReportLabel: '',
     equipmentLabel: '',
     maintDesc: '',
     inOutLabel: '',
@@ -82,6 +84,10 @@ export function mapDetailToPendingExecState(data) {
 
   const equipment = data.equipment || null;
   const form = createEmptyPendingExecForm();
+  // 对齐旧版 disBugCode：兼容仅有 id、或缺 code 的嵌套对象
+  const bugRef = resolveTaskBugReport(data);
+  form.bugReportId = bugRef.id;
+  form.bugReportLabel = bugRef.label;
   form.equipmentLabel = formatEquipmentLabel(equipment);
   form.maintDesc = data.maintDesc || '';
 

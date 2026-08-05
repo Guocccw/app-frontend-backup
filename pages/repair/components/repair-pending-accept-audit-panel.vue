@@ -4,6 +4,25 @@
       <view class="rpaa-content--value-left">
         <!-- 设备摘要 -->
         <view class="rpaa-summary">
+          <!-- 对齐待执行 / Imom disBugCode：有关联隐患时展示单号 -->
+          <view
+            v-if="form.bugReportId || form.bugReportLabel"
+            class="rpaa-field rpaa-field--summary"
+            :class="{ 'rpaa-field--link': form.bugReportId }"
+            :hover-class="form.bugReportId ? 'rpaa-field--hover' : ''"
+            :hover-stay-time="100"
+            @click="onOpenBugDetail"
+          >
+            <text class="rpaa-field-label">{{
+              $t('repair.repairTaskBugNo')
+            }}</text>
+            <text
+              class="rpaa-field-value"
+              :class="{ 'rpaa-field-value--link': form.bugReportId }"
+            >
+              {{ form.bugReportLabel || form.bugReportId }}
+            </text>
+          </view>
           <view class="rpaa-field rpaa-field--summary">
             <view class="rpaa-field-label-row">
               <text class="rpaa-required">*</text>
@@ -305,14 +324,117 @@
         </view>
       </view>
 
-      <!-- 仅待我处理且可验收时提示；needWf=0 只读不提示 -->
+      <!-- 待我处理：页内填写验收说明 / 图片 / 录音（对齐图2） -->
       <view
-        v-if="canShowAcceptAction"
-        class="rpaa-section rpaa-section--gap rpaa-section--hint"
+        v-if="showAcceptForm"
+        class="rpaa-section rpaa-section--gap"
       >
-        <text class="rpaa-accept-hint">{{
-          $t('repair.repairAcceptCheckHint')
-        }}</text>
+        <view class="rpaa-section-head rpaa-section-head--static rpaa-section-head--accept">
+          <view class="rpaa-section-title-wrap">
+            <view class="rpaa-section-bar" />
+            <text class="rpaa-section-title">{{
+              $t('repair.repairPendingAcceptSection')
+            }}</text>
+          </view>
+        </view>
+        <view class="rpaa-section-body rpaa-section-body--accept">
+          <view class="rpaa-accept-block">
+            <textarea
+              v-model="form.acceptDesc"
+              class="rpaa-accept-textarea"
+              :placeholder="$t('repair.repairPendingAcceptDescPh')"
+              placeholder-class="rpaa-accept-textarea-ph"
+              maxlength="200"
+              :show-confirm-bar="false"
+              :auto-height="false"
+            />
+
+            <view
+              v-if="(form.acceptImages || []).length"
+              class="rpaa-accept-images"
+            >
+              <view
+                v-for="(img, imgIdx) in form.acceptImages"
+                :key="imgIdx"
+                class="rpaa-image-wrap"
+              >
+                <image
+                  class="rpaa-image"
+                  :src="resolvePendingExecImageUrl(img)"
+                  mode="aspectFill"
+                  @click="onPreviewAcceptImage(imgIdx)"
+                />
+                <view
+                  class="rpaa-image-del"
+                  @click.stop="onRemoveAcceptImage(imgIdx)"
+                >
+                  <u-icon
+                    name="close"
+                    size="20rpx"
+                    :color="REPAIR_THEME.iconInverse"
+                  />
+                </view>
+              </view>
+            </view>
+
+            <view v-if="form.audioPath" class="rpaa-audio" @click="onAcceptAudioTap">
+              <view class="rpaa-audio-wave">
+                <view
+                  v-for="n in 5"
+                  :key="n"
+                  class="rpaa-audio-bar"
+                  :style="{ height: audioBarHeights[n - 1] }"
+                />
+              </view>
+              <text class="rpaa-audio-duration">{{
+                form.audioDuration || ''
+              }}</text>
+              <view class="rpaa-audio-del" @click.stop="onDeleteAcceptAudio">
+                <u-icon
+                  name="trash"
+                  size="28rpx"
+                  :color="REPAIR_THEME.iconSub"
+                />
+              </view>
+            </view>
+
+            <view class="rpaa-accept-media-actions">
+              <view
+                v-if="
+                  (form.acceptImages || []).length < PENDING_ACCEPT_MAX_IMAGE_COUNT
+                "
+                class="rpaa-accept-media-btn"
+                hover-class="rpaa-accept-media-btn--hover"
+                :hover-stay-time="100"
+                @click="onChooseAcceptImage"
+              >
+                <image
+                  class="rpaa-accept-media-btn-icon"
+                  src="/static/image/hidden-danger-manage/camera.png"
+                  mode="aspectFit"
+                />
+                <text class="rpaa-accept-media-btn-txt">{{
+                  $t('repair.repairPendingExecUploadPhoto')
+                }}</text>
+              </view>
+              <view
+                class="rpaa-accept-media-btn"
+                hover-class="rpaa-accept-media-btn--hover"
+                :hover-stay-time="100"
+                @click="onRecordAcceptVoice"
+              >
+                <image
+                  class="rpaa-accept-media-btn-icon"
+                  src="/static/image/hidden-danger-manage/voice.png"
+                  mode="aspectFit"
+                />
+                <text class="rpaa-accept-media-btn-txt">{{
+                  $t('common.voiceInputTitle')
+                }}</text>
+              </view>
+            </view>
+          </view>
+        </view>
       </view>
 
       <view class="rpaa-scroll-bottom" />
@@ -324,17 +446,19 @@
 
 <script setup>
 import { REPAIR_THEME } from '../utils/repair-theme.js';
-import { inject } from 'vue';
+import { computed, inject, unref } from 'vue';
 import RepairRiskControlEntry from './repair-risk-control-entry.vue';
 import RepairPendingAcceptAuditPopups from './repair-pending-accept-audit-popups.vue';
 import RepairCheckRecordList from './repair-check-record-list.vue';
+import { resolvePendingExecImageUrl } from '../utils/repair-pending-exec-attachment.js';
+import { PENDING_ACCEPT_MAX_IMAGE_COUNT } from '../utils/repair-pending-accept-constants.js';
+
+const acceptCtx = inject('pendingAcceptForm');
 
 const {
   form,
   riskList,
   checkRecordList,
-  canShowAcceptAction,
-  needWfFromRoute,
   audioBarHeights,
   isCompletionAudioPlaying,
   repairSectionExpanded,
@@ -351,7 +475,28 @@ const {
   onRiskControl,
   onCompletionAudioTap,
   onPreviewCompletionImage,
-} = inject('pendingAcceptForm');
+  onChooseAcceptImage,
+  onRecordAcceptVoice,
+  onAcceptAudioTap,
+  onDeleteAcceptAudio,
+  onRemoveAcceptImage,
+  onPreviewAcceptImage,
+} = acceptCtx;
+
+/**
+ * 未验收完成时展示验收说明录入区（对齐图2）。
+ * 已验收（YIYANSHOU）只读，改看验收记录列表。
+ */
+const showAcceptForm = computed(() => !unref(acceptCtx.isAcceptedReadonly));
+
+const onOpenBugDetail = () => {
+  if (!form.bugReportId) {
+    return;
+  }
+  uni.navigateTo({
+    url: `/pages/hidden-danger-manage/hidden-danger-information?id=${form.bugReportId}`,
+  });
+};
 </script>
 
 <style lang="scss" scoped>
@@ -455,6 +600,10 @@ const {
   border-top: none;
 }
 
+.rpaa-field--hover {
+  opacity: 0.92;
+}
+
 .rpaa-field--block {
   flex-direction: column;
   align-items: stretch;
@@ -504,6 +653,10 @@ const {
   text-align: left;
   line-height: 44rpx;
   width: 100%;
+}
+
+.rpaa-field-value--link {
+  color: $mainColor;
 }
 
 .rpaa-field-value--empty {
@@ -866,6 +1019,12 @@ const {
     }
 
     .rpaa-field-label-row {
+      width: $rpaa-label-width;
+      max-width: $rpaa-label-width;
+    }
+
+    // 隐患单号等无 label-row 的摘要行，与设备行同宽左对齐
+    .rpaa-field.rpaa-field--summary:not(.rpaa-field--block) > .rpaa-field-label {
       width: $rpaa-label-width;
       max-width: $rpaa-label-width;
     }

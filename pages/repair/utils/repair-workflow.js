@@ -160,17 +160,22 @@ export const fetchRepairTaskWorkflow = async ({ task, orgId }) => {
   if (!orgId) {
     return null;
   }
-  const res = await API.repair.getWorkflowInsByParams({
-    pageKey: REPAIR_PAGE_KEY,
-    procInsId: task?.wfInstanceId || null,
-    orgId,
-    taskId: task?.taskId || null,
-    creator: getRepairTaskCreatorId(task) || null,
-  });
-  if (res?.status === 'success' && res?.data) {
-    return res.data;
+  try {
+    const res = await API.repair.getWorkflowInsByParams({
+      pageKey: REPAIR_PAGE_KEY,
+      procInsId: task?.wfInstanceId || null,
+      orgId,
+      taskId: task?.taskId || null,
+      creator: getRepairTaskCreatorId(task) || null,
+    });
+    if (res?.status === 'success' && res?.data) {
+      return res.data;
+    }
+    return null;
+  } catch (error) {
+    console.error('[维修任务] 拉取工作流定义失败:', error);
+    return null;
   }
-  return null;
 };
 
 /**

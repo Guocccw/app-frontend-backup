@@ -67,6 +67,9 @@ export const isAccountInRepairAcceptAuditRows = (rows, accountId) => {
 /**
  * 拉取「维修验收人」审核配置，判断当前用户是否在验收人名单
  * 对齐归档 eqtrepaircheck.getAuditConfig
+ *
+ * 注意：验收页已按 Imom 停用该请求（mounted 中 getAuditConfig 已注释），
+ * 权限改走详情 baseAccountDTOList / 创建人 / 隐患发现人。保留实现备查。
  */
 export const fetchRepairAcceptAuditAuth = async (orgId, accountId) => {
   if (!orgId || !accountId) {

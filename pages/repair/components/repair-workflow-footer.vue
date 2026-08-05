@@ -1,25 +1,33 @@
 <template>
   <view v-if="visible" class="rwf-footer" :class="footerLayoutClass">
     <view
-      v-for="btn in workflowButtons"
-      :key="btn.id || btn.operateVal"
-      class="rwf-footer-btn"
-      :class="[
-        isPrimaryWorkflowButton(btn)
-          ? 'rwf-footer-btn--primary'
-          : 'rwf-footer-btn--ghost',
-        { 'rwf-footer-btn--full': isSingleFooterButton },
-      ]"
-      hover-class="rwf-footer-btn--active"
-      :hover-stay-time="100"
-      @click="handleWorkflowButtonTap(btn)"
+      v-for="(btn, btnIdx) in workflowButtons"
+      :key="btn.id || btn.operateVal || btnIdx"
+      class="rwf-footer-cell"
+      :class="{
+        'rwf-footer-cell--dual': isDualFooterButton,
+        'rwf-footer-cell--multi': isMultiFooterButton,
+      }"
     >
-      <text
-        class="rwf-footer-btn-txt"
-        :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }"
+      <view
+        class="rwf-footer-btn"
+        :class="[
+          isPrimaryWorkflowButton(btn)
+            ? 'rwf-footer-btn--primary'
+            : 'rwf-footer-btn--ghost',
+          { 'rwf-footer-btn--full': isSingleFooterButton },
+        ]"
+        hover-class="rwf-footer-btn--active"
+        :hover-stay-time="100"
+        @click="handleWorkflowButtonTap(btn)"
       >
-        {{ getWorkflowButtonLabel(btn) }}
-      </text>
+        <text
+          class="rwf-footer-btn-txt"
+          :class="{ 'rwf-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn) }"
+        >
+          {{ getWorkflowButtonLabel(btn) }}
+        </text>
+      </view>
     </view>
     <u-popup
       :show="rejectPopupShow"
@@ -124,6 +132,8 @@ const footerButtonCount = computed(() => props.workflowButtons?.length || 0);
 
 /** 底栏布局：1 个全宽放大；2 个各半宽放大；3+ 并排紧凑 */
 const isSingleFooterButton = computed(() => footerButtonCount.value === 1);
+const isDualFooterButton = computed(() => footerButtonCount.value === 2);
+const isMultiFooterButton = computed(() => footerButtonCount.value > 2);
 
 const footerLayoutClass = computed(() => {
   const count = footerButtonCount.value;
@@ -228,10 +238,10 @@ defineExpose({
   right: 0;
   bottom: 0;
   z-index: 100;
+  width: 100%;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16rpx;
   padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
   background-color: $appLightBgColor;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
@@ -241,6 +251,10 @@ defineExpose({
 .rwf-footer--single {
   display: block;
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
+
+  .rwf-footer-cell {
+    width: 100%;
+  }
 
   .rwf-footer-btn {
     width: 100%;
@@ -261,18 +275,56 @@ defineExpose({
   max-width: 100%;
 }
 
+.rwf-footer-cell {
+  box-sizing: border-box;
+}
+
+/* 双按钮：各占 50%（含内边距），中间自然留出 24rpx 间隔 */
+.rwf-footer-cell--dual {
+  width: 50%;
+  flex-grow: 0;
+  flex-shrink: 0;
+  min-width: 0;
+  padding-left: 12rpx;
+  padding-right: 12rpx;
+  box-sizing: border-box;
+}
+
+.rwf-footer-cell--dual:first-child {
+  padding-left: 0;
+}
+
+.rwf-footer-cell--dual:last-child {
+  padding-right: 0;
+}
+
+.rwf-footer-cell--multi {
+  flex: 1;
+  min-width: 0;
+  padding-left: 8rpx;
+  padding-right: 8rpx;
+}
+
+.rwf-footer-cell--multi:first-child {
+  padding-left: 0;
+}
+
+.rwf-footer-cell--multi:last-child {
+  padding-right: 0;
+}
+
 .rwf-footer--dual {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16rpx;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   box-shadow: 0 -4rpx 24rpx rgba(0, 0, 0, 0.06);
 
   .rwf-footer-btn {
-    flex: none;
     width: 100%;
-    min-width: 0;
     height: 88rpx;
     border-radius: 8rpx;
+    box-sizing: border-box;
   }
 
   .rwf-footer-btn--ghost {
@@ -291,9 +343,13 @@ defineExpose({
 }
 
 .rwf-footer--multi {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
   .rwf-footer-btn {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     height: 80rpx;
     border-radius: 8rpx;
   }
@@ -305,8 +361,7 @@ defineExpose({
 }
 
 .rwf-footer-btn {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   height: 88rpx;
   display: flex;
   align-items: center;
