@@ -108,37 +108,20 @@ const trainingScore = ref(0);
 
 // 计算属性：从 store 获取用户信息
 const userName = computed(() => userStore.userInfo?.personName || t('common.unknownUser'));
-const userRole = computed(() => userStore.userInfo?.jobName || '');
-
-const getCurrentAccountId = () => {
-  const userInfo = userStore.userInfo || {};
-  return (
-    userInfo.accountId ||
-    userInfo.userId ||
-    userInfo.id ||
-    userInfo.accountMainId ||
-    userInfo.mainAccountId ||
-    ''
-  );
-};
+const userRole = computed(() => userStore.userInfo?.roleNames?.join(',') || '');
 
 const loadTrainingScore = async () => {
-  const accountId = getCurrentAccountId();
+  const accountId = userStore.userInfo?.accountId || '';
   if (!accountId) {
     trainingScore.value = 0;
     return;
   }
 
   try {
-    // 总积分必须按当前登录账号查询，不能继续使用页面默认值或其他培训接口的局部积分。
-    const res = await API.account.getAccountMain(accountId);
-    if (res?.status !== 'success') throw new Error('get account main failed');
+    const res = await API.trainingRecords.getPoints(accountId);
+    if (res?.status !== 'success') throw new Error('get training points failed');
 
-    const accountData = res.data;
-    trainingScore.value =
-      typeof accountData === 'number'
-        ? accountData
-        : accountData?.totalPoints ?? accountData?.points ?? 0;
+    trainingScore.value = res.data.points;
   } catch (error) {
     console.error('[我的] 获取总积分失败:', error);
     trainingScore.value = 0;

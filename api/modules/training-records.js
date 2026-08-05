@@ -6,6 +6,10 @@ export const getArchivesOverView = async (viewType = 'all') =>
     `/leapower-learning/w/trainArchives/${viewType}/getArchivesOverView`
   );
 
+// 当前账号积分
+export const getPoints = async accountId =>
+  await GET(`/leapower-learning/w/trainArchives/${accountId}/getPoints`);
+
 // 培训统计（培训任务维度）
 export const findArchivesCourseTask = async (params = {}) => {
   const {
