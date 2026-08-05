@@ -1,10 +1,25 @@
 
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 
+export const SCAN_RUNNING_STATUS_LABEL_KEYS = {
+  RUN: 'mine.scanStatusRunning',
+  STOP: 'mine.scanStatusStopped',
+  UN_KNOW: 'mine.scanStatusUnknown',
+};
+
+export function normalizeRunningStatus(value) {
+  const text = String(value || '').trim().toUpperCase();
+  if (['RUN', 'RUNNING', '运行', '运行中'].includes(text)) return 'RUN';
+  if (['STOP', 'STOPPED', '停止', '停机'].includes(text)) return 'STOP';
+  return 'UN_KNOW';
+}
+
 export function useScanDevice() {
+  const { t } = useI18n();
   const loading = ref(false);
   const device = reactive({
     id: '',
@@ -21,8 +36,13 @@ export function useScanDevice() {
     return device.code ? `${device.code} ${device.name || ''}`.trim() : device.name;
   });
 
-  const runningStatusText = computed(() => (normalizeRunningStatus(device.status || device.raw?.status) === 'STOP' ? '停止' : '运行'));
-  const runningStatusClass = computed(() => (runningStatusText.value === '停止' ? 'stop' : 'run'));
+  const normalizedRunningStatus = computed(() => normalizeRunningStatus(device.status || device.raw?.status));
+  const runningStatusText = computed(() => t(SCAN_RUNNING_STATUS_LABEL_KEYS[normalizedRunningStatus.value]));
+  const runningStatusClass = computed(() => {
+    if (normalizedRunningStatus.value === 'STOP') return 'stop';
+    if (normalizedRunningStatus.value === 'UN_KNOW') return 'unknown';
+    return 'run';
+  });
 
   async function init(options = {}) {
     setFromOptions(options);
@@ -235,12 +255,6 @@ function resolveImageUrl(row) {
     'cover',
   ]);
   return no ? buildOssDownloadUrl(no) : '';
-}
-
-function normalizeRunningStatus(value) {
-  const text = String(value || '').toUpperCase();
-  if (text.includes('STOP') || text.includes('停')) return 'STOP';
-  return 'RUN';
 }
 
 export function unwrapData(res) {

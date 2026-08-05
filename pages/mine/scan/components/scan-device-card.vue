@@ -43,7 +43,11 @@ const props = defineProps({
 });
 
 const fallbackImage = '/static/image/mine/scan/default-device.png';
-const statusClassName = computed(() => (props.statusClass === 'stop' ? 'status-tag--stop' : 'status-tag--run'));
+const statusClassName = computed(() => {
+  if (props.statusClass === 'stop') return 'status-tag--stop';
+  if (props.statusClass === 'unknown') return 'status-tag--unknown';
+  return 'status-tag--run';
+});
 </script>
 
 <style lang="scss" scoped>
@@ -132,6 +136,11 @@ const statusClassName = computed(() => (props.statusClass === 'stop' ? 'status-t
 .status-tag--stop {
   color: #ff4d4f;
   background: rgba(255, 77, 79, 0.12);
+}
+
+.status-tag--unknown {
+  color: #8c8c8c;
+  background: rgba(140, 140, 140, 0.12);
 }
 
 .device-model {

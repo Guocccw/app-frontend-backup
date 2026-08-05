@@ -1,7 +1,7 @@
 <template>
   <view class="scan-result-page">
     <view class="device-card-wrap">
-      <custom-nav-bar title="扫一扫" bg-color="transparent" tint-color="#111111" :blur="false" />
+      <custom-nav-bar :title="t('mine.scanResultTitle')" bg-color="transparent" tint-color="#111111" :blur="false" />
       <scan-device-card class="result-device-card" :title="deviceTitle" :model="equipment.model"
         :image-url="equipment.imageUrl" :status-text="runningStatusText" :status-class="runningStatusClass" />
       <view class="quick-card">
@@ -22,7 +22,7 @@
 
     <scroll-view v-else class="page-scroll" scroll-y :show-scrollbar="false">
       <view class="content-wrap">
-        <scan-section-head title="设备信息" />
+        <scan-section-head :title="t('mine.scanResultDeviceInfo')" />
         <view class="info-card">
           <view v-for="item in infoRows" :key="item.key" class="info-row">
             <text class="info-label">{{ item.label }}</text>
@@ -31,7 +31,7 @@
           </view>
         </view>
 
-        <scan-section-head title="设备任务" />
+        <scan-section-head :title="t('mine.scanResultDeviceTasks')" />
         <view class="task-card">
           <view v-for="item in taskRows" :key="item.key" class="task-row" hover-class="task-row--hover"
             :hover-stay-time="100" @tap="openTask(item)">
@@ -55,14 +55,20 @@
 <script setup>
 
 import { computed, reactive, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 import ScanDeviceCard from './components/scan-device-card.vue';
 import ScanSectionHead from './components/scan-section-head.vue';
-import { buildScanDeviceQuery } from './utils/scan-device.js';
+import {
+  buildScanDeviceQuery,
+  normalizeRunningStatus,
+  SCAN_RUNNING_STATUS_LABEL_KEYS,
+} from './utils/scan-device.js';
 
 const userStore = userInfoStore();
+const { t } = useI18n();
 const SCAN_RESULT_PATROL_REFRESH_KEY = 'scanResultPatrolNeedRefresh';
 const SCAN_RESULT_MAINTENANCE_REFRESH_KEY = 'scanResultMaintenanceNeedRefresh';
 const loading = ref(true);
@@ -83,24 +89,31 @@ const equipment = reactive({
 });
 
 const QUICK_ACTIONS = [
-  { key: 'inspection', label: '快速巡检', icon: '/static/image/mine/scan/quick-inspection.png', url: '/pages/mine/scan/quick-inspection' },
-  { key: 'maintenance', label: '快速保养', icon: '/static/image/mine/scan/quick-maintenance.png', url: '/pages/mine/scan/quick-maintenance' },
-  { key: 'repair', label: '快速报修', icon: '/static/image/mine/scan/quick-repair.png', url: '/pages/mine/scan/quick-repair' },
+  { key: 'inspection', labelKey: 'mine.quickInspection', icon: '/static/image/mine/scan/quick-inspection.png', url: '/pages/mine/scan/quick-inspection' },
+  { key: 'maintenance', labelKey: 'mine.quickMaintenance', icon: '/static/image/mine/scan/quick-maintenance.png', url: '/pages/mine/scan/quick-maintenance' },
+  { key: 'repair', labelKey: 'mine.quickRepair', icon: '/static/image/mine/scan/quick-repair.png', url: '/pages/mine/scan/quick-repair' },
 ];
 
-const quickActions = computed(() => QUICK_ACTIONS.filter(canShowQuickAction));
+const quickActions = computed(() => QUICK_ACTIONS
+  .filter(canShowQuickAction)
+  .map(item => ({ ...item, label: t(item.labelKey) })));
 
 const deviceTitle = computed(() => {
   if (!equipment.code && !equipment.name) return '--';
   return equipment.code ? `${equipment.code} ${equipment.name || ''}`.trim() : equipment.name;
 });
 
-const runningStatusText = computed(() => {
-  const status = normalizeRunningStatus(runningStatus.value || equipment.raw?.runningStatusEnum || equipment.raw?.status);
-  return status === 'STOP' ? '停止' : '运行';
-});
+const normalizedRunningStatus = computed(() =>
+  normalizeRunningStatus(runningStatus.value || equipment.raw?.runningStatusEnum || equipment.raw?.status)
+);
 
-const runningStatusClass = computed(() => (runningStatusText.value === '停止' ? 'stop' : 'run'));
+const runningStatusText = computed(() => t(SCAN_RUNNING_STATUS_LABEL_KEYS[normalizedRunningStatus.value]));
+
+const runningStatusClass = computed(() => {
+  if (normalizedRunningStatus.value === 'STOP') return 'stop';
+  if (normalizedRunningStatus.value === 'UN_KNOW') return 'unknown';
+  return 'run';
+});
 
 const infoRows = computed(() => {
   const patrolData = stas.value.patrolData || {};
@@ -110,25 +123,25 @@ const infoRows = computed(() => {
   return [
     {
       key: 'patrol',
-      label: '最近巡检',
+      label: t('mine.scanRecentInspection'),
       person: patrolData.lastActualPatrolMan || '',
       time: formatDateTime(patrolData.lastPatrolTime),
     },
     {
       key: 'maint',
-      label: '最近保养',
+      label: t('mine.scanRecentMaintenance'),
       person: readByPath(taskMap, 'lastMaintTaskExecutorAccount.personName') || '',
       time: formatDateTime(taskMap.lastMaintTaskEndDate),
     },
     {
       key: 'bug',
-      label: '最近隐患',
+      label: t('mine.scanRecentHazard'),
       person: readByPath(bugMap, 'finderAccount.personName') || '',
       time: formatDateTime(bugMap.lastFindDate),
     },
     {
       key: 'repair',
-      label: '最近维修',
+      label: t('mine.scanRecentRepair'),
       person: readByPath(taskMap, 'lastInspectTaskExecutorAccount.personName') || '',
       time: formatDateTime(taskMap.lastInspectTaskEndDate),
     },
@@ -136,15 +149,15 @@ const infoRows = computed(() => {
 });
 
 const taskRows = computed(() => [
-  { key: 'inspection', label: '巡检任务', count: toNumber(pickFirst(pendingNums.value, ['inspectTaskNum', 'patrolTaskNum', 'inspectionTaskNum'])), url: '/pages/stat-analysis/inspection-list' },
-  { key: 'maintenance', label: '保养任务', count: toNumber(pickFirst(pendingNums.value, ['maintTaskNum', 'maintenanceTaskNum'])), url: '/pages/maintenance/maintenance' },
-  { key: 'repair', label: '维修任务', count: toNumber(pickFirst(pendingNums.value, ['repairTaskNum'])), url: '/pages/repair/repair' },
+  { key: 'inspection', label: t('mine.scanInspectionTasks'), count: toNumber(pickFirst(pendingNums.value, ['inspectTaskNum', 'patrolTaskNum', 'inspectionTaskNum'])), url: '/pages/stat-analysis/inspection-list' },
+  { key: 'maintenance', label: t('mine.scanMaintenanceTasks'), count: toNumber(pickFirst(pendingNums.value, ['maintTaskNum', 'maintenanceTaskNum'])), url: '/pages/maintenance/maintenance' },
+  { key: 'repair', label: t('mine.scanRepairTasks'), count: toNumber(pickFirst(pendingNums.value, ['repairTaskNum'])), url: '/pages/repair/repair' },
 ]);
 
 onLoad(options => {
   const code = decodeURIComponent(options?.code || '').trim();
   if (!code) {
-    toastAndBack('扫码内容为空');
+    toastAndBack(t('mine.scanCodeEmpty'));
     return;
   }
   loadByCode(code);
@@ -167,7 +180,7 @@ async function loadByCode(code) {
     const data = unwrapData(res);
     const row = Array.isArray(data) ? data[0] : data;
     if (!row || typeof row !== 'object' || !pickFirst(row, ['id', 'equipmentId', 'eqtId'])) {
-      toastAndBack('未查询到设备');
+      toastAndBack(t('mine.scanDeviceNotFound'));
       return;
     }
     setEquipment(row);
@@ -175,7 +188,7 @@ async function loadByCode(code) {
     createScanRecord();
   } catch (error) {
     console.error('[扫一扫] 查询设备失败:', error);
-    toastAndBack(error?.message || error?.msg || '设备查询失败');
+    toastAndBack(error?.message || error?.msg || t('mine.scanDeviceLoadFail'));
   } finally {
     loading.value = false;
   }
@@ -322,19 +335,19 @@ function resetData() {
 
 function openQuickAction(item) {
   if (!canShowQuickAction(item)) {
-    showNoticeModal({ title: '暂无操作权限', icon: 'none' });
+    showNoticeModal({ title: t('mine.scanNoPermission'), icon: 'none' });
     return;
   }
-  const query = buildScanDeviceQuery(equipment, currentCode.value, runningStatusText.value);
+  const query = buildScanDeviceQuery(equipment, currentCode.value, normalizedRunningStatus.value);
   uni.navigateTo({
     url: query ? `${item.url}?${query}` : item.url,
-    fail: () => showNoticeModal({ title: '页面打开失败', icon: 'none' }),
+    fail: () => showNoticeModal({ title: t('mine.scanPageOpenFail'), icon: 'none' }),
   });
 }
 
 function openTask(item) {
   if (item.key === 'inspection' && item.count <= 0) {
-    showNoticeModal({ title: '没有可执行的巡检任务！', icon: 'none' });
+    showNoticeModal({ title: t('mine.noExecutableInspectionTask'), icon: 'none' });
     return;
   }
   const keyword = encodeURIComponent(equipment.code || currentCode.value);
@@ -343,7 +356,7 @@ function openTask(item) {
     : `${item.url}?keyword=${keyword}`;
   uni.navigateTo({
     url,
-    fail: () => showNoticeModal({ title: '页面打开失败', icon: 'none' }),
+    fail: () => showNoticeModal({ title: t('mine.scanPageOpenFail'), icon: 'none' }),
   });
 }
 
@@ -453,12 +466,6 @@ function resolveImageUrl(row) {
     'cover',
   ]);
   return no ? buildOssDownloadUrl(no) : '';
-}
-
-function normalizeRunningStatus(value) {
-  const text = String(value || '').toUpperCase();
-  if (text.includes('STOP') || text.includes('停')) return 'STOP';
-  return 'RUN';
 }
 
 function formatDateTime(value) {
