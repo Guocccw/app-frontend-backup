@@ -68,6 +68,7 @@ const {
   setChartRef,
   loadChartData,
   openQueryPage,
+  handleQueryPageShow,
   decodeParam,
   readStoragePayload,
   clearStoragePayload,
@@ -100,6 +101,10 @@ onLoad(options => {
 onReady(() => {
   hasReady.value = true;
   loadChartData();
+});
+
+onShow(() => {
+  handleQueryPageShow();
 });
 </script>
 

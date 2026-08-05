@@ -16,6 +16,7 @@ export function useProductionPanelDetail() {
   const { t } = useI18n();
   const userStore = userInfoStore();
   const chartRefs = new Map();
+  let queryRequestId = 0;
 
   // ── 页面状态 ──
   const pageLoading = ref(false);
@@ -27,6 +28,7 @@ export function useProductionPanelDetail() {
   const activeGran = ref('DAY');
   const startDate = ref(createDefaultStartDate());
   const endDate = ref(createDefaultEndDate());
+  const pendingQueryStateKey = ref('');
 
   // ── 派生状态 ──
   const pageTitle = computed(() => {
@@ -128,6 +130,24 @@ export function useProductionPanelDetail() {
     if (!key) return;
     try {
       uni.removeStorageSync(key);
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function readQueryResult(key) {
+    if (!key) return null;
+    try {
+      return uni.getStorageSync(`${key}:result`) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearQueryResult(key) {
+    if (!key) return;
+    try {
+      uni.removeStorageSync(`${key}:result`);
     } catch (e) {
       // ignore
     }
@@ -247,6 +267,25 @@ export function useProductionPanelDetail() {
     return [card];
   }
 
+  function normalizeCountValueItems(item) {
+    const rows = Array.isArray(item?.displayList) ? item.displayList : [];
+    return rows
+      .map((row, index) => {
+        const firstValue = Array.isArray(row.values) ? row.values[0] : null;
+        const currentValue = Array.isArray(firstValue) ? firstValue[0] : null;
+        const title = String(row.name || '').trim();
+        return {
+          key: String(row.id || index),
+          title,
+          unit: row.unit?.name || '',
+          valueText: formatNumberText(currentValue),
+          chartType: row.chartType || 'line',
+          color: row.chartColor || defaultSeriesColor(index),
+        };
+      })
+      .filter(item => item.title);
+  }
+
   function normalizeCard(item) {
     const seriesRows = getCardSeriesRows(item).map(row => ({
       ...row,
@@ -276,8 +315,22 @@ export function useProductionPanelDetail() {
       latestText: formatNumberText(latestValue),
       maxText: formatNumberText(maxValue),
       minText: formatNumberText(minValue),
+      kpiItems: [],
       hasData: timestamps.length > 0 && seriesRows.some(row => row.points.length > 0),
     };
+  }
+
+  function applyCountValueRows(rows, requestId) {
+    if (requestId !== queryRequestId) return;
+    const countRowsByCardId = new Map(
+      rows
+        .filter(row => row?.id !== undefined && row?.id !== null)
+        .map(row => [String(row.id), row])
+    );
+    chartCards.value = chartCards.value.map(card => ({
+      ...card,
+      kpiItems: normalizeCountValueItems(countRowsByCardId.get(card.key)),
+    }));
   }
 
   function getLatestValue(seriesRows) {
@@ -449,27 +502,38 @@ export function useProductionPanelDetail() {
       return;
     }
 
+    const requestId = ++queryRequestId;
+    const queryParams = {
+      menuCode: menuCode.value,
+      startDate: start,
+      endDate: end,
+      gran: activeGran.value,
+      orgId: resolvedOrgId,
+    };
+
     pageLoading.value = true;
     errorMessage.value = '';
     chartCards.value = [];
     try {
-      const res = normalizeResponse(
-        await uni.$API.production.getKanbanConfigsByMenu({
-          menuCode: menuCode.value,
-          startDate: start,
-          endDate: end,
-          gran: activeGran.value,
-          orgId: resolvedOrgId,
-        })
-      );
-      const rows = extractRows(res);
+      const [menuResult, countResult] = await Promise.all([
+        uni.$API.production.getKanbanConfigsByMenu(queryParams),
+        uni.$API.production.getKanbanCountValue(queryParams).catch(error => {
+          console.warn('加载生产看板当前值失败:', error);
+          return null;
+        }),
+      ]);
+      if (requestId !== queryRequestId) return;
+
+      const rows = extractRows(normalizeResponse(menuResult));
       chartCards.value = rows
         .slice()
         .sort((a, b) => Number(a?.sortOrder ?? 0) - Number(b?.sortOrder ?? 0))
         .map(normalizeCard)
         .filter(card => card.hasData || card.seriesRows.length > 0);
+      applyCountValueRows(extractRows(normalizeResponse(countResult)), requestId);
       renderCharts();
     } catch (error) {
+      if (requestId !== queryRequestId) return;
       console.warn('加载生产看板详情失败:', error);
       errorMessage.value = error?.message || error?.msg || t('system.productionPanelLoadChartFail');
       showNoticeModal({
@@ -478,7 +542,9 @@ export function useProductionPanelDetail() {
         duration: 3000,
       });
     } finally {
-      pageLoading.value = false;
+      if (requestId === queryRequestId) {
+        pageLoading.value = false;
+      }
     }
   }
 
@@ -505,6 +571,15 @@ export function useProductionPanelDetail() {
     loadChartData();
   }
 
+  function handleQueryPageShow() {
+    const stateKey = pendingQueryStateKey.value;
+    const payload = readQueryResult(stateKey);
+    if (!payload) return;
+    clearQueryResult(stateKey);
+    pendingQueryStateKey.value = '';
+    applyQueryResult(payload);
+  }
+
   // 跳转到查询条件页，通过 storage 传参，eventChannel 回收结果
   function openQueryPage() {
     const payload = {
@@ -514,11 +589,14 @@ export function useProductionPanelDetail() {
       endDate: endDate.value.getTime(),
     };
     const stateKey = `production-panel-query-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    pendingQueryStateKey.value = stateKey;
     uni.setStorageSync(stateKey, payload);
     uni.navigateTo({
       url: `/pages/production/production-panel-query?stateKey=${stateKey}`,
       success: res => {
         res.eventChannel.on('confirm', next => {
+          clearQueryResult(stateKey);
+          pendingQueryStateKey.value = '';
           applyQueryResult(next);
         });
       },
@@ -552,6 +630,7 @@ export function useProductionPanelDetail() {
     loadChartData,
     renderCharts,
     openQueryPage,
+    handleQueryPageShow,
 
     // 生命周期辅助
     decodeParam,

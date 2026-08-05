@@ -7,7 +7,17 @@
           {{ card.seriesNames.join(' / ') || t('system.productionPanelSingleSeries') }}
         </text>
       </view>
-      <text class="chart-head__badge">{{ card.chartTypeLabel }}</text>
+    </view>
+
+    <view v-if="card.kpiItems.length" class="kpi-list">
+      <view v-for="item in card.kpiItems" :key="item.key" class="kpi-item">
+        <view class="kpi-item__label">
+          <view class="kpi-item__color" :style="{ backgroundColor: item.color }"></view>
+          <text>{{ item.title }}</text>
+          <text v-if="item.unit">（{{ item.unit }}）</text>
+        </view>
+        <text class="kpi-item__value">{{ item.valueText }}</text>
+      </view>
     </view>
 
     <view class="chart-summary">
@@ -102,14 +112,42 @@ defineExpose({ initChart });
   line-height: 18px;
 }
 
-.chart-head__badge {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: #f0f5ff;
-  color: #1778fd;
+.kpi-list {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.kpi-item {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kpi-item__label {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  color: #667085;
   font-size: 12px;
   line-height: 18px;
+}
+
+.kpi-item__color {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
   flex-shrink: 0;
+}
+
+.kpi-item__value {
+  color: #121e34;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
 }
 
 .chart-summary {
