@@ -35,6 +35,7 @@
   "repair.repairEmptyList": "No repair records",
   "repair.repairFilterAll": "All",
   "repair.repairFilterStatus": "Status",
+  "repair.repairFilterStatusNew": "New",
   "repair.repairFilterTitle": "Filter",
   "repair.repairFlowLoadFail": "Failed to load process record",
   "repair.repairFlowSourceBugReport": "Equipment Hazard",

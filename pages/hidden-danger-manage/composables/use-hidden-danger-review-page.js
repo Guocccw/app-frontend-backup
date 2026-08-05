@@ -7,14 +7,10 @@ import {
   actWorkflowButton,
   applyAuditFormToReport,
   buildGoBackParams,
-  canCreatorWithdrawBugReport,
-  canNonCreatorGoBackBugReport,
   fetchBugReportWorkflow,
   getWorkflowButtons,
   isBugReportCreator,
   isPrimaryWorkflowButton,
-  isRejectWorkflowButton,
-  isWithdrawWorkflowButton,
   shouldOfferImmediateDispatchAfterAudit,
   toastBugReportRequestError,
   validateAuditPayload,
@@ -53,41 +49,19 @@ export function useHiddenDangerReviewPage() {
   const transferDefaultUser = ref([]);
   const isSubmitting = ref(false);
 
-  const showWithdrawBtn = computed(() =>
-    canCreatorWithdrawBugReport(rawReportData.value, userInfo.value)
-  );
-
-  /** 仅当前有办理工作流按钮时展示退回（避免非审核人误显退回） */
-  const showGoBackBtn = computed(
-    () =>
-      canNonCreatorGoBackBugReport(rawReportData.value, userInfo.value) &&
-      getWorkflowButtons(workFlowDef.value).length > 0
-  );
-
+  // 底部按钮完全来自 operateInfoList（对齐 Imom verify），不前端自建撤回/退回
   const workflowButtons = computed(() => {
     if (!needWorkflow.value) {
       return [];
     }
-    let buttons = getWorkflowButtons(workFlowDef.value);
-    if (showWithdrawBtn.value) {
-      buttons = buttons.filter(btn => !isWithdrawWorkflowButton(btn));
-    }
-    if (showGoBackBtn.value) {
-      buttons = buttons.filter(btn => !isRejectWorkflowButton(btn));
-    }
-    return buttons;
+    return getWorkflowButtons(workFlowDef.value);
   });
 
   const isAuditEditable = computed(() => workflowButtons.value.length > 0);
 
   const formApi = useHiddenDangerReviewForm(isAuditEditable);
 
-  const showFooter = computed(
-    () =>
-      showWithdrawBtn.value ||
-      showGoBackBtn.value ||
-      workflowButtons.value.length > 0
-  );
+  const showFooter = computed(() => workflowButtons.value.length > 0);
 
   const rejectPopupTitle = computed(() => {
     if (isGoBackAction.value) {
@@ -515,8 +489,6 @@ export function useHiddenDangerReviewPage() {
     activeTabKey,
     recordId,
     showFooter,
-    showWithdrawBtn,
-    showGoBackBtn,
     workflowButtons,
     rejectPopupShow,
     rejectComment,
@@ -526,8 +498,6 @@ export function useHiddenDangerReviewPage() {
     transferDefaultUser,
     isPrimaryWorkflowButton,
     onTabChange,
-    onWithdraw,
-    onGoBack,
     onWorkflowAction,
     onCloseRejectPopup,
     onConfirmReject,

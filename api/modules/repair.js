@@ -37,7 +37,7 @@ export const getRepairTasks = async (data = {}) => {
  * 对齐旧版 eqtrepairmain.onListLoadTask（dao.getTasks），维修列表主查询用此接口
  */
 export const getTasks = async (data = {}) => {
-  return POST('/imom-business-equipment/w/tasks', data);
+  return POST('/imom-business-equipment/w/tasks/searchForApp', data);
 };
 
 /** 统计维修工作流各 Tab 数量 */

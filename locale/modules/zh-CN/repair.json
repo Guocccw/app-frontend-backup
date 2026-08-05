@@ -35,6 +35,7 @@
   "repair.repairEmptyList": "暂无维修记录",
   "repair.repairFilterAll": "综合",
   "repair.repairFilterStatus": "状态",
+  "repair.repairFilterStatusNew": "新建",
   "repair.repairFilterTitle": "筛选",
   "repair.repairFlowLoadFail": "加载流程记录失败",
   "repair.repairFlowSourceBugReport": "设备隐患",

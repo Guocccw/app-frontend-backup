@@ -28,9 +28,13 @@ export const REPAIR_STATUS_TAG_CLASS = {
   YIYANSHOU: 'rp-tag--accepted',
 };
 
+/**
+ * 筛选面板状态项：文案对齐 Imom eqtrepair/statusfilter（新建/待执行/已执行/已验收）
+ * 列表卡片 XINJIAN 仍用「待派工」（Constance.设备任务状态.name）
+ */
 export const STATUS_OPTIONS = [
   { value: 'all', label: $t('repair.repairFilterAll') },
-  { value: 'XINJIAN', label: $t('repair.repairStatusDispatch') },
+  { value: 'XINJIAN', label: $t('repair.repairFilterStatusNew') },
   { value: 'DAIZHIXING', label: $t('repair.repairStatusPendingExec') },
   { value: 'YIZHIXING', label: $t('repair.repairStatusExecuted') },
   { value: 'YIYANSHOU', label: $t('repair.repairStatusAccepted') },

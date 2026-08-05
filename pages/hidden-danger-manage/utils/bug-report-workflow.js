@@ -381,24 +381,31 @@ export const getSubmitReportWorkflowButton = workFlowDef => {
 };
 
 /**
- * 登记页保存草稿后的主按钮文案：统一「提交上报」
- * （发起节点后端可能返回 Initiate/发起，勿再映射为「保存」，避免与草稿保存混淆）
+ * 登记页是否展示「保存」：对齐 Imom addrecord.showSaveBtn
+ * 无 id，或已有 id 但尚未产生 wfInstanceId → 保存；否则展示 operateInfoList
  */
-export const getSubmitReportButtonLabel = btn => {
-  if (!btn) {
-    return '';
+export const shouldShowBugReportSave = (recordId, wfInstanceId) => {
+  if (!recordId) {
+    return true;
   }
-  return $t('ehs.addSubmitReport');
+  return wfInstanceId == null || wfInstanceId === '';
 };
 
-/** 登记页是否展示「保存」：无发起类工作流按钮时可保存草稿 */
-export const shouldShowBugReportSave = workFlowDef => {
-  return !getSubmitReportWorkflowButton(workFlowDef);
-};
-
-/** 登记页是否展示「删除 + 提交上报」：已保存且存在发起类工作流按钮 */
-export const shouldShowBugReportSubmit = (workFlowDef, recordId) => {
-  return !!recordId && !!getSubmitReportWorkflowButton(workFlowDef);
+/**
+ * 对齐 Imom afterWorkflow：保存后若仅一个发起按钮则自动提交
+ */
+export const getAutoFaqiWorkflowButton = workFlowDef => {
+  const buttons = getWorkflowButtons(workFlowDef);
+  if (buttons.length !== 1) {
+    return null;
+  }
+  const val = String(buttons[0]?.operateVal || '')
+    .trim()
+    .toLowerCase();
+  if (val === 'faqi') {
+    return buttons[0];
+  }
+  return null;
 };
 
 /**

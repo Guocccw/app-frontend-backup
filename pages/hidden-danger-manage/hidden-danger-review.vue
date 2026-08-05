@@ -28,11 +28,7 @@
 
     <hidden-danger-review-footer
       v-if="showFooter"
-      :show-withdraw-btn="showWithdrawBtn"
-      :show-go-back-btn="showGoBackBtn"
       :workflow-buttons="workflowButtons"
-      @withdraw="onWithdraw"
-      @go-back="onGoBack"
       @workflow-action="onWorkflowAction"
     />
 
@@ -107,8 +103,6 @@ const {
   activeTabKey,
   recordId,
   showFooter,
-  showWithdrawBtn,
-  showGoBackBtn,
   workflowButtons,
   rejectPopupShow,
   rejectComment,
@@ -117,8 +111,6 @@ const {
   transferPickerShow,
   transferDefaultUser,
   onTabChange,
-  onWithdraw,
-  onGoBack,
   onWorkflowAction,
   onCloseRejectPopup,
   onConfirmReject,

@@ -11,13 +11,10 @@
 
     <add-hidden-danger-footer
       :show-save-btn="showSaveBtn"
-      :show-submit-delete="showSubmitDelete"
-      :has-equipment-selected="hasEquipmentSelected"
+      :workflow-buttons="workflowButtons"
       :is-submitting="isSubmitting"
-      :submit-button-label="submitReportButtonLabel"
       @save="onSave"
-      @delete="onDelete"
-      @submit="onSubmitReport"
+      @workflow-action="onWorkflowAction"
     />
 
     <add-hidden-danger-popups />
@@ -39,15 +36,12 @@ provide('addHiddenDangerForm', pageApi.formApi);
 const {
   isSubmitting,
   showSaveBtn,
-  showSubmitDelete,
-  submitReportButtonLabel,
-  hasEquipmentSelected,
+  workflowButtons,
   initAddHiddenDangerPage,
   refreshAddHiddenDangerPage,
   destroyAddHiddenDangerPage,
   onSave,
-  onSubmitReport,
-  onDelete,
+  onWorkflowAction,
 } = pageApi;
 
 addHiddenDangerPageApi.initAddHiddenDangerPage = initAddHiddenDangerPage;

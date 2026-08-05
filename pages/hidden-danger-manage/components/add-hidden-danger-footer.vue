@@ -1,5 +1,6 @@
 <template>
   <view class="hda-footer">
+    <!-- 对齐 Imom bugAddRecord：无 wfInstanceId 时「保存」；有流程实例时按 operateInfoList 展示 -->
     <view
       v-if="showSaveBtn"
       class="hda-footer-btn hda-footer-btn--primary hda-footer-btn--full"
@@ -12,42 +13,39 @@
     >
       <text class="hda-footer-btn-txt">{{ $t('common.save') }}</text>
     </view>
-    <template v-else-if="showSubmitDelete">
+    <template v-else>
       <view
-        class="hda-footer-btn hda-footer-btn--ghost"
-        hover-class="hda-footer-btn--active"
-        :hover-stay-time="100"
-        @click="$emit('delete')"
-      >
-        <text class="hda-footer-btn-txt hda-footer-btn-txt--ghost">{{
-          $t('common.delete')
-        }}</text>
-      </view>
-      <view
+        v-for="btn in workflowButtons"
+        :key="btn.id || btn.operateVal"
         class="hda-footer-btn hda-footer-btn--primary"
-        :class="{ 'hda-footer-btn--disabled': isSubmitting }"
+        :class="{
+          'hda-footer-btn--full': workflowButtons.length === 1,
+          'hda-footer-btn--disabled': isSubmitting,
+        }"
         :hover-class="!isSubmitting ? 'hda-footer-btn--active' : ''"
         :hover-stay-time="100"
-        @click="$emit('submit')"
+        @click="$emit('workflow-action', btn)"
       >
-        <text class="hda-footer-btn-txt">{{
-          submitButtonLabel || $t('ehs.addSubmitReport')
-        }}</text>
+        <text class="hda-footer-btn-txt">{{ getButtonLabel(btn) }}</text>
       </view>
     </template>
   </view>
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n';
+import { resolveWorkflowButtonLabel } from '../utils/bug-report-workflow.js';
+
 defineProps({
   showSaveBtn: { type: Boolean, default: false },
-  showSubmitDelete: { type: Boolean, default: false },
-  hasEquipmentSelected: { type: Boolean, default: false },
+  workflowButtons: { type: Array, default: () => [] },
   isSubmitting: { type: Boolean, default: false },
-  submitButtonLabel: { type: String, default: '' },
 });
 
-defineEmits(['save', 'delete', 'submit']);
+defineEmits(['save', 'workflow-action']);
+
+const { t } = useI18n();
+const getButtonLabel = btn => resolveWorkflowButtonLabel(btn, t);
 </script>
 
 <style lang="scss" scoped>

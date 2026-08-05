@@ -7,11 +7,10 @@ import { parseBugReportAttachments } from '../utils/bug-report-attachment.js';
 import {
   actWorkflowButton,
   fetchBugReportWorkflow,
+  getAutoFaqiWorkflowButton,
   getCurrentAccountId,
-  getSubmitReportButtonLabel,
-  getSubmitReportWorkflowButton,
+  getWorkflowButtons,
   shouldShowBugReportSave,
-  shouldShowBugReportSubmit,
   toastBugReportRequestError,
 } from '../utils/bug-report-workflow.js';
 import { HIDDEN_DANGER_LIST_REFRESH_KEY } from '../utils/add-hidden-danger-constants.js';
@@ -23,7 +22,7 @@ import {
 } from '../utils/add-hidden-danger-form.js';
 import { useAddHiddenDangerForm } from './use-add-hidden-danger-form.js';
 
-/** 隐患登记页：详情加载、工作流、保存/提交/删除，并组合表单 composable */
+/** 隐患登记页：详情加载、工作流、保存/提交，并组合表单 composable */
 export function useAddHiddenDangerPage() {
   const { t } = useI18n();
   const userStore = userInfoStore();
@@ -42,21 +41,21 @@ export function useAddHiddenDangerPage() {
   const attachmentPackageId = ref(null);
   const detailItem = ref({});
 
-  const submitWorkflowButton = computed(() =>
-    getSubmitReportWorkflowButton(workFlowDef.value)
-  );
-
-  const submitReportButtonLabel = computed(() =>
-    getSubmitReportButtonLabel(submitWorkflowButton.value)
-  );
-
+  // 对齐 Imom showSaveBtn：无流程实例前只显示「保存」
   const showSaveBtn = computed(() =>
-    shouldShowBugReportSave(workFlowDef.value)
+    shouldShowBugReportSave(
+      recordId.value || detailItem.value?.id,
+      detailItem.value?.wfInstanceId
+    )
   );
 
-  const showSubmitDelete = computed(() =>
-    shouldShowBugReportSubmit(workFlowDef.value, recordId.value)
-  );
+  // 有 wfInstanceId 后：底部完全由 operateInfoList 决定（operateName 原样展示）
+  const workflowButtons = computed(() => {
+    if (showSaveBtn.value) {
+      return [];
+    }
+    return getWorkflowButtons(workFlowDef.value);
+  });
 
   const buildWorkflowReport = () => {
     if (detailItem.value?.id || recordId.value) {
@@ -216,6 +215,14 @@ export function useAddHiddenDangerPage() {
         : await API.hiddenDanger.createBugReport(params);
       if (res.status === 'success') {
         await applySaveSuccess(res.data);
+        // 对齐 Imom afterWorkflow：保存后若仅有发起按钮则自动提交流程
+        const autoFaqiBtn = getAutoFaqiWorkflowButton(workFlowDef.value);
+        if (autoFaqiBtn) {
+          uni.hideLoading();
+          isSubmitting.value = false;
+          await onWorkflowAction(autoFaqiBtn);
+          return;
+        }
         showNoticeModal({ title: t('common.saveSuccess'), icon: 'success' });
       } else {
         showNoticeModal({
@@ -233,11 +240,11 @@ export function useAddHiddenDangerPage() {
     }
   };
 
-  const onSubmitReport = async () => {
+  /** 对齐 Imom clickSubmit(btn)：点击 operateInfoList 中的按钮 */
+  const onWorkflowAction = async button => {
     if (isSubmitting.value) {
       return;
     }
-    const button = submitWorkflowButton.value;
     if (!button) {
       showNoticeModal({
         title: t('ehs.addCannotSubmitNow'),
@@ -314,8 +321,7 @@ export function useAddHiddenDangerPage() {
         });
       } else {
         showNoticeModal({
-          title:
-            wfRes?.message || t('ehs.addWorkflowSubmitFailed'),
+          title: wfRes?.message || t('ehs.addWorkflowSubmitFailed'),
           icon: 'none',
         });
       }
@@ -327,70 +333,6 @@ export function useAddHiddenDangerPage() {
       uni.hideLoading();
       isSubmitting.value = false;
     }
-  };
-
-  const onDelete = () => {
-    uni.showModal({
-      title: t('common.tip'),
-      content: t('ehs.addConfirmDeleteDraft'),
-      confirmColor: '#006fff',
-      success: async res => {
-        if (!res.confirm) {
-          return;
-        }
-        if (recordId.value) {
-          uni.showLoading({
-            title: t('common.deleting'),
-            mask: true,
-          });
-          try {
-            const deleteRes = await API.hiddenDanger.deleteReport({
-              id: recordId.value,
-            });
-            if (deleteRes?.status !== 'success') {
-              showNoticeModal({
-                title:
-                  deleteRes?.message || t('common.deleteFail'),
-                icon: 'none',
-              });
-              return;
-            }
-            showNoticeModal({
-              title: t('common.deleteSuccess'),
-              icon: 'success',
-            });
-            resetPageState();
-            uni.setStorageSync(HIDDEN_DANGER_LIST_REFRESH_KEY, true);
-            uni.navigateBack({
-              fail: () => {
-                showNoticeModal({
-                  title: t('ehs.addDeleted'),
-                  icon: 'none',
-                });
-              },
-            });
-          } catch (err) {
-            console.error('[add-hidden-danger] delete failed', err);
-            showNoticeModal({
-              title: t('common.deleteFail'),
-              icon: 'none',
-            });
-          } finally {
-            uni.hideLoading();
-          }
-          return;
-        }
-        resetPageState();
-        uni.navigateBack({
-          fail: () => {
-            showNoticeModal({
-              title: t('ehs.addCleared'),
-              icon: 'none',
-            });
-          },
-        });
-      },
-    });
   };
 
   const initAddHiddenDangerPage = options => {
@@ -412,15 +354,12 @@ export function useAddHiddenDangerPage() {
     formApi,
     isSubmitting,
     showSaveBtn,
-    showSubmitDelete,
-    submitWorkflowButton,
-    submitReportButtonLabel,
+    workflowButtons,
     hasEquipmentSelected: formApi.hasEquipmentSelected,
     initAddHiddenDangerPage,
     refreshAddHiddenDangerPage,
     destroyAddHiddenDangerPage,
     onSave,
-    onSubmitReport,
-    onDelete,
+    onWorkflowAction,
   };
 }
