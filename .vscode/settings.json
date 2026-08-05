@@ -9,9 +9,6 @@
   "editor.tabSize": 2,
   "editor.insertSpaces": true,
   "files.insertFinalNewline": true,
-  "loccy.sourceLocale": "zh-CN",
-  "loccy.annotations.previewLocale": "zh-CN",
-  "loccy.annotations.minMissingLocalesToDisplay": 0,
 
   "prettier.configPath": ".prettierrc",
   "prettier.useEditorConfig": true,
