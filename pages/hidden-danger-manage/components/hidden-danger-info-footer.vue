@@ -1,68 +1,98 @@
 <template>
   <view class="hdi-footer">
     <view
-      v-if="showWithdrawBtn"
-      class="hdi-footer-btn hdi-footer-btn--primary"
-      hover-class="hdi-footer-btn--active"
-      :hover-stay-time="100"
-      @click="$emit('withdraw')"
-    >
-      <text class="hdi-footer-btn-txt">{{
-        $t('ehs.infoRevoke')
-      }}</text>
-    </view>
-    <view
-      v-if="showGoBackBtn"
-      class="hdi-footer-btn hdi-footer-btn--ghost"
-      hover-class="hdi-footer-btn--active"
-      :hover-stay-time="100"
-      @click="$emit('go-back')"
-    >
-      <text class="hdi-footer-btn-txt hdi-footer-btn-txt--ghost">{{
-        $t('ehs.infoGoBack')
-      }}</text>
-    </view>
-    <view
-      v-for="btn in workflowButtons"
-      :key="btn.id || btn.operateVal"
+      v-for="item in footerItems"
+      :key="item.key"
       class="hdi-footer-btn"
       :class="
-        isPrimaryWorkflowButton(btn)
-          ? 'hdi-footer-btn--primary'
-          : 'hdi-footer-btn--ghost'
+        item.primary ? 'hdi-footer-btn--primary' : 'hdi-footer-btn--ghost'
       "
       hover-class="hdi-footer-btn--active"
       :hover-stay-time="100"
-      @click="$emit('workflow-action', btn)"
+      @click="onItemClick(item)"
     >
       <text
         class="hdi-footer-btn-txt"
-        :class="{
-          'hdi-footer-btn-txt--ghost': !isPrimaryWorkflowButton(btn),
-        }"
+        :class="{ 'hdi-footer-btn-txt--ghost': !item.primary }"
       >
-        {{ getWorkflowButtonLabel(btn) }}
+        {{ item.label }}
       </text>
     </view>
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   isPrimaryWorkflowButton,
   resolveWorkflowButtonLabel,
 } from '../utils/bug-report-workflow.js';
-defineProps({
+
+const props = defineProps({
   showWithdrawBtn: { type: Boolean, default: false },
   showGoBackBtn: { type: Boolean, default: false },
   workflowButtons: { type: Array, default: () => [] },
 });
 
-defineEmits(['withdraw', 'go-back', 'workflow-action']);
+const emit = defineEmits(['withdraw', 'go-back', 'workflow-action']);
 
 const { t } = useI18n();
-const getWorkflowButtonLabel = btn => resolveWorkflowButtonLabel(btn, t);
+
+/**
+ * 统一组装底栏：白底(ghost)在前居左，蓝色(primary)在后居右
+ */
+const footerItems = computed(() => {
+  const ghost = [];
+  const primary = [];
+
+  if (props.showGoBackBtn) {
+    ghost.push({
+      key: 'go-back',
+      label: t('ehs.infoGoBack'),
+      primary: false,
+      action: 'go-back',
+    });
+  }
+
+  (props.workflowButtons || []).forEach((btn, index) => {
+    const item = {
+      key: `wf-${btn.id || btn.operateVal || index}`,
+      label: resolveWorkflowButtonLabel(btn, t),
+      primary: isPrimaryWorkflowButton(btn),
+      action: 'workflow',
+      button: btn,
+    };
+    if (item.primary) {
+      primary.push(item);
+    } else {
+      ghost.push(item);
+    }
+  });
+
+  if (props.showWithdrawBtn) {
+    primary.push({
+      key: 'withdraw',
+      label: t('ehs.infoRevoke'),
+      primary: true,
+      action: 'withdraw',
+    });
+  }
+
+  return [...ghost, ...primary];
+});
+
+function onItemClick(item) {
+  if (item.action === 'withdraw') {
+    emit('withdraw');
+    return;
+  }
+  if (item.action === 'go-back') {
+    emit('go-back');
+    return;
+  }
+  emit('workflow-action', item.button);
+}
 </script>
 
 <style lang="scss" scoped>

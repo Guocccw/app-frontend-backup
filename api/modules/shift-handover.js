@@ -28,7 +28,10 @@ export const getShiftTree = async orgId => {
  * @returns {Promise}
  */
 export const getStopList = async params => {
-  return await POST('/leapower-business-manufacturing/w/shiftHandover/stoplist', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/shiftHandover/stoplist',
+    params
+  );
 };
 
 /**
@@ -42,7 +45,10 @@ export const getStopList = async params => {
  * @returns {Promise}
  */
 export const getShiftList = async params => {
-  return await POST('/leapower-business-manufacturing/w/shiftHandover/shiftlist', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/shiftHandover/shiftlist',
+    params
+  );
 };
 
 /**
@@ -62,7 +68,10 @@ export const getProductionIndicatorList = async areaId => {
  * @param {string} [areaType='AREA'] - 区域类型
  * @returns {Promise}
  */
-export const getShiftRecordSetByAreaIdAndType = async (areaId, areaType = 'AREA') => {
+export const getShiftRecordSetByAreaIdAndType = async (
+  areaId,
+  areaType = 'AREA'
+) => {
   return await GET(
     `/leapower-business-manufacturing/w/shiftRecordSets/getByAreaIdAndType?areaId=${encodeURIComponent(areaId)}&areaType=${encodeURIComponent(areaType)}`
   );
@@ -74,7 +83,10 @@ export const getShiftRecordSetByAreaIdAndType = async (areaId, areaType = 'AREA'
  * @returns {Promise}
  */
 export const getHandoverCountNum = async params => {
-  return await POST('/leapower-business-manufacturing/w/shiftHandover/countNum', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/shiftHandover/countNum',
+    params
+  );
 };
 
 /**
@@ -83,7 +95,10 @@ export const getHandoverCountNum = async params => {
  * @returns {Promise}
  */
 export const getPlanThingsQuota = async params => {
-  return await POST('/leapower-business-manufacturing/w/shiftHandover/planThingsQuota', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/shiftHandover/planThingsQuota',
+    params
+  );
 };
 
 /**
@@ -101,7 +116,10 @@ export const getProductionTeams = async params => {
  * @returns {Promise}
  */
 export const getStopCount = async params => {
-  return await POST('/leapower-business-manufacturing/w/shiftHandover/stopCount', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/shiftHandover/stopCount',
+    params
+  );
 };
 
 /**
@@ -110,7 +128,10 @@ export const getStopCount = async params => {
  * @returns {Promise}
  */
 export const getStopTop = async params => {
-  return await POST('/leapower-business-manufacturing/w/shiftHandover/stopTop', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/shiftHandover/stopTop',
+    params
+  );
 };
 
 /**
@@ -119,7 +140,11 @@ export const getStopTop = async params => {
  * @returns {Promise}
  */
 export const createManufacturingLog = async params => {
-  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params, OPEX_REQUEST_SETTINGS);
+  return await POST(
+    '/leapower-business-manufacturing/w/manufacturingLogs/create',
+    params,
+    OPEX_REQUEST_SETTINGS
+  );
 };
 
 /**
@@ -139,7 +164,11 @@ export const getShiftRecordTypes = async areaId => {
  * @returns {Promise}
  */
 export const saveStopLog = async params => {
-  return await POST('/leapower-business-manufacturing/w/manufacturingLogs/create', params, OPEX_REQUEST_SETTINGS);
+  return await POST(
+    '/leapower-business-manufacturing/w/manufacturingLogs/create',
+    params,
+    OPEX_REQUEST_SETTINGS
+  );
 };
 
 /**
@@ -174,7 +203,10 @@ export const getExceptionExplains = async orgId => {
  * @returns {Promise}
  */
 export const getChildEquipmentsOfTreeNode = async params => {
-  return await POST('/imom-business-equipment/w/equipments/childEquipmentsOfTreeNode', params);
+  return await POST(
+    '/imom-business-equipment/w/equipments/childEquipmentsOfTreeNode',
+    params
+  );
 };
 
 /**
@@ -183,7 +215,10 @@ export const getChildEquipmentsOfTreeNode = async params => {
  * @returns {Promise}
  */
 export const getBugReports = async params => {
-  return await POST('/imom-business-equipment/w/bugReports', params);
+  return await POST(
+    '/imom-business-equipment/w/bugReports/searchForApp',
+    params
+  );
 };
 
 /**
@@ -218,7 +253,10 @@ export const deleteManufacturingLog = async id => {
  * @returns {Promise}
  */
 export const getStopDurationList = async params => {
-  return await POST('/leapower-business-manufacturing/w/dwhStatDurations/stop/list', params);
+  return await POST(
+    '/leapower-business-manufacturing/w/dwhStatDurations/stop/list',
+    params
+  );
 };
 
 /**
@@ -229,7 +267,10 @@ export const getStopDurationList = async params => {
  * @returns {Promise}
  */
 export const batchUpdateStopDurations = async data => {
-  return await POST('/leapower-business-manufacturing/w/dwhStatDurations/batchUpdate', data);
+  return await POST(
+    '/leapower-business-manufacturing/w/dwhStatDurations/batchUpdate',
+    data
+  );
 };
 
 /**
@@ -238,5 +279,9 @@ export const batchUpdateStopDurations = async data => {
  * @returns {Promise}
  */
 export const splitStopDurations = async data => {
-  return await POST('/leapower-business-manufacturing/w/dwhStatDurations/stopSplitOpt', data, OPEX_REQUEST_SETTINGS);
+  return await POST(
+    '/leapower-business-manufacturing/w/dwhStatDurations/stopSplitOpt',
+    data,
+    OPEX_REQUEST_SETTINGS
+  );
 };

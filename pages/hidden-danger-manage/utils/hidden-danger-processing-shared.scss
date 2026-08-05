@@ -373,11 +373,13 @@
 }
 
 .hdr-footer-btn--ghost {
+  order: 1;
   background-color: $appLightBgColor;
   border: 2rpx solid $borderLightColor;
 }
 
 .hdr-footer-btn--primary {
+  order: 2;
   background-color: $mainColor;
   border: 2rpx solid $mainColor;
 }

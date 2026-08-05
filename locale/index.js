@@ -119,6 +119,10 @@ const i18n = createI18n({
   globalInjection: true,
 });
 
+// 启动后再合并巡检词条，避免部分端对 JSON 虚拟模块缓存导致新增 key 原文露出
+i18n.global.mergeLocaleMessage('zh-CN', zhCNInspectionTask);
+i18n.global.mergeLocaleMessage('en-US', enUSInspectionTask);
+
 /**
  * App 端 vue-i18n 命名/列表插值常失效（H5 正常），词条会原样露出 `{name}` / `{0}`。
  * 仅在占位符仍残留时做字符串替换，H5 已插值成功时零成本直接返回。
@@ -248,6 +252,10 @@ if (import.meta.hot) {
       './modules/en-US/system.json',
       './modules/zh-CN/common.json',
       './modules/en-US/common.json',
+      './modules/zh-CN/inspectionTask.json',
+      './modules/en-US/inspectionTask.json',
+      './modules/zh-CN/ehs.json',
+      './modules/en-US/ehs.json',
       './patches/quality-cockpit.js',
     ],
     async () => {
@@ -260,6 +268,10 @@ if (import.meta.hot) {
         { default: enSystem },
         { default: zhCommon },
         { default: enCommon },
+        { default: zhInspectionTask },
+        { default: enInspectionTask },
+        { default: zhEhs },
+        { default: enEhs },
         qualityPatch,
       ] = await Promise.all([
         import('./modules/zh-CN/cockpit.json'),
@@ -270,6 +282,10 @@ if (import.meta.hot) {
         import('./modules/en-US/system.json'),
         import('./modules/zh-CN/common.json'),
         import('./modules/en-US/common.json'),
+        import('./modules/zh-CN/inspectionTask.json'),
+        import('./modules/en-US/inspectionTask.json'),
+        import('./modules/zh-CN/ehs.json'),
+        import('./modules/en-US/ehs.json'),
         import('./patches/quality-cockpit.js'),
       ]);
       i18n.global.mergeLocaleMessage('zh-CN', {
@@ -277,6 +293,8 @@ if (import.meta.hot) {
         ...zhSystem,
         ...zhQuality,
         ...zhCockpit,
+        ...zhInspectionTask,
+        ...zhEhs,
         ...qualityPatch.QUALITY_COCKPIT_LOCALE_ZH,
       });
       i18n.global.mergeLocaleMessage('en-US', {
@@ -284,6 +302,8 @@ if (import.meta.hot) {
         ...enSystem,
         ...enQuality,
         ...enCockpit,
+        ...enInspectionTask,
+        ...enEhs,
         ...qualityPatch.QUALITY_COCKPIT_LOCALE_EN,
       });
     }

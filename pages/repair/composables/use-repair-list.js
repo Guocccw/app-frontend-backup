@@ -16,7 +16,16 @@ import {
   buildListOrders,
   buildListConditionChildren,
   parseRepairRows,
+  parseRepairTasksTotal,
 } from '../utils/repair-list-query.js';
+
+/** 需要红点角标的 Tab（「全部」不加角标） */
+const BADGE_TAB_KEYS = [
+  'inewlyCreatedNum',
+  'waitForMeNum',
+  'ihaveDealtWithNum',
+  'makeACopyForMeNum',
+];
 
 /**
  * 维修列表页：Tab、搜索、筛选与 z-paging 分页加载
@@ -42,6 +51,8 @@ export function useRepairList(orgId, batchCtx) {
   const pagingKey = ref(0);
   const pagingRef = ref(null);
   const pageSize = PAGE_SIZE;
+  /** 角标请求序号：避免搜索后旧的 count 回包覆盖新结果 */
+  let countRequestSeq = 0;
 
   const showBatchToolbar = computed(
     () => activeTabKey.value === 'waitForMeNum'
@@ -93,11 +104,85 @@ export function useRepairList(orgId, batchCtx) {
     paging.complete(rows);
   };
 
+  const applyTabBadges = badgeMap => {
+    tabs.value.forEach(tab => {
+      if (tab.key === 'all') {
+        tab.badge = '';
+        return;
+      }
+      tab.badge = formatBadge(badgeMap?.[tab.key]);
+    });
+  };
+
+  /**
+   * 有搜索词时：countStateNum 后端通常不吃设备 LIKE，按 /w/tasks 同条件对各 Tab 取 total
+   * （与列表模糊查询 equipment.code / name LIKE 一致）
+   */
+  const fetchRepairTaskCountByTasks = async (ctx, requestSeq) => {
+    const results = await Promise.all(
+      BADGE_TAB_KEYS.map(async tabKey => {
+        try {
+          const params = {
+            page: {
+              orders: buildListOrders(),
+              page: 0,
+              size: 1,
+            },
+            condition: {
+              property: null,
+              value: null,
+              type: null,
+              operator: null,
+              connect: 'AND',
+              children: buildListConditionChildren({
+                ...ctx,
+                activeTabKey: tabKey,
+                includeProcessTodo: true,
+              }),
+            },
+            addition: {},
+          };
+          const res = await API.repair.getTasks(params);
+          const total = parseRepairTasksTotal(res);
+          // 解析失败时回退本页条数，避免角标空白
+          const fallback = parseRepairRows(res).length;
+          return {
+            key: tabKey,
+            total: total >= 0 ? total : fallback,
+          };
+        } catch (error) {
+          console.error(`[设备维修] Tab ${tabKey} 角标统计失败:`, error);
+          return { key: tabKey, total: 0 };
+        }
+      })
+    );
+
+    if (requestSeq !== countRequestSeq) {
+      return;
+    }
+
+    const badgeMap = {};
+    results.forEach(item => {
+      badgeMap[item.key] = item.total;
+    });
+    applyTabBadges(badgeMap);
+  };
+
   const fetchRepairTaskCount = async () => {
     if (!orgId.value) {
       return;
     }
+    const requestSeq = ++countRequestSeq;
+    const ctx = getQueryContext();
+    const hasSearch = !!(ctx.searchKeyword || '').trim();
+
     try {
+      // 搜索/扫码：与 /w/tasks 模糊（或扫码 EQ）条件对齐，角标随输入框过滤
+      if (hasSearch) {
+        await fetchRepairTaskCountByTasks(ctx, requestSeq);
+        return;
+      }
+
       const params = {
         condition: {
           property: null,
@@ -106,23 +191,23 @@ export function useRepairList(orgId, batchCtx) {
           operator: null,
           connect: 'AND',
           children: buildListConditionChildren({
-            ...getQueryContext(),
+            ...ctx,
             includeProcessTodo: false,
           }),
         },
         addition: {},
       };
       const res = await API.repair.getRepairTaskWorkFlowCountStateNum(params);
+      if (requestSeq !== countRequestSeq) {
+        return;
+      }
       if (res.status === 'success' && res.data) {
-        tabs.value.forEach(tab => {
-          if (tab.key === 'all') {
-            tab.badge = '';
-            return;
-          }
-          tab.badge = formatBadge(res.data[tab.key]);
-        });
+        applyTabBadges(res.data);
       }
     } catch (error) {
+      if (requestSeq !== countRequestSeq) {
+        return;
+      }
       console.error('[设备维修] 统计数量失败:', error);
     }
   };

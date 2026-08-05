@@ -3,6 +3,7 @@
     :show="show"
     mode="bottom"
     round="24"
+    :z-index="10085"
     :close-on-click-overlay="false"
     @close="onCancel"
   >

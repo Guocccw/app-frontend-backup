@@ -19,12 +19,22 @@ import {
 import {
   buildBugReportCountParams,
   buildBugReportListParams,
+  buildBugReportTabCountListParams,
+  parseBugReportTotal,
 } from '../utils/hidden-danger-list-query.js';
 import {
   navigateToBugReportDetail,
   navigateToCreateBugReport,
 } from '../utils/hidden-danger-list-nav.js';
 import { canCreateBugReport } from '../utils/hidden-danger-auth.js';
+
+/** 需要红点角标的 Tab（「全部」不加角标） */
+const BADGE_TAB_KEYS = [
+  'waitForMeNum',
+  'inewlyCreatedNum',
+  'ihaveDealtWithNum',
+  'makeACopyForMeNum',
+];
 
 /** 隐患列表页：Tab、搜索、筛选与 z-paging 分页加载 */
 export function useHiddenDangerList(orgId) {
@@ -46,6 +56,8 @@ export function useHiddenDangerList(orgId) {
   const pagingKey = ref(0);
   const pagingRef = ref(null);
   const pageSize = HIDDEN_DANGER_LIST_PAGE_SIZE;
+  /** 角标请求序号：避免搜索后旧的 count 回包覆盖新结果 */
+  let countRequestSeq = 0;
 
   const statusOptions = createHiddenDangerStatusFilterOptions();
   /** 有登记权限且在「已发起」Tab 时展示新建（对齐归档 opBugRecord + inewlyCreatedNum） */
@@ -91,20 +103,78 @@ export function useHiddenDangerList(orgId) {
     paging.complete(rows);
   };
 
+  const applyTabBadges = badgeMap => {
+    tabs.value.forEach(tab => {
+      if (tab.key === 'all') {
+        tab.badge = '';
+        return;
+      }
+      tab.badge = formatTabBadge(badgeMap?.[tab.key]);
+    });
+  };
+
+  /**
+   * 有搜索词时：countStateNum 通常不吃设备 LIKE，按 searchForApp 同条件对各 Tab 取 total
+   * （与列表模糊查询 equipment.code / name LIKE 一致）
+   */
+  const fetchBugReportCountBySearch = async (ctx, requestSeq) => {
+    const results = await Promise.all(
+      BADGE_TAB_KEYS.map(async tabKey => {
+        try {
+          const params = buildBugReportTabCountListParams(ctx, tabKey);
+          const res = await API.shiftHandover.getBugReports(params);
+          const total = parseBugReportTotal(res);
+          const fallback = parseBugReportRows(res).length;
+          return {
+            key: tabKey,
+            total: total >= 0 ? total : fallback,
+          };
+        } catch (error) {
+          console.error(`[隐患记录] Tab ${tabKey} 角标统计失败:`, error);
+          return { key: tabKey, total: 0 };
+        }
+      })
+    );
+
+    if (requestSeq !== countRequestSeq) {
+      return;
+    }
+
+    const badgeMap = {};
+    results.forEach(item => {
+      badgeMap[item.key] = item.total;
+    });
+    applyTabBadges(badgeMap);
+  };
+
   const fetchBugReportWorkFlowCountStateNum = async () => {
     if (!orgId.value) {
       return;
     }
+    const requestSeq = ++countRequestSeq;
+    const ctx = getQueryContext();
+    const hasSearch = !!(ctx.searchKeyword || '').trim();
+
     try {
-      const params = buildBugReportCountParams(getQueryContext());
+      // 搜索/扫码：与 searchForApp 模糊条件对齐，角标随输入框过滤
+      if (hasSearch) {
+        await fetchBugReportCountBySearch(ctx, requestSeq);
+        return;
+      }
+
+      const params = buildBugReportCountParams(ctx);
       const res =
         await API.hiddenDanger.getBugReportWorkFlowCountStateNum(params);
+      if (requestSeq !== countRequestSeq) {
+        return;
+      }
       if (res.status === 'success' && res.data) {
-        tabs.value.forEach(tab => {
-          tab.badge = formatTabBadge(res.data[tab.key]);
-        });
+        applyTabBadges(res.data);
       }
     } catch (error) {
+      if (requestSeq !== countRequestSeq) {
+        return;
+      }
       console.error('[隐患记录] 统计数量失败:', error);
     }
   };

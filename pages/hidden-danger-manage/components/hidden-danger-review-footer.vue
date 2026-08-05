@@ -1,6 +1,6 @@
 <template>
   <view class="hdr-footer">
-    <!-- 审核页底部顺序与用例一致：转交 → 退回 → 提交审核 -->
+    <!-- 白底按钮居左：转交 → 退回 → 其它非同意 -->
     <view
       v-for="btn in transferButtons"
       :key="btn.id || btn.operateVal"
@@ -39,19 +39,6 @@
     </view>
 
     <view
-      v-for="btn in approveButtons"
-      :key="btn.id || btn.operateVal"
-      class="hdr-footer-btn hdr-footer-btn--primary"
-      hover-class="hdr-footer-btn--active"
-      :hover-stay-time="100"
-      @click="$emit('workflow-action', btn)"
-    >
-      <text class="hdr-footer-btn-txt">{{
-        $t('ehs.workflowBtnSubmitAudit')
-      }}</text>
-    </view>
-
-    <view
       v-for="btn in otherButtons"
       :key="btn.id || btn.operateVal"
       class="hdr-footer-btn hdr-footer-btn--ghost"
@@ -64,6 +51,20 @@
       }}</text>
     </view>
 
+    <!-- 蓝色主按钮居右：同意类 → 撤回 -->
+    <view
+      v-for="btn in approveButtons"
+      :key="btn.id || btn.operateVal"
+      class="hdr-footer-btn hdr-footer-btn--primary"
+      hover-class="hdr-footer-btn--active"
+      :hover-stay-time="100"
+      @click="$emit('workflow-action', btn)"
+    >
+      <text class="hdr-footer-btn-txt">{{
+        getWorkflowButtonLabel(btn)
+      }}</text>
+    </view>
+
     <view
       v-if="showWithdrawBtn"
       class="hdr-footer-btn hdr-footer-btn--primary"
@@ -71,9 +72,7 @@
       :hover-stay-time="100"
       @click="$emit('withdraw')"
     >
-      <text class="hdr-footer-btn-txt">{{
-        $t('ehs.infoRevoke')
-      }}</text>
+      <text class="hdr-footer-btn-txt">{{ $t('ehs.infoRevoke') }}</text>
     </view>
   </view>
 </template>

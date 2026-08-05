@@ -18,14 +18,27 @@ const personName = acc => acc?.personName || acc?.userName || '';
 
 /** 工作流按钮 operateVal 分类，与旧版 workflowmix.handleWorkFlowEqt 一致 */
 export const getWorkflowActionKind = operateVal => {
-  const val = String(operateVal || '');
-  if (val === 'tongyi' || val === 'faqi') {
+  const val = String(operateVal || '')
+    .trim()
+    .toLowerCase();
+  if (
+    val === 'tongyi' ||
+    val === 'faqi' ||
+    val === 'agree' ||
+    val === 'approve' ||
+    val === 'approval'
+  ) {
     return 'approve';
   }
-  if (val === 'tuihui' || val === 'repeal') {
+  if (
+    val === 'tuihui' ||
+    val === 'repeal' ||
+    val === 'return' ||
+    val === 'reject'
+  ) {
     return 'reject';
   }
-  if (val === 'weipai') {
+  if (val === 'weipai' || val === 'transfer' || val === 'delegate') {
     return 'transfer';
   }
   return 'other';
@@ -332,57 +345,17 @@ export const getCreatorWithdrawButtons = workFlowDef => {
   return getWorkflowButtons(workFlowDef).filter(isWithdrawWorkflowButton);
 };
 
-/** 后端 operateName 常见英文值 → i18n 键 */
-const WORKFLOW_NAME_I18N_KEY = {
-  initiate: 'ehs.workflowBtnInitiate',
-  agree: 'ehs.workflowBtnApprove',
-  approval: 'ehs.workflowBtnApprove',
-  approve: 'ehs.workflowBtnApprove',
-  reject: 'ehs.workflowBtnReject',
-  // 后端退回按钮 operateName 常为 Return
-  return: 'ehs.workflowBtnReject',
-  transfer: 'ehs.workflowBtnTransfer',
-  revoke: 'ehs.workflowBtnRevoke',
-  withdraw: 'ehs.workflowBtnRevoke',
-  submit: 'ehs.addSubmitReport',
-  submitreport: 'ehs.addSubmitReport',
-};
-
-/** operateVal → i18n 键（operateName 无中文时的兜底） */
-const WORKFLOW_VAL_I18N_KEY = {
-  tongyi: 'ehs.workflowBtnApprove',
-  faqi: 'ehs.workflowBtnInitiate',
-  tuihui: 'ehs.workflowBtnReject',
-  repeal: 'ehs.workflowBtnRevoke',
-  weipai: 'ehs.workflowBtnTransfer',
-};
-
 /**
- * 工作流按钮展示文案：优先保留后端中文名，英文 operateName 映射为 i18n
+ * 工作流按钮展示文案：对齐 Imom verify `{{btn.operateName}}`，直接用接口名，不做中英文转换
  */
 export const resolveWorkflowButtonLabel = (button, t) => {
-  const translate = typeof t === 'function' ? t : $t;
   const name = String(button?.operateName || '').trim();
-  const val = String(button?.operateVal || '')
-    .trim()
-    .toLowerCase();
-
-  if (/[\u4e00-\u9fff]/.test(name)) {
+  if (name) {
     return name;
   }
-
-  const normalizedName = name.toLowerCase().replace(/\s+/g, '');
-  const nameKey = WORKFLOW_NAME_I18N_KEY[normalizedName];
-  if (nameKey) {
-    return translate(nameKey);
-  }
-
-  const valKey = WORKFLOW_VAL_I18N_KEY[val];
-  if (valKey) {
-    return translate(valKey);
-  }
-
-  return name;
+  // 无 operateName 时仅兜底 operateVal，避免空白按钮
+  const val = String(button?.operateVal || '').trim();
+  return val || (typeof t === 'function' ? t('common.confirm') : $t('common.confirm'));
 };
 
 /** 主按钮样式：同意/发起 */

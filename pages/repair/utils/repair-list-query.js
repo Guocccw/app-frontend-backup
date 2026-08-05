@@ -152,3 +152,26 @@ export const parseRepairRows = res => {
   }
   return [];
 };
+
+/**
+ * 解析 /w/tasks 分页总数（角标在有搜索词时按列表同条件统计用）
+ * @returns {number} 无法解析时返回 -1
+ */
+export const parseRepairTasksTotal = res => {
+  const pageable = res?.pageable || res?.data?.pageable || {};
+  const candidates = [
+    pageable.totalElements,
+    res?.totalElements,
+    res?.data?.totalElements,
+    res?.data?.total,
+    res?.data?.totalCount,
+    res?.total,
+  ];
+  for (let i = 0; i < candidates.length; i += 1) {
+    const n = Number(candidates[i]);
+    if (Number.isFinite(n) && n >= 0) {
+      return n;
+    }
+  }
+  return -1;
+};

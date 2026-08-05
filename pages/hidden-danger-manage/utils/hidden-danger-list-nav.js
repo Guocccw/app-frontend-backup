@@ -21,8 +21,8 @@ function navigate(url) {
 /**
  * 根据列表项状态与当前 Tab 跳转：
  * - 新建 / 创建人的已退回 → 登记页（可编辑重提）
- * - 退回（非创建人）/ 待审核只读 → 信息页仅「隐患信息」
- * - 待我+待审核 → 审核办理页
+ * - 退回（非创建人）→ 信息页仅「隐患信息」
+ * - 待审核 → 审核办理页（含隐患审核区块，待我/我发起一致）
  * - 已审核只读 → 信息页「信息+审核」；待我 → 处理办理页
  * - 已处理/已验收 → 信息页三板块
  * @param {object} item 列表项
@@ -56,15 +56,9 @@ export function navigateToBugReportDetail(
   }
 
   if (statusCode === 'DAISHENHE') {
-    // 待我处理：审核办理；其余：只读详情（仅隐患信息）
-    if (isWaitForMe) {
-      navigate(
-        `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&needWf=1`
-      );
-      return;
-    }
+    // 待审核统一进审核页，保证「隐患审核」区块与办理入口一致（待我/我发起相同）
     navigate(
-      `/pages/hidden-danger-manage/hidden-danger-information?id=${item.id}&status=audit`
+      `/pages/hidden-danger-manage/hidden-danger-review?id=${item.id}&needWf=1`
     );
     return;
   }

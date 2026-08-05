@@ -132,7 +132,7 @@ export const batchDispatchRepairTasks = async (data = {}) => {
 
 /** 批量完工 */
 export const batchCompleteRepairTasks = async (data = {}) => {
-  return POST('/imom-business-equipment/w/tasks/batchComplete', data);
+  return POST('/imom-business-equipment/w/tasks/batchCompleteForApp', data);
 };
 
 /** 批量延期说明 */
@@ -152,4 +152,3 @@ export const getAllWorkFlowInfo = async (params = {}) => {
     params
   );
 };
-

@@ -121,3 +121,52 @@ export function buildBugReportCountParams(queryContext) {
     addition: {},
   };
 }
+
+/**
+ * 有搜索词时：按 searchForApp 同条件对各 Tab 取分页总数（角标用）
+ * size=1 仅拿 total，不拉全量列表
+ */
+export function buildBugReportTabCountListParams(queryContext, tabKey) {
+  return {
+    page: {
+      orders: buildListOrders(),
+      page: 0,
+      size: 1,
+    },
+    condition: {
+      property: null,
+      value: null,
+      type: null,
+      operator: null,
+      connect: 'AND',
+      children: buildListConditionChildren({
+        ...queryContext,
+        activeTabKey: tabKey,
+        includeProcessTodo: true,
+      }),
+    },
+    addition: {},
+  };
+}
+
+/**
+ * 解析 searchForApp 分页总数；无法解析时返回 -1
+ */
+export function parseBugReportTotal(res) {
+  const pageable = res?.pageable || res?.data?.pageable || {};
+  const candidates = [
+    pageable.totalElements,
+    res?.totalElements,
+    res?.data?.totalElements,
+    res?.data?.total,
+    res?.data?.totalCount,
+    res?.total,
+  ];
+  for (let i = 0; i < candidates.length; i += 1) {
+    const n = Number(candidates[i]);
+    if (Number.isFinite(n) && n >= 0) {
+      return n;
+    }
+  }
+  return -1;
+}

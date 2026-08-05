@@ -2,7 +2,7 @@ import { $t } from '@/locale';
 
 /**
  * 接口 status -> 详情页模式
- * returned/audit：仅隐患信息；audited：信息+审核；processed/accepted：三板块
+ * returned：仅隐患信息；audit/audited：信息+审核；processed/accepted：三板块
  */
 export const API_STATUS_TO_PAGE = {
   TUIHUI: 'returned',
@@ -29,10 +29,10 @@ export function createStatusMeta() {
       showWithdraw: false,
       equipmentRequired: true,
     },
-    // 待审核：仅隐患信息（创建人可撤回）
+    // 待审核：隐患信息 + 隐患审核（与审核页板块一致；创建人可撤回）
     audit: {
       stampText: $t('ehs.listStatusPendingAudit'),
-      sectionKeys: ['info'],
+      sectionKeys: ['info', 'audit'],
       showWithdraw: true,
       equipmentRequired: true,
     },

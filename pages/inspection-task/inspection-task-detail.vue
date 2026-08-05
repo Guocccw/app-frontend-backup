@@ -315,10 +315,10 @@ export default {
   margin-top: 0;
 }
 
+/* 仅折叠页面流式占位；勿设 overflow:visible，否则警告弹窗列表会透到 Confirm 上 */
 :deep(.u-popup) {
   flex: none !important;
   height: 0;
-  overflow: visible;
 }
 </style>
 

@@ -297,9 +297,10 @@ export function useRepairBatch(orgId) {
   };
 
   const finishBatchOperation = async message => {
-    showNoticeModal({ title: message, icon: 'none' });
+    // 先关批量弹窗，再提示，避免与 u-popup 层级竞态
     batchDialogShow.value = false;
     resetBatchState();
+    showNoticeModal({ title: message, icon: 'none' });
     await fetchRepairTaskCountFn?.();
     reloadPagingFn?.();
   };
@@ -334,6 +335,9 @@ export function useRepairBatch(orgId) {
     if (!payload) {
       return;
     }
+
+    // 校验通过即关闭批量弹窗，避免后续提示/加载被盖住
+    batchDialogShow.value = false;
 
     batchSubmitting.value = true;
     uni.showLoading({ title: t('common.loading'), mask: true });
