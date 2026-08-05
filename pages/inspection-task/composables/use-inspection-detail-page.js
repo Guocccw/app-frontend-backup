@@ -237,8 +237,9 @@ export function useInspectionDetailPage() {
   function applyLoadedTasks(tasks) {
     let next = Array.isArray(tasks) ? tasks : [];
     const beforeCount = next.length;
-    // 待检扫码：仅展示当前用户有权限执行的任务
-    if (isPendingPatrolStatus(routeStatus.value)) {
+    // 待检扫码：仅展示当前用户有权限执行的任务。
+    // 统计分析按 taskId 进入的是只读详情，任务已由统计列表返回，不应再按可执行人过滤。
+    if (isPendingPatrolStatus(routeStatus.value) && !isTaskIdEntry.value) {
       next = filterVisiblePatrolTasks(
         next,
         buildPatrolVisibilityUserContext(),
