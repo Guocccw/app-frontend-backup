@@ -407,7 +407,7 @@
   "device.maintMaterialSelectUnit": "请选择单位",
   "device.maintMaterialAddFail": "新增失败，请稍后重试",
   "device.maintReportCompleted": "已完工",
-  "device.maintReportExpired": "已过期",
+  "device.maintReportExpired": "已到期",
   "device.maintTaskOverdueTag": "【超期】",
   "device.maintCreateTitle": "新增保养任务",
   "device.maintCreatePlaceholder": "这里预留新增保养任务表单。",

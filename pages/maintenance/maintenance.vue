@@ -74,6 +74,7 @@ import { getCurrentOrgId } from './composables/useOrgInfo.js';
 const { t } = useI18n();
 
 const TASK_TYPE = 'BAOYANG';
+const REPORT_TASK_STATUSES = ['DAIZHIXING', 'YIZHIXING'];
 const PAGE_SIZE = 10;
 const TASK_STATUS_MAP = {
   XINJIAN: { text: t('device.repairStatusDispatch'), group: 'new' },
@@ -231,11 +232,20 @@ function buildKeywordCondition(kw) {
   };
 }
 
-function buildCondition() {
+function buildCondition({ reportOnly = false } = {}) {
   const children = [
     { property: 'isDelete', value: [false], operator: 'EQ', connect: 'SINGLE', children: null },
     { property: 'taskType', value: [TASK_TYPE], operator: 'EQ', connect: 'SINGLE', children: null },
   ];
+  if (reportOnly) {
+    children.push({
+      property: 'status',
+      value: REPORT_TASK_STATUSES,
+      operator: 'IN',
+      connect: 'SINGLE',
+      children: null,
+    });
+  }
   const orgId = getCurrentOrgId();
   if (orgId) {
     children.unshift({
@@ -286,7 +296,7 @@ function buildTaskRequest(pageIndex = 0) {
 
 function buildReportRequest(pageIndex = 0) {
   const timeLimit = reportToTimeLimit(reportStatus.value);
-  const condition = buildCondition();
+  const condition = buildCondition({ reportOnly: true });
   const orders = [
     {
       property: reportStatus.value === 'FINISHED' ? 'maintTaskEndDate' : 'scheduleStartDate',
@@ -373,7 +383,7 @@ function getReportStatus(item, scheduleTime, finishTime) {
 function getReportStatusText(status) {
   const map = {
     FINISHED: '已完工',
-    EXPIRED: '已过期',
+    EXPIRED: t('device.maintReportExpired'),
     SOON: '即将到期',
   };
   return map[status] || t('common.unknown');
@@ -417,8 +427,21 @@ function formatDateTime(value) {
 }
 
 async function loadStats() {
-  const condition = { condition: buildCondition() };
-  const taskStatRes = await API.maintenance.getMaintTaskStatNumByCurrentUser({});
+  const condition = {
+    condition: buildCondition({ reportOnly: activeTab.value === 'report' }),
+  };
+  const taskStatRequest = keyword.value.trim()
+    ? {
+        page: {
+          orders: [],
+          page: 0,
+          size: PAGE_SIZE,
+        },
+        addition: {},
+        condition: buildCondition(),
+      }
+    : {};
+  const taskStatRes = await API.maintenance.getMaintTaskStatNumByCurrentUser(taskStatRequest);
   taskStat.value = taskStatRes.data || {};
   const reportStatRes = await API.maintenance.getMaintReminder(condition);
   reportStat.value = reportStatRes.data || {};
