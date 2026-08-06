@@ -267,7 +267,7 @@ function normalizeEqtItem(item, groupPlanId) {
     '';
 
   return {
-    eqtId: item?.eqtId,
+    eqtId: item?.eqtId || item?.equipmentId || item?.equipment?.id || '',
     eqtCode,
     eqtName,
     planId,

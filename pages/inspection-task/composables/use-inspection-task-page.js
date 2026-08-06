@@ -484,6 +484,9 @@ export function useInspectionTaskPage() {
       return;
     }
 
+    // 漏检/已检详情 listPatrolByParams.equipmentId 须用列表 queryOpexPatrolList 的 eqtId
+    const eqtId = item?.eqtId || item?.equipmentId || item?.equipment?.id || '';
+
     // planId 优先取设备项，其次取分组（列表接口常把 planId 挂在分组上）
     const planId = item?.planId ?? group?.planId ?? '';
     const planIdQuery =
@@ -496,10 +499,13 @@ export function useInspectionTaskPage() {
 
       const query = [
         `code=${encodeURIComponent(eqtCode)}`,
+        eqtId ? `eqtId=${encodeURIComponent(eqtId)}` : '',
         `planId=${encodeURIComponent(planIdQuery)}`,
         `status=LOSS`,
         ...buildMissedDetailFilterQuery(),
-      ].join('&');
+      ]
+        .filter(Boolean)
+        .join('&');
 
       uni.navigateTo({
         url: `/pages/inspection-task/inspection-task-detail?${query}`,
@@ -510,9 +516,10 @@ export function useInspectionTaskPage() {
     const status = activeTabKey.value === 'done' ? 'PATROLED' : 'TOPATROL';
     const queryParts = [
       `code=${encodeURIComponent(eqtCode)}`,
+      eqtId ? `eqtId=${encodeURIComponent(eqtId)}` : '',
       `planId=${encodeURIComponent(planIdQuery)}`,
       `status=${status}`,
-    ];
+    ].filter(Boolean);
     // 已检详情需带上列表当前时间窗/巡检人，与归档 extraParams 一致
     if (status === 'PATROLED') {
       queryParts.push(...buildDoneDetailFilterQuery());

@@ -255,6 +255,10 @@ export function useInspectionDetailPage() {
     summaryView.value = isLossPatrolStatus(routeStatus.value)
       ? pickLossSummaryFromTasks(taskList.value, t)
       : pickSummaryFromTasks(taskList.value);
+    // 只读已检/漏检：预下载语音附件（对齐隐患详情 prefetch）
+    if (!isPendingPatrolStatus(routeStatus.value)) {
+      prefetchTaskAudios(taskList.value);
+    }
   }
 
   async function refreshWarningBanner(eqtId) {
@@ -362,9 +366,19 @@ export function useInspectionDetailPage() {
       initSubmitState(routeStatus.value, options);
 
       const equipment = await loadEquipmentByCode(code);
+      // 漏检/已检：优先用列表 queryOpexPatrolList 回传的 eqtId 作为 listPatrolByParams.equipmentId
+      //（按编码反查的 equipment.id 可能与运维列表 eqtId 不一致）
+      const listEqtId = String(
+        options.eqtId || options.equipmentId || ''
+      ).trim();
+      const patrolEquipmentId = listEqtId || equipment.id;
+      const equipmentForView = listEqtId
+        ? { ...equipment, id: listEqtId }
+        : equipment;
+
       const [runState, tasks] = await Promise.all([
-        loadRunState(equipment.id),
-        loadPatrolTasks(equipment.id, {
+        loadRunState(patrolEquipmentId),
+        loadPatrolTasks(patrolEquipmentId, {
           planId: options.planId,
           status: routeStatus.value,
           // 列表筛选透传；深链无时间参数时不强制近 24h（对齐归档）
@@ -378,9 +392,9 @@ export function useInspectionDetailPage() {
       ]);
 
       // 先挂设备与警告（对齐归档：即使任务为空也展示设备头）
-      equipmentView.value = normalizeEquipmentView(equipment, runState, t);
+      equipmentView.value = normalizeEquipmentView(equipmentForView, runState, t);
       detectThermalDeviceByEquipment(equipmentView.value);
-      await refreshWarningBanner(equipment.id);
+      await refreshWarningBanner(patrolEquipmentId);
 
       if (!Array.isArray(tasks) || !tasks.length) {
         rawTaskList.value = [];
@@ -432,9 +446,15 @@ export function useInspectionDetailPage() {
 
   let audioContext = null;
 
+  function resolvePlayableAudioSrc(audio) {
+    if (!audio) return '';
+    return String(
+      audio.filePath || audio.url || audio.rawFilePath || ''
+    ).trim();
+  }
+
   function playAudio(audio) {
-    if (!audio) return;
-    const url = audio.url || audio.filePath || audio.rawFilePath;
+    const url = resolvePlayableAudioSrc(audio);
     if (!url) {
       showNoticeModal({
         title: t('inspectionTask.detailAudioPlayFailed'),
@@ -444,44 +464,13 @@ export function useInspectionDetailPage() {
     }
 
     try {
-      // 本地录音 / blob / 非 http：走录音器播放器；须带 rawFilePath 做真机路径回退
-      if (
-        audio.filePath ||
-        audio.rawFilePath ||
-        audio.blob ||
-        !/^https?:\/\//i.test(String(url))
-      ) {
-        audioRecorder.play(
-          audio.filePath || audio.url || audio.rawFilePath,
-          audio.rawFilePath || ''
-        );
-        return;
-      }
-
+      // 对齐隐患管理：远程 OSS 需鉴权头，InnerAudio 不能直链；统一走 recorder 先 download 再播
       if (audioContext) {
         audioContext.stop();
         audioContext.destroy?.();
         audioContext = null;
       }
-
-      if (typeof uni?.createInnerAudioContext !== 'function') {
-        showNoticeModal({
-          title: t('inspectionTask.detailAudioUnsupported'),
-          icon: 'none',
-        });
-        return;
-      }
-
-      audioContext = uni.createInnerAudioContext();
-      audioContext.obeyMuteSwitch = false;
-      audioContext.src = url;
-      audioContext.play();
-      audioContext.onError(() => {
-        showNoticeModal({
-          title: t('inspectionTask.detailAudioPlayFailed'),
-          icon: 'none',
-        });
-      });
+      audioRecorder.play(url, audio?.rawFilePath || '');
     } catch (error) {
       console.error('[巡检详情] 播放录音失败:', error);
       showNoticeModal({
@@ -489,6 +478,20 @@ export function useInspectionDetailPage() {
         icon: 'none',
       });
     }
+  }
+
+  /** 已检详情进入后预热远程语音，减少首次点击边下边播失败 */
+  function prefetchTaskAudios(tasks = []) {
+    (Array.isArray(tasks) ? tasks : []).forEach(task => {
+      (task?.items || []).forEach(item => {
+        (item?.audioList || []).forEach(audio => {
+          const src = resolvePlayableAudioSrc(audio);
+          if (src && /^https?:\/\//i.test(src)) {
+            audioRecorder.prefetch?.(src);
+          }
+        });
+      });
+    });
   }
 
   function normalizeScanResult(raw) {
@@ -1016,6 +1019,15 @@ export function useInspectionDetailPage() {
   function destroyInspectionDetailPage() {
     unbindPatrolNfcListener();
     clearNavigateBackTimer();
+    if (audioContext) {
+      try {
+        audioContext.stop();
+        audioContext.destroy?.();
+      } catch (error) {
+        // ignore
+      }
+      audioContext = null;
+    }
     audioRecorder.destroy();
     if (allowSaveDraft) {
       persistDraft();

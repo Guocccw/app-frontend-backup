@@ -1,26 +1,78 @@
 import { buildOssDownloadUrl } from '@/utils/attachment.js';
 
+function resolveAttachmentNo(row) {
+  const nested = row?.attachment || row?.file || null;
+  const no =
+    row?.no ??
+    row?.fileNo ??
+    row?.ossNo ??
+    row?.attachmentNo ??
+    nested?.no ??
+    nested?.fileNo ??
+    nested?.ossNo ??
+    '';
+  if (no === undefined || no === null || no === '') {
+    return '';
+  }
+  return String(no).trim();
+}
+
+function resolveAttachmentDirectUrl(row) {
+  const nested = row?.attachment || row?.file || null;
+  return (
+    row?.url ||
+    row?.path ||
+    row?.fileUrl ||
+    row?.fullPath ||
+    row?.attachmentUrl ||
+    nested?.url ||
+    nested?.path ||
+    nested?.fileUrl ||
+    ''
+  );
+}
+
+/** 对齐隐患附件：优先 http(s)，否则用 no 拼 OSS 下载地址 */
+function resolveAttachmentPlayUrl(row) {
+  const direct = String(resolveAttachmentDirectUrl(row) || '').trim();
+  if (/^https?:\/\//i.test(direct)) {
+    return direct;
+  }
+  const no = resolveAttachmentNo(row) || direct;
+  return buildOssDownloadUrl(no) || '';
+}
+
+function resolveAttachmentDuration(row) {
+  const nested = row?.attachment || row?.file || null;
+  return (
+    row?.duration ??
+    row?.fileDuration ??
+    row?.durationSec ??
+    row?.time ??
+    nested?.duration ??
+    nested?.fileDuration ??
+    nested?.durationSec ??
+    0
+  );
+}
+
 export function normalizeAttachmentRows(source) {
   const rows = source?.attachments || source?.attachmentList || [];
   if (!Array.isArray(rows)) return [];
 
   return rows
     .map((row, index) => {
-      const no = row?.no || row?.fileNo || row?.ossNo || '';
-      const url =
-        row?.url ||
-        row?.path ||
-        row?.fileUrl ||
-        row?.fullPath ||
-        buildOssDownloadUrl(no);
+      const no = resolveAttachmentNo(row);
+      const url = resolveAttachmentPlayUrl(row);
 
       if (!url) return null;
 
       return {
         id: row?.id || `${no || index}`,
         url,
+        no,
         name: row?.name || row?.fileName || '',
-        duration: row?.duration || row?.fileDuration || row?.time || 0,
+        duration: resolveAttachmentDuration(row),
         size: row?.size || row?.fileSize || 0,
       };
     })

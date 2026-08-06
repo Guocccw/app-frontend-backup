@@ -49,11 +49,11 @@
           />
         </template>
 
-        <view v-else-if="isLossDetail" class="id-loss-card">
+        <template v-else-if="isLossDetail">
+          <!-- 对齐已检详情：设备头与各巡检任务分卡，多条记录用页面灰底间隔条隔离 -->
           <inspection-detail-equipment-panel
             v-if="equipmentView"
             variant="loss"
-            embedded
             :equipment="equipmentView"
             :summary="showSummary ? summaryView : null"
             :hide-loss-desc="showLossEditor"
@@ -66,13 +66,12 @@
             :editable="false"
             :show-loss-editor="showLossEditor"
             simple-list
-            embedded
             @preview-photos="previewPhotos"
             @play-audio="playAudio"
             @view-waveform="openWaveform"
             @loss-desc-change="persistDraft"
           />
-        </view>
+        </template>
 
         <template v-else-if="isPendingDetail">
           <inspection-detail-equipment-panel
@@ -302,17 +301,6 @@ export default {
 
 .id-scroll--footer {
   padding-bottom: 8rpx;
-}
-
-.id-loss-card {
-  margin-bottom: 16rpx;
-  background-color: $appLightBgColor;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.id-loss-card :deep(.id-scheme-list) {
-  margin-top: 0;
 }
 
 /* 仅折叠页面流式占位；勿设 overflow:visible，否则警告弹窗列表会透到 Confirm 上 */
