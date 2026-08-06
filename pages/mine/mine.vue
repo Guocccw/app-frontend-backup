@@ -280,8 +280,14 @@ const handleLogout = async () => {
           title: t('mine.loggingOut')
         });
 
-        // 清除用户状态
-        userStore.clearUserData();
+        try {
+          await uni.$API.login.logout();
+        } catch (error) {
+          // 后端注销失败时仍必须完成本地退出，避免用户被旧会话卡住。
+          console.warn('[退出] 后端注销失败，继续清理本地会话:', error);
+        } finally {
+          userStore.clearUserData();
+        }
 
         uni.hideLoading();
         showNoticeModal({

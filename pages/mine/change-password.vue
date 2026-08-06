@@ -170,9 +170,7 @@ const handleSave = async () => {
     showToast(t('system.changePasswordSuccess'), 'success');
 
     // 清除用户状态
-    userStore.setToken(null);
-    userStore.setUserInfo({});
-    userStore.setMenuPermissions([]);
+    userStore.clearUserData();
 
     // 延迟跳转登录页
     setTimeout(() => {

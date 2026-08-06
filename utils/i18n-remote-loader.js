@@ -1,5 +1,11 @@
 import JSZip from 'jszip';
 import { useConfigStore } from '@/stores/config';
+import { userInfoStore } from '@/stores/user';
+import { handleUnauthorizedSession } from '@/utils/auth-session.js';
+import {
+  getAuthHeaders,
+  getAuthSessionSnapshot,
+} from '@/utils/auth-session-context.js';
 
 const I18N_CACHE_DB_NAME = 'i18n_remote_cache';
 const I18N_CACHE_STORE = 'zip_data';
@@ -69,32 +75,37 @@ function getApiBase() {
   }
 }
 
-function getToken() {
-  try {
-    return uni.getStorageSync('token') || '';
-  } catch {
-    return '';
-  }
-}
-
 /**
  * 跨端下载远程语言包。
  * App 运行时不保证提供浏览器 fetch/blob，因此统一使用 uni.request 返回 ArrayBuffer。
  */
-function downloadI18nZip(downloadUrl, token) {
+function downloadI18nZip(downloadUrl, requestSession) {
   return new Promise((resolve, reject) => {
     uni.request({
       url: downloadUrl,
       method: 'GET',
       responseType: 'arraybuffer',
-      header: {
-        ...(token ? { Authentication: token } : {}),
-        Accept: 'application/zip',
-      },
+      header: getAuthHeaders({
+        session: requestSession,
+        header: {
+          Accept: 'application/zip',
+        },
+      }),
       timeout: 120000,
       withCredentials: true,
       success: res => {
         const statusCode = Number(res?.statusCode || 0);
+        if (statusCode === 401) {
+          const invalidated = handleUnauthorizedSession({
+            requestSession,
+            requestUrl: downloadUrl,
+          });
+          if (invalidated) {
+            userInfoStore().resetInMemoryState();
+          }
+          reject(new Error('语言包下载鉴权失效'));
+          return;
+        }
         if (statusCode < 200 || statusCode >= 300) {
           reject(new Error(`zip download failed, status: ${statusCode}`));
           return;
@@ -164,11 +175,11 @@ async function fetchMenuTranslationsOnce(langCode) {
   // 步骤 3：下载 zip 并解析
   try {
     const base = getApiBase();
-    const token = getToken();
+    const requestSession = getAuthSessionSnapshot();
     const downloadUrl = `${base}/file/leapower-oss/download/${fileId}`;
     console.log('[i18n-remote-loader] downloading zip from:', downloadUrl);
 
-    const zipData = await downloadI18nZip(downloadUrl, token);
+    const zipData = await downloadI18nZip(downloadUrl, requestSession);
     console.log('[i18n-remote-loader] zip byte length:', zipData?.byteLength || 0);
 
     const zip = await JSZip.loadAsync(zipData);

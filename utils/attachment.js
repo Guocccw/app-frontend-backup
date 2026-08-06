@@ -1,6 +1,12 @@
 
 import { useConfigStore } from '@/stores/config';
 import { $t } from '@/locale/index.js';
+import { userInfoStore } from '@/stores/user';
+import { handleUnauthorizedSession } from '@/utils/auth-session.js';
+import {
+  getAuthHeaders,
+  getAuthSessionSnapshot,
+} from '@/utils/auth-session-context.js';
 
 /** 与老小程序 Util.DownloadAtt 一致：{baseUrl}/leapower-oss/download/{no} */
 const OSS_DOWNLOAD_PATH = '/leapower-oss/download/';
@@ -151,12 +157,25 @@ function buildKkfileDocumentPreviewUrl(no, fileName) {
 }
 
 /** OSS 下载/预览请求头（与 api/service.js 鉴权一致） */
-export function getOssRequestHeaders() {
-  const token = uni.getStorageSync('token');
-  return {
-    'Terminal-Type': 'APP',
-    ...(token ? { Authentication: token } : {}),
-  };
+export function getOssRequestHeaders(requestSession = getAuthSessionSnapshot()) {
+  return getAuthHeaders({
+    session: requestSession,
+    header: { 'Terminal-Type': 'APP' },
+  });
+}
+
+/** 附件下载属于鉴权副通道，401 也必须复用主请求的会话失效处理。 */
+export function handleOssUnauthorizedResponse(statusCode, requestSession, url) {
+  if (Number(statusCode) !== 401) return false;
+
+  const invalidated = handleUnauthorizedSession({
+    requestSession,
+    requestUrl: url,
+  });
+  if (invalidated) {
+    userInfoStore().resetInMemoryState();
+  }
+  return true;
 }
 
 function encodeUtf8ToBase64(str) {
@@ -342,10 +361,20 @@ export function downloadOssAttachment({ no, name }) {
 
     const fileName = name || 'download';
     uni.showLoading({ title: loadingMsg, mask: true });
+    const requestSession = getAuthSessionSnapshot();
 
     // #ifdef H5
-    fetch(url, { headers: getOssRequestHeaders() })
+    fetch(url, {
+      headers: getAuthHeaders({
+        session: requestSession,
+        header: { 'Terminal-Type': 'APP' },
+      }),
+      credentials: 'include',
+    })
       .then(res => {
+        if (handleOssUnauthorizedResponse(res.status, requestSession, url)) {
+          throw new Error('附件下载鉴权失效');
+        }
         if (!res.ok) {
           throw new Error('download failed');
         }
@@ -373,8 +402,16 @@ export function downloadOssAttachment({ no, name }) {
 
     uni.downloadFile({
       url,
-      header: getOssRequestHeaders(),
+      header: getAuthHeaders({
+        session: requestSession,
+        header: { 'Terminal-Type': 'APP' },
+      }),
       success: res => {
+        if (handleOssUnauthorizedResponse(res.statusCode, requestSession, url)) {
+          showNoticeModal({ title: failMsg, icon: 'none' });
+          resolve(false);
+          return;
+        }
         if (res.statusCode !== 200 || !res.tempFilePath) {
           showNoticeModal({ title: failMsg, icon: 'none' });
           resolve(false);
@@ -489,4 +526,3 @@ export function previewOssAttachment({ no, type, name }) {
 
   showUnsupported();
 }
-

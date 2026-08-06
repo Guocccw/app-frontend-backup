@@ -33,15 +33,34 @@ import {
   ensureMessageSyncListener,
 } from '@/utils/realtime/message-sync.js'
 import { initializeMessageNotifications } from '@/utils/realtime/message-notification.js'
-import { handleRealtimeUnauthorized } from '@/api/service.js'
+import {
+  clearAuthStorage,
+  handleUnauthorizedSession,
+} from '@/utils/auth-session.js'
+import { getAuthSessionSnapshot } from '@/utils/auth-session-context.js'
 import CustomGlobalModal from './components/custom-global-modal/custom-global-modal.vue'
 
 let __realtimeNetworkListenerRegistered = false
+let __realtimeAuthListenerRegistered = false
+
+function handleRealtimeAuthInvalid({ kind } = {}) {
+  const invalidated = handleUnauthorizedSession({
+    requestSession: getAuthSessionSnapshot(),
+    requestUrl: `websocket:${kind || 'auth-invalid'}`,
+  })
+  if (invalidated) {
+    userInfoStore().resetInMemoryState()
+  }
+}
 
 function initializeMessageRealtime() {
   ensureMessageSyncListener()
   initializeMessageNotifications()
-  onMessageSocketAuthInvalid(handleRealtimeUnauthorized)
+
+  if (!__realtimeAuthListenerRegistered) {
+    onMessageSocketAuthInvalid(handleRealtimeAuthInvalid)
+    __realtimeAuthListenerRegistered = true
+  }
 
   if (__realtimeNetworkListenerRegistered || typeof uni.onNetworkStatusChange !== 'function') {
     return
@@ -170,13 +189,8 @@ function clearInvalidSession() {
   try {
     userInfoStore().clearUserData()
   } catch (e) {
-    uni.removeStorageSync('token')
-    uni.removeStorageSync('userInfo')
-    uni.removeStorageSync('menuPermissions')
-    uni.removeStorageSync('aiSearchAuthorizedMenus')
+    clearAuthStorage()
   }
-  uni.removeStorageSync('tanentId')
-  uni.removeStorageSync('solutionId')
   console.warn('[App] 已清理缺少服务器配置的登录态')
 }
 

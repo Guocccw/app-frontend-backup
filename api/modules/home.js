@@ -1,6 +1,10 @@
 import { DASHBOARD_DETAIL_DEMO, DASHBOARD_LIST_DEMO } from '../mock/home-dashboard.js';
 import { POST } from '../service.js';
 
+const REALTIME_MESSAGE_REQUEST_SETTINGS = {
+  hideLoading: true,
+};
+
 const sleep = (ms = 300) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const getDashboardListDemo = async () => {
@@ -134,7 +138,7 @@ export const getHomeMessageList = async (params = {}) => {
       createSingleCondition('msgLevel', [msgLevel], 'IN'),
     ]),
     addition: {},
-  });
+  }, REALTIME_MESSAGE_REQUEST_SETTINGS);
 };
 
 /**
@@ -143,7 +147,8 @@ export const getHomeMessageList = async (params = {}) => {
 export const getHomeUnreadMessagesCountForApp = async (params = {}) => {
   return await POST(
     '/leapower-user/w/message/getUnreadMessagesCountForApp',
-    createHomeTodoWebRequest(params)
+    createHomeTodoWebRequest(params),
+    REALTIME_MESSAGE_REQUEST_SETTINGS
   );
 };
 
@@ -158,6 +163,7 @@ export const markHomeMessagesAsRead = async msgIds => {
     {
       msgIds,
       isRead: true,
-    }
+    },
+    REALTIME_MESSAGE_REQUEST_SETTINGS
   );
 };

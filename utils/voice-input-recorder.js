@@ -4,8 +4,10 @@
 import { $t } from '@/locale';
 import {
   getOssRequestHeaders,
+  handleOssUnauthorizedResponse,
   normalizeLocalMediaPath,
 } from '@/utils/attachment.js';
+import { getAuthSessionSnapshot } from '@/utils/auth-session-context.js';
 
 const DEFAULT_RECORD_MAX_MS = 60000;
 /** uni 录音 API 允许的单次最长时长（10 分钟） */
@@ -476,11 +478,16 @@ function downloadRemoteAudioSrc(url) {
   if (remoteAudioCache.has(key)) {
     return remoteAudioCache.get(key);
   }
+  const requestSession = getAuthSessionSnapshot();
   const task = new Promise((resolve, reject) => {
     uni.downloadFile({
       url: key,
-      header: getOssRequestHeaders(),
+      header: getOssRequestHeaders(requestSession),
       success: res => {
+        if (handleOssUnauthorizedResponse(res.statusCode, requestSession, key)) {
+          reject(new Error('音频下载鉴权失效'));
+          return;
+        }
         if (res.statusCode === 200 && res.tempFilePath) {
           ensurePlayableLocalAudioPath(res.tempFilePath, key)
             .then(localPath => {
@@ -1133,4 +1140,3 @@ export function createVoiceInputRecorder(options = {}) {
 
 /** @deprecated 使用 createVoiceInputRecorder */
 export const createBugReportAudioRecorder = createVoiceInputRecorder;
-

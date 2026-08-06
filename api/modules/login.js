@@ -1,15 +1,18 @@
 import { POST, GET } from '../service.js';
+import { getAuthSessionSnapshot } from '@/utils/auth-session-context.js';
 
 const inFlightRequests = new Map();
 
-function getCurrentRequestToken() {
-  return uni.getStorageSync('token') || '';
+function getCurrentRequestSessionKey() {
+  const session = getAuthSessionSnapshot();
+  if (!session.token) return '';
+  return String(session.sessionVersion);
 }
 
 function getRequestKey(name, params) {
-  const token = getCurrentRequestToken();
-  if (!token) return '';
-  return `${name}:${token}:${JSON.stringify(params || {})}`;
+  const sessionKey = getCurrentRequestSessionKey();
+  if (!sessionKey) return '';
+  return `${name}:${sessionKey}:${JSON.stringify(params || {})}`;
 }
 
 function getSingleFlightRequest(name, params, requestFactory) {
@@ -57,7 +60,12 @@ export const getAuthorizedMenus4App = async (params = {}) =>
     )
   );
 
-export const logout = async () => await GET('/logout');
+export const logout = async () =>
+  await GET('/logout', {}, {
+    hideLoading: true,
+    skipUnauthorizedRedirect: true,
+    timeout: 10000,
+  });
 
 /**
  * 检查账号是否存在（用于非扫码入口判断是否可登录）

@@ -159,12 +159,15 @@ export function syncMessageState(options = {}) {
   }
 
   lastSyncStartedAt = Date.now();
-  syncPromise = syncOnce(options)
+  let currentPromise;
+  currentPromise = syncOnce(options)
     .catch(error => {
       console.warn('[MessageSync] HTTP 消息同步失败:', error);
       return null;
     })
     .finally(async () => {
+      // 会话失效时 resetMessageSyncState 会放弃旧 promise；旧请求完成后不得清理新会话的状态。
+      if (syncPromise !== currentPromise) return;
       syncPromise = null;
       if (syncQueued) {
         syncQueued = false;
@@ -182,6 +185,7 @@ export function syncMessageState(options = {}) {
         }
       }
     });
+  syncPromise = currentPromise;
 
   return syncPromise;
 }
@@ -209,6 +213,7 @@ export function ensureMessageSyncListener() {
 
 export function resetMessageSyncState() {
   syncGeneration += 1;
+  syncPromise = null;
   seenMessageIds.clear();
   hasInitialSnapshot = false;
   syncQueued = false;

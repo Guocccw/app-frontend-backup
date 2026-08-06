@@ -1,10 +1,19 @@
 import { $t, getStoredLanguageId } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
-import { resetMessageSyncState } from '@/utils/realtime/message-sync.js';
-import { stopMessageRealtime } from '@/utils/realtime/message-socket.js';
+import { persistSessionCookie } from '@/utils/auth-session-cookie.js';
+import {
+  clearAuthStorage,
+  handleUnauthorizedSession,
+} from '@/utils/auth-session.js';
+import {
+  getAuthHeaders,
+  getAuthSessionSnapshot,
+  sanitizeAuthUrl,
+} from '@/utils/auth-session-context.js';
+import { userInfoStore } from '@/stores/user';
 
 const LOGIN_PATH = '/pages/login/login';
-let isRedirectingToLogin = false;
+let requestSequence = 0;
 
 const LANGUAGE_ID_TO_I18N_LANG = {
   zh_CN: 'zh-CN',
@@ -38,57 +47,30 @@ function getCodeMessage(code) {
   return codeMessageKey[code] ? $t(codeMessageKey[code]) : undefined;
 }
 
-function clearAuthStorage() {
-  // 先断开实时连接，避免清理用户字段后旧连接继续自动重连或接收消息。
-  stopMessageRealtime();
-  resetMessageSyncState();
-  uni.removeStorageSync('token');
-  uni.removeStorageSync('userInfo');
-  uni.removeStorageSync('menuPermissions');
-  uni.removeStorageSync('aiSearchAuthorizedMenus');
-  uni.removeStorageSync('tanentId');
-  uni.removeStorageSync('solutionId');
-}
-
-function isLoginPage() {
-  try {
-    const pages = getCurrentPages();
-    const current = pages[pages.length - 1];
-    return current?.route ? `/${current.route}` === LOGIN_PATH : false;
-  } catch (e) {
-    return false;
-  }
-}
-
-function redirectToLoginOnUnauthorized() {
-  clearAuthStorage();
-  if (isRedirectingToLogin || isLoginPage()) return;
-
-  isRedirectingToLogin = true;
-  showNoticeModal({ title: getCodeMessage(401), icon: 'none' });
-  uni.reLaunch({
-    url: LOGIN_PATH,
-    complete: () => {
-      setTimeout(() => {
-        isRedirectingToLogin = false;
-      }, 1000);
-    },
-  });
-}
-
-/** WebSocket 强制退出与 HTTP 401 共用这条登录失效处理链路。 */
-export function handleRealtimeUnauthorized() {
-  redirectToLoginOnUnauthorized();
-}
-
-function rejectUnauthorized(reject, payload, requestToken) {
-  const currentToken = uni.getStorageSync('token') || '';
-  if (requestToken !== currentToken) {
-    console.warn('[Request] 忽略旧会话请求的 401，保留当前登录态');
+function rejectUnauthorized(
+  reject,
+  payload,
+  requestSession,
+  settings = {},
+  requestUrl = '',
+  requestId = 0
+) {
+  if (settings.skipUnauthorizedRedirect) {
+    console.warn(
+      '[Request] 401 按调用方要求跳过会话失效处理:',
+      requestId,
+      sanitizeAuthUrl(requestUrl)
+    );
     reject(payload || new Error(getCodeMessage(401)));
     return;
   }
-  redirectToLoginOnUnauthorized();
+  const invalidated = handleUnauthorizedSession({
+    requestSession,
+    requestUrl,
+  });
+  if (invalidated) {
+    userInfoStore().resetInMemoryState();
+  }
   reject(payload || new Error(getCodeMessage(401)));
 }
 
@@ -210,7 +192,9 @@ function checkServerConfigured() {
 }
 
 export function fetch(options) {
-  const token = uni.getStorageSync('token');
+  const settings = options.settings || {};
+  const requestId = ++requestSequence;
+  const requestSession = getAuthSessionSnapshot();
 
   // 获取动态配置的基础 URL
   let BASE_URL = getBaseUrl();
@@ -225,8 +209,8 @@ export function fetch(options) {
   // #endif
 
   let ContentType =
-    options?.settings?.ContentType || 'application/json; charset=UTF-8';
-  if (options.settings?.noContentType) {
+    settings.ContentType || 'application/json; charset=UTF-8';
+  if (settings.noContentType) {
     ContentType = '';
   }
   return new Promise((resolve, reject) => {
@@ -237,11 +221,20 @@ export function fetch(options) {
       requestData = JSON.stringify(requestData);
     }
     const i18nLang = getI18nLangHeader();
+    console.debug('[Request] 会话快照:', {
+      requestId,
+      method,
+      url: sanitizeAuthUrl(options.url),
+      hasToken: Boolean(requestSession.token),
+      hasSessionCookie: Boolean(requestSession.sessionCookie),
+    });
     const requestHeader = {
       'terminal-type': 'APP',
       'Content-Type': ContentType,
-      ...(token ? { Authentication: token } : {}),
-      ...(options?.settings?.header || {}),
+      ...getAuthHeaders({
+        session: requestSession,
+        header: settings.header,
+      }),
       'Accept-Language': i18nLang,
       'i18n-lang': i18nLang,
 
@@ -252,15 +245,19 @@ export function fetch(options) {
       requestHeader['Accept-Language'] ||
       requestHeader['accept-language'] ||
       '未设置'; // i18n-skip 调试日志占位
-    console.log('[Request] Accept-Language:', acceptLanguage, options.url);
+    console.log(
+      '[Request] Accept-Language:',
+      acceptLanguage,
+      sanitizeAuthUrl(options.url)
+    );
 
     uni.request({
       url: BASE_URL + options.url,
       method,
       data: requestData,
-      responseType: options.settings?.showBase64 ? 'arraybuffer' : 'text',
+      responseType: settings.showBase64 ? 'arraybuffer' : 'text',
       header: requestHeader,
-      timeout: options.settings?.timeout || TIEM_OUT,
+      timeout: settings.timeout || TIEM_OUT,
       complete: res => {
         // to do
         // if (!options.settings?.hideLoading) {
@@ -272,8 +269,15 @@ export function fetch(options) {
         // console.log('options.url', options.url);
         // console.log('options', JSON.stringify(options));
         // console.log('res', JSON.stringify(res));
-        if (res.statusCode === 401) {
-          rejectUnauthorized(reject, res, token);
+        if (Number(res.statusCode) === 401) {
+          rejectUnauthorized(
+            reject,
+            res,
+            requestSession,
+            settings,
+            options.url,
+            requestId
+          );
           return;
         }
 
@@ -303,6 +307,9 @@ export function fetch(options) {
 
         // App 端 res.data 可能仍是字符串，统一回传已解析对象，避免业务侧 unwrap 失败
         if (resData?.status === 'success') {
+          if (options.url === '/login') {
+            persistSessionCookie(res.cookies);
+          }
           resolve(resData);
           return;
         }
@@ -310,15 +317,30 @@ export function fetch(options) {
           Number(resData?.code) === 401 ||
           Number(resData?.statusCode) === 401
         ) {
-          rejectUnauthorized(reject, resData, token);
+          rejectUnauthorized(
+            reject,
+            resData,
+            requestSession,
+            settings,
+            options.url,
+            requestId
+          );
           return;
         }
         reject(resData);
       },
       fail: err => {
-        console.log(BASE_URL + options.url);
+        console.log(
+          '[Request] 请求失败:',
+          requestId,
+          sanitizeAuthUrl(options.url)
+        );
         notifyRequestFail(err);
-        console.log('[Request] request failed', err);
+        console.log(
+          '[Request] request failed:',
+          requestId,
+          err?.errMsg || err?.message || err
+        );
         reject(err);
       },
     });
@@ -326,21 +348,30 @@ export function fetch(options) {
 }
 
 export function uploadFile(options) {
-  if (!options?.settings?.hideLoading) {
+  const settings = options.settings || {};
+  const requestId = ++requestSequence;
+  const requestSession = getAuthSessionSnapshot();
+
+  if (!settings.hideLoading) {
     uni.showLoading({
       mask: true,
       title: $t('common.loading'),
     });
   }
   const TIEM_OUT = 5000;
+  console.debug('[Request] 上传会话快照:', {
+    requestId,
+    url: sanitizeAuthUrl(options.url),
+    hasToken: Boolean(requestSession.token),
+    hasSessionCookie: Boolean(requestSession.sessionCookie),
+  });
 
   // 获取动态配置的基础 URL
   let BASE_URL = getBaseUrl();
-  const requestToken = uni.getStorageSync('token') || '';
 
   // 检查是否已配置服务器地址（非 H5 环境）
   if (!checkServerConfigured()) {
-    if (!options?.settings?.hideLoading) {
+    if (!settings.hideLoading) {
       uni.hideLoading();
     }
     return Promise.reject(new Error($t('common.apiServerNotConfigured')));
@@ -350,7 +381,7 @@ export function uploadFile(options) {
       ? options.data.files
       : [];
     if (!options?.data?.filePath && !uploadFiles.length) {
-      if (!options?.settings?.hideLoading) {
+      if (!settings.hideLoading) {
         uni.hideLoading();
       }
       reject();
@@ -366,22 +397,31 @@ export function uploadFile(options) {
       url: BASE_URL + options.url,
       ...fileOptions,
       formData: options?.data?.formData || {},
-      header: {
-        Authentication: requestToken,
-        'X-Tenant-Id': uni.getStorageSync('tanentId'),
-        'X-Solution-Id': uni.getStorageSync('solutionId'),
-        ...(options?.settings?.header || {}),
-      },
-      timeout: options.settings?.timeout || TIEM_OUT,
+      header: getAuthHeaders({
+        session: requestSession,
+        header: {
+          'X-Tenant-Id': uni.getStorageSync('tanentId'),
+          'X-Solution-Id': uni.getStorageSync('solutionId'),
+          ...settings.header,
+        },
+      }),
+      timeout: settings.timeout || TIEM_OUT,
       complete: res => {
         // to do
-        if (!options?.settings?.hideLoading) {
+        if (!settings.hideLoading) {
           uni.hideLoading();
         }
       },
       success: res => {
-        if (res?.statusCode === 401) {
-          rejectUnauthorized(reject, res, requestToken);
+        if (Number(res?.statusCode) === 401) {
+          rejectUnauthorized(
+            reject,
+            res,
+            requestSession,
+            settings,
+            options.url,
+            requestId
+          );
           return;
         }
 
@@ -399,7 +439,14 @@ export function uploadFile(options) {
             return;
           }
           if (Number(code) === 401) {
-            rejectUnauthorized(reject, resData, requestToken);
+            rejectUnauthorized(
+              reject,
+              resData,
+              requestSession,
+              settings,
+              options.url,
+              requestId
+            );
             return;
           }
           if ([201, 202].indexOf(code) >= 0) {

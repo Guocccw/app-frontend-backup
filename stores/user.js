@@ -1,11 +1,6 @@
 import { defineStore } from 'pinia';
-import {
-  resetMessageSyncState,
-} from '@/utils/realtime/message-sync.js';
-import {
-  startMessageRealtime,
-  stopMessageRealtime,
-} from '@/utils/realtime/message-socket.js';
+import { startMessageRealtime } from '@/utils/realtime/message-socket.js';
+import { clearAuthStorage } from '@/utils/auth-session.js';
 
 // Storage Key 常量
 const USER_INFO_KEY = 'userInfo';
@@ -105,21 +100,18 @@ export const userInfoStore = defineStore('userInfo', {
         uni.removeStorageSync(USER_INFO_KEY);
       }
     },
-    // 清除所有用户数据（注销时调用）
-    clearUserData() {
-      stopMessageRealtime();
-      resetMessageSyncState();
+    resetInMemoryState() {
       this.token = null;
       this.userInfo = {};
       this.menuList = [];
       this.tenantId = null;
       this.solutionId = null;
       this.menuPermissions = [];
-
-      // 清除 Storage
-      uni.removeStorageSync(TOKEN_KEY);
-      uni.removeStorageSync(USER_INFO_KEY);
-      uni.removeStorageSync(MENU_PERMISSIONS_KEY);
+    },
+    // 清除所有用户数据（注销时调用）
+    clearUserData() {
+      clearAuthStorage();
+      this.resetInMemoryState();
     },
   },
 });
