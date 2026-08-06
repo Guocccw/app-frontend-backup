@@ -293,7 +293,21 @@ function onLossDescInput(task, event) {
 
 .id-scheme-list--readonly .id-item-right-txt {
   font-size: 28rpx;
+  /* 颜色由 id-right--* 控制，避免覆盖「异常」标红 */
+}
+
+.id-scheme-list--readonly .id-item-right-txt.id-right--normal {
   color: $textColor;
+}
+
+.id-scheme-list--readonly .id-item-right-txt.id-right--value {
+  color: $textColor;
+}
+
+/* 已检详情：异常（轻微/严重）统一标红，对齐原型 */
+.id-scheme-list--readonly .id-item-right-txt.id-right--minor,
+.id-scheme-list--readonly .id-item-right-txt.id-right--abnormal {
+  color: $errorColor;
 }
 
 .id-scheme-list--pending {
@@ -430,7 +444,7 @@ function onLossDescInput(task, event) {
 }
 
 .id-right--minor {
-  color: $uni-color-warning;
+  color: $errorColor;
 }
 
 .id-right--abnormal {
