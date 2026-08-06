@@ -53,7 +53,7 @@
 
 ### showNoticeModal(options)
 
-显示统一的操作结果提示弹框，适合替代 `uni.showToast`。
+显示顶部统一提示，默认 3 秒后自动消失，不阻塞页面操作，适合替代 `uni.showToast`。
 
 #### 参数
 
@@ -61,9 +61,11 @@
 |----------------------|--------|------|--------|------|
 | options.title        | string | 否   | ''     | 提示内容；兼容原 Toast 的 `title` |
 | options.icon         | string | 否   | 'info' | `success` 显示成功态；其他显式值显示错误态 |
-| options.confirmText  | string | 否   | '确定' | 关闭按钮文本 |
+| options.confirmText  | string | 否   | '确定' | `modal: true` 时显示的关闭按钮文本 |
+| options.duration     | number | 否   | 3000   | 自动消失时间，单位毫秒 |
+| options.modal        | boolean | 否   | false  | 为 `true` 时使用带遮罩、需要点击关闭的模态提示 |
 
-返回 `Promise<{confirm: boolean}>`。提示会进入全局队列，同一错误内容在当前弹窗或队列中只保留一次。
+返回 `Promise<{confirm: boolean}>`。顶部提示会进入全局队列，同一内容在当前提示或队列中只保留一次；自动消失与手动点击都会完成 Promise。
 
 ## 使用示例
 
@@ -160,6 +162,9 @@ const showInfo = async () => {
 
 // showNoticeModal 已配置为自动导入，无需手动 import
 showNoticeModal({ title: '保存成功', icon: 'success' });
+
+// 只有需要用户明确确认时才使用模态提示
+showNoticeModal({ title: '请确认后继续', icon: 'none', modal: true });
 ```
 
 ## 已集成的页面

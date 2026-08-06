@@ -1,6 +1,6 @@
 # CustomGlobalModal 全局弹窗
 
-全局确认/信息弹窗的 **UI 层**，与 `utils/modal.js` 配合使用，替代原生 `uni.showModal` 与 `uni.showToast`。在 `App.vue` 中挂载一次即可全项目调用。
+全局确认/信息弹窗与顶部自动提示的 **UI 层**，与 `utils/modal.js` 配合使用，替代原生 `uni.showModal` 与 `uni.showToast`。在 `App.vue` 中挂载一次即可全项目调用；App-Plus 页面仍建议保留页面级挂载。
 
 ## 适用场景
 
@@ -38,8 +38,11 @@ await showInfoModal({
   content: '保存成功',
 });
 
-// showNoticeModal 已配置为自动导入，无需手动 import
+// showNoticeModal 已配置为自动导入，无需手动 import；默认顶部展示 3 秒后自动消失
 showNoticeModal({ title: '保存成功', icon: 'success' });
+
+// 确实需要用户确认时，显式使用 modal；或直接使用 showInfoModal
+showNoticeModal({ title: '需要确认的提示', icon: 'none', modal: true });
 ```
 
 ## Props / Events
@@ -54,9 +57,9 @@ showNoticeModal({ title: '保存成功', icon: 'success' });
 |------|------|
 | `showConfirmModal(options)` | 双按钮，返回 `Promise<{ confirm, cancel }>` |
 | `showInfoModal(options)` | 单按钮，返回 `Promise<{ confirm }>` |
-| `showNoticeModal(options)` | 单按钮结果提示，返回 `Promise<{ confirm }>`；`icon: 'success'` 显示成功态，其余显式 icon 显示错误态 |
+| `showNoticeModal(options)` | 顶部自动消失提示，默认 3 秒；`modal: true` 时改为带按钮的模态提示 |
 
-`options` 常用字段：`title`、`content`、`cancelText`、`confirmText`、`confirmColor`。
+`options` 常用字段：`title`、`content`、`duration`、`modal`、`cancelText`、`confirmText`、`confirmColor`。
 
 ## 注意事项
 

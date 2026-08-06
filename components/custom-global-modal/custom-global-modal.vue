@@ -1,7 +1,16 @@
 <template>
-  <view v-if="modalStateRef.visible" class="custom-confirm-mask" @touchmove.stop.prevent>
-    <view class="custom-confirm-container" :class="{ 'notice-container': modalStateRef.type === 'notice' }" @tap.stop>
-      <template v-if="modalStateRef.type === 'notice'">
+  <view v-if="modalStateRef.visible && modalStateRef.type === 'notice'" class="custom-notice-container"
+    @tap.stop="handleNoticeTap">
+    <view class="notice-message-icon" :class="`notice-icon--${modalStateRef.status}`">
+      {{ modalStateRef.status === 'success' ? '✓' : modalStateRef.status === 'error' ? '!' : 'i' }}
+    </view>
+    <view class="notice-message-content">{{ modalStateRef.content }}</view>
+  </view>
+
+  <view v-else-if="modalStateRef.visible" class="custom-confirm-mask" @touchmove.stop.prevent>
+    <view class="custom-confirm-container"
+      :class="{ 'notice-container': modalStateRef.type === 'notice-modal' }" @tap.stop>
+      <template v-if="modalStateRef.type === 'notice-modal'">
         <view class="notice-icon" :class="`notice-icon--${modalStateRef.status}`">
           {{ modalStateRef.status === 'success' ? '✓' : modalStateRef.status === 'error' ? '!' : 'i' }}
         </view>
@@ -41,9 +50,54 @@ const handleCancel = () => {
   console.log('[GlobalModal] 点击了取消按钮');
   closeModal(false);
 };
+
+const handleNoticeTap = () => {
+  closeModal(true);
+};
 </script>
 
 <style lang="scss" scoped>
+.custom-notice-container {
+  position: fixed;
+  top: 24rpx;
+  top: calc(var(--status-bar-height, 0px) + 24rpx);
+  left: 50%;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 90%;
+  max-width: 686rpx;
+  padding: 20rpx 28rpx;
+  border-radius: 16rpx;
+  background: rgba(47, 47, 47, 0.94);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.18);
+  transform: translateX(-50%);
+  animation: noticeSlideDown 0.24s ease;
+}
+
+.notice-message-icon {
+  flex: 0 0 auto;
+  width: 34rpx;
+  height: 34rpx;
+  margin: 2rpx 16rpx 0 0;
+  border-radius: 50%;
+  color: $uni-text-color-inverse;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 34rpx;
+  text-align: center;
+}
+
+.notice-message-content {
+  flex: 1;
+  min-width: 0;
+  color: $uni-text-color-inverse;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  word-break: break-word;
+}
+
 .custom-confirm-mask {
   position: fixed;
   top: 0;
@@ -179,6 +233,18 @@ const handleCancel = () => {
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+@keyframes noticeSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -16rpx);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }
 </style>

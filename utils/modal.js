@@ -7,7 +7,7 @@ import { $t } from '@/locale';
  */
 const modalState = ref({
   visible: false,
-  type: 'confirm', // 'confirm' | 'info' | 'notice'
+  type: 'confirm', // 'confirm' | 'info' | 'notice' | 'notice-modal'
   title: '',
   content: '',
   status: 'info', // 'info' | 'success' | 'error'
@@ -18,6 +18,21 @@ const modalState = ref({
 
 const modalQueue = [];
 let activeModal = null;
+let noticeTimer = null;
+
+const DEFAULT_NOTICE_DURATION = 3000;
+
+function clearNoticeTimer() {
+  if (noticeTimer) {
+    clearTimeout(noticeTimer);
+    noticeTimer = null;
+  }
+}
+
+function resolveNoticeDuration(duration) {
+  const value = Number(duration);
+  return Number.isFinite(value) && value > 0 ? value : DEFAULT_NOTICE_DURATION;
+}
 
 /**
  * 按顺序激活弹窗请求，避免多个接口同时报错时后一个提示覆盖前一个提示。
@@ -35,14 +50,25 @@ function activateNextModal() {
   modalState.value.cancelText = request.cancelText || $t('common.cancel');
   modalState.value.confirmText = request.confirmText || $t('common.ok');
   modalState.value.confirmColor = request.confirmColor || '';
+
+  // notice 是非阻塞提示，只在顶部展示几秒；确认/信息弹窗仍然等待用户操作。
+  if (request.type === 'notice') {
+    clearNoticeTimer();
+    noticeTimer = setTimeout(() => closeModal(true), request.duration);
+  }
 }
 
 function enqueueModal(request) {
   // 同一错误在并发请求中可能重复触发，只保留当前/队列中的一条提示。
   if (
-    request.type === 'notice' &&
+    (request.type === 'notice' || request.type === 'notice-modal') &&
     ((activeModal?.type === 'notice' && activeModal.content === request.content) ||
-      modalQueue.some(item => item.type === 'notice' && item.content === request.content))
+      (activeModal?.type === 'notice-modal' && activeModal.content === request.content) ||
+      modalQueue.some(
+        item =>
+          (item.type === 'notice' || item.type === 'notice-modal') &&
+          item.content === request.content
+      ))
   ) {
     return Promise.resolve({ confirm: true });
   }
@@ -86,19 +112,21 @@ export function showInfoModal(options = {}) {
 }
 
 /**
- * 替代原生 Toast 的统一提示弹框。
- * 兼容原 Toast 的 title/icon 参数，但使用项目自己的可读弹框展示完整文案。
+ * 替代原生 Toast 的顶部自动消失提示。
+ * 兼容原 Toast 的 title/icon/duration 参数；需要用户确认时传 modal: true。
  */
 export function showNoticeModal(options = {}) {
   const status = options.icon === 'success' ? 'success' : options.icon === 'error' ? 'error' : 'info';
   const content = options.content || options.message || options.title || '';
 
   return enqueueModal({
-    type: 'notice',
+    // 旧 Toast 替换调用默认采用顶部自动消失提示；确实需要用户确认时显式传 modal。
+    type: options.modal === true ? 'notice-modal' : 'notice',
     title: options.dialogTitle || $t('common.tip'),
     content: String(content),
     status,
     confirmText: options.confirmText || $t('common.ok'),
+    duration: resolveNoticeDuration(options.duration),
     success: options.success,
   });
 }
@@ -110,6 +138,7 @@ export function showNoticeModal(options = {}) {
 export function closeModal(confirmed = false) {
   if (!activeModal) return;
 
+  clearNoticeTimer();
   const request = activeModal;
   const result =
     request.type === 'confirm'
