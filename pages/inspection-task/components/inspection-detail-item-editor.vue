@@ -67,14 +67,19 @@
               displayValue
             }}</text>
           </view>
+          <!-- 对齐 Imom：测温副按钮 list_temp、测振副按钮 list_quake，不用文字「更多」 -->
           <view
             v-if="showActionButton"
-            class="id-refresh-btn"
-            hover-class="id-refresh-btn--hover"
+            class="id-measure-icon-btn"
+            hover-class="id-measure-icon-btn--hover"
             :hover-stay-time="100"
             @click.stop="handleActionTap"
           >
-            <text class="id-refresh-btn-txt">{{ actionButtonText }}</text>
+            <image
+              class="id-measure-icon"
+              :src="actionButtonIcon"
+              mode="aspectFit"
+            />
           </view>
         </view>
 
@@ -282,6 +287,18 @@ const showActionButton = computed(() => {
     (isTemperatureItem(props.item) && props.isS60) ||
     isVibrationItem(props.item)
   );
+});
+/** Imom icon-bt-temp / icon-bt-quake 对应图 */
+const MEASURE_ICON_TEMP = '/static/image/inspection-task/list_temp.png';
+const MEASURE_ICON_QUAKE = '/static/image/inspection-task/list_quake.png';
+const actionButtonIcon = computed(() => {
+  if (isTemperatureItem(props.item) && props.isS60) {
+    return MEASURE_ICON_TEMP;
+  }
+  if (isVibrationItem(props.item)) {
+    return MEASURE_ICON_QUAKE;
+  }
+  return MEASURE_ICON_QUAKE;
 });
 const actionButtonText = computed(() => {
   if (isOpc.value) return t('inspectionTask.detailRefreshOpc');
@@ -514,6 +531,26 @@ function onTreatDescInput(event) {
   font-size: 22rpx;
   color: $mainColor;
   white-space: nowrap;
+}
+
+/* 对齐 Imom .icon-bt：30px 测温/测振副入口图标 */
+.id-measure-icon-btn {
+  flex-shrink: 0;
+  width: 60rpx;
+  height: 60rpx;
+  margin-left: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.id-measure-icon-btn--hover {
+  opacity: 0.75;
+}
+
+.id-measure-icon {
+  width: 60rpx;
+  height: 60rpx;
 }
 
 .id-item-input {

@@ -46,15 +46,21 @@
               <u-icon
                 v-if="step.done"
                 name="checkmark"
-                size="24rpx"
+                size="22rpx"
                 :color="HIDDEN_DANGER_THEME.iconInverse"
               />
-              <text v-else class="hdp-node-dots">...</text>
+              <view v-else class="hdp-node-dot" />
             </view>
             <view
               v-if="index < steps.length - 1"
               class="hdp-line"
-              :class="step.done ? 'hdp-line--done' : 'hdp-line--pending'"
+              :class="
+                step.done && steps[index + 1]?.done
+                  ? 'hdp-line--done'
+                  : step.done
+                    ? 'hdp-line--half'
+                    : 'hdp-line--pending'
+              "
             />
           </view>
 
@@ -70,14 +76,19 @@
               />
             </view>
             <view class="hdp-card-main">
-              <text class="hdp-card-title">{{ step.title }}</text>
-              <text class="hdp-card-meta"
-                >{{ step.actionLabel }}{{ step.timeText }}</text
-              >
-              <text v-if="step.personName" class="hdp-card-person">{{
-                step.personName
-              }}</text>
-              <text v-if="step.opinion" class="hdp-card-opinion">
+              <text class="hdp-card-title">
+                {{ $t('ehs.progressNodeName') }}：{{ step.nodeName }}
+              </text>
+              <text class="hdp-card-row">
+                {{ $t('ehs.progressOperate') }}：{{ step.operate }}
+              </text>
+              <text class="hdp-card-row">
+                {{ $t('ehs.progressHandler') }}：{{ step.handler }}
+              </text>
+              <text class="hdp-card-row">
+                {{ $t('ehs.infoProcessTime') }}：{{ step.timeText }}
+              </text>
+              <text class="hdp-card-row hdp-card-row--opinion">
                 {{ $t('ehs.processingOpinion') }}：{{ step.opinion }}
               </text>
             </view>
@@ -234,30 +245,32 @@ watch(
 }
 
 .hdp-node {
-  width: 36rpx;
-  height: 36rpx;
+  width: 40rpx;
+  height: 40rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   z-index: 1;
+  box-sizing: border-box;
 }
 
 .hdp-node--done {
   background-color: $uni-color-success;
+  box-shadow: 0 2rpx 8rpx rgba($uni-color-success, 0.35);
 }
 
 .hdp-node--pending {
-  background-color: $borderLightColor;
+  background-color: $appLightBgColor;
+  border: 4rpx solid $borderLightColor;
 }
 
-.hdp-node-dots {
-  font-size: 20rpx;
-  font-weight: 700;
-  color: $textLighterColor;
-  line-height: 1;
-  letter-spacing: -2rpx;
+.hdp-node-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background-color: $textLighterColor;
 }
 
 .hdp-line {
@@ -270,6 +283,16 @@ watch(
 
 .hdp-line--done {
   background-color: $uni-color-success;
+}
+
+.hdp-line--half {
+  background: linear-gradient(
+    to bottom,
+    $uni-color-success 0%,
+    $uni-color-success 50%,
+    $borderLightColor 50%,
+    $borderLightColor 100%
+  );
 }
 
 .hdp-line--pending {
@@ -321,22 +344,14 @@ watch(
   word-break: break-all;
 }
 
-.hdp-card-meta {
+.hdp-card-row {
   font-size: 24rpx;
   color: $textLighterColor;
-  line-height: 34rpx;
-}
-
-.hdp-card-person {
-  font-size: 24rpx;
-  color: $textLighterColor;
-  line-height: 34rpx;
-}
-
-.hdp-card-opinion {
-  font-size: 24rpx;
-  color: $selectColor;
   line-height: 34rpx;
   word-break: break-all;
+}
+
+.hdp-card-row--opinion {
+  color: $selectColor;
 }
 </style>

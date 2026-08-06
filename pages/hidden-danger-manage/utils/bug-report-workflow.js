@@ -346,16 +346,47 @@ export const getCreatorWithdrawButtons = workFlowDef => {
 };
 
 /**
- * 工作流按钮展示文案：对齐 Imom verify `{{btn.operateName}}`，直接用接口名，不做中英文转换
+ * 工作流按钮展示文案：优先按 operateVal 映射 i18n（避免接口返回英文名时中文界面仍显示 Return/Approve）
+ * 无映射时再回退 operateName / operateVal
  */
 export const resolveWorkflowButtonLabel = (button, t) => {
+  const translate = typeof t === 'function' ? t : $t;
+  const kind = getWorkflowActionKind(button?.operateVal);
+  if (kind === 'approve') {
+    return translate('ehs.workflowBtnApprove');
+  }
+  if (kind === 'reject') {
+    const val = String(button?.operateVal || '')
+      .trim()
+      .toLowerCase();
+    if (val === 'repeal') {
+      return translate('ehs.workflowBtnRevoke');
+    }
+    return translate('ehs.workflowBtnReject');
+  }
+  if (kind === 'transfer') {
+    return translate('ehs.workflowBtnTransfer');
+  }
+
   const name = String(button?.operateName || '').trim();
+  const nameLower = name.toLowerCase();
+  if (nameLower === 'return' || nameLower === 'reject') {
+    return translate('ehs.workflowBtnReject');
+  }
+  if (nameLower === 'approve' || nameLower === 'agree' || nameLower === 'approval') {
+    return translate('ehs.workflowBtnApprove');
+  }
+  if (nameLower === 'delegate' || nameLower === 'transfer') {
+    return translate('ehs.workflowBtnTransfer');
+  }
+  if (nameLower === 'revoke' || name.includes('撤回')) {
+    return translate('ehs.workflowBtnRevoke');
+  }
   if (name) {
     return name;
   }
-  // 无 operateName 时仅兜底 operateVal，避免空白按钮
   const val = String(button?.operateVal || '').trim();
-  return val || (typeof t === 'function' ? t('common.confirm') : $t('common.confirm'));
+  return val || translate('common.confirm');
 };
 
 /** 主按钮样式：同意/发起 */

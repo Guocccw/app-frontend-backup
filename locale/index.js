@@ -36,6 +36,10 @@ import {
   QUALITY_COCKPIT_LOCALE_EN,
   QUALITY_COCKPIT_LOCALE_ZH,
 } from './patches/quality-cockpit.js';
+import {
+  EHS_PROGRESS_LOCALE_EN,
+  EHS_PROGRESS_LOCALE_ZH,
+} from './patches/ehs-progress.js';
 
 const LANGUAGE_ID_STORAGE_KEY = 'language_id';
 const languageIdToLocale = {
@@ -66,6 +70,8 @@ const zhCN = {
   ...zhCNDevice,
   ...zhCNEnergy,
   ...zhCNEhs,
+  // JS 词条覆盖：避免 App 端 ehs.json 虚拟模块缓存导致新增 key 原文露出
+  ...EHS_PROGRESS_LOCALE_ZH,
   ...zhCNQuality,
   ...zhCNSystem,
   ...zhCNInspectionTask,
@@ -86,6 +92,7 @@ const enUS = {
   ...enUSDevice,
   ...enUSEnergy,
   ...enUSEhs,
+  ...EHS_PROGRESS_LOCALE_EN,
   ...enUSQuality,
   ...enUSSystem,
   ...enUSInspectionTask,
@@ -257,6 +264,7 @@ if (import.meta.hot) {
       './modules/zh-CN/ehs.json',
       './modules/en-US/ehs.json',
       './patches/quality-cockpit.js',
+      './patches/ehs-progress.js',
     ],
     async () => {
       const [
@@ -273,6 +281,7 @@ if (import.meta.hot) {
         { default: zhEhs },
         { default: enEhs },
         qualityPatch,
+        ehsProgressPatch,
       ] = await Promise.all([
         import('./modules/zh-CN/cockpit.json'),
         import('./modules/en-US/cockpit.json'),
@@ -287,6 +296,7 @@ if (import.meta.hot) {
         import('./modules/zh-CN/ehs.json'),
         import('./modules/en-US/ehs.json'),
         import('./patches/quality-cockpit.js'),
+        import('./patches/ehs-progress.js'),
       ]);
       i18n.global.mergeLocaleMessage('zh-CN', {
         ...zhCommon,
@@ -296,6 +306,7 @@ if (import.meta.hot) {
         ...zhInspectionTask,
         ...zhEhs,
         ...qualityPatch.QUALITY_COCKPIT_LOCALE_ZH,
+        ...ehsProgressPatch.EHS_PROGRESS_LOCALE_ZH,
       });
       i18n.global.mergeLocaleMessage('en-US', {
         ...enCommon,
@@ -305,6 +316,7 @@ if (import.meta.hot) {
         ...enInspectionTask,
         ...enEhs,
         ...qualityPatch.QUALITY_COCKPIT_LOCALE_EN,
+        ...ehsProgressPatch.EHS_PROGRESS_LOCALE_EN,
       });
     }
   );
