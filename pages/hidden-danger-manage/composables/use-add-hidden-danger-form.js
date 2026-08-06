@@ -144,7 +144,7 @@ export function useAddHiddenDangerForm(orgId) {
         // 二维码原文即查询关键字：优先按设备编号 code，接口同时支持 RFID（与「扫一扫」一致）
         const code = String(res?.result || '').trim();
         if (!code) {
-          uni.showToast({
+          showNoticeModal({
             title: t('ehs.addScanEquipmentNotFound'),
             icon: 'none',
           });

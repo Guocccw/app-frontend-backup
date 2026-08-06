@@ -238,7 +238,7 @@ export function useRepairInfoPage() {
       });
     } catch (error) {
       console.error('[维修任务详情] 派工失败:', error);
-      uni.showToast({
+      showNoticeModal({
         title:
           error?.message ||
           error?.msg ||

@@ -1327,7 +1327,7 @@ const onNextHandlerConfirm = async ({ handlers, comment }) => {
     );
   } catch (error) {
     console.error('[新建维修单] 派工提交失败:', error);
-    uni.showToast({
+    showNoticeModal({
       title: resolveRepairApiErrorMessage(
         error,
         t('repair.repairTaskSavePending')

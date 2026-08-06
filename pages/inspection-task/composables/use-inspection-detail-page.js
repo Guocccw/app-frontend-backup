@@ -246,7 +246,7 @@ export function useInspectionDetailPage() {
         equipmentView.value || {}
       );
       if (beforeCount > 0 && next.length === 0) {
-        uni.showToast({
+        showNoticeModal({
           title: t('inspectionTask.detailNoVisibleTasks'),
           icon: 'none',
         });

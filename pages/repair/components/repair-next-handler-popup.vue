@@ -253,7 +253,7 @@ function onConfirm() {
       node => !(node.userList || []).length
     );
     if (missing) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairDispatchHandlerRequired'),
         icon: 'none',
       });
@@ -261,7 +261,7 @@ function onConfirm() {
     }
   }
   if (props.needComment && !String(comment.value || '').trim()) {
-    uni.showToast({
+    showNoticeModal({
       title: t('repair.repairWorkflowCommentRequired'),
       icon: 'none',
     });

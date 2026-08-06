@@ -362,7 +362,7 @@ export function useRepairPendingAcceptPage() {
     }
     const approveButton = findApproveWorkflowButton(workFlowDef.value);
     if (!approveButton) {
-      uni.showToast({
+      showNoticeModal({
         title: t('repair.repairAcceptApproveBtnMissing'),
         icon: 'none',
       });

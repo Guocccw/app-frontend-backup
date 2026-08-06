@@ -75,7 +75,7 @@ function createLocalNotification(record) {
 }
 
 function showForegroundNotification(record) {
-  uni.showToast({
+  showNoticeModal({
     title: getMessageTitle(record),
     icon: 'none',
     duration: 3000,

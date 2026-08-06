@@ -737,7 +737,7 @@ const openPreview = (section, card) => {
     uni.setStorageSync(stateKey, payload);
   } catch (error) {
     console.error('[近两班生产指标] 横屏数据暂存失败:', error);
-    uni.showToast({ title: t('system.shiftProductionIndicatorLoadFail'), icon: 'none' });
+    showNoticeModal({ title: t('system.shiftProductionIndicatorLoadFail'), icon: 'none' });
     return;
   }
 
