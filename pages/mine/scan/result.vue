@@ -156,11 +156,17 @@ const taskRows = computed(() => [
 
 onLoad(options => {
   const code = decodeURIComponent(options?.code || '').trim();
-  if (!code) {
+  const rfid = decodeURIComponent(options?.rfid || '').trim();
+  const token = code || rfid;
+  if (!token) {
     toastAndBack(t('mine.scanCodeEmpty'));
     return;
   }
-  loadByCode(code);
+  if (code) {
+    loadByToken({ code }, code, false);
+    return;
+  }
+  loadByToken({ rfid }, rfid, options?.source === 'nfc');
 });
 
 onShow(() => {
@@ -171,12 +177,13 @@ onShow(() => {
   refreshAfterQuickAction();
 });
 
-async function loadByCode(code) {
-  currentCode.value = code;
+async function loadByToken(query, token, autoOpenInspection) {
+  currentCode.value = '';
+  if (query.code) currentCode.value = token;
   loading.value = true;
   resetData();
   try {
-    const res = await API.repair.queryEquipmentByCodeOrRfid({ code });
+    const res = await API.repair.queryEquipmentByCodeOrRfid(query);
     const data = unwrapData(res);
     const row = Array.isArray(data) ? data[0] : data;
     if (!row || typeof row !== 'object' || !pickFirst(row, ['id', 'equipmentId', 'eqtId'])) {
@@ -186,12 +193,30 @@ async function loadByCode(code) {
     setEquipment(row);
     await loadExtraData();
     createScanRecord();
+    if (autoOpenInspection) openInspectionIfNeeded();
   } catch (error) {
     console.error('[扫一扫] 查询设备失败:', error);
     toastAndBack(error?.message || error?.msg || t('mine.scanDeviceLoadFail'));
   } finally {
     loading.value = false;
   }
+}
+
+/** 旧 App：RFID/扫码查询后，有待执行巡检时直接进入巡检，否则停留设备信息。 */
+function openInspectionIfNeeded() {
+  if (!hasMenuNo('opPatrolTask')) return;
+  if (toNumber(pendingNums.value.daiZhiXingInspectionNum) <= 0) return;
+  if (!equipment.code) return;
+
+  uni.navigateTo({
+    url: `/pages/inspection-task/inspection-task-detail?code=${encodeURIComponent(equipment.code)}&status=TOPATROL&scanned=1`,
+    fail: error => {
+      showNoticeModal({
+        title: error?.errMsg || t('mine.scanPageOpenFail'),
+        icon: 'none',
+      });
+    },
+  });
 }
 
 async function loadExtraData() {

@@ -65,6 +65,7 @@ function getScanViewportLayout() {
 }
 
 let barcode = null
+let barcodeStartTimer = null
 const isReady = ref(false)
 // #ifdef APP-HARMONY
 const harmonyEmbedReady = ref(false) // 控制鸿蒙相机生命周期重建
@@ -78,9 +79,12 @@ const harmonyEmbedStyle = ref({}) // 相机样式
 // #endif
 
 onMounted(() => {
+  uni.$on('nfc-tag', onNfcTag)
+
   const { top, height, width } = getScanViewportLayout()
   // #ifdef APP-PLUS
-  setTimeout(() => {
+  barcodeStartTimer = setTimeout(() => {
+    barcodeStartTimer = null
     createBarcode(top, height)
   }, 400)
   // #endif
@@ -153,11 +157,48 @@ const createBarcode = (top, height) => {
 }
 
 const closeScan = () => {
+  stopBarcode()
+  uni.navigateBack()
+}
+
+const stopBarcode = () => {
+  if (barcodeStartTimer) {
+    clearTimeout(barcodeStartTimer)
+    barcodeStartTimer = null
+  }
+  // #ifdef APP-PLUS
   if (barcode) {
     barcode.close()
     barcode = null
   }
-  uni.navigateBack()
+  // #endif
+}
+
+const isNfcNavigating = ref(false)
+
+/** NFC 卡号由 App 全局前台分发转成 UID，这里按旧 App 契约走 rfid 查询。 */
+const onNfcTag = tagId => {
+  const rfid = String(tagId || '').trim()
+  if (!rfid || isNfcNavigating.value) return
+
+  isNfcNavigating.value = true
+  // #ifdef APP-PLUS
+  uni.vibrateShort()
+  // #endif
+  // #ifdef APP-HARMONY
+  deviceVibrate(15)
+  // #endif
+  stopBarcode()
+  uni.redirectTo({
+    url: `/pages/mine/scan/result?rfid=${encodeURIComponent(rfid)}&source=nfc`,
+    fail: error => {
+      isNfcNavigating.value = false
+      showNoticeModal({
+        title: error?.errMsg || t('mine.scanPageOpenFail'),
+        icon: 'none',
+      })
+    },
+  })
 }
 
 // 扫码成功跳转
@@ -174,33 +215,22 @@ const handleScanResult = (result) => {
     showNoticeModal({ title: t('mine.signaturePending'), icon: 'none' })
     return
   }
-  // #ifdef APP-PLUS
-  if (barcode) {
-    barcode.close()
-    barcode = null
-  }
-  // #endif
+  stopBarcode()
   uni.redirectTo({
     url: `/pages/mine/scan/result?code=${encodeURIComponent(code)}`
   })
 }
 
 const goQuickReport = () => {
-  // #ifdef APP-PLUS
-  if (barcode) {
-    barcode.close()
-    barcode = null
-  }
-  // #endif
+  stopBarcode()
   uni.redirectTo({
     url: '/pages/mine/scan/quick-report'
   })
 }
 
 onUnmounted(() => {
-  // #ifdef APP-PLUS
-  if (barcode) barcode.close()
-  // #endif
+  uni.$off('nfc-tag', onNfcTag)
+  stopBarcode()
 })
 </script>
 

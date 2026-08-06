@@ -100,7 +100,7 @@
   "mine.about": "关于",
   "mine.scan": "扫码",
   "mine.quickReport": "随手拍",
-  "mine.scanHint": "将二维码放入框内，即可自动扫描",
+  "mine.scanHint": "将二维码放入框内扫描，或贴近 NFC 标签",
   "mine.scanSuccess": "扫码成功",
   "mine.scanReportRecord": "上报记录",
   "mine.scanNoReportRecord": "暂无上报记录",

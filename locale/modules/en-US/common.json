@@ -100,7 +100,7 @@
   "mine.about": "About",
   "mine.scan": "Scan",
   "mine.quickReport": "Quick Report",
-  "mine.scanHint": "Place the QR code inside the frame to scan automatically",
+  "mine.scanHint": "Place a QR code in the frame or tap an NFC tag",
   "mine.scanSuccess": "Scan successful",
   "mine.scanReportRecord": "Report Records",
   "mine.scanNoReportRecord": "No report records",
