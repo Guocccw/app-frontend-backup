@@ -222,7 +222,7 @@ export function fetch(options) {
     }
     const i18nLang = getI18nLangHeader();
     const requestHeader = {
-      'Terminal-Type': 'APP',
+      'terminal-type': 'APP',
       'Content-Type': ContentType,
       ...(token ? { Authentication: token } : {}),
       ...(options?.settings?.header || {}),
