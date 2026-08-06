@@ -96,20 +96,6 @@
           </picker>
         </view>
 
-        <view v-if="segment.stopType === 'exception'" class="form-row selectable">
-          <text class="form-label">{{ t('system.stopRecordSplitExplain') }}</text>
-          <picker class="reason-picker" mode="selector" :range="getExplainLabels(segment)"
-            :value="getExplainIndex(segment)" :disabled="explainLoading || !getExplainItems(segment).length"
-            @change="handleExplainChange(index, $event)">
-            <view class="form-value-wrap">
-              <text class="form-value path-value" :class="{ placeholder: !segment.selectedExplain }">
-                {{ getExplainText(segment) }}
-              </text>
-              <uni-icons type="bottom" size="16" color="#b8b8b8"></uni-icons>
-            </view>
-          </picker>
-        </view>
-
         <view class="desc-section">
           <text class="desc-title">{{ t('system.stopRecordSplitExplain') }}</text>
           <textarea v-model="segment.remark" class="desc-textarea" maxlength="500" :placeholder="t('system.stopRecordSplitExplainPlaceholder')"
@@ -168,8 +154,6 @@ const splitPoint1 = ref('');
 const splitPoint2 = ref('');
 const splitPoint1PickerShow = ref(false);
 const splitPoint2PickerShow = ref(false);
-const explainLoading = ref(false);
-const explainList = ref([]);
 
 const segments = reactive([]);
 
@@ -299,24 +283,6 @@ const getReasonText = segment => {
   return segment.selectedReason ? getReasonLabel(segment.selectedReason) : t('system.stopRecordChooseReason');
 };
 
-const getExplainItems = segment => {
-  if (segment.stopType !== 'exception') return [];
-  const reasonKey = segment.selectedReason?.key || '';
-  if (!reasonKey) return explainList.value;
-  return explainList.value.filter(item => item.stopReasonType === reasonKey);
-};
-const getExplainLabels = segment => getExplainItems(segment).map(item => item.stopRemark || '');
-const getExplainIndex = segment => {
-  const index = getExplainItems(segment).findIndex(item => item.id === segment.selectedExplain?.id);
-  return index >= 0 ? index : 0;
-};
-const getExplainText = segment => {
-  const items = getExplainItems(segment);
-  if (explainLoading.value) return t('common.loadingMore');
-  if (!items.length) return t('system.stopRecordEmptyExplain');
-  return segment.selectedExplain?.stopRemark || t('system.stopRecordChooseExplain');
-};
-
 const createSegment = index => {
   const log = stopRecord.value?.lastBoundManuLog || {};
   const stopType = log.stopType === 'normal' ? 'normal' : 'exception';
@@ -326,7 +292,6 @@ const createSegment = index => {
     key: `segment-${index}-${Date.now()}`,
     stopType,
     selectedReason: reason || null,
-    selectedExplain: null,
     remark: log.stopRemark || '',
   };
 };
@@ -347,7 +312,7 @@ const setStopType = (index, type) => {
   if (!segment || segment.stopType === type) return;
   segment.stopType = type;
   segment.selectedReason = null;
-  segment.selectedExplain = null;
+  segment.remark = '';
 };
 
 const handleReasonChange = (index, event) => {
@@ -355,15 +320,7 @@ const handleReasonChange = (index, event) => {
   if (!segment) return;
   const selectedIndex = Number(event?.detail?.value || 0);
   segment.selectedReason = getReasonItems(segment)[selectedIndex] || null;
-  segment.selectedExplain = null;
-};
-
-const handleExplainChange = (index, event) => {
-  const segment = segments[index];
-  if (!segment) return;
-  const selectedIndex = Number(event?.detail?.value || 0);
-  segment.selectedExplain = getExplainItems(segment)[selectedIndex] || null;
-  if (segment.selectedExplain?.stopRemark) segment.remark = segment.selectedExplain.stopRemark;
+  if (segment.selectedReason) segment.remark = getReasonLabel(segment.selectedReason);
 };
 
 const resolveInsertMan = () => {
@@ -454,27 +411,6 @@ const buildPayload = () => segmentRanges.value.map((range, index) => {
   return record;
 });
 
-const loadExceptionExplains = async () => {
-  if (!orgId.value) return;
-  explainLoading.value = true;
-  try {
-    const res = await uni.$API.shiftHandover.getExceptionExplains(orgId.value);
-    const rows = Array.isArray(res?.data) ? res.data : [];
-    explainList.value = rows.map(item => ({
-      id: item?.id || '',
-      stopReasonType: item?.stopReasonType || '',
-      stopRemark: item?.stopRemark || '',
-      raw: item,
-    })).filter(item => item.id && item.stopRemark);
-  } catch (error) {
-    console.error('[停机拆分] 加载停机异常说明失败:', error);
-    explainList.value = [];
-    showNoticeModal({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
-  } finally {
-    explainLoading.value = false;
-  }
-};
-
 const hydrateFromStorage = key => {
   if (!key || !key.startsWith(STOP_RECORD_STORAGE_PREFIX)) return;
   const payload = uni.getStorageSync(key);
@@ -534,7 +470,6 @@ onLoad(async options => {
   try {
     await dictStore.ensureLoaded();
     syncSegments();
-    await loadExceptionExplains();
   } catch (error) {
     console.error('[停机拆分] 加载停机原因字典失败:', error);
     showNoticeModal({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });

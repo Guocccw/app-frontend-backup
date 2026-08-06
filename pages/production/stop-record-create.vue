@@ -36,17 +36,6 @@
           </picker>
         </view>
 
-        <view v-if="stopType === 'exception'" class="form-row selectable">
-          <text class="form-label">{{ t('system.stopRecordSplitExplain') }}</text>
-          <picker class="reason-picker" mode="selector" :range="explainLabels" :value="explainIndex"
-            :disabled="explainLoading || !explainItems.length" @change="handleExplainChange">
-            <view class="form-value-wrap">
-              <text class="form-value path-value" :class="{ placeholder: !selectedExplain }">{{ explainText }}</text>
-              <uni-icons type="bottom" size="16" color="#b8b8b8"></uni-icons>
-            </view>
-          </picker>
-        </view>
-
         <view class="desc-section">
           <text class="desc-title">{{ t('system.stopRecordSplitExplain') }}</text>
           <textarea v-model="form.remark" class="desc-textarea" maxlength="500" :placeholder="t('system.stopRecordSplitExplainPlaceholder')"
@@ -88,6 +77,20 @@ const form = reactive({
   remark: '',
 });
 
+// 停机原因字典的 internationalKey 与旧版 dictionary 语言资源保持一致。
+const STOP_REASON_LABEL_KEYS = {
+  CT_00144: 'system.stopReasonProcessShutdown',
+  CT_00145: 'system.stopReasonMechanicalShutdown',
+  CT_00146: 'system.stopReasonElectricalShutdown',
+  CT_00149: 'system.stopReasonPlannedShutdown',
+  CT_00150: 'system.stopReasonPeakAvoidance',
+  CT_00151: 'system.stopReasonStorageFullShutdown',
+  CT_00152: 'system.stopReasonSafetyEnvironmentalRequirements',
+  CT_00153: 'system.stopReasonMaintenanceLubricationShutdown',
+  CT_10: 'system.stopReasonOtherNormalShutdown',
+  '异常停机-其他停机': 'system.stopReasonOtherAbnormalShutdown',
+};
+
 // 页面状态
 const submitting = ref(false);
 const orgId = ref('');
@@ -99,9 +102,6 @@ const stopRecord = ref({});
 const areaNode = ref({});
 const selectedPath = ref([]);
 const selectedReason = ref(null);
-const explainLoading = ref(false);
-const explainList = ref([]);
-const selectedExplain = ref(null);
 
 // 派生状态
 const dictCategory = computed(() => (stopType.value === 'normal' ? 'StopReason' : 'ExceptionStopReason'));
@@ -115,27 +115,6 @@ const reasonText = computed(() => {
   if (dictStore.loading) return t('common.loadingMore');
   if (!reasonItems.value.length) return t('system.abnormalSelectorEmptyStopReason');
   return selectedReason.value ? getReasonLabel(selectedReason.value) : t('system.stopRecordChooseReason');
-});
-
-const explainItems = computed(() => {
-  if (stopType.value !== 'exception') return [];
-  const list = Array.isArray(explainList.value) ? explainList.value : [];
-  const reasonKey = selectedReason.value?.key || '';
-  if (!reasonKey) return list;
-  return list.filter(item => item.stopReasonType === reasonKey);
-});
-
-const explainLabels = computed(() => explainItems.value.map(item => item?.stopRemark || ''));
-
-const explainIndex = computed(() => {
-  const index = explainItems.value.findIndex(item => item.id === selectedExplain.value?.id);
-  return index >= 0 ? index : 0;
-});
-
-const explainText = computed(() => {
-  if (explainLoading.value) return t('common.loadingMore');
-  if (!explainItems.value.length) return t('system.stopRecordEmptyExplain');
-  return selectedExplain.value?.stopRemark ? selectedExplain.value.stopRemark : t('system.stopRecordChooseExplain');
 });
 
 const pathLabel = computed(() => {
@@ -182,7 +161,10 @@ const pickFirst = (source, keys) => {
   return '';
 };
 
-const getReasonLabel = item => item?.value || item?.text || item?.key || t('system.stopRecordUnnamedReason');
+const getReasonLabel = item => {
+  const labelKey = STOP_REASON_LABEL_KEYS[item?.internationalKey];
+  return labelKey ? t(labelKey) : item?.value || item?.text || item?.key || t('system.stopRecordUnnamedReason');
+};
 
 const parseJsonOption = value => {
   if (!value) return null;
@@ -356,36 +338,7 @@ const validateForm = () => {
 const handleReasonChange = event => {
   const index = Number(event?.detail?.value || 0);
   selectedReason.value = reasonItems.value[index] || null;
-  selectedExplain.value = null;
-};
-
-const handleExplainChange = event => {
-  const index = Number(event?.detail?.value || 0);
-  selectedExplain.value = explainItems.value[index] || null;
-  if (selectedExplain.value?.stopRemark) {
-    form.remark = selectedExplain.value.stopRemark;
-  }
-};
-
-const loadExceptionExplains = async () => {
-  if (!orgId.value || stopType.value !== 'exception') return;
-  explainLoading.value = true;
-  try {
-    const res = await uni.$API.shiftHandover.getExceptionExplains(orgId.value);
-    const rows = Array.isArray(res?.data) ? res.data : [];
-    explainList.value = rows.map(item => ({
-      id: item?.id || '',
-      stopReasonType: item?.stopReasonType || '',
-      stopRemark: item?.stopRemark || '',
-      raw: item,
-    })).filter(item => item.id && item.stopRemark);
-  } catch (error) {
-    console.error('[停机记录] 加载停机异常说明失败:', error);
-    explainList.value = [];
-    showNoticeModal({ title: t('system.stopRecordLoadExplainFail'), icon: 'none' });
-  } finally {
-    explainLoading.value = false;
-  }
+  if (selectedReason.value) form.remark = getReasonLabel(selectedReason.value);
 };
 
 const handleCancel = () => {
@@ -442,7 +395,6 @@ onLoad(async options => {
   try {
     await dictStore.ensureLoaded();
     hydrateReason();
-    await loadExceptionExplains();
   } catch (error) {
     console.error('[停机记录] 加载停机原因字典失败:', error);
     showNoticeModal({ title: t('system.stopRecordLoadReasonFail'), icon: 'none' });
