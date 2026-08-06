@@ -29,7 +29,7 @@
             :is-first-page-loading="isTaskFirstPageLoading" :show-message-filters="activeWorkTab === 'alarm'"
             :message-filter-tabs="messageFilterTabs" :active-message-filter="activeMessageFilter"
             :show-task-tag="activeWorkTab === 'urgent'" @tab-click="onWorkTabClick" @load-more="onLoadMoreClick"
-            @message-filter-click="onMessageFilterClick" />
+            @message-filter-click="onMessageFilterClick" @item-click="onWorkItemClick" />
 
           <view class="page-bottom-space"></view>
         </view>
@@ -64,10 +64,12 @@ import {
 import { hasValidSession } from '@/router/permission.js';
 import { fetchMenuTranslations } from '@/utils/i18n-remote-loader.js';
 import { mergeRemoteMenuMessages } from '@/locale/index.js';
+import { handleMessageClick } from '@/utils/realtime/message-notification.js';
 import {
   MESSAGE_SYNC_EVENT,
   syncMessageState,
 } from '@/utils/realtime/message-sync.js';
+import { openTodoTaskDetail } from '@/utils/todo-navigation.js';
 
 const { t, te, locale } = useI18n();
 
@@ -602,6 +604,22 @@ const reloadTasksFirstPage = async tabKey => {
     setPager(tabKey, pager, filterKey);
   }
 };
+
+async function onWorkItemClick(item) {
+  if (activeWorkTab.value === 'todo') {
+    await openTodoTaskDetail(item, t);
+    return;
+  }
+
+  if (activeWorkTab.value !== 'alarm') return;
+
+  if (item?.raw) {
+    const navigated = await handleMessageClick(item.raw);
+    if (!navigated) {
+      showNoticeModal({ title: t('system.todoPageNotReady'), icon: 'none' });
+    }
+  }
+}
 
 function handleRealtimeMessageSync(payload) {
   applyMessageSummaryCounts(payload?.counts);

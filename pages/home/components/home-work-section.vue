@@ -19,7 +19,7 @@
       </view>
     </view>
     <view class="task-list">
-      <view class="task-card" v-for="item in activeTasks" :key="item.key">
+      <view class="task-card" v-for="item in activeTasks" :key="item.key" @click="$emit('itemClick', item)">
         <view v-if="showTaskTag" class="task-tag"></view>
         <view class="task-title-row">
           <text class="task-title">{{ item.title }}</text>
@@ -119,7 +119,7 @@ defineProps({
   },
 });
 
-defineEmits(['tabClick', 'loadMore', 'messageFilterClick']);
+defineEmits(['tabClick', 'loadMore', 'messageFilterClick', 'itemClick']);
 
 </script>
 
