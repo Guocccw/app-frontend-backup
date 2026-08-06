@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Core Always
 
-- 使用 2 空格缩进，默认单引号，语句末尾保留分号。
+- 基础排版遵循项目根目录 `.prettierrc`：2 空格缩进、单引号、语句末尾保留分号。
 - 仅使用 JavaScript 方案；不要引入 TypeScript（`.ts`、`lang="ts"`、类型接口声明）。
 - 命名规范：变量/函数 `camelCase`，组件 `PascalCase`，常量 `UPPER_CASE`。
 - Vue 3 优先 `script setup` + Composition API（`ref/reactive/computed`）。

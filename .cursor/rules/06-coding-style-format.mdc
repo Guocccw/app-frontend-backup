@@ -6,7 +6,7 @@ alwaysApply: true
 # Coding Style And Format
 
 - 与 `01-core-always.mdc` 重复项以 01 为准；本节补充**排版与习惯**层面约定。
-- **工具链**：格式化以项目根目录 `.prettierrc` 为准；跨编辑器缩进与换行以 `.editorconfig` 为准；二者冲突时以 Prettier 实际输出为准。
+- **工具链**：项目根目录 `.prettierrc` 是唯一格式化标准；`.editorconfig` 仅提供编辑器提示，必须与 `.prettierrc` 保持一致（2 空格、LF、文件末尾保留换行），禁止分别维护冲突的缩进或换行规则。
 
 ## 大括号与空格
 
