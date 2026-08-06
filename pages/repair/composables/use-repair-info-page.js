@@ -115,8 +115,9 @@ export function useRepairInfoPage() {
       }
     } catch (error) {
       console.error('[维修任务详情] 加载失败:', error);
+      const businessErrorMessage = error?.errors?.[0]?.errmsg;
       showNoticeModal({
-        title: t('repair.repairTaskLoadDetailFail'),
+        title: businessErrorMessage || t('repair.repairTaskLoadDetailFail'),
         icon: 'none',
       });
       setTimeout(() => uni.navigateBack(), 1500);

@@ -108,6 +108,7 @@ async function syncOnce(options = {}) {
   newMessages.forEach(emitMessageMenuRefresh);
   uni.$emit(MESSAGE_SYNC_EVENT, {
     ...snapshot,
+    newMessages,
     reason: options.reason || 'signal',
   });
   if (newMessages.length && options.notify !== false) {
@@ -122,8 +123,12 @@ async function syncOnce(options = {}) {
 
 export function syncMessageState(options = {}) {
   if (syncPromise) {
-    // 初次连接和首页切换不再追加一轮请求，避免生命周期触发请求串行堆积。
-    if (options.reason !== 'connected' && options.reason !== 'home-show') {
+    // 连接、首页切换和短时间多次 message-count 都合并到当前快照。
+    if (
+      options.reason !== 'connected' &&
+      options.reason !== 'home-show' &&
+      options.reason !== 'message-count'
+    ) {
       syncQueued = true;
     }
     return syncPromise;
@@ -137,7 +142,11 @@ export function syncMessageState(options = {}) {
         ? HOME_SHOW_COOLDOWN_MS
         : SYNC_COOLDOWN_MS;
   if (lastSyncStartedAt && elapsed < cooldown) {
-    if (options.reason === 'connected' || options.reason === 'home-show') {
+    if (
+      options.reason === 'connected' ||
+      options.reason === 'home-show' ||
+      options.reason === 'message-count'
+    ) {
       return Promise.resolve(null);
     }
     if (!syncCooldownTimer) {

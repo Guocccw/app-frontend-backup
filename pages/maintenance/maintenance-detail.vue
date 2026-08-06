@@ -39,8 +39,12 @@
                 hover-class="audio-chip--hover"
                 @tap.stop="playAudio(audio)"
               >
-                <uni-icons type="sound-filled" size="22" color="#2378ff" />
-                <text class="audio-wave">||||||||||||||||||||</text>
+                <view class="audio-icon">
+                  <uni-icons type="sound-filled" size="20" color="#2378ff" />
+                </view>
+                <view class="audio-wave">
+                  <view v-for="n in 12" :key="n" class="audio-wave-bar" />
+                </view>
                 <text class="audio-duration">{{ audio.duration }}</text>
                 <view class="audio-play">
                   <uni-icons
@@ -163,7 +167,10 @@ async function loadDetail() {
   } catch (error) {
     console.warn('[保养详情] 加载详情失败:', error);
     rawTask.value = {};
-    showNoticeModal({ title: t('device.maintDetailLoadFail'), icon: 'none' });
+    showNoticeModal({
+      title: error?.errors?.[0]?.errmsg || t('device.maintDetailLoadFail'),
+      icon: 'none',
+    });
   }
 }
 
@@ -455,43 +462,97 @@ onUnmounted(() => {
 }
 
 .audio-chip {
-  width: 266rpx;
-  height: 52rpx;
-  padding: 0 8rpx 0 16rpx;
-  border-radius: 8rpx;
-  background: #e7f0ff;
+  width: 100%;
+  max-width: 520rpx;
+  height: 72rpx;
+  padding: 0 12rpx 0 16rpx;
+  border-radius: 36rpx;
+  background: #edf4ff;
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 12rpx;
   color: #2378ff;
+  box-sizing: border-box;
 }
 
 .audio-chip--hover {
   opacity: 0.86;
 }
 
+.audio-icon {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #dceaff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .audio-wave {
-  max-width: 118rpx;
-  overflow: hidden;
-  color: #2378ff;
-  font-size: 22rpx;
-  line-height: 52rpx;
+  flex: 1;
+  min-width: 0;
+  height: 32rpx;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  justify-content: space-between;
+}
+
+.audio-wave-bar {
+  width: 4rpx;
+  border-radius: 2rpx;
+  background: #78a9f7;
+  flex-shrink: 0;
+}
+
+.audio-wave-bar:nth-child(1),
+.audio-wave-bar:nth-child(7) {
+  height: 14rpx;
+}
+
+.audio-wave-bar:nth-child(2),
+.audio-wave-bar:nth-child(9) {
+  height: 24rpx;
+}
+
+.audio-wave-bar:nth-child(3),
+.audio-wave-bar:nth-child(6),
+.audio-wave-bar:nth-child(11) {
+  height: 18rpx;
+}
+
+.audio-wave-bar:nth-child(4),
+.audio-wave-bar:nth-child(8) {
+  height: 28rpx;
+}
+
+.audio-wave-bar:nth-child(5),
+.audio-wave-bar:nth-child(10),
+.audio-wave-bar:nth-child(12) {
+  height: 22rpx;
 }
 
 .audio-duration {
+  min-width: 48rpx;
   color: #2378ff;
   font-size: 24rpx;
-  line-height: 52rpx;
+  line-height: 32rpx;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .audio-play {
-  width: 36rpx;
-  height: 36rpx;
+  width: 44rpx;
+  height: 44rpx;
   border-radius: 50%;
   background: #2378ff;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .photo-list {

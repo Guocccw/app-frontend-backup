@@ -4,6 +4,7 @@ import {
   MESSAGE_SYNC_EVENT,
   syncMessageState,
 } from './message-sync.js';
+import { isMessageSocketConnected } from './message-socket.js';
 
 let initialized = false;
 let pushClickHandler = null;
@@ -114,7 +115,11 @@ export async function handleMessageClick(record) {
     if (api?.markHomeMessagesAsRead) {
       await api.markHomeMessagesAsRead([record.id]);
     }
-    await syncMessageState({ reason: 'message-read', notify: false });
+    // WebSocket 已连接时，标记已读会由服务端 message-count 回推触发同步。
+    // 只在实时连接不可用时主动补拉，避免同一次点击重复请求未读数。
+    if (!isMessageSocketConnected()) {
+      await syncMessageState({ reason: 'message-read', notify: false });
+    }
   } catch (error) {
     console.warn('[MessageNotification] 标记消息已读失败:', error);
   }

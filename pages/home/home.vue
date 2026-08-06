@@ -623,7 +623,11 @@ async function onWorkItemClick(item) {
 
 function handleRealtimeMessageSync(payload) {
   applyMessageSummaryCounts(payload?.counts);
-  if (activeWorkTab.value === 'alarm') {
+  if (
+    activeWorkTab.value === 'alarm' &&
+    Array.isArray(payload?.newMessages) &&
+    payload.newMessages.length > 0
+  ) {
     reloadTasksFirstPage('alarm');
   }
 }

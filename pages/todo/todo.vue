@@ -181,6 +181,21 @@ const navigateRepair = (bizData, activeTab) => {
   openUrl(`/pages/repair/repair-info?${query}`);
 };
 
+const navigateMaintenance = (bizData) => {
+  const id = bizData?.id || '';
+  const statusCode = getStatusCode(bizData?.status);
+
+  if (statusCode === 'XINJIAN') {
+    openUrl(`/pages/maintenance/maintenance-dispatch?id=${id}`);
+    return;
+  }
+  if (statusCode === 'YIZHIXING') {
+    openUrl(`/pages/maintenance/maintenance-detail?id=${id}`);
+    return;
+  }
+  openUrl(`/pages/maintenance/maintenance-handle?id=${id}`);
+};
+
 const navigateBugReport = (bizData, activeTab) => {
   const id = bizData?.id || '';
   const status = getStatusCode(bizData?.status);
@@ -232,6 +247,10 @@ const navigateHiddenDangerMgt = async (bizData, activeTab) => {
 };
 
 const navigateByBusiness = async (bizData, activeTab) => {
+  if (bizData?.businessKey === 'inspectWork' && bizData?.taskType === 'BAOYANG') {
+    navigateMaintenance(bizData);
+    return;
+  }
   if (bizData?.businessKey === 'inspectWork' && bizData?.taskType === 'WEIXIU') {
     navigateRepair(bizData, activeTab);
     return;
@@ -313,7 +332,10 @@ const handleCardClick = async (item) => {
     await navigateByBusiness(bizData, tabs.value[currentTab.value]?.wfKey);
   } catch (error) {
     console.error('打开待办失败:', error);
-    showNoticeModal({ title: t('system.todoOpenFailed'), icon: 'none' });
+    showNoticeModal({
+      title: error?.errors?.[0]?.errmsg || t('system.todoOpenFailed'),
+      icon: 'none',
+    });
   } finally {
     uni.hideLoading();
     opening.value = false;

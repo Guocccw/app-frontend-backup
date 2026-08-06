@@ -1,6 +1,6 @@
 <template>
   <app-page-shell
-    :title="$t('device.maintHandlePendingTasks')"
+    :title="$t('device.maintHandleTitle')"
     page-class="maintenance-handle-page"
     header-class="maintenance-handle-header"
     nav-bg-color="#ffffff"
@@ -21,11 +21,11 @@
         </view>
 
         <view class="desc-field">
-          <text class="desc-title">{{ $t('device.repairBatchCompleteDesc') }}</text>
+          <text class="desc-title">{{ $t('device.maintHandleCompleteDesc') }}</text>
           <textarea
             v-model="completeDesc"
             class="desc-textarea"
-            :placeholder="$t('device.maintDispatchHiddenDangerPh')"
+            :placeholder="$t('device.maintHandleCompleteDescPh')"
             placeholder-class="desc-placeholder"
             maxlength="500"
             auto-height
@@ -35,19 +35,23 @@
         <view class="quick-actions">
           <button class="quick-button" @click="chooseImage">
             <uni-icons type="camera-filled" size="18" color="#2378ff" />
-            <text>{{ $t('device.repairPendingExecUploadPhoto') }}</text>
+            <text>{{ $t('device.maintHandlePhoto') }}</text>
           </button>
           <button v-if="!audioItem" class="quick-button" @click="recordVoice">
             <uni-icons type="mic-filled" size="18" color="#2378ff" />
-            <text>{{ $t('common.voiceInputTitle') }}</text>
+            <text>{{ $t('device.maintHandleRecord') }}</text>
           </button>
         </view>
 
-        <view v-if="audioItem" class="audio-chip" @tap.stop="playVoice">
-          <uni-icons type="sound-filled" size="22" color="#2378ff" />
-          <text class="audio-wave">||||||||||||||||||||</text>
+        <view v-if="audioItem" class="audio-chip" hover-class="audio-chip--hover" @tap.stop="playVoice">
+          <view class="audio-icon">
+            <uni-icons type="sound-filled" size="20" color="#2378ff" />
+          </view>
+          <view class="audio-wave">
+            <view v-for="n in 12" :key="n" class="audio-wave-bar" />
+          </view>
           <text class="audio-duration">{{ audioItem.duration }}</text>
-          <view class="audio-play">
+          <view class="audio-play" @tap.stop="playVoice">
             <uni-icons :type="isAudioPlaying ? 'pause' : 'right'" size="15" color="#ffffff" />
           </view>
           <view class="audio-delete" @click.stop="deleteVoice">
@@ -109,7 +113,7 @@
 
     <view class="bottom-bar">
       <button class="complete-button" :disabled="submitting" @click="completeTask">
-        {{ submitting ? '提交中...' : '完工' }}
+        {{ submitting ? $t('device.maintHandleSubmitting') : $t('device.maintHandleCompleteBtn') }}
       </button>
     </view>
 
@@ -125,7 +129,7 @@
 
     <custom-voice-input-popup
       :show="voicePopupShow"
-      :title="$t('common.voiceInputTitle')"
+      :title="$t('device.maintHandleRecord')"
       :show-text-section="false"
       :max-record-sec="0"
       @close="closeVoicePopup"
@@ -374,6 +378,8 @@ function buildTaskItemListPayload() {
     const editableItem = maintItems.value[index];
     return {
       ...item,
+      // 对齐旧版完工接口：提交时将保养任务项标记为有效
+      maintTaskItemValidStatus: 'YOUXIAO',
       taskMaterialList: buildTaskMaterialListPayload(item.taskMaterialList, editableItem?.materials || []),
       isOpenDetail: true,
     };
@@ -517,48 +523,110 @@ onUnmounted(() => {
 }
 
 .audio-chip {
-  width: 320rpx;
-  height: 52rpx;
+  width: 100%;
+  max-width: 520rpx;
+  height: 72rpx;
   margin-top: 20rpx;
-  padding: 0 8rpx 0 16rpx;
-  border-radius: 8rpx;
-  background: #e7f0ff;
+  padding: 0 12rpx 0 16rpx;
+  border-radius: 36rpx;
+  background: #edf4ff;
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: 12rpx;
   color: #2378ff;
+  box-sizing: border-box;
+}
+
+.audio-chip--hover {
+  opacity: 0.86;
+}
+
+.audio-icon {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #dceaff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .audio-wave {
-  max-width: 118rpx;
-  overflow: hidden;
-  color: #2378ff;
-  font-size: 22rpx;
-  line-height: 52rpx;
+  flex: 1;
+  min-width: 0;
+  height: 32rpx;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  justify-content: space-between;
+}
+
+.audio-wave-bar {
+  width: 4rpx;
+  border-radius: 2rpx;
+  background: #78a9f7;
+  flex-shrink: 0;
+}
+
+.audio-wave-bar:nth-child(1),
+.audio-wave-bar:nth-child(7) {
+  height: 14rpx;
+}
+
+.audio-wave-bar:nth-child(2),
+.audio-wave-bar:nth-child(9) {
+  height: 24rpx;
+}
+
+.audio-wave-bar:nth-child(3),
+.audio-wave-bar:nth-child(6),
+.audio-wave-bar:nth-child(11) {
+  height: 18rpx;
+}
+
+.audio-wave-bar:nth-child(4),
+.audio-wave-bar:nth-child(8) {
+  height: 28rpx;
+}
+
+.audio-wave-bar:nth-child(5),
+.audio-wave-bar:nth-child(10),
+.audio-wave-bar:nth-child(12) {
+  height: 22rpx;
 }
 
 .audio-duration {
+  min-width: 48rpx;
   color: #2378ff;
   font-size: 24rpx;
-  line-height: 52rpx;
+  line-height: 32rpx;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .audio-play {
-  width: 36rpx;
-  height: 36rpx;
+  width: 44rpx;
+  height: 44rpx;
   border-radius: 50%;
   background: #2378ff;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .audio-delete {
-  width: 36rpx;
-  height: 36rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-left: 1rpx solid #c8dcfb;
+  padding-left: 8rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .photo-list {

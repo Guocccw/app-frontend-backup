@@ -99,10 +99,6 @@
       </z-paging>
     </view>
 
-    <view class="status-detail-fab" hover-class="status-detail-fab--hover" :hover-stay-time="100" @click="handleFabClick">
-      <u-icon name="plus" color="#ffffff" size="52rpx" />
-    </view>
-
     <app-date-single-picker
       v-model:show="showDatePicker"
       :title="$t('device.alarmSelectDate')"
@@ -313,10 +309,6 @@ function confirmDateSelection(payload) {
     date: payload.text,
   };
   reloadList();
-}
-
-function handleFabClick() {
-  showNoticeModal({ title: t('device.alarmStatusDetailNewFeature'), icon: 'none' });
 }
 
 async function queryList(pageNo, pageSize) {
@@ -566,8 +558,7 @@ onLoad(async options => {
 .status-detail-search--hover,
 .status-detail-date--hover,
 .status-detail-tab--hover,
-.status-device-card--hover,
-.status-detail-fab--hover {
+.status-device-card--hover {
   opacity: 0.88;
 }
 
@@ -792,18 +783,4 @@ onLoad(async options => {
   line-height: 34rpx;
 }
 
-.status-detail-fab {
-  position: fixed;
-  right: 48rpx;
-  bottom: calc(48rpx + env(safe-area-inset-bottom));
-  z-index: 20;
-  width: 112rpx;
-  height: 112rpx;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, #5aa7ff 0%, #2588ff 100%);
-  box-shadow: 0 10rpx 30rpx rgba(25, 119, 255, 0.34);
-}
 </style>

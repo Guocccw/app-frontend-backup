@@ -58,7 +58,13 @@
             </view>
             <view class="result-row result-row--last">
               <text class="result-row__label">{{ $t('device.alarmDetailRelatedHazard') }}</text>
-              <text class="result-row__value" :class="{ 'result-row__value--link': alarm.hasHiddenDanger }">{{ alarm.hiddenDangerCode }}</text>
+              <text
+                class="result-row__value"
+                :class="{ 'result-row__value--link': alarm.hasHiddenDanger }"
+                :hover-class="alarm.hasHiddenDanger ? 'result-row__value--hover' : ''"
+                :hover-stay-time="100"
+                @click="openHiddenDanger"
+              >{{ alarm.hiddenDangerCode }}</text>
             </view>
           </view>
         </view>
@@ -171,7 +177,8 @@ function normalizeAlarm(item) {
   );
   const timeValue = pickFirst(raw, ['alarmTime', 'eventTime', 'createdDate', 'insertTime', 'createTime']) || item.time;
   const processResult = resolveProcessResult(item, raw);
-  const hiddenDangerCode = resolveHiddenDangerCode(raw);
+  const bugReport = raw.bugReport;
+  const hiddenDangerCode = bugReport ? bugReport.code : '';
 
   return {
     id: String(item.id || pickFirst(raw, ['id', 'alarmEventId', 'eventId']) || ''),
@@ -187,8 +194,9 @@ function normalizeAlarm(item) {
     ),
     processResult,
     processColor: PROCESS_COLOR_MAP[processResult] || '#333333',
-    hiddenDangerCode,
-    hasHiddenDanger: hiddenDangerCode !== '--',
+    hiddenDangerId: bugReport ? bugReport.id : '',
+    hiddenDangerCode: String(hiddenDangerCode || '--'),
+    hasHiddenDanger: Boolean(bugReport && bugReport.id),
   };
 }
 
@@ -241,24 +249,11 @@ function resolveProcessResult(item, raw) {
   return text;
 }
 
-function resolveHiddenDangerCode(raw) {
-  const code = pickFirst(raw, [
-    'hiddenDangerCode',
-    'hiddenDangerNo',
-    'hiddenTroubleCode',
-    'hiddenTroubleNo',
-    'dangerCode',
-    'dangerNo',
-    'riskCode',
-    'riskNo',
-    'droCode',
-    'drowCode',
-    'linkedDangerCode',
-    'linkedDangerNo',
-    'associatedHiddenDangerCode',
-    'associatedHiddenDangerNo',
-  ]);
-  return String(code || '--');
+function openHiddenDanger() {
+  if (!alarm.value.hiddenDangerId) return;
+  uni.navigateTo({
+    url: `/pages/hidden-danger-manage/hidden-danger-information?id=${encodeURIComponent(alarm.value.hiddenDangerId)}`,
+  });
 }
 
 function buildDetailCards(item, normalizedAlarm) {
@@ -678,6 +673,10 @@ onLoad(options => {
 
 .result-row__value--link {
   color: #1478ff;
+}
+
+.result-row__value--hover {
+  opacity: 0.76;
 }
 
 .section-body--details {

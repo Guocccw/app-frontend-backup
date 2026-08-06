@@ -68,8 +68,8 @@
     </scroll-view>
 
     <view class="bottom-actions">
-      <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting }"
-        :loading="submitting" :disabled="submitting" @tap="handleDispatch">
+      <button class="action-btn confirm-btn" hover-class="confirm-hover" :class="{ disabled: submitting || detailLoading }"
+        :loading="submitting" :disabled="submitting || detailLoading" @tap="handleDispatch">
         {{ $t('device.maintDispatchBtn') }}
       </button>
     </view>
@@ -140,7 +140,11 @@ import {
   formatDateValue,
 } from '@/components/common/date-picker';
 import { getCurrentOrgId } from './composables/useOrgInfo.js';
-import { buildSubmitMaintTaskPayload, normalizeMaterialOption } from './utils/equipment-maint-item.js';
+import {
+  buildSubmitMaintTaskPayload,
+  buildTaskItemPayload,
+  normalizeMaterialOption,
+} from './utils/equipment-maint-item.js';
 import MaintenanceMaterialCreatePopup from './components/maintenance-material-create-popup.vue';
 import MaintenanceEquipmentPopup from './components/MaintenanceEquipmentPopup.vue';
 import MaintenanceExecutorPopup from './components/MaintenanceExecutorPopup.vue';
@@ -153,12 +157,14 @@ const { t } = useI18n();
 
 // ===== 表单状态 =====
 const taskId = ref('');
+const rawTask = ref({});
 const selectedEquipment = ref(null);
 const selectedSpecialty = ref(null);
 const selectedTeam = ref(null);
 const selectedExecutors = ref([]);
 const selectedItems = ref([]);
 const submitting = ref(false);
+const detailLoading = ref(false);
 const pendingMaterialItemKey = ref('');
 
 const now = new Date();
@@ -207,6 +213,7 @@ const executorLabel = computed(() => {
 // ===== 生命周期 =====
 onLoad(options => {
   taskId.value = options?.id || '';
+  if (taskId.value) loadDetail();
 });
 
 onShow(() => {
@@ -216,6 +223,78 @@ onShow(() => {
 
 function onPlanDateConfirm(payload) { planDate.value = payload.text; }
 function onPlanTimeConfirm(payload) { planTime.value = payload.text; }
+
+async function loadDetail() {
+  detailLoading.value = true;
+  try {
+    const res = await API.maintenance.getMaintTaskDetail(taskId.value);
+    const detail = res.data;
+    rawTask.value = detail;
+    selectedEquipment.value = detail.equipment;
+    selectedSpecialty.value = specialties.value.find(item => item.id === detail.major)
+      || (detail.major ? { id: detail.major, name: detail.major } : null);
+    selectedTeam.value = detail.team;
+    selectedExecutors.value = normalizeExecutors(detail.accountList);
+    planDate.value = formatDateValue(detail.scheduleStartDate, 'YYYY-MM-DD');
+    planTime.value = formatDateValue(detail.scheduleStartDate, 'HH:mm');
+    form.maintDesc = detail.maintDesc ?? '';
+    selectedItems.value = normalizeTaskItems(detail.taskItemList);
+  } catch (error) {
+    console.warn('[保养派工] 加载待派工详情失败:', error);
+    rawTask.value = {};
+    showNoticeModal({
+      title: error?.errors?.[0]?.errmsg || t('device.maintDetailLoadFail'),
+      icon: 'none',
+    });
+  } finally {
+    detailLoading.value = false;
+  }
+}
+
+function normalizeExecutors(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map(item => ({
+    ...item,
+    raw: item,
+    id: item.id,
+    name: item.personName,
+    teamName: item.dept?.depName || '',
+    personUuid: item.personUuid,
+  }));
+}
+
+function normalizeTaskItems(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((item, index) => ({
+    ...item,
+    raw: item,
+    id: item.id,
+    localKey: item.id || `task-item-${index}`,
+    type: item.maintItem?.type,
+    typeLabel: item.maintItem?.name,
+    part: item.lubriPosition,
+    method: item.lubriType,
+    pointCount: item.lubriPoint,
+    description: item.remark,
+    maintItem: item.maintItem,
+    materialRows: normalizeTaskMaterials(item.taskMaterialList),
+  }));
+}
+
+function normalizeTaskMaterials(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map((row, index) => ({
+    localKey: row.id || `task-material-${index}`,
+    materialId: row.material.id,
+    name: row.material.name,
+    code: row.material.code,
+    unit: row.material.unit.name,
+    unitId: row.material.unit.id,
+    amount: row.realUsage ?? row.standardUsage ?? '',
+    raw: row.material,
+    rawTaskMaterial: row,
+  }));
+}
 
 // ===== 设备选择 =====
 function selectEquipment(item) {
@@ -390,7 +469,7 @@ async function handleDispatch() {
   try {
     const orgId = getCurrentOrgId();
     const scheduleStartDate = combineDateAndTime(planDate.value, planTime.value).getTime();
-    const payload = buildSubmitMaintTaskPayload({
+    const submitPayload = buildSubmitMaintTaskPayload({
       orgId,
       equipment: selectedEquipment.value,
       team: selectedTeam.value || null,
@@ -400,7 +479,14 @@ async function handleDispatch() {
       taskItems: selectedItems.value,
       maintDesc: form.maintDesc,
     });
-    await API.maintenance.submitMaintTask(payload);
+    const payload = taskId.value
+      ? buildExistingTaskPayload(submitPayload, orgId)
+      : submitPayload;
+    if (taskId.value) {
+      await API.maintenance.updateMaintTask(taskId.value, payload);
+    } else {
+      await API.maintenance.submitMaintTask(payload);
+    }
     showNoticeModal({ title: t('device.maintDispatchSuccess'), icon: 'success' });
     setTimeout(() => { uni.navigateBack(); }, 500);
   } catch (error) {
@@ -409,6 +495,36 @@ async function handleDispatch() {
   } finally {
     submitting.value = false;
   }
+}
+
+function buildExistingTaskPayload(submitPayload, orgId) {
+  return {
+    ...rawTask.value,
+    ...submitPayload,
+    id: taskId.value,
+    taskItemList: selectedItems.value.map(item => buildExistingTaskItemPayload(item, orgId)),
+  };
+}
+
+function buildExistingTaskItemPayload(item, orgId) {
+  const source = item.raw;
+  if (!Array.isArray(source?.taskMaterialList)) {
+    return buildTaskItemPayload(item, orgId);
+  }
+  return {
+    ...source,
+    maintItem: item.maintItem,
+    remark: item.description,
+    lubriPoint: item.pointCount,
+    lubriPosition: item.part,
+    lubriType: item.method,
+    taskMaterialList: item.materialRows.map(material => ({
+      ...material.rawTaskMaterial,
+      material: material.raw,
+      realUsage: String(material.amount ?? '').trim(),
+    })),
+    isOpenDetail: true,
+  };
 }
 </script>
 
