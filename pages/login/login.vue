@@ -281,6 +281,16 @@ const persistSelectedServiceConfigItem = () => {
     config => String(config.id) === String(loginForm.serviceConfig)
   );
   if (item) {
+    const previousRaw = uni.getStorageSync(SELECTED_SERVICE_ITEM_KEY);
+    const previous = previousRaw
+      ? typeof previousRaw === 'string'
+        ? JSON.parse(previousRaw)
+        : previousRaw
+      : null;
+    if (String(previous?.id) !== String(item.id)) {
+      // 切换服务器先由 store 停止实时连接，再清理旧用户数据。
+      userStore.clearUserData();
+    }
     uni.setStorageSync(SELECTED_SERVICE_ITEM_KEY, JSON.stringify(item));
     // App 已启动时不会再次走 App.vue 的启动同步；登录前必须立即更新请求地址。
     if (item.serverIp && item.serverPort) {

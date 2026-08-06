@@ -25,7 +25,8 @@
             "Barcode": {},
             "Camera": {},
             "Bluetooth": {},
-            "Record": {}
+            "Record": {},
+            "Push": {}
         },
         "nativePlugins": {
             "Imom-AppFunction": {

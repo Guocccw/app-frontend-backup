@@ -1,5 +1,7 @@
 import { $t, getStoredLanguageId } from '@/locale/index.js';
 import { useConfigStore } from '@/stores/config';
+import { resetMessageSyncState } from '@/utils/realtime/message-sync.js';
+import { stopMessageRealtime } from '@/utils/realtime/message-socket.js';
 
 const LOGIN_PATH = '/pages/login/login';
 let isRedirectingToLogin = false;
@@ -37,6 +39,9 @@ function getCodeMessage(code) {
 }
 
 function clearAuthStorage() {
+  // 先断开实时连接，避免清理用户字段后旧连接继续自动重连或接收消息。
+  stopMessageRealtime();
+  resetMessageSyncState();
   uni.removeStorageSync('token');
   uni.removeStorageSync('userInfo');
   uni.removeStorageSync('menuPermissions');
@@ -71,7 +76,18 @@ function redirectToLoginOnUnauthorized() {
   });
 }
 
-function rejectUnauthorized(reject, payload) {
+/** WebSocket 强制退出与 HTTP 401 共用这条登录失效处理链路。 */
+export function handleRealtimeUnauthorized() {
+  redirectToLoginOnUnauthorized();
+}
+
+function rejectUnauthorized(reject, payload, requestToken) {
+  const currentToken = uni.getStorageSync('token') || '';
+  if (requestToken !== currentToken) {
+    console.warn('[Request] 忽略旧会话请求的 401，保留当前登录态');
+    reject(payload || new Error(getCodeMessage(401)));
+    return;
+  }
   redirectToLoginOnUnauthorized();
   reject(payload || new Error(getCodeMessage(401)));
 }
@@ -257,7 +273,7 @@ export function fetch(options) {
         // console.log('options', JSON.stringify(options));
         // console.log('res', JSON.stringify(res));
         if (res.statusCode === 401) {
-          rejectUnauthorized(reject, res);
+          rejectUnauthorized(reject, res, token);
           return;
         }
 
@@ -294,7 +310,7 @@ export function fetch(options) {
           Number(resData?.code) === 401 ||
           Number(resData?.statusCode) === 401
         ) {
-          rejectUnauthorized(reject, resData);
+          rejectUnauthorized(reject, resData, token);
           return;
         }
         reject(resData);
@@ -320,6 +336,7 @@ export function uploadFile(options) {
 
   // 获取动态配置的基础 URL
   let BASE_URL = getBaseUrl();
+  const requestToken = uni.getStorageSync('token') || '';
 
   // 检查是否已配置服务器地址（非 H5 环境）
   if (!checkServerConfigured()) {
@@ -350,7 +367,7 @@ export function uploadFile(options) {
       ...fileOptions,
       formData: options?.data?.formData || {},
       header: {
-        Authentication: uni.getStorageSync('token'),
+        Authentication: requestToken,
         'X-Tenant-Id': uni.getStorageSync('tanentId'),
         'X-Solution-Id': uni.getStorageSync('solutionId'),
         ...(options?.settings?.header || {}),
@@ -364,7 +381,7 @@ export function uploadFile(options) {
       },
       success: res => {
         if (res?.statusCode === 401) {
-          rejectUnauthorized(reject, res);
+          rejectUnauthorized(reject, res, requestToken);
           return;
         }
 
@@ -382,7 +399,7 @@ export function uploadFile(options) {
             return;
           }
           if (Number(code) === 401) {
-            rejectUnauthorized(reject, resData);
+            rejectUnauthorized(reject, resData, requestToken);
             return;
           }
           if ([201, 202].indexOf(code) >= 0) {

@@ -64,6 +64,10 @@ import {
 import { hasValidSession } from '@/router/permission.js';
 import { fetchMenuTranslations } from '@/utils/i18n-remote-loader.js';
 import { mergeRemoteMenuMessages } from '@/locale/index.js';
+import {
+  MESSAGE_SYNC_EVENT,
+  syncMessageState,
+} from '@/utils/realtime/message-sync.js';
 
 const { t, te, locale } = useI18n();
 
@@ -489,21 +493,16 @@ const fetchTaskPage = async (tabKey, page) => {
   };
 };
 
-const syncMessageSummaryCounts = async () => {
-  try {
-    const res = await uni.$API.home.getHomeUnreadMessagesCountForApp();
-    const data = parseApiResponse(res)?.data || {};
-    workTabCountMap.value = {
-      urgent: Number(data.priorityWorkCount) || 0,
-      todo: Number(data.toDoCount) || 0,
-      alarm: Number(data.messageAlertCount) || 0,
-    };
-    syncWorkTabCount('urgent');
-    syncWorkTabCount('todo');
-    syncWorkTabCount('alarm');
-  } catch (e) {
-    console.warn('getHomeUnreadMessagesCountForApp failed', e);
-  }
+const applyMessageSummaryCounts = counts => {
+  const nextCounts = counts || {};
+  workTabCountMap.value = {
+    urgent: Number(nextCounts.urgent) || 0,
+    todo: Number(nextCounts.todo) || 0,
+    alarm: Number(nextCounts.alarm) || 0,
+  };
+  syncWorkTabCount('urgent');
+  syncWorkTabCount('todo');
+  syncWorkTabCount('alarm');
 };
 
 const loadMoreTasks = async (reason = 'scrolltolower') => {
@@ -603,6 +602,13 @@ const reloadTasksFirstPage = async tabKey => {
     setPager(tabKey, pager, filterKey);
   }
 };
+
+function handleRealtimeMessageSync(payload) {
+  applyMessageSummaryCounts(payload?.counts);
+  if (activeWorkTab.value === 'alarm') {
+    reloadTasksFirstPage('alarm');
+  }
+}
 
 const onScrollToLower = () => {
   loadMoreTasks('scrolltolower');
@@ -819,16 +825,21 @@ watch(
 );
 
 // 每次进入/回到首页都拉一次常用菜单（从更多功能保存后 navigateBack 不会走 onMounted）
-onShow(() => {
+onShow(async () => {
   if (!ensureValidSession()) return;
-  loadDeskMenus();
-  syncMessageSummaryCounts();
+  await loadDeskMenus();
+  syncMessageState({ reason: 'home-show', notify: false });
 });
 
 // 首页待办首屏数据使用页面生命周期；布局测量仍保留在 mounted 阶段。
 onLoad(async () => {
+  uni.$on(MESSAGE_SYNC_EVENT, handleRealtimeMessageSync);
   if (!ensureValidSession()) return;
   await reloadTasksFirstPage(activeWorkTab.value);
+});
+
+onUnload(() => {
+  uni.$off(MESSAGE_SYNC_EVENT, handleRealtimeMessageSync);
 });
 
 onMounted(() => {

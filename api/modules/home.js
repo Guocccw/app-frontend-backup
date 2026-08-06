@@ -38,14 +38,6 @@ export const getDashboardDetailDemo = async (params = {}) => {
   };
 };
 
-const pickFirst = (source, keys) => {
-  for (const key of keys) {
-    const value = source?.[key];
-    if (value !== null && value !== undefined && value !== '') return value;
-  }
-  return '';
-};
-
 const readStoredUserInfo = () => {
   try {
     const raw = uni.getStorageSync('userInfo');
@@ -59,10 +51,9 @@ const readStoredUserInfo = () => {
 
 const resolveUserContext = () => {
   const user = readStoredUserInfo();
-  const orgUnit = user?.orgUnit || user?.org || {};
   return {
-    orgId: pickFirst(user, ['currentOrgId', 'orgId']) || pickFirst(orgUnit, ['id', 'orgId']),
-    accountId: pickFirst(user, ['accountId', 'id', 'userId', 'accountMainId', 'mainAccountId']),
+    orgId: user.currentOrgId,
+    accountId: user.accountId,
   };
 };
 
@@ -153,5 +144,20 @@ export const getHomeUnreadMessagesCountForApp = async (params = {}) => {
   return await POST(
     '/leapower-user/w/message/getUnreadMessagesCountForApp',
     createHomeTodoWebRequest(params)
+  );
+};
+
+/**
+ * 首页消息点击后标记已读。
+ * 消息接收记录使用列表行的 id；嵌套 msg.id 仅用于消息去重。
+ */
+export const markHomeMessagesAsRead = async msgIds => {
+  if (!Array.isArray(msgIds) || !msgIds.length) return null;
+  return await POST(
+    '/leapower-user/w/message/markMsgInfoAsReadUnreadByIds',
+    {
+      msgIds,
+      isRead: true,
+    }
   );
 };

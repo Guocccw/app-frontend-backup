@@ -221,6 +221,7 @@ export default async ({ mode }) => {
           target: proxyTarget,
           changeOrigin: true,
           secure: false,
+          ws: true,
           rewrite: path => path.replace(new RegExp(`^${proxyBase}`), ''),
         },
         // 进厂品质联调：仅 /mock-api → 同级 node_mock，其它接口仍走 /lapi

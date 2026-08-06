@@ -24,7 +24,34 @@ import { useConfigStore } from '@/stores/config'
 import { userInfoStore } from '@/stores/user'
 import { scheduleTabBarLocaleSync } from '@/locale'
 import { syncStatusBarHeightCssVar } from '@/utils/status-bar-height'
+import {
+  checkMessageRealtime,
+  onMessageSocketAuthInvalid,
+  startMessageRealtime,
+} from '@/utils/realtime/message-socket.js'
+import {
+  ensureMessageSyncListener,
+} from '@/utils/realtime/message-sync.js'
+import { initializeMessageNotifications } from '@/utils/realtime/message-notification.js'
+import { handleRealtimeUnauthorized } from '@/api/service.js'
 import CustomGlobalModal from './components/custom-global-modal/custom-global-modal.vue'
+
+let __realtimeNetworkListenerRegistered = false
+
+function initializeMessageRealtime() {
+  ensureMessageSyncListener()
+  initializeMessageNotifications()
+  onMessageSocketAuthInvalid(handleRealtimeUnauthorized)
+
+  if (__realtimeNetworkListenerRegistered || typeof uni.onNetworkStatusChange !== 'function') {
+    return
+  }
+
+  uni.onNetworkStatusChange(({ isConnected }) => {
+    if (isConnected) checkMessageRealtime()
+  })
+  __realtimeNetworkListenerRegistered = true
+}
 
 // #ifdef APP-PLUS
 let __nfcAdapter = null
@@ -179,22 +206,30 @@ export default {
   },
   onLaunch: function () {
     console.log('App Launch');
+    initializeMessageRealtime()
     syncStatusBarHeightCssVar()
     scheduleTabBarLocaleSync()
     registerTabBarMidButtonTap()
     // App 启动时立即同步服务器配置，确保后续请求能拿到 baseUrl
     syncSelectedServiceToConfigStore()
     clearInvalidSession()
+    if (hasToken() && hasServerConfig()) {
+      startMessageRealtime()
+    }
     // #ifdef APP-PLUS
     plus.navigator.setStatusBarStyle('light');
     // #endif
   },
   onShow: function () {
     console.log('App Show');
+    initializeMessageRealtime()
     syncStatusBarHeightCssVar()
     scheduleTabBarLocaleSync()
     syncSelectedServiceToConfigStore()
     clearInvalidSession()
+    if (hasToken() && hasServerConfig()) {
+      checkMessageRealtime()
+    }
     // 路由鉴权：若当前页需要登录且无 token，则重定向到登录页
     const pages = getCurrentPages()
     if (pages.length) {

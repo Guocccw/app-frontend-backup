@@ -105,6 +105,7 @@ import { useI18n } from 'vue-i18n';
 import { API } from '@/api';
 import { userInfoStore } from '@/stores/user.js';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
+import { MESSAGE_MENU_REFRESH_EVENT } from '@/config/message-route-registry.js';
 
 const { t } = useI18n();
 const userStore = userInfoStore();
@@ -124,8 +125,13 @@ const statusTabs = [
 ];
 
 onLoad(async () => {
+  uni.$on(MESSAGE_MENU_REFRESH_EVENT, handleMessageMenuRefresh);
   await nextTick();
   pagingRef.value?.reload();
+});
+
+onUnload(() => {
+  uni.$off(MESSAGE_MENU_REFRESH_EVENT, handleMessageMenuRefresh);
 });
 
 onShow(() => {
@@ -134,7 +140,7 @@ onShow(() => {
 
 function getCurrentOrgId() {
   const info = userStore.userInfo || {};
-  return info.currentOrgId || info.orgUnit?.id || info.orgId || '';
+  return info.currentOrgId;
 }
 
 function buildSingleCondition(property, value, operator = 'EQ') {
@@ -261,6 +267,11 @@ async function queryList(pageNo, pageSize) {
 
 function reloadList() {
   pagingRef.value?.reload();
+}
+
+function handleMessageMenuRefresh(payload) {
+  if (payload?.menuNo !== 'qualityProportionRecord') return;
+  reloadList();
 }
 
 function clearSearch() {

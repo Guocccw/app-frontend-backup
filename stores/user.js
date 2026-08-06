@@ -1,4 +1,11 @@
 import { defineStore } from 'pinia';
+import {
+  resetMessageSyncState,
+} from '@/utils/realtime/message-sync.js';
+import {
+  startMessageRealtime,
+  stopMessageRealtime,
+} from '@/utils/realtime/message-socket.js';
 
 // Storage Key 常量
 const USER_INFO_KEY = 'userInfo';
@@ -92,12 +99,16 @@ export const userInfoStore = defineStore('userInfo', {
       // 持久化到 Storage
       if (userInfo && Object.keys(userInfo).length) {
         uni.setStorageSync(USER_INFO_KEY, JSON.stringify(userInfo));
+        // 登录响应落盘后立即启动；连接模块会严格校验原版字段，不做别名兜底。
+        startMessageRealtime(userInfo);
       } else {
         uni.removeStorageSync(USER_INFO_KEY);
       }
     },
     // 清除所有用户数据（注销时调用）
     clearUserData() {
+      stopMessageRealtime();
+      resetMessageSyncState();
       this.token = null;
       this.userInfo = {};
       this.menuList = [];
@@ -112,4 +123,3 @@ export const userInfoStore = defineStore('userInfo', {
     },
   },
 });
-
