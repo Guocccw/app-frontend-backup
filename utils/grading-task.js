@@ -4,6 +4,9 @@ import { $t } from '@/locale';
 
 export const GRADING_PAGE_SIZE = 15;
 
+/** 阅卷提交成功后，列表页 onShow 据此刷新待阅卷（对齐 Imom callback refresh） */
+export const GRADING_TASK_LIST_REFRESH_KEY = 'gradingTaskListNeedRefresh';
+
 const QUESTION_TYPE_LABEL = {
   SINGLE_CHOICE: () => $t('gradingTask.typeSingle'),
   MULTIPLE_CHOICE: () => $t('gradingTask.typeMultiple'),
@@ -103,7 +106,7 @@ export function mapPaperQuestions(form) {
       order: index + 1,
       typeLabel: questionTypeLabel(q.questionType),
       content: q.questionContent || '',
-      maxScore: row.questionScore ?? 0,
+      maxScore: Number(row.questionScore) || 0,
       studentAnswer: row.answerContent || '',
       standardAnswer: standard,
       myScore:
@@ -133,10 +136,12 @@ export function validateQuestionScore(myScore, maxScore) {
   if (!Number.isFinite(n)) {
     return { ok: false, message: $t('gradingTask.scoreInvalid') };
   }
-  if (n < 0 || n > maxScore) {
+  const max = Number(maxScore);
+  const maxSafe = Number.isFinite(max) ? max : 0;
+  if (n < 0 || n > maxSafe) {
     return {
       ok: false,
-      message: $t('gradingTask.scoreRange', { min: 0, max: maxScore }),
+      message: $t('gradingTask.scoreRange', { min: 0, max: maxSafe }),
     };
   }
   return { ok: true, value: Number(n.toFixed(2)) };

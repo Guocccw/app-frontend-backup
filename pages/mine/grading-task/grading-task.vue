@@ -213,6 +213,7 @@ import { API } from '@/api/index.js';
 import { userInfoStore } from '@/stores/user';
 import {
   GRADING_PAGE_SIZE,
+  GRADING_TASK_LIST_REFRESH_KEY,
   buildJudgeListCondition,
   mapGradedTask,
   mapPendingTask,
@@ -272,6 +273,20 @@ function completePaging(pagingRef, rows, total) {
 function reloadPaging() {
   nextTick(() => {
     const paging = getActivePagingRef();
+    if (paging && typeof paging.reload === 'function') {
+      paging.reload().catch(() => {});
+    }
+  });
+}
+
+/** 阅卷提交返回：切回待阅卷并刷新列表与角标 */
+function refreshListIfNeeded() {
+  const needRefresh = uni.getStorageSync(GRADING_TASK_LIST_REFRESH_KEY);
+  if (!needRefresh) return;
+  uni.removeStorageSync(GRADING_TASK_LIST_REFRESH_KEY);
+  activeTab.value = 'pending';
+  nextTick(() => {
+    const paging = pendingPagingRef.value;
     if (paging && typeof paging.reload === 'function') {
       paging.reload().catch(() => {});
     }
@@ -370,6 +385,20 @@ const onPrimaryAction = async item => {
   } catch (e) {
     showNoticeModal({ title: t('gradingTask.checkFail'), icon: 'none' });
   }
+};
+
+gradingTaskPageApi.refreshListIfNeeded = refreshListIfNeeded;
+</script>
+
+<script>
+/** script setup 与选项式生命周期作用域隔离，通过桥接对象注册页面回调 */
+const gradingTaskPageApi = {};
+
+export default {
+  onShow() {
+    // 从阅卷页提交返回时刷新待阅卷列表
+    gradingTaskPageApi.refreshListIfNeeded?.();
+  },
 };
 </script>
 

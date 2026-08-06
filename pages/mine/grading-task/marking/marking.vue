@@ -46,15 +46,15 @@
 
 			<view class="footer safe-bottom">
 				<view class="btn btn-prev" :class="{ 'btn-prev--on': canPrev, 'btn--disabled': !canPrev }"
-					:hover-class="canPrev ? 'btn--active' : ''" @tap="goPrev">
+					:hover-class="canPrev ? 'btn--active' : ''" @click="goPrev">
 					<text class="btn-text" :class="{ 'btn-text--muted': !canPrev, 'btn-text--outline': canPrev }">{{ $t('gradingTask.prevQuestion') }}</text>
 				</view>
-				<view v-if="isMarkMode" class="btn" :class="isLast ? 'btn-submit' : 'btn-next'" hover-class="btn--active"
-					@tap="goNextOrSubmit">
+				<view v-if="isMarkMode" class="btn" :class="[isLast ? 'btn-submit' : 'btn-next', { 'btn--disabled': submitting }]"
+					:hover-class="submitting ? '' : 'btn--active'" @click="goNextOrSubmit">
 					<text class="btn-text btn-text--on-primary">{{ isLast ? $t('gradingTask.submitMark') : $t('gradingTask.nextQuestion') }}</text>
 				</view>
 				<view v-else class="btn" :class="isLast ? 'btn-close' : 'btn-next'" hover-class="btn--active"
-					@tap="goNextOrClose">
+					@click="goNextOrClose">
 					<text class="btn-text btn-text--on-primary">{{ isLast ? $t('gradingTask.close') : $t('gradingTask.nextQuestion') }}</text>
 				</view>
 			</view>
@@ -64,11 +64,12 @@
 </template>
 
 <script setup>
-
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import { showConfirmModal, showNoticeModal } from '@/utils/modal.js';
 import {
+	GRADING_TASK_LIST_REFRESH_KEY,
 	applyScoresToForm,
 	mapPaperQuestions,
 	validateQuestionScore,
@@ -172,26 +173,47 @@ onUnload(() => {
 	API.gradingTask.closeJudgeOpt(paperId.value).catch(() => {});
 });
 
+function writeScoreAt(index, value) {
+	const list = [...questions.value];
+	if (!list[index]) return;
+	list[index] = { ...list[index], myScore: value };
+	questions.value = list;
+}
+
 function normalizeScoreInput() {
 	const q = currentQuestion.value;
 	if (!q || !isMarkMode.value) return;
 	const check = validateQuestionScore(scoreDraft.value, q.maxScore);
 	if (!check.ok) return;
-	const list = [...questions.value];
-	list[currentIndex.value] = { ...list[currentIndex.value], myScore: String(check.value) };
-	questions.value = list;
+	writeScoreAt(currentIndex.value, String(check.value));
 }
 
 function validateCurrentScore() {
 	const q = currentQuestion.value;
 	if (!q) return false;
-	const check = validateQuestionScore(q.myScore, q.maxScore);
+	// 中文说明：真机上点底部按钮时 input 可能尚未 blur，优先用当前草稿校验并回写
+	const check = validateQuestionScore(scoreDraft.value, q.maxScore);
 	if (!check.ok) {
 		showNoticeModal({ title: check.message, icon: 'none' });
 		return false;
 	}
+	writeScoreAt(currentIndex.value, String(check.value));
+	return true;
+}
+
+/** 提交前校验全部题目得分（对齐 Imom handleMyScore + 全卷回写） */
+function validateAllScores() {
 	const list = [...questions.value];
-	list[currentIndex.value] = { ...list[currentIndex.value], myScore: String(check.value) };
+	for (let i = 0; i < list.length; i += 1) {
+		const q = list[i];
+		const check = validateQuestionScore(q?.myScore, q?.maxScore);
+		if (!check.ok) {
+			currentIndex.value = i;
+			showNoticeModal({ title: check.message, icon: 'none' });
+			return false;
+		}
+		list[i] = { ...q, myScore: String(check.value) };
+	}
 	questions.value = list;
 	return true;
 }
@@ -210,26 +232,32 @@ function goNextOrClose() {
 	uni.navigateBack();
 }
 
-function goNextOrSubmit() {
+async function goNextOrSubmit() {
+	if (submitting.value) return;
 	if (!validateCurrentScore()) return;
 	if (!isLast.value) {
 		currentIndex.value += 1;
 		return;
 	}
-	uni.showModal({
+	if (!validateAllScores()) return;
+
+	// 中文说明：真机自定义基座上 uni.showModal 常无反馈，统一走页内 custom-global-modal
+	const res = await showConfirmModal({
 		title: t('gradingTask.submitConfirmTitle'),
 		content: t('gradingTask.submitConfirmContent'),
 		cancelText: t('gradingTask.continueMarking'),
 		confirmText: t('common.submit'),
-		success: (res) => {
-			if (!res.confirm) return;
-			doSubmit();
-		},
 	});
+	if (!res?.confirm) return;
+	await doSubmit();
 }
 
 async function doSubmit() {
 	if (submitting.value || !paperForm.value) return;
+	if (!paperForm.value.id) {
+		showNoticeModal({ title: t('common.submitFail'), icon: 'none' });
+		return;
+	}
 	submitting.value = true;
 	try {
 		const payload = applyScoresToForm(
@@ -241,9 +269,12 @@ async function doSubmit() {
 			throw new Error('submit failed');
 		}
 		needCloseLock.value = false;
-		showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
-		setTimeout(() => uni.navigateBack(), 1200);
+		// 中文说明：通知列表页 onShow 刷新待阅卷，避免返回后仍显示已提交项
+		uni.setStorageSync(GRADING_TASK_LIST_REFRESH_KEY, '1');
+		await showNoticeModal({ title: t('common.submitSuccess'), icon: 'success' });
+		uni.navigateBack();
 	} catch (e) {
+		console.error('[阅卷] 提交失败:', e);
 		showNoticeModal({ title: t('common.submitFail'), icon: 'none' });
 	} finally {
 		submitting.value = false;
