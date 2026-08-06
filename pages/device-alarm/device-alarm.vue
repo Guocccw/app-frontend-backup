@@ -221,9 +221,9 @@ const STATUS_API_MAP = {
 };
 
 const STATUS_LABEL_MAP = {
-  PENDING: '待处理',
-  PROCESSING: '处理中',
-  COMPLETED: '已关闭',
+  PENDING: t('device.alarmDetailPending'),
+  PROCESSING: t('common.processing'),
+  COMPLETED: t('device.alarmClosed'),
 };
 
 const levelOptions = [
