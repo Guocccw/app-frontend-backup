@@ -705,13 +705,15 @@ async function buildSubmitPayload(task, equipmentId, t) {
 
     if (isAbnormalItem(item)) {
       hasAbnormal = true;
-      // 异常项一律进隐患包：现场已处理 → SITING（现场已处理完工）；否则 FAULT 待治理
+      // 对齐 Imom submitTask：异常项一律进 abnormalItemIds 生成隐患
+      // 未勾选现场已处理 → FAULT 待治理；勾选后 → 保持 SITING，submitStatus 统一改 TOREPORT
+      //（若保留 TREATED，后端可能不建单或状态不对）
       if (item.submitStatus !== 'TREATED') {
         item.treatMode = 'FAULT';
-        item.submitStatus = item.submitStatus || 'TOREPORT';
       } else {
         item.treatMode = 'SITING';
       }
+      item.submitStatus = 'TOREPORT';
       abnormalItemIds.push(item.id || item.patrolTaskItemTempId);
       await uploadItemMedia(item, t);
       if (!hasSubmitPhotos(item)) {
