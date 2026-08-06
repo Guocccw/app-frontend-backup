@@ -132,7 +132,7 @@ function prefixMenuKeys(menuJson) {
  * @param {string} langCode - 语言编码，如 "zh-CN" / "en-US"
  * @returns {Promise<Record<string, string>>} 带 menu. 前缀的翻译键值对
  */
-export async function fetchMenuTranslations(langCode) {
+async function fetchMenuTranslationsOnce(langCode) {
   const normalizedLang = String(langCode || '').trim() || 'zh-CN';
 
   // 步骤 1：获取 fileId
@@ -200,4 +200,20 @@ export async function fetchMenuTranslations(langCode) {
     console.warn('[i18n-remote-loader] zip download/parse error:', e);
     return {};
   }
+}
+
+const inFlightTranslationRequests = new Map();
+
+export function fetchMenuTranslations(langCode) {
+  const normalizedLang = String(langCode || '').trim() || 'zh-CN';
+  const existing = inFlightTranslationRequests.get(normalizedLang);
+  if (existing) return existing;
+
+  const request = fetchMenuTranslationsOnce(normalizedLang).finally(() => {
+    if (inFlightTranslationRequests.get(normalizedLang) === request) {
+      inFlightTranslationRequests.delete(normalizedLang);
+    }
+  });
+  inFlightTranslationRequests.set(normalizedLang, request);
+  return request;
 }

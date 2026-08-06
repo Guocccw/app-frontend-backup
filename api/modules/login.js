@@ -1,5 +1,33 @@
 import { POST, GET } from '../service.js';
 
+const inFlightRequests = new Map();
+
+function getCurrentRequestToken() {
+  return uni.getStorageSync('token') || '';
+}
+
+function getRequestKey(name, params) {
+  const token = getCurrentRequestToken();
+  if (!token) return '';
+  return `${name}:${token}:${JSON.stringify(params || {})}`;
+}
+
+function getSingleFlightRequest(name, params, requestFactory) {
+  const key = getRequestKey(name, params);
+  if (!key) return requestFactory();
+
+  const existing = inFlightRequests.get(key);
+  if (existing) return existing;
+
+  const request = requestFactory().finally(() => {
+    if (inFlightRequests.get(key) === request) {
+      inFlightRequests.delete(key);
+    }
+  });
+  inFlightRequests.set(key, request);
+  return request;
+}
+
 export const preLogin = async params =>
   await POST('/leapower-user/w/accountMains/preLogin', params);
 // 用户登录
@@ -21,10 +49,12 @@ export const getMenuPermissions = async (params = {}, settings) =>
  * 请求头 Terminal-Type 由 `api/service.js` 统一为 APP。
  */
 export const getAuthorizedMenus4App = async (params = {}) =>
-  await GET(
-    '/leapower-user/w/authorizations/getAuthorizedMenus4App',
-    params,
-    { hideLoading: true }
+  await getSingleFlightRequest('authorized-menus-app', params, () =>
+    GET(
+      '/leapower-user/w/authorizations/getAuthorizedMenus4App',
+      params,
+      { hideLoading: true }
+    )
   );
 
 export const logout = async () => await GET('/logout');
@@ -66,10 +96,15 @@ export const autoLoginCheck = async params =>
  * 请求头 `Terminal-Type` 由 `api/service.js` 统一携带。
  */
 export const getDeskMenus = async (params = {}) =>
-  await GET(
-    '/leapower-user/w/authorizations/getDeskMenus',
+  await getSingleFlightRequest(
+    'desk-menus',
     { subscribeType: 'DESKTOP', ...params },
-    { hideLoading: true }
+    () =>
+      GET(
+        '/leapower-user/w/authorizations/getDeskMenus',
+        { subscribeType: 'DESKTOP', ...params },
+        { hideLoading: true }
+      )
   );
 
 /**
