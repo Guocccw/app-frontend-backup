@@ -242,6 +242,17 @@ function openTeamPanel() {
 
 function selectTeam(item) {
   selectedTeam.value = item;
+  selectedExecutors.value = item.accounts.map(teamAccount => {
+    const account = teamAccount.account;
+    return {
+      ...account,
+      raw: account,
+      id: account.id,
+      name: account.personName,
+      teamName: item.name,
+      personUuid: account.personUuid,
+    };
+  });
   showTeamPanel.value = false;
 }
 
@@ -256,6 +267,14 @@ function openExecutorPanel() {
 
 function confirmExecutors(list) {
   selectedExecutors.value = list;
+  if (selectedTeam.value) {
+    const teamAccounts = selectedTeam.value.accounts.map(teamAccount => teamAccount.account);
+    const currentIds = list.map(item => String(item.id)).sort();
+    const teamIds = teamAccounts.map(item => String(item.id)).sort();
+    const isSameAsTeam = currentIds.length === teamIds.length
+      && currentIds.every((id, index) => id === teamIds[index]);
+    if (!isSameAsTeam) selectedTeam.value = null;
+  }
 }
 
 // ===== 保养项目 =====
@@ -355,7 +374,7 @@ function consumeCreatedMaterial() {
 // ===== 表单提交 =====
 function validateForm() {
   if (!selectedEquipment.value) return t('device.repairTaskValidateEquipment');
-  if (!selectedExecutors.value.length) return t('device.maintDispatchSelectPlanPerson');
+  if (!selectedTeam.value && !selectedExecutors.value.length) return t('device.maintDispatchSelectPlanPerson');
   if (!planDate.value || !planTime.value) return t('device.maintDispatchSelectPlanTime');
   if (!selectedItems.value.length) return t('device.maintDispatchSelectMinOneHint');
   return '';
@@ -375,7 +394,7 @@ async function handleDispatch() {
       orgId,
       equipment: selectedEquipment.value,
       team: selectedTeam.value || null,
-      accountList: selectedExecutors.value.map(item => item.raw),
+      accountList: selectedTeam.value ? [] : selectedExecutors.value.map(item => item.raw),
       major: selectedSpecialty.value?.id || 'JIXIE',
       scheduleStartDate,
       taskItems: selectedItems.value,
