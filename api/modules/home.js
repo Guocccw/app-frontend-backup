@@ -121,24 +121,28 @@ export const getHomeMessageList = async (params = {}) => {
   const orgId = params.orgId ?? context.orgId;
   const receiverId = params.receiverId ?? params.accountId ?? context.accountId;
 
-  return await POST('/leapower-user/w/message', {
-    page: {
-      orders: [
-        { property: 'msg.receiveDate', direction: 'DESC' },
-        { property: 'id', direction: 'DESC' },
-      ],
-      page,
-      size,
+  return await POST(
+    '/leapower-user/w/message',
+    {
+      page: {
+        orders: [
+          { property: 'msg.receiveDate', direction: 'DESC' },
+          { property: 'id', direction: 'DESC' },
+        ],
+        page,
+        size,
+      },
+      condition: createCondition([
+        createSingleCondition('orgId', orgId),
+        createSingleCondition('isDelete', false),
+        createSingleCondition('receiverId', receiverId),
+        createSingleCondition('clientType', clientType),
+        createSingleCondition('msgLevel', [msgLevel], 'IN'),
+      ]),
+      addition: {},
     },
-    condition: createCondition([
-      createSingleCondition('orgId', orgId),
-      createSingleCondition('isDelete', false),
-      createSingleCondition('receiverId', receiverId),
-      createSingleCondition('clientType', clientType),
-      createSingleCondition('msgLevel', [msgLevel], 'IN'),
-    ]),
-    addition: {},
-  }, REALTIME_MESSAGE_REQUEST_SETTINGS);
+    REALTIME_MESSAGE_REQUEST_SETTINGS
+  );
 };
 
 /**
