@@ -596,6 +596,7 @@
   "system.abnormalCreateNeedEquipment": "Please select abnormal equipment first",
   "system.loginFailed": "Login failed",
   "system.todoPageNotReady": "Page not available yet",
+  "system.todoPcOnly": "This business is not supported on mobile. Please process it on PC.",
   "system.todoParamMissing": "Todo parameters missing",
   "system.todoLoading": "Loading",
   "system.todoOpenFailed": "Failed to open",

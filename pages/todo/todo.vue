@@ -68,6 +68,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { API } from '@/api/index.js';
+import { openTodoTaskDetail } from '@/utils/todo-navigation.js';
 import zPaging from '@/uni_modules/z-paging/components/z-paging/z-paging.vue';
 
 const { t } = useI18n();
@@ -138,134 +139,6 @@ const getTodoPageable = (payload, res) => {
   return payload?.pageable || payload?.page || res?.pageable || res?.page || {};
 };
 
-const getResponseData = (res) => res?.data ?? res ?? null;
-const getStatusCode = (status) => {
-  if (status && typeof status === 'object') {
-    return String(status.code || status.value || status.name || status.label || '').toUpperCase();
-  }
-  return String(status || '').toUpperCase();
-};
-const getStatusText = (status) => {
-  if (status && typeof status === 'object') {
-    return status.name || status.label || status.text || status.value || status.code || '';
-  }
-  return String(status || '');
-};
-const encodeParam = (value) => encodeURIComponent(JSON.stringify(value));
-const openUrl = (url) => {
-  uni.navigateTo({
-    url,
-    success: () => {
-      needRefreshOnShow.value = true;
-    },
-    fail: () => showNoticeModal({ title: t('system.todoPageNotReady'), icon: 'none' }),
-  });
-};
-
-const navigateRepair = (bizData, activeTab) => {
-  const needWf = activeTab === 'waitForMeNum' ? '1' : '0';
-  const tab = encodeURIComponent(activeTab);
-  const id = bizData?.id || '';
-  const statusCode = getStatusCode(bizData?.status);
-  const statusText = getStatusText(bizData?.status);
-  const query = `id=${id}&needWf=${needWf}&tab=${tab}`;
-
-  if (statusText === '已完工' || ['YIZHIXING', 'YIWANGONG', 'YIWANCHENG'].includes(statusCode)) {
-    openUrl(`/pages/repair/repair-pending-acceptance?${query}&type=check`);
-    return;
-  }
-  if (statusCode === 'DAIZHIXING') {
-    openUrl(`/pages/repair/repair-pending-execution?${query}`);
-    return;
-  }
-  openUrl(`/pages/repair/repair-info?${query}`);
-};
-
-const navigateMaintenance = (bizData) => {
-  const id = bizData?.id || '';
-  const statusCode = getStatusCode(bizData?.status);
-
-  if (statusCode === 'XINJIAN') {
-    openUrl(`/pages/maintenance/maintenance-dispatch?id=${id}`);
-    return;
-  }
-  if (statusCode === 'YIZHIXING') {
-    openUrl(`/pages/maintenance/maintenance-detail?id=${id}`);
-    return;
-  }
-  openUrl(`/pages/maintenance/maintenance-handle?id=${id}`);
-};
-
-const navigateBugReport = (bizData, activeTab) => {
-  const id = bizData?.id || '';
-  const status = getStatusCode(bizData?.status);
-  const needWf = activeTab === 'waitForMeNum';
-  const baseParam = {
-    bug: { id, status: bizData?.status },
-    task: null,
-    tab: activeTab,
-    needWf,
-  };
-  const extra = `&param=${encodeParam(baseParam)}`;
-
-  if (['XINJIAN', 'TUIHUI'].includes(status)) {
-    openUrl(`/pages/hidden-danger-manage/add-hidden-danger?id=${id}${extra}`);
-    return;
-  }
-  if (status === 'DAISHENHE') {
-    const iCreate = activeTab === 'inewlyCreatedNum' ? '1' : '0';
-    openUrl(
-      `/pages/hidden-danger-manage/hidden-danger-review?id=${id}&status=${status}&needWf=${needWf ? '1' : '0'}&iCreate=${iCreate}${extra}`
-    );
-    return;
-  }
-  openUrl(`/pages/hidden-danger-manage/hidden-danger-information?id=${id}&status=${status}${extra}`);
-};
-
-const navigateHiddenDangerMgt = async (bizData, activeTab) => {
-  const id = bizData?.id || '';
-  const status = String(bizData?.status || '').toUpperCase();
-  const isWaitForMe = activeTab === 'waitForMeNum';
-
-  if (status === 'ESTABLISH' || status === 'GOBACK') {
-    openUrl(`/pages/hidden-danger-manage/add-hidden-danger?id=${id}`);
-    return;
-  }
-
-  if (isWaitForMe) {
-    if (status === 'PREAUDIT' || status === 'AUDIT') {
-      openUrl(`/pages/hidden-danger-manage/hidden-danger-review?id=${id}&needWf=1`);
-      return;
-    }
-    if (status === 'REVIEWED' || status === 'COMPLETE') {
-      openUrl(`/pages/hidden-danger-manage/hidden-danger-processing?id=${id}&needWf=1`);
-      return;
-    }
-  }
-
-  openUrl(`/pages/hidden-danger-manage/hidden-danger-information?id=${id}`);
-};
-
-const navigateByBusiness = async (bizData, activeTab) => {
-  if (bizData?.businessKey === 'inspectWork' && bizData?.taskType === 'BAOYANG') {
-    navigateMaintenance(bizData);
-    return;
-  }
-  if (bizData?.businessKey === 'inspectWork' && bizData?.taskType === 'WEIXIU') {
-    navigateRepair(bizData, activeTab);
-    return;
-  }
-  if (bizData?.businessKey === 'bugReport') {
-    navigateBugReport(bizData, activeTab);
-    return;
-  }
-  if (bizData?.businessKey === 'hiddenDangerMgt') {
-    await navigateHiddenDangerMgt(bizData, activeTab);
-    return;
-  }
-  showNoticeModal({ title: t('system.todoPageNotReady'), icon: 'none' });
-};
-
 // z-paging 分页查询：后端 page 从 0 起，z-paging pageNo 从 1 起
 const queryList = async (pageNo, pageSize) => {
   try {
@@ -299,45 +172,17 @@ const handleTabChange = (index) => {
 // 卡片点击
 const handleCardClick = async (item) => {
   if (opening.value) return;
-  const raw = item?.raw || item || {};
-  const processInstId = raw.processInstanceId || raw.processInstId || raw.procInsId;
-  const taskId = raw.taskId || item?.id;
-  if (!processInstId || !taskId) {
-    showNoticeModal({ title: t('system.todoParamMissing'), icon: 'none' });
-    return;
-  }
   opening.value = true;
-  uni.showLoading({ title: t('system.todoLoading'), mask: true });
   try {
-    const wfData = getResponseData(await API.todo.getFormVariable({ processInstId, taskId }));
-    if (!wfData) return;
-    let bizData = wfData;
-    if (wfData.businessKey === 'inspectWork' && wfData.taskType === 'WEIXIU') {
-      bizData = {
-        ...getResponseData(await API.todo.getRepairDetail(wfData.id)),
-        businessKey: 'inspectWork',
-        taskType: 'WEIXIU',
-      };
-    } else if (wfData.businessKey === 'bugReport') {
-      bizData = {
-        ...getResponseData(await API.todo.getBugDetail(wfData.id)),
-        businessKey: 'bugReport',
-      };
-    } else if (wfData.businessKey === 'hiddenDangerMgt') {
-      bizData = {
-        ...getResponseData(await API.todo.getHiDangerDetail(wfData.id)),
-        businessKey: 'hiddenDangerMgt',
-      };
-    }
-    await navigateByBusiness(bizData, tabs.value[currentTab.value]?.wfKey);
+    await openTodoTaskDetail(item, t, {
+      activeTab: tabs.value[currentTab.value]?.wfKey,
+      onNavigate: () => {
+        needRefreshOnShow.value = true;
+      },
+    });
   } catch (error) {
     console.error('打开待办失败:', error);
-    showNoticeModal({
-      title: error?.errors?.[0]?.errmsg || t('system.todoOpenFailed'),
-      icon: 'none',
-    });
   } finally {
-    uni.hideLoading();
     opening.value = false;
   }
 };

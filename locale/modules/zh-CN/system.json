@@ -596,6 +596,7 @@
   "system.abnormalCreateNeedEquipment": "请先选择异常设备",
   "system.loginFailed": "登录失败",
   "system.todoPageNotReady": "页面暂未接入",
+  "system.todoPcOnly": "移动端暂不支持该业务的处理能力，请到PC端处理",
   "system.todoParamMissing": "待办参数缺失",
   "system.todoLoading": "加载中",
   "system.todoOpenFailed": "打开失败",
