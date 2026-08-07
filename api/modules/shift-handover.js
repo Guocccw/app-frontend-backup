@@ -230,7 +230,11 @@ export const getChildEquipmentsOfTreeNode = async params => {
  * @returns {Promise}
  */
 export const getBugReports = async params => {
-  return await POST('/imom-business-equipment/w/bugReports', params, OPEX_REQUEST_SETTINGS);
+  return await POST(
+    '/imom-business-equipment/w/bugReports',
+    params,
+    OPEX_REQUEST_SETTINGS
+  );
 };
 
 /**
@@ -299,3 +303,4 @@ export const splitStopDurations = async data => {
     OPEX_REQUEST_SETTINGS
   );
 };
+
